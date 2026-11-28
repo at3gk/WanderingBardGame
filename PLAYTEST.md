@@ -119,6 +119,9 @@ practise it):
   the sleeve?
 - [ ] The hand drum and the small harp, walking (on his back) and at
   camp (in his lap): do they read as a drum and a harp at phone size?
+- [ ] The hurdy-gurdy (run 352), slung on his back and in his lap: does
+  it read as its own instrument, not a lute? The crank at the tail is
+  meant to be the tell.
 
 **Letting a tune go** (with a few of your own tunes saved):
 

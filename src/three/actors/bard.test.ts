@@ -15,7 +15,7 @@
  * angle to fix a pose problem that a check like this would have shown was
  * not there.
  */
-import { Box3, BufferAttribute, Matrix4, Mesh, Object3D, Vector3 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { Bard, INSTRUMENT_SHAPES, SITTING_SEAT_HEIGHT_M, instrumentGeometry, instrumentShape } from './Bard';
 import { INSTRUMENTS, instrumentById } from '../../core/instruments';
@@ -684,6 +684,49 @@ describe('the carried body matches the instrument', () => {
     expect(strung.x).toBeGreaterThan(0.15);
     expect(strung.y).toBeGreaterThan(0.3);
     expect(parts.dark).not.toBeNull();
+  });
+
+  it('draws the hurdy-gurdy with a crank at the tail and keys along the face', () => {
+    expect(instrumentShape('hurdy-gurdy')).toBe('gurdy');
+    const parts = instrumentGeometry('gurdy');
+    const box = (g: BufferGeometry): Box3 => {
+      g.computeBoundingBox();
+      return g.boundingBox!.clone();
+    };
+    const body = box(parts.body);
+    const size = body.getSize(new Vector3());
+    // A box a lap wide and deeper than the harp's frame: a body, not a frame.
+    expect(size.y).toBeGreaterThan(0.45);
+    expect(size.x).toBeGreaterThan(0.22);
+    expect(size.z).toBeGreaterThan(0.09);
+    // Waisted like a fiddle: the timber is narrower across the waist than
+    // across either bout. Measured as the widest vertex in a slice.
+    const pos = parts.body.attributes.position;
+    const widthAt = (lo: number, hi: number): number => {
+      let w = 0;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i) - body.min.y;
+        if (y >= lo && y <= hi) w = Math.max(w, Math.abs(pos.getX(i)));
+      }
+      return w;
+    };
+    // Measured up from the timber's tail: the lower bout is widest 7 cm up,
+    // the waist 16 cm up.
+    expect(widthAt(0.065, 0.075)).toBeGreaterThan(0.12);
+    expect(widthAt(0.155, 0.165)).toBeLessThan(0.1);
+    // The crank: pale iron reaching below the timber's tail and out to the side.
+    const crank = box(parts.bright!);
+    expect(crank.min.y).toBeLessThan(body.min.y - 0.04);
+    // The keys: a row of dark blocks standing out past the keybox on one side,
+    // spread along most of the neck, not bunched at one end.
+    const dark = parts.dark!;
+    const dpos = dark.attributes.position;
+    const keyYs = new Set<number>();
+    for (let i = 0; i < dpos.count; i++) {
+      if (dpos.getX(i) > 0.055 && dpos.getZ(i) > 0.05) keyYs.add(Math.round(dpos.getY(i) * 100));
+    }
+    const ys = [...keyYs];
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(20);
   });
 
   it('puts that body in the bard\'s hands when the instrument is swapped', () => {
