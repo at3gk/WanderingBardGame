@@ -1112,15 +1112,15 @@ export interface InstrumentParts {
 }
 
 /** The bodies the bard can carry. */
-export type InstrumentShape = 'lute' | 'flute' | 'drum' | 'harp';
+export type InstrumentShape = 'lute' | 'flute' | 'drum' | 'harp' | 'gurdy';
 
 /**
  * Which body each instrument in `core/instruments.ts` is drawn with, keyed by
  * its real id. Until run 349 the shape was picked by string guesses
  * (`'reedflute'`, `'bodhran'`) that matched no id the game uses, so the reed
  * flute and the hand drum were both drawn as lutes. The harp has its own
- * frame since run 351; the hurdy-gurdy and bells are still lute-shaped (their
- * own bodies are queued one per run); `bard.test.ts` checks every instrument
+ * frame since run 351 and the hurdy-gurdy its cranked, keyed box since run
+ * 352; the bells are still lute-shaped (their own body is queued); `bard.test.ts` checks every instrument
  * has an entry here so a new one cannot silently fall through.
  */
 export const INSTRUMENT_SHAPES: Readonly<Record<string, InstrumentShape>> = {
@@ -1128,7 +1128,7 @@ export const INSTRUMENT_SHAPES: Readonly<Record<string, InstrumentShape>> = {
   'reed-flute': 'flute',
   'hand-drum': 'drum',
   harp: 'harp',
-  'hurdy-gurdy': 'lute',
+  'hurdy-gurdy': 'gurdy',
   bells: 'lute',
 };
 
@@ -1144,9 +1144,70 @@ export function instrumentGeometry(shape: InstrumentShape): InstrumentParts {
   const isDrum = shape === 'drum';
   const isFlute = shape === 'flute';
   const isHarp = shape === 'harp';
+  const isGurdy = shape === 'gurdy';
   let length: number;
 
-  if (isHarp) {
+  if (isGurdy) {
+    // A hurdy-gurdy. Its box is waisted like a fiddle's, which on its own
+    // would read as a lute again; the two marks that tell it apart are the
+    // crank sticking out of the tail and the long keybox riding down the
+    // middle of the face. Both are drawn bigger than life, for the same
+    // reason the lute's strings are. Built tail-down in the lute's
+    // soundboard plane (face toward +z), with the crank at the bottom so the
+    // lute's carries put it where a player's right hand turns it.
+    length = 0.6;
+    const face = 0.05;
+    // The crank: a shaft out of the tail, an arm to the side, a handle
+    // standing off the face. Pale, in the strings' tier, so it reads as iron
+    // against the timber.
+    bright.push(beamPart([0, 0.065], [0, 0.006], 0.014, 0.014));
+    bright.push(beamPart([0, 0.012], [0.07, 0.012], 0.016, 0.012));
+    const handle = boxPart(0.022, 0.026, 0.06, 1);
+    translate(handle, 0.07, 0, 0.03);
+    dark.push(handle);
+    // The box: lower bout swelling, a waist, an upper bout, the shoulder.
+    const bouts: [number, number, number, number][] = [
+      // [bottom y, height, bottom width, top width]
+      [0.06, 0.07, 0.2, 0.25],
+      [0.13, 0.09, 0.25, 0.17],
+      [0.22, 0.1, 0.17, 0.21],
+      [0.32, 0.07, 0.21, 0.1],
+    ];
+    for (const [y, h, w0, w1] of bouts) {
+      const bout = boxPart(w0, h, 2 * face, w1 / w0, 1);
+      translate(bout, 0, y, 0);
+      parts.push(bout);
+    }
+    // The wheel's cover, the hump over the tail end of the face.
+    const cover = boxPart(0.13, 0.075, 0.05, 0.75, 0.6);
+    translate(cover, 0, 0.075, face + 0.02);
+    parts.push(cover);
+    // The keybox, from the wheel to the head, standing proud of the face.
+    const keybox = boxPart(0.075, 0.36, 0.05, 0.9, 1);
+    translate(keybox, 0, 0.16, face + 0.022);
+    parts.push(keybox);
+    const head = boxPart(0.065, 0.08, 0.05, 0.75);
+    translate(head, 0, 0.52, face + 0.012);
+    parts.push(head);
+    // Key heads sticking out of the keybox's side: the row of little blocks
+    // is the hurdy-gurdy's signature at a glance.
+    for (let i = 0; i < 5; i++) {
+      const key = boxPart(0.03, 0.016, 0.022, 1);
+      translate(key, 0.0475, 0.2 + i * 0.065, face + 0.03);
+      dark.push(key);
+    }
+    for (const x of [-0.075, 0.075]) {
+      const hole = discGeometry(0.014, 8);
+      translate(hole, x, 0.19, face + 0.0015);
+      dark.push(hole);
+    }
+    // The two drones, outside the keybox on the side the keys are not.
+    for (const x of [-0.05, -0.064]) {
+      const string = boxPart(0.007, 0.44, 0.006, 1);
+      translate(string, x, 0.08, face + 0.004);
+      bright.push(string);
+    }
+  } else if (isHarp) {
     // A small lap harp: the three-sided frame is the whole of what tells a
     // harp from a lute at twenty pixels, so all three sides are drawn and the
     // middle is left open. Built in the same plane as the lute's soundboard
@@ -1265,7 +1326,13 @@ export function instrumentGeometry(shape: InstrumentShape): InstrumentParts {
    * built: the bowl bottoms out at `SOUNDBOARD_Z - 1.1 * 0.086`, and this is
    * the number that brings that back to the old 0.062.
    */
-  const depthCentre = isFlute || isDrum || isHarp ? 0 : -0.062 - (SOUNDBOARD_Z - 1.1 * 0.086);
+  const depthCentre = isGurdy
+    ? // Its back sits where the lute's bowl bottoms out, so slung it lies on
+      // the cloak the same way.
+      -0.062 + 0.05
+    : isFlute || isDrum || isHarp
+      ? 0
+      : -0.062 - (SOUNDBOARD_Z - 1.1 * 0.086);
   const finish = (pieces: BufferGeometry[]): BufferGeometry | null => {
     if (pieces.length === 0) return null;
     const merged = concat(pieces);
