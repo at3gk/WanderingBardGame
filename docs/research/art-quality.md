@@ -574,6 +574,25 @@ the panels are not asking for fur).
   file's own six recommendations and task 194 were unaffected by that
   work.
 
+- 2026-11-29 (runs 349-352, folded in by the run-353 consolidation):
+  **the instruments get bodies, and two lessons.** First, a fallback can
+  hide missing art for months. `instrumentGeometry` picked a body by
+  guessed ids (`'reedflute'`, `'bodhran'`) that the game never used, and
+  its default was the lute, so the reed flute and hand drum were drawn as
+  lutes with no test failing and nothing looking broken in isolation. The
+  fix that holds is a typed table keyed by the real ids plus a test that
+  every shipped instrument has an intended entry; a quiet default is
+  where art debt sits. Second, a carry is judged at the camera it is
+  seen from, not in the rig's own space. The flute's lips carry was
+  solved geometrically, then four candidate angles were rendered at the
+  busk camera: every steep carry laid the rigid arm along the pipe on
+  screen and the pipe vanished to a stub, so the near-level carry won
+  on the picture, not the geometry. Bodies were drawn bigger than life
+  where they must read at twenty pixels (strings, the gurdy's crank and
+  keys; six harp strings, not more, so the frame stays open), consistent
+  with rec 6's detail-density rule. Five of six instruments now have
+  their own silhouette; the bells are task 270.
+
 ## Source access notes
 
 Reached directly (fetched): adamgryu's effects thread (ThreadReader)

@@ -360,7 +360,16 @@ login.
    shaders asynchronously before the first draw). **Run 345 shipped 262**
    (far chunks deferred): it saved only ~0.1-0.2 s, because the trailhead
    chunk itself owns ~0.45-0.5 s, mostly first-use tree and shrub geometry
-   builds. That is queued as task 264, after 263.
+   builds. That is queued as task 264, after 263. **Runs 346-348
+   shipped 263-265** (status at the run-353 consolidation): the shader
+   warm-up runs only where KHR_parallel_shader_compile exists, so
+   headless proves only no regression; the trailhead's AO and the bard's
+   now come from a dev-time table (phone `world-stream` ~0.5 → ~0.3 s,
+   `bard` ~0.1 → ~0.04 s). main.ts now ends ~2.3 s into the phone first
+   visit, ~1.8 s of it the bundle on the throttled link. What is left over
+   5 s headless is mostly SwiftShader's frame-1 link and compositor wait,
+   which a real phone does not have. **8 is closed as far as this machine
+   can take it**; the real-phone number is a PLAYTEST Round 7 question.
 
 Status at run 343: recommendations 1-7 all shipped (manifest and icons,
 safe areas, `persist()` plus the keepsake, service worker, audioSession,
