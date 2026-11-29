@@ -1105,22 +1105,22 @@ function discGeometry(radius: number, sides: number): BufferGeometry {
 export interface InstrumentParts {
   /** The timber. Carries the name every headless check looks the shape up by. */
   body: BufferGeometry;
-  /** The dark tier: sound holes, the lute's bridge, the flute's finger holes, the gurdy's keys and crank handle. */
+  /** The dark tier: sound holes, the lute's bridge, the flute's finger holes, the gurdy's keys and crank handle, the bells' mouths and clappers. */
   dark: BufferGeometry | null;
-  /** The bright tier: strings, the lute's nut, the gurdy's drones and crank. The drum has neither tier. */
+  /** The bright tier: strings, the lute's nut, the gurdy's drones and crank, the bells themselves. The drum has neither tier. */
   bright: BufferGeometry | null;
 }
 
 /** The bodies the bard can carry. */
-export type InstrumentShape = 'lute' | 'flute' | 'drum' | 'harp' | 'gurdy';
+export type InstrumentShape = 'lute' | 'flute' | 'drum' | 'harp' | 'gurdy' | 'bells';
 
 /**
  * Which body each instrument in `core/instruments.ts` is drawn with, keyed by
  * its real id. Until run 349 the shape was picked by string guesses
  * (`'reedflute'`, `'bodhran'`) that matched no id the game uses, so the reed
  * flute and the hand drum were both drawn as lutes. The harp has its own
- * frame since run 351 and the hurdy-gurdy its cranked, keyed box since run
- * 352; the bells are still lute-shaped (their own body is task 270).
+ * frame since run 351, the hurdy-gurdy its cranked, keyed box since run
+ * 352, and the bells their hand-held bell tree since run 354.
  * `bard.test.ts` checks every instrument has an entry here so a new one
  * cannot silently fall through.
  */
@@ -1130,7 +1130,7 @@ export const INSTRUMENT_SHAPES: Readonly<Record<string, InstrumentShape>> = {
   'hand-drum': 'drum',
   harp: 'harp',
   'hurdy-gurdy': 'gurdy',
-  bells: 'lute',
+  bells: 'bells',
 };
 
 /** The body for an instrument id; unknown ids get the lute. */
@@ -1146,9 +1146,59 @@ export function instrumentGeometry(shape: InstrumentShape): InstrumentParts {
   const isFlute = shape === 'flute';
   const isHarp = shape === 'harp';
   const isGurdy = shape === 'gurdy';
+  const isBells = shape === 'bells';
   let length: number;
 
-  if (isGurdy) {
+  if (isBells) {
+    // A ring of bells, carried as a bell tree: a turned handle, a post, and
+    // two crossbars with the bells hung under their ends. The bells are the
+    // whole point, so they are the pale tier (they read as metal against the
+    // timber and the cloak), drawn a little big, and spread wide on the bars
+    // so at twenty pixels the silhouette is a stick with fruit on it rather
+    // than one more plank. Built handle-down in the lute's soundboard plane,
+    // so the lute's carries hold it by the handle's end and show its face.
+    length = 0.56;
+    const handle = boxPart(0.036, 0.15, 0.036, 0.85);
+    parts.push(handle);
+    const knob = boxPart(0.05, 0.025, 0.05, 0.7);
+    translate(knob, 0, -0.01, 0);
+    parts.push(knob);
+    const post = boxPart(0.028, 0.38, 0.028, 0.75);
+    translate(post, 0, 0.15, 0);
+    parts.push(post);
+    const finial = boxPart(0.04, 0.035, 0.04, 0.3);
+    translate(finial, 0, 0.525, 0);
+    parts.push(finial);
+    // [bar y, half-span]: the upper bar wider, like a tree's crown.
+    const bars: [number, number][] = [
+      [0.48, 0.16],
+      [0.31, 0.11],
+    ];
+    for (const [y, half] of bars) {
+      const bar = boxPart(2 * half + 0.03, 0.022, 0.026, 1);
+      translate(bar, 0, y, 0);
+      parts.push(bar);
+      for (const x of [-half, half]) {
+        // A short cord, the bell's crown, the bell flaring down to its lip,
+        // a dark mouth under the lip and the clapper showing below it.
+        const cord = boxPart(0.006, 0.03, 0.006, 1);
+        translate(cord, x, y - 0.03, 0);
+        dark.push(cord);
+        const crown = boxPart(0.024, 0.016, 0.024, 0.8);
+        translate(crown, x, y - 0.046, 0);
+        bright.push(crown);
+        const bell = boxPart(0.082, 0.07, 0.082, 0.42);
+        translate(bell, x, y - 0.116, 0);
+        bright.push(bell);
+        const mouth = boxPart(0.07, 0.006, 0.07, 1);
+        translate(mouth, x, y - 0.12, 0);
+        dark.push(mouth);
+        const clapper = boxPart(0.02, 0.02, 0.02, 0.7);
+        translate(clapper, x, y - 0.14, 0);
+        dark.push(clapper);
+      }
+    }
+  } else if (isGurdy) {
     // A hurdy-gurdy. Its box is waisted like a fiddle's, which on its own
     // would read as a lute again; the two marks that tell it apart are the
     // crank sticking out of the tail and the long keybox riding down the
@@ -1331,7 +1381,7 @@ export function instrumentGeometry(shape: InstrumentShape): InstrumentParts {
     ? // Its back sits where the lute's bowl bottoms out, so slung it lies on
       // the cloak the same way.
       -0.062 + 0.05
-    : isFlute || isDrum || isHarp
+    : isFlute || isDrum || isHarp || isBells
       ? 0
       : -0.062 - (SOUNDBOARD_Z - 1.1 * 0.086);
   const finish = (pieces: BufferGeometry[]): BufferGeometry | null => {

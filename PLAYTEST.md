@@ -122,6 +122,9 @@ practise it):
 - [ ] The hurdy-gurdy (run 352), slung on his back and in his lap: does
   it read as its own instrument, not a lute? The crank at the tail is
   meant to be the tell.
+- [ ] The ring of bells (run 354), slung, busking and in his lap: do the
+  pale bells on the frame read as bells, or (slung on the diagonal) as a
+  rack of crossed sticks? Does it make you want to unlock it?
 
 **Letting a tune go** (with a few of your own tunes saved):
 

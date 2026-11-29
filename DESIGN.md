@@ -1376,3 +1376,9 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   GPU, so a real phone has to settle it (PLAYTEST Round 7). One comment
   fix: `InstrumentParts` described its tiers in lute terms only. NOTHING
   CUT.
+
+- 2026-11-29 (run 354) — Task 270: the Ring of Bells is drawn as a bell
+  tree (handle, post, two crossbars, four pale bells with dark mouths and
+  clappers), in the lute's carries. **v0.6's "each instrument audibly and
+  visibly distinct" is now six of six.** No instrument id falls through to
+  the lute any more (tested). NOTHING CUT.
