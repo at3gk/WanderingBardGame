@@ -1360,3 +1360,19 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   on a throttled phone profile the first visit reaches its first playable
   note in 5.2-5.6 s, over the 5 s line, because of boot CPU, not
   download. Task 261 is the fix. NOTHING CUT.
+
+- 2026-11-29 (run 353, consolidation) — Runs 344-352 were pillar 1's
+  boot work (tasks 261-265: boot marks, far chunks deferred, async shader
+  warm-up where the extension exists, and the AO bake shipped as a
+  dev-time table for the world and the bard) and the instruments' own
+  bodies (tasks 266-269). Drift check clean: no new system, no new
+  runtime dependency, bundle ~983 kB of the 5 MB budget. **Honest status
+  of v0.6's "each instrument audibly and visibly distinct":** five of six
+  now have their own body (lute, reed flute held at the lips, hand drum,
+  open-framed harp, cranked hurdy-gurdy); the Ring of Bells is still
+  drawn with the lute's body, and task 270 is the fix. **Pillar 1:** the
+  headless phone profile is still a little over 5 s to the first
+  credited tap, and the remaining gap is mostly SwiftShader emulating the
+  GPU, so a real phone has to settle it (PLAYTEST Round 7). One comment
+  fix: `InstrumentParts` described its tiers in lute terms only. NOTHING
+  CUT.

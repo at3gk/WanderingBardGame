@@ -1105,9 +1105,9 @@ function discGeometry(radius: number, sides: number): BufferGeometry {
 export interface InstrumentParts {
   /** The timber. Carries the name every headless check looks the shape up by. */
   body: BufferGeometry;
-  /** Soundhole and bridge. */
+  /** The dark tier: sound holes, the lute's bridge, the flute's finger holes, the gurdy's keys and crank handle. */
   dark: BufferGeometry | null;
-  /** Strings and nut. */
+  /** The bright tier: strings, the lute's nut, the gurdy's drones and crank. The drum has neither tier. */
   bright: BufferGeometry | null;
 }
 
@@ -1120,8 +1120,9 @@ export type InstrumentShape = 'lute' | 'flute' | 'drum' | 'harp' | 'gurdy';
  * (`'reedflute'`, `'bodhran'`) that matched no id the game uses, so the reed
  * flute and the hand drum were both drawn as lutes. The harp has its own
  * frame since run 351 and the hurdy-gurdy its cranked, keyed box since run
- * 352; the bells are still lute-shaped (their own body is queued); `bard.test.ts` checks every instrument
- * has an entry here so a new one cannot silently fall through.
+ * 352; the bells are still lute-shaped (their own body is task 270).
+ * `bard.test.ts` checks every instrument has an entry here so a new one
+ * cannot silently fall through.
  */
 export const INSTRUMENT_SHAPES: Readonly<Record<string, InstrumentShape>> = {
   lute: 'lute',

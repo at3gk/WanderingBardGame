@@ -330,6 +330,17 @@ comes precisely from the mechanics this game already bans.
   sound-correctness bug the same way (the drone sat a semitone off Book
   Two's sharp keys). A tune that sounds wrong on a revisit wears away the
   comfort the ritual depends on.
+- **2026-11-29, an unlock should change what you see too (runs 344-352;
+  recorded at the run-353 consolidation).** Rec 7 asks for instruments
+  that are qualitatively distinct and change how the walk feels, not
+  inventory. Until run 349 three of the six unlocks only changed the
+  sound: the bard went on carrying a lute, so finding the reed flute at
+  the fire changed a voice but not the figure the player watches all
+  walk. Runs 349-352 gave five of six their own body and the flute its
+  own playing pose. Nothing about this adds a count, a teaser or a
+  progress mark; it makes an unlock read as a new capability the moment
+  it is carried, which is the A Short Hike feather the recommendation
+  cites. The bells (task 270) close it.
 
 ## Recommendations, ranked by fit
 
