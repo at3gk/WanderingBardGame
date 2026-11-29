@@ -45,8 +45,8 @@ import { INSTRUMENTS } from '../../core/instruments';
  *
  * Plus the Bard's three baked parts (task 265): the cloak, the hat and the
  * instrument's timber. None of them depends on the road or the colours, so
- * one entry each serves every boot. The instrument body has three shapes
- * (lute-family, flute-family, drum-family); all three are listed so a swap
+ * one entry each serves every boot. The instrument body has six shapes
+ * (lute, flute, drum, harp, gurdy, bells); all six are listed so a swap
  * mid-session never casts rays either.
  */
 const SOURCES: Array<() => void> = [
@@ -60,7 +60,7 @@ const SOURCES: Array<() => void> = [
   ...PEBBLE_SEEDS.map((seed) => () => void pebbleGeometry(seed)),
   () => void fallenLogGeometry(LOG_SEED),
   () => void new Bard(createPainterlyGlobals()),
-  ...(['lute', 'flute', 'drum', 'harp', 'gurdy'] as const).map((shape) => () => void instrumentGeometry(shape)),
+  ...(['lute', 'flute', 'drum', 'harp', 'gurdy', 'bells'] as const).map((shape) => () => void instrumentGeometry(shape)),
 ];
 
 function recordAll(): Map<string, Float64Array> {

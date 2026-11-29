@@ -729,6 +729,47 @@ describe('the carried body matches the instrument', () => {
     expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(20);
   });
 
+  it('draws the bells as a bell tree: bells hung wide off a handle, not a lute', () => {
+    expect(instrumentShape('bells')).toBe('bells');
+    // No instrument in the game is left on the lute's body by default.
+    for (const instrument of INSTRUMENTS) {
+      if (instrument.id !== 'lute') expect(instrumentShape(instrument.id), instrument.id).not.toBe('lute');
+    }
+    const parts = instrumentGeometry('bells');
+    const box = (g: BufferGeometry): Box3 => {
+      g.computeBoundingBox();
+      return g.boundingBox!.clone();
+    };
+    const body = box(parts.body);
+    const size = body.getSize(new Vector3());
+    // A stick with crossbars: tall, a hand-span and more across, thin.
+    expect(size.y).toBeGreaterThan(0.5);
+    expect(size.x).toBeGreaterThan(0.3);
+    expect(size.z).toBeLessThan(0.06);
+    // The handle is a handle: the bottom fifth of the timber is narrow.
+    const pos = parts.body.attributes.position;
+    let lowWidth = 0;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getY(i) - body.min.y < 0.12) lowWidth = Math.max(lowWidth, Math.abs(pos.getX(i)));
+    }
+    expect(lowWidth).toBeLessThan(0.03);
+    // The bells are the pale tier, hung out at both sides and deeper than the
+    // frame's 3 cm post (round bodies, not plates), at two heights.
+    const bells = box(parts.bright!);
+    expect(bells.min.x).toBeLessThan(-0.15);
+    expect(bells.max.x).toBeGreaterThan(0.15);
+    expect(bells.getSize(new Vector3()).z).toBeGreaterThan(0.07);
+    const bpos = parts.bright!.attributes.position;
+    const rows = new Set<number>();
+    for (let i = 0; i < bpos.count; i++) {
+      if (Math.abs(bpos.getX(i)) > 0.12) rows.add(Math.round(bpos.getY(i) * 20));
+    }
+    expect(rows.size).toBeGreaterThan(1);
+    // Each bell has a dark mouth and clapper, lowest of all its parts.
+    const mouths = box(parts.dark!);
+    expect(mouths.min.y).toBeLessThan(bells.min.y);
+  });
+
   it('puts that body in the bard\'s hands when the instrument is swapped', () => {
     const bard = new Bard(createPainterlyGlobals());
     const size = (): Vector3 => {
