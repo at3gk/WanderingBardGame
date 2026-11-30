@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { heardOffsetSec, MAX_HEARD_OFFSET_SEC } from './heardClock';
+import {
+  HEARD_OFFSET_SETTLE_MS,
+  heardOffsetSec,
+  MAX_HEARD_OFFSET_SEC,
+  settleHeardOffsetMs,
+} from './heardClock';
 
 describe('heardOffsetSec', () => {
   it('uses outputLatency when the engine reports one', () => {
@@ -33,5 +38,26 @@ describe('heardOffsetSec', () => {
 
   it('passes Bluetooth-sized latencies through unchanged', () => {
     expect(heardOffsetSec({ outputLatency: 0.2 })).toBe(0.2);
+  });
+});
+
+describe('settleHeardOffsetMs', () => {
+  it('ignores wobble within the settle band', () => {
+    expect(settleHeardOffsetMs(32, { outputLatency: 0.04 })).toBe(32);
+    expect(settleHeardOffsetMs(32, { outputLatency: 0.032 + HEARD_OFFSET_SETTLE_MS / 1000 })).toBe(32);
+  });
+
+  it('follows a real change, either way', () => {
+    expect(settleHeardOffsetMs(32, { outputLatency: 0.2 })).toBeCloseTo(200);
+    expect(settleHeardOffsetMs(200, { outputLatency: 0.032 })).toBeCloseTo(32);
+  });
+
+  it('picks up the first real reading after a zero start', () => {
+    expect(settleHeardOffsetMs(0, { outputLatency: 0.032 })).toBeCloseTo(32);
+  });
+
+  it('never leaves the clamp', () => {
+    expect(settleHeardOffsetMs(0, { outputLatency: 9 })).toBe(MAX_HEARD_OFFSET_SEC * 1000);
+    expect(settleHeardOffsetMs(150, null)).toBe(0);
   });
 });

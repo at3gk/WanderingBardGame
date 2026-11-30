@@ -126,6 +126,16 @@ practise it):
   pale bells on the frame read as bells, or (slung on the diagonal) as a
   rack of crossed sticks? Does it make you want to unlock it?
 
+**On the beat through headphones** (run 357; Bluetooth headphones or
+earbuds, any phone):
+
+- [ ] Walk a pinned tune you know. Does each note reach the line as you
+  *hear* the beat, or still visibly ahead of it? Do taps made to the
+  music you hear come up as clean (perfect) more often than before?
+- [ ] Take the headphones out mid-walk (sound moves to the speaker).
+  Does the staff settle back onto the beat within a moment, without a
+  visible jump that throws your timing?
+
 **Letting a tune go** (with a few of your own tunes saved):
 
 - [ ] Is the small × beside each of your tunes noticed but not tempting?

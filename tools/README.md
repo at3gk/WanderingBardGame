@@ -683,3 +683,19 @@ that check. Run with `node tools/make-icons.mjs` whenever the mark itself
 changes in `index.html`'s inline SVG (the two files are meant to stay in
 sync by hand — see the script's own header comment for the shared
 coordinate constants).
+
+## `heard-clock.mjs`
+
+Task 274's check that the beat clock follows the ear. Fakes
+`AudioContext.outputLatency` at 0.2 s (an init script, so the game reads
+it like a Bluetooth headset), starts the walk's tune, then taps each note
+at its *heard* moment — `ctx.currentTime − anchor − 0.2 s`, computed by the
+tool, not read from `tuneNowMs`, so the game is not graded with its own
+answer. The last stretch before each note is spun on the main thread
+(timers slip tens of ms under SwiftShader; the audio clock runs on its own
+thread). Prints the offset the game picked up, how far the judge's clock
+sat from the ear, and how many taps were judged perfect; exits 1 if the
+offset is wrong, the judge is >5 ms off the ear, or <80% were perfect.
+Run 357: 8/8 perfect; on the pre-change build 0/13 (judge 200 ms ahead).
+Needs `vite preview` on 4173.
+
