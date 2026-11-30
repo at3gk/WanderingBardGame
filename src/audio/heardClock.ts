@@ -12,7 +12,8 @@
  * must not be able to throw the staff off by seconds.
  *
  * Pure: takes anything shaped like an AudioContext, so it tests headless.
- * Not wired yet (task 274 subtracts it in `tuneNowMs`).
+ * `RoadStage.tuneNowMs` subtracts it (task 274): read when a tune is
+ * anchored, and re-checked every frame through `settleHeardOffsetMs`.
  */
 
 export interface LatencyReport {
@@ -36,4 +37,26 @@ export function heardOffsetSec(ctx: LatencyReport | null | undefined): number {
       ? ctx.baseLatency
       : 0;
   return Math.min(MAX_HEARD_OFFSET_SEC, raw);
+}
+
+/**
+ * How far a fresh reading must move before the beat clock follows it, in
+ * ms. Big enough that `outputLatency`'s small frame-to-frame wobble never
+ * nudges the staff; small enough that a headphone swap (tens to hundreds
+ * of ms) or the first real reading after audio starts flowing is picked up
+ * within a frame.
+ */
+export const HEARD_OFFSET_SETTLE_MS = 15;
+
+/**
+ * The offset the beat clock should use now, given the one it has been
+ * using. Returns `currentMs` unchanged unless the context's report has
+ * moved by more than `HEARD_OFFSET_SETTLE_MS`.
+ */
+export function settleHeardOffsetMs(
+  currentMs: number,
+  ctx: LatencyReport | null | undefined,
+): number {
+  const fresh = heardOffsetSec(ctx) * 1000;
+  return Math.abs(fresh - currentMs) > HEARD_OFFSET_SETTLE_MS ? fresh : currentMs;
 }

@@ -36,6 +36,11 @@
  * measurable amount over a session and a rhythm game is where that is
  * audible, so having a single answer to "what time is it in this tune"
  * matters more here than anywhere else in the codebase.
+ *
+ * The audio clock is the time sound is *computed*, not heard: the speaker
+ * plays it `outputLatency` later (~40 ms on a desktop, 150-250 ms on
+ * Bluetooth). `tuneNowMs` subtracts that (audio/heardClock.ts), so the
+ * staff and the judge follow the ear rather than running ahead of it.
  */
 
 import { Group, Scene, Vector3 } from 'three';
@@ -187,6 +192,7 @@ import { ambienceBusGain, melodyGain, musicBusGain, type MixInput } from '../aud
 import { AUDIO_MANIFEST } from '../audio/manifest';
 import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
+import { heardOffsetSec, settleHeardOffsetMs } from '../audio/heardClock';
 import { bootMark } from '../core/bootMarks';
 
 /** Metres per second at a comfortable walk. */
@@ -381,6 +387,15 @@ export class RoadStage implements Stage {
    * silently stayed on the simulation clock for the rest of the tune.
    */
   private tuneAnchorSec = Number.NaN;
+  /**
+   * How far the ear trails `ctx.currentTime`, in ms (audio/heardClock.ts).
+   * `tuneNowMs` subtracts it so a note crosses the hit line — and is judged
+   * — when the backing's beat under it is *heard*, not when it is computed.
+   * Read when a tune is anchored, re-checked every frame in `updateAudio`
+   * (a headphone swap changes it; `outputLatency` often reads 0 until audio
+   * has flowed). 0 with no audio: the simulation clock has no speaker.
+   */
+  private heardOffsetMs = 0;
   /** Key of the tune now playing, so the backing stays in it (null: keyless Book One). */
   private tuneKey: KeySignature | null = null;
   private creditedCoins = 0;
@@ -1146,7 +1161,7 @@ export class RoadStage implements Stage {
     this.rehearsalSong = song;
     this.walkTune = null;
     this.tuneSimMs = 0;
-    this.tuneAnchorSec = this.ctx ? this.ctx.currentTime + 0.2 : Number.NaN;
+    this.anchorNewTune(0.2);
     this.rehearsalEndMs =
       this.beats[this.beats.length - 1].hitTimeMs + lateWindowMs() + BUSK_TAIL_MS;
 
@@ -1355,7 +1370,7 @@ export class RoadStage implements Stage {
     this.creditedCoins = 0;
     this.creditedDelight = 0;
     this.tuneSimMs = 0;
-    this.tuneAnchorSec = this.ctx ? this.ctx.currentTime + 0.2 : Number.NaN;
+    this.anchorNewTune(0.2);
     this.buskEndMs = this.beats[this.beats.length - 1].hitTimeMs + lateWindowMs() + BUSK_TAIL_MS;
 
     this.tuneNotesPerPass = song.notes.length;
@@ -1480,9 +1495,29 @@ export class RoadStage implements Stage {
 
   private tuneNowMs(): number {
     if (this.ctx && Number.isFinite(this.tuneAnchorSec)) {
-      return (this.ctx.currentTime - this.tuneAnchorSec) * 1000;
+      return (this.ctx.currentTime - this.tuneAnchorSec) * 1000 - this.heardOffsetMs;
     }
     return this.tuneSimMs;
+  }
+
+  /**
+   * Anchor a new tune on the audio clock, `leadSec` ahead of now. Reads the
+   * heard offset fresh, since a new tune is the natural moment to re-trust
+   * whatever the output path currently reports.
+   */
+  private anchorNewTune(leadSec: number): void {
+    this.heardOffsetMs = heardOffsetSec(this.ctx) * 1000;
+    this.tuneAnchorSec = this.ctx ? this.ctx.currentTime + leadSec : Number.NaN;
+  }
+
+  /**
+   * Re-anchor the audio clock so `tuneNowMs` reads exactly `tuneSimMs` —
+   * the tune keeps the time it has been flying on, offset and all.
+   */
+  private anchorToSimClock(): void {
+    if (!this.ctx) return;
+    this.heardOffsetMs = heardOffsetSec(this.ctx) * 1000;
+    this.tuneAnchorSec = this.ctx.currentTime - (this.tuneSimMs + this.heardOffsetMs) / 1000;
   }
 
   // --- the walk's tune ----------------------------------------------------
@@ -1519,7 +1554,7 @@ export class RoadStage implements Stage {
     this.performance = createPerformance();
     this.tuneMode = 'walk';
     this.tuneSimMs = 0;
-    this.tuneAnchorSec = this.ctx ? this.ctx.currentTime + 0.2 : Number.NaN;
+    this.anchorNewTune(0.2);
 
     this.tuneNotesPerPass = song.notes.length;
     this.refreshLeads();
@@ -2765,7 +2800,7 @@ export class RoadStage implements Stage {
         // A busk already running keeps its clock: the anchor is set so that
         // the audio clock agrees with the simulation clock the notes have
         // been flying on, rather than restarting the tune.
-        this.tuneAnchorSec = ctx.currentTime - this.tuneSimMs / 1000;
+        this.anchorToSimClock();
       }
       if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
     } catch {
@@ -2843,6 +2878,9 @@ export class RoadStage implements Stage {
       weather: mix.weather,
     });
     this.ambience?.update(ctx.currentTime);
+    // The ear's lag, re-checked every frame but only followed when it moves
+    // by more than the settle band — see audio/heardClock.ts.
+    this.heardOffsetMs = settleHeardOffsetMs(this.heardOffsetMs, ctx);
     // Ducked, not fixed: as the arrangement fills, the outdoors steps back;
     // when the bard stops playing, the outdoors comes up. Safe every frame —
     // setMasterGain no-ops on sub-1e-4 changes.
@@ -3056,7 +3094,7 @@ export class RoadStage implements Stage {
     // touching anything a player would experience differently.
     if (options.phase === 'busking' && this.performance) {
       this.tuneSimMs = beatIntervalMs(this.tuneBpm) * 3;
-      if (this.ctx) this.tuneAnchorSec = this.ctx.currentTime - this.tuneSimMs / 1000;
+      this.anchorToSimClock();
       this.notes.update(this.tuneNowMs());
     }
     // Land the pose and the framing, rather than starting them easing.
