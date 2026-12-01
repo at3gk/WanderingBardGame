@@ -136,6 +136,13 @@ earbuds, any phone):
   Does the staff settle back onto the beat within a moment, without a
   visible jump that throws your timing?
 
+**Taps on a slow phone** (run 360; an older or busy phone, ideally one
+where the road stutters a little):
+
+- [ ] Walk a tune you know well. Do taps feel judged where your finger
+  landed, even in the moments the road hitches? Do clean (perfect) taps
+  come up about as often as on a fast phone?
+
 **Letting a tune go** (with a few of your own tunes saved):
 
 - [ ] Is the small × beside each of your tunes noticed but not tempting?
