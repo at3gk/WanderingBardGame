@@ -699,3 +699,15 @@ offset is wrong, the judge is >5 ms off the ear, or <80% were perfect.
 Run 357: 8/8 perfect; on the pre-change build 0/13 (judge 200 ms ahead).
 Needs `vite preview` on 4173.
 
+
+## `input-lag.mjs`
+
+Task 277's check that a tap is judged where the finger landed, not where
+a busy frame let its handler run. For each note it builds the
+`PointerEvent` at the note's heard moment (so `event.timeStamp` is the
+touch), holds the main thread 150 ms (a busy frame: the event waits in
+the queue), then dispatches it. The heard moment comes from
+`ctx.currentTime`, the anchor and `heardOffsetMs`, not from the judge's
+clock. Exits 1 if <80% of the queued taps were perfect. Run 360: 11/11
+perfect; on the pre-change build 0/11 (every tap judged 150 ms late).
+Needs `vite preview` on 4173.

@@ -15,7 +15,8 @@
  * all (an older engine's epoch-based `timeStamp`, a synthetic event, a
  * clock mismatch) and reads 0: the status quo, never a guess.
  *
- * Pure and unwired (task 276); task 277 passes the event into `tap()`.
+ * Pure (task 276). Wired in task 277: `RoadStage`'s pointer and key handlers
+ * pass this into `tap()`, and `playNote()` judges at `tuneNowMs() - lag`.
  */
 
 /** The most a tap will ever be moved back toward the touch, in ms. */

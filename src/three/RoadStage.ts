@@ -194,6 +194,7 @@ import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
 import { heardOffsetSec, settleHeardOffsetMs } from '../audio/heardClock';
 import { bootMark } from '../core/bootMarks';
+import { inputLagMs } from '../core/inputLag';
 
 /** Metres per second at a comfortable walk. */
 const WALK_SPEED = 2.2;
@@ -499,7 +500,7 @@ export class RoadStage implements Stage {
     // `isPrimaryContact` so this guarantee is unit-tested, not just DOM
     // wiring nobody can assert against.)
     if (!isPrimaryContact(event)) return;
-    this.tap();
+    this.tap(inputLagMs(performance.now(), event.timeStamp));
   };
   private readonly onKeyDown = (event: KeyboardEvent) => {
     // "Any key" excludes the ones the browser needs: Tab still moves focus
@@ -507,7 +508,7 @@ export class RoadStage implements Stage {
     // somebody cannot get out of.
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === 'Tab') return;
-    this.tap();
+    this.tap(inputLagMs(performance.now(), event.timeStamp));
   };
   private readonly onPageHide = () => this.persist();
 
@@ -1070,8 +1071,12 @@ export class RoadStage implements Stage {
    * Every tap starts the audio if it has not started, because a browser
    * only hands out an AudioContext inside a gesture and this is the only
    * gesture the game has.
+   *
+   * `lagMs` is how long the event waited in the queue before this handler
+   * ran (core/inputLag.ts, task 277): a note is judged where the finger
+   * landed, not where a busy frame let the handler catch up.
    */
-  private tap(): void {
+  private tap(lagMs = 0): void {
     this.startAudio();
     // A held moment answers first: while the road is holding on a vista or
     // on somebody met there is no tune running, and the tap means "walk on".
@@ -1100,7 +1105,7 @@ export class RoadStage implements Stage {
       this.hud.showPage(this.composeTonightsPage());
       return;
     }
-    if (this.performance) this.playNote();
+    if (this.performance) this.playNote(lagMs);
   }
 
   /**
@@ -1247,10 +1252,12 @@ export class RoadStage implements Stage {
     this.hud.say(line, 12);
   }
 
-  private playNote(): void {
+  private playNote(lagMs: number): void {
     const performance = this.performance;
     if (!performance) return;
-    const now = this.tuneNowMs();
+    // Judged at the touch, not at dispatch. The pluck below still sounds
+    // now: the ear can't be sent back in time, only the judge.
+    const now = this.tuneNowMs() - lagMs;
     const beat = pickBeat(performance, this.beats, now);
     // A tap between notes is not charged and not answered. There is no
     // penalty for drumming along, and no sound either — a click with no
