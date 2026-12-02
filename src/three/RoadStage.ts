@@ -643,7 +643,7 @@ export class RoadStage implements Stage {
     }
     this.hud.setMode(this.journey.phase === 'resting' ? 'resting' : 'walking');
     if (this.journey.phase === 'resting') this.makeCamp();
-    this.collectIdle();
+    const welcomeBack = this.collectIdle();
     // After the camp, which is where an unlock is named and where the case
     // therefore gains its entries.
     this.refreshCase();
@@ -662,6 +662,12 @@ export class RoadStage implements Stage {
     ) {
       this.sayRoadAside();
     }
+    // The welcome-back line (retention rec 5) follows whatever is up — the
+    // greeting at a trailhead, tonight's camp line at the fire — instead of
+    // being replaced by it in this same frame (task 280). Raised before the
+    // tune, so the walk's instruction finds the slot taken and stands down:
+    // a player with an open case to come back to has played before.
+    if (welcomeBack) this.hud.sayAfter(welcomeBack, 11);
 
     // A day loaded mid-road opens with its tune already in the air: the
     // constructor never goes through `setPhase`, so the walk's tune has to
@@ -1587,6 +1593,9 @@ export class RoadStage implements Stage {
       this.hud.say(this.pendingAsk.line, 8);
     } else if (!this.everHinted) {
       this.everHinted = true;
+      // A coming back already holds the one waiting slot with its welcome
+      // (task 280); the instruction is for a first visit, so it yields.
+      if (this.hud.hasWaitingLine) return;
       // `sayAfter`, not `say` (task 279): on a first visit the constructor
       // raises this tune and then greets the road in the same frame, and a
       // plain `say` here was replaced before anyone could read it. The
@@ -2343,18 +2352,23 @@ export class RoadStage implements Stage {
    *
    * Collected once, at boot, and the open-case record is cleared the moment
    * it pays out so a crash between here and the next save cannot pay twice.
+   *
+   * Returns the welcome-back line rather than saying it (task 280): the
+   * constructor says it *after* the road's greeting, with `sayAfter`, so
+   * neither eats the other. Said here, the greeting replaced it in the same
+   * frame and a player coming back to a new day never read it.
    */
-  private collectIdle(): void {
+  private collectIdle(): string | null {
     const yielded = idleYield(loadIdle(), Date.now());
     saveIdle(null);
-    if (yielded.coins <= 0 && yielded.delight <= 0) return;
+    if (yielded.coins <= 0 && yielded.delight <= 0) return null;
     this.journey = earn(this.journey, yielded.coins, yielded.delight);
     const line = describeIdleYield(yielded);
     // Tagged, not counted: tonight's page reads this kind back to open with
     // a welcome (campfirePage's WELCOME_LINE), and the tag is all it reads.
     this.journey = recordEntry(this.journey, { kind: IDLE_JOURNAL_KIND, line });
     this.hud.setCoins(this.journey.coins);
-    this.hud.say(line, 11);
+    return line;
   }
 
   /**

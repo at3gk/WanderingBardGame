@@ -1299,6 +1299,11 @@ export class Hud {
     this.applyJournal(this.journal.sayAfter(line, holdSec));
   }
 
+  /** True while a `sayAfter` line is waiting behind the current one. */
+  get hasWaitingLine(): boolean {
+    return this.journal.pending !== null;
+  }
+
   private showJournalLine(line: string): void {
     this.journalLine.textContent = line;
     this.journalBox.style.opacity = '1';

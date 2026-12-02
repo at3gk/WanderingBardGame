@@ -1382,3 +1382,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   clappers), in the lute's carries. **v0.6's "each instrument audibly and
   visibly distinct" is now six of six.** No instrument id falls through to
   the lute any more (tested). NOTHING CUT.
+- 2026-12-02 (run 363) — Task 280: the welcome-back line (retention rec
+  5) is said after the road's greeting instead of being replaced by it;
+  on a coming-back visit the walk's first-visit instruction stands down
+  (the player has played before). NOTHING CUT.

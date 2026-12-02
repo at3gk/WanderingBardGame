@@ -723,3 +723,14 @@ walk's instruction ("Tap as each note reaches the barline …") never shows.
 Run 362: greeting at 0.0 s, instruction at 5.2 s, card down at 14.4 s; on
 the pre-change build only the greeting ever showed (run 361's finding).
 Needs `vite preview` on 4173.
+
+Task 280 added two things. `RETURNING=1` seeds a case left open three
+hours ago, so the visit is a coming back at the trailhead; it then exits 1
+if the welcome-back line ("You were away …") never shows, and does not
+require the instruction (a player with an open case has played before).
+Run 363: greeting 0.0 s, welcome 5.4 s, card down 16.4 s; on the
+pre-change build the welcome never showed. And every `hud.say` after boot
+that replaces a line still inside its hold is logged as a `REPLACED` row
+with the seconds it had left. `SECONDS=180` untapped on the headless phone
+reached no stop (0 replaced), so runtime collisions were audited from the
+code (task 280's done-note).
