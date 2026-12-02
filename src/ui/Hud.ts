@@ -27,6 +27,7 @@ import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
 import type { HudBox, HudChrome, SafeAreaInsets } from './hudLayout';
 import { bookCapacity, bookPage, hudChrome, instrumentCaseBox, orderBookRows, songBookBox } from './hudLayout';
+import { JournalSlot, type JournalChange } from './journalSlot';
 
 /**
  * The keepsake mark. A six-petalled thing at text size — a pressed flower,
@@ -307,7 +308,7 @@ export class Hud {
   private coinsAttention = 0;
   private instrumentAttention = 0;
   private songAttention = 0;
-  private journalHold = 0;
+  private readonly journal = new JournalSlot();
   /** Last sky colour the wash was built from, quantised. See `setTone`. */
   private toneKey = -1;
 
@@ -1283,9 +1284,30 @@ export class Hud {
    */
   say(line: string, holdSec = DEFAULT_HOLD_SEC): void {
     if (typeof line !== 'string' || line === '') return;
+    this.journal.say(holdSec);
+    this.showJournalLine(line);
+  }
+
+  /**
+   * Put a line in the journal *after* the one that is up (task 279): shown
+   * now if the card is down, otherwise when the current line's hold runs
+   * out. A later `say` that replaces the current line leaves it waiting
+   * rather than lost. One waiting slot, not a queue (see `JournalSlot`).
+   */
+  sayAfter(line: string, holdSec = DEFAULT_HOLD_SEC): void {
+    if (typeof line !== 'string' || line === '') return;
+    this.applyJournal(this.journal.sayAfter(line, holdSec));
+  }
+
+  private showJournalLine(line: string): void {
     this.journalLine.textContent = line;
-    this.journalHold = Math.max(0.5, holdSec);
     this.journalBox.style.opacity = '1';
+  }
+
+  private applyJournal(change: JournalChange): void {
+    if (!change) return;
+    if (change.kind === 'show') this.showJournalLine(change.line);
+    else this.journalBox.style.opacity = '0';
   }
 
   /**
@@ -1334,7 +1356,7 @@ export class Hud {
 
   /** Take the card down early, when the moment it described has passed. */
   clearSay(): void {
-    this.journalHold = 0;
+    this.journal.clear();
     this.journalBox.style.opacity = '0';
   }
 
@@ -1367,10 +1389,7 @@ export class Hud {
     if (before || this.coinsAttention > 0 || this.instrumentAttention > 0 || this.songAttention > 0)
       this.applyOpacity();
 
-    if (this.journalHold > 0) {
-      this.journalHold -= step;
-      if (this.journalHold <= 0) this.journalBox.style.opacity = '0';
-    }
+    this.applyJournal(this.journal.tick(step));
 
     if (this.caseHold > 0) {
       this.caseHold -= step;
