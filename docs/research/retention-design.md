@@ -341,6 +341,18 @@ comes precisely from the mechanics this game already bans.
   progress mark; it makes an unlock read as a new capability the moment
   it is carried, which is the A Short Hike feather the recommendation
   cites. The bells (task 270) close it.
+- **2026-12-02, a line that is said is not a line that is read (runs
+  355-363; recorded at the run-364 consolidation).** Rec 5's
+  welcome-back line shipped long ago, was unit-tested, and was never
+  seen: `collectIdle` said it at boot and the road's greeting replaced it
+  in the same frame (task 280). The walk's one instruction had the same
+  fate on a first visit (task 279). Both were found only by playing the
+  visit (`tools/first-words.mjs`, `RETURNING=1` for a coming back) and
+  logging what reached the card. So a returning-player check of any
+  spoken line is done by playing that return, not by reading the code
+  that says it. The fix kept the journal one voice: a single waiting slot
+  (`JournalSlot`), not a queue, because a queue is a log, and a log of
+  missed lines is the guilt copy this game refuses.
 
 ## Recommendations, ranked by fit
 

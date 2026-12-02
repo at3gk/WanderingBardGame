@@ -377,6 +377,11 @@ quality toggle, touch-target audit). The build has grown from the ~815 kB
 recommendation 4 quotes to ~955 kB (276 kB over the wire), still a fifth
 of the 5 MB pillar. 8 is the only open item.
 
+Status at run 364: 1-8 shipped or closed as far as headless goes. The
+build is ~986 kB (~294 kB gzipped), a fifth of the budget. New since 353
+and not in the list above: taps judged at the heard beat and at the
+touch's own timestamp (tasks 272-277, see the dated finding below).
+
 ### Separate track (store/native — needs a human first)
 
 - **Google Play via TWA** is the cheap, honest path *if ever wanted*:
@@ -495,6 +500,20 @@ of the 5 MB pillar. 8 is the only open item.
   profile `world-stream` 0.50-0.55 s → 0.27-0.36 s (target 0.25 s, not
   quite). Lesson: before optimising a hot deterministic function, ask
   whether its output can be shipped instead of computed.
+- 2026-12-02 (runs 355-360, tasks 272-277, recorded at the run-364
+  consolidation): **on a phone, the judge has two clocks to get right,
+  and this note didn't predict either.** (a) The audio clock is when sound
+  is computed, not heard: `outputLatency` is ~40 ms on a desktop and
+  150-250 ms on Bluetooth and many Android phones, past the tap window,
+  so the staff ran ahead of the ear. `tuneNowMs` now subtracts the heard
+  offset (clamped to 0.3 s, re-settled per frame). (b) A tap waits in the
+  event queue behind the frame being drawn (74-144 ms measured headless),
+  so it was judged late; the handler now judges at `event.timeStamp`
+  (clamped to 200 ms). Headless proofs: `tools/heard-clock.mjs` 8/8 vs
+  0/13, `tools/input-lag.mjs` 11/11 vs 0/11. Lesson: on mobile, "the
+  game feels off" can be two honest latencies stacking, and each is a
+  number the browser already reports. Whether it feels right on a real
+  phone with real headphones is a PLAYTEST Round 7 question.
 
 ## Blocked on human
 

@@ -7,9 +7,12 @@ endless road through drifting scenery. One tap, no login, no fail state.
 
 **How to play:** tap (or press any key) as each note reaches the barline.
 On a first visit the road says its name, and then the journal says the
-same thing. Nothing can be
-failed — a missed note just passes. Coming back after a while, the road
-says its name and then what the case caught while you were away.
+same thing. Nothing can be failed — a missed note just passes. Coming
+back after a while, the road says its name and then what the case caught
+while you were away. Tap to what you *hear*: the notes follow the sound
+as it reaches your ears (Bluetooth headphones included, where the browser
+reports their delay), and a tap counts where your finger landed even if
+the phone was busy drawing a frame.
 
 The teaching is the part that makes it more than a rhythm game. The lane
 the notes scroll along **is a treble staff**, and every note is drawn where

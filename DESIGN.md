@@ -1386,3 +1386,19 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   5) is said after the road's greeting instead of being replaced by it;
   on a coming-back visit the walk's first-visit instruction stands down
   (the player has played before). NOTHING CUT.
+- 2026-12-02 (run 364, consolidation) — Runs 354-363 added no system and
+  no runtime dependency. Since 353: the bells' body (270, six of six
+  instruments now drawn distinct); the judge follows the ear and the
+  finger (272-277: the beat clock subtracts the audio output latency,
+  clamped to 0.3 s, and a tap is judged at its event timestamp, clamped
+  to 200 ms; both are readings the browser already gives, so the one
+  core mechanic is unchanged, only judged more fairly on phones and
+  Bluetooth); and the journal gained one waiting slot (279-280:
+  `Hud.sayAfter`, one line behind the current one, never a queue), so a
+  first visit reads the greeting and then the instruction, and a coming
+  back reads the greeting and then its welcome. The core mechanic as
+  written above still describes the game. One tidy: the instruction's
+  stand-down in `startWalkingTune` was an early `return` as the
+  function's last statement, now a plain condition so later code can't be
+  skipped by it. README's how-to-play says to tap to what you hear.
+  Bundle ~986 kB of 5 MB. NOTHING CUT.

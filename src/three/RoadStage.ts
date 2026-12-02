@@ -1593,19 +1593,20 @@ export class RoadStage implements Stage {
       this.hud.say(this.pendingAsk.line, 8);
     } else if (!this.everHinted) {
       this.everHinted = true;
-      // A coming back already holds the one waiting slot with its welcome
-      // (task 280); the instruction is for a first visit, so it yields.
-      if (this.hud.hasWaitingLine) return;
       // `sayAfter`, not `say` (task 279): on a first visit the constructor
       // raises this tune and then greets the road in the same frame, and a
       // plain `say` here was replaced before anyone could read it. The
       // greeting goes first (the shared-road moment); the instruction
       // follows when its hold ends, and survives any line that lands in
-      // between.
-      this.hud.sayAfter(
-        'Tap as each note reaches the barline — the tune is what keeps the walk going. Nothing here can be failed.',
-        9,
-      );
+      // between. A coming back already holds the one waiting slot with its
+      // welcome (task 280); the instruction is for a first visit, so it
+      // yields rather than displace it.
+      if (!this.hud.hasWaitingLine) {
+        this.hud.sayAfter(
+          'Tap as each note reaches the barline — the tune is what keeps the walk going. Nothing here can be failed.',
+          9,
+        );
+      }
     }
   }
 
