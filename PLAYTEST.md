@@ -151,6 +151,11 @@ genuinely first visit, and someone who has never seen the game):
   Did they read the instruction before they started tapping, or had they
   already worked it out (or given up)? Is five seconds of the name too
   long to wait for the one line that says what to do?
+- [ ] Coming back (run 363; play a while, close the tab at least an hour,
+  reopen it next morning): the road's name shows first, then about five
+  seconds later "You were away …; the case has … coins in it". Did they
+  see the welcome? Does it feel like the road saying hello, or like a
+  bill being read out?
 
 **Letting a tune go** (with a few of your own tunes saved):
 
