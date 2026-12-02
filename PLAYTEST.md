@@ -143,6 +143,15 @@ where the road stutters a little):
   landed, even in the moments the road hitches? Do clean (perfect) taps
   come up about as often as on a fast phone?
 
+**The first few seconds** (run 362; a private/incognito tab, so it is a
+genuinely first visit, and someone who has never seen the game):
+
+- [ ] The road says its name first ("…, this morning."), then about five
+  seconds later the journal says to tap as each note reaches the barline.
+  Did they read the instruction before they started tapping, or had they
+  already worked it out (or given up)? Is five seconds of the name too
+  long to wait for the one line that says what to do?
+
 **Letting a tune go** (with a few of your own tunes saved):
 
 - [ ] Is the small × beside each of your tunes noticed but not tempting?

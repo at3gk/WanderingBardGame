@@ -711,3 +711,15 @@ the queue), then dispatches it. The heard moment comes from
 clock. Exits 1 if <80% of the queued taps were perfect. Run 360: 11/11
 perfect; on the pre-change build 0/11 (every tap judged 150 ms late).
 Needs `vite preview` on 4173.
+
+
+## `first-words.mjs`
+
+Task 279's check that a first visit is told how to play. Fresh context
+(a first visit: empty storage), 390×844 touch viewport, built game. Polls
+the journal every 100 ms for `SECONDS` (default 30) and logs each line as
+it becomes visible, with its time. Exits 1 if the road's greeting or the
+walk's instruction ("Tap as each note reaches the barline …") never shows.
+Run 362: greeting at 0.0 s, instruction at 5.2 s, card down at 14.4 s; on
+the pre-change build only the greeting ever showed (run 361's finding).
+Needs `vite preview` on 4173.

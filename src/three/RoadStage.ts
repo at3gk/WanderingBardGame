@@ -648,24 +648,26 @@ export class RoadStage implements Stage {
     // therefore gains its entries.
     this.refreshCase();
     this.refreshSongbook();
-    // A day loaded mid-road opens with its tune already in the air: the
-    // constructor never goes through `setPhase`, so the walk's tune has to
-    // be raised here or the road is silent until the first stop.
-    if (this.journey.phase === 'walking') this.startWalkingTune();
-    bootMark('hud-tune');
-
     // The road introduces itself, once, at the trailhead. Everyone opening
     // the tab today is standing on this same named road — which is the only
     // sharedness this game wants: a place held in common, with nothing to
     // compare and nobody to be behind. Said at the start of the walk rather
     // than on a resume, because a name that arrives eight hundred metres in
-    // is an interruption, not a greeting.
+    // is an interruption, not a greeting. Said *before* the tune is raised
+    // (task 279): the walk's instruction is queued behind whatever line is
+    // up, so the greeting reads first and the instruction follows it.
     if (
       (this.journey.phase === 'waking' || this.journey.phase === 'walking') &&
       this.journey.s < 50
     ) {
       this.sayRoadAside();
     }
+
+    // A day loaded mid-road opens with its tune already in the air: the
+    // constructor never goes through `setPhase`, so the walk's tune has to
+    // be raised here or the road is silent until the first stop.
+    if (this.journey.phase === 'walking') this.startWalkingTune();
+    bootMark('hud-tune');
 
     app.renderer.domElement.addEventListener('pointerdown', this.onPointerDown);
     window.addEventListener('keydown', this.onKeyDown);
@@ -1585,7 +1587,13 @@ export class RoadStage implements Stage {
       this.hud.say(this.pendingAsk.line, 8);
     } else if (!this.everHinted) {
       this.everHinted = true;
-      this.hud.say(
+      // `sayAfter`, not `say` (task 279): on a first visit the constructor
+      // raises this tune and then greets the road in the same frame, and a
+      // plain `say` here was replaced before anyone could read it. The
+      // greeting goes first (the shared-road moment); the instruction
+      // follows when its hold ends, and survives any line that lands in
+      // between.
+      this.hud.sayAfter(
         'Tap as each note reaches the barline — the tune is what keeps the walk going. Nothing here can be failed.',
         9,
       );
