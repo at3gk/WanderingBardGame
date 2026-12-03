@@ -734,3 +734,16 @@ that replaces a line still inside its hold is logged as a `REPLACED` row
 with the seconds it had left. `SECONDS=180` untapped on the headless phone
 reached no stop (0 replaced), so runtime collisions were audited from the
 code (task 280's done-note).
+
+## `festival-lines.mjs`
+
+Task 282's check that the festival set's per-song line is read before the
+next song's title. A real festival eve takes thirteen campfires, so the
+tool drives the stage directly: it raises one rehearsal, fakes a two-song
+set from it, and cuts each song 3 s after its title shows (no taps, so the
+line is the gentlest one). Polls the journal every 100 ms for 30 s. Exits
+1 if no song line shows, if no title follows it, or if a song line is
+replaced inside its hold. Run 365: title 0.0 s, line 3.3 s, next title
+9.2 s, closing line 12.5 s, 0 replaced; on the pre-change build the line
+was replaced in the same frame (6.0 s of hold left) and never showed.
+Needs `vite preview` on 4173.

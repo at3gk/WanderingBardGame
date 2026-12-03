@@ -3,6 +3,8 @@ import {
   BOOK_TWO_INVITATION,
   BOOK_TWO_JOURNAL_LINE,
   FESTIVAL_CHOICE,
+  FESTIVAL_BREATH_SEC,
+  FESTIVAL_LINE_HOLD_SEC,
   FESTIVAL_SET_MAX,
   festivalArrival,
   festivalClosingLine,
@@ -82,5 +84,16 @@ describe('the festival’s words', () => {
     const keys = new Set(BOOK_TWO_SONGS.map((s) => s.key));
     expect(text).toContain(`${words[BOOK_TWO_SONGS.length]} tunes`);
     expect(text).toContain(`${words[keys.size]} true keys`);
+  });
+});
+
+describe('the breath between festival songs (task 282)', () => {
+  it('is never shorter than the line it waits on, so the next title follows the line', () => {
+    expect(FESTIVAL_LINE_HOLD_SEC).toBeGreaterThan(0);
+    expect(FESTIVAL_BREATH_SEC).toBeGreaterThanOrEqual(FESTIVAL_LINE_HOLD_SEC);
+  });
+
+  it('stays a breath, not a wait: under ten seconds', () => {
+    expect(FESTIVAL_BREATH_SEC).toBeLessThan(10);
   });
 });

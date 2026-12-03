@@ -12,7 +12,9 @@ back after a while, the road says its name and then what the case caught
 while you were away. Tap to what you *hear*: the notes follow the sound
 as it reaches your ears (Bluetooth headphones included, where the browser
 reports their delay), and a tap counts where your finger landed even if
-the phone was busy drawing a frame.
+the phone was busy drawing a frame. At the festival the bard plays up to
+three songs; after each one the journal says how it went, and the fire
+waits a breath before the next (tap to raise it sooner).
 
 The teaching is the part that makes it more than a rhythm game. The lane
 the notes scroll along **is a treble staff**, and every note is drawn where

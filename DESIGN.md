@@ -1402,3 +1402,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   function's last statement, now a plain condition so later code can't be
   skipped by it. README's how-to-play says to tap to what you hear.
   Bundle ~986 kB of 5 MB. NOTHING CUT.
+- 2026-12-03 (run 365, task 282) — A breath between festival songs. Each song's
+  line now holds 6 s and the fire waits 6 s (`FESTIVAL_BREATH_SEC`, never
+  shorter than the hold) before raising the next title, instead of
+  raising it in the same frame and replacing the line unread. Chosen over
+  `sayAfter`-ing the title because a title that lands mid-song names a
+  tune already playing; a breath is also what a real set has. A tap in
+  the breath raises the next song at once. Praise-shaped line unchanged.
+  NOTHING CUT.
