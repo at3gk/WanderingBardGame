@@ -747,3 +747,16 @@ replaced inside its hold. Run 365: title 0.0 s, line 3.3 s, next title
 9.2 s, closing line 12.5 s, 0 replaced; on the pre-change build the line
 was replaced in the same frame (6.0 s of hold left) and never showed.
 Needs `vite preview` on 4173.
+
+## `play-stretch.mjs`
+
+Task 283's way of choosing the next queue: play a stretch of the built
+game as a first-time player (fresh storage, 390x844 touch viewport) with a
+tapper that answers each note at the barline. Logs every journal line with
+its word count and time, every phase change, and the performance's
+hits/misses/perfects when each line went up. `SECONDS=120` by default;
+`SHOTS=1` writes `jNN.png` after each journal change. Always exits 0 — it
+is for reading, not gating. Under SwiftShader, busy frames make the tapper
+miss notes, so its miss count is harness noise. Run 366: greeting 0.0 s,
+instruction 5.3 s, busk 39 s, a 48-word busk line held 8.8 s at 82 s.
+Needs `vite preview` on 4173.

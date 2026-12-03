@@ -1,0 +1,69 @@
+// Play a stretch of the built game as a first-time player would (task 283):
+// a fresh visit on a phone viewport, a tapper that answers every note as it
+// reaches the barline, and a log of every journal line (with its word count),
+// every phase change, and the performance's hits/misses/perfects when each
+// line went up. Read the log the way a player reads the card: is each line
+// up long enough to read, does anything arrive on top of something else?
+//
+// Usage: npm run build && npx vite preview &  node tools/play-stretch.mjs
+// SECONDS=120 (default) sets how long to play. SHOTS=1 also writes a
+// screenshot (jNN.png, cwd) ~0.6 s after each journal change.
+//
+// Not a pass/fail check: it always exits 0. Caveat: under headless
+// SwiftShader a frame can hold the main thread past a note's window, so the
+// tapper misses notes a person would not (run 283 saw ~35 misses to ~25
+// hits on the first busk). The *taps it makes* land perfect; treat the
+// miss count as harness noise, not a judging finding.
+import { launch, BASE_URL } from './browser.mjs';
+const SHOTS = process.env.SHOTS === '1';
+const SECONDS = Number(process.env.SECONDS ?? 120);
+const browser = await launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+page.on('console', m => { if (m.type()==='error'||m.type()==='warning') console.log('CONSOLE', m.type(), m.text()); });
+page.on('pageerror', e => console.log('PAGEERROR', e.message));
+await page.goto(BASE_URL);
+await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
+await page.evaluate(() => {
+  const stage = window.bard.stage; const canvas = window.bard.app.renderer.domElement;
+  const tap = () => canvas.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }));
+  window.__log = []; const t0 = performance.now(); window.__t0 = t0;
+  const L = (s) => window.__log.push(`${((performance.now()-t0)/1000).toFixed(1).padStart(6)} ${s}`);
+  window.__L = L;
+  tap(); L('tap (audio up)');
+  let last = '', lastPhase = '', lastWalking = null, lastTapAt = performance.now(), quietSince = performance.now();
+  const doneBy = new WeakMap();
+  const heardMs = () => (stage.ctx.currentTime - stage.tuneAnchorSec) * 1000 - stage.heardOffsetMs;
+  const tick = () => {
+    const hud = stage.hud;
+    const text = hud.journalBox.style.opacity !== '0' ? (hud.journalLine.textContent ?? '') : '';
+    if (text !== last) { last = text; window.__shotWanted = (text||'down').slice(0,20); L(`JOURNAL ${text ? `(${text.split(/\s+/).length} words) "${text}"` : '(down)'} perf=${window.__pk ?? '-'}`); }
+    const ph = stage.journey.phase;
+    if (ph !== lastPhase || stage.walking !== lastWalking) { lastPhase = ph; lastWalking = stage.walking; L(`PHASE ${ph} walking=${stage.walking} s=${stage.journey.s.toFixed(1)} stop=${stage.currentStop?.kind ?? '-'}`); }
+    let tapped = false;
+    if (stage.ctx && Number.isFinite(stage.tuneAnchorSec) && stage.beats?.length) {
+      let done = doneBy.get(stage.beats); if (!done) { done = new Set(); doneBy.set(stage.beats, done); }
+      for (const beat of stage.beats) {
+        if (beat.rest || done.has(beat.hitTimeMs)) continue;
+        const lead = beat.hitTimeMs - heardMs();
+        if (lead < -30) { done.add(beat.hitTimeMs); continue; }
+        if (lead > 25) continue;
+        done.add(beat.hitTimeMs);
+        tap(); tapped = true; lastTapAt = performance.now(); break;
+      }
+    }
+    if (stage.performance) { const p = stage.performance; const k=`${p.hits ?? ''}/${p.misses}/${p.perfects}`; if (k!==window.__pk){window.__pk=k;} }
+    window.__state = { s: stage.journey.s, phase: ph, walking: stage.walking, perf: !!stage.performance };
+    setTimeout(tick, 10);
+  };
+  tick();
+});
+const tEnd = Date.now() + SECONDS*1000; let n=0;
+while (Date.now() < tEnd) {
+  await page.waitForTimeout(400);
+  const want = await page.evaluate(() => { const w = window.__shotWanted; window.__shotWanted = null; return w; });
+  if (want && SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: `j${String(++n).padStart(2,'0')}.png` }); }
+}
+const log = await page.evaluate(() => window.__log);
+console.log(log.join('\n'));
+await browser.close();
