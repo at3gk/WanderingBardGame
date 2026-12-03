@@ -174,6 +174,8 @@ import {
   festivalArrival,
   festivalClosingLine,
   festivalSetList,
+  FESTIVAL_BREATH_SEC,
+  FESTIVAL_LINE_HOLD_SEC,
   isFestivalEve,
 } from '../core/festival';
 import { revealLeads } from '../core/reveal';
@@ -372,6 +374,8 @@ export class RoadStage implements Stage {
   /** The festival's remaining set (task 163), when tonight is the festival eve. */
   private festivalQueue: Song[] | null = null;
   private festivalPlayed = 0;
+  /** Seconds left of the quiet between festival songs (task 282); 0 = none. */
+  private festivalBreathSec = 0;
   private beats: SongBeat[] = [];
   private tuneBpm = BASE_BPM;
   private tuneBeatsPerBar = 4;
@@ -816,6 +820,11 @@ export class RoadStage implements Stage {
       if (this.holdSec <= 0) this.resume();
     }
 
+    if (this.festivalBreathSec > 0) {
+      this.festivalBreathSec -= dt;
+      if (this.festivalBreathSec <= 0 && this.festivalQueue?.length) this.startRehearsal();
+    }
+
     if (this.performance) {
       if (this.tuneMode === 'busk') {
         this.tuneSimMs += dt * 1000;
@@ -1127,6 +1136,9 @@ export class RoadStage implements Stage {
    * per fire, so the asking stays an occasion.
    */
   private startRehearsal(): void {
+    // Raised early by a tap during the breath, or by the breath running
+    // out: either way the wait is over.
+    this.festivalBreathSec = 0;
     const biome = biomeAt(this.road, this.journey.s);
 
     // The festival eve turns the one attempt into the set: the carried
@@ -1236,8 +1248,12 @@ export class RoadStage implements Stage {
       this.festivalPlayed += 1;
       this.festivalQueue.shift();
       if (this.festivalQueue.length > 0) {
-        this.hud.say(line, 6);
-        this.startRehearsal();
+        // A breath between songs (task 282): the line is read in quiet,
+        // then the next title is raised. Raising it in the same frame
+        // replaced the line before anyone could read it.
+        this.notes.setActive(false);
+        this.hud.say(line, FESTIVAL_LINE_HOLD_SEC);
+        this.festivalBreathSec = FESTIVAL_BREATH_SEC;
         return;
       }
       const closing = festivalClosingLine(this.festivalPlayed);
@@ -2334,6 +2350,7 @@ export class RoadStage implements Stage {
       this.notes.setHeadsAlpha(1);
     }
     this.festivalQueue = null;
+    this.festivalBreathSec = 0;
     if (this.festivalGrounds) {
       this.scene.remove(this.festivalGrounds.group);
       this.festivalGrounds.dispose();

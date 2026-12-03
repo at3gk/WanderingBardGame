@@ -157,6 +157,13 @@ genuinely first visit, and someone who has never seen the game):
   see the welcome? Does it feel like the road saying hello, or like a
   bill being read out?
 
+**Between festival songs** (run 365; a save that has reached the
+festival, with two or three songs carried):
+
+- [ ] After each song the journal says how it went, and the fire is
+  quiet for about six seconds before the next title. Does that read as a
+  breath between songs, or as the game stalling? Did anyone tap to go on?
+
 **Letting a tune go** (with a few of your own tunes saved):
 
 - [ ] Is the small × beside each of your tunes noticed but not tempting?

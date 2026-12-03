@@ -19,6 +19,17 @@ import { festivalReached, type JourneyState } from './journey';
 export const FESTIVAL_SET_MAX = 3;
 
 /**
+ * How long one song's line stays on the journal card between festival
+ * songs, and how long the fire waits before the next is raised (task 282).
+ * The breath is never shorter than the hold, so the next song's title
+ * follows the line rather than cutting it off: a player learns how each
+ * song went at the time, not only on the closing page. A tap during the
+ * breath raises the next song at once — the player's own "go on".
+ */
+export const FESTIVAL_LINE_HOLD_SEC = 6;
+export const FESTIVAL_BREATH_SEC = 6;
+
+/**
  * Whether tonight's fire is the festival's own: the pilgrimage has covered
  * its distance and no festival has been performed yet. (After the first
  * festival the arc belongs to the post-festival choice — ROADMAP 163's
