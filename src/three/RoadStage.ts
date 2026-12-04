@@ -149,6 +149,7 @@ import {
 } from '../core/performance';
 import {
   encounterLine,
+  giftSentence,
   leavesMemento,
   MEMENTO_KIND,
   resolveAsk,
@@ -2038,7 +2039,7 @@ export class RoadStage implements Stage {
       line,
     });
     this.hud.setCoins(this.journey.coins);
-    this.hud.say(roll.gift ? `${line} ${roll.gift}` : line, ENCOUNTER_HOLD_SEC + 2);
+    this.hud.say(roll.gift ? `${line} ${giftSentence(roll.gift)}` : line, ENCOUNTER_HOLD_SEC + 2);
     this.holdSec = ENCOUNTER_HOLD_SEC;
     // Some travellers want something (v0.8 item 8). The request shows when
     // the walk resumes and its tune is in the air — see `startWalkingTune`
