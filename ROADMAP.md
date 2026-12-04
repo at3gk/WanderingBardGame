@@ -8738,6 +8738,46 @@ as before.
     asking. Look for the next thing a new player can't read, hear or tell
     apart. Queue one or two small tasks, each with a headless proof. No
     code unless a fix is one line. Next consolidation ~374.
+    **Done run 369.** Played 480 s fresh, then `NEAR_CAMP=60` to reach the
+    fire (a first leg is ~1.4 km; 480 s of walking got to 739 m). Read in
+    order, unreplaced: three busks, a vista, two encounters, camp. Camp's
+    22-word line held 14.4 s — fine. **What reads wrong, both at the
+    encounter:** (a) the stop lasts `ENCOUNTER_HOLD_SEC` (7 s) and resuming
+    calls `hud.clearSay()`, so the reading hold from 285 never reaches an
+    encounter line — a 21-word line (7.3 s to read, said with 9 s) was
+    down at 6.9 s; sampling 36k rolls, ~26% of encounter lines need more
+    than 7 s and the longest (48 words, with a gift) needs 15.4 s. (b) a
+    gift is appended as a bare lowercase fragment: "…a good day for it. a
+    pear that has been kept warm in a coat pocket" — no capital, no verb,
+    no full stop (since v0.6). Queued 287 and 288. Not a finding: two busks
+    in a row closed on the same 48-word line — `performanceSummary` is
+    deterministic on purpose (see its doc comment), and the "wandered off
+    the beat" coda is the harness's misses.
+
+287. **A gift reads as a sentence.** (self-set, run 369, found in task
+    286.) Pure `giftSentence(gift)` in `src/core/encounters.ts`: "You come
+    away with " + gift + "." (every one of the 16 `GIFTS` reads right after
+    those words — check each). `startEncounter` says `${line}
+    ${giftSentence(roll.gift)}`. Vitest: every gift in every kind becomes
+    one sentence that starts with a capital and ends with a full stop, and
+    contains the gift unchanged; null/empty reads as no sentence. Headless
+    proof: force a gifted roll (a seed the test finds, or `pose` an
+    encounter) and log the card. Retention: a gift is the encounter's own
+    decision, never a reward for play — the wording must not say "earned".
+
+288. **An encounter stays until its line is read.** (self-set, run 369.)
+    The stop's hold follows the line: `holdSec` = max(ENCOUNTER_HOLD_SEC,
+    the line's reading hold), so resume's `clearSay` can't cut it; keep
+    the traveller's ask on the next tune unchanged. Note the say's floor is
+    ENCOUNTER_HOLD_SEC + 2, a 2 s overrun that `clearSay` has always
+    cancelled — use `readingHoldSec(line, ENCOUNTER_HOLD_SEC)` for the stop,
+    so a short line still stops for 7 s, not 9.
+    Prefer a pure `encounterHoldSec(lineHold)` beside the festival's
+    `festivalBreathAfter`, tested never shorter than 7 s and never shorter
+    than the line's hold. Headless proof: `play-stretch.mjs` — each
+    encounter line's on-screen time >= its reading hold, nothing replaced.
+    Retention: a longer pause with somebody is the cozy part, not a wait —
+    but cap it with the reading hold's own 16 s cap.
 
 271. **Consolidation** (run ~353, the every-~10th run; last was 343).
     Per CLAUDE.md: walk the build mentally, fix rough edges, reread

@@ -759,4 +759,9 @@ hits/misses/perfects when each line went up. `SECONDS=120` by default;
 is for reading, not gating. Under SwiftShader, busy frames make the tapper
 miss notes, so its miss count is harness noise. Run 366: greeting 0.0 s,
 instruction 5.3 s, busk 39 s, a 48-word busk line held 8.8 s at 82 s.
+`NEAR_CAMP=60` (task 286) poses the bard 60 m short of the campfire 2 s
+in, so the fire is reached in a short run — a first leg is ~1.4 km and
+480 s of walking did not get there. Run 369: three busks, a vista and two
+encounters in 480 s; the encounter's 21-word line came down at 6.9 s
+(the stop's 7 s), and camp's 22-word line held 14.4 s.
 Needs `vite preview` on 4173.
