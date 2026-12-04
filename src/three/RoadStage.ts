@@ -174,8 +174,8 @@ import {
   festivalArrival,
   festivalClosingLine,
   festivalSetList,
-  FESTIVAL_BREATH_SEC,
   FESTIVAL_LINE_HOLD_SEC,
+  festivalBreathAfter,
   isFestivalEve,
 } from '../core/festival';
 import { revealLeads } from '../core/reveal';
@@ -1252,8 +1252,8 @@ export class RoadStage implements Stage {
         // then the next title is raised. Raising it in the same frame
         // replaced the line before anyone could read it.
         this.notes.setActive(false);
-        this.hud.say(line, FESTIVAL_LINE_HOLD_SEC);
-        this.festivalBreathSec = FESTIVAL_BREATH_SEC;
+        // The breath follows the line's real (reading) hold, task 285.
+        this.festivalBreathSec = festivalBreathAfter(this.hud.say(line, FESTIVAL_LINE_HOLD_SEC));
         return;
       }
       const closing = festivalClosingLine(this.festivalPlayed);

@@ -10,9 +10,15 @@
  * runs out, and a later `say` that replaces the current line leaves it
  * waiting rather than lost. One slot, not a queue — a queue is a log.
  *
+ * Every hold is a reading hold (task 285): the caller's hold is a floor,
+ * and a long line stays up long enough to read while tapping
+ * (`readingHoldSec`). The hold `say` returns is the one actually used.
+ *
  * Pure (no DOM) so it can be tested headless; `Hud` owns the element and
  * applies what `tick` tells it.
  */
+
+import { readingHoldSec } from './readingHold';
 
 export interface JournalLine {
   readonly line: string;
@@ -41,9 +47,12 @@ export class JournalSlot {
     return this.waiting;
   }
 
-  /** Replace the current line now. Returns the hold actually used. */
-  say(holdSec: number): number {
-    this.hold = Math.max(MIN_HOLD_SEC, holdSec);
+  /**
+   * Replace the current line now with `line`, held at least `holdSec` and
+   * long enough to read. Returns the hold actually used.
+   */
+  say(holdSec: number, line: string = ''): number {
+    this.hold = Math.max(MIN_HOLD_SEC, readingHoldSec(line, holdSec));
     return this.hold;
   }
 
@@ -54,7 +63,7 @@ export class JournalSlot {
    */
   sayAfter(line: string, holdSec: number): JournalChange {
     if (this.hold <= 0) {
-      const hold = this.say(holdSec);
+      const hold = this.say(holdSec, line);
       return { kind: 'show', line, holdSec: hold };
     }
     this.waiting = { line, holdSec };
@@ -78,7 +87,7 @@ export class JournalSlot {
     if (!this.waiting) return null;
     const next = this.waiting;
     this.waiting = null;
-    const hold = this.say(next.holdSec);
+    const hold = this.say(next.holdSec, next.line);
     return { kind: 'show', line: next.line, holdSec: hold };
   }
 }

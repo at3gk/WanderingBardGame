@@ -7,6 +7,7 @@ import {
   FESTIVAL_LINE_HOLD_SEC,
   FESTIVAL_SET_MAX,
   festivalArrival,
+  festivalBreathAfter,
   festivalClosingLine,
   festivalSetList,
   isFestivalEve,
@@ -95,5 +96,13 @@ describe('the breath between festival songs (task 282)', () => {
 
   it('stays a breath, not a wait: under ten seconds', () => {
     expect(FESTIVAL_BREATH_SEC).toBeLessThan(10);
+  });
+
+  it('follows the line\'s real hold when a long line reads past the usual hold (task 285)', () => {
+    expect(festivalBreathAfter(FESTIVAL_LINE_HOLD_SEC)).toBe(FESTIVAL_BREATH_SEC);
+    expect(festivalBreathAfter(11.5)).toBe(11.5);
+    expect(festivalBreathAfter(2)).toBe(FESTIVAL_BREATH_SEC);
+    expect(festivalBreathAfter(Number.NaN)).toBe(FESTIVAL_BREATH_SEC);
+    expect(festivalBreathAfter(-3)).toBe(FESTIVAL_BREATH_SEC);
   });
 });
