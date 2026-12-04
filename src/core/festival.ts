@@ -30,6 +30,17 @@ export const FESTIVAL_LINE_HOLD_SEC = 6;
 export const FESTIVAL_BREATH_SEC = 6;
 
 /**
+ * The breath after a song's line, given the hold the journal actually gave
+ * that line (task 285: holds are reading holds, so a long line can outlast
+ * `FESTIVAL_LINE_HOLD_SEC`). Never shorter than the line, never shorter
+ * than the usual breath; a bad hold reads as the usual breath.
+ */
+export function festivalBreathAfter(lineHoldSec: number): number {
+  const hold = Number.isFinite(lineHoldSec) && lineHoldSec > 0 ? lineHoldSec : 0;
+  return Math.max(FESTIVAL_BREATH_SEC, hold);
+}
+
+/**
  * Whether tonight's fire is the festival's own: the pilgrimage has covered
  * its distance and no festival has been performed yet. (After the first
  * festival the arc belongs to the post-festival choice — ROADMAP 163's

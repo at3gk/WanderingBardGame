@@ -8724,6 +8724,20 @@ as before.
     `tools/play-stretch.mjs`: the busk line's on-screen time >= its
     reading hold; `first-words.mjs` (both modes) still greeting then
     instruction/welcome, 0 replaced. Next consolidation ~374.
+    **Done run 368.** `JournalSlot.say(hold, line)` applies
+    `readingHoldSec`; `sayAfter`/`tick` pass the line, `Hud.say` returns
+    the hold used, and the festival breath is `festivalBreathAfter(hold)`
+    (never shorter than the line's real hold). Busk closing line (35
+    words) 9 s -> 11.4 s; festival song line 7.6 s, next title follows,
+    0 replaced; first-words both modes unchanged in order.
+
+286. **Play past the first busk to the first fire, and queue what reads
+    wrong.** (self-set, run 368.) `tools/play-stretch.mjs` with a longer
+    SECONDS (or a faked-forward clock, as festival-lines does) until the
+    bard makes camp: the encounter lines, the settle outcome, the fire's
+    asking. Look for the next thing a new player can't read, hear or tell
+    apart. Queue one or two small tasks, each with a headless proof. No
+    code unless a fix is one line. Next consolidation ~374.
 
 271. **Consolidation** (run ~353, the every-~10th run; last was 343).
     Per CLAUDE.md: walk the build mentally, fix rough edges, reread

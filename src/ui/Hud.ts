@@ -1281,11 +1281,16 @@ export class Hud {
    * class never composes prose; a UI layer that starts writing sentences is
    * a UI layer that will eventually disagree with the game about what
    * occurred.
+   *
+   * `holdSec` is a floor: a long line stays up long enough to read while
+   * tapping (task 285). Returns the hold actually used (0 if nothing was
+   * said), so a caller timing something to follow the line can follow it.
    */
-  say(line: string, holdSec = DEFAULT_HOLD_SEC): void {
-    if (typeof line !== 'string' || line === '') return;
-    this.journal.say(holdSec);
+  say(line: string, holdSec = DEFAULT_HOLD_SEC): number {
+    if (typeof line !== 'string' || line === '') return 0;
+    const hold = this.journal.say(holdSec, line);
     this.showJournalLine(line);
+    return hold;
   }
 
   /**
