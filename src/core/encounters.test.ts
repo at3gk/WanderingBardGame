@@ -6,6 +6,8 @@ import {
   ASK_NEEDED,
   ASK_NOTES,
   ENCOUNTERS,
+  GIFTS,
+  giftSentence,
   meetingFigureFor,
   EncounterAsk,
   EncounterDef,
@@ -869,5 +871,38 @@ describe('meetingFigureFor', () => {
       // contradicts the caption.
       else expect(figure).toBeNull();
     }
+  });
+});
+
+describe('giftSentence', () => {
+  it('turns every gift of every kind into one sentence that keeps the gift unchanged', () => {
+    for (const [kind, gifts] of Object.entries(GIFTS)) {
+      expect(gifts.length, kind).toBeGreaterThan(0);
+      for (const gift of gifts) {
+        const s = giftSentence(gift);
+        expect(s, gift).toMatch(/^[A-Z]/);
+        expect(s, gift).toMatch(/[^.]\.$/);
+        expect(s).toContain(gift);
+        // One sentence: the only full stop is the last character.
+        expect(s.slice(0, -1)).not.toContain('.');
+      }
+    }
+  });
+
+  it('reads "You come away with" and never says the gift was earned', () => {
+    expect(giftSentence('a stone the rain washed clean')).toBe('You come away with a stone the rain washed clean.');
+    for (const gifts of Object.values(GIFTS)) {
+      for (const gift of gifts) expect(giftSentence(gift)).not.toMatch(/earn|reward|won\b/i);
+    }
+  });
+
+  it('reads no gift as no sentence', () => {
+    expect(giftSentence(null)).toBe('');
+    expect(giftSentence('')).toBe('');
+    expect(giftSentence('   ')).toBe('');
+  });
+
+  it('does not double a full stop a gift already carries', () => {
+    expect(giftSentence('a pear.')).toBe('You come away with a pear.');
   });
 });

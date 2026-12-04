@@ -404,7 +404,8 @@ export const ENCOUNTERS: EncounterDef[] = [
  * flavour only; nothing in the game consumes them, and that is deliberate,
  * because the moment a keepsake has a use the player starts farming for it.
  */
-const GIFTS: Record<EncounterKind, readonly string[]> = {
+/** Exported so the tests can read every gift through `giftSentence`. */
+export const GIFTS: Record<EncounterKind, readonly string[]> = {
   traveller: [
     'a heel of bread wrapped in cloth',
     'a bent coin from a country that no longer exists',
@@ -428,6 +429,21 @@ const GIFTS: Record<EncounterKind, readonly string[]> = {
     'frost-lace peeled off the songbook in one piece',
   ],
 };
+
+/**
+ * The words a gift is said in: "You come away with " + the gift + ".".
+ *
+ * Gifts are written as bare noun phrases so they can be pressed into a
+ * page; said aloud after the encounter's line they need a verb and a full
+ * stop, or they read as a fragment the line forgot to finish. The verb is
+ * deliberately neutral — a gift is the encounter's own decision, never
+ * something the player earned. Null or empty reads as no sentence at all.
+ */
+export function giftSentence(gift: string | null): string {
+  const g = gift?.trim();
+  if (!g) return '';
+  return `You come away with ${g.replace(/[.\s]+$/, '')}.`;
+}
 
 /** How often a tier leaves you something. Steep on purpose: a gift should read as the encounter's own decision. */
 export const GIFT_CHANCE: Record<Rarity, number> = {

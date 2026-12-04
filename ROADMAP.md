@@ -8764,6 +8764,10 @@ as before.
     proof: force a gifted roll (a seed the test finds, or `pose` an
     encounter) and log the card. Retention: a gift is the encounter's own
     decision, never a reward for play — the wording must not say "earned".
+    **Done run 370.** `giftSentence` shipped; all 16 gifts read right after
+    "You come away with"; 4 tests; `startEncounter` uses it. Proof: seed 14
+    meadow card now ends "…You come away with a leaf pressed flat into
+    your songbook by the weather." Journal entry unchanged (line only).
 
 288. **An encounter stays until its line is read.** (self-set, run 369.)
     The stop's hold follows the line: `holdSec` = max(ENCOUNTER_HOLD_SEC,
