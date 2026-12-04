@@ -7,7 +7,10 @@
 //
 // Usage: npm run build && npx vite preview &  node tools/play-stretch.mjs
 // SECONDS=120 (default) sets how long to play. SHOTS=1 also writes a
-// screenshot (jNN.png, cwd) ~0.6 s after each journal change.
+// screenshot (jNN.png, cwd) ~0.6 s after each journal change. NEAR_CAMP=<m>
+// (task 286) poses the bard that many metres short of the campfire 2 s in,
+// via the stage's `pose` handle, so the fire can be reached in a short run
+// (a leg is ~1 km; 480 s of walking did not get there).
 //
 // Not a pass/fail check: it always exits 0. Caveat: under headless
 // SwiftShader a frame can hold the main thread past a note's window, so the
@@ -24,6 +27,7 @@ page.on('console', m => { if (m.type()==='error'||m.type()==='warning') console.
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
 await page.goto(BASE_URL);
 await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
+await page.evaluate((nc) => { window.__nearCamp = nc; }, Number(process.env.NEAR_CAMP ?? 0));
 await page.evaluate(() => {
   const stage = window.bard.stage; const canvas = window.bard.app.renderer.domElement;
   const tap = () => canvas.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }));
@@ -57,6 +61,8 @@ await page.evaluate(() => {
     setTimeout(tick, 10);
   };
   tick();
+  const nearCamp = Number(window.__nearCamp);
+  if (nearCamp > 0) setTimeout(() => { stage.pose({ s: stage.road.lengthM - nearCamp }); L(`POSED ${nearCamp} m short of the campfire`); }, 2000);
 });
 const tEnd = Date.now() + SECONDS*1000; let n=0;
 while (Date.now() < tEnd) {
