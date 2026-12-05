@@ -16,7 +16,8 @@ the phone was busy drawing a frame. At the festival the bard plays up to
 three songs; after each one the journal says how it went, and the fire
 waits a breath before the next (tap to raise it sooner). A long journal
 line stays up long enough to read while you keep tapping; the walk never
-waits on it.
+waits on it. When you meet somebody the road stops until their words are
+read (tap to walk on sooner).
 
 The teaching is the part that makes it more than a rhythm game. The lane
 the notes scroll along **is a treble staff**, and every note is drawn where

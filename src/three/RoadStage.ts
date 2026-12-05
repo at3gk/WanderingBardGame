@@ -76,6 +76,7 @@ import {
 } from './roadStaging';
 import { applyPlaybackAudioSession, type NavigatorWithAudioSession } from '../audio/audioSession';
 import { BOOK_FACE, Hud, type SongEntry } from '../ui/Hud';
+import { readingHoldSec } from '../ui/readingHold';
 import { FreePlayScreen } from '../ui/freePlayScreen';
 import { freePlayRowLabel } from '../core/freePlay';
 import { ImportSongDialog } from '../ui/importSongDialog';
@@ -148,6 +149,8 @@ import {
   type PerformanceState,
 } from '../core/performance';
 import {
+  ENCOUNTER_HOLD_SEC,
+  encounterHoldSec,
   encounterLine,
   giftSentence,
   leavesMemento,
@@ -243,7 +246,6 @@ const BUSK_TAIL_MS = 1400;
 
 /** How long the road holds on a vista or on somebody met, unless tapped. */
 const VISTA_HOLD_SEC = 6;
-const ENCOUNTER_HOLD_SEC = 7;
 
 const PHASE_TO_MOOD: Record<Phase, CameraMood> = {
   waking: 'walking',
@@ -2039,8 +2041,11 @@ export class RoadStage implements Stage {
       line,
     });
     this.hud.setCoins(this.journey.coins);
-    this.hud.say(roll.gift ? `${line} ${giftSentence(roll.gift)}` : line, ENCOUNTER_HOLD_SEC + 2);
-    this.holdSec = ENCOUNTER_HOLD_SEC;
+    const said = roll.gift ? `${line} ${giftSentence(roll.gift)}` : line;
+    this.hud.say(said, ENCOUNTER_HOLD_SEC + 2);
+    // The stop lasts until the line is read (task 288): resuming clears the
+    // card, so a flat 7 s cut a long line — a gift's especially — short.
+    this.holdSec = encounterHoldSec(readingHoldSec(said, ENCOUNTER_HOLD_SEC));
     // Some travellers want something (v0.8 item 8). The request shows when
     // the walk resumes and its tune is in the air — see `startWalkingTune`
     // — and settles against that tune's first notes in `updateWalkTune`.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BIOMES } from './biome';
+import { READING_CAP_SEC, readingHoldSec } from '../ui/readingHold';
 import {
   ANY_BIOME,
   ASK_CHANCE,
@@ -8,6 +9,9 @@ import {
   ENCOUNTERS,
   GIFTS,
   giftSentence,
+  ENCOUNTER_HOLD_CAP_SEC,
+  ENCOUNTER_HOLD_SEC,
+  encounterHoldSec,
   meetingFigureFor,
   EncounterAsk,
   EncounterDef,
@@ -904,5 +908,33 @@ describe('giftSentence', () => {
 
   it('does not double a full stop a gift already carries', () => {
     expect(giftSentence('a pear.')).toBe('You come away with a pear.');
+  });
+});
+
+describe('encounterHoldSec (task 288)', () => {
+  it('is never shorter than the usual stop', () => {
+    expect(encounterHoldSec(0)).toBe(ENCOUNTER_HOLD_SEC);
+    expect(encounterHoldSec(3)).toBe(ENCOUNTER_HOLD_SEC);
+    expect(encounterHoldSec(NaN)).toBe(ENCOUNTER_HOLD_SEC);
+    expect(encounterHoldSec(-4)).toBe(ENCOUNTER_HOLD_SEC);
+  });
+
+  it('follows a line that takes longer to read', () => {
+    expect(encounterHoldSec(11.5)).toBe(11.5);
+  });
+
+  it('is capped with the reading hold\'s own cap', () => {
+    expect(ENCOUNTER_HOLD_CAP_SEC).toBe(READING_CAP_SEC);
+    expect(encounterHoldSec(40)).toBe(ENCOUNTER_HOLD_CAP_SEC);
+    expect(encounterHoldSec(Infinity)).toBe(ENCOUNTER_HOLD_SEC);
+  });
+
+  it('a short line stops for 7 s; the longest gifted line stops until it is read', () => {
+    const short = 'A heron watches you pass.';
+    expect(encounterHoldSec(readingHoldSec(short, ENCOUNTER_HOLD_SEC))).toBe(ENCOUNTER_HOLD_SEC);
+    const long = Array.from({ length: 48 }, () => 'word').join(' ');
+    const hold = encounterHoldSec(readingHoldSec(long, ENCOUNTER_HOLD_SEC));
+    expect(hold).toBeCloseTo(15.4, 5);
+    expect(hold).toBeGreaterThanOrEqual(readingHoldSec(long, 0));
   });
 });

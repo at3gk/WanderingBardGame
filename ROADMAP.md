@@ -8782,6 +8782,20 @@ as before.
     encounter line's on-screen time >= its reading hold, nothing replaced.
     Retention: a longer pause with somebody is the cozy part, not a wait —
     but cap it with the reading hold's own 16 s cap.
+    **Done run 371.** Pure `encounterHoldSec(lineHold)` in
+    core/encounters (with `ENCOUNTER_HOLD_SEC` moved there and
+    `ENCOUNTER_HOLD_CAP_SEC` = 16, tested equal to `READING_CAP_SEC`);
+    `startEncounter` stops for `encounterHoldSec(readingHoldSec(said, 7))`.
+    4 tests. Headless (`play-stretch.mjs`, 420 s): a 17-word line stopped
+    7.0 s; a 30-word gifted line stopped 9.9 s (reads 10.0 s; was cut at
+    7 s). 0 replaced.
+
+289. **Choose the next queue by playing** (self-set, run 371). The
+    reading work (284-288) is done; play a fresh visit headless again past
+    a vista and the fire's evening (`NEAR_CAMP`) and look for what reads
+    or plays wrong now — not in the journal this time unless it is still
+    the loudest thing. Queue at most two small tasks. Next consolidation
+    is ~374: if the counter reaches it first, take consolidation instead.
 
 271. **Consolidation** (run ~353, the every-~10th run; last was 343).
     Per CLAUDE.md: walk the build mentally, fix rough edges, reread

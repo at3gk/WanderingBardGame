@@ -445,6 +445,25 @@ export function giftSentence(gift: string | null): string {
   return `You come away with ${g.replace(/[.\s]+$/, '')}.`;
 }
 
+/**
+ * How long the road stops on somebody met, unless tapped (task 288). The
+ * stop used to be a flat 7 s and resuming clears the journal, so a long
+ * line — a traveller's words plus a gift — was taken down before it could
+ * be read. The stop now follows the line's reading hold: never shorter
+ * than `ENCOUNTER_HOLD_SEC`, never longer than `ENCOUNTER_HOLD_CAP_SEC`
+ * (the reading hold's own 16 s cap). A longer pause with somebody is the
+ * cozy part, not a wait: a tap still walks on at once.
+ */
+export const ENCOUNTER_HOLD_SEC = 7;
+/** Matches `READING_CAP_SEC` in ui/readingHold (a test pins that they agree). */
+export const ENCOUNTER_HOLD_CAP_SEC = 16;
+
+/** The stop's length, given the reading hold of the line said there. A bad hold reads as the usual stop. */
+export function encounterHoldSec(lineHoldSec: number): number {
+  const hold = Number.isFinite(lineHoldSec) && lineHoldSec > 0 ? lineHoldSec : 0;
+  return Math.max(ENCOUNTER_HOLD_SEC, Math.min(ENCOUNTER_HOLD_CAP_SEC, hold));
+}
+
 /** How often a tier leaves you something. Steep on purpose: a gift should read as the encounter's own decision. */
 export const GIFT_CHANCE: Record<Rarity, number> = {
   common: 0.05,
