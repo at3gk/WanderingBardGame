@@ -382,6 +382,12 @@ build is ~986 kB (~294 kB gzipped), a fifth of the budget. New since 353
 and not in the list above: taps judged at the heard beat and at the
 touch's own timestamp (tasks 272-277, see the dated finding below).
 
+Status at run 374: unchanged, 1-8 shipped or closed as far as headless
+goes; the build is ~988 kB (~294 kB gzipped). New since 364 and not in
+the list above: journal lines hold for their reading time (tasks
+284-288) and tonight's page keeps off the fire at phone aspects (task
+290, dated finding below).
+
 ### Separate track (store/native — needs a human first)
 
 - **Google Play via TWA** is the cheap, honest path *if ever wanted*:
@@ -514,6 +520,19 @@ touch's own timestamp (tasks 272-277, see the dated finding below).
   game feels off" can be two honest latencies stacking, and each is a
   number the browser already reports. Whether it feels right on a real
   phone with real headphones is a PLAYTEST Round 7 question.
+- 2026-12-06 (runs 366-373, tasks 283-290, recorded at the run-374
+  consolidation): **a small screen is also a slow read.** Two things the
+  note did not predict, both found by playing on the phone profile
+  rather than reading code. (a) Journal lines held a fixed time per call
+  site, so a 48-word line took five lines of a phone card and went in
+  9 s, while the player's eyes were on the staff. Holds are now a
+  reading time (`readingHoldSec`: 1 s plus 200 wpm, capped at 16 s; the
+  research gave no rate for divided attention, so 200 is a slow pick and
+  a PLAYTEST question). (b) A layout comment ("the left margin is the
+  page's") was true at 16:9 only; on a phone the page covered the fire.
+  `tools/camp-page.mjs` now checks four viewports. Lesson: any HUD
+  placement that assumes where the world is on screen needs a check at
+  portrait and landscape phone sizes, not only the desktop screenshot.
 
 ## Blocked on human
 
