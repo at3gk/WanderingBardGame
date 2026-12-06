@@ -12,6 +12,8 @@
 // (fire 170,480 in a 0..203 x 433..764 page) and phone landscape.
 // Run 373 (task 290, tonightsPageBox): all four clear — portrait lifts the
 // page above the fire (0..390 x 220..430), landscape narrows it (0..366).
+// Run 375 (task 291): waits for the page itself, which now opens after the
+// camp line has been read rather than in the camp's own frame.
 import { launch, BASE_URL } from './browser.mjs';
 const SHOTS = process.env.SHOTS === '1';
 const PROFILES = [
@@ -35,7 +37,9 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     s.pose({ s: s.road.lengthM - 3 });
   });
   await page.waitForFunction(() => window.bard.stage.journey.phase === 'resting', null, { timeout: 60000 });
-  await page.waitForTimeout(10000); // the page's rows stagger in; the camera settles
+  // Task 291: the page opens once the camp line has been read (~14 s).
+  await page.waitForFunction(() => window.bard.stage.hud.isPageOpen, null, { timeout: 60000 });
+  await page.waitForTimeout(6000); // the page's rows stagger in
   if (SHOTS) await page.screenshot({ path: `camp-${name}.png` });
   const r = await page.evaluate(() => {
     const s = window.bard.stage;

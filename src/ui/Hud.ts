@@ -1338,6 +1338,11 @@ export class Hud {
     this.applyJournal(this.journal.sayAfter(line, holdSec));
   }
 
+  /** Seconds the journal's current line has left (0 when the card is down). */
+  get journalHoldLeft(): number {
+    return this.journal.holdLeft;
+  }
+
   /** True while a `sayAfter` line is waiting behind the current one. */
   get hasWaitingLine(): boolean {
     return this.journal.pending !== null;
