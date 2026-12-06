@@ -42,6 +42,8 @@ await page.evaluate(() => {
     const hud = stage.hud;
     const text = hud.journalBox.style.opacity !== '0' ? (hud.journalLine.textContent ?? '') : '';
     if (text !== last) { last = text; window.__shotWanted = (text||'down').slice(0,20); L(`JOURNAL ${text ? `(${text.split(/\s+/).length} words) "${text}"` : '(down)'} perf=${window.__pk ?? '-'}`); }
+    const pageOpen = hud.isPageOpen;
+    if (pageOpen !== window.__pageOpen) { window.__pageOpen = pageOpen; L(`PAGE ${pageOpen ? 'open' : 'closed'} journal=${text ? 'up' : 'down'}`); }
     const ph = stage.journey.phase;
     if (ph !== lastPhase || stage.walking !== lastWalking) { lastPhase = ph; lastWalking = stage.walking; L(`PHASE ${ph} walking=${stage.walking} s=${stage.journey.s.toFixed(1)} stop=${stage.currentStop?.kind ?? '-'}`); }
     let tapped = false;

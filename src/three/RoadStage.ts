@@ -77,6 +77,7 @@ import {
 import { applyPlaybackAudioSession, type NavigatorWithAudioSession } from '../audio/audioSession';
 import { BOOK_FACE, Hud, type SongEntry } from '../ui/Hud';
 import { readingHoldSec } from '../ui/readingHold';
+import { campPageDue } from '../ui/campPageTiming';
 import { FreePlayScreen } from '../ui/freePlayScreen';
 import { freePlayRowLabel } from '../core/freePlay';
 import { ImportSongDialog } from '../ui/importSongDialog';
@@ -383,6 +384,11 @@ export class RoadStage implements Stage {
   private festivalPlayed = 0;
   /** Seconds left of the quiet between festival songs (task 282); 0 = none. */
   private festivalBreathSec = 0;
+  /**
+   * Seconds tonight's page has waited behind the camp line (task 291), or
+   * null when no page is waiting to open.
+   */
+  private campPageWaitSec: number | null = null;
   private beats: SongBeat[] = [];
   private tuneBpm = BASE_BPM;
   private tuneBeatsPerBar = 4;
@@ -887,6 +893,7 @@ export class RoadStage implements Stage {
     this.updateFields(dt);
     this.updatePageAvoid();
     this.hud.update(dt);
+    this.updateCampPage(dt);
 
     this.saveTimer += dt;
     if (this.saveTimer > 5) {
@@ -2169,10 +2176,32 @@ export class RoadStage implements Stage {
     this.hud.say(`${camp} ${tail}`, 14);
 
     // Tonight's page: the journal, read back at last (v1.0 task 159's first
-    // piece, folded together with v0.9 task 151's bookend). Composed after
-    // `noteUnlocks` above so an instrument found today is a moment on the
-    // page, not just a corner flash.
-    this.hud.showPage(this.composeTonightsPage());
+    // piece, folded together with v0.9 task 151's bookend). It opens once
+    // the camp line above has been read (task 291), so on a phone two blocks
+    // of text never arrive over the fire in one frame; `update` opens it
+    // when `campPageDue` says so, and a tap at the fire opens it at once.
+    // Composed when it opens, after `noteUnlocks` above, so an instrument
+    // found today is a moment on the page, not just a corner flash.
+    this.campPageWaitSec = 0;
+  }
+
+  /**
+   * Open tonight's page once the journal has gone quiet after the camp
+   * line (task 291). Stands down for good if anything else opens the page
+   * first (a tap), if a rehearsal starts, or if the camp is struck — a
+   * page the player folded is never re-opened behind their back.
+   */
+  private updateCampPage(dt: number): void {
+    if (this.campPageWaitSec === null) return;
+    if (this.journey.phase !== 'resting' || this.performance || this.hud.isPageOpen) {
+      this.campPageWaitSec = null;
+      return;
+    }
+    this.campPageWaitSec += dt;
+    if (campPageDue(this.campPageWaitSec, this.hud.journalHoldLeft, this.hud.hasWaitingLine)) {
+      this.campPageWaitSec = null;
+      this.hud.showPage(this.composeTonightsPage());
+    }
   }
 
   /**
