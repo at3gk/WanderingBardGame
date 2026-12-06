@@ -25,8 +25,17 @@
 import { MEMENTO_KIND } from '../core/encounters';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
-import type { HudBox, HudChrome, SafeAreaInsets } from './hudLayout';
-import { bookCapacity, bookPage, hudChrome, instrumentCaseBox, orderBookRows, songBookBox } from './hudLayout';
+import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
+import {
+  bookCapacity,
+  bookPage,
+  hudChrome,
+  instrumentCaseBox,
+  orderBookRows,
+  PAGE_MAX_WIDTH,
+  songBookBox,
+  tonightsPageBox,
+} from './hudLayout';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
 /**
@@ -267,6 +276,10 @@ export class Hud {
   private readonly journalLine: HTMLParagraphElement;
   private readonly pageBox: HTMLDivElement;
   private pageShown = false;
+  /** Where the fire and the seated bard are on screen (task 290); the page keeps off them. */
+  private pageAvoid: readonly ScreenPoint[] = [];
+  /** The points the page was last laid out against, so a settling camera relays it only when they really move. */
+  private pageAvoidUsed: readonly ScreenPoint[] = [];
 
   private chrome: HudChrome;
   private coins = -1;
@@ -557,11 +570,12 @@ export class Hud {
     // --- tonight's page ---------------------------------------------------
     //
     // The campfire's read-back of the day (core/campfirePage.ts composes it;
-    // this only sets it in type). A column above the instrument corner: the
-    // fire and the seated bard hold the frame's centre and right, so the
-    // left margin is the page's to use, and growing from the corner keeps
-    // it in the same family as the case and the book — the HUD's one idiom,
-    // a corner opened. Tap to fold it away.
+    // this only sets it in type). A column above the instrument corner:
+    // growing from the corner keeps it in the same family as the case and
+    // the book — the HUD's one idiom, a corner opened. At 16:9 the fire and
+    // the seated bard hold the frame's centre and right, so the left margin
+    // is free; on a phone it is not, and `layoutPage` keeps the page off
+    // them (task 290). Tap to fold it away.
     this.pageBox = element('div', {
       position: 'absolute',
       display: 'flex',
@@ -1260,17 +1274,37 @@ export class Hud {
 
   /**
    * Above the instrument corner, flush with its left edge (minus the pad,
-   * so the type aligns with the corner's own), growing upward. The fire and
-   * the seated bard hold the middle and right of the resting frame; the
-   * left margin is the page's.
+   * so the type aligns with the corner's own), growing upward — unless that
+   * would lay it over the fire or the seated bard, which on a phone it did
+   * (task 290): then `tonightsPageBox` narrows it or lifts it above the
+   * fire. The height it is placed by is measured at the usual width.
    */
   private layoutPage(): void {
-    const { instrument } = this.chrome;
+    const width = window.innerWidth || 0;
     const height = window.innerHeight || 0;
-    this.pageBox.style.left = `${Math.max(0, instrument.left - 22)}px`;
-    this.pageBox.style.bottom = `${height - instrument.top + 10}px`;
-    this.pageBox.style.width = 'min(430px, 52vw)';
     this.pageBox.style.fontSize = `${Math.round(15 * (this.chrome.compact ? 0.88 : 1))}px`;
+    this.pageBox.style.width = `${Math.min(PAGE_MAX_WIDTH, 0.52 * width)}px`;
+    const contentHeight = this.pageShown ? this.pageBox.offsetHeight : 0;
+    const placed = tonightsPageBox(this.chrome, width, height, contentHeight, this.pageAvoid);
+    this.pageBox.style.left = `${placed.left}px`;
+    this.pageBox.style.bottom = `${placed.bottom}px`;
+    this.pageBox.style.width = `${placed.width}px`;
+    this.pageAvoidUsed = this.pageAvoid;
+  }
+
+  /**
+   * Tell the page where the fire and the bard are on screen (task 290). The
+   * stage calls this every resting frame; the page is relaid only when it is
+   * up and a point has moved more than a few pixels since it was placed.
+   */
+  setPageAvoid(points: readonly ScreenPoint[]): void {
+    this.pageAvoid = points;
+    if (!this.pageShown) return;
+    const used = this.pageAvoidUsed;
+    const moved =
+      used.length !== points.length ||
+      points.some((p, i) => Math.abs(p.x - used[i].x) > 12 || Math.abs(p.y - used[i].y) > 12);
+    if (moved) this.layoutPage();
   }
 
   /**

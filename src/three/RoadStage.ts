@@ -270,6 +270,9 @@ interface LayerVoice {
   filter: BiquadFilterNode;
 }
 
+/** Nothing on screen for tonight's page to keep off (no camp). */
+const NO_POINTS: readonly { x: number; y: number }[] = [];
+
 export interface RoadStageOptions {
   /** Override the day, for the postcard tool and for tests. */
   dayKeyOverride?: string;
@@ -347,6 +350,7 @@ export class RoadStage implements Stage {
   private holdSec = 0;
 
   private readonly subject = { position: new Vector3(), heading: 0 };
+  private readonly avoidScratch = new Vector3();
   private readonly sample: RoadSample = { s: 0, x: 0, y: 0, heading: 0 };
   /**
    * How far the bard's *figure* is turned off the road, and how far it has
@@ -718,6 +722,33 @@ export class RoadStage implements Stage {
     return this.rig.camera;
   }
 
+  /**
+   * Where the fire (its flame, 0.5 m up) and the seated bard (head height,
+   * 0.9 m up) are on screen, handed to the HUD so tonight's page keeps off
+   * them (task 290). Empty when there is no camp. The same two points
+   * `tools/camp-page.mjs` checks.
+   */
+  private updatePageAvoid(): void {
+    if (!this.campfire || this.journey.phase !== 'resting') {
+      this.hud.setPageAvoid(NO_POINTS);
+      return;
+    }
+    const cam = this.rig.camera;
+    const width = window.innerWidth || 0;
+    const height = window.innerHeight || 0;
+    const toScreen = (v: Vector3) => {
+      v.project(cam);
+      return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height };
+    };
+    const g = this.campfire.group.position;
+    const f = this.campfire.layout.fire;
+    const fire = toScreen(this.avoidScratch.set(g.x + f.x, g.y + 0.5, g.z + f.z));
+    this.bard.group.getWorldPosition(this.avoidScratch);
+    this.avoidScratch.y += 0.9;
+    const bard = toScreen(this.avoidScratch);
+    this.hud.setPageAvoid([fire, bard]);
+  }
+
   get state(): JourneyState {
     return this.journey;
   }
@@ -854,6 +885,7 @@ export class RoadStage implements Stage {
     this.campfire?.update(dt, this.app.globals.uTime.value);
     this.festivalGrounds?.update(dt, this.app.globals.uTime.value);
     this.updateFields(dt);
+    this.updatePageAvoid();
     this.hud.update(dt);
 
     this.saveTimer += dt;

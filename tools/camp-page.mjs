@@ -10,6 +10,8 @@
 // Exits 1 if the page covers the fire or the bard on any profile.
 // Run 372 (before any fix): the fire sat under the page on phone portrait
 // (fire 170,480 in a 0..203 x 433..764 page) and phone landscape.
+// Run 373 (task 290, tonightsPageBox): all four clear — portrait lifts the
+// page above the fire (0..390 x 220..430), landscape narrows it (0..366).
 import { launch, BASE_URL } from './browser.mjs';
 const SHOTS = process.env.SHOTS === '1';
 const PROFILES = [

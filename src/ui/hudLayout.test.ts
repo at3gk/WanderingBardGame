@@ -5,12 +5,17 @@ import {
   HUD_TOUCH_TARGET,
   JOURNAL_MAX_WIDTH,
   JOURNAL_SKY_FRACTION,
+  PAGE_HEAD_CLEAR,
+  PAGE_MAX_WIDTH,
+  PAGE_MIN_WIDTH,
+  PAGE_SIDE_CLEAR,
   contains,
   hudChrome,
   instrumentCaseBox,
   isTouchable,
   overlaps,
   songBookBox,
+  tonightsPageBox,
   type HudBox,
   type HudViewport,
 } from './hudLayout';
@@ -352,5 +357,57 @@ describe('orderBookRows (task 239)', () => {
   it('never invents a door that is not wired, nor moves it without a wander row', () => {
     expect(orderBookRows('wander', songs, null, null, true)).toEqual(['wander', 'a', 'b', 'c']);
     expect(orderBookRows(null, songs, 'practise', null, true)).toEqual(['a', 'b', 'c', 'practise']);
+  });
+});
+
+describe('tonightsPageBox (task 290: the page keeps off the fire)', () => {
+  // Content heights and projected points as measured headless in run 373
+  // (tools/camp-page.mjs) at each profile's resting camera.
+  const at = (width: number, height: number) => hudChrome({ width, height });
+
+  it('keeps the usual column when nothing is in its way (tablet, desktop)', () => {
+    const tablet = at(820, 1180);
+    const usual = tonightsPageBox(tablet, 820, 1180, 246, []);
+    expect(tonightsPageBox(tablet, 820, 1180, 246, [{ x: 371, y: 666 }, { x: 537, y: 657 }])).toEqual(usual);
+    const desktop = at(1280, 720);
+    const placed = tonightsPageBox(desktop, 1280, 720, 246, [{ x: 601, y: 418 }, { x: 763, y: 382 }]);
+    expect(placed.width).toBe(PAGE_MAX_WIDTH);
+    expect(placed).toEqual(tonightsPageBox(desktop, 1280, 720, 246, []));
+  });
+
+  it('narrows the column to end short of the fire on a phone in landscape', () => {
+    const chrome = at(844, 390);
+    const fire = { x: 401, y: 227 };
+    const placed = tonightsPageBox(chrome, 844, 390, 210, [fire, { x: 488, y: 206 }]);
+    expect(placed.left + placed.width).toBeLessThanOrEqual(fire.x - PAGE_SIDE_CLEAR);
+    expect(placed.width).toBeGreaterThanOrEqual(PAGE_MIN_WIDTH);
+    expect(placed.bottom).toBe(tonightsPageBox(chrome, 844, 390, 210, []).bottom);
+  });
+
+  it('lifts the page above the fire on a phone in portrait, where a column would be too thin', () => {
+    const chrome = at(390, 844);
+    const fire = { x: 172, y: 475 };
+    const bard = { x: 272, y: 474 };
+    const placed = tonightsPageBox(chrome, 390, 844, 331, [fire, bard]);
+    const footY = 844 - placed.bottom;
+    expect(footY).toBeLessThanOrEqual(Math.min(fire.y, bard.y) - PAGE_HEAD_CLEAR);
+    expect(footY).toBeGreaterThan(chrome.journal.top + chrome.journal.height);
+    expect(placed.width).toBeGreaterThan(300);
+    expect(placed.left + placed.width).toBeLessThanOrEqual(390);
+  });
+
+  it('a point below the page foot (the flame under a short page) is not in the way', () => {
+    const chrome = at(1280, 720);
+    const usual = tonightsPageBox(chrome, 1280, 720, 200, []);
+    const footY = 720 - usual.bottom;
+    expect(tonightsPageBox(chrome, 1280, 720, 200, [{ x: 100, y: footY + 5 }])).toEqual(usual);
+  });
+
+  it('falls back to the usual column when neither answer fits, and ignores non-finite points', () => {
+    const chrome = at(390, 844);
+    const usual = tonightsPageBox(chrome, 390, 844, 331, []);
+    // Fire high and left: no column width, no room above it under the card.
+    expect(tonightsPageBox(chrome, 390, 844, 331, [{ x: 60, y: chrome.journal.top + chrome.journal.height + 40 }])).toEqual(usual);
+    expect(tonightsPageBox(chrome, 390, 844, 331, [{ x: Number.NaN, y: 500 }])).toEqual(usual);
   });
 });
