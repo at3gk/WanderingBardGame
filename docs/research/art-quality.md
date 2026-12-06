@@ -593,6 +593,20 @@ the panels are not asking for fur).
   with rec 6's detail-density rule. Five of six instruments now have
   their own silhouette; the bells are task 270.
 
+- 2026-12-06 (runs 372-373, tasks 289-290, recorded at the run-374
+  consolidation): **rec 2's "compose the screen" covers the HUD too.**
+  The resting frame was composed with the fire and the seated bard
+  centre-right and the left third left for tonight's page, which held at
+  16:9. At phone aspects the camera keeps the camp but the free margin
+  disappears, and the page sat on the flame. The check that caught it
+  projects the frame's anchors (fire, bard's head) into the text box
+  (`tools/camp-page.mjs`), the same projection method scatter-probe uses
+  for the world. The fix moves the text, not the camera
+  (`tonightsPageBox`: narrow the column, else lift it into a band above
+  the fire), so the camp art and its framing stay as authored. Lesson:
+  anchors are things text must also keep off, and that is checked per
+  aspect, not once.
+
 ## Source access notes
 
 Reached directly (fetched): adamgryu's effects thread (ThreadReader)

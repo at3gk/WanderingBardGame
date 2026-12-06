@@ -1410,3 +1410,15 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   tune already playing; a breath is also what a real set has. A tap in
   the breath raises the next song at once. Praise-shaped line unchanged.
   NOTHING CUT.
+- 2026-12-06 (run 374, consolidation) — Runs 365-373 added no system and
+  no runtime dependency. Since 364: a breath between festival songs (282);
+  journal lines hold for their reading time, not a fixed time per call
+  site (284-285, `readingHoldSec`: the caller's floor or 1 s plus 200 wpm,
+  capped at 16 s); an encounter's gift reads as a sentence and its stop
+  lasts until its line is read, 7 s to 16 s (287-288); and tonight's page
+  keeps off the fire and the seated bard on a phone (290,
+  `tonightsPageBox`). All of it is reading and framing around the one
+  core mechanic, which as written above still describes the game: a tap
+  still walks on at once from any stop, so a longer hold is never a wait.
+  The page comment in `Hud` that said "the left margin is the page's" now
+  says that holds at 16:9 only. Bundle ~988 kB of 5 MB. NOTHING CUT.

@@ -353,6 +353,21 @@ comes precisely from the mechanics this game already bans.
   that says it. The fix kept the journal one voice: a single waiting slot
   (`JournalSlot`), not a queue, because a queue is a log, and a log of
   missed lines is the guilt copy this game refuses.
+- **2026-12-06, the ritual's frame is checked at the size it is held
+  (runs 365-373; recorded at the run-374 consolidation).** Rec 1 (the
+  campfire as bookend) shipped long ago and read well in every desktop
+  screenshot. Played on a phone profile and sat at the fire, tonight's
+  page was laid over the flame and the seated bard (task 289), because
+  the page's placement assumed a 16:9 frame where the left margin is
+  empty. Text over the fire turns the evening's company into a form to
+  fill in. Fixed by keeping the page off two projected points (task 290,
+  `tools/camp-page.mjs` clear on four profiles). The same stretch made
+  every journal line hold for as long as it takes to read while tapping
+  (tasks 284-288: 200 wpm, capped at 16 s), so a busk's closing words, an
+  encounter's line and its gift are read rather than glimpsed. Neither
+  change adds a count, a wait the player must sit through (a tap still
+  moves on at once) or anything loss-framed. Lesson: a returning-player
+  ritual is judged on the device most returns happen on.
 
 ## Recommendations, ranked by fit
 
