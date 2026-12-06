@@ -442,3 +442,87 @@ function resolveInsets(
 function size(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
 }
+
+/** A point on screen, CSS pixels from the viewport's top-left. */
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
+
+/** Where tonight's page goes: a column pinned by its foot (`bottom` is CSS `bottom`). */
+export interface PagePlacement {
+  left: number;
+  width: number;
+  bottom: number;
+}
+
+/** Widest tonight's page gets; past this a line stops scanning. */
+export const PAGE_MAX_WIDTH = 430;
+/** Narrower than this and the page reads as a strip of words, not a page. */
+export const PAGE_MIN_WIDTH = 170;
+/** Room kept between the page's right edge and a point it must not cover (a flame is ~40 px wide on a phone). */
+export const PAGE_SIDE_CLEAR = 36;
+/** Room kept above a point the page must not cover (the bard's hat rises ~20 px over his projected head). */
+export const PAGE_HEAD_CLEAR = 44;
+/** A page laid above the fire needs at least this much room under the journal card, or it stays where it was. */
+const PAGE_MIN_BAND = 120;
+
+/**
+ * Tonight's page, kept off the fire (task 290).
+ *
+ * The page grows up from the instrument corner in the frame's left margin,
+ * on the old reasoning that the fire and the seated bard hold the centre and
+ * right. That holds at 16:9 only: on a phone the fire sits left of centre
+ * and the page was laid straight over it. `avoid` is where the fire and the
+ * bard project to (the stage knows; this file only takes numbers), and
+ * `contentHeight` is the page's height at its usual width.
+ *
+ * Three answers, in order of preference:
+ *  1. Nothing to avoid inside the usual column (desktop, tablet): the usual column.
+ *  2. The column narrowed to end short of the leftmost point, if that still
+ *     leaves a page's width (phone landscape).
+ *  3. A full-width band laid *above* the fire, its foot clear of the flame
+ *     and the bard's hat, if there is room under the journal card (phone
+ *     portrait, where the fire sits too near the left edge for a column).
+ * If none fits, the usual column: covering the fire is the old behaviour,
+ * not a new failure.
+ */
+export function tonightsPageBox(
+  chrome: HudChrome,
+  viewportWidth: number,
+  viewportHeight: number,
+  contentHeight: number,
+  avoid: readonly ScreenPoint[],
+): PagePlacement {
+  const { instrument, safe, gutter, journal } = chrome;
+  const left = Math.max(0, instrument.left - 22);
+  const footY = instrument.top - 10;
+  const usual: PagePlacement = {
+    left,
+    width: Math.min(PAGE_MAX_WIDTH, 0.52 * viewportWidth),
+    bottom: viewportHeight - footY,
+  };
+  const points = avoid.filter(
+    (p) => Number.isFinite(p.x) && Number.isFinite(p.y) && p.y <= footY,
+  );
+  const height = Number.isFinite(contentHeight) && contentHeight > 0 ? contentHeight : 0;
+  const topY = footY - height;
+  const inTheWay = points.some(
+    (p) => p.y >= topY - PAGE_HEAD_CLEAR && p.x < usual.left + usual.width + PAGE_SIDE_CLEAR,
+  );
+  if (!inTheWay) return usual;
+
+  // A narrower column is a taller one, so every point above its foot counts.
+  const nearest = Math.min(...points.map((p) => p.x));
+  const width = Math.min(usual.width, nearest - PAGE_SIDE_CLEAR - left);
+  if (width >= PAGE_MIN_WIDTH) return { ...usual, width };
+
+  const ceiling = journal.top + journal.height + gutter;
+  const bandFoot = Math.min(...points.map((p) => p.y)) - PAGE_HEAD_CLEAR;
+  if (bandFoot - ceiling < PAGE_MIN_BAND) return usual;
+  return {
+    left,
+    width: Math.min(PAGE_MAX_WIDTH, safe.left + safe.width - left),
+    bottom: viewportHeight - bandFoot,
+  };
+}
