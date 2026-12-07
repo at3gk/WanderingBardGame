@@ -135,7 +135,7 @@ import {
 import {
   applyJudgement,
   createBuskCrowd,
-  crowdFarewellLine,
+  closingLine,
   DEFAULT_PERFORMANCE_CONFIG,
   WALK_PERFORMANCE_CONFIG,
   type BuskCrowd,
@@ -1522,11 +1522,10 @@ export class RoadStage implements Stage {
     const performance = this.performance;
     if (!performance) return;
     const summary = performanceSummary(performance);
-    // The crowd's own half-sentence, when it has one: who drifted, who
-    // stayed. Read before `resume` tears the busk down and the record with
-    // it. Same kindness rules as the summary — see `crowdFarewellLine`.
-    const farewell = this.buskCrowd ? crowdFarewellLine(this.buskCrowd) : null;
-    const line = farewell ? `${summary.line} ${farewell}` : summary.line;
+    // The crowd's own half-sentence, when it agrees with the summary's:
+    // who drifted, who stayed. Read before `resume` tears the busk down and
+    // the record with it. See `closingLine`.
+    const line = closingLine(summary, this.buskCrowd);
     this.journey = recordEntry(this.journey, { kind: 'busk', line });
     this.resume();
     this.hud.say(line, 9);
