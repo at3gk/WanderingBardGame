@@ -897,7 +897,27 @@ export class CameraRig {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Drop the smoothing state, e.g. when teleporting to a new scene. */
+  /**
+   * The subject jumped somewhere new in world space (walking on lays a new
+   * leg whose road starts far from the old camp): snap the next update onto
+   * the subject instead of damping across the gap, which flew the camera in
+   * from 1.2 km away for ~4 s (run 376, `tools/walk-on.mjs`).
+   *
+   * Unlike `reset` this is play, not a pose: the drift and sway keep
+   * running and a mood blend already under way carries on from where it
+   * is, so a cut from the fire's framing still settles into the walk's
+   * over the blend's own seconds — a page turning, not a loading screen.
+   */
+  cut(): void {
+    this.initialised = false;
+    this.groundLift = 0;
+  }
+
+  /** Held still for a screenshot (see `reset`). */
+  get isPosed(): boolean {
+    return this.posed;
+  }
+
   /**
    * Put the rig into a *posed* state: snapped to its goal, and held there.
    *

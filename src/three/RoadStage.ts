@@ -1095,6 +1095,9 @@ export class RoadStage implements Stage {
     this.world.update(this.journey.s);
     this.syncSubject();
     this.setPhase('walking');
+    // The new road starts elsewhere in world space: cut to it rather than
+    // fly across the gap. The resting→walking blend still settles it.
+    this.rig.cut();
     // The moonlit road introduces itself the way the morning's did.
     this.hud.say(`${roadName(this.road.seed)}, by moonlight.`, 6);
     if (!this.restoring) saveJourney(this.journey, true);

@@ -772,7 +772,10 @@ Run 376's look at the walk-on cut, and the check for task 294. Poses a
 fresh visit 5 m short of the fire on the phone profile, waits for camp,
 calls `walkOn()` and screenshots at 0.1/0.4/1/2/4 s (`walkon_*.png`),
 logging frames run, phase, s, world children and whether the bard
-projects into the viewport. Always exits 0 for now. Run 376: an empty
+projects into the viewport. Exits 1 if any shot has the bard out of view
+or the camera more than 15 m from it (since run 377). Run 377, after
+`CameraRig.cut()`: 4.1 m at 0.1 s, 5.2 m settled, bard in every shot.
+Run 376, before the fix: an empty
 fogged plane at 0.1-0.4 s, a low sideways view without the bard at 1-2 s,
 the usual framing behind the bard only by ~4 s. Camera-to-bard distance
 1213 m at 0.2 s, 82 m at 2 s, 3 m at 4 s: the rig damps across the gap
