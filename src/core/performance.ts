@@ -644,7 +644,7 @@ function summaryLine(hits: number, misses: number, peakWarmth: number, bestStrea
     return `${opening} There was a long stretch in the middle where the tune carried itself.`;
   }
   if (misses > hits) {
-    return `${opening} It wandered off the beat more than once, and came back every time, which is the part worth having.`;
+    return `${opening} It wandered off the beat more than once and came back every time. That is the part worth having.`;
   }
   return opening;
 }
@@ -809,9 +809,31 @@ export function crowdFarewellLine(crowd: BuskCrowd): string | null {
     return crowd.capacity >= 3 ? 'Nobody who stopped left before the end.' : null;
   }
   if (crowd.present >= crowd.capacity) {
-    return 'A few drifted off in the middle and drifted back before the end, which is how squares are.';
+    return 'A few drifted off in the middle and drifted back before the end, the way squares do.';
   }
   return 'One or two drifted off along the way. The ones who stayed heard it through.';
+}
+
+/**
+ * The whole closing line of a busk: the summary's sentence, then the
+ * crowd's, only when the two tell one story.
+ *
+ * The summary's opening is keyed to peak warmth and already says how the
+ * listeners came and went for the quiet evenings: two travellers who "went
+ * on humming", a dog and "mostly for yourself", a busk that never found its
+ * feet or never began. Adding "the ones who stayed heard it through" after
+ * any of those contradicts it, so those evenings keep their own account.
+ * A gathering "slowed down and then stayed", so if it ended thinner the
+ * farewell concedes it as an aside rather than a second, opposite report.
+ */
+export function closingLine(summary: PerformanceSummary, crowd: BuskCrowd | null): string {
+  if (!crowd || summary.hits <= 0) return summary.line;
+  if (summary.crowd === 'none' || summary.crowd === 'passers-by') return summary.line;
+  let farewell = crowdFarewellLine(crowd);
+  if (summary.crowd === 'gathering' && crowd.departures > 0 && crowd.present < crowd.capacity) {
+    farewell = 'Most of them, anyway: one or two drifted off along the way.';
+  }
+  return farewell ? `${summary.line} ${farewell}` : summary.line;
 }
 
 /**
