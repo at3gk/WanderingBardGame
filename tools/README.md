@@ -765,3 +765,16 @@ in, so the fire is reached in a short run — a first leg is ~1.4 km and
 encounters in 480 s; the encounter's 21-word line came down at 6.9 s
 (the stop's 7 s), and camp's 22-word line held 14.4 s.
 Needs `vite preview` on 4173.
+
+## `walk-on.mjs`
+
+Run 376's look at the walk-on cut, and the check for task 294. Poses a
+fresh visit 5 m short of the fire on the phone profile, waits for camp,
+calls `walkOn()` and screenshots at 0.1/0.4/1/2/4 s (`walkon_*.png`),
+logging frames run, phase, s, world children and whether the bard
+projects into the viewport. Always exits 0 for now. Run 376: an empty
+fogged plane at 0.1-0.4 s, a low sideways view without the bard at 1-2 s,
+the usual framing behind the bard only by ~4 s. Camera-to-bard distance
+1213 m at 0.2 s, 82 m at 2 s, 3 m at 4 s: the rig damps across the gap
+between the old road's camp and the new road's start.
+Needs `vite preview` on 4173.
