@@ -780,6 +780,12 @@ fogged plane at 0.1-0.4 s, a low sideways view without the bard at 1-2 s,
 the usual framing behind the bard only by ~4 s. Camera-to-bard distance
 1213 m at 0.2 s, 82 m at 2 s, 3 m at 4 s: the rig damps across the gap
 between the old road's camp and the new road's start.
+Since run 381 (task 298) it also logs the bard's screen x at the fire and
+on each of the first ten frames after walking on, and fails if any of
+those is out of view. Run 381 on main: camp x 0.60, frame 1 x -1.08 (off
+the left edge), ~0 by frame 4: the cut lands on the *resting* framing
+(which shares the frame with a fire) on a road with no fire, and the
+resting-to-walking blend swings the bard in. Task 299 fixes it.
 Needs `vite preview` on 4173.
 
 ## `meeting-frame.mjs`
