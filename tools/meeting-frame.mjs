@@ -7,16 +7,20 @@
 // the met figure — the staged creature, or the traveller stood for a person
 // — through the live camera. Weather stands nothing and is skipped.
 //
-// Pass/fail: exits 1 if any met figure's centre (0.4 m up) lands outside
-// 4-96 % of the frame's width or behind the camera. Run 379, before any fix,
-// SwiftShader, the day's first six encounter stops (three creatures, three
-// weathers): desktop and landscape phone held every figure (x 0.69-0.82);
-// phone portrait put the dog, fox and kingfisher at x 1.50, 1.83 and 1.51,
-// tablet portrait at 1.13, 1.34 and 1.14 — all off the right edge. Suspected
-// cause (unverified): the encounter
-// framing's `lookYaw` (CameraRig `encounter`) was tuned at 1600x900 and
-// `applyAspect` narrows it on a tall screen — the narrower lens loses the
-// figure the yaw was there to bring in. SHOTS=1 writes meet-<w>x<h>-<s>.png.
+// Pass/fail: exits 1 if any met figure's centre (0.4 m up), or the bard's,
+// lands outside 4-96 % of the frame's width or behind the camera. Run 379,
+// before any fix, SwiftShader, the day's first six encounter stops (three
+// creatures, three weathers): desktop and landscape phone held every figure
+// (x 0.69-0.82); phone portrait put the dog, fox and kingfisher at x 1.50,
+// 1.83 and 1.51, tablet portrait at 1.13, 1.34 and 1.14 — all off the right
+// edge. Cause: the encounter's `lookYaw` was narrowed by `sideNarrow` on a
+// tall screen like a one-person shot. Run 380 (task 297) gave the encounter
+// its own tall-screen answer (`tall` in CameraRig, see `tallFrame`): phone
+// portrait now dog/fox/kingfisher 0.49/0.68/0.50 with the bard at 0.21,
+// tablet 0.54/0.67/0.54 with the bard at 0.34; landscape and desktop
+// unchanged. `src/three/meetingFrame.test.ts` holds the same check over the
+// whole placement band without a browser. SHOTS=1 writes
+// meet-<w>x<h>-<s>.png.
 // Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
 
@@ -71,18 +75,24 @@ try {
             ? { name: 'person', group: st.shown[st.shown.length - 1].group }
             : null;
         if (!figure?.group) return { said, figure: null };
-        const v = figure.group.position.clone();
-        v.y += 0.4;
-        v.project(cam);
-        return { said, figure: figure.name, x: (v.x + 1) / 2, y: (1 - v.y) / 2, behind: v.z > 1 };
+        const at = (p) => {
+          const v = p.clone();
+          v.y += 0.4;
+          v.project(cam);
+          return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, behind: v.z > 1 };
+        };
+        const f = at(figure.group.position);
+        const b = at(st.bard.group.position);
+        return { said, figure: figure.name, ...f, bx: b.x, bBehind: b.behind };
       });
       let verdict = 'skip (nothing stood)';
       if (r.figure) {
-        const ok = !r.behind && r.x >= 0.04 && r.x <= 0.96;
+        const inX = (x, behind) => !behind && x >= 0.04 && x <= 0.96;
+        const ok = inX(r.x, r.behind) && inX(r.bx, r.bBehind);
         if (!ok) failed = true;
-        verdict = `${ok ? 'ok  ' : 'OUT '} ${r.figure} x=${r.x.toFixed(2)} y=${r.y.toFixed(2)}${r.behind ? ' behind' : ''}`;
+        verdict = `${ok ? 'ok  ' : 'OUT '} ${r.figure} x=${r.x.toFixed(2)} y=${r.y.toFixed(2)}${r.behind ? ' behind' : ''} bard x=${r.bx.toFixed(2)}`;
       }
-      console.log(`${`${w}x${h}`.padEnd(9)} s=${s.toFixed(0).padStart(5)}  ${verdict.padEnd(32)} "${r.said}"`);
+      console.log(`${`${w}x${h}`.padEnd(9)} s=${s.toFixed(0).padStart(5)}  ${verdict.padEnd(46)} "${r.said}"`);
       if (SHOTS) await page.screenshot({ path: `meet-${w}x${h}-${s.toFixed(0)}.png` });
       // The walk's own way out of a meeting (setPhase('walking') is refused
       // while a stop is current).
