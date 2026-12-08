@@ -781,3 +781,17 @@ the usual framing behind the bard only by ~4 s. Camera-to-bard distance
 1213 m at 0.2 s, 82 m at 2 s, 3 m at 4 s: the rig damps across the gap
 between the old road's camp and the new road's start.
 Needs `vite preview` on 4173.
+
+## `meeting-frame.mjs`
+
+Run 379's check for task 297: is whoever the bard meets in the frame?
+For four viewports (390x844, 844x390, 820x1180, 1600x900) it poses a
+fresh visit at each of the day's first `STOPS` (6) encounter stops, raises
+the encounter there, waits `WAIT_MS` (3500) and projects the met figure
+(staged creature, or the traveller stood for a person; weather is skipped)
+through the live camera. Exits 1 if any figure lands outside 4-96 % of the
+width or behind the camera. `SHOTS=1` writes `meet-<w>x<h>-<s>.png`.
+Run 379, before any fix: landscape phone and desktop held the dog, fox and
+kingfisher (x 0.69-0.82); phone portrait put them at 1.50/1.83/1.51 and
+tablet portrait at 1.13/1.34/1.14, all off the right edge.
+Needs `vite preview` on 4173.
