@@ -44,6 +44,56 @@ import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 
 export type CameraMood = 'walking' | 'busking' | 'resting' | 'vista' | 'encounter';
 
+/**
+ * A framing's own answer to a tall screen, in place of `sideNarrow`. Each
+ * value is reached at full tallness (a phone held upright) and eased in
+ * linearly from 16:9, so a tablet gets most of it and a desktop none.
+ */
+export interface TallFraming {
+  /** Multiplier on `side`. */
+  side: number;
+  /** Multiplier on `lookYaw`. */
+  lookYaw: number;
+  /** Metres added to `distance`. */
+  distance: number;
+}
+
+/**
+ * The camera's offsets on this screen: `side`, `lookYaw` and `distance`
+ * after the tall-screen rule. Pure, so the arithmetic that decides whether
+ * a met figure is in the picture is testable without a renderer.
+ *
+ * A framing without `tall` keeps the general rule: side and yaw both scaled
+ * by `sideNarrow`, distance untouched. One with `tall` ignores `sideNarrow`
+ * and moves toward its own values by `tallness` instead.
+ */
+export function tallFrame(
+  framing: Pick<MoodFraming, 'side' | 'lookYaw' | 'distance' | 'tall'>,
+  sideNarrow: number,
+  tallness: number,
+): { side: number; lookYaw: number; distance: number } {
+  const t = framing.tall;
+  if (!t) {
+    return {
+      side: framing.side * sideNarrow,
+      lookYaw: framing.lookYaw * sideNarrow,
+      distance: framing.distance,
+    };
+  }
+  const k = MathUtils.clamp(tallness, 0, 1);
+  return {
+    side: framing.side * (1 + (t.side - 1) * k),
+    lookYaw: framing.lookYaw * (1 + (t.lookYaw - 1) * k),
+    distance: framing.distance + t.distance * k,
+  };
+}
+
+/**
+ * The `tall` of a framing already resolved for the screen: `tallFrame`
+ * returns its numbers unchanged. Compared by identity.
+ */
+const ON_SCREEN: TallFraming = Object.freeze({ side: 1, lookYaw: 1, distance: 0 });
+
 interface MoodFraming {
   /** Metres behind the subject, along its heading. */
   distance: number;
@@ -65,6 +115,15 @@ interface MoodFraming {
    * middle is a perfectly good thing to aim at. See `encounter`.
    */
   lookYaw: number;
+  /**
+   * How a tall screen reshapes this framing. Omitted, the framing takes the
+   * rig's general rule (`side` and `lookYaw` scaled by `sideNarrow`, see
+   * `applyAspect`), which is right for a shot of one person. Only the
+   * encounter sets it, because it is the one shot with two people to fit
+   * across a frame a phone held upright makes three times narrower — see
+   * `tallFrame`.
+   */
+  tall?: TallFraming;
   fov: number;
   /** Seconds for the position to close most of the gap to its goal. */
   positionSmoothing: number;
@@ -491,6 +550,28 @@ const FRAMINGS: Record<CameraMood, MoodFraming> = {
      * rather than pushing it off the edge, which a half turn does.
      */
     lookYaw: -0.22,
+    /**
+     * On a tall screen: swing round further, turn the look much further,
+     * and stand half a metre back — and do *not* narrow, which is what the
+     * one-person shots do.
+     *
+     * Run 379's `tools/meeting-frame.mjs` found every met animal off the
+     * right edge on a phone held upright (dog 1.50 of the width, fox 1.83)
+     * and on a tablet (1.13-1.34). The cause was the general rule: a
+     * portrait frame is a third as wide in angle, and `sideNarrow` then
+     * *halved* the yaw that was there to bring the figure in. Undoing the
+     * narrowing alone still left the fox at 1.57; the pair is simply wider
+     * than the lens. So the tall shot is a different shot: the look turned
+     * most of the way toward whoever was met (-1.1 rad on a phone), the
+     * camera swung out to 3 m so the two close up on screen, and half a
+     * metre back so a deer nine metres off still fits. Searched against the
+     * whole placement band (bearing -1.15..-0.85, 2.7-9 m) with a model of
+     * this rig; on the phone the bard stands at ~0.2 of the width and every
+     * figure between ~0.3 and ~0.9, the tablet ~0.3 and 0.45-0.85. The
+     * road's vanishing point leaves the frame on a phone, and that is the
+     * right trade there: a portrait meeting is two figures, not a road.
+     */
+    tall: { side: 2, lookYaw: 5, distance: 0.5 },
     // Widest in the set. Two figures 4.7 m apart, a camera 3.6 m from one of
     // them, and a road that still has to be in the picture: this is the one
     // framing with three things to fit rather than one.
@@ -591,6 +672,8 @@ function blendFraming(a: MoodFraming, b: MoodFraming, t: number): MoodFraming {
     targetSmoothing: mix(a.targetSmoothing, b.targetSmoothing),
     drift: mix(a.drift, b.drift),
     sway: mix(a.sway, b.sway),
+    // Only ever called on two resolved framings (see `blendedFraming`).
+    tall: ON_SCREEN,
   };
 }
 
@@ -704,7 +787,18 @@ export class CameraRig {
     // Smoothstep the blend so the transition eases in and out instead of
     // starting and stopping at full speed.
     const t = this.moodBlend * this.moodBlend * (3 - 2 * this.moodBlend);
-    return blendFraming(this.fromFraming, to, t);
+    // Blend what each framing does *on this screen*, not its raw numbers:
+    // one end may answer a tall screen with its own `tall` and the other
+    // with `sideNarrow`, and those only mix once both are in metres and
+    // radians. The result carries `ON_SCREEN`, so `update` (and a later
+    // blend starting from it) leaves it as it is.
+    return blendFraming(this.onScreen(this.fromFraming), this.onScreen(to), t);
+  }
+
+  /** A framing resolved for this screen's aspect. See `tallFrame`. */
+  private onScreen(framing: MoodFraming): MoodFraming {
+    if (framing.tall === ON_SCREEN) return framing;
+    return { ...framing, ...tallFrame(framing, this.sideNarrow, this.tallness), tall: ON_SCREEN };
   }
 
   /**
@@ -747,11 +841,12 @@ export class CameraRig {
     const cos = Math.cos(this.heading);
 
     // Goal position: back along the heading, up, and a little to the side.
-    const side = framing.side * this.sideNarrow;
+    const onScreen = tallFrame(framing, this.sideNarrow, this.tallness);
+    const side = onScreen.side;
     this.scratchGoal.set(
-      subject.position.x - sin * framing.distance + cos * side,
+      subject.position.x - sin * onScreen.distance + cos * side,
       subject.position.y + framing.height + TALL_LIFT_MAX * this.tallness,
-      subject.position.z - cos * framing.distance - sin * side,
+      subject.position.z - cos * onScreen.distance - sin * side,
     );
 
     // Goal look target: ahead of the subject along its *own* heading, not
@@ -759,11 +854,11 @@ export class CameraRig {
     // bend rather than at the outside of it.
     //
     // `lookYaw` turns it off that heading — only the encounter does, and
-    // only by a fifth of a radian. It is narrowed with `side` on a tall
-    // screen for exactly the reason `side` is: a degree of yaw is worth
-    // three times as much screen offset on a portrait phone, and the road
-    // has already left the frame by the time it has been paid twice.
-    const aim = subject.heading + framing.lookYaw * this.sideNarrow;
+    // only by a fifth of a radian on a wide screen. On a tall one the
+    // general rule narrows it with `side` (a degree of yaw is worth three
+    // times as much screen offset on a portrait phone), but the encounter
+    // answers a tall screen with its own `tall` instead — see `tallFrame`.
+    const aim = subject.heading + onScreen.lookYaw;
     this.scratchTarget.set(
       subject.position.x + Math.sin(aim) * framing.lead,
       subject.position.y + framing.lookHeight,
