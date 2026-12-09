@@ -9040,6 +9040,25 @@ as before.
     or props within a metre of the sight line are skipped). Found on the
     landscape phone in run 381: the escort dog half behind a waymark post.
     Retention: rec 4, the meeting is where the memento comes from.
+    **Done run 383.** Three rays per meeting (a quarter, half, three
+    quarters up the figure), sky dome and faint transparents ignored;
+    `DAYS`, `VIEWPORTS` and `STRICT` added. `DAYS=10 STOPS=12` on both
+    phones: 38 meetings, 5 hidden — deer behind a broadleaf tree, owl
+    behind the wayside cairn (both phones each), cat in a grass tuft
+    (portrait). People never hidden. Queued 302.
+
+302. **The met figure stands where it can be seen.** (self-set, run 383.)
+    Smallest fix in `RoadStage`'s encounter placement: before standing a
+    creature, test the camera-side sight line from the bard's side of the
+    road to the chosen spot against the chunk's trees, shrubs, boulders,
+    the wayside cairn and grass (the same "big enough to hide something"
+    kinds `insideDressing` knows, grass only for figures under ~0.5 m);
+    if blocked, step the bearing a few degrees toward the road and/or
+    pull the radius in, a handful of tries, then keep the best. A pure,
+    tested helper for the stepping; the scene query stays in the stage.
+    Done when `STRICT=1 DAYS=10 STOPS=12 VIEWPORTS=390x844,844x390
+    node tools/meeting-frame.mjs` exits 0 and the in-frame check still
+    holds on all four viewports. Retention: rec 4.
 
 301. **Consolidation** (run ~384, the every-~10th run; last was 374).
     Per CLAUDE.md: walk the build mentally, fix rough edges, reread
