@@ -1422,3 +1422,18 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   still walks on at once from any stop, so a longer hold is never a wait.
   The page comment in `Hud` that said "the left margin is the page's" now
   says that holds at 16:9 only. Bundle ~988 kB of 5 MB. NOTHING CUT.
+- 2026-12-09 (run 384, consolidation) — Runs 375-383 added no system and
+  no runtime dependency. Since 374: tonight's page opens once the camp
+  line has been read (291, `campPageDue`, capped at 30 s, a tap opens it
+  at once); walking on cuts the camera onto the new road instead of
+  flying 1.2 km to it, and the cut lands on the walk's framing and the
+  subject's heading (294, 299, `CameraRig.cut`); a busk's closing line
+  no longer contradicts itself (295, `closingLine`); on a tall screen the
+  encounter has its own framing so the met animal is in the picture
+  (297, `tall` / `tallFrame`); and met figures are now measured for being
+  hidden, not just off-frame (300; 3 of 19 meetings hidden on a phone,
+  fix queued as 302). All of it is reading and framing around the one
+  core mechanic, which as written above still describes the game. The
+  camera's header comment, which still said transitions are "never cut",
+  now names `cut()` as the one exception. Bundle ~989 kB of 5 MB.
+  NOTHING CUT.
