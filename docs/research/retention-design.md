@@ -368,6 +368,23 @@ comes precisely from the mechanics this game already bans.
   change adds a count, a wait the player must sit through (a tap still
   moves on at once) or anything loss-framed. Lesson: a returning-player
   ritual is judged on the device most returns happen on.
+- **2026-12-09, a meeting in the frame is not a meeting seen (runs
+  374-383; recorded at the run-384 consolidation).** Rec 4 says the
+  journal's mementos come from the road's meetings, so the meeting is the
+  moment a memento stands for. Played on a phone held upright, every met
+  animal stood off the right edge of the picture for the whole meeting
+  (task 296, `tools/meeting-frame.mjs`; fixed by task 297's tall-screen
+  framing). Once in the frame, a ten-day sample still found 3 of 19
+  distinct meetings hidden on at least one phone, all animals: a deer
+  behind a tree, an owl behind the wayside cairn, a cat in the grass
+  (task 300; the fix is task 302). The same stretch found a busk's
+  closing line contradicting itself ("went on humming" followed by "the
+  ones who stayed heard it through", task 295): a kind line that
+  disagrees with the line before it reads as boilerplate, and boilerplate
+  is not a memento. Lesson: a memento is only as warm as the moment it
+  records was visible and true, so checks of rec 4 sample many seeded
+  days on a phone, not one meeting on a desktop. Nothing here adds a
+  count, a teaser or a wait.
 
 ## Recommendations, ranked by fit
 

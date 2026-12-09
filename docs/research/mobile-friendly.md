@@ -388,6 +388,12 @@ the list above: journal lines hold for their reading time (tasks
 284-288) and tonight's page keeps off the fire at phone aspects (task
 290, dated finding below).
 
+Status at run 384: unchanged, 1-8 shipped or closed as far as headless
+goes; the build is ~989 kB (~295 kB gzipped). New since 374: the
+encounter has its own tall-screen framing (task 297), walking on cuts
+cleanly onto the new road (294, 299), and met figures are checked for
+occlusion on both phones (300; fix queued as 302). Dated finding below.
+
 ### Separate track (store/native — needs a human first)
 
 - **Google Play via TWA** is the cheap, honest path *if ever wanted*:
@@ -533,6 +539,17 @@ the list above: journal lines hold for their reading time (tasks
   `tools/camp-page.mjs` now checks four viewports. Lesson: any HUD
   placement that assumes where the world is on screen needs a check at
   portrait and landscape phone sizes, not only the desktop screenshot.
+- 2026-12-09 (runs 376-383, tasks 293-300, recorded at the run-384
+  consolidation): **portrait is where framing faults live.** Every
+  camera fault this stretch found was worst, or only present, on a phone:
+  the met animal off-screen in portrait (tablet partly, landscape and
+  desktop never), the walk-on's first frame with the bard off the left
+  edge, a dog half behind a waymark post in landscape. All were found by
+  playing on phone viewports with headless pass/fail tools
+  (`meeting-frame.mjs`, `walk-on.mjs`, both now run on four viewports
+  and, for meetings, ten seeded days). Lesson: the four-viewport check is
+  the default for any camera or placement change, and a fault seen on one
+  seed is sampled over several days before it is called fixed.
 
 ## Blocked on human
 

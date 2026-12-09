@@ -607,6 +607,26 @@ the panels are not asking for fur).
   anchors are things text must also keep off, and that is checked per
   aspect, not once.
 
+- 2026-12-09 (runs 376-383, tasks 293-300, recorded at the run-384
+  consolidation): **a two-figure shot on a tall screen is a different
+  shot, not a narrowed one; and in frame is not seen.** Rec 2 ("anchor
+  every framing") had one general rule for portrait screens: narrow the
+  camera's side offset and yaw (`sideNarrow`). That is right for a shot
+  of one person and wrong for the encounter, which fits two people a few
+  metres apart: narrowing put the met animal off the edge (1.5-1.8 of the
+  width). The encounter now carries its own tall-screen answer (`tall` /
+  `tallFrame`: swing out, turn the look further, step back), and the
+  road's vanishing point is allowed to leave a portrait meeting. Then a
+  sight-line probe (three rays per figure) found small or far animals
+  behind trees, cairns and grass on ten seeded days; fixing that is
+  placement, not camera (task 302). Separately, the rig's "never cut"
+  rule gained one honest exception: when the bard jumps across the world
+  (walking on), the rig cuts, already in the mood it cuts to, instead of
+  flying a kilometre (`CameraRig.cut`). Lesson: a composition check
+  measures the subject's visibility (projection *and* occlusion) per
+  aspect and across many days, and a framing that holds two subjects
+  answers each aspect on its own terms.
+
 ## Source access notes
 
 Reached directly (fetched): adamgryu's effects thread (ThreadReader)
