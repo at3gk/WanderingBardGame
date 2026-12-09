@@ -800,4 +800,17 @@ width or behind the camera. `SHOTS=1` writes `meet-<w>x<h>-<s>.png`.
 Run 379, before any fix: landscape phone and desktop held the dog, fox and
 kingfisher (x 0.69-0.82); phone portrait put them at 1.50/1.83/1.51 and
 tablet portrait at 1.13/1.34/1.14, all off the right edge.
+
+Run 383 (task 300) added a sight check: three rays from the camera to the
+figure's own bounds (a quarter, half and three quarters up its centre line)
+name the first visible mesh met before it (the sky dome, drawn with depth
+test off, and faint transparent meshes are ignored). Each line reads
+`seen n/3 ... by <mesh>@<m>` and a closing `sight:` tally counts meetings
+with any line blocked and those hidden (2+ of 3). Report-only unless
+`STRICT=1`, which also fails on a hidden figure. `DAYS=n` walks n days'
+roads from today (argless `Date` pinned per day), `VIEWPORTS=390x844,...`
+narrows the viewports. Run 383, `DAYS=10 STOPS=12` on both phones: 38
+meetings, 5 hidden — a deer behind a broadleaf tree (both phones), an owl
+behind the wayside cairn (both), a cat in a grass tuft (portrait; 2/3 seen
+landscape). People were never hidden.
 Needs `vite preview` on 4173.
