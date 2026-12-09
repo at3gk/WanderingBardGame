@@ -39,7 +39,7 @@ describe('CameraRig.cut', () => {
     expect(forward.dot(toSubject)).toBeGreaterThan(0.7);
   });
 
-  it('is play, not a pose: the mood blend carries on and nothing is held', () => {
+  it('is play, not a pose: nothing is held, and it lands on the mood it cuts to', () => {
     const rig = new CameraRig(390 / 844);
     rig.setMood('resting', 0);
     settle(rig, camp, 3);
@@ -48,10 +48,43 @@ describe('CameraRig.cut', () => {
     expect(rig.isPosed).toBe(false);
     rig.update(newRoad, 1 / 60, null);
     const first = rig.camera.position.clone();
+    const firstFov = rig.camera.fov;
     settle(rig, newRoad, 3);
-    // The resting→walking blend still moves the camera after the cut...
-    expect(rig.camera.position.distanceTo(first)).toBeGreaterThan(0.2);
+    // Frame 1 is already the walking framing (run 381: it used to be the
+    // fire's, off the left edge of a phone); only drift and sway move it now.
+    expect(rig.camera.position.distanceTo(first)).toBeLessThan(0.3);
+    expect(Math.abs(rig.camera.fov - firstFov)).toBeLessThan(0.05);
     // ...and it stays with the subject throughout.
     expect(rig.camera.position.distanceTo(newRoad.position)).toBeLessThan(15);
+  });
+
+  it('frame 1 after a cut matches a walk that was never at a fire', () => {
+    const cutRig = new CameraRig(390 / 844);
+    cutRig.setMood('resting', 0);
+    settle(cutRig, camp, 3);
+    cutRig.setMood('walking', 1.6);
+    cutRig.cut();
+    cutRig.update(newRoad, 1 / 60, null);
+
+    const walkRig = new CameraRig(390 / 844);
+    walkRig.setMood('walking', 0);
+    walkRig.update(newRoad, 1 / 60, null);
+
+    // Only the idle drift differs: the cut rig has been running 3 s longer.
+    expect(cutRig.camera.position.distanceTo(walkRig.camera.position)).toBeLessThan(0.2);
+  });
+});
+
+describe('CameraRig snap', () => {
+  it('a first frame is built on the subject heading, not the one the camera last had', () => {
+    // Run 382: a snap placed frame 1 off the previous heading and then swung
+    // ~7 m round over the next seconds. A fresh rig (heading 0) facing a
+    // subject at 2.1 rad is the same fault without a fire.
+    const rig = new CameraRig(390 / 844);
+    const subject = { position: new Vector3(900, 4, -800), heading: 2.1 };
+    rig.update(subject, 1 / 60, null);
+    const first = rig.camera.position.clone();
+    settle(rig, subject, 3);
+    expect(rig.camera.position.distanceTo(first)).toBeLessThan(0.3);
   });
 });
