@@ -830,12 +830,13 @@ export class CameraRig {
       ? 0
       : (Math.sin(this.elapsed * 0.071) * 0.7 + Math.sin(this.elapsed * 0.19 + 2.1) * 0.3) *
         framing.sway;
-    this.heading = dampAngle(
-      this.heading,
-      subject.heading + sway,
-      framing.positionSmoothing * 1.35,
-      dt,
-    );
+    // On a snap the heading snaps too, *before* the goal is built from it.
+    // It used to be set only after the snap, so frame 1 was placed off
+    // whatever heading the camera last had (the camp's, after walking on)
+    // and the next seconds swung it ~7 m round to the subject's (run 382).
+    this.heading = this.initialised
+      ? dampAngle(this.heading, subject.heading + sway, framing.positionSmoothing * 1.35, dt)
+      : subject.heading + sway;
 
     const sin = Math.sin(this.heading);
     const cos = Math.cos(this.heading);
@@ -878,7 +879,6 @@ export class CameraRig {
       // camera happened to be would fly the player across the map.
       this.position.copy(this.scratchGoal);
       this.target.copy(this.scratchTarget);
-      this.heading = subject.heading;
       this.initialised = true;
     } else {
       this.position.x = damp(this.position.x, this.scratchGoal.x, framing.positionSmoothing, dt);
@@ -999,13 +999,22 @@ export class CameraRig {
    * from 1.2 km away for ~4 s (run 376, `tools/walk-on.mjs`).
    *
    * Unlike `reset` this is play, not a pose: the drift and sway keep
-   * running and a mood blend already under way carries on from where it
-   * is, so a cut from the fire's framing still settles into the walk's
-   * over the blend's own seconds — a page turning, not a loading screen.
+   * running and nothing is held.
+   *
+   * A cut is a page turn, so it lands on the mood it is cutting *to*: any
+   * mood blend under way is completed first. Run 381 measured why: the
+   * walk-on's resting→walking blend had only just begun, so the snap landed
+   * on the resting framing — composed to share the picture with a fire that
+   * is not on the new road — and put the bard off the left edge of a phone
+   * (x -1.08) on frame 1 before the blend swung him back. The lens snaps
+   * with it, as in `reset`, so frame 1 is shot through the walk's FOV.
    */
   cut(): void {
     this.initialised = false;
     this.groundLift = 0;
+    this.moodBlend = 1;
+    this.camera.fov = this.goalFov(this.blendedFraming().fov);
+    this.camera.updateProjectionMatrix();
   }
 
   /** Held still for a screenshot (see `reset`). */

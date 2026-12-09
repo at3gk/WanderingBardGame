@@ -19,6 +19,9 @@
 // view. Phone portrait on main: camp x=0.64, frame 1 x=-1.04 (off the left
 // edge), back to ~0 by frame 4 — the cut snaps onto the *resting* framing
 // on a road with no fire, and the blend swings it to the walk (task 299).
+// Run 382 (task 299): exits 0. `cut()` completes the mood blend and the
+// rig's snap now builds frame 1 on the subject's heading (it used the
+// camp's): camp x=0.63, frame 1 x=0.27, easing to 0.15 by frame 10.
 // Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
 const browser = await launch();
