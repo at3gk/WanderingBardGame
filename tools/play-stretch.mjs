@@ -12,6 +12,10 @@
 // via the stage's `pose` handle, so the fire can be reached in a short run
 // (a leg is ~1 km; 480 s of walking did not get there).
 //
+// RETURNING=1 (task 303) seeds a case left open three hours ago (as
+// first-words.mjs does), so the stretch is a coming-back visit.
+// VIEWPORT=844x390 plays another screen (default 390x844).
+//
 // Not a pass/fail check: it always exits 0. Caveat: under headless
 // SwiftShader a frame can hold the main thread past a note's window, so the
 // tapper misses notes a person would not (run 283 saw ~35 misses to ~25
@@ -20,11 +24,21 @@
 import { launch, BASE_URL } from './browser.mjs';
 const SHOTS = process.env.SHOTS === '1';
 const SECONDS = Number(process.env.SECONDS ?? 120);
+const RETURNING = process.env.RETURNING === '1';
+const [VW, VH] = (process.env.VIEWPORT ?? '390x844').split('x').map(Number);
 const browser = await launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
 page.on('console', m => { if (m.type()==='error'||m.type()==='warning') console.log('CONSOLE', m.type(), m.text()); });
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
+if (RETURNING) {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('ps.seeded')) return;
+    sessionStorage.setItem('ps.seeded', '1');
+    const since = Date.now() - 3 * 60 * 60 * 1000;
+    localStorage.setItem('wb.idle.v1', JSON.stringify({ v: 1, since, i: 'lute', q: 0.5 }));
+  });
+}
 await page.goto(BASE_URL);
 await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
 await page.evaluate((nc) => { window.__nearCamp = nc; }, Number(process.env.NEAR_CAMP ?? 0));
