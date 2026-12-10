@@ -43,7 +43,7 @@
  * staff and the judge follow the ear rather than running ahead of it.
  */
 
-import { Group, Scene, Vector3 } from 'three';
+import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import { loadQualityOverride, saveQualityOverride, type App, type QualityTier, type Stage } from './App';
 import { CameraRig, type CameraMood } from './CameraRig';
 import { Sky, applyTimeOfDay, skyStateAt } from './sky';
@@ -71,8 +71,11 @@ import {
   DOG_ESCORT_DISTANCE_M,
   MEETING_BEARING,
   MEETING_RADIUS,
+  clearestSpot,
   nextDogTrailRadius,
+  sightCandidates,
   withinBand,
+  type StagedSpot,
 } from './roadStaging';
 import { applyPlaybackAudioSession, type NavigatorWithAudioSession } from '../audio/audioSession';
 import { BOOK_FACE, Hud, type SongEntry } from '../ui/Hud';
@@ -1906,6 +1909,57 @@ export class RoadStage implements Stage {
     }
   }
 
+  /** A met creature stood at `spot` off the bard, facing him. */
+  private standCreature(creature: StagedCreature, spot: StagedSpot): void {
+    const angle = this.subject.heading + spot.bearing;
+    const x = this.subject.position.x + Math.sin(angle) * spot.radius;
+    const z = this.subject.position.z + Math.cos(angle) * spot.radius;
+    creature.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
+    creature.setHeading(angle + Math.PI);
+  }
+
+  private readonly sightRay = new Raycaster();
+  private readonly sightBox = new Box3();
+  private readonly sightEye = new Vector3();
+  private readonly sightAim = new Vector3();
+
+  /**
+   * How many of three sight lines to a creature stood at `spot` the world
+   * blocks (task 302): from where the encounter camera settles on this
+   * screen (`CameraRig.settledPosition`) to a quarter, half and three
+   * quarters up the figure. The same three lines `tools/meeting-frame.mjs` checks
+   * against the live camera; only the world (terrain, scatter, trees,
+   * dressing) is asked, since nothing else stands in a meeting's way.
+   */
+  private blockedSight(creature: StagedCreature, spot: StagedSpot): number {
+    this.standCreature(creature, spot);
+    creature.group.updateMatrixWorld(true);
+    const box = this.sightBox.setFromObject(creature.group);
+    if (box.isEmpty()) return 0;
+    const eye = this.rig.settledPosition('encounter', this.subject, this.sightEye);
+    // The rig's own hillside clearance (`CameraRig.update`), so a camera
+    // lifted off a slope is asked from where it really stands.
+    eye.y = Math.max(eye.y, terrainHeight(this.road, eye.x, eye.z) + 1.1);
+    this.world.group.updateMatrixWorld(true);
+    let blocked = 0;
+    for (const k of [0.25, 0.5, 0.75]) {
+      const aim = this.sightAim.set(
+        (box.min.x + box.max.x) / 2,
+        box.min.y + (box.max.y - box.min.y) * k,
+        (box.min.z + box.max.z) / 2,
+      );
+      const dist = aim.distanceTo(eye);
+      this.sightRay.set(eye, aim.sub(eye).normalize());
+      this.sightRay.near = 0.05;
+      this.sightRay.far = dist - 0.05;
+      const hit = this.sightRay
+        .intersectObject(this.world.group, true)
+        .some((x) => seenBy(x.object));
+      if (hit) blocked++;
+    }
+    return blocked;
+  }
+
   /**
    * Somebody met at a crossroads.
    *
@@ -1924,7 +1978,7 @@ export class RoadStage implements Stage {
     const rand = mulberry32(
       subSeed(this.currentStop ? this.currentStop.seed : this.road.seed, 'meeting'),
     );
-    const bearing = withinBand(MEETING_BEARING, rand());
+    let bearing = withinBand(MEETING_BEARING, rand());
     // The staging follows the writing (meetingFigureFor): a person for a
     // traveller, the creature's own figure where one exists, and NOTHING
     // where one does not — for most of this game's life every encounter
@@ -1976,13 +2030,22 @@ export class RoadStage implements Stage {
             : figure === 'fox' || figure === 'owl'
               ? 5 + rand() * 2
               : 3.5 + rand() * 1.5;
-      const angle = this.subject.heading + bearing;
-      const x = this.subject.position.x + Math.sin(angle) * radius;
-      const z = this.subject.position.z + Math.cos(angle) * radius;
-      creature.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
-      creature.setHeading(angle + Math.PI);
+      // Stood where the camera can see it (task 302): the drawn spot if
+      // nothing is in the way, else the nearest clear one — see
+      // `sightCandidates`. The drawn spot is tried first, so a meeting that
+      // was always clear is exactly the meeting it always was.
+      const spot = clearestSpot(sightCandidates({ bearing, radius }), (s) =>
+        this.blockedSight(creature, s),
+      );
+      this.standCreature(creature, spot);
       creature.group.visible = true;
-      this.creatureDrift = { figure, angle, radius, departing: false };
+      this.creatureDrift = {
+        figure,
+        angle: this.subject.heading + spot.bearing,
+        radius: spot.radius,
+        departing: false,
+      };
+      bearing = spot.bearing;
     }
     // The bard turns toward what the line describes even when nothing is
     // stood there — a creature the frame cannot show yet still happened in
@@ -3323,4 +3386,18 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   if (edge0 === edge1) return x < edge0 ? 0 : 1;
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
+}
+
+/**
+ * Whether a mesh the sight ray met would actually hide something: shown all
+ * the way up its parents, and neither haze nor a glint (the same skips
+ * `tools/meeting-frame.mjs` makes).
+ */
+function seenBy(object: Object3D): boolean {
+  for (let p: Object3D | null = object; p; p = p.parent) if (!p.visible) return false;
+  const m = (object as Object3D & { material?: Material | Material[] }).material;
+  const first = Array.isArray(m) ? m[0] : m;
+  if (first && first.depthTest === false) return false;
+  if (first && first.transparent && first.opacity < 0.35) return false;
+  return true;
 }
