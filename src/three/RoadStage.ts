@@ -85,6 +85,7 @@ import { FreePlayScreen } from '../ui/freePlayScreen';
 import { freePlayRowLabel } from '../core/freePlay';
 import { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
+import { settingOffPace } from '../core/settingOff';
 import { dayKey, legRoadKey, legSeed, mulberry32, randRange, subSeed } from '../core/rng';
 import {
   biomeAt,
@@ -489,6 +490,12 @@ export class RoadStage implements Stage {
    * freezing mid-stride. Presentation, not rules.
    */
   private pace = 1;
+  /**
+   * Seconds since the bard set off from a meeting; the stride eases in over
+   * `SETTING_OFF_SEC` (see `settingOffPace`, task 304). Infinity when he is
+   * not setting off from anything.
+   */
+  private settingOffSec = Number.POSITIVE_INFINITY;
   /** Whether the bard is stood playing in place because the tune lapsed. */
   private halted = false;
 
@@ -830,7 +837,9 @@ export class RoadStage implements Stage {
         this.halted = stopped;
         this.bard.setPose(stopped ? 'playing' : 'walking', 0.8);
       }
-      this.journey = advance(this.journey, WALK_SPEED * this.pace * dt, this.road.lengthM);
+      this.settingOffSec += dt;
+      const stride = this.pace * settingOffPace(this.settingOffSec);
+      this.journey = advance(this.journey, WALK_SPEED * stride * dt, this.road.lengthM);
       this.checkArrivals();
     }
 
@@ -1024,6 +1033,9 @@ export class RoadStage implements Stage {
 
   /** Leave the current stop and start walking again. */
   resume(): void {
+    // Leaving a meeting, he sets off rather than striding off: the camera
+    // is still turned toward whoever he met (task 304).
+    if (this.journey.phase === 'encounter') this.settingOffSec = 0;
     if (this.currentStop) {
       // `visitStop` de-duplicates and keeps the list under the cap the save
       // loader enforces, so a fast double resume cannot record a stop twice.

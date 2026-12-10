@@ -10,6 +10,11 @@
 // ~0.25 s to ~1.2 s, before settling at ~0.55 by 4 s; tablet portrait dips
 // 0.33 -> 0.21; landscape phone holds 0.50-0.54. Entering is smooth on all.
 //
+// Run 387 (task 304): the cause was the bard striding off at full speed on
+// the first frame while the camera still looked toward the meeting. He now
+// sets off over 1.5 s (`settingOffPace`); phone portrait leaves 0.19 -> 0.17
+// -> 0.59, never under 0.17. Exits 0 on all four viewports.
+//
 // Usage: npm run build && npx vite preview &  node tools/meeting-leave.mjs
 // VIEWPORTS=390x844,844x390 narrows the set.
 import { launch, BASE_URL } from './browser.mjs';
