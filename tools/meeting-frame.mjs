@@ -23,7 +23,10 @@
 // sight check (see `sightLine`, report-only unless STRICT=1) and DAYS /
 // VIEWPORTS for a wider sample; DAYS=10 STOPS=12 on both phones found 5 of
 // 38 meetings hidden: a deer behind a broadleaf tree, an owl behind the
-// wayside cairn, a cat in a grass tuft. SHOTS=1 writes
+// wayside cairn, a cat in a grass tuft. Run 385 (task 302): the placement
+// now steps a hidden creature to the nearest spot its settled camera can see
+// (`sightCandidates`/`clearestSpot` in roadStaging, `CameraRig.settledPosition`);
+// STRICT=1 DAYS=10 STOPS=12 on both phones: 40 meetings, 0 blocked. SHOTS=1 writes
 // meet-<w>x<h>-<s>.png.
 // Needs `vite preview` on 4173.
 import { launch, BASE_URL } from "./browser.mjs";

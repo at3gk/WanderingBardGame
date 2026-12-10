@@ -781,6 +781,26 @@ export class CameraRig {
     this.moodBlendRate = 1 / Math.max(0.0001, seconds);
   }
 
+  /**
+   * Where `mood`'s camera comes to rest for `subject` on this screen, before
+   * drift, sway and the hillside lift: the goal `update` damps toward once
+   * the blend is done. For asking what the camera *will* see before it has
+   * got there — a met creature's placement checks its sight line from here
+   * (task 302), because the encounter camera settles metres from wherever
+   * the walking one is when the meeting is staged.
+   */
+  settledPosition(mood: CameraMood, subject: CameraSubject, out: Vector3): Vector3 {
+    const framing = FRAMINGS[mood];
+    const onScreen = tallFrame(framing, this.sideNarrow, this.tallness);
+    const sin = Math.sin(subject.heading);
+    const cos = Math.cos(subject.heading);
+    return out.set(
+      subject.position.x - sin * onScreen.distance + cos * onScreen.side,
+      subject.position.y + framing.height + TALL_LIFT_MAX * this.tallness,
+      subject.position.z - cos * onScreen.distance - sin * onScreen.side,
+    );
+  }
+
   get currentMood(): CameraMood {
     return this.mood;
   }

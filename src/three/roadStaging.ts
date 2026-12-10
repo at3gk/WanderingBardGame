@@ -200,3 +200,67 @@ export function nextDogTrailRadius(
 ): number {
   return walkedSinceDeparture < DOG_ESCORT_DISTANCE_M ? radius : radius + departSpeed * dt;
 }
+
+/**
+ * How far one step of the sight-line search moves a met creature (task 302).
+ *
+ * Run 383's occlusion measure found 5 of 38 meetings hidden — a deer behind
+ * a broadleaf tree, an owl behind the wayside cairn, a cat in a grass tuft:
+ * in the frame, and not seen. The placement now tries a short list of spots
+ * near the one it drew and stands the creature at the first the camera can
+ * see. A bearing step turns it toward the road ahead (toward bearing 0, the
+ * side of the frame the encounter camera already looks into); a radius step
+ * brings it closer, which shortens the sight line past whatever stood in it.
+ */
+export const SIGHT_STEP = { bearing: 0.15, radius: 0.9 } as const;
+/** Nobody is stood closer than this, however crowded the verge. */
+export const SIGHT_MIN_RADIUS = 2.6;
+
+/**
+ * The spots to try, in order: the drawn spot first, so a clear meeting is
+ * exactly the meeting it always was, then a bearing step and a pull-in, each
+ * alone and together, then a second bearing step. Never past the road's
+ * centre line (bearing keeps its sign) and never inside `SIGHT_MIN_RADIUS`.
+ */
+export function sightCandidates(spot: StagedSpot): StagedSpot[] {
+  const toward = spot.bearing < 0 ? 1 : -1;
+  const turn = (k: number): number => {
+    const b = spot.bearing + toward * SIGHT_STEP.bearing * k;
+    return Math.sign(b) === Math.sign(spot.bearing) ? b : spot.bearing;
+  };
+  const near = Math.max(SIGHT_MIN_RADIUS, Math.min(spot.radius, spot.radius - SIGHT_STEP.radius));
+  const out: StagedSpot[] = [];
+  const add = (bearing: number, radius: number): void => {
+    if (!out.some((s) => s.bearing === bearing && s.radius === radius)) out.push({ bearing, radius });
+  };
+  add(spot.bearing, spot.radius);
+  add(turn(1), spot.radius);
+  add(spot.bearing, near);
+  add(turn(1), near);
+  add(turn(2), spot.radius);
+  add(turn(2), near);
+  return out;
+}
+
+/**
+ * The first candidate with nothing in the way, or failing that the one with
+ * the fewest blocked sight lines (earliest on a tie, so the least moved).
+ * `blocked` is the scene's answer: how many of the figure's sight lines a
+ * spot leaves blocked.
+ */
+export function clearestSpot(
+  candidates: readonly StagedSpot[],
+  blocked: (spot: StagedSpot) => number,
+): StagedSpot {
+  let best = candidates[0];
+  let bestCount = Infinity;
+  for (const spot of candidates) {
+    const n = blocked(spot);
+    if (n === 0) return spot;
+    if (n < bestCount) {
+      best = spot;
+      bestCount = n;
+    }
+  }
+  return best;
+}
