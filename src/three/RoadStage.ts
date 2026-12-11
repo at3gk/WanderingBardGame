@@ -45,7 +45,7 @@
 
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import { loadQualityOverride, saveQualityOverride, type App, type QualityTier, type Stage } from './App';
-import { CameraRig, type CameraMood } from './CameraRig';
+import { CameraRig, encounterMood, type CameraMood } from './CameraRig';
 import { Sky, applyTimeOfDay, skyStateAt } from './sky';
 import { LAND_KEYS } from './landKey';
 import { fogReachAt } from './fogReach';
@@ -1012,6 +1012,10 @@ export class RoadStage implements Stage {
     if (phase === 'encounter') {
       const met = this.startEncounter();
       this.placeMeeting(met);
+      // Nobody stood (weather, an unstaged line): no turn toward an empty
+      // field on a tall screen (task 305). Called inside the same frame as
+      // the setMood above, so the blend starts from the same place.
+      if (!meetingFigureFor(met)) this.rig.setMood(encounterMood(false), 1.6);
       this.fadeLayers();
     }
     // The deer leaves when the walk resumes — without hurrying, which is

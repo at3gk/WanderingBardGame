@@ -825,4 +825,6 @@ narrows the viewports. Run 383, `DAYS=10 STOPS=12` on both phones: 38
 meetings, 5 hidden — a deer behind a broadleaf tree (both phones), an owl
 behind the wayside cairn (both), a cat in a grass tuft (portrait; 2/3 seen
 landscape). People were never hidden.
+Run 388 (task 305): with `SHOTS=1` the nothing-stood meetings (weather,
+unstaged lines) wait `WAIT_MS` too, so their settled frame is shot.
 Needs `vite preview` on 4173.

@@ -27,7 +27,9 @@
 // now steps a hidden creature to the nearest spot its settled camera can see
 // (`sightCandidates`/`clearestSpot` in roadStaging, `CameraRig.settledPosition`);
 // STRICT=1 DAYS=10 STOPS=12 on both phones: 40 meetings, 0 blocked. SHOTS=1 writes
-// meet-<w>x<h>-<s>.png.
+// meet-<w>x<h>-<s>.png, and waits for the nothing-stood meetings too (run 388,
+// task 305: their shots showed a portrait phone turned onto an empty field,
+// fixed by `encounterMood` in CameraRig).
 // Needs `vite preview` on 4173.
 import { launch, BASE_URL } from "./browser.mjs";
 
@@ -103,7 +105,9 @@ try {
           return Boolean(st.creatureDrift || st.shown.length);
         }, s);
         // Nothing stood (weather, an unstaged line): no frame to wait for.
-        if (stood) await page.waitForTimeout(WAIT_MS);
+        // With SHOTS=1 the nothing-stood meetings wait too, so their settled
+        // (turned) frame is what gets shot (run 388, task 305).
+        if (stood || SHOTS) await page.waitForTimeout(WAIT_MS);
         const r = await page.evaluate(() => {
           const st = window.bard.stage;
           const cam = st.camera;
