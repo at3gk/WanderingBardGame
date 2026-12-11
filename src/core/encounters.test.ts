@@ -13,6 +13,9 @@ import {
   ENCOUNTER_HOLD_SEC,
   encounterHoldSec,
   meetingFigureFor,
+  meetingAir,
+  MEETING_AIR_IDS,
+  withMeetingAir,
   EncounterAsk,
   EncounterDef,
   EncounterKind,
@@ -936,5 +939,29 @@ describe('encounterHoldSec (task 288)', () => {
     const hold = encounterHoldSec(readingHoldSec(long, ENCOUNTER_HOLD_SEC));
     expect(hold).toBeCloseTo(15.4, 5);
     expect(hold).toBeGreaterThanOrEqual(readingHoldSec(long, 0));
+  });
+});
+
+describe('meetingAir (task 307)', () => {
+  it('has looked at every weather line, and only weather lines', () => {
+    const weather = ENCOUNTERS.filter((d) => d.kind === 'weather').map((d) => d.id);
+    expect([...MEETING_AIR_IDS].sort()).toEqual([...weather].sort());
+  });
+
+  it('lifts the seed-fluff for the seed-fluff meeting and nothing for anyone else yet', () => {
+    for (const def of ENCOUNTERS) {
+      const air = meetingAir(def);
+      if (def.id === 'seed-fluff') expect(air).toEqual({ fluff: 1, tide: 1 });
+      else expect(air).toEqual({});
+    }
+  });
+
+  it('only ever adds air, and leaves the targets alone when nothing is met', () => {
+    const base = { fluff: 0, leaf: 0.75, dust: 0.3, firefly: 0, tide: 0 };
+    expect(withMeetingAir(base, null)).toBe(base);
+    expect(withMeetingAir(base, { fluff: 1 })).toEqual({ ...base, fluff: 1 });
+    expect(withMeetingAir({ ...base, fluff: 0.85 }, { fluff: 0.5 }).fluff).toBe(0.85);
+    expect(withMeetingAir(base, { fluff: 1 })).not.toBe(base);
+    expect(base.fluff).toBe(0);
   });
 });
