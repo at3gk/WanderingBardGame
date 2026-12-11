@@ -993,3 +993,61 @@ export function meetingFigureFor(def: EncounterDef): MeetingFigure {
   if (def.kind === 'creature') return CREATURE_FIGURES[def.id] ?? null;
   return null;
 }
+
+/**
+ * The ambient fields RoadStage keeps (see its `buildFields`). Named here so
+ * a meeting can ask for air without core reaching into three.
+ */
+export type AirField = 'fluff' | 'leaf' | 'dust' | 'firefly' | 'tide';
+
+/**
+ * The air a weather meeting lifts while it is met (task 307).
+ *
+ * A weather line is the whole meeting: nobody is stood, so the picture is
+ * the only thing that can agree with the words. "Seed-fluff crosses the
+ * road" over an empty road reads as a stall, not a meeting. The stage takes
+ * the max of its own target and this one while the phase is `encounter`,
+ * and the usual crossfade carries the air in and back out, so it settles
+ * after the meeting rather than switching off.
+ *
+ * Weather that a later piece will draw (mist, rain) is listed as `null`
+ * here on purpose, so the test pins that every weather line has been
+ * looked at; `{}` means looked at and needs nothing from these fields.
+ */
+const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
+  'seed-fluff': { fluff: 1, tide: 1 },
+  'knee-mist': null,
+  'sun-shower': null,
+  'canopy-rain': null,
+  'far-bells': null,
+  'first-star': null,
+  'still-hour': null,
+  'moon-ring': null,
+  'green-light': null,
+  'unseasonal-snow': null,
+};
+
+/** The weather defs that have had their air decided (drawn or pending). */
+export const MEETING_AIR_IDS: readonly string[] = Object.keys(MEETING_AIR);
+
+export function meetingAir(def: EncounterDef): Partial<Record<AirField, number>> {
+  return MEETING_AIR[def.id] ?? {};
+}
+
+/**
+ * The stage's own air targets with a meeting's lifted on top: each field
+ * takes the larger of the two, so a meeting can only add air, never thin
+ * what the biome and light already asked for. `air` is null when nothing is
+ * being met — the targets come back untouched.
+ */
+export function withMeetingAir(
+  targets: Record<AirField, number>,
+  air: Partial<Record<AirField, number>> | null,
+): Record<AirField, number> {
+  if (!air) return targets;
+  const out = { ...targets };
+  for (const key of Object.keys(air) as AirField[]) {
+    out[key] = Math.max(out[key], air[key] ?? 0);
+  }
+  return out;
+}

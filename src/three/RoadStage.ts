@@ -61,7 +61,7 @@ import { Kingfisher, Nightingale, Owl } from './actors/Birds';
 import { activeBookmark, setActiveBookmark } from '../core/profiles';
 import { Campfire } from './scenes/Campfire';
 import { FestivalGrounds } from './scenes/FestivalGrounds';
-import { ParticleField, fallingLeaves, fireflies, seedFluff, sunDust } from './fx/Particles';
+import { ParticleField, fallingLeaves, fireflies, seedFluff, seedFluffTide, sunDust } from './fx/Particles';
 import { SongNotes } from './fx/SongNotes';
 import { BIOME_PALETTES, DEFAULT_PALETTE } from './world/palette';
 import {
@@ -163,6 +163,9 @@ import {
   resolveAsk,
   rollAsk,
   meetingFigureFor,
+  meetingAir,
+  withMeetingAir,
+  type AirField,
   rollEncounter,
   type EncounterAsk,
   type EncounterDef,
@@ -425,6 +428,8 @@ export class RoadStage implements Stage {
   private busksToday = 0;
   private everHinted = false;
   private readonly metToday: string[] = [];
+  /** The air the current meeting lifts (task 307); null when nobody is met. */
+  private metAir: Partial<Record<AirField, number>> | null = null;
   /**
    * The busk's crowd as individuals (core/performance's `BuskCrowd`), and
    * where each of them is standing. `listenerSlots` is ordered the way the
@@ -995,6 +1000,9 @@ export class RoadStage implements Stage {
 
     this.rig.setMood(PHASE_TO_MOOD[phase], 1.6);
     this.walking = phase === 'walking';
+    // The meeting's air goes with the meeting; the crossfade in
+    // updateFields lets it settle rather than vanish.
+    this.metAir = null;
     this.holdSec = 0;
     // Square back onto the road by default. The two moments that turn him off
     // it say so below, and both are moments he is *with* somebody.
@@ -1012,6 +1020,7 @@ export class RoadStage implements Stage {
     if (phase === 'encounter') {
       const met = this.startEncounter();
       this.placeMeeting(met);
+      this.metAir = meetingAir(met);
       // Nobody stood (weather, an unstaged line): no turn toward an empty
       // field on a tall screen (task 305). Called inside the same frame as
       // the setMood above, so the blend starts from the same place.
@@ -2903,6 +2912,7 @@ export class RoadStage implements Stage {
     );
     add('dust', new ParticleField(sunDust(budget(120)), this.road.seed + 7));
     add('firefly', new ParticleField(fireflies(budget(80)), this.road.seed + 11));
+    add('tide', new ParticleField(seedFluffTide(budget(260)), this.road.seed + 13));
   }
 
   /**
@@ -2917,14 +2927,18 @@ export class RoadStage implements Stage {
   private updateFields(dt: number): void {
     const biome = biomeAt(this.road, this.journey.s);
     const shape = dayShape(this.shownDayFraction);
-    const targets: Record<string, number> = {
+    const own: Record<AirField, number> = {
       fluff: biome === 'village' ? shape.daylight * 0.85 : 0,
       leaf: biome === 'forest' ? 0.75 : 0,
       dust: shape.twilight * 0.8,
       // Dusk, and not a moment before. A firefly at noon is a bug in both
       // senses; the ramp starts after the light has properly gone amber.
       firefly: smoothstep(0.8, 0.88, this.shownDayFraction),
+      tide: 0,
     };
+    // A weather meeting shows its weather (task 307): the line is the page,
+    // and the page should match the picture.
+    const targets: Record<string, number> = withMeetingAir(own, this.metAir);
 
     const wind = this.app.globals.uWindDirection.value;
     const strength = this.app.globals.uWindStrength.value;

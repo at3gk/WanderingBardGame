@@ -301,6 +301,21 @@ export function seedFluff(count: number): ParticleFieldOptions {
   };
 }
 
+/**
+ * The seed-fluff meeting's tide (task 307): the same motes as `seedFluff`,
+ * but packed into a low, close box so a phone held upright sees them
+ * crossing the road rather than one speck by a far tree. Only a meeting
+ * lifts it; the biome's own fluff stays the sparse pasture air it was.
+ */
+export function seedFluffTide(count: number): ParticleFieldOptions {
+  return {
+    ...seedFluff(count),
+    extent: new Vector3(10, 1.8, 14),
+    centreY: 1.9,
+    size: 0.22,
+  };
+}
+
 export function fallingLeaves(count: number, color: number, colorAlt: number): ParticleFieldOptions {
   return {
     kind: 'leaf',
