@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { CameraRig, tallFrame } from './CameraRig';
+import { CameraRig, encounterMood, tallFrame, type CameraMood } from './CameraRig';
 import { MEETING_BEARING, MEETING_RADIUS } from './roadStaging';
 
 const VIEWPORTS: [number, number][] = [
@@ -23,11 +23,11 @@ const VIEWPORTS: [number, number][] = [
 const RADII = [MEETING_RADIUS[0], MEETING_RADIUS[1], 3.5, 5, 7, 9];
 const BEARINGS = [MEETING_BEARING[0], (MEETING_BEARING[0] + MEETING_BEARING[1]) / 2, MEETING_BEARING[1]];
 
-function framedAt(w: number, h: number) {
+function framedAt(w: number, h: number, mood: CameraMood = 'encounter') {
   const rig = new CameraRig(w / h);
   rig.applyAspect(w, h);
   const bard = { position: new Vector3(0, 0, 0), heading: 0.4 };
-  rig.setMood('encounter', 0.5);
+  rig.setMood(mood, 0.5);
   for (let t = 0; t < 8; t += 1 / 60) rig.update(bard, 1 / 60, null);
   // No drift in the measurement: pose the camera where it settled.
   const cam = rig.camera;
@@ -38,6 +38,8 @@ function framedAt(w: number, h: number) {
   };
   return {
     bard: x(bard.position),
+    // Where the road goes: a point 60 m on along his heading.
+    road: x(new Vector3(Math.sin(bard.heading) * 60, 0, Math.cos(bard.heading) * 60)),
     figure: (bearing: number, radius: number) =>
       x(
         new Vector3(
@@ -91,5 +93,39 @@ describe('tallFrame', () => {
 
   it('clamps tallness so nothing past a phone held upright overshoots', () => {
     expect(tallFrame(met, 0.5, 3)).toEqual(tallFrame(met, 0.5, 1));
+  });
+});
+
+describe('a meeting with nobody stood (task 305)', () => {
+  it('stands someone only when the meeting has a figure', () => {
+    expect(encounterMood(true)).toBe('encounter');
+    expect(encounterMood(false)).toBe('encounterUnstood');
+  });
+
+  for (const [w, h] of VIEWPORTS) {
+    it(`${w}x${h}: keeps the bard and the road in the picture`, () => {
+      const f = framedAt(w, h, 'encounterUnstood');
+      expect(f.bard.behind).toBe(false);
+      expect(f.bard.x).toBeGreaterThan(0.3);
+      expect(f.bard.x).toBeLessThan(0.7);
+      expect(f.road.behind).toBe(false);
+      expect(f.road.x).toBeGreaterThan(0.04);
+      expect(f.road.x).toBeLessThan(0.96);
+    });
+  }
+
+  it('on a wide screen is the same shot as a meeting with someone stood', () => {
+    const met = framedAt(1600, 900, 'encounter');
+    const alone = framedAt(1600, 900, 'encounterUnstood');
+    expect(alone.bard.x).toBeCloseTo(met.bard.x, 6);
+    expect(alone.road.x).toBeCloseTo(met.road.x, 6);
+  });
+
+  it('on a phone held upright does not turn toward the empty side as the met shot does', () => {
+    const met = framedAt(390, 844, 'encounter');
+    const alone = framedAt(390, 844, 'encounterUnstood');
+    // The met shot gives the road up for two figures; the unstood one keeps it.
+    expect(met.road.x < 0.04 || met.road.x > 0.96 || met.road.behind).toBe(true);
+    expect(alone.bard.x).toBeGreaterThan(met.bard.x + 0.1);
   });
 });

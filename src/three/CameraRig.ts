@@ -46,7 +46,26 @@
 
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 
-export type CameraMood = 'walking' | 'busking' | 'resting' | 'vista' | 'encounter';
+export type CameraMood =
+  | 'walking'
+  | 'busking'
+  | 'resting'
+  | 'vista'
+  | 'encounter'
+  | 'encounterUnstood';
+
+/**
+ * The encounter's camera for what was met. A meeting with nobody stood (rain
+ * in low sun, mist, seed-fluff, an otter under the water) takes
+ * `encounterUnstood`: the encounter's framing without its tall-screen turn
+ * (task 305). Run 388 shot those on a phone held upright: the `tall` answer
+ * swung the look ~1.1 rad toward the meeting side and stood the bard at the
+ * left edge over an empty field, with the road out of the picture — the very
+ * road the mist line is about. On a wide screen the two are the same shot.
+ */
+export function encounterMood(stood: boolean): CameraMood {
+  return stood ? 'encounter' : 'encounterUnstood';
+}
 
 /**
  * A framing's own answer to a tall screen, in place of `sideNarrow`. Each
@@ -233,7 +252,7 @@ interface MoodFraming {
  * except a camera a little nearer his own height, which is where a camera
  * following a person on foot ought to be anyway.
  */
-const FRAMINGS: Record<CameraMood, MoodFraming> = {
+const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming> = {
   // Close enough that the bard is unmistakably the subject, high enough to
   // show the road ahead and the land it crosses. The whole appeal of the
   // walk is seeing what is coming, so the lead still carries the frame
@@ -589,6 +608,14 @@ const FRAMINGS: Record<CameraMood, MoodFraming> = {
     // for.
     sway: 0.015,
   },
+};
+
+const FRAMINGS: Record<CameraMood, MoodFraming> = {
+  ...BASE_FRAMINGS,
+  // No `tall`: a tall screen takes the general rule (`sideNarrow`), as the
+  // one-person shots do, because with nobody stood it is one. See
+  // `encounterMood`.
+  encounterUnstood: { ...BASE_FRAMINGS.encounter, tall: undefined },
 };
 
 /**
