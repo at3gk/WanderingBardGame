@@ -998,7 +998,7 @@ export function meetingFigureFor(def: EncounterDef): MeetingFigure {
  * The ambient fields RoadStage keeps (see its `buildFields`). Named here so
  * a meeting can ask for air without core reaching into three.
  */
-export type AirField = 'fluff' | 'leaf' | 'dust' | 'firefly' | 'tide' | 'mist' | 'rain';
+export type AirField = 'fluff' | 'leaf' | 'dust' | 'firefly' | 'tide' | 'mist' | 'rain' | 'snow';
 
 /**
  * The air a weather meeting lifts while it is met (task 307).
@@ -1027,7 +1027,7 @@ const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
   'still-hour': null,
   'moon-ring': null,
   'green-light': null,
-  'unseasonal-snow': null,
+  'unseasonal-snow': { snow: 1 },
 };
 
 /** The weather defs that have had their air decided (drawn or pending). */

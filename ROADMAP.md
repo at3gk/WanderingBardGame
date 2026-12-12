@@ -9212,6 +9212,12 @@ as before.
     DAYS= range that rolls it) shows flakes over the road that read as
     snow, not fluff (whiter, slower, more of them), and nothing else
     changes.
+    **Done run 393.** `unseasonalSnow` field (`ParticleKind 'snow'`): cool
+    white 0.11 m flakes falling 0.7 m/s with a little tumble, ~550 on a
+    phone, fading inside 3 m of the lens; lifted by
+    `MEETING_AIR['unseasonal-snow']`. Wondrous, so no nearby day rolled it:
+    checked by forcing `metAir` at an encounter stop, phone portrait and
+    landscape. Sparser (700) read thin and near flakes blotted the lens.
 
 311. **Do the sky lines show their sky? (choose by playing.)** (self-set,
     run 392.) `first-star`, `moon-ring`, `green-light`: run `meeting-frame
