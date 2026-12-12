@@ -34,7 +34,7 @@ import {
 } from 'three';
 import { mulberry32 } from '../../core/rng';
 
-export type ParticleKind = 'firefly' | 'fluff' | 'leaf' | 'dust' | 'ember';
+export type ParticleKind = 'firefly' | 'fluff' | 'leaf' | 'dust' | 'ember' | 'mist';
 
 export interface ParticleFieldOptions {
   kind: ParticleKind;
@@ -50,11 +50,23 @@ export interface ParticleFieldOptions {
   speed: number;
   /** How much the particle bobs perpendicular to its drift. */
   wander?: number;
+  /** Vertical bob, if not `wander`. Mist keeps 0 so the ground never cuts it. */
+  wanderY?: number;
   /** 0 = never blinks, 1 = blinks hard. Fireflies only. */
   blink?: number;
   /** Falling speed. Leaves and embers use this; fireflies do not. */
   fall?: number;
   additive?: boolean;
+  /** Height of a quad over its width (1 = round). Mist lies flat and wide. */
+  aspect?: number;
+  /** Weight of the bright core; 0 leaves only the soft halo (mist). */
+  core?: number;
+  /** Weight of the soft halo; defaults by blending as before. */
+  softness?: number;
+  /** Ceiling on each quad's alpha, so many large quads can overlap thinly. */
+  peak?: number;
+  /** Metres from the camera inside which a quad fades out (0 = never). */
+  nearFade?: number;
 }
 
 const VERTEX = /* glsl */ `
@@ -65,9 +77,13 @@ uniform float uCentreY;
 uniform float uSize;
 uniform float uSpeed;
 uniform float uWander;
+uniform float uWanderY;
 uniform float uFall;
 uniform float uOpacity;
 uniform float uBlink;
+uniform float uAspect;
+uniform float uPeak;
+uniform float uNearFade;
 uniform vec3 uWindDirection;
 uniform float uWindStrength;
 
@@ -93,7 +109,7 @@ void main() {
     sin(aSeed.x * 12.9 + uTime * uSpeed * (0.4 + aSeed.y * 0.6)),
     sin(aSeed.y * 7.3 + uTime * uSpeed * 0.7),
     cos(aSeed.z * 9.1 + uTime * uSpeed * (0.3 + aSeed.x * 0.5))
-  ) * uWander;
+  ) * vec3(uWander, uWanderY, uWander);
 
   vec3 pos = aHome + drift;
   pos += uWindDirection * uWindStrength * uTime * uSpeed * 0.35;
@@ -117,14 +133,16 @@ void main() {
     blink = mix(1.0, smoothstep(-0.5, 0.9, b), uBlink);
   }
 
-  vAlpha = uOpacity * edgeFade * blink;
+  vAlpha = uOpacity * uPeak * edgeFade * blink;
   vTint = aSeed.y;
 
   // Camera-facing quad. Built from the view matrix's basis vectors rather
   // than a lookAt per particle, which is the cheap way to billboard.
   vec4 view = viewMatrix * vec4(world, 1.0);
+  // A big soft quad right at the lens reads as a smudge on the glass.
+  if (uNearFade > 0.0) vAlpha *= smoothstep(uNearFade * 0.4, uNearFade, -view.z);
   float size = uSize * (0.6 + aSeed.x * 0.8);
-  view.xy += position.xy * size;
+  view.xy += position.xy * vec2(1.0, uAspect) * size;
 
   gl_Position = projectionMatrix * view;
 }
@@ -134,6 +152,7 @@ const FRAGMENT = /* glsl */ `
 uniform vec3 uColor;
 uniform vec3 uColorAlt;
 uniform float uSoftness;
+uniform float uCore;
 
 varying vec2 vUv;
 varying float vAlpha;
@@ -146,7 +165,7 @@ void main() {
   // circle rather than a light.
   float core = smoothstep(1.0, 0.0, d) ;
   float halo = smoothstep(1.0, 0.15, d);
-  float alpha = (core * core * 0.75 + halo * uSoftness) * vAlpha;
+  float alpha = (core * core * uCore + halo * uSoftness) * vAlpha;
   if (alpha < 0.004) discard;
   vec3 color = mix(uColor, uColorAlt, vTint);
   gl_FragColor = vec4(color, alpha);
@@ -169,9 +188,15 @@ export class ParticleField {
       size,
       speed,
       wander = 0.6,
+      wanderY = wander,
       blink = 0,
       fall = 0,
       additive = true,
+      aspect = 1,
+      core = 0.75,
+      softness = additive ? 0.35 : 0.6,
+      peak = 1,
+      nearFade = 0,
     } = options;
 
     const rand = mulberry32(seed + kind.length * 7919);
@@ -218,12 +243,17 @@ export class ParticleField {
         uSize: { value: size },
         uSpeed: { value: speed },
         uWander: { value: wander },
+        uWanderY: { value: wanderY },
         uFall: { value: fall },
         uOpacity: { value: 1 },
         uBlink: { value: blink },
         uColor: { value: new Color(color) },
         uColorAlt: { value: new Color(colorAlt) },
-        uSoftness: { value: additive ? 0.35 : 0.6 },
+        uSoftness: { value: softness },
+        uCore: { value: core },
+        uAspect: { value: aspect },
+        uPeak: { value: peak },
+        uNearFade: { value: nearFade },
         uWindDirection: { value: new Vector3(1, 0, 0.35).normalize() },
         uWindStrength: { value: 1 },
       },
@@ -313,6 +343,38 @@ export function seedFluffTide(count: number): ParticleFieldOptions {
     extent: new Vector3(10, 1.8, 14),
     centreY: 1.9,
     size: 0.22,
+  };
+}
+
+/**
+ * Knee mist (task 308): a few dozen big, flat, coreless quads lying low
+ * along the road around the bard, each very thin, so together they build a
+ * pale band at knee height that the road and the bard's boots show through.
+ * Not fog: the scene's fog thickens with distance, and this mist is close,
+ * which is what makes the road look as though it is floating. Only the
+ * knee-mist meeting lifts it.
+ */
+export function kneeMist(count: number): ParticleFieldOptions {
+  return {
+    kind: 'mist',
+    count,
+    // Thin and flat on purpose: a quad the ground cuts through shows a hard
+    // horizontal line, so every quad's bottom edge stays at or just above
+    // the road (see kneeMist.test.ts) and nothing bobs vertically.
+    extent: new Vector3(7, 0.05, 12),
+    centreY: 0.5,
+    color: 0xeef0ea,
+    colorAlt: 0xdfe6ea,
+    size: 4.2,
+    aspect: 0.16,
+    speed: 0.08,
+    wander: 0.9,
+    wanderY: 0,
+    core: 0,
+    softness: 1,
+    peak: 0.34,
+    nearFade: 5,
+    additive: false,
   };
 }
 
