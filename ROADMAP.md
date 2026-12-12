@@ -9196,6 +9196,30 @@ as before.
     left undrawn (snow out of season, moon ring, first star, the green
     light, still hour, far bells: the last two may honestly need nothing
     drawn) and queue or write down why.
+    **Done run 392.** `sunShower` field (`ParticleKind 'rain'`): 0.05 m x
+    12 streaks falling 7 m/s, warm pale, ~450 on a phone; lifted by
+    `MEETING_AIR['sun-shower']`. The first tuning (thinner, half as many)
+    read as specks on a phone. `canopy-rain` is `{}` on purpose: its line
+    says the rain does not reach you. Left: far-bells and still-hour need
+    nothing drawn; snow is task 310; the three sky lines are task 311.
+
+310. **A weather meeting shows its weather, piece 4: unseasonal snow.**
+    (self-set, run 392.) Read the line first. A slow, sparse snowfall
+    around the bard: likely `seedFluff`-style motes, white, falling ~0.6
+    m/s with a little wander, NormalBlended, in a close box like
+    `seedFluffTide`. Lifted by `meetingAir` like 307-309; `{ snow: 1 }`.
+    Done when the snow meeting's phone shot (`meeting-frame SHOTS=1`, a
+    DAYS= range that rolls it) shows flakes over the road that read as
+    snow, not fluff (whiter, slower, more of them), and nothing else
+    changes.
+
+311. **Do the sky lines show their sky? (choose by playing.)** (self-set,
+    run 392.) `first-star`, `moon-ring`, `green-light`: run `meeting-frame
+    SHOTS=1` over enough days to roll each, and look whether the settled
+    shot can show what the line names (a star in the sky, a ring round the
+    moon, a green flash at sunset) given the meeting's hour and the
+    camera's pitch. Write the answer per line in `MEETING_AIR`'s comments
+    or queue the smallest fix (likely a sky uniform, not a particle field).
 
 301. **Consolidation** (run ~384, the every-~10th run; last was 374).
     Per CLAUDE.md: walk the build mentally, fix rough edges, reread

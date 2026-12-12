@@ -34,7 +34,7 @@ import {
 } from 'three';
 import { mulberry32 } from '../../core/rng';
 
-export type ParticleKind = 'firefly' | 'fluff' | 'leaf' | 'dust' | 'ember' | 'mist';
+export type ParticleKind = 'firefly' | 'fluff' | 'leaf' | 'dust' | 'ember' | 'mist' | 'rain';
 
 export interface ParticleFieldOptions {
   kind: ParticleKind;
@@ -374,6 +374,38 @@ export function kneeMist(count: number): ParticleFieldOptions {
     softness: 1,
     peak: 0.34,
     nearFade: 5,
+    additive: false,
+  };
+}
+
+/**
+ * Sun-shower rain (task 309): thin streaks falling fast through a close box
+ * around the bard, pale and warm so they catch the low sun the line names
+ * rather than reading as a grey storm. A streak is the same instanced quad
+ * as every other mote, stretched tall (`aspect`) and narrow, with the bright
+ * core doing the work so each one tapers at both ends. Only the sun-shower
+ * meeting lifts it; it is a verse long, so it never needs puddles or sound.
+ */
+export function sunShower(count: number): ParticleFieldOptions {
+  return {
+    kind: 'rain',
+    count,
+    extent: new Vector3(7, 3.4, 11),
+    centreY: 3,
+    color: 0xfff1dc,
+    colorAlt: 0xdfe8f2,
+    size: 0.05,
+    aspect: 12,
+    speed: 0.3,
+    // Rain does not meander: a sideways bob on a streak reads as a wobble.
+    wander: 0.04,
+    wanderY: 0,
+    fall: 7,
+    core: 1,
+    softness: 0.25,
+    peak: 0.65,
+    // A streak passing the lens would be a scratch across the whole frame.
+    nearFade: 2.5,
     additive: false,
   };
 }

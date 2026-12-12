@@ -998,7 +998,7 @@ export function meetingFigureFor(def: EncounterDef): MeetingFigure {
  * The ambient fields RoadStage keeps (see its `buildFields`). Named here so
  * a meeting can ask for air without core reaching into three.
  */
-export type AirField = 'fluff' | 'leaf' | 'dust' | 'firefly' | 'tide' | 'mist';
+export type AirField = 'fluff' | 'leaf' | 'dust' | 'firefly' | 'tide' | 'mist' | 'rain';
 
 /**
  * The air a weather meeting lifts while it is met (task 307).
@@ -1010,15 +1010,18 @@ export type AirField = 'fluff' | 'leaf' | 'dust' | 'firefly' | 'tide' | 'mist';
  * and the usual crossfade carries the air in and back out, so it settles
  * after the meeting rather than switching off.
  *
- * Weather that a later piece will draw (rain) is listed as `null`
- * here on purpose, so the test pins that every weather line has been
- * looked at; `{}` means looked at and needs nothing from these fields.
+ * Weather a later piece may draw is listed as `null` here on purpose, so
+ * the test pins that every weather line has been looked at; `{}` means
+ * looked at and needs nothing from these fields.
  */
 const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
   'seed-fluff': { fluff: 1, tide: 1 },
   'knee-mist': { mist: 1 },
-  'sun-shower': null,
-  'canopy-rain': null,
+  'sun-shower': { rain: 1 },
+  // "The rain finds the canopy and not you": the road under the trees is
+  // dry, so rain falling on the bard would contradict the line. Looked at
+  // (task 309), needs nothing drawn; what it names is a sound.
+  'canopy-rain': {},
   'far-bells': null,
   'first-star': null,
   'still-hour': null,
