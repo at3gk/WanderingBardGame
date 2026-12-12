@@ -954,6 +954,7 @@ describe('meetingAir (task 307)', () => {
       if (def.id === 'seed-fluff') expect(air).toEqual({ fluff: 1, tide: 1 });
       else if (def.id === 'knee-mist') expect(air).toEqual({ mist: 1 });
       else if (def.id === 'sun-shower') expect(air).toEqual({ rain: 1 });
+      else if (def.id === 'unseasonal-snow') expect(air).toEqual({ snow: 1 });
       else expect(air).toEqual({});
     }
   });
@@ -964,7 +965,7 @@ describe('meetingAir (task 307)', () => {
   });
 
   it('only ever adds air, and leaves the targets alone when nothing is met', () => {
-    const base = { fluff: 0, leaf: 0.75, dust: 0.3, firefly: 0, tide: 0, mist: 0, rain: 0 };
+    const base = { fluff: 0, leaf: 0.75, dust: 0.3, firefly: 0, tide: 0, mist: 0, rain: 0, snow: 0 };
     expect(withMeetingAir(base, null)).toBe(base);
     expect(withMeetingAir(base, { fluff: 1 })).toEqual({ ...base, fluff: 1 });
     expect(withMeetingAir({ ...base, fluff: 0.85 }, { fluff: 0.5 }).fluff).toBe(0.85);

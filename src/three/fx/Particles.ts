@@ -34,7 +34,7 @@ import {
 } from 'three';
 import { mulberry32 } from '../../core/rng';
 
-export type ParticleKind = 'firefly' | 'fluff' | 'leaf' | 'dust' | 'ember' | 'mist' | 'rain';
+export type ParticleKind = 'firefly' | 'fluff' | 'leaf' | 'dust' | 'ember' | 'mist' | 'rain' | 'snow';
 
 export interface ParticleFieldOptions {
   kind: ParticleKind;
@@ -406,6 +406,38 @@ export function sunShower(count: number): ParticleFieldOptions {
     peak: 0.65,
     // A streak passing the lens would be a scratch across the whole frame.
     nearFade: 2.5,
+    additive: false,
+  };
+}
+
+/**
+ * Snow out of season (task 310): white flakes falling slowly through a close
+ * box around the bard, with a little sideways drift. It has to read as snow
+ * and not as the seed-fluff meeting's tide, so against those motes it is
+ * whiter (cool white, no green), slower to drift but steadily falling, and
+ * denser. Normal-blended so the flakes stay white against a bright sky
+ * rather than washing out. Only the unseasonal-snow meeting lifts it: "settles
+ * on nothing", so nothing gathers on the ground.
+ */
+export function unseasonalSnow(count: number): ParticleFieldOptions {
+  return {
+    kind: 'snow',
+    count,
+    extent: new Vector3(8, 3.2, 12),
+    centreY: 2.8,
+    color: 0xffffff,
+    colorAlt: 0xeef3fa,
+    size: 0.11,
+    speed: 0.35,
+    // Flakes tumble a little, unlike rain, but less than fluff on the wind.
+    wander: 0.35,
+    wanderY: 0.1,
+    fall: 0.7,
+    core: 1,
+    softness: 0.5,
+    peak: 0.9,
+    // A flake on the lens would be a white blot across the frame.
+    nearFade: 3,
     additive: false,
   };
 }
