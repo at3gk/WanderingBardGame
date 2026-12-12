@@ -948,16 +948,17 @@ describe('meetingAir (task 307)', () => {
     expect([...MEETING_AIR_IDS].sort()).toEqual([...weather].sort());
   });
 
-  it('lifts the seed-fluff for the seed-fluff meeting and nothing for anyone else yet', () => {
+  it('lifts the seed-fluff and the knee mist for their meetings and nothing for anyone else yet', () => {
     for (const def of ENCOUNTERS) {
       const air = meetingAir(def);
       if (def.id === 'seed-fluff') expect(air).toEqual({ fluff: 1, tide: 1 });
+      else if (def.id === 'knee-mist') expect(air).toEqual({ mist: 1 });
       else expect(air).toEqual({});
     }
   });
 
   it('only ever adds air, and leaves the targets alone when nothing is met', () => {
-    const base = { fluff: 0, leaf: 0.75, dust: 0.3, firefly: 0, tide: 0 };
+    const base = { fluff: 0, leaf: 0.75, dust: 0.3, firefly: 0, tide: 0, mist: 0 };
     expect(withMeetingAir(base, null)).toBe(base);
     expect(withMeetingAir(base, { fluff: 1 })).toEqual({ ...base, fluff: 1 });
     expect(withMeetingAir({ ...base, fluff: 0.85 }, { fluff: 0.5 }).fluff).toBe(0.85);
