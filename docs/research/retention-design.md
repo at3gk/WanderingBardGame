@@ -385,6 +385,18 @@ comes precisely from the mechanics this game already bans.
   records was visible and true, so checks of rec 4 sample many seeded
   days on a phone, not one meeting on a desktop. Nothing here adds a
   count, a teaser or a wait.
+- **2026-12-13, the page should match the picture (runs 385-394;
+  recorded at the run-395 consolidation).** Rec 4 again: a weather
+  meeting has nobody stood, so its line is the whole meeting, and a line
+  naming seed-fluff, knee mist or rain over an empty, unchanged road read
+  as the walk stalling, not as a meeting (task 306). Each now lifts its
+  own air while met and lets it settle after (307-310). Playing the sky
+  lines found a second kind of mismatch: the meeting's hour window opened
+  in daylight, so "the first star arrives" rolled under an afternoon sky
+  (311). Lesson: a line's truth depends on when it can roll as well as on
+  what is drawn, so a memento check poses the meeting at the edges of its
+  window, not only at a typical hour. Nothing here counts, times or
+  teases; the air is a picture, never a reward.
 
 ## Recommendations, ranked by fit
 

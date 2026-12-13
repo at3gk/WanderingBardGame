@@ -626,6 +626,17 @@ the panels are not asking for fur).
   measures the subject's visibility (projection *and* occlusion) per
   aspect and across many days, and a framing that holds two subjects
   answers each aspect on its own terms.
+- 2026-12-13 (runs 385-394, tasks 302-311, recorded at the run-395
+  consolidation): **a phone sees air only when it is close.** The biome's
+  own seed-fluff, read on a phone held upright, was one speck by a far
+  tree; the meeting's version had to be a dense, low, close box around the
+  bard. Knee mist could not bob vertically (the ground cut each quad into a
+  hard line), rain had to be thin warm streaks to say "low sun" and not
+  "storm", and snow had to be whiter, slower and normal-blended to not read
+  as fluff. Every field also fades near the lens, where one mote becomes a
+  smudge across the frame. Lesson: weather for a small screen is staged
+  within a few metres of the subject, and each kind is told apart by
+  colour, speed and shape, not by count.
 
 ## Source access notes
 

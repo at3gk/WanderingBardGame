@@ -394,6 +394,12 @@ encounter has its own tall-screen framing (task 297), walking on cuts
 cleanly onto the new road (294, 299), and met figures are checked for
 occlusion on both phones (300; fix queued as 302). Dated finding below.
 
+Status at run 395: unchanged, 1-8 shipped or closed as far as headless
+goes; the build is ~995 kB. New since 384: met creatures stood where the
+settled camera sees them (302), a gentle set-off after a meeting (304),
+nobody-stood meetings keep the road in portrait (305), weather meetings
+draw their weather close to the bard (307-310). Dated finding below.
+
 ### Separate track (store/native — needs a human first)
 
 - **Google Play via TWA** is the cheap, honest path *if ever wanted*:
@@ -550,6 +556,16 @@ occlusion on both phones (300; fix queued as 302). Dated finding below.
   and, for meetings, ten seeded days). Lesson: the four-viewport check is
   the default for any camera or placement change, and a fault seen on one
   seed is sampled over several days before it is called fixed.
+- 2026-12-13 (runs 385-394, tasks 302-311, recorded at the run-395
+  consolidation): **ask what the settled camera will see, not the current
+  one.** Placing a met creature by the walking camera's view missed
+  occluders, because the encounter camera settles metres away; asking
+  from `CameraRig.settledPosition` fixed it (302). Leaving a meeting
+  showed the same lag in reverse: the bard walked across a portrait frame
+  for the second the camera took to turn back (304). Lesson: on a tall
+  screen the framing has less slack, so anything that moves during a
+  camera blend is checked across the blend (`meeting-leave.mjs` samples
+  the first seconds), not only at rest.
 
 ## Blocked on human
 
