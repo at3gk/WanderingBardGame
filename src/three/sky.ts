@@ -31,6 +31,7 @@ import {
   SphereGeometry,
   Vector2,
   Vector3,
+  Vector4,
   type IUniform,
 } from 'three';
 import type { PainterlyGlobals } from './painterly';
@@ -628,6 +629,11 @@ uniform float uTomorrow;
 uniform float uTomorrowHeights[TOMORROW_SAMPLES];
 uniform vec2 uTomorrowDir;
 
+/* The first-star meeting's one star (task 313): xyz a unit direction from the
+ * eye, w how far it has arrived (0 = not drawn). See core/encounters.ts's
+ * meetingSky and three/meetingStar.ts for where it is put. */
+uniform vec4 uMeetingStar;
+
 varying vec3 vDirection;
 
 float hash21(vec2 p) {
@@ -1085,6 +1091,23 @@ void main() {
     }
   }
 
+  /*
+   * The first star (task 313). One star arriving, not a field: warm white,
+   * a few pixels across on a phone where the field's points are one or two,
+   * with a small soft glow so it reads against golden-hour sky, which is far
+   * brighter than the night the field was tuned for. Angular distance from
+   * the dot product (small-angle: sqrt(2 - 2cos)). A slow breath, not the
+   * field's twinkle: it is the thing being looked at. Behind the ridge it
+   * is behind the ridge, like the sun's disc.
+   */
+  if (uMeetingStar.w > 0.001) {
+    float ang = sqrt(max(0.0, 2.0 - 2.0 * dot(dir, uMeetingStar.xyz)));
+    float core = smoothstep(0.0042, 0.0012, ang);
+    float glow = exp(-ang * 260.0) * 0.55 + exp(-ang * 70.0) * 0.12;
+    float breath = 0.9 + 0.1 * sin(uTime * 0.9);
+    color += vec3(1.0, 0.94, 0.82) * (core * 2.4 + glow) * breath * uMeetingStar.w * (1.0 - ridge);
+  }
+
   gl_FragColor = vec4(color, 1.0);
 
   #include <tonemapping_fragment>
@@ -1107,6 +1130,7 @@ export class Sky {
     uTomorrow: IUniform<number>;
     uTomorrowHeights: IUniform<number[]>;
     uTomorrowDir: IUniform<Vector2>;
+    uMeetingStar: IUniform<Vector4>;
   };
 
   constructor() {
@@ -1126,6 +1150,7 @@ export class Sky {
       uTomorrow: { value: 0 },
       uTomorrowHeights: { value: new Array<number>(SKYLINE_SAMPLES).fill(0.5) },
       uTomorrowDir: { value: new Vector2(0, 1) },
+      uMeetingStar: { value: new Vector4(0, 1, 0, 0) },
     };
 
     const material = new ShaderMaterial({
@@ -1176,6 +1201,15 @@ export class Sky {
   /** 0 = the horizon is today's. 1 = tomorrow's road is fully raised on it. */
   setTomorrow(amount: number): void {
     this.uniforms.uTomorrow.value = Math.min(1, Math.max(0, amount));
+  }
+
+  /**
+   * The first-star meeting's star: a unit direction from the eye and how far
+   * it has arrived (0..1). The stage ramps `amount`; the direction is kept
+   * while it fades out so the star leaves from where it stood.
+   */
+  setMeetingStar(x: number, y: number, z: number, amount: number): void {
+    this.uniforms.uMeetingStar.value.set(x, y, z, Math.min(1, Math.max(0, amount)));
   }
 
   dispose(): void {

@@ -9264,11 +9264,20 @@ as before.
     0.6 (one bright star before dusk is believable, it is the "first") or
     narrow to ~0.8; write down why. Done when the first-star phone shots
     at 0.7 and 0.89 show one star the eye finds without hunting.
+    **Done run 396.** `three/meetingStar.ts` (settled-view direction,
+    spot chosen clear of the journal card and away from the sun),
+    `uMeetingStar` in sky.ts, `meetingSky` in core, `CameraRig.settledLook`.
+    Window narrowed to [0.78, 1] (afternoon blue made a star read as a
+    mistake). Phone shots at 0.80 and 0.89 show one star at once.
 
 314. **A sky meeting shows its sky, piece 2: the moon ring.** (self-set,
     run 394.) A moon disc with a faint 22-degree halo, drawn only while
     met (the game has no moon otherwise; do not add one to every night in
-    this task). Same placement helper as 313. Narrow the window so the
+    this task). Same placement helper as 313 (`meetingStarDirection`), but
+    note run 396's finding: the journal card owns the top 28 % of the
+    screen, and a 22-degree halo is far bigger than a star, so the ring
+    may have to sit partly behind the card's soft wash; check on both
+    phones that the line stays readable over it. Narrow the window so the
     meeting never rolls in daylight (a ring round a day moon does not read)
     and test it against `skyStateAt`'s starness or exposure.
 

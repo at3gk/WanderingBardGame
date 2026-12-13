@@ -830,6 +830,24 @@ export class CameraRig {
     );
   }
 
+  /**
+   * The look target `mood`'s camera settles on for `subject`, and its lens
+   * (vertical FOV, degrees, after the narrow-screen widening). With
+   * `settledPosition` this is the whole settled view: the first-star
+   * meeting puts its star in that shot's sky (task 313).
+   */
+  settledLook(mood: CameraMood, subject: CameraSubject, out: Vector3): number {
+    const framing = FRAMINGS[mood];
+    const onScreen = tallFrame(framing, this.sideNarrow, this.tallness);
+    const aim = subject.heading + onScreen.lookYaw;
+    out.set(
+      subject.position.x + Math.sin(aim) * framing.lead,
+      subject.position.y + framing.lookHeight,
+      subject.position.z + Math.cos(aim) * framing.lead,
+    );
+    return this.goalFov(framing.fov);
+  }
+
   get currentMood(): CameraMood {
     return this.mood;
   }

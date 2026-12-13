@@ -46,6 +46,7 @@
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import { loadQualityOverride, saveQualityOverride, type App, type QualityTier, type Stage } from './App';
 import { CameraRig, encounterMood, type CameraMood } from './CameraRig';
+import { MEETING_STAR_RATE, firstStarDirection } from './meetingStar';
 import { Sky, applyTimeOfDay, skyStateAt } from './sky';
 import { LAND_KEYS } from './landKey';
 import { fogReachAt } from './fogReach';
@@ -174,6 +175,7 @@ import {
   rollAsk,
   meetingFigureFor,
   meetingAir,
+  meetingSky,
   withMeetingAir,
   type AirField,
   rollEncounter,
@@ -440,6 +442,12 @@ export class RoadStage implements Stage {
   private readonly metToday: string[] = [];
   /** The air the current meeting lifts (task 307); null when nobody is met. */
   private metAir: Partial<Record<AirField, number>> | null = null;
+  /** The first-star meeting's star (task 313): wanted while met, and shown. */
+  private metStar = false;
+  private metStarShown = 0;
+  private readonly metStarDir = new Vector3(0, 1, 0);
+  private readonly metStarEye = new Vector3();
+  private readonly metStarLook = new Vector3();
   /**
    * The busk's crowd as individuals (core/performance's `BuskCrowd`), and
    * where each of them is standing. `listenerSlots` is ordered the way the
@@ -1013,6 +1021,7 @@ export class RoadStage implements Stage {
     // The meeting's air goes with the meeting; the crossfade in
     // updateFields lets it settle rather than vanish.
     this.metAir = null;
+    this.metStar = false;
     this.holdSec = 0;
     // Square back onto the road by default. The two moments that turn him off
     // it say so below, and both are moments he is *with* somebody.
@@ -1035,6 +1044,7 @@ export class RoadStage implements Stage {
       // field on a tall screen (task 305). Called inside the same frame as
       // the setMood above, so the blend starts from the same place.
       if (!meetingFigureFor(met)) this.rig.setMood(encounterMood(false), 1.6);
+      if (meetingSky(met) === 'star') this.placeMeetingStar(met);
       this.fadeLayers();
     }
     // The deer leaves when the walk resumes — without hurrying, which is
@@ -2009,6 +2019,22 @@ export class RoadStage implements Stage {
    * encounter camera already swings its look toward, so the figure arrives
    * where the frame is already pointed.
    */
+  /**
+   * Put the first star in the sky of the shot the meeting will settle into
+   * (task 313): asked of the rig's settled view, not the camera's current
+   * one, which is still mid-blend from walking when this runs.
+   */
+  private placeMeetingStar(met: EncounterDef): void {
+    const mood = encounterMood(meetingFigureFor(met) !== null);
+    const eye = this.rig.settledPosition(mood, this.subject, this.metStarEye);
+    const fov = this.rig.settledLook(mood, this.subject, this.metStarLook);
+    // The sun where the meeting's sky has it: the shown hour, not the clock.
+    const sun = skyStateAt(this.shownDayFraction).sunDirection;
+    const dir = firstStarDirection(eye, this.metStarLook, fov, this.rig.camera.aspect, sun);
+    this.metStarDir.set(dir.x, dir.y, dir.z);
+    this.metStar = true;
+  }
+
   private placeMeeting(met: EncounterDef): void {
     const rand = mulberry32(
       subSeed(this.currentStop ? this.currentStop.seed : this.road.seed, 'meeting'),
@@ -3245,6 +3271,18 @@ export class RoadStage implements Stage {
     this.tomorrowShown += Math.max(-step, Math.min(step, wanted - this.tomorrowShown));
     this.tomorrowShown = Math.max(0, Math.min(1, this.tomorrowShown));
     this.sky.setTomorrow(this.tomorrowShown);
+
+    // The first star arrives over a few seconds while met and goes the same
+    // way after (task 313). Linear, like tomorrow's road, so a posed frame is
+    // fully there inside the settle the screenshot tools wait out.
+    const starStep = frameDt * MEETING_STAR_RATE;
+    const starWanted = this.metStar ? 1 : 0;
+    this.metStarShown = Math.max(
+      0,
+      Math.min(1, this.metStarShown + Math.max(-starStep, Math.min(starStep, starWanted - this.metStarShown))),
+    );
+    const sd = this.metStarDir;
+    this.sky.setMeetingStar(sd.x, sd.y, sd.z, this.metStarShown);
 
     // The journal card takes its wash from the sky it is floating in. It is
     // the only piece of DOM in the game that overlaps the world, and a fixed
