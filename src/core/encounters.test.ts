@@ -14,6 +14,7 @@ import {
   encounterHoldSec,
   meetingFigureFor,
   meetingAir,
+  meetingSky,
   MEETING_AIR_IDS,
   MEETING_AIR_PENDING,
   withMeetingAir,
@@ -965,8 +966,22 @@ describe('meetingAir (task 307)', () => {
     expect(meetingAir(def)).toEqual({});
   });
 
-  it('leaves only the three sky lines undrawn, and they are not particle air (task 311)', () => {
-    expect([...MEETING_AIR_PENDING].sort()).toEqual(['first-star', 'green-light', 'moon-ring']);
+  it('leaves only the two remaining sky lines undrawn, and they are not particle air (tasks 311, 313)', () => {
+    expect([...MEETING_AIR_PENDING].sort()).toEqual(['green-light', 'moon-ring']);
+  });
+
+  it('draws one star in the sky for the first-star meeting and nothing on anyone else\'s (task 313)', () => {
+    for (const def of ENCOUNTERS) {
+      expect(meetingSky(def)).toBe(def.id === 'first-star' ? 'star' : null);
+    }
+  });
+
+  it('only rolls the first star from golden hour\'s approach, never under afternoon blue (task 313)', () => {
+    const def = ENCOUNTERS.find((d) => d.id === 'first-star')!;
+    expect(def.window).toEqual([0.78, 1]);
+    // Afternoon key is at 0.70; golden hour at 0.82 (sky.ts SKY_KEYS).
+    expect(def.window![0]).toBeGreaterThan(0.7);
+    expect(def.window![0]).toBeLessThan(0.82);
   });
 
   it('only ever adds air, and leaves the targets alone when nothing is met', () => {

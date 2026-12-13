@@ -326,7 +326,11 @@ export const ENCOUNTERS: EncounterDef[] = [
     name: 'First Star',
     line: 'The first star arrives while you are tuning, and you take longer over the tuning than you need.',
     biomes: [ANY_BIOME],
-    window: [0.6, 1],
+    // Narrowed from 0.6 (task 313): at 0.6-0.75 the sky is plain afternoon
+    // blue, and a star arriving into it reads as a mistake, not a first.
+    // From golden hour's approach (0.78) one bright star before the field
+    // is believable, which is what "first" means.
+    window: [0.78, 1],
   },
   {
     id: 'three-pilgrims',
@@ -1032,10 +1036,10 @@ const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
   // the sky has: stars only, `starness` 0 until 0.82 and 0.45 at 0.9; no
   // moon, no aurora. None of the three is particle air; each needs a sky
   // uniform, queued as 313-315.
-  // "The first star arrives": the window opens at 0.6, so most day-leg rolls
-  // land under a starless afternoon sky; specks first show at ~0.88, and as
-  // a field, not one star arriving. Task 313.
-  'first-star': null,
+  // "The first star arrives": the field shows specks only from ~0.88, and as
+  // a field, not one star arriving. Drawn in the sky, not the air (task 313):
+  // see `meetingSky`. The window now opens at 0.78.
+  'first-star': {},
   // An absence (the wind stops): looked at (task 309), nothing to draw.
   'still-hour': {},
   // "A ring stands around the moon": no moon is drawn at any hour, and the
@@ -1054,6 +1058,22 @@ export const MEETING_AIR_IDS: readonly string[] = Object.keys(MEETING_AIR);
 export const MEETING_AIR_PENDING: readonly string[] = MEETING_AIR_IDS.filter(
   (id) => MEETING_AIR[id] === null,
 );
+
+/**
+ * What a sky meeting draws on the dome itself while it is met (task 313).
+ * Separate from the air above because it is one thing in one place, not a
+ * field of motes: the stage hands it to the sky, which puts it in the
+ * settled meeting shot's upper sky and fades it in and back out.
+ */
+export type MeetingSky = 'star';
+
+const MEETING_SKY: Record<string, MeetingSky> = {
+  'first-star': 'star',
+};
+
+export function meetingSky(def: EncounterDef): MeetingSky | null {
+  return MEETING_SKY[def.id] ?? null;
+}
 
 export function meetingAir(def: EncounterDef): Partial<Record<AirField, number>> {
   return MEETING_AIR[def.id] ?? {};
