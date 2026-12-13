@@ -31,7 +31,9 @@
  *   photograph. Both are held at zero while posed for a screenshot.
  * - Framing shifts with the phase: walking sits back and high, busking
  *   comes in closer and lower to put the crowd in frame, resting pulls
- *   right in on the fire. Transitions are eased over seconds. The one cut
+ *   right in on the fire, and a meeting on the road swings out to fit the
+ *   bard and whoever he met (with nobody stood, `encounterUnstood` keeps
+ *   the road instead). Transitions are eased over seconds. The one cut
  *   is `cut()`, for when the bard himself jumps across the world (walking
  *   on lays a new road far from the old camp): there is no path to ease
  *   along, so the rig lands on the new road, already in the mood it is

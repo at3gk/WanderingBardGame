@@ -1437,3 +1437,19 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   camera's header comment, which still said transitions are "never cut",
   now names `cut()` as the one exception. Bundle ~989 kB of 5 MB.
   NOTHING CUT.
+- 2026-12-13 (run 395, consolidation) — Runs 385-394 added no system and
+  no runtime dependency. Since 384: a met creature is stood where the
+  settled encounter camera can see it (302, `sightCandidates` /
+  `clearestSpot`, the drawn spot tried first); leaving a meeting eases the
+  bard's stride in over 1.5 s so he stays in the picture while the camera
+  turns back (304, `settingOffPace`); a meeting with nobody stood keeps
+  the road in a portrait shot (305, `encounterUnstood`); and a weather
+  meeting draws the weather its line names, lifted only while met (307-310,
+  `meetingAir`: seed-fluff tide, knee mist, sun-shower rain, snow out of
+  season). The three sky lines (first star, moon ring, green light) were
+  checked by playing and show nothing yet (311); they are queued as
+  313-315. The weather fields are particle air the stage already had a
+  crossfade for, not a new system; the tap still walks on at once from
+  any meeting, so the core mechanic as written still describes the game.
+  The camera's header comment now names the meeting framings. Bundle
+  ~995 kB of 5 MB. NOTHING CUT.
