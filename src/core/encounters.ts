@@ -1022,16 +1022,38 @@ const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
   // dry, so rain falling on the bard would contradict the line. Looked at
   // (task 309), needs nothing drawn; what it names is a sound.
   'canopy-rain': {},
-  'far-bells': null,
+  // A sound three fields away: looked at (task 309), nothing to draw.
+  'far-bells': {},
+  // The three sky lines (task 311, run 394, looked at by posing the last
+  // encounter stop at dayFractions 0.70-0.95, phone portrait and landscape).
+  // Windows match `journey.dayFraction`, which on a day leg runs 0.22-0.9,
+  // and the settled meeting shot keeps a quarter (portrait) to a third
+  // (landscape) of the frame for sky, so there is room to draw in. What
+  // the sky has: stars only, `starness` 0 until 0.82 and 0.45 at 0.9; no
+  // moon, no aurora. None of the three is particle air; each needs a sky
+  // uniform, queued as 313-315.
+  // "The first star arrives": the window opens at 0.6, so most day-leg rolls
+  // land under a starless afternoon sky; specks first show at ~0.88, and as
+  // a field, not one star arriving. Task 313.
   'first-star': null,
-  'still-hour': null,
+  // An absence (the wind stops): looked at (task 309), nothing to draw.
+  'still-hour': {},
+  // "A ring stands around the moon": no moon is drawn at any hour, and the
+  // window (0.75) opens in late afternoon. Task 314.
   'moon-ring': null,
+  // "A green light stands in the north": nothing green is drawn, and the
+  // window (0.8) opens in golden hour. Task 315.
   'green-light': null,
   'unseasonal-snow': { snow: 1 },
 };
 
 /** The weather defs that have had their air decided (drawn or pending). */
 export const MEETING_AIR_IDS: readonly string[] = Object.keys(MEETING_AIR);
+
+/** The weather lines still waiting on something to be drawn (`null` above). */
+export const MEETING_AIR_PENDING: readonly string[] = MEETING_AIR_IDS.filter(
+  (id) => MEETING_AIR[id] === null,
+);
 
 export function meetingAir(def: EncounterDef): Partial<Record<AirField, number>> {
   return MEETING_AIR[def.id] ?? {};

@@ -15,6 +15,7 @@ import {
   meetingFigureFor,
   meetingAir,
   MEETING_AIR_IDS,
+  MEETING_AIR_PENDING,
   withMeetingAir,
   EncounterAsk,
   EncounterDef,
@@ -962,6 +963,10 @@ describe('meetingAir (task 307)', () => {
   it('keeps the canopy-rain road dry: the line says the rain does not reach you (task 309)', () => {
     const def = ENCOUNTERS.find((d) => d.id === 'canopy-rain')!;
     expect(meetingAir(def)).toEqual({});
+  });
+
+  it('leaves only the three sky lines undrawn, and they are not particle air (task 311)', () => {
+    expect([...MEETING_AIR_PENDING].sort()).toEqual(['first-star', 'green-light', 'moon-ring']);
   });
 
   it('only ever adds air, and leaves the targets alone when nothing is met', () => {
