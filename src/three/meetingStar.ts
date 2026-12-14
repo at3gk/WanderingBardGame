@@ -144,3 +144,44 @@ export function firstStarDirection(
  * and still well inside the meeting's hold.
  */
 export const MEETING_STAR_RATE = 1 / 3;
+
+/**
+ * Where the moon-ring meeting's moon stands (task 314): the first star's
+ * free spots, less the one a ring would not fit round. On a wide screen the
+ * right-hand spot sits close under the purse, and a ring drawn there runs
+ * into it (`meetingStar.test.ts` checks every tool viewport), so the moon
+ * takes the left one whatever the sun does. By the time the meeting can roll
+ * the sun is at the ridge and its glow is low; the moon stands well above it.
+ */
+export function moonScreen(aspect: number): { x: number; y: number } {
+  return aspect < 1 ? TALL_SPOTS[0] : WIDE_SPOTS[1];
+}
+
+export function moonDirection(eye: Vec3Like, target: Vec3Like, fovDeg: number, aspect: number): Vec3Like {
+  return meetingStarDirection(eye, target, fovDeg, aspect, moonScreen(aspect));
+}
+
+/** A real 22-degree halo's angular radius, radians: the most it is ever drawn. */
+export const MOON_HALO_RADIUS = (22 * Math.PI) / 180;
+
+/**
+ * How large the halo is drawn, as a share of the screen's shorter side
+ * (radius / shorter side, about 27 px on a phone either way round, 57 on a tablet; the tall screens' spot is 59 px from the top of a tablet, so this is as large as it can be and stay whole).
+ *
+ * The real ring is 22 degrees, and the first look (run 397) drew it so: on a
+ * landscape phone only one arc of it fell in the sky, out from behind the
+ * journal card, and read as a scratch on the lens, not a ring; on a portrait
+ * phone none of it showed at all. The sky a meeting has free is a small
+ * corner beside or above the card, so the ring is drawn to fit in that
+ * corner, whole: a ring you can see is a ring, which is what the line asks
+ * you to look up at. The moon's disc is drawn in proportion to it (sky.ts).
+ */
+export const MOON_HALO_SCREEN = 0.07;
+
+/** The halo's drawn angular radius for this lens and screen shape, radians. */
+export function moonHaloRadius(fovDeg: number, aspect: number): number {
+  const tanV = Math.tan(((fovDeg * Math.PI) / 180) * 0.5);
+  // Radius in NDC-y units: shorter side / height, times the share, times 2.
+  const ndc = 2 * MOON_HALO_SCREEN * Math.min(1, aspect);
+  return Math.min(MOON_HALO_RADIUS, Math.atan(ndc * tanV));
+}

@@ -6,7 +6,13 @@ import {
   meetingStarDirection,
   firstStarDirection,
   meetingStarScreens,
+  moonDirection,
+  moonHaloRadius,
+  moonScreen,
+  MOON_HALO_RADIUS,
 } from './meetingStar';
+import { skyStateAt } from './sky';
+import { ENCOUNTERS } from '../core/encounters';
 import { hudChrome, type HudBox } from '../ui/hudLayout';
 
 /** Project a direction from the camera's eye back to NDC with three itself. */
@@ -107,5 +113,64 @@ describe('meetingStarDirection', () => {
   it('arrives over a few seconds, not at once and not slower than the meeting', () => {
     expect(1 / MEETING_STAR_RATE).toBeGreaterThanOrEqual(2);
     expect(1 / MEETING_STAR_RATE).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('the moon ring (task 314)', () => {
+  it('only rolls the moon ring once the sun is at the ridge and the stars have begun, never in daylight', () => {
+    const def = ENCOUNTERS.find((d) => d.id === 'moon-ring')!;
+    expect(def.window).toEqual([0.85, 1]);
+    const open = skyStateAt(def.window![0]);
+    expect(open.starness).toBeGreaterThan(0.1);
+    expect(open.sunDirection.y).toBeLessThan(0.1);
+    // Every hour the window admits on a day leg (the journey runs to 0.9)
+    // is at least that dark.
+    for (let t = def.window![0]; t <= 0.9; t += 0.01) {
+      expect(skyStateAt(t).starness).toBeGreaterThan(0.1);
+    }
+  });
+
+  it('draws a ring that fits whole in the free sky corner on every viewport the tools shoot', () => {
+    for (const [width, height, fov] of [
+      [390, 844, 52],
+      [844, 390, 46],
+      [820, 1180, 50],
+      [1600, 900, 46],
+    ]) {
+      const aspect = width / height;
+      const r = moonHaloRadius(fov, aspect);
+      expect(r).toBeLessThanOrEqual(MOON_HALO_RADIUS);
+      // Angular radius back to pixels at the screen's centre scale.
+      const px = (Math.tan(r) / Math.tan(((fov * Math.PI) / 180) / 2)) * (height / 2);
+      const where = `${width}x${height}`;
+      expect(px, where).toBeGreaterThan(25);
+      {
+        const ndc = moonScreen(aspect);
+        const x = ((ndc.x + 1) / 2) * width;
+        const y = ((1 - ndc.y) / 2) * height;
+        expect(x - px, where).toBeGreaterThan(0);
+        expect(x + px, where).toBeLessThan(width);
+        expect(y - px, where).toBeGreaterThan(0);
+        const chrome = hudChrome({ width, height });
+        // Not round the purse: the ring's box stays clear of it.
+        const c = chrome.coins;
+        const overlapsPurse =
+          x + px > c.left && x - px < c.left + c.width && y + px > c.top && y - px < c.top + c.height;
+        expect(overlapsPurse, `purse, ${where}`).toBe(false);
+      }
+    }
+  });
+
+  it('puts the moon on one of the first star\'s free spots, where it was asked', () => {
+    const eye = new Vector3(3, 2.4, -6);
+    const target = new Vector3(1, 1.5, 4);
+    for (const aspect of [2.16, 0.46]) {
+      const fov = aspect < 1 ? 52 : 46;
+      const want = moonScreen(aspect);
+      expect(meetingStarScreens(aspect)).toContainEqual(want);
+      const p = project(camera(eye, target, fov, aspect), moonDirection(eye, target, fov, aspect));
+      expect(p.x).toBeCloseTo(want.x, 3);
+      expect(p.y).toBeCloseTo(want.y, 3);
+    }
   });
 });
