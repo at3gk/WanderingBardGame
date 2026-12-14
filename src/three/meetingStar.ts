@@ -185,3 +185,19 @@ export function moonHaloRadius(fovDeg: number, aspect: number): number {
   const ndc = 2 * MOON_HALO_SCREEN * Math.min(1, aspect);
   return Math.min(MOON_HALO_RADIUS, Math.atan(ndc * tanV));
 }
+
+/**
+ * Where the green-light meeting's light stands (task 315): "a green light
+ * stands in the north". The game shows no compass, so north is honestly
+ * wherever the settled meeting shot looks past the bard: the horizontal of
+ * the settled view's forward. The light is a wide, low curtain (sky.ts), so
+ * it needs a bearing, not a screen spot; it spans the frame on any screen
+ * and stands under the journal card's band rather than behind it.
+ */
+export function greenLightDirection(eye: Vec3Like, target: Vec3Like): Vec3Like {
+  const fx = target.x - eye.x;
+  const fz = target.z - eye.z;
+  const l = Math.hypot(fx, fz);
+  if (l < 1e-6) return { x: 0, y: 0, z: 1 };
+  return { x: fx / l, y: 0, z: fz / l };
+}

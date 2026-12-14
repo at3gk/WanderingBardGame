@@ -46,7 +46,13 @@
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import { loadQualityOverride, saveQualityOverride, type App, type QualityTier, type Stage } from './App';
 import { CameraRig, encounterMood, type CameraMood } from './CameraRig';
-import { MEETING_STAR_RATE, firstStarDirection, moonDirection, moonHaloRadius } from './meetingStar';
+import {
+  MEETING_STAR_RATE,
+  firstStarDirection,
+  greenLightDirection,
+  moonDirection,
+  moonHaloRadius,
+} from './meetingStar';
 import { Sky, applyTimeOfDay, skyStateAt } from './sky';
 import { LAND_KEYS } from './landKey';
 import { fogReachAt } from './fogReach';
@@ -445,7 +451,7 @@ export class RoadStage implements Stage {
   private metAir: Partial<Record<AirField, number>> | null = null;
   /**
    * The sky meeting's one thing (task 313 the first star, 314 the ringed
-   * moon): wanted while met, and shown. The kind outlives the meeting so
+   * moon, 315 the green light): wanted while met, and shown. The kind outlives the meeting so
    * what arrived is what fades out.
    */
   private metStar = false;
@@ -2042,7 +2048,9 @@ export class RoadStage implements Stage {
     const dir =
       kind === 'moon'
         ? moonDirection(eye, this.metStarLook, fov, aspect)
-        : firstStarDirection(eye, this.metStarLook, fov, aspect, sun);
+        : kind === 'green'
+          ? greenLightDirection(eye, this.metStarLook)
+          : firstStarDirection(eye, this.metStarLook, fov, aspect, sun);
     this.metStarDir.set(dir.x, dir.y, dir.z);
     this.metMoonRing = moonHaloRadius(fov, aspect);
     this.metSkyKind = kind;
@@ -3296,9 +3304,11 @@ export class RoadStage implements Stage {
       Math.min(1, this.metStarShown + Math.max(-starStep, Math.min(starStep, starWanted - this.metStarShown))),
     );
     const sd = this.metStarDir;
-    const moon = this.metSkyKind === 'moon';
-    this.sky.setMeetingStar(sd.x, sd.y, sd.z, moon ? 0 : this.metStarShown);
-    this.sky.setMeetingMoon(sd.x, sd.y, sd.z, moon ? this.metStarShown : 0, this.metMoonRing);
+    const kind = this.metSkyKind;
+    const shown = this.metStarShown;
+    this.sky.setMeetingStar(sd.x, sd.y, sd.z, kind === 'star' ? shown : 0);
+    this.sky.setMeetingMoon(sd.x, sd.y, sd.z, kind === 'moon' ? shown : 0, this.metMoonRing);
+    this.sky.setMeetingGreen(sd.x, sd.z, kind === 'green' ? shown : 0);
 
     // The journal card takes its wash from the sky it is floating in. It is
     // the only piece of DOM in the game that overlaps the world, and a fixed

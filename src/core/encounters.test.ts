@@ -966,17 +966,16 @@ describe('meetingAir (task 307)', () => {
     expect(meetingAir(def)).toEqual({});
   });
 
-  it('leaves only the green light undrawn, and it is not particle air (tasks 311, 313, 314)', () => {
-    expect([...MEETING_AIR_PENDING].sort()).toEqual(['green-light']);
+  it('leaves no weather line undrawn: the three sky lines are drawn in the sky (tasks 311, 313-315)', () => {
+    expect([...MEETING_AIR_PENDING]).toEqual([]);
   });
 
-  it('draws one star for the first star, a ringed moon for the moon ring, and nothing on anyone else\'s (tasks 313, 314)', () => {
-    const want: Record<string, string> = { 'first-star': 'star', 'moon-ring': 'moon' };
+  it('draws one star for the first star, a ringed moon for the moon ring, a green curtain for the green light, and nothing on anyone else\'s (tasks 313-315)', () => {
+    const want: Record<string, string> = { 'first-star': 'star', 'moon-ring': 'moon', 'green-light': 'green' };
     for (const def of ENCOUNTERS) {
       expect(meetingSky(def)).toBe(want[def.id] ?? null);
     }
   });
-
 
   it('only rolls the first star from golden hour\'s approach, never under afternoon blue (task 313)', () => {
     const def = ENCOUNTERS.find((d) => d.id === 'first-star')!;

@@ -5,6 +5,7 @@ import {
   MEETING_STAR_RATE,
   meetingStarDirection,
   firstStarDirection,
+  greenLightDirection,
   meetingStarScreens,
   moonDirection,
   moonHaloRadius,
@@ -172,5 +173,38 @@ describe('the moon ring (task 314)', () => {
       expect(p.x).toBeCloseTo(want.x, 3);
       expect(p.y).toBeCloseTo(want.y, 3);
     }
+  });
+});
+
+describe('the green light (task 315)', () => {
+  it('only rolls the green light from dusk, never over a golden-hour horizon', () => {
+    const def = ENCOUNTERS.find((d) => d.id === 'green-light')!;
+    expect(def.window).toEqual([0.88, 1]);
+    for (let t = def.window![0]; t <= 0.9; t += 0.01) {
+      const s = skyStateAt(t);
+      expect(s.starness).toBeGreaterThan(0.1);
+      expect(s.sunDirection.y).toBeLessThan(0.1);
+    }
+  });
+
+  it('stands on the horizon the settled shot looks out to, past the bard', () => {
+    const eye = new Vector3(3, 2.4, -6);
+    const target = new Vector3(1, 1.5, 4);
+    const d = greenLightDirection(eye, target);
+    expect(d.y).toBe(0);
+    expect(Math.hypot(d.x, d.z)).toBeCloseTo(1, 6);
+    // Straight ahead in the frame: the bearing projects to the screen's
+    // horizontal centre on every shape of screen.
+    for (const aspect of [0.46, 0.69, 1.78, 2.16]) {
+      const p = project(camera(eye, target, 50, aspect), { x: d.x, y: 0.05, z: d.z });
+      expect(Math.abs(p.x)).toBeLessThan(1e-3);
+      expect(p.z).toBeLessThan(1);
+    }
+  });
+
+  it('falls back to a bearing rather than NaN when the shot looks straight down', () => {
+    const d = greenLightDirection({ x: 0, y: 5, z: 0 }, { x: 0, y: 0, z: 0 });
+    expect([d.x, d.y, d.z].every(Number.isFinite)).toBe(true);
+    expect(Math.hypot(d.x, d.z)).toBeCloseTo(1, 6);
   });
 });
