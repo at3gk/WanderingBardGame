@@ -355,7 +355,11 @@ export const ENCOUNTERS: EncounterDef[] = [
     name: 'Ring Around the Moon',
     line: 'A ring stands around the moon. Road wisdom says weather; tonight it only says look up.',
     biomes: [ANY_BIOME],
-    window: [0.75, 1],
+    // Narrowed from 0.75 (task 314): a ring round a day moon does not read,
+    // and at 0.75 the sun is still high. From 0.85 the sun is at the ridge
+    // and the stars have begun (`skyStateAt` starness > 0.1), so the moon
+    // has a sky to stand in.
+    window: [0.85, 1],
   },
   {
     id: 'night-post',
@@ -1042,9 +1046,10 @@ const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
   'first-star': {},
   // An absence (the wind stops): looked at (task 309), nothing to draw.
   'still-hour': {},
-  // "A ring stands around the moon": no moon is drawn at any hour, and the
-  // window (0.75) opens in late afternoon. Task 314.
-  'moon-ring': null,
+  // "A ring stands around the moon": no moon is drawn at any hour, so the
+  // meeting draws its own, with its halo, in the sky (task 314, see
+  // `meetingSky`). The window now opens at 0.85.
+  'moon-ring': {},
   // "A green light stands in the north": nothing green is drawn, and the
   // window (0.8) opens in golden hour. Task 315.
   'green-light': null,
@@ -1065,10 +1070,13 @@ export const MEETING_AIR_PENDING: readonly string[] = MEETING_AIR_IDS.filter(
  * field of motes: the stage hands it to the sky, which puts it in the
  * settled meeting shot's upper sky and fades it in and back out.
  */
-export type MeetingSky = 'star';
+export type MeetingSky = 'star' | 'moon';
 
 const MEETING_SKY: Record<string, MeetingSky> = {
   'first-star': 'star',
+  // A moon with its 22-degree halo (task 314). The game has no moon on any
+  // other night; this one is the meeting's, and leaves with it.
+  'moon-ring': 'moon',
 };
 
 export function meetingSky(def: EncounterDef): MeetingSky | null {

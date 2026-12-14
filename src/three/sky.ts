@@ -634,6 +634,12 @@ uniform vec2 uTomorrowDir;
  * meetingSky and three/meetingStar.ts for where it is put. */
 uniform vec4 uMeetingStar;
 
+/* The moon-ring meeting's moon (task 314): xyz a unit direction from the eye,
+ * w how far it has arrived; uMeetingMoonRing the halo's angular radius in
+ * radians (three/meetingStar.ts's moonHaloRadius). */
+uniform vec4 uMeetingMoon;
+uniform float uMeetingMoonRing;
+
 varying vec3 vDirection;
 
 float hash21(vec2 p) {
@@ -1108,6 +1114,45 @@ void main() {
     color += vec3(1.0, 0.94, 0.82) * (core * 2.4 + glow) * breath * uMeetingStar.w * (1.0 - ridge);
   }
 
+  /*
+   * The ringed moon (task 314). The game has no moon on any other night;
+   * this one comes and goes with the meeting. A pale disc a quarter of the
+   * ring's radius (the ring is drawn to fit the free sky, so the disc keeps
+   * its proportion to it), a soft glow, and the halo: a band at that radius,
+   * warmer on its inner edge as a real 22-degree halo is, with the sky just
+   * inside it a shade darker. Faint on purpose: the line is written over
+   * part of it, and it has to stay a ring you look up to find, not a target.
+   */
+  if (uMeetingMoon.w > 0.001) {
+    // Measured on the image plane, not as an angle: the moon stands near
+    // the screen's edge on a wide screen (the card owns the middle), where
+    // a ring of equal angle draws as a slanted ellipse (run 397). Both
+    // directions go into view space and onto the z = -1 plane, so the ring
+    // is round on the screen wherever it stands; the radius is the tangent
+    // of the uniform's angle, which is how moonHaloRadius was made.
+    vec3 vd = mat3(viewMatrix) * dir;
+    vec3 vm = mat3(viewMatrix) * uMeetingMoon.xyz;
+    vec2 pd = vd.xy / max(-vd.z, 1e-4);
+    vec2 pm = vm.xy / max(-vm.z, 1e-4);
+    float ang = (vd.z < 0.0 && vm.z < 0.0) ? length(pd - pm) : 1e3;
+    float amt = uMeetingMoon.w * (1.0 - ridge);
+    float R = tan(uMeetingMoonRing);
+    float inside = smoothstep(R, R * 0.8, ang) * smoothstep(R * 0.3, R * 0.6, ang);
+    color *= 1.0 - 0.14 * inside * amt;
+    float d = (ang - R) / (R * 0.09);
+    float band = exp(-d * d);
+    vec3 ringCol = mix(vec3(1.0, 0.8, 0.66), vec3(0.86, 0.9, 1.0), smoothstep(-1.0, 1.5, d));
+    color += ringCol * band * 0.3 * amt;
+    float rd = R * 0.24;
+    float disc = smoothstep(rd, rd * 0.85, ang);
+    // A hint of the maria, so it is a moon and not a lamp.
+    float mare = 0.88 + 0.12 * vnoise((pd - pm) / rd * 1.6);
+    vec3 moonCol = vec3(0.97, 0.96, 0.9);
+    color = mix(color, moonCol * 1.15 * mare, disc * amt);
+    float glow = exp(-ang / rd * 1.4) * 0.3 + exp(-ang / R * 2.5) * 0.06;
+    color += moonCol * glow * amt;
+  }
+
   gl_FragColor = vec4(color, 1.0);
 
   #include <tonemapping_fragment>
@@ -1131,6 +1176,8 @@ export class Sky {
     uTomorrowHeights: IUniform<number[]>;
     uTomorrowDir: IUniform<Vector2>;
     uMeetingStar: IUniform<Vector4>;
+    uMeetingMoon: IUniform<Vector4>;
+    uMeetingMoonRing: IUniform<number>;
   };
 
   constructor() {
@@ -1151,6 +1198,8 @@ export class Sky {
       uTomorrowHeights: { value: new Array<number>(SKYLINE_SAMPLES).fill(0.5) },
       uTomorrowDir: { value: new Vector2(0, 1) },
       uMeetingStar: { value: new Vector4(0, 1, 0, 0) },
+      uMeetingMoon: { value: new Vector4(0, 1, 0, 0) },
+      uMeetingMoonRing: { value: 0.3 },
     };
 
     const material = new ShaderMaterial({
@@ -1210,6 +1259,15 @@ export class Sky {
    */
   setMeetingStar(x: number, y: number, z: number, amount: number): void {
     this.uniforms.uMeetingStar.value.set(x, y, z, Math.min(1, Math.max(0, amount)));
+  }
+
+  /**
+   * The moon-ring meeting's moon (task 314): a unit direction from the eye,
+   * how far it has arrived (0..1) and the halo's angular radius in radians.
+   */
+  setMeetingMoon(x: number, y: number, z: number, amount: number, ringRadius: number): void {
+    this.uniforms.uMeetingMoon.value.set(x, y, z, Math.min(1, Math.max(0, amount)));
+    this.uniforms.uMeetingMoonRing.value = ringRadius;
   }
 
   dispose(): void {
