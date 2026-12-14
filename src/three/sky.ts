@@ -640,6 +640,11 @@ uniform vec4 uMeetingStar;
 uniform vec4 uMeetingMoon;
 uniform float uMeetingMoonRing;
 
+/* The green-light meeting's light (task 315): xz a horizontal unit bearing
+ * (where the settled shot looks past the bard; three/meetingStar.ts's
+ * greenLightDirection), w how far it has arrived. */
+uniform vec4 uMeetingGreen;
+
 varying vec3 vDirection;
 
 float hash21(vec2 p) {
@@ -1153,6 +1158,37 @@ void main() {
     color += moonCol * glow * amt;
   }
 
+  /*
+   * The green light (task 315): "a green light stands in the north for a
+   * while, moving the way slow water moves". A low curtain, not a band of
+   * paint: it rises from just above the ridges, brightest at its foot and
+   * thinning upward into a faint violet, spread about forty degrees either
+   * side of its bearing. Its foot wavers and its rays drift sideways, both
+   * slowly (tens of seconds a swell), which is the water in the line.
+   * Measured by azimuth and elevation, so it stands on the horizon however
+   * the camera is pitched. Behind the ridges it is behind them.
+   */
+  if (uMeetingGreen.w > 0.001) {
+    vec2 hd = dir.xz / max(length(dir.xz), 1e-4);
+    vec2 hc = normalize(uMeetingGreen.xz + vec2(0.0, 1e-5));
+    float az = atan(hd.x * hc.y - hd.y * hc.x, dot(hd, hc));
+    float spread = exp(-(az * az) / (0.72 * 0.72));
+    float elev = asin(clamp(height, -1.0, 1.0));
+    float gt = uTime * 0.06;
+    float foot = 0.075 + 0.014 * sin(az * 3.1 + gt * 1.7) + 0.007 * sin(az * 7.3 - gt * 2.6);
+    float above = elev - foot;
+    float reach = 0.15 + 0.035 * sin(az * 2.2 - gt * 1.1);
+    float curtain = smoothstep(-0.03, 0.01, above) * exp(-max(above, 0.0) / reach * 2.4);
+    float rays = 0.3 + 0.7 * vnoise(vec2(az * 16.0 + gt * 4.0, elev * 4.0 - gt * 0.7));
+    vec3 green = mix(vec3(0.1, 1.0, 0.5), vec3(0.5, 0.32, 0.9), smoothstep(0.04, 0.17, above));
+    float a = min(0.9, curtain * rays * spread * 1.3) * uMeetingGreen.w * (1.0 - ridge);
+    // Mixed in, not added: at dusk the horizon is still near the tone
+    // curve's shoulder, and an added green (even three times this strength)
+    // came out as a faint grey there (run 398). Even mixed, it is faint at
+    // 0.86, where the sky is still gold; the window opens at 0.88 for that.
+    color = mix(color, green, a);
+  }
+
   gl_FragColor = vec4(color, 1.0);
 
   #include <tonemapping_fragment>
@@ -1178,6 +1214,7 @@ export class Sky {
     uMeetingStar: IUniform<Vector4>;
     uMeetingMoon: IUniform<Vector4>;
     uMeetingMoonRing: IUniform<number>;
+    uMeetingGreen: IUniform<Vector4>;
   };
 
   constructor() {
@@ -1200,6 +1237,7 @@ export class Sky {
       uMeetingStar: { value: new Vector4(0, 1, 0, 0) },
       uMeetingMoon: { value: new Vector4(0, 1, 0, 0) },
       uMeetingMoonRing: { value: 0.3 },
+      uMeetingGreen: { value: new Vector4(0, 0, 1, 0) },
     };
 
     const material = new ShaderMaterial({
@@ -1268,6 +1306,14 @@ export class Sky {
   setMeetingMoon(x: number, y: number, z: number, amount: number, ringRadius: number): void {
     this.uniforms.uMeetingMoon.value.set(x, y, z, Math.min(1, Math.max(0, amount)));
     this.uniforms.uMeetingMoonRing.value = ringRadius;
+  }
+
+  /**
+   * The green-light meeting's light (task 315): a horizontal bearing from the
+   * eye and how far it has arrived (0..1).
+   */
+  setMeetingGreen(x: number, z: number, amount: number): void {
+    this.uniforms.uMeetingGreen.value.set(x, 0, z, Math.min(1, Math.max(0, amount)));
   }
 
   dispose(): void {

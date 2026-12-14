@@ -386,7 +386,11 @@ export const ENCOUNTERS: EncounterDef[] = [
     name: 'The Green Light',
     line: 'A green light stands in the north for a while, moving the way slow water moves.',
     biomes: [ANY_BIOME],
-    window: [0.8, 1],
+    // Narrowed from 0.8 (task 315), as the moon ring was: the curtain is
+    // drawn mixed into the sky, and over a gold horizon (0.86, looked at on
+    // a landscape phone) it was a faint tint you had to hunt for; from 0.88
+    // it reads plainly on both phones, and the stars have begun.
+    window: [0.88, 1],
   },
   {
     id: 'unseasonal-snow',
@@ -1050,9 +1054,10 @@ const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
   // meeting draws its own, with its halo, in the sky (task 314, see
   // `meetingSky`). The window now opens at 0.85.
   'moon-ring': {},
-  // "A green light stands in the north": nothing green is drawn, and the
-  // window (0.8) opens in golden hour. Task 315.
-  'green-light': null,
+  // "A green light stands in the north": nothing green was drawn, so the
+  // meeting draws a low curtain over the horizon the shot looks out to (task
+  // 315, see `meetingSky`). The window now opens at 0.88.
+  'green-light': {},
   'unseasonal-snow': { snow: 1 },
 };
 
@@ -1070,13 +1075,16 @@ export const MEETING_AIR_PENDING: readonly string[] = MEETING_AIR_IDS.filter(
  * field of motes: the stage hands it to the sky, which puts it in the
  * settled meeting shot's upper sky and fades it in and back out.
  */
-export type MeetingSky = 'star' | 'moon';
+export type MeetingSky = 'star' | 'moon' | 'green';
 
 const MEETING_SKY: Record<string, MeetingSky> = {
   'first-star': 'star',
   // A moon with its 22-degree halo (task 314). The game has no moon on any
   // other night; this one is the meeting's, and leaves with it.
   'moon-ring': 'moon',
+  // A low green curtain on the horizon past the bard (task 315). "North" is
+  // where the shot looks: the game shows no compass, so that is honest.
+  'green-light': 'green',
 };
 
 export function meetingSky(def: EncounterDef): MeetingSky | null {
