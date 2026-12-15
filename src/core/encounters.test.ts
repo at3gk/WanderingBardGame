@@ -17,6 +17,7 @@ import {
   meetingSky,
   MEETING_AIR_IDS,
   MEETING_AIR_PENDING,
+  CREATURE_PENDING,
   withMeetingAir,
   EncounterAsk,
   EncounterDef,
@@ -981,6 +982,17 @@ describe('meetingAir (task 307)', () => {
 
   it('leaves no weather line undrawn: the three sky lines are drawn in the sky (tasks 311, 313-315)', () => {
     expect([...MEETING_AIR_PENDING]).toEqual([]);
+  });
+
+  it('leaves only the hares undecided among the creature lines (tasks 317-319)', () => {
+    expect([...CREATURE_PENDING]).toEqual(['hares-meeting']);
+  });
+
+  it('stands nothing for the otter: its line is a wake on water the shot cannot show (task 319)', () => {
+    const def = ENCOUNTERS.find((d) => d.id === 'following-otter')!;
+    expect(meetingFigureFor(def)).toBeNull();
+    expect(meetingAir(def)).toEqual({});
+    expect(CREATURE_PENDING).not.toContain('following-otter');
   });
 
   it('draws one star for the first star, a ringed moon for the moon ring, a green curtain for the green light, and nothing on anyone else\'s (tasks 313-315)', () => {

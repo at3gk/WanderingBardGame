@@ -1113,6 +1113,33 @@ const CREATURE_AIR: Record<string, Partial<Record<AirField, number>>> = {
   'glow-beetles': { beetles: 1 },
 };
 
+/**
+ * Creature lines looked at and left with nothing stood or lifted, each with
+ * why (the creatures' answer to the sounds in `MEETING_AIR`).
+ */
+const CREATURE_UNSHOWN: Record<string, string> = {
+  // "Keeps pace under the surface": the line is a wake, not a figure. Looked
+  // at (task 319) in the nobody-stood meeting shot on both phones over four
+  // days' riverside stops: the river runs 21-32 m off on a per-road side, so
+  // on half the roads it is behind the camera, and on the other half it is a
+  // pale strip a few pixels tall near the horizon. A wake of 1 m chevrons on
+  // that is sub-pixel; turning the shot to the water would be a new framing
+  // for one line. Nothing drawn: the line carries it.
+  'following-otter': 'the river is behind the shot or a few pixels tall in it',
+};
+
+/**
+ * Creature lines with no figure, no air and no recorded reason yet: the
+ * meetings that still stand nothing without having been decided.
+ */
+export const CREATURE_PENDING: readonly string[] = ENCOUNTERS.filter(
+  (d) =>
+    d.kind === 'creature' &&
+    !CREATURE_FIGURES[d.id] &&
+    !CREATURE_AIR[d.id] &&
+    !CREATURE_UNSHOWN[d.id],
+).map((d) => d.id);
+
 export function meetingAir(def: EncounterDef): Partial<Record<AirField, number>> {
   return MEETING_AIR[def.id] ?? CREATURE_AIR[def.id] ?? {};
 }
