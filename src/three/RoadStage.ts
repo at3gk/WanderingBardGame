@@ -75,6 +75,7 @@ import {
   kneeMist,
   sunShower,
   unseasonalSnow,
+  glowBeetles,
   seedFluff,
   seedFluffTide,
   sunDust,
@@ -2974,6 +2975,7 @@ export class RoadStage implements Stage {
     add('mist', new ParticleField(kneeMist(budget(110)), this.road.seed + 17));
     add('rain', new ParticleField(sunShower(budget(900)), this.road.seed + 19));
     add('snow', new ParticleField(unseasonalSnow(budget(1100)), this.road.seed + 23));
+    add('beetles', new ParticleField(glowBeetles(budget(64)), this.road.seed + 29));
   }
 
   /**
@@ -2999,6 +3001,7 @@ export class RoadStage implements Stage {
       mist: 0,
       rain: 0,
       snow: 0,
+      beetles: 0,
     };
     // A weather meeting shows its weather (task 307): the line is the page,
     // and the page should match the picture.

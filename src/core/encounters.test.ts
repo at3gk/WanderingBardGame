@@ -877,7 +877,10 @@ describe('meetingFigureFor', () => {
       // A creature without its own figure stands NOTHING: for most of the
       // game's life every encounter stood a random human, so a deer day
       // showed a walker playing understudy. Unstaged is honest; mis-staged
-      // contradicts the caption.
+      // contradicts the caption. Unstaged creatures (run 400): the glow-
+      // beetles (drawn as a field of lights instead, see meetingAir, task
+      // 317), the standing heron (318), the following otter (319) and the
+      // hares' meeting (320).
       else expect(figure).toBeNull();
     }
   });
@@ -957,8 +960,18 @@ describe('meetingAir (task 307)', () => {
       else if (def.id === 'knee-mist') expect(air).toEqual({ mist: 1 });
       else if (def.id === 'sun-shower') expect(air).toEqual({ rain: 1 });
       else if (def.id === 'unseasonal-snow') expect(air).toEqual({ snow: 1 });
+      else if (def.id === 'glow-beetles') expect(air).toEqual({ beetles: 1 });
       else expect(air).toEqual({});
     }
+  });
+
+  it('lifts the glow-beetles\' own green lights, and stands no figure for them (task 317)', () => {
+    const def = ENCOUNTERS.find((d) => d.id === 'glow-beetles')!;
+    expect(def.kind).toBe('creature');
+    expect(meetingAir(def)).toEqual({ beetles: 1 });
+    expect(meetingFigureFor(def)).toBeNull();
+    // Still not on the weather checklist.
+    expect(MEETING_AIR_IDS).not.toContain('glow-beetles');
   });
 
   it('keeps the canopy-rain road dry: the line says the rain does not reach you (task 309)', () => {
@@ -986,7 +999,7 @@ describe('meetingAir (task 307)', () => {
   });
 
   it('only ever adds air, and leaves the targets alone when nothing is met', () => {
-    const base = { fluff: 0, leaf: 0.75, dust: 0.3, firefly: 0, tide: 0, mist: 0, rain: 0, snow: 0 };
+    const base = { fluff: 0, leaf: 0.75, dust: 0.3, firefly: 0, tide: 0, mist: 0, rain: 0, snow: 0, beetles: 0 };
     expect(withMeetingAir(base, null)).toBe(base);
     expect(withMeetingAir(base, { fluff: 1 })).toEqual({ ...base, fluff: 1 });
     expect(withMeetingAir({ ...base, fluff: 0.85 }, { fluff: 0.5 }).fluff).toBe(0.85);
