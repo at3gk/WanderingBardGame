@@ -64,7 +64,7 @@ import { ContactShadow } from './actors/ContactShadow';
 import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
-import { Kingfisher, Nightingale, Owl } from './actors/Birds';
+import { Heron, Kingfisher, Nightingale, Owl } from './actors/Birds';
 import { activeBookmark, setActiveBookmark } from '../core/profiles';
 import { Campfire } from './scenes/Campfire';
 import { FestivalGrounds } from './scenes/FestivalGrounds';
@@ -2090,7 +2090,9 @@ export class RoadStage implements Stage {
                     ? new Nightingale(this.app.globals, this.road.seed)
                     : figure === 'kingfisher'
                       ? new Kingfisher(this.app.globals, this.road.seed)
-                      : new Cat(this.app.globals, this.road.seed);
+                      : figure === 'heron'
+                        ? new Heron(this.app.globals, this.road.seed)
+                        : new Cat(this.app.globals, this.road.seed);
         this.creatures.set(figure, creature);
         this.actors.add(creature.group);
       }
@@ -2105,13 +2107,15 @@ export class RoadStage implements Stage {
       // band: a hidden singer does not come close to be seen. The
       // kingfisher shares the cat/dog band, the closest of all — "a thrown
       // stone" is a close-range image, and it is gone almost as soon as
-      // it is seen either way.
+      // it is seen either way. The heron stands with the fox and owl: the
+      // line has you playing quietly *around* it, which needs room, and a
+      // bird nearly a metre tall reads plainly at six.
       const radius =
         figure === 'deer'
           ? 6.5 + rand() * 2.5
           : figure === 'nightingale'
             ? 6 + rand() * 2
-            : figure === 'fox' || figure === 'owl'
+            : figure === 'fox' || figure === 'owl' || figure === 'heron'
               ? 5 + rand() * 2
               : 3.5 + rand() * 1.5;
       // Stood where the camera can see it (task 302): the drawn spot if
@@ -2187,7 +2191,11 @@ export class RoadStage implements Stage {
       if (walked < DOG_ESCORT_DISTANCE_M) heading = this.subject.heading;
     } else if (this.creatureDrift.figure === 'kingfisher') {
       this.creatureDrift.radius += KINGFISHER_DEPART_SPEED * dt;
-    } else if (this.creatureDrift.figure === 'owl' || this.creatureDrift.figure === 'nightingale') {
+    } else if (
+      this.creatureDrift.figure === 'owl' ||
+      this.creatureDrift.figure === 'nightingale' ||
+      this.creatureDrift.figure === 'heron'
+    ) {
       this.creatureDrift.radius += BIRD_DEPART_SPEED * dt;
     } else {
       this.creatureDrift.radius += DEPART_SPEED * dt;
@@ -2198,8 +2206,10 @@ export class RoadStage implements Stage {
     creature.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
     // Leaving, it faces out along its own bearing, exactly as a departing
     // listener does — except the escort dog, still walking, who faces
-    // where the bard is walking until he stops covering ground.
-    creature.setHeading(heading);
+    // where the bard is walking until he stops covering ground. The heron
+    // stands side-on (its body is turned a quarter inside its group), so
+    // it is turned back a quarter to fly bill-first rather than sideways.
+    creature.setHeading(this.creatureDrift.figure === 'heron' ? heading - Math.PI / 2 : heading);
     if (radius > GONE_M) {
       creature.group.visible = false;
       this.creatureDrift = null;

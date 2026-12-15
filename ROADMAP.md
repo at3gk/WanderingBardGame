@@ -9349,6 +9349,12 @@ as before.
     `CREATURE_FIGURES['standing-heron'] = 'heron'`, a placement band in
     RoadStage on the water side; `meeting-frame STRICT=1` must still exit
     0 and the shot must read *heron in the shallows*, not a post.
+    **Done run 401.** `Heron` in Birds.ts (0.9 m, stick legs, S-neck,
+    crest, dagger bill), stood side-on in the fox/owl band (5-7 m), leaves
+    at bird speed bill-first. Not on the water side: the river is 21-32 m
+    off and the meeting bearing is fixed for the camera. Today's road
+    rolls it at s=236: in frame and seen 3/3 on both phones; reads heron
+    by silhouette, mauve-grey at dusk (the chroma pull warms any albedo).
 
 319. **The following otter: what can be shown?** (self-set, run 399, check
     before building.) "Keeps pace under the surface" means the otter is

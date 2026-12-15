@@ -326,3 +326,104 @@ export class Kingfisher implements StagedCreature {
     });
   }
 }
+
+/**
+ * The standing heron (task 318) — "A heron in the shallows, so still that
+ * you find yourself playing quietly around it."
+ *
+ * The owl's own comment named the mark: stick legs read heron before they
+ * read anything else, so this is the one bird that is mostly legs and neck.
+ * Tall (about 0.95 m, the tallest bird by three times), grey, a long neck
+ * folded into an S with the head drawn back over the shoulders, and a
+ * dagger bill. It stands in PROFILE to the bard, not facing him: every
+ * other creature turns to the bard, but this line is about a bird that does
+ * not acknowledge you at all — you are the one who adjusts. Profile is also
+ * the only view in which legs, S-neck and bill all show at once.
+ *
+ * Its life signature is almost none, because the line is stillness: no
+ * breathing bob, only one slow head-turn (the bill swinging a few degrees
+ * along the water and back) on a ~20 s clock, the longest in the family.
+ */
+export class Heron implements StagedCreature {
+  readonly group = new Group();
+  /** Turned a quarter so the bird stands side-on to whoever it "faces". */
+  private readonly body = new Group();
+  private readonly headPivot = new Group();
+  private readonly materials: ShaderMaterial[] = [];
+  private elapsed = 0;
+  private readonly phase: number;
+
+  constructor(globals: PainterlyGlobals, seed = 0) {
+    this.phase = (seed % 79) * 0.67;
+    this.group.name = 'heron';
+    const solid = solidFactory(globals, this.materials);
+    const grey = solid(0x4a5e74, 0.42);
+    const wing = solid(0x2c3846, 0.36);
+    const pale = solid(0xc4ccd4, 0.5, 0.68);
+    const dark = solid(0x22201e, 0.15, 0.4);
+    const bill = solid(0xc89a3a, 0.3, 0.5);
+    const leg = solid(0x24282a, 0.18, 0.4);
+    const add = adder(this.body);
+    // Blue-grey and near-black legs on purpose (run 401): a first pass in
+    // neutral grey with brown legs came out pink at dusk, and a pink bird
+    // on long legs is a flamingo. Going cooler moved it less than hoped —
+    // the painterly chroma pull draws every albedo toward the scene's warm
+    // family — so at dusk it is still a mauve-grey; the silhouette (tucked
+    // S, crest, dagger bill) is what carries "heron", not the colour.
+
+    // Legs: long and thin, the mark itself — just over a third of the
+    // bird's height, set close under the body's middle.
+    const LEG_H = 0.4;
+    const legGeo = boxPart(0.022, LEG_H, 0.022, 0.8);
+    add(legGeo, leg, -0.035, 0, 0.0);
+    add(legGeo, leg, 0.035, 0, 0.02);
+
+    // Body: a long, slightly hunched wedge, tail end lower than the chest.
+    const torso = add(boxPart(0.17, 0.2, 0.4, 0.7, 0.75), grey, 0, LEG_H - 0.04, -0.03);
+    torso.rotation.x = -0.18;
+    // The folded wings: darker grey over the back, the plumes trailing.
+    const wings = add(boxPart(0.18, 0.08, 0.36, 0.6), wing, 0, LEG_H + 0.12, -0.08);
+    wings.rotation.x = -0.22;
+
+    // The neck in two segments: the lower one leaning forward off the
+    // chest, the upper one leaning back, so the head sits over the
+    // shoulders — the drawn-in S of a heron at rest.
+    const lower = add(boxPart(0.06, 0.2, 0.06, 0.8), pale, 0, LEG_H + 0.12, 0.15);
+    lower.rotation.x = 0.55;
+    const upper = add(boxPart(0.05, 0.17, 0.05, 0.85), pale, 0, LEG_H + 0.28, 0.24);
+    upper.rotation.x = -0.45;
+
+    // Head on its own pivot, at the top of the S.
+    this.headPivot.position.set(0, LEG_H + 0.43, 0.18);
+    const headAdd = adder(this.headPivot);
+    headAdd(boxPart(0.06, 0.06, 0.09, 0.8), pale, 0, 0, 0);
+    // The black crest stripe running back off the crown into a plume.
+    headAdd(boxPart(0.065, 0.02, 0.12, 0.6), dark, 0, 0.045, -0.04);
+    // Dagger bill: long, straight, ochre, level — about the head's length
+    // again, held still pointing along the water.
+    headAdd(boxPart(0.022, 0.024, 0.15, 0.5), bill, 0, 0.012, 0.115);
+
+    this.body.rotation.y = Math.PI / 2;
+    this.body.add(this.headPivot);
+    this.group.add(this.body);
+  }
+
+  setHeading(heading: number): void {
+    this.group.rotation.y = heading;
+  }
+
+  /** One slow head-turn along the water and back; nothing else moves. */
+  update(dt: number): void {
+    this.elapsed += dt;
+    const t = this.elapsed + this.phase;
+    this.headPivot.rotation.y = Math.sin(t * 0.31) * 0.18;
+  }
+
+  dispose(): void {
+    for (const material of this.materials) material.dispose();
+    this.materials.length = 0;
+    this.group.traverse((child) => {
+      if (child instanceof Mesh) child.geometry.dispose();
+    });
+  }
+}
