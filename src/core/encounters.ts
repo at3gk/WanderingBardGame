@@ -1010,7 +1010,16 @@ export function meetingFigureFor(def: EncounterDef): MeetingFigure {
  * The ambient fields RoadStage keeps (see its `buildFields`). Named here so
  * a meeting can ask for air without core reaching into three.
  */
-export type AirField = 'fluff' | 'leaf' | 'dust' | 'firefly' | 'tide' | 'mist' | 'rain' | 'snow';
+export type AirField =
+  | 'fluff'
+  | 'leaf'
+  | 'dust'
+  | 'firefly'
+  | 'tide'
+  | 'mist'
+  | 'rain'
+  | 'snow'
+  | 'beetles';
 
 /**
  * The air a weather meeting lifts while it is met (task 307).
@@ -1091,8 +1100,19 @@ export function meetingSky(def: EncounterDef): MeetingSky | null {
   return MEETING_SKY[def.id] ?? null;
 }
 
+/**
+ * Creatures that are a field of lights rather than one figure (task 317).
+ * "Beetles come up out of the bracken": nobody can be stood for that, so the
+ * meeting lifts its own small field of green lights, the same way a weather
+ * line lifts its air. Kept apart from `MEETING_AIR` so that map stays the
+ * weather lines' checklist.
+ */
+const CREATURE_AIR: Record<string, Partial<Record<AirField, number>>> = {
+  'glow-beetles': { beetles: 1 },
+};
+
 export function meetingAir(def: EncounterDef): Partial<Record<AirField, number>> {
-  return MEETING_AIR[def.id] ?? {};
+  return MEETING_AIR[def.id] ?? CREATURE_AIR[def.id] ?? {};
 }
 
 /**

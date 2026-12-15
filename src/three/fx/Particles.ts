@@ -315,6 +315,43 @@ export function fireflies(count: number): ParticleFieldOptions {
   };
 }
 
+/**
+ * Glow-beetles (task 317): "Beetles come up out of the bracken with their
+ * small green lights, about one to a bar." Not the dusk fireflies: those are
+ * a wide, high field, half of them yellow, that a phone sees as a few warm
+ * specks overhead. These are few, green only, in a close low box around the
+ * bard, and they rise slowly from the ground cover and blink, so what the
+ * shot shows is lights coming *up out of* the undergrowth. Additive like
+ * the fireflies, with a big bright core so each one still reads as a light
+ * under the canopy at 0.55. Only the glow-beetle meeting lifts it.
+ */
+export function glowBeetles(count: number): ParticleFieldOptions {
+  return {
+    kind: 'firefly',
+    count,
+    extent: new Vector3(6, 0.7, 7),
+    centreY: 0.75,
+    color: 0x8dff5a,
+    colorAlt: 0xb4ff7a,
+    size: 0.17,
+    speed: 0.12,
+    wander: 0.5,
+    wanderY: 0.15,
+    // Negative fall: they come up, as the embers do, and wrap back to the
+    // bracken at the top of the box.
+    fall: -0.18,
+    blink: 0.7,
+    core: 1,
+    // A tight halo: each one a point of light, not a lamp.
+    softness: 0.22,
+    // A light between the lens and the bard would be a green blot over him
+    // on a phone held upright (the camera sits ~4-5 m behind him), so they
+    // fade out before then and the ones that read are beside and past him.
+    nearFade: 4.5,
+    additive: true,
+  };
+}
+
 export function seedFluff(count: number): ParticleFieldOptions {
   return {
     kind: 'fluff',
