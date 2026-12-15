@@ -869,6 +869,7 @@ describe('meetingFigureFor', () => {
       'answering-owl': 'owl',
       nightingale: 'nightingale',
       kingfisher: 'kingfisher',
+      'standing-heron': 'heron',
     };
     for (const def of ENCOUNTERS) {
       const figure = meetingFigureFor(def);
@@ -877,10 +878,9 @@ describe('meetingFigureFor', () => {
       // A creature without its own figure stands NOTHING: for most of the
       // game's life every encounter stood a random human, so a deer day
       // showed a walker playing understudy. Unstaged is honest; mis-staged
-      // contradicts the caption. Unstaged creatures (run 400): the glow-
+      // contradicts the caption. Unstaged creatures (run 401): the glow-
       // beetles (drawn as a field of lights instead, see meetingAir, task
-      // 317), the standing heron (318), the following otter (319) and the
-      // hares' meeting (320).
+      // 317), the following otter (319) and the hares' meeting (320).
       else expect(figure).toBeNull();
     }
   });

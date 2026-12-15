@@ -19,7 +19,7 @@ const VIEWPORTS: [number, number][] = [
 ];
 
 // The animals stand further out than people (RoadStage.placeMeeting): the
-// cat, dog and kingfisher from 3.5 m, the fox and owl 5-7, the deer to 9.
+// cat, dog and kingfisher from 3.5 m, the fox, owl and heron 5-7, the deer to 9.
 const RADII = [MEETING_RADIUS[0], MEETING_RADIUS[1], 3.5, 5, 7, 9];
 const BEARINGS = [MEETING_BEARING[0], (MEETING_BEARING[0] + MEETING_BEARING[1]) / 2, MEETING_BEARING[1]];
 
