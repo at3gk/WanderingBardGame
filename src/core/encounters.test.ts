@@ -871,6 +871,7 @@ describe('meetingFigureFor', () => {
       nightingale: 'nightingale',
       kingfisher: 'kingfisher',
       'standing-heron': 'heron',
+      'hares-meeting': 'hares',
     };
     for (const def of ENCOUNTERS) {
       const figure = meetingFigureFor(def);
@@ -879,9 +880,9 @@ describe('meetingFigureFor', () => {
       // A creature without its own figure stands NOTHING: for most of the
       // game's life every encounter stood a random human, so a deer day
       // showed a walker playing understudy. Unstaged is honest; mis-staged
-      // contradicts the caption. Unstaged creatures (run 401): the glow-
+      // contradicts the caption. Unstaged creatures (run 403): the glow-
       // beetles (drawn as a field of lights instead, see meetingAir, task
-      // 317), the following otter (319) and the hares' meeting (320).
+      // 317) and the following otter (decided unshown, task 319).
       else expect(figure).toBeNull();
     }
   });
@@ -984,8 +985,8 @@ describe('meetingAir (task 307)', () => {
     expect([...MEETING_AIR_PENDING]).toEqual([]);
   });
 
-  it('leaves only the hares undecided among the creature lines (tasks 317-319)', () => {
-    expect([...CREATURE_PENDING]).toEqual(['hares-meeting']);
+  it('leaves no creature line undecided (tasks 317-320)', () => {
+    expect([...CREATURE_PENDING]).toEqual([]);
   });
 
   it('stands nothing for the otter: its line is a wake on water the shot cannot show (task 319)', () => {
