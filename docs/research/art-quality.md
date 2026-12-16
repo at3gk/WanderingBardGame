@@ -638,6 +638,18 @@ the panels are not asking for fur).
   within a few metres of the subject, and each kind is told apart by
   colour, speed and shape, not by count.
 
+- 2026-12-16 (runs 396-403, tasks 313-320, recorded at the run-404
+  consolidation): **a small animal reads only near, and a group reads by
+  its shape only from above.** The hares' ring first stood at 5.5-7 m and
+  the half-metre hares were lost among verge tufts on a landscape phone;
+  at 4.5-5.5 m all nine read. Portrait reads the ring as a ring; the low
+  landscape camera flattens it to a cluster. The sky things had the
+  opposite constraint: each (star, moon ring, green curtain) had to be
+  sized and placed on the *image plane* of the settled shot, clear of the
+  journal card and the sun, not in world space. Lesson: size figures by
+  what the phone's pixels can hold at that distance, and size sky things
+  by the frame they appear in.
+
 ## Source access notes
 
 Reached directly (fetched): adamgryu's effects thread (ThreadReader)

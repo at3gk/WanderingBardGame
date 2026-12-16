@@ -398,6 +398,20 @@ comes precisely from the mechanics this game already bans.
   window, not only at a typical hour. Nothing here counts, times or
   teases; the air is a picture, never a reward.
 
+- **2026-12-16, a decided silence is a memento too (runs 396-403;
+  recorded at the run-404 consolidation).** Rec 4 again. Of the four
+  creature lines still standing nothing, three got a picture (heron,
+  hares, beetles as a lifted field) and one, the following otter, was
+  looked at on both phones and deliberately left as words: its wake would
+  be sub-pixel on the far river strip. The game now records *why* a line
+  is unshown (`CREATURE_UNSHOWN`), so the honest-unstaged rule stops
+  being a backlog and becomes a decision. Lesson: a memento check can end
+  in "the line carries it", provided the reason is written where the next
+  run will read it. The sky lines (313-315) repeated 395's lesson about
+  windows: each was narrowed so it only rolls when the sky can be true.
+  Nothing here counts, times or teases; the hares not scattering is a
+  picture of trust, not a reward.
+
 ## Recommendations, ranked by fit
 
 Existing systems referenced: daily road / campfire / journal / songbook /

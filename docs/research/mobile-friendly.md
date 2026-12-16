@@ -400,6 +400,12 @@ settled camera sees them (302), a gentle set-off after a meeting (304),
 nobody-stood meetings keep the road in portrait (305), weather meetings
 draw their weather close to the bard (307-310). Dated finding below.
 
+Status at run 404: unchanged, 1-8 shipped or closed as far as headless
+goes; the build is ~1007 kB. New since 395: sky meetings drawn in the
+settled shot's free sky (313-315), glow-beetles as a close low field with
+a near-lens fade (317), heron and hares figures checked on 390x844 and
+844x390 (318, 320). Dated finding below.
+
 ### Separate track (store/native — needs a human first)
 
 - **Google Play via TWA** is the cheap, honest path *if ever wanted*:
@@ -566,6 +572,14 @@ draw their weather close to the bard (307-310). Dated finding below.
   screen the framing has less slack, so anything that moves during a
   camera blend is checked across the blend (`meeting-leave.mjs` samples
   the first seconds), not only at rest.
+
+- 2026-12-16 (runs 396-403, tasks 313-320, recorded at the run-404
+  consolidation): **a landscape phone loses small ground things first.**
+  The hares' ring and the otter's river both failed on 844x390 before
+  390x844: the low, wide shot puts ground detail at a grazing angle where
+  verge tufts and distance eat it. Lesson: for anything on the ground
+  smaller than the bard, check landscape first; if it fails there, move
+  it closer or record it unshown rather than add a framing for one line.
 
 ## Blocked on human
 
