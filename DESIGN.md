@@ -1453,3 +1453,20 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   any meeting, so the core mechanic as written still describes the game.
   The camera's header comment now names the meeting framings. Bundle
   ~995 kB of 5 MB. NOTHING CUT.
+- 2026-12-16 (run 404, consolidation) — Runs 396-403 added no system and
+  no runtime dependency. Since 395: the three sky lines draw their sky
+  while met, each with its hour window narrowed so the line only rolls
+  when the sky can be true (313 first star, 314 moon ring, 315 green
+  light); the glow-beetle meeting lifts its own small field of green
+  lights the way a weather line lifts its air (317, `CREATURE_AIR`); the
+  standing heron (318) and the hares' ring (320) got figures; the
+  following otter was looked at and left unshown with the reason written
+  down (319, `CREATURE_UNSHOWN`: the river is behind the shot or a few
+  pixels tall in it). Every creature line is now decided, and
+  `CREATURE_PENDING` (empty) is the test-pinned list of any that are not.
+  The hares are the one figure that does not leave: they stay sat and
+  are let go 30 m behind. The tap still walks on at once from any
+  meeting, so the core mechanic as written still describes the game.
+  Two stale comments fixed (`meetingFigureFor` still said "'deer' so
+  far"; `updateCreature` did not name the hares' exception). Bundle
+  ~1007 kB of 5 MB. NOTHING CUT.

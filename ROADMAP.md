@@ -9390,6 +9390,19 @@ as before.
     does about each top recommendation, add findings (runs 396-404: the
     sky things, beetles, heron, otter decided unshown, hares), DESIGN.md
     changelog for those runs.
+    **Done run 404.** Green on 0974009 (1625); no new system or
+    dependency since 395. DESIGN changelog entry; one dated finding in
+    each research note, mobile status line for 404. Fixed two stale
+    comments (`meetingFigureFor`'s "'deer' so far"; `updateCreature`
+    now names the hares' exception). Next consolidation ~414.
+
+322. **Choose the next queue by playing.** (queued run 404.) Every
+    creature line is decided and the backlog is empty. Play several
+    seeded days on both phones (`tools/`: meeting-frame, walk-on,
+    meeting-leave) and read the busk, camp and journal pages beside the
+    pictures; queue the three or four plainest mismatches or rough
+    moments as 323+. Check each against retention-design.md's
+    recommendations and rejected list before queueing. No new system.
 
 301. **Consolidation** (run ~384, the every-~10th run; last was 374).
     Per CLAUDE.md: walk the build mentally, fix rough edges, reread

@@ -2175,6 +2175,9 @@ export class RoadStage implements Stage {
    * meeting's own radius, facing the road ahead, until `DOG_ESCORT_DISTANCE_M`
    * is behind the bard — only then does he drop into the same falling-behind
    * every other creature starts immediately.
+   *
+   * The hares (task 320) are the other: their line has them not scatter, so
+   * the circle stays sat and is hidden once `HARES_GONE_M` behind.
    */
   private updateCreature(dt: number): void {
     if (!this.creatureDrift) return;

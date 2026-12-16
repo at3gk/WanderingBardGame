@@ -971,9 +971,12 @@ function tailDraw(rand: Rand): number {
  * deer in the frame"). The staging now follows the writing:
  *
  * - a traveller encounter stands a person, exactly as before;
- * - a creature encounter stands its OWN figure where one exists ('deer'
- *   so far), and deliberately nothing where one does not yet — an
- *   unstaged line is honest, a mis-staged one is a contradiction;
+ * - a creature encounter stands its OWN figure where one exists (nine
+ *   so far, `CREATURE_FIGURES`), and deliberately nothing where one does
+ *   not — an unstaged line is honest, a mis-staged one is a
+ *   contradiction. Since run 403 every creature line is decided: stood
+ *   here, lifted as air (`CREATURE_AIR`), or recorded as unshown with why
+ *   (`CREATURE_UNSHOWN`); `CREATURE_PENDING` lists any that are not;
  * - weather stands nothing: the sky is not a figure.
  *
  * Pure, so the routing is pinned by test rather than by screenshot.
