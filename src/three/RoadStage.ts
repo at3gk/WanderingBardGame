@@ -65,6 +65,7 @@ import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
 import { Heron, Kingfisher, Nightingale, Owl } from './actors/Birds';
+import { Hares } from './actors/Hares';
 import { activeBookmark, setActiveBookmark } from '../core/profiles';
 import { Campfire } from './scenes/Campfire';
 import { FestivalGrounds } from './scenes/FestivalGrounds';
@@ -234,6 +235,11 @@ import { inputLagMs } from '../core/inputLag';
 const WALK_SPEED = 2.2;
 /** How close to a stop counts as arriving. */
 const ARRIVE_RADIUS = 4;
+/**
+ * How far behind the bard the hares' circle stays drawn (task 320): they do
+ * not leave, so they are let go only once they are a few pixels in the fog.
+ */
+const HARES_GONE_M = 30;
 
 /**
  * The songbook's written tempo, before the instrument bends it.
@@ -2071,6 +2077,14 @@ export class RoadStage implements Stage {
     // caught it verbatim). An unstaged line is honest; a mis-staged one
     // actively contradicts the caption.
     const figure = meetingFigureFor(met);
+    // Whoever the last meeting stood and has not finished leaving goes now:
+    // the hares never walk off on their own, and one drift record serves
+    // one creature, so an earlier figure would otherwise be left stood.
+    if (this.creatureDrift) {
+      const last = this.creatures.get(this.creatureDrift.figure);
+      if (last) last.group.visible = false;
+      this.creatureDrift = null;
+    }
     if (figure === 'person') {
       const person = this.people[Math.floor(rand() * this.people.length)];
       this.stand(person, bearing, withinBand(MEETING_RADIUS, rand()), 1);
@@ -2092,7 +2106,9 @@ export class RoadStage implements Stage {
                       ? new Kingfisher(this.app.globals, this.road.seed)
                       : figure === 'heron'
                         ? new Heron(this.app.globals, this.road.seed)
-                        : new Cat(this.app.globals, this.road.seed);
+                        : figure === 'hares'
+                          ? new Hares(this.app.globals, this.road.seed)
+                          : new Cat(this.app.globals, this.road.seed);
         this.creatures.set(figure, creature);
         this.actors.add(creature.group);
       }
@@ -2109,9 +2125,14 @@ export class RoadStage implements Stage {
       // stone" is a close-range image, and it is gone almost as soon as
       // it is seen either way. The heron stands with the fox and owl: the
       // line has you playing quietly *around* it, which needs room, and a
-      // bird nearly a metre tall reads plainly at six.
+      // bird nearly a metre tall reads plainly at six. The hares' circle
+      // (1.1 m in radius) is centred in the fox's band, so its near side
+      // sits at the cat's distance: half-metre animals in verge grass are
+      // lost behind the tufts much further out (landscape phone, run 403).
       const radius =
-        figure === 'deer'
+        figure === 'hares'
+          ? 4.5 + rand()
+          : figure === 'deer'
           ? 6.5 + rand() * 2.5
           : figure === 'nightingale'
             ? 6 + rand() * 2
@@ -2161,6 +2182,18 @@ export class RoadStage implements Stage {
     if (!creature || !creature.group.visible) return;
     creature.update(dt);
     if (!this.creatureDrift.departing) return;
+    // The hares "do not scatter": the circle stays sat where it was and the
+    // bard walks away from it. Hidden once well behind, past reading size.
+    if (this.creatureDrift.figure === 'hares') {
+      const p = creature.group.position;
+      const dx = p.x - this.subject.position.x;
+      const dz = p.z - this.subject.position.z;
+      if (dx * dx + dz * dz > HARES_GONE_M * HARES_GONE_M) {
+        creature.group.visible = false;
+        this.creatureDrift = null;
+      }
+      return;
+    }
     const DEPART_SPEED = 0.8;
     // A bird leaves the way a bird leaves: one push and it is gone, well
     // before a walking pace would carry it clear of the frame. Every

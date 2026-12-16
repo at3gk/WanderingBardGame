@@ -988,6 +988,7 @@ export type MeetingFigure =
   | 'nightingale'
   | 'kingfisher'
   | 'heron'
+  | 'hares'
   | null;
 
 /** The creatures that have figures so far, by encounter id. */
@@ -1000,6 +1001,7 @@ const CREATURE_FIGURES: Record<string, Exclude<MeetingFigure, 'person' | null>> 
   nightingale: 'nightingale',
   kingfisher: 'kingfisher',
   'standing-heron': 'heron',
+  'hares-meeting': 'hares',
 };
 
 export function meetingFigureFor(def: EncounterDef): MeetingFigure {
