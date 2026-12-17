@@ -8,6 +8,8 @@ import {
   ASK_NOTES,
   ENCOUNTERS,
   GIFTS,
+  ENCOUNTER_GIFTS,
+  giftsFor,
   giftSentence,
   ENCOUNTER_HOLD_CAP_SEC,
   ENCOUNTER_HOLD_SEC,
@@ -1018,5 +1020,53 @@ describe('meetingAir (task 307)', () => {
     expect(withMeetingAir({ ...base, fluff: 0.85 }, { fluff: 0.5 }).fluff).toBe(0.85);
     expect(withMeetingAir(base, { fluff: 1 })).not.toBe(base);
     expect(base.fluff).toBe(0);
+  });
+});
+
+describe('a gift belongs to its meeting (task 324)', () => {
+  it('names its own gifts for every creature and weather encounter', () => {
+    for (const def of ENCOUNTERS) {
+      if (def.kind === 'traveller') continue;
+      expect(ENCOUNTER_GIFTS[def.id], def.id).toBeDefined();
+      expect(giftsFor(def).length, def.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('lists gifts only for encounters that exist', () => {
+    const ids = new Set(ENCOUNTERS.map((d) => d.id));
+    for (const id of Object.keys(ENCOUNTER_GIFTS)) expect(ids.has(id), id).toBe(true);
+  });
+
+  it('lets travellers keep the kind pool', () => {
+    for (const def of ENCOUNTERS.filter((d) => d.kind === 'traveller')) {
+      expect(giftsFor(def)).toBe(GIFTS.traveller);
+    }
+  });
+
+  it('never hands the hares a fish scale or the green light frost-lace', () => {
+    const byId = (id: string) => ENCOUNTERS.find((d) => d.id === id)!;
+    expect(giftsFor(byId('hares-meeting'))).not.toContain('a fish scale the size of a thumbnail');
+    expect(giftsFor(byId('green-light'))).not.toContain('frost-lace peeled off the songbook in one piece');
+    expect(giftsFor(byId('far-bells'))).not.toContain('a stone the rain washed clean');
+    expect(giftsFor(byId('standing-heron'))).not.toContain('a pinecone opened by a fire long ago');
+  });
+
+  it('reads every per-encounter gift as one plain sentence', () => {
+    for (const [id, gifts] of Object.entries(ENCOUNTER_GIFTS)) {
+      for (const gift of gifts) {
+        const s = giftSentence(gift);
+        expect(s, id).toMatch(/^You come away with [a-z].*[^.]\.$/);
+        expect(s.slice(0, -1), id).not.toContain('.');
+        expect(s, id).not.toMatch(/earn|reward|won\b/i);
+      }
+    }
+  });
+
+  it('only ever rolls a gift from the meeting\'s own list', () => {
+    for (let seed = 1; seed <= 4000; seed++) {
+      const roll = rollEncounter(seed, BIOMES[seed % 3].id, (seed % 97) / 97, { luck: 8 });
+      if (roll.gift === null) continue;
+      expect(giftsFor(roll.def), roll.def.id).toContain(roll.gift);
+    }
   });
 });

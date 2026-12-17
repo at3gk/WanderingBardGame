@@ -443,6 +443,43 @@ export const GIFTS: Record<EncounterKind, readonly string[]> = {
 };
 
 /**
+ * Keepsakes one level down (task 324): the kind's pool kept a pinecone out
+ * of a rain shower but still let the hares hand over a fish scale and the
+ * green light a frost-lace. Every creature and weather encounter names its
+ * own short list here, so a gift always belongs to the meeting that left
+ * it. Travellers keep the kind's pool: anything a person might press on you
+ * reads right from any of them. Still flavour only, nothing counted.
+ */
+export const ENCOUNTER_GIFTS: Readonly<Record<string, readonly string[]>> = {
+  'wall-cat': ['a tuft of grey fur caught on your sleeve', "a cat's good opinion, held as far as the next street"],
+  'escort-dog': ['a tuft of grey fur caught on your sleeve', 'a stick carried to the end of the street and set down for you'],
+  'listening-fox': ['a russet hair caught on your sleeve', 'the feeling of having been listened to properly'],
+  'glow-beetles': ['a beetle wing-case, green in the right light', 'a faint green glow on your fingertips that lasts the evening'],
+  'still-deer': ['the habit of standing still a moment longer', 'a tuft of pale hair snagged on the bramble where it stood'],
+  'answering-owl': ['a feather laid on your bag, apparently on purpose', 'a soft barred feather that makes no sound when it falls'],
+  nightingale: ['a phrase you did not know you knew', 'a small brown feather from the hedge it sang in'],
+  'standing-heron': ['a long grey feather from the shallows', 'a fish scale the size of a thumbnail'],
+  'following-otter': ['a fish scale the size of a thumbnail', 'a river pebble polished smooth as a bead'],
+  kingfisher: ['a fish scale the size of a thumbnail', 'a blue feather no longer than a fingernail'],
+  'hares-meeting': ['a tuft of brown fur caught in the grass of the ring', 'the shape of their ring, drawn from memory in your songbook'],
+  'canopy-rain': ['the smell of rain kept in your coat for a day', 'a leaf pressed flat into your songbook by the weather'],
+  'sun-shower': ['a stone the rain washed clean', 'the smell of rain kept in your coat for a day'],
+  'seed-fluff': ['seed-fluff still in your hatband come morning', 'one seed caught in your strings, still trying to travel'],
+  'knee-mist': ['dew beaded on your boots to the knee', 'a coat that smells of cold fields until noon'],
+  'far-bells': ['the bells\' four notes, which you keep finding in your tunes', 'a new key, a fraction off your own'],
+  'first-star': ['a better-tuned string than you started with', 'the star\'s name, which you make up yourself'],
+  'still-hour': ['the memory of how far one note carries', 'a quiet that follows you to the next town'],
+  'moon-ring': ['a sketch of the ring in the margin of your songbook', 'a road saying about the moon, worth what it costs'],
+  'green-light': ['a green note you cannot quite put back into the tune', 'the north, fixed for good in your bearings'],
+  'unseasonal-snow': ['frost-lace peeled off the songbook in one piece', 'one flake on your sleeve that refuses to melt till morning'],
+};
+
+/** The gifts an encounter can leave: its own list, else its kind's pool. */
+export function giftsFor(def: Pick<EncounterDef, 'id' | 'kind'>): readonly string[] {
+  return ENCOUNTER_GIFTS[def.id] ?? GIFTS[def.kind];
+}
+
+/**
  * The words a gift is said in: "You come away with " + the gift + ".".
  *
  * Gifts are written as bare noun phrases so they can be pressed into a
@@ -672,7 +709,7 @@ export function rollEncounter(
   const coins = Math.max(0, Math.round(value * tilt.coins * randRange(rand, 0.85, 1.15)));
   const delight = Math.max(0, Math.round(value * tilt.delight * randRange(rand, 0.85, 1.15)));
 
-  const gift = chance(rand, GIFT_CHANCE[def.rarity]) ? pick(rand, GIFTS[def.kind]) : null;
+  const gift = chance(rand, GIFT_CHANCE[def.rarity]) ? pick(rand, giftsFor(def)) : null;
 
   return { def, coins, delight, gift, variant };
 }
