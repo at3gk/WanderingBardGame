@@ -1,7 +1,7 @@
 /**
  * When tonight's page opens (task 291).
  *
- * The camp line ("Camp, and 12 coins in the case. …") and tonight's page
+ * The camp line ("Camp, and twelve coins in the case. …") and tonight's page
  * used to go up in the same frame, so on a phone two blocks of text arrived
  * at once over the fire (run 372). The page now waits until the journal is
  * quiet — the camp line read, and any line waiting behind it (the

@@ -35,7 +35,7 @@ describe('campPageDue', () => {
 
   it('follows a JournalSlot: camp line, then welcome-back, then the page', () => {
     const slot = new JournalSlot();
-    const camp = slot.say(14, 'Camp, and 12 coins in the case. The road will still be there in the morning.');
+    const camp = slot.say(14, 'Camp, and twelve coins in the case. The road will still be there in the morning.');
     slot.sayAfter('Welcome back.', 11);
     let waited = 0;
     let openedAt = -1;
