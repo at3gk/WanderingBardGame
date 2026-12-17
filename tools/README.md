@@ -828,3 +828,20 @@ landscape). People were never hidden.
 Run 388 (task 305): with `SHOTS=1` the nothing-stood meetings (weather,
 unstaged lines) wait `WAIT_MS` too, so their settled frame is shot.
 Needs `vite preview` on 4173.
+
+## `camp-arrival.mjs`
+
+Run 408's check for task 325: the first seconds at camp on both phones.
+A fresh visit posed 6 m short of the fire walks in; from the first
+resting frame, every rAF frame for 5 s logs the fire's and the bard's
+screen x and casts three rays from the camera to the fire (0.2/0.4/0.6 m
+up) against the bard's meshes. Exits 1 if the bard is out of the picture
+on any frame, or stands between camera and fire for over 500 ms. Time
+with the fire out of frame is logged, not judged (SwiftShader's first camp
+frame lasts ~0.7 s; `src/three/campArrival.test.ts` measures it at 60 fps).
+Run 408 on main: the bard never hid the fire, but frame 1 on the portrait
+phone had the bard at x -2.7 and the fire at -4.0 (the camera damping
+after him from the road to the seat). After `CameraRig.carry`: bard 0.28,
+fire -1.67 then in by the next frame. `SHOTS=1` writes
+`arrival-<profile>-<ms>.png`, `DUMP=1` prints the first 30 frames.
+Needs `vite preview` on 4173.

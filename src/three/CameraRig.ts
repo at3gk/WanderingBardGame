@@ -1088,6 +1088,31 @@ export class CameraRig {
     this.camera.updateProjectionMatrix();
   }
 
+  /**
+   * The subject stepped a short way in one frame (making camp sits the bard
+   * on the camp's seat, five or six metres off the road point he walked to):
+   * move the camera and its look target by the same step, so the frame
+   * keeps him where it had him and the mood blend under way carries on
+   * from there.
+   *
+   * Not a `cut`: nothing snaps and the blend is not completed, because the
+   * step is short and the walk-to-fire swing is the moment. Without it the
+   * camera damped after him from the road: run 408 measured frame 1 at camp
+   * on a portrait phone with the bard at x -2.7 and the fire at -4.0, off
+   * the left edge, the fire not in the picture until about a second in
+   * (`tools/camp-arrival.mjs`). Before the first update there is nothing
+   * to carry.
+   */
+  carry(step: { x: number; y: number; z: number }): void {
+    if (!this.initialised) return;
+    this.position.x += step.x;
+    this.position.y += step.y;
+    this.position.z += step.z;
+    this.target.x += step.x;
+    this.target.y += step.y;
+    this.target.z += step.z;
+  }
+
   /** Held still for a screenshot (see `reset`). */
   get isPosed(): boolean {
     return this.posed;
