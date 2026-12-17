@@ -2337,7 +2337,12 @@ export class RoadStage implements Stage {
       const centre = this.festivalGrounds.group.position;
       this.world.addClearing(centre.x, centre.z, 11);
     }
+    // The bard steps from the road onto the camp's seat in this frame; the
+    // camera steps with him so the walk-to-fire blend starts with him in the
+    // picture (run 408, task 325).
+    const off = this.subject.position.clone();
     this.syncSubject();
+    this.rig.carry(this.subject.position.clone().sub(off));
 
     // What the day turned up is named here, and only here.
     //
