@@ -415,6 +415,9 @@ export const ENCOUNTERS: EncounterDef[] = [
  * a pinecone from a rain shower would undo the line that earned it. They are
  * flavour only; nothing in the game consumes them, and that is deliberate,
  * because the moment a keepsake has a use the player starts farming for it.
+ *
+ * The kind is the vocabulary; `ENCOUNTER_GIFTS` below says which of it each
+ * meeting can actually hand over.
  */
 /** Exported so the tests can read every gift through `giftSentence`. */
 export const GIFTS: Record<EncounterKind, readonly string[]> = {
@@ -425,6 +428,14 @@ export const GIFTS: Record<EncounterKind, readonly string[]> = {
     'directions to a better inn than the one you were headed for',
     'a pear that has been kept warm in a coat pocket',
     'a name to ask for in the next town',
+    'a buckle mended while you played',
+    'a stub of candle, still soft from the lamp',
+    'a bun too lopsided to sell',
+    'a paper bird let fall from the sill',
+    'a stick of charcoal for marking the miles',
+    'a clothes-peg, for no reason anyone will give',
+    'an apple thrown from the deck and caught',
+    'a pilgrim\'s tin badge, worn smooth',
   ],
   creature: [
     'a feather laid on your bag, apparently on purpose',
@@ -432,6 +443,12 @@ export const GIFTS: Record<EncounterKind, readonly string[]> = {
     'a tuft of grey fur caught on your sleeve',
     'a pinecone opened by a fire long ago',
     'a fish scale the size of a thumbnail',
+    'a stick he carried the whole way and gave up at the corner',
+    'a tuft of red fur left on the bramble where it sat',
+    'a beetle\'s green wing-case, light as paper',
+    'a grey feather lifted off the shallows',
+    'a blue feather no longer than a fingernail',
+    'a tuft of brown fur from the flattened grass',
   ],
   weather: [
     'a stone the rain washed clean',
@@ -439,8 +456,67 @@ export const GIFTS: Record<EncounterKind, readonly string[]> = {
     'the smell of rain kept in your coat for a day',
     'a leaf pressed flat into your songbook by the weather',
     'frost-lace peeled off the songbook in one piece',
+    'a coat damp to the knee and nowhere else',
+    'the bells\' tune, slightly wrong, stuck in your head',
+    'a wish you are keeping to yourself',
+    'a quiet you can still hear the next morning',
+    'a green you will not find in any paint',
+    'cold fingertips and nobody who will believe you',
   ],
 };
+
+/**
+ * Which gifts each meeting can hand over (task 324). Keeping gifts per kind
+ * alone let the hares hand over a fish scale and the green light frost-lace:
+ * right kind, wrong meeting. Every list is drawn from its kind's `GIFTS`, so
+ * the per-kind rule still holds; a test pins that every encounter has one.
+ * The roll still makes one `pick` draw whatever the list's length, so a
+ * seeded day's draws do not shift — only which words a gift is.
+ */
+export const ENCOUNTER_GIFTS: Readonly<Record<string, readonly string[]>> = {
+  // travellers
+  'pan-cart-tinker': ['a buckle mended while you played', 'a spare string, oiled and coiled', 'a bent coin from a country that no longer exists'],
+  lamplighter: ['a stub of candle, still soft from the lamp', 'directions to a better inn than the one you were headed for', 'a name to ask for in the next town'],
+  'late-baker': ['a heel of bread wrapped in cloth', 'a bun too lopsided to sell'],
+  'upstairs-window': ['a paper bird let fall from the sill'],
+  'charcoal-burner': ['a stick of charcoal for marking the miles', 'directions to a better inn than the one you were headed for'],
+  'hedge-fiddler': ['a spare string, oiled and coiled', 'a name to ask for in the next town'],
+  'ferryman-off-duty': ['a bent coin from a country that no longer exists', 'directions to a better inn than the one you were headed for'],
+  'late-washing': ['a clothes-peg, for no reason anyone will give', 'a name to ask for in the next town'],
+  'barge-family': ['an apple thrown from the deck and caught'],
+  'three-pilgrims': ['a pilgrim\'s tin badge, worn smooth', 'a heel of bread wrapped in cloth', 'a pear that has been kept warm in a coat pocket'],
+  'night-post': ['directions to a better inn than the one you were headed for'],
+  'old-teacher': ['a spare string, oiled and coiled', 'a name to ask for in the next town'],
+  // creatures
+  'wall-cat': ['a tuft of grey fur caught on your sleeve'],
+  'escort-dog': ['a stick he carried the whole way and gave up at the corner', 'a tuft of grey fur caught on your sleeve'],
+  'listening-fox': ['a tuft of red fur left on the bramble where it sat'],
+  'glow-beetles': ['a beetle\'s green wing-case, light as paper'],
+  'still-deer': ['a pinecone opened by a fire long ago', 'a snail shell, empty and clean'],
+  'answering-owl': ['a feather laid on your bag, apparently on purpose', 'a pinecone opened by a fire long ago'],
+  nightingale: ['a feather laid on your bag, apparently on purpose', 'a snail shell, empty and clean'],
+  'standing-heron': ['a grey feather lifted off the shallows', 'a fish scale the size of a thumbnail'],
+  'following-otter': ['a fish scale the size of a thumbnail', 'a snail shell, empty and clean'],
+  kingfisher: ['a blue feather no longer than a fingernail', 'a fish scale the size of a thumbnail'],
+  'hares-meeting': ['a tuft of brown fur from the flattened grass'],
+  // weather
+  'canopy-rain': ['the smell of rain kept in your coat for a day', 'a leaf pressed flat into your songbook by the weather'],
+  'sun-shower': ['a stone the rain washed clean', 'the smell of rain kept in your coat for a day'],
+  'seed-fluff': ['seed-fluff still in your hatband come morning'],
+  'knee-mist': ['a coat damp to the knee and nowhere else'],
+  'far-bells': ['the bells\' tune, slightly wrong, stuck in your head'],
+  'first-star': ['a wish you are keeping to yourself'],
+  'still-hour': ['a quiet you can still hear the next morning'],
+  'moon-ring': ['frost-lace peeled off the songbook in one piece'],
+  'green-light': ['a green you will not find in any paint'],
+  'unseasonal-snow': ['cold fingertips and nobody who will believe you'],
+};
+
+/** The gifts a meeting can hand over: its own list, or its kind's for a def with none (tests build some). */
+export function giftsFor(def: EncounterDef): readonly string[] {
+  const own = Object.prototype.hasOwnProperty.call(ENCOUNTER_GIFTS, def.id) ? ENCOUNTER_GIFTS[def.id] : undefined;
+  return own && own.length > 0 ? own : GIFTS[def.kind];
+}
 
 /**
  * The words a gift is said in: "You come away with " + the gift + ".".
@@ -672,7 +748,7 @@ export function rollEncounter(
   const coins = Math.max(0, Math.round(value * tilt.coins * randRange(rand, 0.85, 1.15)));
   const delight = Math.max(0, Math.round(value * tilt.delight * randRange(rand, 0.85, 1.15)));
 
-  const gift = chance(rand, GIFT_CHANCE[def.rarity]) ? pick(rand, GIFTS[def.kind]) : null;
+  const gift = chance(rand, GIFT_CHANCE[def.rarity]) ? pick(rand, giftsFor(def)) : null;
 
   return { def, coins, delight, gift, variant };
 }
