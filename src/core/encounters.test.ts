@@ -7,7 +7,9 @@ import {
   ASK_NEEDED,
   ASK_NOTES,
   ENCOUNTERS,
+  ENCOUNTER_GIFTS,
   GIFTS,
+  giftsFor,
   giftSentence,
   ENCOUNTER_HOLD_CAP_SEC,
   ENCOUNTER_HOLD_SEC,
@@ -885,6 +887,51 @@ describe('meetingFigureFor', () => {
       // 317) and the following otter (decided unshown, task 319).
       else expect(figure).toBeNull();
     }
+  });
+});
+
+describe('a gift belongs to its meeting (task 324)', () => {
+  it('gives every encounter its own list, drawn from its kind', () => {
+    const ids = ENCOUNTERS.map((d) => d.id).sort();
+    expect(Object.keys(ENCOUNTER_GIFTS).sort()).toEqual(ids);
+    for (const def of ENCOUNTERS) {
+      const own = ENCOUNTER_GIFTS[def.id];
+      expect(own.length, def.id).toBeGreaterThan(0);
+      expect(new Set(own).size, def.id).toBe(own.length);
+      for (const gift of own) expect(GIFTS[def.kind], `${def.id}: ${gift}`).toContain(gift);
+      expect(giftsFor(def)).toBe(own);
+    }
+  });
+
+  it('leaves no gift in a kind that no meeting can hand over', () => {
+    const used = new Set(Object.values(ENCOUNTER_GIFTS).flat());
+    for (const gifts of Object.values(GIFTS)) for (const gift of gifts) expect(used.has(gift), gift).toBe(true);
+  });
+
+  it('only ever rolls a meeting one of its own gifts', () => {
+    let gifted = 0;
+    for (let seed = 1; seed <= 4000; seed++) {
+      for (const biome of BIOMES) {
+        const roll = rollEncounter(seed, biome.id, (seed % 97) / 97);
+        if (roll.gift === null) continue;
+        gifted++;
+        expect(ENCOUNTER_GIFTS[roll.def.id], roll.def.id).toContain(roll.gift);
+      }
+    }
+    expect(gifted).toBeGreaterThan(100);
+  });
+
+  it('keeps the old mismatches out: no fish scale from the hares, no frost-lace from the green light', () => {
+    expect(ENCOUNTER_GIFTS['hares-meeting']).not.toContain('a fish scale the size of a thumbnail');
+    expect(ENCOUNTER_GIFTS['green-light']).not.toContain('frost-lace peeled off the songbook in one piece');
+    expect(ENCOUNTER_GIFTS['far-bells']).not.toContain('a stone the rain washed clean');
+    expect(ENCOUNTER_GIFTS['standing-heron']).not.toContain('a pinecone opened by a fire long ago');
+  });
+
+  it('falls back to the kind for a def with no list of its own', () => {
+    const made = { ...ENCOUNTERS[0], id: 'made-up-for-a-test' };
+    expect(giftsFor(made)).toBe(GIFTS[made.kind]);
+    expect(giftsFor({ ...made, id: 'constructor' })).toBe(GIFTS[made.kind]);
   });
 });
 
