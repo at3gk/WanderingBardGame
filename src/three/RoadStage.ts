@@ -191,7 +191,7 @@ import {
   type EncounterDef,
   type MeetingSky,
 } from '../core/encounters';
-import { describeIdleYield, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
+import { coinsInWords, describeIdleYield, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
 import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
 import { campfirePage,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
@@ -2364,7 +2364,7 @@ export class RoadStage implements Stage {
     // makes both halves true at once.
     const camp =
       coins > 0
-        ? `Camp, and ${coins} coins in the case.`
+        ? `Camp, and ${coinsInWords(coins)} in the case.`
         : 'Camp, and not a coin earned today, which the fire does not mind.';
     const tail =
       found.length > 0 ? describeFound(found) : 'The road will still be there in the morning.';
