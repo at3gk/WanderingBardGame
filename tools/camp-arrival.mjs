@@ -20,20 +20,45 @@
 // after him from the road to the seat); landscape bard -0.72, fire -1.07.
 // With `CameraRig.carry` in makeCamp: portrait frame 1 bard 0.28, fire
 // -1.68, in by the next frame; landscape bard 0.10, fire -0.40.
+// DAYS=n (run 410, task 327) walks into camp on n consecutive days from
+// today (argless Date pinned per day, as meeting-frame.mjs does), since the
+// camp's layout follows the date: run 408's day swung clear, run 409's did
+// not. Prints each day's hidden span per phone and a summary.
 // Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
 const SHOTS = process.env.SHOTS === '1';
 const GLANCE_MS = 500;
+const DAYS = Number(process.env.DAYS ?? 1);
+const summary = [];
 const PROFILES = [
   ['phone-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],
   ['phone-landscape', { width: 844, height: 390, isMobile: true, hasTouch: true }],
 ];
 const browser = await launch();
 let failed = false;
+for (let d = 0; d < DAYS; d++) {
+const dayMs = Date.now() + d * 86400000;
+const day = new Date(dayMs).toISOString().slice(0, 10);
+if (DAYS > 1) console.log(`-- ${day}`);
 for (const [name, { width, height, ...rest }] of PROFILES) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, ...rest });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+  if (DAYS > 1) {
+    await page.addInitScript((ms) => {
+      const Real = Date;
+      // eslint-disable-next-line no-global-assign
+      Date = class extends Real {
+        constructor(...args) {
+          if (args.length === 0) super(ms);
+          else super(...args);
+        }
+        static now() {
+          return ms;
+        }
+      };
+    }, dayMs);
+  }
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
   await page.evaluate(() => {
@@ -91,7 +116,7 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     if (wait > 0) await page.waitForTimeout(wait);
     if (SHOTS) {
       const before = await page.evaluate(() => window.__arrival.at(-1) ?? null);
-      await page.screenshot({ path: `arrival-${name}-${ms}.png` });
+      await page.screenshot({ path: `arrival-${DAYS > 1 ? `${day}-` : ''}${name}-${ms}.png` });
       console.log(`    shot ${ms}: last sampled frame ${JSON.stringify(before)}`);
     }
   }
@@ -117,6 +142,7 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
   const at = (ms) => frames.find((f) => f.t >= ms) ?? frames.at(-1);
   const bad = hiddenMs > GLANCE_MS || bardOut > 0;
   if (bad) failed = true;
+  summary.push({ day, name, hiddenMs, bardOut });
   console.log(`${bad ? 'HIDDEN' : 'seen  '} ${name.padEnd(16)} frames=${frames.length} bard out of frame on ${bardOut} frame(s), fire out of frame ${outMs} ms, behind the bard ${hiddenMs} ms spans=${JSON.stringify(spans.map((x) => [x.start, x.end]))}`);
   for (const ms of [0, 600, 1500, 5000]) {
     const f = at(ms);
@@ -124,6 +150,12 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
   }
   await ctx.close();
 }
+}
 await browser.close();
+if (DAYS > 1) {
+  const bad = summary.filter((x) => x.hiddenMs > GLANCE_MS || x.bardOut > 0);
+  console.log(`summary: ${bad.length}/${summary.length} day-phones over ${GLANCE_MS} ms`);
+  for (const x of summary) console.log(`  ${x.day} ${x.name.padEnd(16)} behind the bard ${x.hiddenMs} ms${x.bardOut ? `, bard out ${x.bardOut} frame(s)` : ''}`);
+}
 console.log(failed ? `FAIL: the bard hides the fire for more than ${GLANCE_MS} ms after reaching camp` : 'OK: the bard is in the picture from the first frame at camp, and never hides the fire');
 process.exit(failed ? 1 : 0);
