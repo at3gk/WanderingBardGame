@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { CameraRig } from './CameraRig';
+import { CameraRig, roundTheBack } from './CameraRig';
 import { campfireLayout } from './scenes/campfireLayout';
 
 const DT = 1 / 60;
@@ -161,17 +161,20 @@ describe('arriving at camp', () => {
   const hiddenSec = (frames: { hidden: boolean }[]) => frames.filter((f) => f.hidden).length * DT;
   const tally = (aspect: [number, number]) => seeds.map((s) => hiddenSec(arrive(s, aspect, true, 5)));
 
-  it('records how long the bard hides the fire, per seed (measured run 410)', () => {
+  it('records how long the bard hides the fire, per seed (measured runs 410-411)', () => {
     // Measured run 410 over these 24 seeds, 5 s from reaching camp:
     // portrait 1.93-2.07 s on 9 seeds, 0 on 15; landscape 0.97-1.03 s on
     // the same 9, 0 on the rest. The 9 are exactly the camps pitched on
-    // the left of the road (layout.fire.x < 0 at this heading); every
-    // right-hand camp is clear. Task 328 should turn this into 0/24.
+    // the left of the road (layout.fire.x < 0 at this heading), whose swing
+    // has to cross the line behind his back; every right-hand camp is clear.
+    // Run 411 (task 328, `roundTheBack`): the swing hurries across, so the
+    // same 9 read portrait 0.33-0.37 s and landscape 0.15-0.17 s, and the
+    // right-hand camps are untouched at 0.
     const left = seeds.filter((s) => campfireLayout(s, 0.4).fire.x < 0);
     expect(left.length).toBe(9);
     for (const [aspect, lo, hi] of [
-      [ASPECTS.portrait, 1.8, 2.2],
-      [ASPECTS.landscape, 0.85, 1.15],
+      [ASPECTS.portrait, 0.25, 0.45],
+      [ASPECTS.landscape, 0.1, 0.25],
     ] as const) {
       const xs = tally(aspect);
       seeds.forEach((s, i) => {
@@ -183,8 +186,36 @@ describe('arriving at camp', () => {
     }
   });
 
-  // The target for task 328. Expected to fail until the swing goes round him.
-  it.fails('the fire is behind the bard for at most 0.5 s on every seed, both phones (task 328)', () => {
+  // Task 328's target, met run 411.
+  it('the fire is behind the bard for at most 0.5 s on every seed, both phones (task 328)', () => {
     for (const aspect of Object.values(ASPECTS)) for (const x of tally(aspect)) expect(x).toBeLessThanOrEqual(0.5);
+  });
+});
+
+describe('roundTheBack', () => {
+  const back = 0.3;
+  it('is 0 where the camera settles and on the near side', () => {
+    expect(roundTheBack(-back, back)).toBe(0);
+    expect(roundTheBack(-back - 0.5, back)).toBe(0);
+    expect(roundTheBack(-1.4, back)).toBe(0);
+  });
+  it('is 1 from halfway back to the line and beyond', () => {
+    expect(roundTheBack(-back / 2, back)).toBe(1);
+    expect(roundTheBack(0, back)).toBe(1);
+    expect(roundTheBack(1.2, back)).toBe(1);
+  });
+  it('eases continuously in between, and mirrors with the side', () => {
+    let prev = 0;
+    for (let r = -back; r <= -back / 2; r += 0.005) {
+      const v = roundTheBack(r, back);
+      expect(v).toBeGreaterThanOrEqual(prev);
+      expect(v - prev).toBeLessThan(0.1);
+      prev = v;
+    }
+    expect(roundTheBack(0.2, -back)).toBe(roundTheBack(-0.2, back));
+  });
+  it('wraps the bearing, and a framing with no side never hurries', () => {
+    expect(roundTheBack(-back + Math.PI * 2, back)).toBeCloseTo(0, 9);
+    expect(roundTheBack(0, 0)).toBe(0);
   });
 });
