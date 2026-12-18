@@ -723,6 +723,47 @@ function damp(current: number, goal: number, smoothing: number, dt: number): num
   return goal + (current - goal) * Math.exp(-dt / smoothing);
 }
 
+/** An angle wrapped into (-π, π]. */
+function wrapPi(a: number): number {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a <= -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+/** Smoothing multiplier for the swing at the fire while it is behind his back. */
+export const ROUND_THE_BACK_HURRY = 0.25;
+
+/**
+ * How far into the "behind his back" side of a swing the camera is, 0 to 1.
+ *
+ * At the fire the subject faces the fire, so the one bearing that hides it
+ * is straight behind him. `rel` is the camera's bearing round him, measured
+ * from that line (the bearing from camera to subject, less his heading);
+ * `back` is `atan2(side, distance)` of the framing it is settling into, and
+ * the camera settles at `rel` = -`back`. A swing that starts on the far side
+ * of the line has to cross it, and at the usual damping it crept across:
+ * run 410 measured the fire hidden ~2 s on a portrait phone and ~1 s in
+ * landscape on every camp pitched left of the road (task 327). The window
+ * is ~±10° wide (the fire is only ~2 m past him) and a portrait framing
+ * settles only ~17° off the line, so the slow tail of the swing, still
+ * waiting on the blend to widen `side`, sat in it.
+ *
+ * The result is 0 where the camera settles (and anywhere on the near side,
+ * which is every right-hand camp's whole swing), 1 from halfway back to the
+ * line and beyond, eased in between so nothing jolts. Halfway, not at the
+ * line, because the window's far edge is itself about halfway on a portrait
+ * phone, and easing off any earlier left the camera crawling along it. `update` uses it to hurry the damping
+ * (`ROUND_THE_BACK_HURRY`) and to give the goal its settled `side` early.
+ * Task 328.
+ */
+export function roundTheBack(rel: number, back: number): number {
+  if (back === 0) return 0;
+  const u = wrapPi(rel) / back + 1;
+  if (u <= 0) return 0;
+  const k = Math.min(1, u * 2);
+  return k * k * (3 - 2 * k);
+}
+
 /** As above, in angle space, taking the short way round the circle. */
 function dampAngle(current: number, goal: number, smoothing: number, dt: number): number {
   let delta = goal - current;
@@ -905,16 +946,31 @@ export class CameraRig {
     // It used to be set only after the snap, so frame 1 was placed off
     // whatever heading the camera last had (the camp's, after walking on)
     // and the next seconds swung it ~7 m round to the subject's (run 382).
+    const onScreen = tallFrame(framing, this.sideNarrow, this.tallness);
+    // At the fire, go round his back briskly rather than creep across it
+    // (task 328): see `roundTheBack`.
+    const settled = tallFrame(FRAMINGS[this.mood], this.sideNarrow, this.tallness);
+    const lean =
+      this.mood === 'resting' && this.initialised
+        ? roundTheBack(
+            Math.atan2(subject.position.x - this.position.x, subject.position.z - this.position.z) -
+              subject.heading,
+            Math.atan2(settled.side, settled.distance),
+          )
+        : 0;
+    const hurry = 1 + (ROUND_THE_BACK_HURRY - 1) * lean;
+    const headingSmoothing = framing.positionSmoothing * 1.35 * hurry;
     this.heading = this.initialised
-      ? dampAngle(this.heading, subject.heading + sway, framing.positionSmoothing * 1.35, dt)
+      ? dampAngle(this.heading, subject.heading + sway, headingSmoothing, dt)
       : subject.heading + sway;
 
     const sin = Math.sin(this.heading);
     const cos = Math.cos(this.heading);
 
     // Goal position: back along the heading, up, and a little to the side.
-    const onScreen = tallFrame(framing, this.sideNarrow, this.tallness);
-    const side = onScreen.side;
+    // Behind his back the goal already takes the side it will settle on, so
+    // the swing does not wait on the blend to carry it clear of the line.
+    const side = onScreen.side + (settled.side - onScreen.side) * lean;
     this.scratchGoal.set(
       subject.position.x - sin * onScreen.distance + cos * side,
       subject.position.y + framing.height + TALL_LIFT_MAX * this.tallness,
@@ -952,12 +1008,16 @@ export class CameraRig {
       this.target.copy(this.scratchTarget);
       this.initialised = true;
     } else {
-      this.position.x = damp(this.position.x, this.scratchGoal.x, framing.positionSmoothing, dt);
-      this.position.y = damp(this.position.y, this.scratchGoal.y, framing.positionSmoothing, dt);
-      this.position.z = damp(this.position.z, this.scratchGoal.z, framing.positionSmoothing, dt);
-      this.target.x = damp(this.target.x, this.scratchTarget.x, framing.targetSmoothing, dt);
-      this.target.y = damp(this.target.y, this.scratchTarget.y, framing.targetSmoothing, dt);
-      this.target.z = damp(this.target.z, this.scratchTarget.z, framing.targetSmoothing, dt);
+      const positionSmoothing = framing.positionSmoothing * hurry;
+      this.position.x = damp(this.position.x, this.scratchGoal.x, positionSmoothing, dt);
+      this.position.y = damp(this.position.y, this.scratchGoal.y, positionSmoothing, dt);
+      this.position.z = damp(this.position.z, this.scratchGoal.z, positionSmoothing, dt);
+      // The look hurries with the camera, or a brisk swing outruns it and
+      // loses him off the edge.
+      const targetSmoothing = framing.targetSmoothing * hurry;
+      this.target.x = damp(this.target.x, this.scratchTarget.x, targetSmoothing, dt);
+      this.target.y = damp(this.target.y, this.scratchTarget.y, targetSmoothing, dt);
+      this.target.z = damp(this.target.z, this.scratchTarget.z, targetSmoothing, dt);
     }
 
     // Keep clear of the ground. The lift is damped upward quickly (you
