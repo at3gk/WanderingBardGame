@@ -190,6 +190,71 @@ describe('arriving at camp', () => {
   it('the fire is behind the bard for at most 0.5 s on every seed, both phones (task 328)', () => {
     for (const aspect of Object.values(ASPECTS)) for (const x of tally(aspect)) expect(x).toBeLessThanOrEqual(0.5);
   });
+
+  // Task 330 (run 413): do the bard and the fire read as two shapes once
+  // settled? The browser answers on the real meshes (`tools/camp-gap.mjs`):
+  // on a portrait phone the held instrument's neck and strings reach 37-44
+  // px into the flame's box on 3 of 6 days, the hat 22 px on a fourth. This
+  // capsule has no instrument and no brim, so it cannot see that; it records
+  // what the seated body alone leaves at this test's road heading, so task
+  // 332 knows the crossing comes from what sticks out of him (the held
+  // instrument, the brim), and that a fix judged on this capsule alone would
+  // pass while the phone still shows one shape.
+  const SETTLED_SEC = 5;
+  function settledGapPx(seed: number, [w, h]: [number, number]): number {
+    const rig = new CameraRig(w / h);
+    rig.applyAspect(w, h);
+    const heading = 0.4;
+    const anchor = new Vector3(10, 2, 200);
+    rig.setMood('walking', 0);
+    for (let t = 0; t < 3; t += DT) rig.update({ position: anchor.clone(), heading }, DT, null);
+    const layout = campfireLayout(seed, heading);
+    const seat = {
+      position: new Vector3(anchor.x + layout.seat.x, anchor.y + 0.45, anchor.z + layout.seat.z),
+      heading: layout.seat.heading,
+    };
+    rig.setMood('resting', 1.6);
+    rig.carry(seat.position.clone().sub(anchor));
+    for (let i = 0; i * DT < SETTLED_SEC; i++) rig.update(seat, DT, null);
+    rig.camera.updateMatrixWorld();
+    const span = (base: Vector3, r: number, top: number) => {
+      let x0 = Infinity;
+      let x1 = -Infinity;
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        for (const y of [0, top]) {
+          const q = new Vector3(base.x + Math.cos(a) * r, base.y + y, base.z + Math.sin(a) * r).project(rig.camera);
+          const px = ((q.x + 1) / 2) * w;
+          x0 = Math.min(x0, px);
+          x1 = Math.max(x1, px);
+        }
+      }
+      return [x0, x1];
+    };
+    const [b0, b1] = span(seat.position, BARD_RADIUS_M, BARD_CROWN_M);
+    // Campfire.ts's flame: widest segment 0.3 m, top of the last at 0.86 m.
+    const [f0, f1] = span(new Vector3(anchor.x + layout.fire.x, anchor.y, anchor.z + layout.fire.z), 0.3, 0.86);
+    return Math.max(f0 - b1, b0 - f1);
+  }
+
+  it('records the screen gap between the seated body and the flame (task 330)', () => {
+    // Measured run 413 over these 24 seeds: portrait, the 9 left-of-road
+    // camps -5..2 px (touching, not crossing), the 15 right-hand camps
+    // 25-36 px; landscape 34-40 and 51-58 px.
+    const left = seeds.filter((s) => campfireLayout(s, 0.4).fire.x < 0);
+    for (const s of seeds) {
+      const p = settledGapPx(s, ASPECTS.portrait);
+      const l = settledGapPx(s, ASPECTS.landscape);
+      if (left.includes(s)) {
+        expect(p).toBeGreaterThan(-8);
+        expect(p).toBeLessThan(5);
+        expect(l).toBeGreaterThan(30);
+      } else {
+        expect(p).toBeGreaterThan(20);
+        expect(l).toBeGreaterThan(45);
+      }
+    }
+  });
 });
 
 describe('roundTheBack', () => {
