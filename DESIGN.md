@@ -1470,3 +1470,20 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   Two stale comments fixed (`meetingFigureFor` still said "'deer' so
   far"; `updateCreature` did not name the hares' exception). Bundle
   ~1007 kB of 5 MB. NOTHING CUT.
+- 2026-12-19 (run 414, consolidation) — Runs 405-413 added no system and
+  no runtime dependency. Since 404 the work was words and the fire. The
+  camp line counts coins in words like the welcome-back does (323,
+  `coinsInWords`: "a single coin", not "1 coins"). Each meeting hands over
+  gifts from its own list inside its kind, so the hares no longer give a
+  fish scale (324, `ENCOUNTER_GIFTS`; seeded draws unchanged). The arrival
+  at the fire keeps the bard in frame from frame 1: `CameraRig.carry`
+  moves the camera by the few metres he steps from road to seat (325). The
+  swing to the fire hurries across the bearing where his back hides the
+  flame (328, `roundTheBack`), which brings left-of-road camps from about
+  2 s hidden to about 0.35 s on a portrait phone. Run 413 measured what
+  is still wrong: in the settled portrait camp frame the held
+  instrument's neck crosses into the flame on 4 of 6 days
+  (`tools/camp-gap.mjs`). That is task 332. Tapping still walks on at once
+  from camp and from any meeting, so the core mechanic as written still
+  describes the game. The camera's header comment now names `carry()` and
+  `roundTheBack`. Bundle ~1011 kB of 5 MB. NOTHING CUT.

@@ -650,6 +650,18 @@ the panels are not asking for fur).
   what the phone's pixels can hold at that distance, and size sky things
   by the frame they appear in.
 
+- 2026-12-19 (runs 405-413, tasks 323-330, recorded at the run-414
+  consolidation): **two shapes is a silhouette test, and the props are
+  what fail it.** At the fire the ritual frame needs the bard and the
+  flame to read as two shapes. The unit check, a body-only capsule,
+  passed. Projecting the real meshes (`tools/camp-gap.mjs`) found the
+  held instrument's neck, and once the hat brim, reaching 22-44 px into
+  the flame's box on a portrait phone. In a screenshot that reads as one
+  orange blob. Lesson: for a moment the player is meant to *look at*,
+  measure separation on the drawn meshes as the camera projects them,
+  including props. A proxy shape without the props cannot find this
+  fault and would pass a fix that leaves it in place.
+
 ## Source access notes
 
 Reached directly (fetched): adamgryu's effects thread (ThreadReader)

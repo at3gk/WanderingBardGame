@@ -406,6 +406,13 @@ settled shot's free sky (313-315), glow-beetles as a close low field with
 a near-lens fade (317), heron and hares figures checked on 390x844 and
 844x390 (318, 320). Dated finding below.
 
+Status at run 414: unchanged, 1-8 shipped or closed as far as headless
+goes; the build is ~1011 kB. New since 404: the camera carries the bard's
+step onto the camp seat (325), and the resting swing hurries round his
+back (328). Both were measured on 390x844 and 844x390 over pinned days.
+The settled portrait camp frame still overlaps bard and fire (330, fix
+queued as 332). Dated finding below.
+
 ### Separate track (store/native — needs a human first)
 
 - **Google Play via TWA** is the cheap, honest path *if ever wanted*:
@@ -580,6 +587,19 @@ a near-lens fade (317), heron and hares figures checked on 390x844 and
   verge tufts and distance eat it. Lesson: for anything on the ground
   smaller than the bard, check landscape first; if it fails there, move
   it closer or record it unshown rather than add a framing for one line.
+
+- 2026-12-19 (runs 405-413, tasks 325-330, recorded at the run-414
+  consolidation): **one day's road is not the road, and portrait is
+  where camp framing breaks.** The probes follow the real date, so run
+  408's day swung clear of a fault that run 409's day showed (the fire
+  hidden for about 1 s). Only pinning days and seeds (`DAYS=6`, 24
+  seeds) showed the rule: it happened on camps pitched left of the road,
+  every time. The settled overlap (330) did not follow the road's side.
+  It followed how low the flame sat on a portrait screen. Landscape
+  crossed by no more than 1 px. Lesson: a camera probe on a seeded world
+  reports over several pinned days on both phones before anyone calls it
+  fixed or broken. When a fault only shows on some days, look for the
+  rule that decides which ones before changing anything.
 
 ## Blocked on human
 

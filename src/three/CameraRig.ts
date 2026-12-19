@@ -38,6 +38,11 @@
  *   on lays a new road far from the old camp): there is no path to ease
  *   along, so the rig lands on the new road, already in the mood it is
  *   cutting to, rather than flying a kilometre to get there.
+ *   Making camp is the short version of the same problem: the bard steps
+ *   a few metres from the road to the seat, so `carry()` moves the camera
+ *   by that step without snapping or finishing the blend. On the swing
+ *   to the fire, `roundTheBack` hurries the camera across the one bearing
+ *   where his back hides the flame, so it doesn't creep through it.
  *   The moods are meant to be *different pictures*, not one picture at
  *   different times of day — see `FRAMINGS`, where the vista and the
  *   encounter were rebuilt for exactly that reason.

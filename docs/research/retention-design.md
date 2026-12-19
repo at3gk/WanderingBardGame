@@ -412,6 +412,22 @@ comes precisely from the mechanics this game already bans.
   Nothing here counts, times or teases; the hares not scattering is a
   picture of trust, not a reward.
 
+- **2026-12-19, a keepsake has to agree with the meeting that gave it,
+  and the tally has to sound like the journal (runs 405-413; recorded at
+  the run-414 consolidation).** Rec 4 again. Gifts were drawn from the
+  meeting's *kind*, so the hares could hand over a fish scale and the
+  green light frost-lace. Each gift was believable on its own, but taken
+  together they undid the memento, because a keepsake is only worth
+  keeping if it remembers *that* meeting (324). The camp line printed
+  "1 coins" in digits while the welcome-back spelled the case out in
+  words (323). Now both say "a single coin", so the day's earnings read
+  as part of the story and not as a score. Lesson: any line that names
+  something the player keeps (coins, gifts, pages) should be checked
+  against the line that gave it and the line that will recall it.
+  Rejected-on-principle list re-checked against 405-413. The coin count
+  was already shown and is now only reworded; nothing new counts toward
+  anything, times anything or teases.
+
 ## Recommendations, ranked by fit
 
 Existing systems referenced: daily road / campfire / journal / songbook /
