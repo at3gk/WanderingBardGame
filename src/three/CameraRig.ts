@@ -86,6 +86,11 @@ export interface TallFraming {
   lookYaw: number;
   /** Metres added to `distance`. */
   distance: number;
+  /**
+   * Radians added to `lookYaw`, for a framing whose wide-screen look is
+   * straight down the heading (`lookYaw` 0, which no multiplier can turn).
+   */
+  turn?: number;
 }
 
 /**
@@ -113,7 +118,7 @@ export function tallFrame(
   const k = MathUtils.clamp(tallness, 0, 1);
   return {
     side: framing.side * (1 + (t.side - 1) * k),
-    lookYaw: framing.lookYaw * (1 + (t.lookYaw - 1) * k),
+    lookYaw: framing.lookYaw * (1 + (t.lookYaw - 1) * k) + (t.turn ?? 0) * k,
     distance: framing.distance + t.distance * k,
   };
 }
@@ -152,7 +157,8 @@ interface MoodFraming {
    * encounter sets it, because it has two people to fit across a frame a
    * phone held upright makes three times narrower, and `resting` sets it
    * to keep its whole side, which is what parts the bard from the fire
-   * (task 332) — see `tallFrame`.
+   * (task 332), and `busking` sets it to stand back and turn into the
+   * crowd (task 335) — see `tallFrame`.
    */
   tall?: TallFraming;
   fov: number;
@@ -312,6 +318,21 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     // listeners are arranged around a camera that is assumed to be where
     // `side` puts it. Two degrees is all the life this shot needs.
     sway: 0.035,
+    // On a tall screen the busk is its own shot (task 335). The general
+    // rule kept the camera behind his shoulder and the look down the road:
+    // a phone held upright saw one listener of two, stood behind the staff
+    // ribbon and his hat brim, and the other off the right edge (x 1.37,
+    // `tools/busk-frame.mjs`, run 417). The crowd's four slots span 1.15
+    // rad of bearing, far wider than a portrait lens, so the shot swings
+    // out (side ×2), stands back (+2.5 m) and turns its look into the crowd
+    // (-0.8 rad, added: the wide look is straight down the road and no
+    // multiplier turns a zero). Swept in a rig harness over every slot's
+    // jitter corners and eight road headings: this is the closest framing
+    // that holds all four slots inside 0.06-0.93 of the width with the
+    // nearest 0.12 clear of the bard. Less pull-back loses the third and
+    // fourth listeners off the right edge. The price is the bard: about
+    // two thirds of his old height on a phone, still mid-frame.
+    tall: { side: 2, lookYaw: 1, distance: 2.5, turn: -0.8 },
   },
   // In on the fire, low, wide-ish. This is the one moment the game asks you
   // to stop moving, so the camera stops too — and it has to hold two things
