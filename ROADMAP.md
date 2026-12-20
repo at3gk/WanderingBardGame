@@ -9531,13 +9531,35 @@ as before.
     `STRICT=1 DAYS=6 node tools/camp-gap.mjs` exits 0 and
     camp-arrival, camp-page and walk-on still pass on both phones.
 
-333. **Choose the next queue by playing.** (queued run 415.) Play a
+333. ~~**Choose the next queue by playing.**~~ **Done run 416:** every
+    probe passes on both phones; the portrait camp frame reads as two
+    shapes and the bard (brim ~20 px from the edge) is close but not
+    crowded; the portrait busk is the rough moment (queued 335, 336).
+    (queued run 415.) Play a
     returning visit on both phones, through a meeting, a busk and the
     fire; queue the first thing that reads wrong as its own small task.
     Look at the portrait camp frame by eye: is the bard, now further
     right, crowded by the edge?
 
 334. **Consolidation** (run ~424, the every-~10th run; last was 414).
+
+335. **The crowd is in the picture when you busk on a phone held
+    upright.** (queued run 416.) Measured run 416 (pose s=148.2 busking,
+    settled 1.5-5 s, 2026-12-20): portrait shows one listener of two, at
+    x=0.06 behind the staff ribbon and the bard's hat (only its head and
+    shoulders read, as a second head over his brim); the other stands at
+    x=1.79, off screen. Landscape frames both (x=0.33, -0.04) beside the
+    bard (x=0.18). Likely cause, as 332's was: `busking` has no `tall`,
+    so a tall screen takes the general `sideNarrow` rule and halves the
+    shot's side. Cheapest first: a `busking.tall` override (side, lookYaw)
+    swept by injecting values at page load, as run 415 did. Done when on
+    390x844 every present listener projects inside |x|<0.9, none sits
+    behind the staff ribbon's screen box, the barline and the bard stay
+    clear of each other, and walk-on, meeting-frame and camp-page still
+    pass; record the before/after in a test (`it.fails` if red).
+
+336. **Choose the next queue by playing.** (queued run 416.) After 335,
+    look at a portrait busk by eye: does it read as playing *to* someone?
 
 301. **Consolidation** (run ~384, the every-~10th run; last was 374).
     Per CLAUDE.md: walk the build mentally, fix rough edges, reread
