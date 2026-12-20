@@ -129,11 +129,13 @@ describe('arriving at camp', () => {
   it('a portrait phone swings the fire in sooner than before, inside 1.5 s', () => {
     // Measured run 408 over these seeds: 0.80-1.30 s with the carry,
     // 1.22-2.23 s without. The rest is the walk-to-fire swing, watched with
-    // the bard in frame.
+    // the bard in frame. Since run 415 (task 332's wider portrait side) a
+    // camp whose fire is already near the frame shows it at 0.15-0.18 s
+    // either way, and one seed ties to the frame, so "never later".
     for (const s of seeds) {
       const now = firstSeen(arrive(s, ASPECTS.portrait, true));
       expect(now).toBeLessThan(1.5);
-      expect(now).toBeLessThan(firstSeen(arrive(s, ASPECTS.portrait, false)));
+      expect(now).toBeLessThanOrEqual(firstSeen(arrive(s, ASPECTS.portrait, false)));
     }
   });
 
@@ -170,10 +172,12 @@ describe('arriving at camp', () => {
     // Run 411 (task 328, `roundTheBack`): the swing hurries across, so the
     // same 9 read portrait 0.33-0.37 s and landscape 0.15-0.17 s, and the
     // right-hand camps are untouched at 0.
+    // Run 415 (task 332): a portrait phone keeps resting's whole `side`,
+    // so the swing has as far to go as landscape's: portrait 0.15-0.17 s.
     const left = seeds.filter((s) => campfireLayout(s, 0.4).fire.x < 0);
     expect(left.length).toBe(9);
     for (const [aspect, lo, hi] of [
-      [ASPECTS.portrait, 0.25, 0.45],
+      [ASPECTS.portrait, 0.1, 0.25],
       [ASPECTS.landscape, 0.1, 0.25],
     ] as const) {
       const xs = tally(aspect);
@@ -240,17 +244,18 @@ describe('arriving at camp', () => {
   it('records the screen gap between the seated body and the flame (task 330)', () => {
     // Measured run 413 over these 24 seeds: portrait, the 9 left-of-road
     // camps -5..2 px (touching, not crossing), the 15 right-hand camps
-    // 25-36 px; landscape 34-40 and 51-58 px.
+    // 25-36 px; landscape 34-40 and 51-58 px. Run 415 (task 332, portrait
+    // keeps resting's whole `side`): portrait 63-74 and 93-106 px,
+    // landscape unchanged. The real meshes' answer is camp-gap.mjs STRICT.
     const left = seeds.filter((s) => campfireLayout(s, 0.4).fire.x < 0);
     for (const s of seeds) {
       const p = settledGapPx(s, ASPECTS.portrait);
       const l = settledGapPx(s, ASPECTS.landscape);
       if (left.includes(s)) {
-        expect(p).toBeGreaterThan(-8);
-        expect(p).toBeLessThan(5);
+        expect(p).toBeGreaterThan(55);
         expect(l).toBeGreaterThan(30);
       } else {
-        expect(p).toBeGreaterThan(20);
+        expect(p).toBeGreaterThan(85);
         expect(l).toBeGreaterThan(45);
       }
     }

@@ -26,10 +26,11 @@ const DAYS = Number(process.env.DAYS ?? 1);
 const SETTLE_MS = 5000;
 const STRICT = process.env.STRICT === '1';
 const TOUCH_PX = 4;
-const PROFILES = [
+const ALL_PROFILES = [
   ['phone-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],
   ['phone-landscape', { width: 844, height: 390, isMobile: true, hasTouch: true }],
 ];
+const PROFILES = process.env.ONLY ? ALL_PROFILES.filter(([n]) => n === process.env.ONLY) : ALL_PROFILES;
 const browser = await launch();
 const rows = [];
 for (let d = 0; d < DAYS; d++) {

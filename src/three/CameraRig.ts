@@ -148,10 +148,11 @@ interface MoodFraming {
   /**
    * How a tall screen reshapes this framing. Omitted, the framing takes the
    * rig's general rule (`side` and `lookYaw` scaled by `sideNarrow`, see
-   * `applyAspect`), which is right for a shot of one person. Only the
-   * encounter sets it, because it is the one shot with two people to fit
-   * across a frame a phone held upright makes three times narrower — see
-   * `tallFrame`.
+   * `applyAspect`), which is right for a shot of one person. The
+   * encounter sets it, because it has two people to fit across a frame a
+   * phone held upright makes three times narrower, and `resting` sets it
+   * to keep its whole side, which is what parts the bard from the fire
+   * (task 332) — see `tallFrame`.
    */
   tall?: TallFraming;
   fov: number;
@@ -361,6 +362,18 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     // so it is not the binding constraint anywhere in this range.
     side: 2.6,
     lookYaw: 0,
+    // On a tall screen the resting shot keeps its whole `side` instead of
+    // taking `sideNarrow` (task 332). The general rule halved it on a phone
+    // held upright, which put the camera nearly behind his back: the fire
+    // is ahead of him and to the left of the seat, so the instrument's neck
+    // in his lap and his hat brim lay across the flame, one orange shape on
+    // 4 of 6 days (`tools/camp-gap.mjs`, run 413: up to 44 px into the
+    // flame's box). The full 2.6 m opens the angle between them the way a
+    // landscape screen already has it: worst day -3 px, the rest 27-65 px
+    // of clear ground. 1.2 opened it further but pushed his brim within
+    // 20 px of the right edge; 1 leaves ~26 px. No `distance` change: the
+    // fire is already the frame's left third.
+    tall: { side: 1, lookYaw: 1, distance: 0 },
     fov: 43,
     positionSmoothing: 1.1,
     targetSmoothing: 1.3,
