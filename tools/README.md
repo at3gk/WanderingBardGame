@@ -845,3 +845,19 @@ after him from the road to the seat). After `CameraRig.carry`: bard 0.28,
 fire -1.67 then in by the next frame. `SHOTS=1` writes
 `arrival-<profile>-<ms>.png`, `DUMP=1` prints the first 30 frames.
 Needs `vite preview` on 4173.
+
+## `busk-frame.mjs`
+
+Run 417's check for task 335: is the crowd in the picture when the bard
+busks? Poses a busk at four stops (`POSES`, default 148.2, 940, 620, 1500)
+on phone portrait and landscape, tablet portrait and desktop (`ONLY=` to
+narrow), waits `SETTLE_MS` (2.5 s), and projects the bard's chest, each
+standing listener's chest, and the staff ribbon's screen box (from the
+notation's vertices, as `staging-probe.mjs`) through the live camera.
+Exits 1 if a listener is off the frame (outside 0.05-0.95 of the width) or
+within 0.055 of the bard. `STRICT=1` also fails a listener or the bard
+under the ribbon's box: task 337's target, red on tall screens since the
+near-road listener and the ribbon share a bearing. Only listeners the crowd
+model has standing are measured (two at a busk's start), so the four-slot
+geometry lives in `src/three/buskFrame.test.ts`. `SHOTS=1` writes
+`busk-<s>-<profile>.png`. Needs `vite preview` on 4173.
