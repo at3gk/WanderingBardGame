@@ -928,6 +928,11 @@ export class CameraRig {
     return this.goalFov(framing.fov);
   }
 
+  /** How tall the screen is: 0 at 16:9 or wider, 1 on a phone held upright. See `applyAspect`. */
+  get screenTallness(): number {
+    return this.tallness;
+  }
+
   get currentMood(): CameraMood {
     return this.mood;
   }

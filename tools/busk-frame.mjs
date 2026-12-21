@@ -13,10 +13,11 @@
 //   - a listener stands within BARD_HALF of the bard's chest (one figure
 //     hiding another).
 // STRICT=1 also fails when a listener's or the bard's chest sits inside the
-// ribbon's box (x and y): task 337's target. Run 417's tall busk framing
-// (task 335) passes the default; on tall screens the near-road listener
-// (slot 1, bearing -0.2) still stands behind the ribbon, which runs up the
-// same bearing. Only listeners the crowd model has standing are measured,
+// ribbon's box (x and y): task 337's target, met run 418. Run 417's tall
+// busk framing (task 335) passed the default but left the near-road listener
+// (slot 1, bearing -0.2) behind the ribbon on tall screens; run 418 stands a
+// tall screen's crowd on `BUSK_LISTENER_SLOTS_TALL`, all on the bard's open
+// side. Only listeners the crowd model has standing are measured,
 // two at a busk's start; `buskFrame.test.ts` covers all four slots.
 // SHOTS=1 writes busk-<pose>-<profile>.png. Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
