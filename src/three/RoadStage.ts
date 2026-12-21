@@ -85,7 +85,7 @@ import { SongNotes } from './fx/SongNotes';
 import { BIOME_PALETTES, DEFAULT_PALETTE } from './world/palette';
 import {
   BUSK_FACING_OFFSET,
-  BUSK_LISTENER_SLOTS,
+  buskListenerSlots,
   BUSK_SLOT_JITTER,
   DOG_ESCORT_DISTANCE_M,
   MEETING_BEARING,
@@ -1898,7 +1898,9 @@ export class RoadStage implements Stage {
    * crowd model counts, so slot 0 is the listener who stopped first and would
    * be the last to leave, and the arc **grows outward** as warmth adds people
    * rather than being rearranged. A two-listener busk is one either side of
-   * the bard and still reads as an audience.
+   * the bard and still reads as an audience; on a tall screen, where the
+   * staff ribbon fills his left, both stand to his right instead
+   * (`BUSK_TALL_LISTENER_SLOTS`).
    *
    * The arrangement is seeded from the stop, so the same square draws the
    * same crowd for every player on the same day. That matters more than it
@@ -1914,13 +1916,17 @@ export class RoadStage implements Stage {
       const j = Math.floor(rand() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
+    // A tall screen stands them all to his right, clear of the ribbon
+    // (task 337). Chosen as the crowd gathers; a turn of the phone mid-busk
+    // keeps the crowd where it stood.
+    const slots = buskListenerSlots(this.rig.screenTallness);
     const count = Math.min(
-      BUSK_LISTENER_SLOTS.length,
+      slots.length,
       Math.min(this.people.length, 2 + Math.floor(rand() * 3)),
     );
     this.listenerSlots.length = 0;
     for (let i = 0; i < count; i++) {
-      const slot = BUSK_LISTENER_SLOTS[i];
+      const slot = slots[i];
       const bearing =
         slot.bearing + randRange(rand, -BUSK_SLOT_JITTER.bearing, BUSK_SLOT_JITTER.bearing);
       const radius =

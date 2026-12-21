@@ -932,6 +932,15 @@ export class CameraRig {
     return this.mood;
   }
 
+  /**
+   * How tall the screen is: 0 on 16:9 or wider, 1 on a phone held upright.
+   * The stage reads it to stand a busk's crowd where a tall frame can show
+   * them (`buskListenerSlots`, task 337).
+   */
+  get screenTallness(): number {
+    return this.tallness;
+  }
+
   private blendedFraming(): MoodFraming {
     const to = FRAMINGS[this.mood];
     if (this.moodBlend >= 1) return to;

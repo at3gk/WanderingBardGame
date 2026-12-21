@@ -13,10 +13,10 @@
 //   - a listener stands within BARD_HALF of the bard's chest (one figure
 //     hiding another).
 // STRICT=1 also fails when a listener's or the bard's chest sits inside the
-// ribbon's box (x and y): task 337's target. Run 417's tall busk framing
-// (task 335) passes the default; on tall screens the near-road listener
-// (slot 1, bearing -0.2) still stands behind the ribbon, which runs up the
-// same bearing. Only listeners the crowd model has standing are measured,
+// ribbon's box (x and y): task 337's target, met run 418 by standing a tall
+// screen's crowd right of the bard (BUSK_TALL_LISTENER_SLOTS); before it the
+// near-road listener (slot 1, bearing -0.2) stood behind the ribbon on both
+// tall viewports. Only listeners the crowd model has standing are measured,
 // two at a busk's start; `buskFrame.test.ts` covers all four slots.
 // SHOTS=1 writes busk-<pose>-<profile>.png. Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
@@ -30,6 +30,9 @@ const ALL_PROFILES = [
   ['phone-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],
   ['phone-landscape', { width: 844, height: 390, isMobile: true, hasTouch: true }],
   ['tablet-portrait', { width: 820, height: 1180, isMobile: true, hasTouch: true }],
+  // A 4:3 screen held flat sits below BUSK_TALL_FROM and keeps the wide
+  // table (run 418); here to show the threshold holds.
+  ['tablet-landscape', { width: 1024, height: 768, isMobile: true, hasTouch: true }],
   ['desktop', { width: 1600, height: 900 }],
 ];
 const PROFILES = process.env.ONLY

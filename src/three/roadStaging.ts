@@ -105,6 +105,48 @@ export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
 ];
 
 /**
+ * Where the busk's listeners stand on a tall screen (task 337).
+ *
+ * On a phone held upright the busk is its own shot (`busking.tall`, task
+ * 335): pulled back and turned into the crowd, which leaves the bard near
+ * the middle and lays the staff ribbon across the whole left half of the
+ * frame, from the edge to just short of him (x -0.07..0.39 on 390x844,
+ * y 0.40..0.64). The camera stands 2.3 m up, so every listener's chest lands
+ * at y ~0.5, inside the ribbon's band, at any distance. Swept through the
+ * real rig, every spot left of the bard on a portrait phone is under the
+ * ribbon, so the wide table's "one either side of him" cannot hold there:
+ * slot 1 (bearing -0.2) stood behind the staff lines.
+ *
+ * So on a tall screen the crowd stands where the frame is free: all of
+ * them to his right, the side the camera has turned to. It is the wide
+ * table reordered, not a new arrangement: wide slot 2 (the near downstage
+ * spot) becomes the second listener, which puts the first two apart in the
+ * frame (x ~0.67 and ~0.85 on a phone) with slot 3's second rank between
+ * them, and one more far back behind the first, which is the one the frame
+ * can most afford to lose. `buskFrame.test.ts` sweeps every corner of the
+ * jitter on both tall viewports.
+ */
+export const BUSK_TALL_LISTENER_SLOTS: readonly StagedSpot[] = [
+  BUSK_LISTENER_SLOTS[0],
+  BUSK_LISTENER_SLOTS[2],
+  BUSK_LISTENER_SLOTS[3],
+  { bearing: -0.95, radius: 6.0 },
+];
+
+/**
+ * From how tall a screen does the busk stand its crowd to the bard's right?
+ * Halfway: the tall framing is more than half applied by then, and a 4:3
+ * screen held flat (tallness ~0.36) keeps the wide table, whose ribbon still
+ * stays left of slot 1.
+ */
+export const BUSK_TALL_FROM = 0.5;
+
+/** The listener slots for a screen of this tallness (0 wide, 1 a phone upright). */
+export function buskListenerSlots(tallness: number): readonly StagedSpot[] {
+  return tallness >= BUSK_TALL_FROM ? BUSK_TALL_LISTENER_SLOTS : BUSK_LISTENER_SLOTS;
+}
+
+/**
  * How far a slot is allowed to wander, so the same square does not draw the
  * same photograph twice.
  *
