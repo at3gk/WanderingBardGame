@@ -85,7 +85,7 @@ import { SongNotes } from './fx/SongNotes';
 import { BIOME_PALETTES, DEFAULT_PALETTE } from './world/palette';
 import {
   BUSK_FACING_OFFSET,
-  BUSK_LISTENER_SLOTS,
+  buskListenerSlots,
   BUSK_SLOT_JITTER,
   DOG_ESCORT_DISTANCE_M,
   MEETING_BEARING,
@@ -1914,13 +1914,15 @@ export class RoadStage implements Stage {
       const j = Math.floor(rand() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
+    // A tall screen stands the crowd clear of the staff ribbon (task 337).
+    const slots = buskListenerSlots(this.rig.screenTallness);
     const count = Math.min(
-      BUSK_LISTENER_SLOTS.length,
+      slots.length,
       Math.min(this.people.length, 2 + Math.floor(rand() * 3)),
     );
     this.listenerSlots.length = 0;
     for (let i = 0; i < count; i++) {
-      const slot = BUSK_LISTENER_SLOTS[i];
+      const slot = slots[i];
       const bearing =
         slot.bearing + randRange(rand, -BUSK_SLOT_JITTER.bearing, BUSK_SLOT_JITTER.bearing);
       const radius =

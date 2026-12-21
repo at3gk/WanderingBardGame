@@ -8,14 +8,21 @@
  *
  * These drive the real rig into the busk on each tall viewport and project
  * every listener slot, at every corner of its jitter, on roads running every
- * way. The staff ribbon is not here: it is drawn from a live tune, so
- * `busk-frame.mjs STRICT=1` is what checks a listener stands clear of it
- * (still red on tall screens, task 337).
+ * way. The staff ribbon is not drawn here (it comes from a live tune), but
+ * on a tall screen it fills the frame left of the bard at chest height, so
+ * the tall table standing every listener right of him is what keeps them
+ * clear of it (task 337); `busk-frame.mjs STRICT=1` checks it live.
  */
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { CameraRig, tallFrame } from './CameraRig';
-import { BUSK_LISTENER_SLOTS, BUSK_SLOT_JITTER, type StagedSpot } from './roadStaging';
+import {
+  BUSK_LISTENER_SLOTS,
+  BUSK_LISTENER_SLOTS_TALL,
+  BUSK_SLOT_JITTER,
+  buskListenerSlots,
+  type StagedSpot,
+} from './roadStaging';
 
 const TALL_VIEWPORTS: [number, number][] = [
   [390, 844],
@@ -36,7 +43,7 @@ function busk(w: number, h: number, heading: number) {
     const v = new Vector3(Math.sin(a) * spot.radius, 0.85, Math.cos(a) * spot.radius).project(cam);
     return { x: (v.x + 1) / 2, behind: v.z > 1 };
   };
-  return { bard: at({ bearing: 0, radius: 0 }), at };
+  return { bard: at({ bearing: 0, radius: 0 }), at, slots: buskListenerSlots(rig.screenTallness) };
 }
 
 function corners(spot: StagedSpot): StagedSpot[] {
@@ -56,7 +63,8 @@ describe('the busk frame on a tall screen', () => {
         const f = busk(w, h, heading);
         expect(f.bard.x).toBeGreaterThan(0.2);
         expect(f.bard.x).toBeLessThan(0.8);
-        BUSK_LISTENER_SLOTS.forEach((slot, i) => {
+        expect(f.slots).toBe(BUSK_LISTENER_SLOTS_TALL);
+        f.slots.forEach((slot, i) => {
           for (const spot of corners(slot)) {
             const p = f.at(spot);
             const where = `heading ${heading} slot ${i} (${spot.bearing.toFixed(2)}, ${spot.radius.toFixed(2)})`;
@@ -70,11 +78,53 @@ describe('the busk frame on a tall screen', () => {
     });
   }
 
-  it('the first two listeners stand one either side of the bard', () => {
-    // The arrangement's own rule (roadStaging): a two-listener busk is one
-    // either side of him, and the tall shot must not fold them onto one side.
+  it('on a tall screen every listener stands on the bard\'s open side, clear of the ribbon', () => {
+    // The ribbon fills the portrait frame left of him at chest height
+    // (390x844: x -0.07..0.39 against the bard at 0.46), and slot 1 of the
+    // wide table stood inside it at x 0.13 (run 417). Every tall slot, at
+    // every jitter corner, stands right of the bard by more than the clearance.
+    for (const [w, h] of TALL_VIEWPORTS) {
+      for (const heading of HEADINGS) {
+        const f = busk(w, h, heading);
+        f.slots.forEach((slot, i) => {
+          for (const spot of corners(slot)) {
+            expect(f.at(spot).x - f.bard.x, `${w}x${h} heading ${heading} slot ${i}`).toBeGreaterThan(0.08);
+          }
+        });
+      }
+    }
+  });
+
+  it('the first two listeners, the ones every busk has, never stand in one another', () => {
+    for (const [w, h] of TALL_VIEWPORTS) {
+      for (const heading of HEADINGS) {
+        const f = busk(w, h, heading);
+        for (const a of corners(f.slots[0])) {
+          for (const b of corners(f.slots[1])) {
+            expect(Math.abs(f.at(a).x - f.at(b).x), `${w}x${h} heading ${heading}`).toBeGreaterThan(0.07);
+          }
+        }
+      }
+    }
+  });
+
+  it('a wide screen keeps the wide table, and a crowd is the same size on every device', () => {
+    for (const [w, h] of [
+      [1600, 900],
+      [844, 390],
+      [1024, 768],
+    ]) {
+      expect(busk(w, h, 0).slots, `${w}x${h}`).toBe(BUSK_LISTENER_SLOTS);
+    }
+    expect(BUSK_LISTENER_SLOTS_TALL.length).toBe(BUSK_LISTENER_SLOTS.length);
+    expect(BUSK_LISTENER_SLOTS_TALL[0]).toEqual(BUSK_LISTENER_SLOTS[0]);
+  });
+
+  it('on a wide screen the first two listeners stand one either side of the bard', () => {
+    // The wide table's own rule (roadStaging): a two-listener busk is one
+    // either side of him. Landscape has room left of the ribbon for it.
     for (const heading of HEADINGS) {
-      const f = busk(390, 844, heading);
+      const f = busk(1600, 900, heading);
       const a = f.at(BUSK_LISTENER_SLOTS[0]).x - f.bard.x;
       const b = f.at(BUSK_LISTENER_SLOTS[1]).x - f.bard.x;
       expect(Math.sign(a)).not.toBe(Math.sign(b));

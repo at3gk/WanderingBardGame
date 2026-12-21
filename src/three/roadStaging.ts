@@ -75,7 +75,8 @@ export interface StagedSpot {
  * Index 0 is the first to have stopped and the last who would ever leave, so
  * it gets the plainest spot; the last entry is the first to drift away, so it
  * gets the one the frame can most afford to lose. A two-person crowd is
- * therefore one either side of the bard, and each further listener widens the
+ * therefore one either side of the bard (on a wide screen; a tall one uses
+ * `BUSK_LISTENER_SLOTS_TALL` below), and each further listener widens the
  * arc rather than rearranging it.
  *
  * The screen positions in the table are the figure's feet, measured through
@@ -103,6 +104,47 @@ export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
   { bearing: -1.35, radius: 2.9 },
   { bearing: -1.05, radius: 4.6 },
 ];
+
+/**
+ * The same four listeners on a screen held upright (task 337, run 418).
+ *
+ * On a tall screen the staff ribbon fills the frame's left half at chest
+ * height, from the left edge to just short of the bard (390x844: x -0.07 to
+ * 0.39, y 0.39 to 0.64), and slot 1 above stands on nearly the ribbon's own
+ * bearing, so it showed through the notes (x 0.13). No camera turn parts
+ * them, and no distance lifts a chest out of the band: from the busk camera
+ * a listener's chest sits at y 0.45-0.55 from 2.5 m to 11 m. The only open
+ * ground is the bard's right, so on a tall screen the whole crowd stands
+ * there, the first two at its two ends and the later two filling between,
+ * one in front and one behind. "One either side" is the wide frame's rule;
+ * the portrait frame's left half belongs to the notes the player is reading.
+ *
+ * Swept in a rig harness over 390x844 and 820x1180, eight road headings and
+ * every jitter corner: the first two stay at least 0.07 of the width apart
+ * at their worst corners and every slot at least 0.08 clear of the bard and
+ * inside 0.05-0.95. Nominal x on 390x844: 0.63, 0.87, 0.79, 0.71 (bard
+ * 0.46). Slot 0 is unchanged so the nearest listener does not move.
+ */
+export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
+  { bearing: -0.95, radius: 3.4 },
+  { bearing: -1.4, radius: 2.8 },
+  { bearing: -1.3, radius: 2.6 },
+  { bearing: -1.0, radius: 4.5 },
+];
+
+/**
+ * From how tall the screen is (the camera rig's `tallness`: 0 at 16:9 or
+ * wider, 1 on a phone held upright), which table the busk stands its crowd
+ * on. Chosen once, when the crowd gathers; a phone turned mid-busk keeps the
+ * crowd where it stood. The threshold sits between a 4:3 tablet held sideways
+ * (0.36, where the wide frame still has room left of the ribbon) and one held
+ * upright (0.88). Both tables are the same length, so a crowd's size never
+ * depends on the device.
+ */
+export const BUSK_TALL_FROM = 0.5;
+export function buskListenerSlots(tallness: number): readonly StagedSpot[] {
+  return tallness >= BUSK_TALL_FROM ? BUSK_LISTENER_SLOTS_TALL : BUSK_LISTENER_SLOTS;
+}
 
 /**
  * How far a slot is allowed to wander, so the same square does not draw the
