@@ -2612,6 +2612,26 @@ export function glyphEnvelope(progress: number): { alpha: number; scale: number 
 }
 
 /**
+ * The far end of the lane as tightly as this file can ever draw it on a tall
+ * screen: length at `LENGTH_SHARE_HARD_MIN`, fan at `FAN_MIN`, closed to
+ * `FIT_FLOOR`. Metres left of the road, ahead of the bard and up from it.
+ *
+ * Both closed loops stop here, so a camera that has this point off the frame
+ * has notes off the frame, and nothing in the lane can win them back. Run
+ * 417's portrait busk was such a camera: a note was seen 1040 ms before its
+ * beat instead of the full flight (run 419, `tools/note-lead.mjs`).
+ */
+export function tightestLaneEnd(): { left: number; ahead: number; up: number } {
+  const near = SIDE_NEAR_M * (NEAR_FAN_FLOOR + (1 - NEAR_FAN_FLOOR) * FAN_MIN);
+  const spread = (SIDE_FAR_M - SIDE_NEAR_M) * (SPREAD_FLOOR + (1 - SPREAD_FLOOR) * FAN_MIN);
+  return {
+    left: (near + spread * sideEase(LENGTH_SHARE_HARD_MIN)) * FIT_FLOOR,
+    ahead: LANE_NEAR_M + LANE_LENGTH_M * LENGTH_SHARE_HARD_MIN,
+    up: LANE_LIFT_M,
+  };
+}
+
+/**
  * What sets the lane's shape, in the terms that set it.
  *
  * Exported only so a test can pin it. Every critique of the shape this

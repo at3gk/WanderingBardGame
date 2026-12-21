@@ -86,7 +86,7 @@ import { BIOME_PALETTES, DEFAULT_PALETTE } from './world/palette';
 import {
   BUSK_FACING_OFFSET,
   buskListenerSlots,
-  BUSK_SLOT_JITTER,
+  buskSlotJitter,
   DOG_ESCORT_DISTANCE_M,
   MEETING_BEARING,
   MEETING_RADIUS,
@@ -1916,6 +1916,7 @@ export class RoadStage implements Stage {
     }
     // A tall screen stands the crowd clear of the staff ribbon (task 337).
     const slots = buskListenerSlots(this.rig.screenTallness);
+    const jitter = buskSlotJitter(this.rig.screenTallness);
     const count = Math.min(
       slots.length,
       Math.min(this.people.length, 2 + Math.floor(rand() * 3)),
@@ -1924,9 +1925,9 @@ export class RoadStage implements Stage {
     for (let i = 0; i < count; i++) {
       const slot = slots[i];
       const bearing =
-        slot.bearing + randRange(rand, -BUSK_SLOT_JITTER.bearing, BUSK_SLOT_JITTER.bearing);
+        slot.bearing + randRange(rand, -jitter.bearing, jitter.bearing);
       const radius =
-        slot.radius + randRange(rand, -BUSK_SLOT_JITTER.radius, BUSK_SLOT_JITTER.radius);
+        slot.radius + randRange(rand, -jitter.radius, jitter.radius);
       this.stand(this.people[order[i]], bearing, radius, 1);
       this.listenerSlots.push({
         person: this.people[order[i]],

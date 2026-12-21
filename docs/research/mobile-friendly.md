@@ -634,3 +634,12 @@ substitutes with equivalent first-party wording), PWABuilder's iOS docs
 pages for the developer programs (fees cited from consistent secondary
 round-ups). Nothing in this file is quoted from a source that was not
 reached.
+
+## Finding, run 419 (2026-12-21): a framing fix must re-measure the mechanic
+
+Run 417 reframed the portrait busk to hold the crowd and passed every check it
+had, all of them about people. It had pushed the staff off the left edge: a
+note was visible 1040 ms before its beat instead of 1800, at about half its
+size. On a narrow screen every subject is paid for by another, so a camera
+change is judged first on what the player must read to play
+(`tools/note-lead.mjs`), then on what it was meant to improve.

@@ -846,6 +846,17 @@ fire -1.67 then in by the next frame. `SHOTS=1` writes
 `arrival-<profile>-<ms>.png`, `DUMP=1` prints the first 30 frames.
 Needs `vite preview` on 4173.
 
+## `note-lead.mjs`
+
+Run 419's check on the core mechanic: how long before its beat can a note be
+seen? Poses busking and walking on phone portrait and landscape, tablet
+portrait and desktop, walks a note's flight through the live camera and
+prints the lead (ms a whole head is in frame before the barline), the screen
+travel, lane length, head size and barline x. Exits 1 under `MIN_LEAD`
+(1500 ms; a full flight is 1800). Run it after any change to a camera
+framing. `ONLY=`, `POSES=`, `PHASES=`, `SHOTS=1`; `BARD_URL=` points it at
+another build for a before/after. Needs `vite preview` on 4173.
+
 ## `busk-frame.mjs`
 
 Run 417's check for task 335: is the crowd in the picture when the bard
@@ -856,8 +867,7 @@ standing listener's chest, and the staff ribbon's screen box (from the
 notation's vertices, as `staging-probe.mjs`) through the live camera.
 Exits 1 if a listener is off the frame (outside 0.05-0.95 of the width) or
 within 0.055 of the bard. `STRICT=1` also fails a listener or the bard
-under the ribbon's box: task 337's target, red on tall screens since the
-near-road listener and the ribbon share a bearing. Only listeners the crowd
+under the ribbon's box: task 337's target, met since run 418. Only listeners the crowd
 model has standing are measured (two at a busk's start), so the four-slot
 geometry lives in `src/three/buskFrame.test.ts`. `SHOTS=1` writes
 `busk-<s>-<profile>.png`. Needs `vite preview` on 4173.

@@ -106,30 +106,27 @@ export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
 ];
 
 /**
- * The same four listeners on a screen held upright (task 337, run 418).
+ * The same four listeners on a screen held upright (tasks 337 and 336).
  *
- * On a tall screen the staff ribbon fills the frame's left half at chest
- * height, from the left edge to just short of the bard (390x844: x -0.07 to
- * 0.39, y 0.39 to 0.64), and slot 1 above stands on nearly the ribbon's own
- * bearing, so it showed through the notes (x 0.13). No camera turn parts
- * them, and no distance lifts a chest out of the band: from the busk camera
- * a listener's chest sits at y 0.45-0.55 from 2.5 m to 11 m. The only open
- * ground is the bard's right, so on a tall screen the whole crowd stands
- * there, the first two at its two ends and the later two filling between,
- * one in front and one behind. "One either side" is the wide frame's rule;
- * the portrait frame's left half belongs to the notes the player is reading.
+ * On a tall screen the staff ribbon fills the frame left of the bard at chest
+ * height, and no distance lifts a listener out of that band. The only open
+ * ground is his right, so the whole crowd stands there. "One either side" is
+ * the wide frame's rule; the portrait frame's left half belongs to the notes
+ * the player is reading.
  *
- * Swept in a rig harness over 390x844 and 820x1180, eight road headings and
- * every jitter corner: the first two stay at least 0.07 of the width apart
- * at their worst corners and every slot at least 0.08 clear of the bard and
- * inside 0.05-0.95. Nominal x on 390x844: 0.63, 0.87, 0.79, 0.71 (bard
- * 0.46). Slot 0 is unchanged so the nearest listener does not move.
+ * The portrait busk camera looks up the lane from most of the way behind him
+ * (`CameraRig`, `busking.tall`), so these stand ahead of him rather than out
+ * to his side, which also turns their faces to the player. The first two are
+ * side by side in front; the later two are a second and third rank, seen
+ * between and over them. Live x on 390x844: 0.70, 0.91, 0.84, 0.79 (bard
+ * 0.53). `buskFrame.test.ts` sweeps both tall viewports, eight road headings
+ * and every jitter corner.
  */
 export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
-  { bearing: -0.95, radius: 3.4 },
-  { bearing: -1.4, radius: 2.8 },
-  { bearing: -1.3, radius: 2.6 },
-  { bearing: -1.0, radius: 4.5 },
+  { bearing: -0.54, radius: 2.5 },
+  { bearing: -0.81, radius: 2.5 },
+  { bearing: -0.56, radius: 4.1 },
+  { bearing: -0.48, radius: 5.4 },
 ];
 
 /**
@@ -158,6 +155,17 @@ export function buskListenerSlots(tallness: number): readonly StagedSpot[] {
  * column and of the frame edge; see `roadStaging.test.ts`, which sweeps them.
  */
 export const BUSK_SLOT_JITTER = { bearing: 0.07, radius: 0.25 } as const;
+
+/**
+ * Half that on a tall screen, where the crowd shares the third of the frame
+ * right of the bard and the full wander stands one listener in another. The
+ * other way to part them is to turn the camera further into the crowd, which
+ * costs the notes a quarter or more of their travel on screen (run 419).
+ */
+export const BUSK_SLOT_JITTER_TALL = { bearing: 0.035, radius: 0.125 } as const;
+export function buskSlotJitter(tallness: number): { bearing: number; radius: number } {
+  return tallness >= BUSK_TALL_FROM ? BUSK_SLOT_JITTER_TALL : BUSK_SLOT_JITTER;
+}
 
 /**
  * Where somebody met at a crossroads stands.

@@ -16,11 +16,13 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { CameraRig, tallFrame } from './CameraRig';
+import { tightestLaneEnd } from './fx/SongNotes';
 import {
   BUSK_LISTENER_SLOTS,
   BUSK_LISTENER_SLOTS_TALL,
-  BUSK_SLOT_JITTER,
+  BUSK_SLOT_JITTER_TALL,
   buskListenerSlots,
+  buskSlotJitter,
   type StagedSpot,
 } from './roadStaging';
 
@@ -43,13 +45,20 @@ function busk(w: number, h: number, heading: number) {
     const v = new Vector3(Math.sin(a) * spot.radius, 0.85, Math.cos(a) * spot.radius).project(cam);
     return { x: (v.x + 1) / 2, behind: v.z > 1 };
   };
-  return { bard: at({ bearing: 0, radius: 0 }), at, slots: buskListenerSlots(rig.screenTallness) };
+  /** Where a note is born, on the tightest lane a tall screen can draw. */
+  const end = tightestLaneEnd();
+  const birth = new Vector3(
+    Math.sin(heading) * end.ahead + Math.cos(heading) * end.left,
+    end.up,
+    Math.cos(heading) * end.ahead - Math.sin(heading) * end.left,
+  ).project(cam);
+  return { birthX: (birth.x + 1) / 2, bard: at({ bearing: 0, radius: 0 }), at, slots: buskListenerSlots(rig.screenTallness), jitter: buskSlotJitter(rig.screenTallness) };
 }
 
 function corners(spot: StagedSpot): StagedSpot[] {
   const out: StagedSpot[] = [];
-  for (const db of [-BUSK_SLOT_JITTER.bearing, 0, BUSK_SLOT_JITTER.bearing]) {
-    for (const dr of [-BUSK_SLOT_JITTER.radius, 0, BUSK_SLOT_JITTER.radius]) {
+  for (const db of [-BUSK_SLOT_JITTER_TALL.bearing, 0, BUSK_SLOT_JITTER_TALL.bearing]) {
+    for (const dr of [-BUSK_SLOT_JITTER_TALL.radius, 0, BUSK_SLOT_JITTER_TALL.radius]) {
       out.push({ bearing: spot.bearing + db, radius: spot.radius + dr });
     }
   }
@@ -64,6 +73,7 @@ describe('the busk frame on a tall screen', () => {
         expect(f.bard.x).toBeGreaterThan(0.2);
         expect(f.bard.x).toBeLessThan(0.8);
         expect(f.slots).toBe(BUSK_LISTENER_SLOTS_TALL);
+        expect(f.jitter).toBe(BUSK_SLOT_JITTER_TALL);
         f.slots.forEach((slot, i) => {
           for (const spot of corners(slot)) {
             const p = f.at(spot);
@@ -78,9 +88,20 @@ describe('the busk frame on a tall screen', () => {
     });
   }
 
+  it('every note is in the picture for its whole flight', () => {
+    // The player's whole warning is the time a note is on screen before the
+    // barline. Run 417 framed the crowd and pushed the lane's far end to
+    // x -0.09, so notes were born off the left edge (task 336, run 419).
+    for (const [w, h] of TALL_VIEWPORTS) {
+      for (const heading of HEADINGS) {
+        expect(busk(w, h, heading).birthX, `${w}x${h} heading ${heading}`).toBeGreaterThan(0.1);
+      }
+    }
+  });
+
   it('on a tall screen every listener stands on the bard\'s open side, clear of the ribbon', () => {
     // The ribbon fills the portrait frame left of him at chest height
-    // (390x844: x -0.07..0.39 against the bard at 0.46), and slot 1 of the
+    // (run 417, 390x844: x -0.07..0.39, bard at 0.46), and slot 1 of the
     // wide table stood inside it at x 0.13 (run 417). Every tall slot, at
     // every jitter corner, stands right of the bard by more than the clearance.
     for (const [w, h] of TALL_VIEWPORTS) {
@@ -117,7 +138,6 @@ describe('the busk frame on a tall screen', () => {
       expect(busk(w, h, 0).slots, `${w}x${h}`).toBe(BUSK_LISTENER_SLOTS);
     }
     expect(BUSK_LISTENER_SLOTS_TALL.length).toBe(BUSK_LISTENER_SLOTS.length);
-    expect(BUSK_LISTENER_SLOTS_TALL[0]).toEqual(BUSK_LISTENER_SLOTS[0]);
   });
 
   it('on a wide screen the first two listeners stand one either side of the bard', () => {
