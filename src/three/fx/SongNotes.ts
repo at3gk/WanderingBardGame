@@ -478,6 +478,22 @@ const NOTATION_SCALE_FALLOFF = 0.6;
 const FIT_FLOOR = 0.3;
 
 /**
+ * The least sideways room the barline keeps from the road's middle during a
+ * busk, in metres, however far the fit has closed the fan.
+ *
+ * The near offset is the notes' clearance from the bard, not composition, but
+ * the fit scales the whole lane by one share, so on a phone held upright the
+ * busk closed it from 0.91 m to 0.27 and a middle C came to the barline 16 px
+ * inside his lute, an E 39 px inside his flute (`tools/note-lute.mjs`, run
+ * 420). Under this floor the lane is carried out whole, its far end by the
+ * same distance, because closing only the near end would spend the notes'
+ * travel across the screen. Much more than this and the far end leaves the
+ * left edge. The walk is clear of him already and is left alone: there the
+ * floor would only cost travel (52 px of it became 47).
+ */
+const BUSK_NEAR_CLEAR_M = 0.6;
+
+/**
  * How far the paper runs *past* the barline, toward the camera, in metres of
  * arc.
  *
@@ -1198,6 +1214,8 @@ export class SongNotes {
   private laneArcM = arcForLength(LANE_LENGTH_M);
   /** The quantised length share the current geometry was built for. */
   private builtLengthStep = 20;
+  /** See `BUSK_NEAR_CLEAR_M`; zero outside a busk. */
+  private nearClearM = 0;
   /** Frames the visible-length governor has judged the far end comfortable. */
   private growHold = 0;
   /**
@@ -1515,6 +1533,11 @@ export class SongNotes {
     note.changedMs = this.nowMs;
   }
 
+  /** Whether the lane is a busk's, which keeps the barline clear of the bard. */
+  setBusking(busking: boolean): void {
+    this.nearClearM = busking ? BUSK_NEAR_CLEAR_M : 0;
+  }
+
   /** Show or hide the whole apparatus. Hidden costs a few draw calls, not thirty. */
   setActive(active: boolean): void {
     this.group.visible = active;
@@ -1648,7 +1671,7 @@ export class SongNotes {
     let prevX = 0;
     let prevZ = 0;
     for (let i = 0; i < PATH_SAMPLES; i++) {
-      const side = (nearSide + (farSide - nearSide) * sideEase(pathT(i) * shape)) * fit;
+      const side = fittedSide(nearSide, farSide, sideEase(pathT(i) * shape), fit, this.nearClearM);
       const x = this.pathX[i] + this.pathLeftX[i] * side;
       const z = this.pathZ[i] + this.pathLeftZ[i] * side;
       this.pathX[i] = x;
@@ -2373,6 +2396,15 @@ export function arcForLength(lengthM: number): number {
   return arc;
 }
 
+/**
+ * How far left of the road the lane runs, `eased` of the way from its near
+ * offset to its far one, once the fit has closed it to `fit` of its width.
+ * The near end never comes closer than `nearClear`.
+ */
+export function fittedSide(nearSide: number, farSide: number, eased: number, fit: number, nearClear: number): number {
+  return Math.max(nearSide * fit, nearClear) + (farSide - nearSide) * eased * fit;
+}
+
 /** The path's parameter at sample `i`, running from the tail to the far end. */
 function pathT(i: number): number {
   return -PATH_TAIL_T + (1 + PATH_TAIL_T) * (i / (PATH_SAMPLES - 1));
@@ -2612,9 +2644,9 @@ export function glyphEnvelope(progress: number): { alpha: number; scale: number 
 }
 
 /**
- * The far end of the lane as tightly as this file can ever draw it on a tall
- * screen: length at `LENGTH_SHARE_HARD_MIN`, fan at `FAN_MIN`, closed to
- * `FIT_FLOOR`. Metres left of the road, ahead of the bard and up from it.
+ * The far end of the busk's lane as tightly as this file can ever draw it on a
+ * tall screen: length at `LENGTH_SHARE_HARD_MIN`, fan at `FAN_MIN`, closed to
+ * `FIT_FLOOR` with the barline held out at `BUSK_NEAR_CLEAR_M`. Metres left of the road, ahead of the bard and up from it.
  *
  * Both closed loops stop here, so a camera that has this point off the frame
  * has notes off the frame, and nothing in the lane can win them back. Run
@@ -2625,7 +2657,7 @@ export function tightestLaneEnd(): { left: number; ahead: number; up: number } {
   const near = SIDE_NEAR_M * (NEAR_FAN_FLOOR + (1 - NEAR_FAN_FLOOR) * FAN_MIN);
   const spread = (SIDE_FAR_M - SIDE_NEAR_M) * (SPREAD_FLOOR + (1 - SPREAD_FLOOR) * FAN_MIN);
   return {
-    left: (near + spread * sideEase(LENGTH_SHARE_HARD_MIN)) * FIT_FLOOR,
+    left: fittedSide(near, near + spread, sideEase(LENGTH_SHARE_HARD_MIN), FIT_FLOOR, BUSK_NEAR_CLEAR_M),
     ahead: LANE_NEAR_M + LANE_LENGTH_M * LENGTH_SHARE_HARD_MIN,
     up: LANE_LIFT_M,
   };

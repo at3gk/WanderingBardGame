@@ -1315,6 +1315,7 @@ export class RoadStage implements Stage {
     // song resolves to C and takes the signature down.
     this.notes.setKey(songKey(song));
     this.notes.setBeats(this.beats, this.tuneLeads);
+    this.notes.setBusking(false);
     this.notes.setActive(true);
     this.hud.hidePage();
     this.hud.say(
@@ -1530,6 +1531,7 @@ export class RoadStage implements Stage {
     // song resolves to C and takes the signature down.
     this.notes.setKey(songKey(song));
     this.notes.setBeats(this.beats, this.tuneLeads);
+    this.notes.setBusking(true);
     this.notes.setActive(true);
     this.bard.setWarmth(0);
 
@@ -1712,6 +1714,7 @@ export class RoadStage implements Stage {
     // song resolves to C and takes the signature down.
     this.notes.setKey(songKey(song));
     this.notes.setBeats(this.beats, this.tuneLeads);
+    this.notes.setBusking(false);
     this.notes.setActive(true);
     this.bard.setWarmth(0);
 

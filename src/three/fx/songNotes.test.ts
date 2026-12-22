@@ -27,6 +27,7 @@ import {
   FLOOR_WARMTH,
   PAINTERLY_CONSTANTS,
   cellFor,
+  fittedSide,
   glyphEnvelope,
   ledgerOffsetsForCell,
   headHalfSteps,
@@ -228,6 +229,23 @@ describe('the lane stays off the road and turned toward the eye', () => {
  * end. If the paper faded early enough, the top support bands would quietly
  * stop meaning anything.
  */
+describe('a busk keeps the barline clear of the bard (task 338)', () => {
+  // The portrait busk as measured in run 420: near 0.906 m, far 1.83 m, the
+  // fit at its floor. The lute reached a middle C that came in at 0.27 m.
+  const near = 0.906;
+  const far = 1.83;
+  it('holds the near end out, and carries the far end out by the same distance', () => {
+    const push = fittedSide(near, far, 0, 0.3, 0.6) - fittedSide(near, far, 0, 0.3, 0);
+    expect(fittedSide(near, far, 0, 0.3, 0.6)).toBeCloseTo(0.6);
+    expect(fittedSide(near, far, 1, 0.3, 0.6) - fittedSide(near, far, 1, 0.3, 0)).toBeCloseTo(push);
+  });
+  it('leaves a lane that already clears him where it was', () => {
+    for (const eased of [0, 0.5, 1]) {
+      expect(fittedSide(near, far, eased, 1, 0.6)).toBeCloseTo(near + (far - near) * eased);
+    }
+  });
+});
+
 describe('the paper is present for as much of the flight as the scaffold promises', () => {
   it('carries full-strength staff through the second support band', () => {
     const fullMs = laneSpan().paperFullShare * TRAVEL_TIME_MS;
