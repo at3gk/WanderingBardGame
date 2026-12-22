@@ -857,6 +857,19 @@ travel, lane length, head size and barline x. Exits 1 under `MIN_LEAD`
 framing. `ONLY=`, `POSES=`, `PHASES=`, `SHOTS=1`; `BARD_URL=` points it at
 another build for a before/after. Needs `vite preview` on 4173.
 
+## `barline-gap.mjs`
+
+Run 420's check for task 338: does a note at the barline stand clear of the
+bard? Poses a busk on phone portrait and landscape, tablet portrait and
+desktop, puts each of the six instruments in his hands, rasterises his meshes
+at one CSS px, and measures the distance from a full-size arriving head at
+every staff step (-2..10). Exits 1 if any head is within 3 px of him. Unlocks
+are read off the journey's totals, so it raises those and throws if he is
+holding anything but the instrument asked for: the first version silently
+measured the lute six times. Run it after changing a camera framing, the
+lane's fan or an instrument's hold. `ONLY=`, `INSTRUMENTS=`, `POSES=`,
+`SHOTS=1`; `BARD_URL=` for a before/after. Needs `vite preview` on 4173.
+
 ## `busk-frame.mjs`
 
 Run 417's check for task 335: is the crowd in the picture when the bard

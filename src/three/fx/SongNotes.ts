@@ -346,7 +346,7 @@ const NEAR_FAN_FLOOR = 0.4;
  * the frame wide — on screen, and useless.
  *
  * The spread is what the angle is made of, so it gets its own floor and a
- * generous one. Whether it *fits* is not this constant's problem: `fitShare`
+ * generous one. Whether it *fits* is not this constant's problem: `fitSides`
  * projects the result and closes it if it does not.
  */
 const SPREAD_FLOOR = 0.45;
@@ -369,13 +369,23 @@ const SPREAD_FLOOR = 0.45;
  * through whatever camera is actually drawing this frame, and if either has
  * run past this margin the whole fan is scaled back until it has not. That
  * makes the lane correct on a camera nobody has built yet, which is the only
- * kind of correct worth having here. See `fitShare`.
+ * kind of correct worth having here. See `fitSides`.
  *
  * The margin is sized on the note, not on the paper: a head at the barline is
  * about nine per cent of a portrait frame's width, so half of one is four and
  * a half, and the rest is the room a letter needs not to sit against a bezel.
  */
 const LANE_EDGE_MARGIN = 0.22;
+
+/**
+ * The clearance `fitSides` leaves at the left edge, four per cent of the
+ * frame's width. It measures from a point already padded by half a glyph
+ * cell, so it must not also use `LANE_EDGE_MARGIN`, which has half a head
+ * inside it: counting the head twice closed a phone's fan for nothing. The
+ * length governor (`visibleStep`) keeps the larger margin on purpose, so the
+ * room freed here goes to spacing the notes, not to a longer lane.
+ */
+const FIT_EDGE_MARGIN = 0.08;
 
 /**
  * How much of the lane's length a screen gets, against its aspect.
@@ -409,7 +419,7 @@ const LENGTH_SHARE_MIN = 0.62;
  * a full flight apart sat thirty pixels from each other, which is the
  * "adjacent notes blob" and the "far third is illegible" complaint in one
  * mechanism. Both are properties of this frame's camera against this frame's
- * road, so the answer has to be closed-loop, like `fitShare`.
+ * road, so the answer has to be closed-loop, like `fitSides`.
  *
  * Each frame the projected path is walked outward from the barline and the
  * lane keeps only the stretch that is worth drawing: it stops where a
@@ -476,6 +486,19 @@ const NOTATION_SCALE_FALLOFF = 0.6;
  * lane, not a flatter one.
  */
 const FIT_FLOOR = 0.3;
+
+/**
+ * The least the barline stands to the side of the bard, in metres, however
+ * far the fan is closed.
+ *
+ * The near offset is clearance, not composition, and the fit check used to
+ * spend it anyway: on a phone held upright the far end's share (0.41) pulled
+ * the barline in to 0.38 m, and low notes arrived on top of whatever he was
+ * playing (task 338, `tools/barline-gap.mjs`: 54% of a head over the hand
+ * drum, 45% over the flute, 27% over the lute arm). 0.7 is the least that
+ * clears the longest reach, the flute's; more only crowds the notes.
+ */
+const BARD_CLEAR_M = 0.7;
 
 /**
  * How far the paper runs *past* the barline, toward the camera, in metres of
@@ -1630,7 +1653,7 @@ export class SongNotes {
 
     // Third pass: push each point out to the lane's own side of the road, and
     // measure the arc as we go. The fan is closed against the frame's own
-    // edge first — see `fitShare`.
+    // edge first — see `fitSides`.
     //
     // The ease runs over the FULL lane's parameter, so a shortened lane is a
     // TRUNCATION of the full lane's shape — the near stretch, cut — rather
@@ -1641,14 +1664,12 @@ export class SongNotes {
     // geometry identical at every length, so a cut at the fold stays a cut
     // at the fold.
     const shape = this.laneLengthM / LANE_LENGTH_M;
-    const fit = this.fitShare(
-      nearSide,
-      nearSide + (farSide - nearSide) * sideEase(shape),
-    );
+    const reach = sideEase(shape);
+    const fitted = this.fitSides(nearSide, nearSide + (farSide - nearSide) * reach);
     let prevX = 0;
     let prevZ = 0;
     for (let i = 0; i < PATH_SAMPLES; i++) {
-      const side = (nearSide + (farSide - nearSide) * sideEase(pathT(i) * shape)) * fit;
+      const side = fitted.near + ((fitted.far - fitted.near) * sideEase(pathT(i) * shape)) / reach;
       const x = this.pathX[i] + this.pathLeftX[i] * side;
       const z = this.pathZ[i] + this.pathLeftZ[i] * side;
       this.pathX[i] = x;
@@ -1779,7 +1800,7 @@ export class SongNotes {
       const sx = ndc.x * pxX;
       const sy = ndc.y * pxY;
       // The margin has to fit the notation, not the centreline — same rule
-      // as fitShare, and every sample carries notes, so every sample is
+      // as fitSides, and every sample carries notes, so every sample is
       // padded.
       if (paddedX(this.pathX[i], this.pathZ[i], this.pathLeftX[i], this.pathLeftZ[i]) < margin) {
         stopArc = this.pathArc[Math.max(zeroIndex, i - 1)];
@@ -1852,14 +1873,14 @@ export class SongNotes {
    * It projects the lane's two ends through the live camera and, if either
    * has crossed `LANE_EDGE_MARGIN`, hands back the fraction that puts it back
    * inside. The sideways offset is very nearly linear in the projected x at a
-   * fixed depth, so one probe per end is enough to solve it — and the answer
-   * is applied to the *whole* fan rather than to the offending end alone,
-   * because bending one end and not the other is how a lane gets a kink in
-   * it. See `LANE_EDGE_MARGIN` for why this is closed-loop at all.
+   * fixed depth, so one probe per end is enough to solve it. The share is
+   * applied to the whole fan, and then the barline is held at
+   * `BARD_CLEAR_M`: see `closeFan`. See `LANE_EDGE_MARGIN` for why this is
+   * closed-loop at all.
    */
-  private fitShare(nearSide: number, farSide: number): number {
+  private fitSides(nearSide: number, farSide: number): { near: number; far: number } {
     const camera = this.camera;
-    if (!camera) return 1;
+    if (!camera) return { near: nearSide, far: farSide };
     const zeroIndex = Math.round(((PATH_SAMPLES - 1) * PATH_TAIL_T) / (1 + PATH_TAIL_T));
     // The guard has to fit the *notation*, not the lane's centreline: a note
     // at the lane's end carries half a billboarded glyph past it, and the
@@ -1869,9 +1890,11 @@ export class SongNotes {
     // scale before it is projected.
     const pad = (glyphWorldSize() * this.notationScale) / 2;
     let share = 1;
+    // The far end's note is a newborn, drawn at `SPAWN_SCALE`, so it is
+    // padded at that size and not at the barline's.
     for (const [i, side] of [
       [zeroIndex, nearSide + pad],
-      [PATH_SAMPLES - 1, farSide + pad],
+      [PATH_SAMPLES - 1, farSide + pad * SPAWN_SCALE],
     ] as const) {
       const base = this.projectedX(camera, this.pathX[i], this.pathZ[i]);
       const out = this.projectedX(
@@ -1882,10 +1905,10 @@ export class SongNotes {
       const travel = out - base;
       // Only the leftward journey can run off the edge this is guarding.
       if (travel > -1e-4) continue;
-      const allowed = -1 + LANE_EDGE_MARGIN - base;
+      const allowed = -1 + FIT_EDGE_MARGIN - base;
       if (travel < allowed) share = Math.min(share, allowed / travel);
     }
-    return clamp(share, FIT_FLOOR, 1);
+    return closeFan(nearSide, farSide, share);
   }
 
   /** A ground-plane point's x in normalised device coordinates, at lane height. */
@@ -2612,6 +2635,17 @@ export function glyphEnvelope(progress: number): { alpha: number; scale: number 
 }
 
 /**
+ * The lane's two sideways offsets once the frame has asked for `share` of the
+ * fan. Everything closes together until the barline reaches `BARD_CLEAR_M`,
+ * and from there only the far end does, down to running straight up the road.
+ */
+export function closeFan(near: number, far: number, share: number): { near: number; far: number } {
+  const s = clamp(share, FIT_FLOOR, 1);
+  const held = Math.max(near * s, Math.min(near, BARD_CLEAR_M));
+  return { near: held, far: Math.max(far * s, held) };
+}
+
+/**
  * The far end of the lane as tightly as this file can ever draw it on a tall
  * screen: length at `LENGTH_SHARE_HARD_MIN`, fan at `FAN_MIN`, closed to
  * `FIT_FLOOR`. Metres left of the road, ahead of the bard and up from it.
@@ -2625,7 +2659,7 @@ export function tightestLaneEnd(): { left: number; ahead: number; up: number } {
   const near = SIDE_NEAR_M * (NEAR_FAN_FLOOR + (1 - NEAR_FAN_FLOOR) * FAN_MIN);
   const spread = (SIDE_FAR_M - SIDE_NEAR_M) * (SPREAD_FLOOR + (1 - SPREAD_FLOOR) * FAN_MIN);
   return {
-    left: (near + spread * sideEase(LENGTH_SHARE_HARD_MIN)) * FIT_FLOOR,
+    left: closeFan(near, near + spread * sideEase(LENGTH_SHARE_HARD_MIN), FIT_FLOOR).far,
     ahead: LANE_NEAR_M + LANE_LENGTH_M * LENGTH_SHARE_HARD_MIN,
     up: LANE_LIFT_M,
   };

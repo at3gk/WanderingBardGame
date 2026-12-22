@@ -33,6 +33,7 @@ import {
   laneSpan,
   painterlyConstant,
   paperBottomClearanceM,
+  closeFan,
   paperEdges,
   ribbonLayout,
   sideEase,
@@ -657,3 +658,24 @@ describe('ledger lines in the note atlas (run 310)', () => {
 function needsLedgerStep(step: number): boolean {
   return step <= 0 || step >= 12;
 }
+
+describe('closing the fan on a narrow frame', () => {
+  it('leaves the lane alone when the frame has room', () => {
+    expect(closeFan(0.9, 1.36, 1)).toEqual({ near: 0.9, far: 1.36 });
+  });
+
+  it('never spends the barline\'s clearance from the bard', () => {
+    // A portrait busk asks for about 0.41 of the fan, which used to stand
+    // the barline 0.38 m off him, on top of his instrument (task 338).
+    for (let share = 0; share <= 1; share += 0.05) {
+      const { near, far } = closeFan(0.906, 1.36, share);
+      expect(near).toBeGreaterThanOrEqual(0.7);
+      expect(far).toBeGreaterThanOrEqual(near);
+      expect(far).toBeLessThanOrEqual(1.36);
+    }
+  });
+
+  it('never pushes a near offset out past where the fan put it', () => {
+    expect(closeFan(0.5, 0.9, 0.3).near).toBe(0.5);
+  });
+});
