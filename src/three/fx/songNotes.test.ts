@@ -25,6 +25,7 @@ import { describe, expect, it } from 'vitest';
 import { Color } from 'three';
 import {
   FLOOR_WARMTH,
+  GLYPH_DEPTH_PULL_M,
   PAINTERLY_CONSTANTS,
   cellFor,
   glyphEnvelope,
@@ -651,6 +652,18 @@ describe('ledger lines in the note atlas (run 310)', () => {
         expect(ledgerOffsetsForCell(cellFor(step)), song.id).toEqual([1]);
       }
     }
+  });
+});
+
+describe('a note at the barline is never hidden by what the bard is holding', () => {
+  it('wins the depth test over every instrument, but not over the world in front of the lane', () => {
+    // The most any instrument stands nearer the camera than a head it
+    // overlaps, measured on the live meshes by `tools/barline-gap.mjs`
+    // (run 420): the hand drum, 0.43 m, on a phone held upright.
+    expect(GLYPH_DEPTH_PULL_M).toBeGreaterThan(0.43 * 1.5);
+    // Kept under a metre so it stays a depth test: a tree or a waymark well
+    // in front of the lane should still hide it.
+    expect(GLYPH_DEPTH_PULL_M).toBeLessThan(1);
   });
 });
 

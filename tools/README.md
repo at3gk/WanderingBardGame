@@ -857,6 +857,18 @@ travel, lane length, head size and barline x. Exits 1 under `MIN_LEAD`
 framing. `ONLY=`, `POSES=`, `PHASES=`, `SHOTS=1`; `BARD_URL=` points it at
 another build for a before/after. Needs `vite preview` on 4173.
 
+## `barline-gap.mjs`
+
+Run 420's check for task 338: can the note at the barline be read past the
+bard? Fills his visible meshes into a depth mask and compares it with the
+full-size head at the barline, for each step from B3 up. Prints, per step,
+the share of the head hidden behind him (`hid`), the share drawn in front of
+him (`over`), or the clearance in px, plus `lead`, the depth
+`GLYPH_DEPTH_PULL_M` in SongNotes has to beat. Exits 1 if any head is hidden.
+Run `ONLY=phone-portrait INSTRUMENTS=all` after changing an instrument's
+body, a pose or a camera framing. `ONLY=`, `POSES=`, `PHASES=`, `SHOTS=1`;
+`BARD_URL=` for another build. Needs `vite preview` on 4173.
+
 ## `busk-frame.mjs`
 
 Run 417's check for task 335: is the crowd in the picture when the bard

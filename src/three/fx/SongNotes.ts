@@ -1015,6 +1015,26 @@ const PAPER_FLOOR_SHARE = 0.14;
 const GLYPH_FRONT_M = 0.05;
 
 /**
+ * How much nearer the camera a note and its burst are *judged* than they are
+ * drawn, in metres. Depth only: nothing moves or grows on the glass.
+ *
+ * The barline is beside the bard's leading shoulder, and every camera stands
+ * behind him, so whatever he holds is nearer the eye than the note arriving
+ * past it. On a phone held upright the two share the same pixels, and plain
+ * depth testing drew the instrument over the letter at the moment it asked to
+ * be tapped: up to half the head (run 420, `tools/barline-gap.mjs`). Moving
+ * the lane does not cure it, because the frame has no room left of it and
+ * `fitShare` hands the move straight back. So the note wins instead, the way
+ * notation is always printed over the picture.
+ *
+ * Sized from that tool's `lead`: 0.43 m at most (the hand drum) over all six
+ * instruments, and nearly doubled for sway and bends in the road.
+ * Still a depth test rather than none: a tree or a waymark properly in front
+ * of the lane goes on hiding it.
+ */
+export const GLYPH_DEPTH_PULL_M = 0.8;
+
+/**
  * How much of the perspective shrink the glyphs are allowed to give back.
  *
  * Down from 0.24, and the reason is the pitch axis rather than taste. The
@@ -1349,6 +1369,7 @@ export class SongNotes {
         uTierNear: { value: this.painterly.FG_TIER_NEAR_M },
         uTierFar: { value: this.painterly.FG_TIER_FAR_M },
         uFront: { value: GLYPH_FRONT_M },
+        uDepthPull: { value: GLYPH_DEPTH_PULL_M },
         uNearDepth: { value: 6 },
         uMakeup: { value: GLYPH_DEPTH_MAKEUP },
       },
@@ -1392,6 +1413,7 @@ export class SongNotes {
         uColor: { value: new Color(0xc98a4b) },
         uAccent: { value: new Color(0xf2c98a) },
         uMotion: { value: 2 },
+        uDepthPull: { value: GLYPH_DEPTH_PULL_M },
       },
       vertexShader: SPARK_VERTEX,
       fragmentShader: SPARK_FRAGMENT,
@@ -3216,6 +3238,18 @@ void main() {
 }
 `;
 
+/** Project a view-space point where it is, with the depth of one nearer. See GLYPH_DEPTH_PULL_M. */
+const DEPTH_PULL = /* glsl */ `
+uniform float uDepthPull;
+
+vec4 pulledForward(vec4 view) {
+  vec4 clip = projectionMatrix * view;
+  vec4 near = projectionMatrix * (view + vec4(0.0, 0.0, uDepthPull, 0.0));
+  clip.z = near.z / near.w * clip.w;
+  return clip;
+}
+`;
+
 const GLYPH_VERTEX = /* glsl */ `
 attribute vec3 aPos;
 attribute vec2 aCell;
@@ -3228,7 +3262,7 @@ uniform float uSize;
 uniform float uFront;
 uniform float uNearDepth;
 uniform float uMakeup;
-
+${DEPTH_PULL}
 varying vec2 vQuad;
 varying vec2 vCell;
 varying float vAlpha;
@@ -3263,7 +3297,7 @@ void main() {
   vec4 view = viewMatrix * vec4(aPos, 1.0);
   view.xy += position.xy * uSize * aScale * makeup;
   view.z += uFront;
-  gl_Position = projectionMatrix * view;
+  gl_Position = pulledForward(view);
 }
 `;
 
@@ -3335,7 +3369,7 @@ attribute float aKind;
 
 uniform float uNow;
 uniform float uMotion;
-
+${DEPTH_PULL}
 varying vec2 vQuad;
 varying float vAlpha;
 varying float vTint;
@@ -3379,7 +3413,7 @@ void main() {
 
   vec4 view = viewMatrix * vec4(aOrigin + offset, 1.0);
   view.xy += position.xy * size;
-  gl_Position = projectionMatrix * view;
+  gl_Position = pulledForward(view);
 }
 `;
 

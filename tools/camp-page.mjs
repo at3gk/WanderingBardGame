@@ -16,12 +16,14 @@
 // camp line has been read rather than in the camp's own frame.
 import { launch, BASE_URL } from './browser.mjs';
 const SHOTS = process.env.SHOTS === '1';
-const PROFILES = [
+const ALL = [
   ['phone-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],
   ['phone-landscape', { width: 844, height: 390, isMobile: true, hasTouch: true }],
   ['tablet', { width: 820, height: 1180, isMobile: true, hasTouch: true }],
   ['desktop', { width: 1280, height: 720 }],
 ];
+// All four take over two minutes; ONLY=tablet,desktop runs a share of them.
+const PROFILES = process.env.ONLY ? ALL.filter(([n]) => process.env.ONLY.split(',').includes(n)) : ALL;
 const browser = await launch();
 let covered = 0;
 for (const [name, { width, height, ...rest }] of PROFILES) {
