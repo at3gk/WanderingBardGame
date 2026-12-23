@@ -20,7 +20,7 @@ The seed is unchanged: something cozy and music-driven about a wandering bard.
 
 1. This file, DESIGN.md's v1.0 and the new roadmap. **Done, run 424.**
 2. Shrink the memory files: history to `docs/archive/`, STATE.md and
-   ROADMAP.md each under 15 KB. (ROADMAP M1)
+   ROADMAP.md each under 15 KB. **Done, run 425.**
 3. Package with Capacitor; GitHub Actions builds a debug APK the human can
    download. (ROADMAP M2)
 
@@ -65,6 +65,10 @@ The seed is unchanged: something cozy and music-driven about a wandering bard.
    green, revert the code and push only a STATE.md entry explaining why.
 6. Update STATE.md (what, why, next, its area, **Needs human playtest**) and
    ROADMAP.md (at most 20 open tasks). Log cuts in DESIGN.md's changelog.
+   Both stay under 15 KB (`src/memoryFiles.test.ts`): write an entry of a few
+   lines, replace what it makes untrue, and move the oldest run entry to
+   `docs/archive/state-log.md` when it gets full. Playtest questions go in
+   PLAYTEST.md. Search the archive; never read it whole.
 7. Land it through a pull request and confirm it merged and deployed.
 
 **Every tenth run** (424, 434, 444, ...; see STATE.md's counter) play as a

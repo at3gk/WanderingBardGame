@@ -33,10 +33,9 @@ cd "$(mktemp -d)" && npm init -y && npm i playwright && npx playwright install c
 
 (Skip `playwright install chromium` if a browser is already reachable via
 `PLAYWRIGHT_BROWSERS_PATH` — true in this environment, where one is
-pre-installed. Point `PLAYWRIGHT_PATH` at **1.56.1**
-(`/opt/node22/lib/node_modules/playwright`) specifically — a newer copy
-fails every check on a browser-build mismatch that looks like a real
-regression.)
+pre-installed. Use the Playwright that came with it,
+`export PLAYWRIGHT_PATH=$(npm root -g)/playwright`; another version fails
+every check on a browser-build mismatch that looks like a real regression.)
 
 Then point `PLAYWRIGHT_PATH` at that install and run the scripts **in
 place**, from the repo:

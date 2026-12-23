@@ -135,9 +135,10 @@ and heavier setup than the PR gate needs.
 
 This game is developed autonomously per [CLAUDE.md](./CLAUDE.md):
 - [DESIGN.md](./DESIGN.md) — vision, core mechanic, definition of done
-- [ROADMAP.md](./ROADMAP.md) — task-by-task build plan
-- [STATE.md](./STATE.md) — current status (start at "At a glance"), the
-  run-by-run log, and what is blocked on a human
+- [ROADMAP.md](./ROADMAP.md) — what is left to build, in order
+- [STATE.md](./STATE.md) — current status, the last few runs, and what is
+  blocked on a human
+- [docs/archive/](./docs/archive) — every earlier run and task
 - [PLAYTEST.md](./PLAYTEST.md) — questions only a person can answer
 - [tools/README.md](./tools/README.md) — the headless checks, what each one
   proved, and the wrong version of each that had to be fixed first

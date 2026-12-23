@@ -1606,3 +1606,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   CUT from the queue: 341 (the willow's silhouette), because it is not what a
   new player trips on. FOLDED: 339 (`paintOrder`) into M3; 340 (tune quality
   to a real phone) into M12.
+- 2026-12-23 (run 425) — The memory files were cut to what is true now;
+  history is in `docs/archive/`. Nothing in the game changed. CUT from the open
+  questions: the v0.1 tag, a fourth forest song, art-critique wave 20, and a
+  brighter dawn road behind the bard. v1.0 needs none of them.

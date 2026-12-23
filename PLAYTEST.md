@@ -6,6 +6,58 @@ relay verdicts in a session. The next run folds answers into code.
 
 ---
 
+## Round 8 — on a phone held upright (runs 366-424, collected run 425)
+
+These sat in STATE.md, one per run, and never reached this file. **There is no
+hurry: wait for the installable app (ROADMAP M2) and answer them there.** Best
+first: the top three decide what gets built next.
+
+- [ ] **Smooth and cool?** Walk for ten minutes. Does it stutter, hitch about
+  twice a second, or get hot? Say which phone. If it stutters, set Quality to
+  low and say whether that fixed it.
+- [ ] **How long** from opening it to the first note you can play?
+- [ ] **Sound after an interruption.** Take a call or lock the phone, then come
+  back. Does the tune return? On an iPhone, does it play with the ringer off?
+- [ ] **The first fire.** It is about 13 minutes of walking away today. Would a
+  new player get there?
+
+**Busking**
+
+- [ ] Can you see each note coming in good time, and read a low C or D as it
+  reaches the barline?
+- [ ] The crowd stands all on the bard's right. Does it feel like playing to
+  people?
+- [ ] "Most of them, anyway" in the closing line: kind, or a correction?
+
+**Meetings**
+
+- [ ] Can you see the deer, owl, cat, hares or heron, clear of trees and grass?
+- [ ] Does the camera's turn toward them feel gentle? When it ends, does the
+  bard set off naturally and stay in view?
+- [ ] A long meeting stops you for 10-15 s. Company, or waiting?
+- [ ] Do mist, rain, snow, seed-fluff, glow-beetles, the first star, the moon
+  ring and the green light each look like what the line says, or like a smudge
+  on the screen? Name any that don't.
+- [ ] Does any gift feel wrong for the meeting that gave it?
+
+**Camp**
+
+- [ ] Does the turn from the road to the fire feel like arriving?
+- [ ] Do the bard and the fire read as two shapes?
+- [ ] Tonight's page waits about 14 s. Settling in, or waiting? Can you still
+  see the flame past it?
+- [ ] Tap *walk on*. Is the cut to the moonlit road gentle?
+
+**Book Two** (after the first festival)
+
+- [ ] Do *Amazing Grace*, *Oh! Susanna* and *When the Saints* match the tunes
+  as you know them?
+- [ ] Does the low B under middle C's short line look right, and is it easy to
+  tap in practice?
+- [ ] Do long titles in the songbook end in "…" with the key still showing?
+
+---
+
 ## Round 6 — the polish pass (2026-07-27)
 
 Three things that had shipped broken were fixed this session, and all
@@ -385,15 +437,3 @@ Fold answers into constants/patterns exactly like rounds 1–2.
   intervals? (would be a bug, not tuning — task 13)
 - [ ] **Phase** — backing-loop notes land *on* the markers crossing the
   hit line? (Run 28 fix, first real-device confirmation)
-
----
-
-## Still blocked on human (not playtest)
-
-- **v0.1 tag** — must be pushed from a clone with real push access (both
-  automation environments get HTTP 403 on tag refs):
-
-  ```
-  git tag -a v0.1 021410f -m "v0.1 ship — see DESIGN.md Definition of Done"
-  git push origin v0.1
-  ```
