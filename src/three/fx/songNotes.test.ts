@@ -34,6 +34,7 @@ import {
   painterlyConstant,
   paperBottomClearanceM,
   closeFan,
+  paintOrder,
   paperEdges,
   ribbonLayout,
   sideEase,
@@ -658,6 +659,21 @@ describe('ledger lines in the note atlas (run 310)', () => {
 function needsLedgerStep(step: number): boolean {
   return step <= 0 || step >= 12;
 }
+
+describe('where two heads overlap, the next note to tap is the whole one', () => {
+  const note = (state: 'travelling' | 'struck' | 'softened', hitTimeMs: number) => ({ state, hitTimeMs });
+
+  it('draws the arriving note over the ones behind it', () => {
+    const drawn = [note('travelling', 1000), note('travelling', 1326), note('travelling', 1652)].sort(paintOrder);
+    expect(drawn.map((n) => n.hitTimeMs)).toEqual([1652, 1326, 1000]);
+  });
+
+  it('drops a note underneath once it has been answered', () => {
+    const drawn = [note('softened', 700), note('struck', 1000), note('travelling', 1326), note('travelling', 1652)].sort(paintOrder);
+    expect(drawn.at(-1)).toEqual(note('travelling', 1326));
+    expect(drawn.slice(0, 2).every((n) => n.state !== 'travelling')).toBe(true);
+  });
+});
 
 describe('closing the fan on a narrow frame', () => {
   it('leaves the lane alone when the frame has room', () => {

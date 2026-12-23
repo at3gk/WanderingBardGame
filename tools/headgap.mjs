@@ -50,10 +50,9 @@ function measure() {
   // overlap can be blamed on an actual musical gap rather than guessed from
   // BPM arithmetic. `writeGlyphs` fills the signature marks first (0 for a
   // Book One song, the only book the built-in tune rotation plays), then
-  // `live`'s own Map iteration order — insertion order, which is ascending
-  // hitTimeMs since beats are harvested in order and never re-inserted — so
-  // slot (signatureLength + k) is the k-th entry of `live.values()`.
-  const liveBeats = [...notes.live.values()];
+  // `painted`, the live notes in drawing order (task 339) — so slot
+  // (signatureLength + k) is the k-th entry of `painted`.
+  const liveBeats = notes.painted;
   const signatureLength = notes.signature.length;
 
   const glyphs = [];

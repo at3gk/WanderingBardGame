@@ -649,7 +649,7 @@ lit above alpha 0.25, so a dissolved gone-by note under a fresh one isn't
 a false blob.
 
 Each measured glyph is correlated back to its own `SongBeat` (via
-`SongNotes`'s live-beats insertion order, which is ascending `hitTimeMs`),
+`SongNotes`'s `painted` list, the live notes in drawing order),
 so a reported overlap can be blamed on that pair's real musical gap in ms
 rather than guessed from BPM arithmetic — the correlation run 192 added
 after finding the residual overlap `headgap.mjs` still reports is the

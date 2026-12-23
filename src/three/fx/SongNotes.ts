@@ -1193,6 +1193,8 @@ export class SongNotes {
   /** Where in `beats` the visible window starts. Only ever moves forward. */
   private cursor = 0;
   private readonly live = new Map<number, LiveNote>();
+  /** `live` in the order it is drawn, bottom first. See `paintOrder`. */
+  private readonly painted: LiveNote[] = [];
 
   private readonly road: RoadSampler;
 
@@ -2155,7 +2157,10 @@ export class SongNotes {
       i++;
     }
 
-    for (const note of this.live.values()) {
+    this.painted.length = 0;
+    this.painted.push(...this.live.values());
+    this.painted.sort(paintOrder);
+    for (const note of this.painted) {
       if (i >= TOTAL_GLYPHS) break;
 
       const progress = scrollProgress(note, nowMs, TRAVEL_TIME_MS);
@@ -2632,6 +2637,24 @@ export function glyphEnvelope(progress: number): { alpha: number; scale: number 
     alpha: born * (CRUISE_INK + (1 - CRUISE_INK) * urgency),
     scale: (SPAWN_SCALE + (1 - SPAWN_SCALE) * grown) * (1 + (ARRIVAL_SWELL - 1) * urgency),
   };
+}
+
+/**
+ * Which of two notes is drawn first, and so underneath.
+ *
+ * The glyphs write no depth, so where two heads overlap the later one drawn
+ * wins, and notes held in hit-time order put each note under the one behind
+ * it. On a phone held upright an eighth-note pair overlaps by about half a
+ * head, and the note being asked for was the one covered (task 339). So
+ * notes already answered go to the bottom, and the rest are drawn from the
+ * far end in: the next note to tap is always whole.
+ */
+export function paintOrder(
+  a: Pick<LiveNote, 'state' | 'hitTimeMs'>,
+  b: Pick<LiveNote, 'state' | 'hitTimeMs'>,
+): number {
+  const waiting = Number(a.state === 'travelling') - Number(b.state === 'travelling');
+  return waiting || b.hitTimeMs - a.hitTimeMs;
 }
 
 /**
