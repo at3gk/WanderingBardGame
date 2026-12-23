@@ -61,7 +61,7 @@ import {
 import { buildLutData, LUT_SIZE } from './finishingGrade';
 import type { PainterlyGlobals } from './painterly';
 import { NOTATION_LAYER, notationUniforms } from './render/notationPass';
-import { isCameraCut, jitterAt, shutterFraction, type PostSettings } from './render/postSettings';
+import { isCameraCut, JITTER_PHASES, jitterAt, shutterFraction, type PostSettings } from './render/postSettings';
 import {
   BLOOM_DOWN_FRAGMENT,
   BLOOM_UP_FRAGMENT,
@@ -414,6 +414,7 @@ export class FinishingPass {
 
     // Water reflects the frame before this one.
     const g = this.globals;
+    g.uFramePhase.value = index % JITTER_PHASES;
     g.uPrevColor.value = previous.texture;
     g.uPrevDepth.value = previous.depthTexture;
     g.uPrevDepthRow.value.copy(this.depthRow);
@@ -446,7 +447,7 @@ export class FinishingPass {
     this.sun.copy(g.uSunDirection.value);
     const up = Math.min(1, Math.max(0, (this.sun.y - 0.01) / 0.1));
     occlude.uSunUp.value = up;
-    occlude.uPhase.value = index % 8;
+    occlude.uPhase.value = index % JITTER_PHASES;
     (occlude.uSunView.value as Vector3).copy(this.sun).transformDirection(camera.matrixWorldInverse);
     this.draw(renderer, this.passes.occlude, this.occlusionRaw);
     this.draw(renderer, this.passes.smooth, this.occlusion);

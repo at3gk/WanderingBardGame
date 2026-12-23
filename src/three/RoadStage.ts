@@ -354,6 +354,7 @@ export class RoadStage implements Stage {
   } | null = null;
   private readonly shown: Traveller[] = [];
   private readonly actors = new Group();
+  readonly figures = this.actors;
   private readonly notes: SongNotes;
   private readonly hud: Hud;
   private readonly hudHost: HTMLElement;

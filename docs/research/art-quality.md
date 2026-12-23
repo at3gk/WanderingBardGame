@@ -362,6 +362,12 @@ the panels are not asking for fur).
 
 ## Findings from shipped work (appended by consolidation runs)
 
+- 2026-12-23 (run 422). A shadow map's texel has to be finer than the
+  thinnest limb it draws, or the figure comes off the ground: at 11 cm the
+  bard had a coat's shadow and no legs. Give the figures a small map of their
+  own. It is sharper and cheaper, because what is left in the wide map stands
+  still and need not be redrawn every frame.
+
 - 2026-12-23 (run 421, the physically based rebuild, human-set; supersedes
   "bloom chains" under *Deliberately not recommended*). (1) In headless
   profiling the post passes were within noise; the per-pixel material maps
