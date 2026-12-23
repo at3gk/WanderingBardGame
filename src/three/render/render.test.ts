@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createPainterlyGlobals, createPainterlyMaterial } from '../painterly';
 import { buildDetailLayer, DETAIL_SIZE } from './detailMaps';
 import { isCameraCut, JITTER_PHASES, jitterAt, POST_BY_TIER, shutterFraction, SHUTTER_S } from './postSettings';
-import { DETAIL_LAYERS, SURFACES, type SurfaceName } from './surfaces';
+import { DETAIL_LAYERS, matterId, SURFACE_NAMES, SURFACES, type SurfaceName } from './surfaces';
+import { buskPitchGeometry, fallenLogGeometry, grassTuftGeometry, shrubGeometry, treeGeometry, waysideCairnGeometry } from '../world/geometry';
 
 describe('surfaces', () => {
   it('keeps every material inside physical bounds', () => {
@@ -26,6 +27,39 @@ describe('surfaces', () => {
       expect('PAINTERLY_WATER' in m.defines!).toBe(surface === 'water');
       m.dispose();
     }
+  });
+});
+
+describe('meshes merged from several materials', () => {
+  const madeOf = (geometry: { attributes: Record<string, { array: ArrayLike<number> }> }) =>
+    new Set(Array.from(geometry.attributes.aMatter.array, (id) => SURFACE_NAMES[id - 1] ?? 'own'));
+  const tree = { trunkColor: 0x664422, canopyColor: 0x448844 };
+
+  it('gives each part its own surface', () => {
+    expect(madeOf(treeGeometry('conifer', tree) as never)).toEqual(new Set(['bark', 'canopy']));
+    expect(madeOf(treeGeometry('broadleaf', tree) as never)).toEqual(new Set(['bark', 'canopy']));
+    expect(madeOf(treeGeometry('willow', tree) as never)).toEqual(new Set(['bark', 'canopy', 'frond']));
+    expect(madeOf(shrubGeometry() as never)).toEqual(new Set(['canopy']));
+    expect(madeOf(fallenLogGeometry() as never)).toEqual(new Set(['bark', 'wood']));
+    expect(madeOf(waysideCairnGeometry({ stone: 1, roof: 2 }) as never)).toEqual(new Set(['stone']));
+    const pitch = buskPitchGeometry({ timber: 1, iron: 2, cloth: 3 } as never);
+    expect(madeOf(pitch as never)).toEqual(new Set(['wood', 'iron', 'cloth']));
+    // Unlabelled plants still carry the attribute, and keep the material's own.
+    expect(madeOf(grassTuftGeometry() as never)).toEqual(new Set(['own']));
+  });
+
+  it('never mixes two surfaces in one face', () => {
+    const id = treeGeometry('willow', tree).attributes.aMatter.array;
+    for (let i = 0; i < id.length; i += 3) expect(id[i] === id[i + 1] && id[i] === id[i + 2]).toBe(true);
+  });
+
+  it('hands the shader the whole table, own surface first', () => {
+    const m = createPainterlyMaterial(createPainterlyGlobals(), { surface: 'stone', matterAttribute: true });
+    const defines = m.defines as Record<string, string | number>;
+    const rows = String(defines.MATTER_LIGHT).match(/vec4\([^)]*\)/g) ?? [];
+    expect(rows).toHaveLength(Number(defines.MATTER_ROWS));
+    expect(rows[0]).toBe(rows[matterId('stone')]);
+    m.dispose();
   });
 });
 

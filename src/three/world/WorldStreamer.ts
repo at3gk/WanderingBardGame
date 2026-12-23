@@ -2116,6 +2116,7 @@ export class WorldStreamer {
       grainScale: 0.13,
       sway: 0.2,
       swaySpeed: 1.5,
+      matterAttribute: true,
       swayAttribute: true,
       vertexColors: true,
       /*
@@ -2203,6 +2204,7 @@ export class WorldStreamer {
       baseShadeHeight: 0.3,
       vertexColors: true,
       flatShading: true,
+      matterAttribute: true,
       swayAttribute: true,
       sway: 0,
     });
@@ -2265,6 +2267,7 @@ export class WorldStreamer {
       baseShadeHeight: 0.3,
       vertexColors: true,
       flatShading: true,
+      matterAttribute: true,
       swayAttribute: true,
       sway: 0,
       fogScale: 0.28,
@@ -2412,6 +2415,7 @@ export class WorldStreamer {
         // wood breathe in unison like a single animated object.
         sway: kind === 'willow' ? 0.42 : kind === 'conifer' ? 0.1 : 0.2,
         swaySpeed: kind === 'willow' ? 0.75 : 1.15,
+        matterAttribute: true,
         swayAttribute: true,
         vertexColors: true,
         flatShading: true,

@@ -57,7 +57,7 @@ import {
   type Side,
   type Texture,
 } from 'three';
-import { DETAIL_LAYERS, SURFACES, type SurfaceName } from './render/surfaces';
+import { DETAIL_LAYERS, SURFACE_NAMES, SURFACES, type SurfaceName } from './render/surfaces';
 import { DETAIL_SLOPE_RANGE } from './render/detailMaps';
 
 /** Uniforms shared by every painterly surface in a scene. */
@@ -147,6 +147,11 @@ export interface PainterlyGlobals {
 export interface PainterlyOptions {
   /** What it is made of: roughness, metalness and detail relief. */
   surface?: SurfaceName;
+  /**
+   * Read a per-vertex `aMatter` (render/surfaces.ts `matterId`), for a mesh
+   * merged from several materials. Vertices without one keep `surface`.
+   */
+  matterAttribute?: boolean;
   /** Base albedo. Vertex colours multiply this when `vertexColors` is on. */
   color?: Color | number | string;
   /** Second albedo, mixed in by the world-space breakup noise. */
@@ -354,7 +359,22 @@ float noise31(vec3 p) {
   );
 }
 
+#ifdef PAINTERLY_MATTER_ATTRIBUTE
+  // Looked up here, not per pixel. A face never mixes two materials, so the
+  // interpolated values are constant across it.
+  attribute float aMatter;
+  const vec4 MATTER[MATTER_ROWS] = vec4[MATTER_ROWS](MATTER_LIGHT);
+  const vec2 MATTER_MAP[MATTER_ROWS] = vec2[MATTER_ROWS](MATTER_DETAIL);
+  varying vec4 vMatter;
+  varying vec2 vMatterMap;
+#endif
+
 void main() {
+  #ifdef PAINTERLY_MATTER_ATTRIBUTE
+    int matterRow = int(aMatter + 0.5);
+    vMatter = MATTER[matterRow];
+    vMatterMap = MATTER_MAP[matterRow];
+  #endif
   vec3 transformed = position;
   vec3 objectNormal = normal;
 
@@ -1314,6 +1334,23 @@ uniform float uRelief;
 uniform float uRoughness;
 uniform float uMetalness;
 uniform float uF0;
+#ifdef PAINTERLY_MATTER_ATTRIBUTE
+  varying vec4 vMatter;
+  varying vec2 vMatterMap;
+  #define M_ROUGHNESS vMatter.x
+  #define M_METALNESS vMatter.y
+  #define M_F0 vMatter.z
+  #define M_RELIEF vMatter.w
+  #define M_LAYER vMatterMap.x
+  #define M_SCALE vMatterMap.y
+#else
+  #define M_ROUGHNESS uRoughness
+  #define M_METALNESS uMetalness
+  #define M_F0 uF0
+  #define M_RELIEF uRelief
+  #define M_LAYER uDetailLayer
+  #define M_SCALE uDetailScale
+#endif
 varying vec3 vDetailPosition;
 varying vec3 vDetailNormal;
 
@@ -1383,7 +1420,7 @@ float noise21f(vec2 p) {
 #endif
 
 vec4 detailTap(vec2 uv, vec2 dx, vec2 dy) {
-  vec4 t = textureGrad(uDetailMap, vec3(uv, uDetailLayer), dx, dy);
+  vec4 t = textureGrad(uDetailMap, vec3(uv, M_LAYER), dx, dy);
   t.rg = (t.rg * 2.0 - 1.0) * DETAIL_SLOPE_RANGE;
   return t;
 }
@@ -1603,13 +1640,13 @@ void main() {
   // Ng is the form; N is the form with its material's relief on it. Terms
   // about which way a MASS faces read Ng, terms about light landing read N.
   vec3 Ng = N;
-  float roughness = uRoughness;
+  float roughness = M_ROUGHNESS;
   float cavity = 1.0;
   float reliefFade = uDetailAmount * (1.0 - smoothstep(uDetailReach * 0.4, uDetailReach, viewDepth));
-  if (reliefFade > 0.001 && uRelief > 0.0) {
+  if (reliefFade > 0.001 && M_RELIEF > 0.0) {
     vec2 matter;
-    vec3 gradient = sampleDetail(vDetailPosition * uDetailScale, vDetailNormal, matter);
-    N = bumpNormal(N, gradient * uRelief * reliefFade);
+    vec3 gradient = sampleDetail(vDetailPosition * M_SCALE, vDetailNormal, matter);
+    N = bumpNormal(N, gradient * M_RELIEF * reliefFade);
     roughness += (matter.x - 0.5) * 2.0 * reliefFade;
     cavity = mix(1.0, matter.y, reliefFade);
   }
@@ -1866,8 +1903,8 @@ void main() {
 
   // Metals have no diffuse body: what the albedo describes is their mirror.
   // A little is kept because this world's brass is old brass.
-  vec3 specularColor = mix(vec3(uF0), albedo, uMetalness);
-  albedo *= 1.0 - 0.75 * uMetalness;
+  vec3 specularColor = mix(vec3(M_F0), albedo, M_METALNESS);
+  albedo *= 1.0 - 0.75 * M_METALNESS;
 
   // --- diffuse -----------------------------------------------------------
   float ndl = dot(N, L);
@@ -2208,7 +2245,7 @@ void main() {
   // --- specular ----------------------------------------------------------
   // abs: leaves and blades are double sided and share one normal.
   float ndv = max(abs(dot(N, V)), 0.03);
-  if (uF0 > 0.0) {
+  if (M_F0 > 0.0) {
     float ndlSpec = max(ndl, 0.0);
     vec3 H = normalize(L + V);
     vec3 sunSpec = schlick(specularColor, dot(V, H))
@@ -2466,6 +2503,22 @@ void main() {
 }
 `;
 
+/** The surface table as GLSL, with the material's own surface as row 0. */
+function matterTable(own: SurfaceName): Record<string, string | number> {
+  const rows = [own, ...SURFACE_NAMES].map((name) => SURFACES[name]);
+  const glsl = (x: number) => x.toFixed(4);
+  return {
+    PAINTERLY_MATTER_ATTRIBUTE: '',
+    MATTER_ROWS: rows.length,
+    MATTER_LIGHT: rows
+      .map((s) => `vec4(${[s.roughness, s.metalness, s.f0, s.relief].map(glsl).join(', ')})`)
+      .join(', '),
+    MATTER_DETAIL: rows
+      .map((s) => `vec2(${glsl(DETAIL_LAYERS.indexOf(s.detail))}, ${glsl(s.detailScale)})`)
+      .join(', '),
+  };
+}
+
 /**
  * Create a painterly material bound to a scene's shared globals.
  *
@@ -2504,6 +2557,7 @@ export function createPainterlyMaterial(
     flatShading = false,
     fogScale = 1,
     surface = 'cloth',
+    matterAttribute = false,
   } = options;
   const matter = SURFACES[surface];
 
@@ -2513,6 +2567,7 @@ export function createPainterlyMaterial(
   if (surface === 'water') defines.PAINTERLY_WATER = '';
   if (vertexColors) defines.PAINTERLY_VERTEX_COLORS = '';
   if (groundTones > 0) defines.PAINTERLY_GROUND_TONES = '';
+  if (matterAttribute) Object.assign(defines, matterTable(surface));
   if (swayAttribute) defines.USE_SWAY_ATTRIBUTE = '';
   if (fadeAttribute) defines.USE_FADE_ATTRIBUTE = '';
   if (flatShading) defines.PAINTERLY_FLAT_SHADING = '';
