@@ -8,9 +8,9 @@ relay verdicts in a session. The next run folds answers into code.
 
 ## Round 8 — on a phone held upright (runs 366-424, collected run 425)
 
-These sat in STATE.md, one per run, and never reached this file. **There is no
-hurry: wait for the installable app (ROADMAP M2) and answer them there.** Best
-first: the top three decide what gets built next.
+These sat in STATE.md, one per run, and never reached this file. **Answer them
+on the test app**: open https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
+on an Android phone. Best first: the top three decide what gets built next.
 
 - [ ] **Smooth and cool?** Walk for ten minutes. Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Quality to

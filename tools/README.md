@@ -890,3 +890,12 @@ under the ribbon's box: task 337's target, met since run 418. Only listeners the
 model has standing are measured (two at a busk's start), so the four-slot
 geometry lives in `src/three/buskFrame.test.ts`. `SHOTS=1` writes
 `busk-<s>-<profile>.png`. Needs `vite preview` on 4173.
+
+## `android-smoke.mjs`
+
+Run 426's check of the installed Android app, run by `android.yml` on an
+emulator: no internet permission, first launch in aeroplane mode, the road
+drawn full screen, six real taps received, and the walk still there after the
+app is killed. `node tools/android-smoke.mjs <apk>` with `adb` on the path
+(Node 22 or later); it also works on a phone on USB. Prints its screenshot to
+the log. Says nothing about speed, heat, sound or feel.
