@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark from index.html's favicon and tools/make-icons.mjs, in an adaptive
+     icon's 108 dp square. Launchers show the middle 72 dp, so the ring is scaled
+     to that (r = 9/32 of 72), not to the full square. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#c98a5b"
+        android:pathData="M54,33.75a20.25,20.25 0 1,0 0,40.5a20.25,20.25 0 1,0 0,-40.5z" />
+    <path
+        android:fillColor="#e8d9c0"
+        android:pathData="M54,45a9,9 0 1,0 0,18a9,9 0 1,0 0,-18z" />
+</vector>

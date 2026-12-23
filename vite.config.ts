@@ -84,7 +84,16 @@ self.addEventListener('fetch', (event) => {
   };
 }
 
-export default defineConfig({
-  base: '/WanderingBardGame/',
-  plugins: [precacheWorker()],
-});
+/**
+ * Two builds from one codebase. The default is the web demo on GitHub Pages:
+ * served from a subfolder, cached by the worker above. `--mode app` is what
+ * Capacitor packs into the phone app: relative paths, because the app serves
+ * it from its own root, and no worker, because every file is already on the
+ * phone and a cache would only keep an old version alive after an update.
+ * It has its own folder so neither build can ship as the other.
+ */
+export default defineConfig(({ mode }) =>
+  mode === 'app'
+    ? { base: './', build: { outDir: 'dist-app' } }
+    : { base: '/WanderingBardGame/', plugins: [precacheWorker()] },
+);

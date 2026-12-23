@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The test build installs beside the store build and says which one it is. -->
+    <string name="app_name">Bard (test)</string>
+    <string name="title_activity_main">Bard (test)</string>
+</resources>

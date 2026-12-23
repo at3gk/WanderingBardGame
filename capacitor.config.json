@@ -1,0 +1,16 @@
+{
+  "appId": "io.github.at3gk.wanderingbard",
+  "appName": "Wandering Bard",
+  "webDir": "dist-app",
+  "backgroundColor": "#1a1621",
+  "zoomEnabled": false,
+  "initialFocus": true,
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "initialViewportFitValueHint": "cover"
+    },
+    "CapacitorHttp": { "disabled": true },
+    "CapacitorCookies": { "disabled": true }
+  }
+}

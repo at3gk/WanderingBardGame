@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page background in index.html: the app opens on the colour the game loads on. -->
+    <color name="plum">#1a1621</color>
+</resources>
