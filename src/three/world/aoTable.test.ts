@@ -8,7 +8,6 @@
  * A stale table is never wrong in the game (a miss bakes live), only slow,
  * so these tests are what keep the boot fast.
  */
-// @ts-expect-error node builtin: the project has no @types/node, and this is the one test that writes a file
 import { writeFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { aoKey, decodeAO, encodeAO, liveBakeCount, setAORecorder, storedAO } from './aoCache';

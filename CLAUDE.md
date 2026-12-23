@@ -22,7 +22,7 @@ The seed is unchanged: something cozy and music-driven about a wandering bard.
 2. Shrink the memory files: history to `docs/archive/`, STATE.md and
    ROADMAP.md each under 15 KB. **Done, run 425.**
 3. Package with Capacitor; GitHub Actions builds a debug APK the human can
-   download. (ROADMAP M2)
+   download. **Done, run 426.**
 
 ## Design pillars
 

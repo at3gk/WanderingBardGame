@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **425**. Next first-time-player review: run **434**.
+Run counter: **426**. Next first-time-player review: run **434**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
@@ -11,10 +11,13 @@ handoff" mean that log.
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1688 tests; about 1.06 MB of JS.
+  practice, festival, Book Two. 1691 tests; about 1.06 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
-- There is no installable app yet. That is M2, the next task.
+- There is an Android test app (run 426). Every push to main that changes more
+  than notes rebuilds it at one address:
+  https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
+  It has only ever run on an emulator.
 - Weakest things for a newcomer, found by playing run 424 at 390x844:
   1. **The staff can't really be read on a phone** (M3): a slanted ribbon about
      65 px wide, bending lines, notes covering each other, while the bottom
@@ -26,9 +29,9 @@ handoff" mean that log.
 
 ## Next
 
-**M2: Capacitor and a debug APK** (last setup step). Then M3 or M4, whichever
-is the better first piece. Setup steps run back to back by human order, so the
-"no more than two runs in one area" rule starts counting after M2.
+**M3, first piece: lay the staff out level, wide and low in portrait.** It is
+the weakest thing in the game and the teaching rests on it. Setup is finished,
+so the "no more than two runs in one area" rule counts from here.
 
 ## Needs human playtest
 
@@ -40,7 +43,7 @@ that change what gets built next:
 3. On an iPhone with the ringer off, does the tune still sound, and does sound
    come back after a call? (M6)
 
-Nothing here needs doing before the APK exists. Playing that is worth more.
+Answer them on the test app: open the address above on an Android phone.
 
 ## Blocked on human
 
@@ -96,6 +99,18 @@ Whenever convenient, one minute:
 - Safari deletes a site's saves after 7 days away unless it is on the home
   screen. The app must not rely on web storage alone (M16).
 
+**The app**
+- Two builds: `npm run build` (web, `dist`) and `npm run build:app` (phone,
+  `dist-app`, relative paths, no service worker). `IS_APP` tells them apart.
+- The Capacitor CLI needs Node 24 and this container has 22; the Android SDK
+  is blocked here too. `android.yml` in Actions is the only place the app is
+  built or run. Its job log holds the screenshot as base64 (SHOT-BEGIN).
+- `android.yml` is not a required check, and auto-merge does not wait for it.
+  Open app changes as a draft PR and mark it ready when that job is green.
+- Never change `android/app/debug.keystore` or the app id: phones would refuse
+  the update and lose the walk.
+- Download links do nothing in a web view.
+
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and must be public domain.
 - Water in a riverside meeting can't be seen from the meeting shot
@@ -118,6 +133,18 @@ Whenever convenient, one minute:
   workflow; confirm the merge and the deploy.
 
 ## Recent runs
+
+**Run 426** (2026-12-23, area: setup). **Setup step 3: an Android app to
+install.** Capacitor wraps the same game; Actions builds a debug APK and opens
+it on an emulator (`tools/android-smoke.mjs`). On the emulator
+the 4.9 MB app opened in aeroplane mode, drew the road, took taps, and kept the
+walk after being killed. *Not proven:* anything on a real phone, and the page
+drawn behind the camera cutout, since the emulator's web view (133) is too old
+to do that and shows a plum band instead (140 and later draw there). *Decided:* no permissions at all, so the
+phone itself guarantees nothing is sent; system bars hidden, so a stray thumb
+does not leave the game; portrait not locked, since tablets must work; a test
+key kept in the repo, so updates keep the walk, signing only the `.debug` app;
+keepsake and postcard rows left out of the app until M16.
 
 **Run 425** (2026-12-23, area: setup). **Setup step 2: the memory files are
 small again.** STATE.md went from 596 KB to under 10, ROADMAP.md from 685 to

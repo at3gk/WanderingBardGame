@@ -84,6 +84,11 @@ the plain notes, so the signature goes away while you record.
 
 Play it live: https://at3gk.github.io/WanderingBardGame/
 
+**On an Android phone (test app, Android 8 or later):** open
+https://github.com/at3gk/WanderingBardGame/releases/tag/android-test on the
+phone, tap `wandering-bard-test.apk`, and allow the browser to install it. It
+works offline and asks for no permissions. New builds install over the old one.
+
 See [DESIGN.md](./DESIGN.md) for the concept and the pedagogy, and
 [PLAYTEST.md](./PLAYTEST.md) if you have a child and five minutes — the one
 question this project cannot answer about itself is whether the fading
@@ -97,6 +102,7 @@ npm run dev      # local dev server with hot reload
 npm test         # Vitest — all core game logic is headless-tested
 npm run build    # type-check + production build (must stay green to deploy)
 npm run preview  # serve the production build locally
+npm run build:app  # the build the Android app packs (then: npx cap sync android, Node 24)
 ```
 
 Beyond the unit tests there is a headless harness in [`tools/`](./tools)
@@ -115,7 +121,7 @@ table is never wrong in the game, only slower: a miss bakes live.)
 
 ## Stack
 
-Three.js + TypeScript + Vite. No login, no build step beyond the above, no
+Three.js + TypeScript + Vite, with Capacitor for the phone app. No login, no build step beyond the above, no
 paid services. Audio is procedural Web Audio, defined in
 [`src/audio/manifest.ts`](./src/audio/manifest.ts).
 

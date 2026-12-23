@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wandering Bard</string>
+    <string name="title_activity_main">Wandering Bard</string>
+    <string name="package_name">io.github.at3gk.wanderingbard</string>
+    <string name="custom_url_scheme">io.github.at3gk.wanderingbard</string>
+</resources>

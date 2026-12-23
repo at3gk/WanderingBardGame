@@ -192,6 +192,7 @@ import {
   type MeetingSky,
 } from '../core/encounters';
 import { coinsInWords, describeIdleYield, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
+import { IS_APP } from '../core/appBuild';
 import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
 import { campfirePage,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
@@ -695,9 +696,14 @@ export class RoadStage implements Stage {
     this.hud.setInstrument(this.instrument().name);
     this.hud.onInstrumentChosen((id) => this.takeOut(id));
     this.hud.onSongChosen((id) => this.pinSong(id));
-    this.hud.onKeepsake((action) => this.keepsake(action));
+    // Both of these save a file with a download link, which an app's web view
+    // ignores while the journal says it worked. The app leaves the rows out
+    // until they go through the phone's share sheet (ROADMAP M16).
+    if (!IS_APP) {
+      this.hud.onKeepsake((action) => this.keepsake(action));
+      this.hud.onPostcard(() => this.pressPostcard());
+    }
     this.hud.onWalkOn(() => this.walkOn());
-    this.hud.onPostcard(() => this.pressPostcard());
     this.hud.onFreePlay(() => this.openFreePlay());
     this.hud.onImportMidi(() => this.openImportMidi());
     this.hud.onLetGo((id) => this.letTuneGo(id));

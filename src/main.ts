@@ -13,6 +13,7 @@ import { App } from './three/App';
 import { RoadStage } from './three/RoadStage';
 import type { Phase } from './core/journey';
 import { bootMark } from './core/bootMarks';
+import { IS_APP } from './core/appBuild';
 
 // Everything before this line is the bundle arriving and three.js and the
 // game's modules evaluating; the marks after it are ours (task 261).
@@ -74,8 +75,9 @@ try {
   // shell, and caching it is what makes the game load in the back of a car
   // and cold-load fast on school wifi. Production only — a worker caching
   // the dev server would serve yesterday's code forever — and registered
-  // after load so it never competes with the first paint.
-  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  // after load so it never competes with the first paint. The phone app has
+  // no worker: its files are already on the phone (vite.config.ts).
+  if ('serviceWorker' in navigator && import.meta.env.PROD && !IS_APP) {
     window.addEventListener('load', () => {
       navigator.serviceWorker
         .register(import.meta.env.BASE_URL + 'sw.js')
