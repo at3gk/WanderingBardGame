@@ -1504,3 +1504,5 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   (`render/figureShadow.ts`), sharp at the boot and softer with distance,
   and the sun's wide map is redrawn when it goes stale instead of every
   frame. The game is otherwise unchanged. NOTHING CUT.
+- 2026-12-23 (run 423, human-set) — A mesh merged from several materials now
+  says which part is which, so crowns are leaves, trunks bark and iron iron.

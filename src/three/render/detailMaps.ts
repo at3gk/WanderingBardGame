@@ -65,6 +65,29 @@ function fbm(u: number, v: number, px: number, py: number, seed: number, octaves
   return sum / total;
 }
 
+/**
+ * Leaves in clumps: one tilted dome per jittered cell, the highest one wins, so
+ * they overlap like shingles and leave dark gaps. Has no direction of its own.
+ */
+function clumps(u: number, v: number, cells: number, seed: number): number {
+  const x = u * cells;
+  const y = v * cells;
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  let top = 0;
+  for (let j = -1; j <= 1; j++) {
+    for (let i = -1; i <= 1; i++) {
+      const cx = (xi + i + cells) % cells;
+      const cy = (yi + j + cells) % cells;
+      const dx = x - (xi + i + 0.15 + 0.7 * hash(cx, cy, seed));
+      const dy = y - (yi + j + 0.15 + 0.7 * hash(cx, cy, seed + 1));
+      const tilt = (hash(cx, cy, seed + 2) - 0.5) * dx + (hash(cx, cy, seed + 3) - 0.5) * dy;
+      top = Math.max(top, 0.6 + 0.4 * hash(cx, cy, seed + 4) + tilt * 0.6 - (dx * dx + dy * dy) * 0.9);
+    }
+  }
+  return Math.min(1, top);
+}
+
 /** Height 0..1 at a texel, periodic in both axes. */
 const HEIGHT: Record<DetailLayer, (u: number, v: number) => number> = {
   soil: (u, v) => {
@@ -91,6 +114,7 @@ const HEIGHT: Record<DetailLayer, (u: number, v: number) => number> = {
   },
   smooth: (u, v) => fbm(u, v, 10, 10, 113, 2),
   leaf: (u, v) => fbm(u, v, 14, 6, 131, 3),
+  crown: (u, v) => clumps(u, v, 7, 167) * 0.4 + clumps(u, v, 22, 181) * 0.6,
   water: (u, v) => fbm(u, v, 5, 5, 149, 3),
 };
 
@@ -102,6 +126,7 @@ const ROUGHNESS_SWING: Record<DetailLayer, number> = {
   cloth: 0.12,
   smooth: 0.25,
   leaf: 0.3,
+  crown: 0.3,
   water: 0,
 };
 

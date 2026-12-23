@@ -1032,8 +1032,8 @@ export class Campfire {
     lean.rotation.x = -0.22;
     group.add(lean);
 
-    const leather = this.solid({ color: LEATHER_COLOR, colorVariant: 0x8f6c48, rim: 0.42 });
-    const strapping = this.solid({ color: STRAP_COLOR, colorVariant: 0x7a5c40, rim: 0.35 });
+    const leather = this.solid({ surface: 'leather', color: LEATHER_COLOR, colorVariant: 0x8f6c48, rim: 0.42 });
+    const strapping = this.solid({ surface: 'leather', color: STRAP_COLOR, colorVariant: 0x7a5c40, rim: 0.35 });
 
     // Two stacked tapers rather than one box: the lower one widens and the
     // upper one narrows, so the pack has a belly. This is the whole reason

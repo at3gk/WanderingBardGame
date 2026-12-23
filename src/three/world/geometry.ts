@@ -40,6 +40,7 @@
 
 import { BufferAttribute, BufferGeometry } from 'three';
 import { mulberry32, type Rand } from '../../core/rng';
+import { matterId, type SurfaceName } from '../render/surfaces';
 import { aoKey, aoRecorder, countLiveBake, storedAO } from './aoCache';
 
 /**
@@ -63,6 +64,19 @@ export function addSway(
     sway[i] = t * t * maxWeight;
   }
   geometry.setAttribute('aSway', new BufferAttribute(sway, 1));
+  // Every plant and prop ends here, so every one has the surface id its shader reads.
+  if (!geometry.attributes.aMatter) setMatter(geometry, 0);
+  return geometry;
+}
+
+function setMatter(geometry: BufferGeometry, id: number): void {
+  const count = geometry.attributes.position.count;
+  geometry.setAttribute('aMatter', new BufferAttribute(new Float32Array(count).fill(id), 1));
+}
+
+/** Say what a part is made of, for a mesh that merges several materials. */
+function made(surface: SurfaceName, geometry: BufferGeometry): BufferGeometry {
+  setMatter(geometry, matterId(surface));
   return geometry;
 }
 
@@ -71,7 +85,11 @@ function mergeGeometries(parts: BufferGeometry[]): BufferGeometry {
   // three ships a BufferGeometryUtils for this, but it lives under
   // examples/jsm and pulls in a surprising amount for what is, in our case,
   // always a handful of non-indexed geometries with identical attributes.
-  const names = ['position', 'normal', 'color', 'aSway'];
+  const names = ['position', 'normal', 'color', 'aSway', 'aMatter'];
+  // Unlabelled parts beside labelled ones read 0: the material's own surface.
+  if (parts.some((p) => p.attributes.aMatter)) {
+    for (const p of parts) if (!p.attributes.aMatter) setMatter(p, 0);
+  }
   const present = names.filter((n) => parts.every((p) => p.attributes[n] !== undefined));
   const out = new BufferGeometry();
   for (const name of present) {
@@ -1329,7 +1347,7 @@ export function shrubGeometry(seed = 23): BufferGeometry {
     const lobe = lumpDome(r, 7, 3, 0.47, 0.26, rand);
     translateY(lobe, r * 0.36 + rand() * 0.09);
     translateXZ(lobe, Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.78);
-    parts.push(paint(lobe, 0xffffff, 0.18, rand));
+    parts.push(made('canopy', paint(lobe, 0xffffff, 0.18, rand)));
   }
   const merged = mergeGeometries(parts);
   merged.computeVertexNormals();
@@ -1412,13 +1430,14 @@ export function fallenLogGeometry(seed = 29): BufferGeometry {
   const sides = mergeGeometries(bark);
   sides.computeVertexNormals();
   paintGradient(sides, 0x6e6a5c, 0xffffff, 0, radius * 2.1);
+  made('bark', sides);
 
   const ends = mergeGeometries(cuts);
   ends.computeVertexNormals();
   // Sawn or snapped timber, well above the bark's own value. Painted flat
   // rather than graded: an end grain is one plane and a gradient across it
   // would only argue with the flat shading.
-  paint(ends, 0xcbb289, 0.08, rand);
+  made('wood', paint(ends, 0xcbb289, 0.08, rand));
 
   const merged = mergeGeometries([sides, ends]);
   // Baked after the merge, not per part: the darkening worth having here is
@@ -1451,7 +1470,7 @@ export function coniferGeometry(options: TreeOptions): BufferGeometry {
   const height = 4.8 + rand() * 2.4;
   const trunkH = height * 0.22;
 
-  parts.push(paint(taperedCylinder(0.1, 0.21, trunkH * 1.4, 5, rand), options.trunkColor, 0.14, rand));
+  parts.push(made('bark', paint(taperedCylinder(0.1, 0.21, trunkH * 1.4, 5, rand), options.trunkColor, 0.14, rand)));
 
   const tiers = 4;
   for (let t = 0; t < tiers; t++) {
@@ -1464,7 +1483,7 @@ export function coniferGeometry(options: TreeOptions): BufferGeometry {
     const lean = 0.05 + rand() * 0.06;
     const leanAngle = rand() * Math.PI * 2;
     translateXZ(cone, Math.cos(leanAngle) * lean * (t + 1), Math.sin(leanAngle) * lean * (t + 1));
-    parts.push(paint(cone, options.canopyColor, 0.16, rand));
+    parts.push(made('canopy', paint(cone, options.canopyColor, 0.16, rand)));
   }
 
   const merged = mergeGeometries(parts);
@@ -1492,7 +1511,7 @@ export function broadleafGeometry(options: TreeOptions): BufferGeometry {
   const height = 4.2 + rand() * 2.4;
   const trunkH = height * 0.42;
 
-  parts.push(paint(taperedCylinder(0.13, 0.27, trunkH * 1.25, 5, rand), options.trunkColor, 0.14, rand));
+  parts.push(made('bark', paint(taperedCylinder(0.13, 0.27, trunkH * 1.25, 5, rand), options.trunkColor, 0.14, rand)));
 
   // No visible limbs. Two branches poking sideways out of the trunk under
   // the canopy read, at any distance, as legs — the tree came out looking
@@ -1541,12 +1560,12 @@ export function broadleafGeometry(options: TreeOptions): BufferGeometry {
     // that survives being seen from directly downwind of the lean.
     translateY(lobe, trunkH + radius * 0.66 + rand() * 0.35 - bias * 0.18);
     translateXZ(lobe, Math.cos(a) * spread + leanX, Math.sin(a) * spread + leanZ);
-    parts.push(paint(lobe, options.canopyColor, 0.18, rand));
+    parts.push(made('canopy', paint(lobe, options.canopyColor, 0.18, rand)));
   }
   const crown = lumpDome(1.1 + rand() * 0.28, 7, 3, 0.8, 0.2, rand);
   translateY(crown, trunkH + 1.5 + rand() * 0.35);
   translateXZ(crown, leanX, leanZ);
-  parts.push(paint(crown, options.canopyColor, 0.14, rand));
+  parts.push(made('canopy', paint(crown, options.canopyColor, 0.14, rand)));
 
   const merged = mergeGeometries(parts);
   merged.computeVertexNormals();
@@ -1585,7 +1604,7 @@ export function willowGeometry(options: TreeOptions): BufferGeometry {
   // it. The other half is the frond count below.
   const trunkH = 1.6 + rand() * 0.6;
 
-  parts.push(paint(taperedCylinder(0.17, 0.33, trunkH, 5, rand), options.trunkColor, 0.14, rand));
+  parts.push(made('bark', paint(taperedCylinder(0.17, 0.33, trunkH, 5, rand), options.trunkColor, 0.14, rand)));
   // The trunk is the first part merged, so its vertices are the first block of
   // the merged buffer. Remembering the count here is what lets the sway pass
   // at the bottom of this function tell trunk from frond without guessing from
@@ -1625,7 +1644,7 @@ export function willowGeometry(options: TreeOptions): BufferGeometry {
   const cap = lumpDome(1.42 + rand() * 0.22, 7, 3, 0.74, 0.16, rand);
   translateY(cap, trunkH + 0.75);
   translateXZ(cap, leanX, leanZ);
-  parts.push(paint(cap, options.canopyColor, 0.13, rand));
+  parts.push(made('canopy', paint(cap, options.canopyColor, 0.13, rand)));
 
   // Two rings of them. One ring leaves gaps you can see the trunk through,
   // and a curtain with gaps in it is a set of separate hanging strips —
@@ -1686,7 +1705,7 @@ export function willowGeometry(options: TreeOptions): BufferGeometry {
     const brx = tipX - sx * w * 0.66 + leanX;
     const brz = tipZ - sz * w * 0.66 + leanZ;
     parts.push(
-      paint(
+      made('frond', paint(
         fromPositions([
           tlx, top, tlz, blx, top - drop, blz, trx, top, trz,
           trx, top, trz, blx, top - drop, blz, brx, top - drop, brz,
@@ -1694,7 +1713,7 @@ export function willowGeometry(options: TreeOptions): BufferGeometry {
         options.canopyColor,
         0.12,
         rand,
-      ),
+      )),
     );
   }
 
@@ -2133,55 +2152,55 @@ export function buskPitchGeometry(options: StopMarkerOptions): BufferGeometry {
 
   const poleTwist = rand() * Math.PI * 2;
   parts.push(
-    paint(taperedCylinder(0.07, 0.115, BUSK_POLE_HEIGHT_M, 6, rand, poleTwist), options.timber, 0.1, rand),
+    made('wood', paint(taperedCylinder(0.07, 0.115, BUSK_POLE_HEIGHT_M, 6, rand, poleTwist), options.timber, 0.1, rand)),
   );
-  parts.push(paint(polyDisc(0.07, BUSK_POLE_HEIGHT_M, 6, poleTwist, true), options.timber, 0, rand));
+  parts.push(made('wood', paint(polyDisc(0.07, BUSK_POLE_HEIGHT_M, 6, poleTwist, true), options.timber, 0, rand)));
 
   const bar = box(1.42, 0.09, 0.1);
   translateY(bar, BUSK_BAR_Y);
   translateXZ(bar, (BUSK_BANNER_X + BUSK_LANTERN_X) * 0.5, 0);
-  parts.push(paint(bar, options.iron, 0.08, rand));
+  parts.push(made('iron', paint(bar, options.iron, 0.08, rand)));
 
   // A thin prism rather than a plane: the banner has to read from both ends
   // of the road, and a single quad is invisible from behind.
   const banner = box(0.86, BUSK_BANNER_H, 0.06);
   translateY(banner, BUSK_BANNER_TOP_Y - BUSK_BANNER_H);
   translateXZ(banner, BUSK_BANNER_X, 0);
-  parts.push(paint(banner, options.cloth, 0.16, rand));
+  parts.push(made('cloth', paint(banner, options.cloth, 0.16, rand)));
 
   const hangerH = BUSK_BAR_Y - (BUSK_LANTERN_Y + BUSK_LANTERN_R * 1.15);
   const hanger = box(0.035, hangerH, 0.035);
   translateY(hanger, BUSK_LANTERN_Y + BUSK_LANTERN_R * 1.15);
   translateXZ(hanger, BUSK_LANTERN_X, 0);
-  parts.push(paint(hanger, options.iron, 0.05, rand));
+  parts.push(made('iron', paint(hanger, options.iron, 0.05, rand)));
 
   const cap = pyramid(0.2, 0.16, BUSK_LANTERN_Y + BUSK_LANTERN_R * 0.9);
   translateXZ(cap, BUSK_LANTERN_X, 0);
-  parts.push(paint(cap, options.iron, 0.06, rand));
+  parts.push(made('iron', paint(cap, options.iron, 0.06, rand)));
 
   const foot = box(0.26, 0.06, 0.26);
   translateY(foot, BUSK_LANTERN_Y - BUSK_LANTERN_R * 1.4);
   translateXZ(foot, BUSK_LANTERN_X, 0);
-  parts.push(paint(foot, options.iron, 0.06, rand));
+  parts.push(made('iron', paint(foot, options.iron, 0.06, rand)));
 
   const crate = box(0.66, 0.5, 0.5);
   rotateY(crate, 0.3 + rand() * 0.5);
   translateXZ(crate, -1.02, 0.44);
-  parts.push(paint(crate, options.timber, 0.13, rand));
+  parts.push(made('wood', paint(crate, options.timber, 0.13, rand)));
 
   const stacked = box(0.42, 0.34, 0.4);
   rotateY(stacked, -0.7 + rand() * 0.5);
   translateY(stacked, 0.5);
   translateXZ(stacked, -0.92, 0.3);
-  parts.push(paint(stacked, options.timber, 0.13, rand));
+  parts.push(made('wood', paint(stacked, options.timber, 0.13, rand)));
 
   const barrelTwist = rand() * Math.PI * 2;
   const barrel = taperedCylinder(0.21, 0.25, 0.76, 8, rand, barrelTwist);
   translateXZ(barrel, 0.88, -0.55);
-  parts.push(paint(barrel, options.timber, 0.11, rand));
+  parts.push(made('wood', paint(barrel, options.timber, 0.11, rand)));
   const lid = polyDisc(0.21, 0.76, 8, barrelTwist, true);
   translateXZ(lid, 0.88, -0.55);
-  parts.push(paint(lid, options.iron, 0.06, rand));
+  parts.push(made('iron', paint(lid, options.iron, 0.06, rand)));
 
   const merged = mergeGeometries(parts);
   merged.computeVertexNormals();
@@ -2304,7 +2323,7 @@ export function waysideCairnGeometry(options: LandmarkOptions): BufferGeometry {
     paint(place(polyDisc(topR, CAIRN_MARKER_HEIGHT_M, 5, twist, true)), options.roof, 0.07, rand),
   );
 
-  const merged = mergeGeometries(parts);
+  const merged = made('stone', mergeGeometries(parts));
   merged.computeVertexNormals();
   // A cairn *is* a pile of contact shadows — five slabs stacked with their
   // edges a few centimetres apart. Half a metre of reach keeps each stone

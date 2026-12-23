@@ -1712,7 +1712,7 @@ export class Bard {
        */
       const ankle = new Group();
       ankle.position.y = -SHIN_LEN;
-      const boot = new Mesh(bootGeo, solid(colors.boots, 0.45, 0.45, 'wood'));
+      const boot = new Mesh(bootGeo, solid(colors.boots, 0.45, 0.45, 'leather'));
       boot.name = `bard-boot-${side < 0 ? 'left' : 'right'}`;
       boot.castShadow = true;
       ankle.add(boot);
@@ -1765,7 +1765,7 @@ export class Bard {
     // the instrument looks stuck on rather than carried. Leather, not the
     // belt's gold: in the belt colour it was a bright plank across the chest
     // and pulled more attention than the face.
-    const strap = new Mesh(boxPart(0.042, 0.48, 0.028, 1), solid(colors.boots, 0.45, 0.45, 'wood'));
+    const strap = new Mesh(boxPart(0.042, 0.48, 0.028, 1), solid(colors.boots, 0.45, 0.45, 'leather'));
     strap.position.set(-0.1, HIP_Y + 0.07, 0.094);
     strap.rotation.z = -0.42;
     strap.castShadow = false;
@@ -1845,7 +1845,7 @@ export class Bard {
       // inspection distance" faults named against this figure. A band that
       // overlaps both ends closes it in every pose at once, which a tuned
       // offset for one pose would not.
-      const cuff = new Mesh(boxPart(0.1, 0.062, 0.108, 0.95), solid(colors.boots, 0.4, 0.45, 'wood'));
+      const cuff = new Mesh(boxPart(0.1, 0.062, 0.108, 0.95), solid(colors.boots, 0.4, 0.45, 'leather'));
       cuff.position.y = -0.408;
       cuff.castShadow = false;
       pivot.add(arm, cuff, hand);
