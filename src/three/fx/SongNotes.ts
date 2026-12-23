@@ -1609,7 +1609,7 @@ export class SongNotes {
       this.pathZ[i] = this.scratch.z;
       if (this.scratch.y > baseY) baseY = this.scratch.y;
     }
-    this.middleY = baseY + LANE_LIFT_M;
+    this.middleY = baseY + laneLiftM(this.notationScale);
 
     // Second pass: the road's local left at each point, from its neighbours
     // rather than from a fresh sample — one road evaluation per point instead
@@ -2560,10 +2560,27 @@ export function headHalfSteps(): number {
 }
 
 /**
+ * Height of the staff's middle line above the road, at the scale the screen
+ * is drawing the notation.
+ *
+ * A small screen draws the staff up to `NOTATION_SCALE_MAX` larger, and grown
+ * about its middle line it grew *down* as much as up: on a phone held upright
+ * middle C and D arrived on top of the bard's lute (15 px in, run 420,
+ * `tools/note-clear.mjs`). So the staff grows from its foot instead. The
+ * foot is the paper's bottom edge under middle C, the songbook's lowest
+ * note, and it stays at the height a wide screen gives it. Nothing moves
+ * sideways, so a note's time and travel on screen are untouched.
+ */
+export function laneLiftM(notationScale: number): number {
+  const foot = paperEdges(0, 0).low - PAPER_FADE_BOTTOM_STEPS;
+  return LANE_LIFT_M + (MIDDLE_STEP - foot) * STEP_M * (notationScale - 1);
+}
+
+/**
  * How far above the road the paper's bottom edge floats, in metres, for a
  * tune whose lowest pitch sits at `lowestStep` — at the notation scale the
  * screen is drawing (phones draw the staff up to `NOTATION_SCALE_MAX`
- * larger, which reaches proportionally further down).
+ * larger, growing up from its foot; see `laneLiftM`).
  *
  * Exported for the test that pins the wave-3 bottom "sixth line" closed: the
  * stroke the panel counted was never the ribbon's — it was the road's dark
@@ -2573,7 +2590,7 @@ export function headHalfSteps(): number {
  */
 export function paperBottomClearanceM(lowestStep: number, notationScale = 1): number {
   const low = paperEdges(lowestStep, lowestStep).low;
-  return LANE_LIFT_M + (low - PAPER_FADE_BOTTOM_STEPS - MIDDLE_STEP) * STEP_M * notationScale;
+  return laneLiftM(notationScale) + (low - PAPER_FADE_BOTTOM_STEPS - MIDDLE_STEP) * STEP_M * notationScale;
 }
 
 /**
@@ -2627,7 +2644,7 @@ export function tightestLaneEnd(): { left: number; ahead: number; up: number } {
   return {
     left: (near + spread * sideEase(LENGTH_SHARE_HARD_MIN)) * FIT_FLOOR,
     ahead: LANE_NEAR_M + LANE_LENGTH_M * LENGTH_SHARE_HARD_MIN,
-    up: LANE_LIFT_M,
+    up: laneLiftM(NOTATION_SCALE_MAX),
   };
 }
 
