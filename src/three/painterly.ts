@@ -50,6 +50,7 @@ import {
   Matrix4,
   Vector2,
   Vector3,
+  Vector4,
   type CubeTexture,
   type DataArrayTexture,
   type IUniform,
@@ -134,6 +135,13 @@ export interface PainterlyGlobals {
   uPrevDepthRow: IUniform<Vector2>;
   /** 0 when there is no last frame to reflect. */
   uReflections: IUniform<number>;
+  /** Depth of the figures from the sun (render/figureShadow.ts). */
+  uFigureShadow: IUniform<Texture | null>;
+  uFigureMatrix: IUniform<Matrix4>;
+  /** On/off, depth range in metres, map widths per metre across and up. */
+  uFigureFrame: IUniform<Vector4>;
+  /** Which of the temporal pass's phases this frame is, for noise. */
+  uFramePhase: IUniform<number>;
 }
 
 export interface PainterlyOptions {
@@ -262,6 +270,10 @@ export function createPainterlyGlobals(): PainterlyGlobals {
     uPrevViewProjection: { value: new Matrix4() },
     uPrevDepthRow: { value: new Vector2(-1, -0.2) },
     uReflections: { value: 0 },
+    uFigureShadow: { value: null },
+    uFigureMatrix: { value: new Matrix4() },
+    uFigureFrame: { value: new Vector4() },
+    uFramePhase: { value: 0 },
   };
 }
 
@@ -1483,6 +1495,56 @@ vec3 envBrdf(vec3 f0, float rough, float ndv) {
   return f0 * ab.x + ab.y * grazing(f0);
 }
 
+uniform highp sampler2D uFigureShadow;
+uniform mat4 uFigureMatrix;
+uniform vec4 uFigureFrame;
+uniform float uFramePhase;
+
+/*
+ * The shadow of whoever is on the road: sharp where it meets the boot, wider
+ * with the distance it has travelled. Only figures are in the map, so the
+ * ground can never shadow itself here. The turning of the taps is averaged
+ * away by the temporal pass, which every tier with shadows has.
+ */
+#define FIGURE_SUN_SPREAD 0.022
+#define FIGURE_PENUMBRA_MIN 0.008
+#define FIGURE_PENUMBRA_MAX 0.12
+#define FIGURE_BIAS_M 0.02
+float figureShadow(vec3 at, vec3 normal) {
+  if (uFigureFrame.x < 0.5) return 1.0;
+  vec3 q = (uFigureMatrix * vec4(at + normal * 0.015, 1.0)).xyz * 0.5 + 0.5;
+  if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0 || q.z < 0.0) return 1.0;
+  vec2 perMetre = uFigureFrame.zw;
+  // Ground the shadow falls on is mostly past the end of the map, where empty
+  // texels read 1. Capped, they stay empty; q.z keeps the real distance.
+  float reach = min(q.z, 1.0) - FIGURE_BIAS_M / uFigureFrame.y;
+  float turn = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))
+    + uFramePhase * 0.61803) * 6.28318;
+
+  float blockers = 0.0;
+  float blockerDepth = 0.0;
+  for (int i = 0; i < 6; i++) {
+    float a = float(i) * 2.39996 + turn;
+    vec2 off = vec2(cos(a), sin(a)) * sqrt(float(i) / 6.0) * FIGURE_PENUMBRA_MAX;
+    float d = textureLod(uFigureShadow, q.xy + off * perMetre, 0.0).r;
+    if (d < reach) {
+      blockers += 1.0;
+      blockerDepth += d;
+    }
+  }
+  if (blockers < 0.5) return 1.0;
+
+  float travelled = (q.z - blockerDepth / blockers) * uFigureFrame.y;
+  float radius = clamp(travelled * FIGURE_SUN_SPREAD, FIGURE_PENUMBRA_MIN, FIGURE_PENUMBRA_MAX);
+  float lit = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) * 2.39996 + turn;
+    vec2 off = vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / 8.0) * radius;
+    lit += step(reach, textureLod(uFigureShadow, q.xy + off * perMetre, 0.0).r);
+  }
+  return lit / 8.0;
+}
+
 #ifdef PAINTERLY_WATER
 uniform highp sampler2D uPrevColor;
 uniform highp sampler2D uPrevDepth;
@@ -1842,6 +1904,7 @@ void main() {
       shadowMask
     );
   }
+  shadowMask = min(shadowMask, figureShadow(vWorldPosition, N));
 
   // Nudges the warm/cool split's edge so it does not run like a contour line.
   float wobble = (grain - 0.5) * 0.09;

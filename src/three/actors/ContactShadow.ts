@@ -25,6 +25,10 @@
  * shadow map's own shadow is back inside the footprint and a second darkening
  * would be double-counting the same occlusion.
  *
+ * Since run 422 the figure's cast shadow does reach his boots
+ * (render/figureShadow.ts); before that the map was too coarse to hold his
+ * legs. This mark is now only the sky's share, the soft dark right under him.
+ *
  * --- what it must not read as ---------------------------------------------
  *
  * A halo or a sticker. Three things keep it honest. It is DRAPED over the

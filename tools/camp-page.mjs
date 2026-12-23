@@ -37,8 +37,10 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     s.pose({ s: s.road.lengthM - 3 });
   });
   await page.waitForFunction(() => window.bard.stage.journey.phase === 'resting', null, { timeout: 60000 });
-  // Task 291: the page opens once the camp line has been read (~14 s).
-  await page.waitForFunction(() => window.bard.stage.hud.isPageOpen, null, { timeout: 60000 });
+  // Task 291: the page opens once the camp line has been read (~14 s), in game
+  // time. A software-drawn desktop frame takes longer than the game will catch
+  // up on, so the clock on the wall needs far more than that.
+  await page.waitForFunction(() => window.bard.stage.hud.isPageOpen, null, { timeout: 180000 });
   await page.waitForTimeout(6000); // the page's rows stagger in
   if (SHOTS) await page.screenshot({ path: `camp-${name}.png` });
   const r = await page.evaluate(() => {

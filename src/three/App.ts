@@ -18,6 +18,7 @@ import {
   Color,
   DirectionalLight,
   type Mesh,
+  type Object3D,
   PCFSoftShadowMap,
   PerspectiveCamera,
   Scene,
@@ -29,6 +30,7 @@ import { createPainterlyGlobals, type PainterlyGlobals } from './painterly';
 import { FinishingPass } from './finishing';
 import { createDetailTexture } from './render/detailMaps';
 import { ENV_MAX_LOD, EnvironmentLight } from './render/environment';
+import { FigureShadow, snapToTexels, SunShadowClock } from './render/figureShadow';
 import { NOTATION_LAYER } from './render/notationPass';
 import { POST_BY_TIER } from './render/postSettings';
 import { computeFixedSteps, FIXED_STEP_MS } from './fixedStep';
@@ -49,6 +51,8 @@ export interface Stage {
   readonly camera: PerspectiveCamera;
   /** The sky to light the world from, without its sun disc. */
   readonly envDome?: Mesh;
+  /** Everything that walks, for the close shadow map (render/figureShadow.ts). */
+  readonly figures?: Object3D;
   /** Fixed-step simulation. `dt` is always `FIXED_STEP_MS / 1000`. */
   update(dt: number, elapsed: number): void;
   /** Per-frame, post-simulation. Camera smoothing and anything visual-only. */
@@ -268,6 +272,10 @@ export class App {
   /** The live HDR capture of the sky that lights every material. */
   readonly environment: EnvironmentLight;
 
+  /** Null on the tier without shadow maps. */
+  private readonly figureShadow: FigureShadow | null;
+  private readonly sunShadowClock = new SunShadowClock();
+
   private stage: Stage | null = null;
   private readonly clock = new Clock();
   private accumulatorMs = 0;
@@ -324,6 +332,9 @@ export class App {
     );
     this.globals.uDetailAmount.value = 1;
     this.globals.uDetailReach.value = detailReachM;
+
+    this.figureShadow = quality.shadows ? new FigureShadow(this.globals) : null;
+    this.renderer.shadowMap.autoUpdate = false;
 
     this.sun = new DirectionalLight(0xffffff, 1);
     this.sun.castShadow = quality.shadows;
@@ -447,6 +458,7 @@ export class App {
     this.framesDrawn = n;
     if (n <= 4) bootMark(`frame${n}-prep`);
     this.lightFromSky();
+    this.castShadows(frameDt);
     this.finishing.render(this.renderer, stage.scene, stage.camera);
     // The first draws are where every material's shader gets compiled.
     if (n <= 4) bootMark(`frame${n}-draw`);
@@ -463,8 +475,35 @@ export class App {
    */
   renderFrame(scene: Scene, camera: PerspectiveCamera, samples = 1): void {
     this.lightFromSky();
+    this.castShadows(0, true);
     this.finishing.render(this.renderer, scene, camera, samples);
   }
+
+  /** Figures every frame, the standing world when its map is stale. */
+  private castShadows(dt: number, force = false): void {
+    if (!this.figureShadow || !this.stage) return;
+    if (!this.sun.castShadow) {
+      this.globals.uFigureFrame.value.x = 0;
+      return;
+    }
+    const { figures } = this.stage;
+    const changed = figures
+      ? this.figureShadow.update(this.renderer, figures, this.sunTarget)
+      : false;
+    // Without a figures group anything may be moving, so redraw every time.
+    const now = force || changed || !figures;
+    if (!this.sunShadowClock.due(this.sunTarget, this.globals.uSunDirection.value, dt, now)) return;
+    // Far enough back that the widened shadow frustum's near plane clears
+    // the tallest thing on the road even with the sun near the horizon.
+    const { heldDirection } = this.sunShadowClock;
+    const { camera, mapSize } = this.sun.shadow;
+    const at = this.sun.target.position.copy(this.sunTarget);
+    snapToTexels(at, heldDirection, (camera.right - camera.left) / mapSize.x);
+    this.sun.position.copy(at).addScaledVector(heldDirection, 170);
+    this.sun.target.updateMatrixWorld();
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+  private readonly sunTarget = new Vector3();
 
   private lightFromSky(): void {
     this.environment.update(
@@ -501,14 +540,9 @@ export class App {
     }
   }
 
-  /** Aim the sun at a world point, keeping its direction. */
+  /** Say where the sun's shadows are needed; castShadows does the rest. */
   aimSunAt(target: Vector3): void {
-    const direction = this.globals.uSunDirection.value;
-    // Far enough back that the widened shadow frustum's near plane clears
-    // the tallest thing on the road even with the sun near the horizon.
-    this.sun.position.copy(target).addScaledVector(direction, 170);
-    this.sun.target.position.copy(target);
-    this.sun.target.updateMatrixWorld();
+    this.sunTarget.copy(target);
   }
 
   dispose(): void {
@@ -519,6 +553,7 @@ export class App {
     this.stage?.dispose?.();
     this.finishing.dispose();
     this.environment.dispose();
+    this.figureShadow?.dispose();
     this.globals.uDetailMap.value?.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();

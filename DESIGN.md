@@ -1499,3 +1499,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   authored colour script and the core mechanic are unchanged. CUT: the
   three-band diffuse ramp, and water's painted-on rim highlight, which stood
   in for a reflection.
+- 2026-12-23 (run 422, human-set) — Whoever is on the road casts a shadow
+  that meets their feet: figures get a close shadow map of their own
+  (`render/figureShadow.ts`), sharp at the boot and softer with distance,
+  and the sun's wide map is redrawn when it goes stale instead of every
+  frame. The game is otherwise unchanged. NOTHING CUT.

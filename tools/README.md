@@ -637,6 +637,13 @@ Plain screenshot of the running game after a delay. For far-off states
 documented in STATE.md's process notes: temporarily shrink the relevant
 constants, build, shoot, then restore and confirm with `git diff --stat`.
 
+## `frame-cost.mjs [tier] [width] [height] [frames]`
+
+What a frame of the live loop costs while the bard walks: time, draw calls
+and triangles, shadow and post passes included. The counts are exact. The
+milliseconds are software GL and noisy, so compare two builds run one after
+the other (`BARD_URL` picks the build) and never quote them as a phone's.
+
 ## `headgap.mjs`
 
 ROADMAP task 184's instrument: wave 7 named "fused brown blobs" where
