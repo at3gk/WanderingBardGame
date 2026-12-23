@@ -49,13 +49,19 @@ executes YOUR vision — write it like you mean it.
 
 ## Git model
 
-Work directly on main. You are the only writer.
+Every run lands on main (human-set, 2026-12-23: "always push to main").
+GitHub refuses a direct `git push` to main: a repository rule wants a pull
+request with a green `test-and-build`. So landing means a PR, and this section
+is the standing permission to open one every run without asking.
 
 - Start of run: `git fetch origin && git pull --rebase origin main`.
-- End of run: push main. If the push is rejected (rare race with an
-  overlapping run), `git pull --rebase origin main`, resolve any conflict
-  yourself — prefer the remote's version of STATE/ROADMAP and re-apply your
-  entries — and push again.
+- End of run: push your `claude/...` branch, then open a PR to main:
+  `gh api repos/{owner}/{repo}/pulls -f title=... -f head=<branch> -f base=main -f body=...`.
+  `automerge.yml` squash-merges it once the check is green; nobody clicks.
+- Stay until it has merged. A pushed branch with no merged PR has not shipped,
+  and the next run will not see it. If main moved, merge origin/main into the
+  branch (for STATE/ROADMAP keep main's version and re-apply your entries),
+  and push again. If the check is red, fix it.
 - Never force-push. Never rewrite history.
 
 ## Session protocol (every run after run 0)
@@ -68,7 +74,7 @@ Work directly on main. You are the only writer.
 4. Update STATE.md (what/why/next, plus **Needs human playtest** items) and
    ROADMAP.md. You own the roadmap — reprioritize, add, and cut freely, but
    log cuts in DESIGN.md's changelog section.
-5. Commit with a clear message and push main.
+5. Commit with a clear message and land it on main (see Git model).
 
 ## Drift control
 
