@@ -49,19 +49,16 @@ executes YOUR vision — write it like you mean it.
 
 ## Git model
 
-Every run lands on main (human-set, 2026-12-23: "always push to main").
-GitHub refuses a direct `git push` to main: a repository rule wants a pull
-request with a green `test-and-build`. So landing means a PR, and this section
-is the standing permission to open one every run without asking.
+You are the only writer. Main only accepts pull requests: a direct push is
+refused, so every run lands through its own PR (human-set, 2026-12-23).
 
 - Start of run: `git fetch origin && git pull --rebase origin main`.
-- End of run: push your `claude/...` branch, then open a PR to main:
-  `gh api repos/{owner}/{repo}/pulls -f title=... -f head=<branch> -f base=main -f body=...`.
-  `automerge.yml` squash-merges it once the check is green; nobody clicks.
-- Stay until it has merged. A pushed branch with no merged PR has not shipped,
-  and the next run will not see it. If main moved, merge origin/main into the
-  branch (for STATE/ROADMAP keep main's version and re-apply your entries),
-  and push again. If the check is red, fix it.
+- End of run: push your session branch and open a pull request to main. The
+  repo's auto-merge lands it once the required `test-and-build` check passes,
+  and that deploys it. Check that it merged and the deploy succeeded.
+- If the check fails, fix it on the branch. If main moved and the PR
+  conflicts, merge origin/main into the branch, resolve it yourself (prefer
+  the remote's STATE/ROADMAP and re-apply your entries), and push again.
 - Never force-push. Never rewrite history.
 
 ## Session protocol (every run after run 0)
@@ -74,7 +71,7 @@ is the standing permission to open one every run without asking.
 4. Update STATE.md (what/why/next, plus **Needs human playtest** items) and
    ROADMAP.md. You own the roadmap — reprioritize, add, and cut freely, but
    log cuts in DESIGN.md's changelog section.
-5. Commit with a clear message and land it on main (see Git model).
+5. Commit with a clear message, push your branch and open a PR to main.
 
 ## Drift control
 
