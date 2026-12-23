@@ -643,3 +643,12 @@ note was visible 1040 ms before its beat instead of 1800, at about half its
 size. On a narrow screen every subject is paid for by another, so a camera
 change is judged first on what the player must read to play
 (`tools/note-lead.mjs`), then on what it was meant to improve.
+
+## Finding, run 424 (2026-12-23): the store track is now licensed
+
+The human set Android first, then iOS, as the goal and approved Capacitor. The
+"separate track, blocked on human" advice above is therefore out of date as to
+*building* the apps. It still holds for accounts, payment, price and
+submission. Apple's guideline 4.2 (no repackaged websites) is still a real
+risk, and is a reason to do haptics, offline, interruptions and native saves
+properly before the iOS build.

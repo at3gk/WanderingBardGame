@@ -1,5 +1,97 @@
 # DESIGN — Wandering Bard
 
+## v1.0 for mobile (human-set direction, 2026-12-23)
+
+This section is the current target and wins over anything below that
+disagrees. The rest of the file still explains the game and why it is so.
+
+**The promise.** A cozy walk you play with one thumb, on your phone, a few
+minutes at a time. Walk it for a month and you can read a line of music.
+
+**Who it is for.** Unchanged: a parent who plays it for pleasure and a child
+of five to nine it gets handed to. When they disagree, the child wins. The
+child may not read words yet, so no step may depend on reading a sentence.
+
+**Where it runs.** An installed Android app first, then iOS, held upright.
+Landscape and tablets must work, but portrait is what gets designed. It works
+fully offline. The web version is the demo and the test build.
+
+### What a player does
+
+**First minute.**
+- The road is on screen and the first note can be tapped within 5 seconds.
+- Nothing is asked first: no menu, name, permission or settings.
+- They are *shown* what to do: the first note waits at the barline until it is
+  tapped, then the tune moves. Words may repeat this, never carry it.
+- By the end they have played one phrase of a tune they know, and heard that
+  it was them playing it.
+
+**First day.**
+- One leg takes 5 to 7 minutes and ends at a campfire, in one sitting.
+- On the way: one busk or one meeting, never a crowd of new ideas.
+- Stopping halfway is safe. A call, a locked screen or a swipe away costs
+  nothing, and the walk resumes from where it was.
+- The fire says three things: what you played, that a festival is ahead, and
+  what tomorrow's road looks like. Then it lets you go.
+- At least one line of a tune has been *found* on the staff, not only tapped.
+
+**First month.**
+- Walking about three days a week, they reach the Festival of the Long Road
+  (13 legs) and play the songs they carried.
+- Most letters have faded from the notes they meet often.
+- They can name the notes from middle C to the G above the staff with no
+  letters shown. This is the claim the whole game stands on. Only a person can
+  confirm it, so until one has, we say "designed to teach", not "teaches".
+- They have a tune of their own choosing that they are learning, or one the
+  family added.
+
+### How it really teaches
+
+A tap on the walk proves timing, not reading: anyone who knows *Mary Had a
+Little Lamb* can tap it blind. So v1.0 rests on two things together:
+
+1. **The walk shows.** Position, letter and sound arrive together, hundreds of
+   times, and the letters fade. This only works if the staff can be *read* at
+   arm's length on a phone: level lines, clear spaces, notes that do not cover
+   each other. That is a teaching requirement before it is an art one.
+2. **The fire asks.** Practice, where you find the next note on a big still
+   staff, already exists behind the songbook. In v1.0 each campfire offers one
+   short line of the tune just walked, to find by thumb. It can be skipped, it
+   is never marked, and a wrong note only sounds.
+
+No new mechanic. Both exist today; v1.0 makes the first legible and brings the
+second to where players already are.
+
+### Done means
+
+All of these, on the installed Android app:
+
+- [ ] First tap counted within 5 s of a cold start on a mid-range phone.
+      (Lab stand-in: `tools/first-tap.mjs`, phone profile, first visit.)
+- [ ] On a 360-wide portrait screen, neighbouring staff lines at the barline
+      are at least 10 px apart and the next note to tap is never covered.
+- [ ] A first-time player taps in time within 30 s without reading a word.
+- [ ] A leg takes 5 to 7 minutes of steady play.
+- [ ] Every control used while walking is in the lower half of the screen and
+      at least 48 px tall. Sound can be turned off.
+- [ ] A call, lock, app switch, unplugged headphones, the back button and
+      being killed in the background each lose nothing.
+- [ ] Fully playable in aeroplane mode from the first launch.
+- [ ] Steady frame rate and no uncomfortable heat over a 20-minute walk.
+- [ ] No ads, tracking, accounts or network calls. The privacy page says so.
+- [ ] The human has played it on a real phone, and a child has reached a fire.
+- [ ] Store listing, icon, screenshots and forms ready; only the account, the
+      price and the submit button are left.
+
+iOS is done when the same list holds there.
+
+### What v1.0 leaves out
+
+New biomes, instruments, encounters, creatures and Book Two tunes; any further
+rendering work beyond faults and speed; cloud saves; multiplayer; notifications
+of any kind. There is already more game here than a new player meets in a month.
+What is weak is the first ten minutes and the staff itself.
+
 ## Concept
 
 You are a bard walking an endless road. You don't stop to fight anything or
@@ -1506,3 +1598,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   frame. The game is otherwise unchanged. NOTHING CUT.
 - 2026-12-23 (run 423, human-set) — A mesh merged from several materials now
   says which part is which, so crowns are leaves, trunks bark and iron iron.
+- 2026-12-23 (run 424, human-set) — **The game is now a phone app first.**
+  "v1.0 for mobile" at the top of this file sets the target; ROADMAP.md holds
+  20 new tasks in place of the old queue. Decided here: a leg is 5 to 7
+  minutes (roads are 1200-1800 m at 2.2 m/s, so 9 to 14 minutes today), the
+  first note waits for the player, and each fire offers one line to find.
+  CUT from the queue: 341 (the willow's silhouette), because it is not what a
+  new player trips on. FOLDED: 339 (`paintOrder`) into M3; 340 (tune quality
+  to a real phone) into M12.
