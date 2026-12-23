@@ -898,4 +898,5 @@ emulator: no internet permission, first launch in aeroplane mode, the road
 drawn full screen, six real taps received, and the walk still there after the
 app is killed. `node tools/android-smoke.mjs <apk>` with `adb` on the path
 (Node 22 or later); it also works on a phone on USB. Prints its screenshot to
-the log. Says nothing about speed, heat, sound or feel.
+the log. `COLD_STARTS=6` repeats the first launch on a wiped app; a lost
+connection reports whether the app died and what the phone logged. Says nothing about speed, heat, sound or feel.
