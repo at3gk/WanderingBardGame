@@ -129,7 +129,8 @@ behind it (warmth is earned, not ambient) carries forward as the rule that
 The standing rules for the 3D world:
 
 - **One lighting model, no exceptions.** Every solid surface runs the same
-  painterly shader. The fastest way to make low-poly 3D read as an asset pile
+  shader; since run 421 (human-set) it is physically based, and the colour
+  script below still decides what colour the light is. The fastest way to make low-poly 3D read as an asset pile
   rather than an illustration is to let two objects be lit by different rules.
 - **Shadows are coloured, never grey.** Unlit faces take a cool tint from the
   sky and a warm bounce from the ground. This single substitution is most of
@@ -141,12 +142,15 @@ The standing rules for the 3D world:
 - **The sky is the light source.** Sky, horizon, sun, fog and bounce are one
   palette moved by one call. Nothing in the world is allowed to pick its own
   light colour.
-- **Texture comes from noise in world space, not from image maps.** Assets
+- **Texture is generated, never shipped.** World-space noise for colour, and
+  since run 421 code-built normal/roughness maps for relief. Assets
   stay procedural (the CC0-or-procedural rule is unchanged, and it is also
   what keeps the bundle a fraction of the 5 MB pillar).
 - **Cream is still the notation's**, and the furniture still may not borrow
   it. That rule was a real hierarchy failure once and it is not repealed by
   a change of renderer.
+- **Post effects never touch the notes.** Temporal AA and motion blur run
+  before the staff is drawn; reduced-motion turns the blur off.
 - **Nothing flashes, nothing shakes.** Feedback is gentle: a hit blooms, a
   miss softens. There is nothing in this game that should shake a camera.
 
@@ -1487,3 +1491,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   from camp and from any meeting, so the core mechanic as written still
   describes the game. The camera's header comment now names `carry()` and
   `roundTheBack`. Bundle ~1011 kB of 5 MB. NOTHING CUT.
+- 2026-12-23 (run 421, human-set) — The rendering pipeline is physically
+  based: PBR materials with generated normal and roughness maps, light from
+  a live HDR capture of the game's own sky, real reflections on water,
+  contact shadows, temporal anti-aliasing, motion blur, bloom and light
+  shafts (`src/three/render/`, `finishing.ts`). The low-poly shapes, the
+  authored colour script and the core mechanic are unchanged. CUT: the
+  three-band diffuse ramp, and water's painted-on rim highlight, which stood
+  in for a reflection.

@@ -53,6 +53,7 @@ import {
   type ShaderMaterial,
 } from 'three';
 import { createFoliageMaterial, createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
+import type { SurfaceName } from '../render/surfaces';
 import { bakeVertexAO } from '../world/geometry';
 import type { Instrument } from '../../core/instruments';
 
@@ -1512,9 +1513,10 @@ export class Bard {
      * rather than a decision. The cloak and the hat brim, which do move,
      * declare it explicitly and ship the attribute to go with it.
      */
-    const solid = (color: number, rim = 0.5, shadowDepth = 0.45) =>
+    const solid = (color: number, rim = 0.5, shadowDepth = 0.45, surface: SurfaceName = 'cloth') =>
       this.track(
         createPainterlyMaterial(globals, {
+          surface,
           color,
           colorVariant: 0xffe0c0,
           grain: 0.3,
@@ -1543,7 +1545,8 @@ export class Bard {
      * marginally lighter hole, because the problem was the shadow, not the
      * albedo.
      */
-    const underBrim = (color: number, rim = 0.5) => solid(color, rim, 0.72);
+    const underBrim = (color: number, rim = 0.5, surface: SurfaceName = 'skin') =>
+      solid(color, rim, 0.72, surface);
 
     /**
      * The legs, which have the same problem the head has and worse.
@@ -1709,7 +1712,7 @@ export class Bard {
        */
       const ankle = new Group();
       ankle.position.y = -SHIN_LEN;
-      const boot = new Mesh(bootGeo, solid(colors.boots, 0.45));
+      const boot = new Mesh(bootGeo, solid(colors.boots, 0.45, 0.45, 'wood'));
       boot.name = `bard-boot-${side < 0 ? 'left' : 'right'}`;
       boot.castShadow = true;
       ankle.add(boot);
@@ -1762,7 +1765,7 @@ export class Bard {
     // the instrument looks stuck on rather than carried. Leather, not the
     // belt's gold: in the belt colour it was a bright plank across the chest
     // and pulled more attention than the face.
-    const strap = new Mesh(boxPart(0.042, 0.48, 0.028, 1), solid(colors.boots, 0.45));
+    const strap = new Mesh(boxPart(0.042, 0.48, 0.028, 1), solid(colors.boots, 0.45, 0.45, 'wood'));
     strap.position.set(-0.1, HIP_Y + 0.07, 0.094);
     strap.rotation.z = -0.42;
     strap.castShadow = false;
@@ -1772,6 +1775,7 @@ export class Bard {
     // Its own material with a real sway value, so the world's wind moves it.
     const cloakMaterial = this.track(
       createFoliageMaterial(globals, {
+        surface: 'cloth',
         color: colors.cloak,
         colorVariant: colors.cloakLining,
         grain: 0.45,
@@ -1826,7 +1830,7 @@ export class Bard {
       // the bard's shade side, laid on timber of nearly its own rendered
       // value, and it is the one mark in the frame that has to read as
       // *touching* something. Rim does not care where the sun is.
-      const hand = new Mesh(handGeo, solid(colors.skin, 0.82));
+      const hand = new Mesh(handGeo, solid(colors.skin, 0.82, 0.45, 'skin'));
       hand.name = `bard-hand-${side < 0 ? 'left' : 'right'}`;
       hand.position.y = -0.43;
       hand.castShadow = false;
@@ -1841,7 +1845,7 @@ export class Bard {
       // inspection distance" faults named against this figure. A band that
       // overlaps both ends closes it in every pose at once, which a tuned
       // offset for one pose would not.
-      const cuff = new Mesh(boxPart(0.1, 0.062, 0.108, 0.95), solid(colors.boots, 0.4));
+      const cuff = new Mesh(boxPart(0.1, 0.062, 0.108, 0.95), solid(colors.boots, 0.4, 0.45, 'wood'));
       cuff.position.y = -0.408;
       cuff.castShadow = false;
       pivot.add(arm, cuff, hand);
@@ -1943,7 +1947,7 @@ export class Bard {
     // facet renders as a punched hole and the pair read as a jack-o'-lantern —
     // the same fault the travellers were pulled up on, and this figure had it
     // the moment its eyes became visible at all.
-    const eyeMaterial = underBrim(0x4a3125, 0.16);
+    const eyeMaterial = underBrim(0x4a3125, 0.16, 'glass');
     const eyes: Mesh[] = [];
     for (const side of [-1, 1]) {
       const eye = new Mesh(eyeGeo, eyeMaterial);
@@ -1989,7 +1993,7 @@ export class Bard {
     // is what the critique saw. Hair belongs *behind* a face: this is inside
     // the head on every side but the back, where it still stands two
     // centimetres proud and does the job it was added for.
-    const hair = new Mesh(boxPart(0.228, 0.095, 0.222, 1.0), underBrim(colors.hair, 0.4));
+    const hair = new Mesh(boxPart(0.228, 0.095, 0.222, 1.0), underBrim(colors.hair, 0.4, 'fur'));
     hair.position.set(0, HEAD_Y + 0.165, -0.02);
     hair.castShadow = false;
     // The nape reaches down to the collar. It is the surface the player
@@ -1999,7 +2003,7 @@ export class Bard {
     // Kept inside the head's width for the same reason the hair is: at 0.235
     // widening to 1.04 it cleared the skull by three millimetres at its top,
     // which from the side is a second dark edge running down past the ear.
-    const nape = new Mesh(boxPart(0.222, 0.235, 0.078, 1.02, 1.1), underBrim(colors.hair, 0.6));
+    const nape = new Mesh(boxPart(0.222, 0.235, 0.078, 1.02, 1.1), underBrim(colors.hair, 0.6, 'fur'));
     nape.position.set(0, HEAD_Y - 0.03, -0.108);
     nape.castShadow = false;
     const hatMaterial = this.track(
@@ -2089,6 +2093,7 @@ export class Bard {
      */
     const bodyMaterial = this.track(
       createPainterlyMaterial(this.globals, {
+        surface: 'varnish',
         color,
         colorVariant: accent,
         grain: 0.28,
@@ -2126,6 +2131,7 @@ export class Bard {
         parts.dark,
         this.track(
           createPainterlyMaterial(this.globals, {
+            surface: 'wood',
             color: scaleHex(color, 0.34),
             colorVariant: scaleHex(color, 0.5),
             grain: 0.2,
@@ -2150,6 +2156,7 @@ export class Bard {
         parts.bright,
         this.track(
           createPainterlyMaterial(this.globals, {
+            surface: 'metal',
             color: accent,
             colorVariant: 0xfff0d6,
             grain: 0.12,

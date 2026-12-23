@@ -26,13 +26,20 @@
 
 import { Group, Mesh, type BufferGeometry, type ShaderMaterial } from 'three';
 import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
+import type { SurfaceName } from '../render/surfaces';
 import { boxPart } from './Bard';
 import type { StagedCreature } from './SmallCreatures';
 
 function solidFactory(globals: PainterlyGlobals, materials: ShaderMaterial[]) {
-  return (color: number, rim = 0.4, shadowDepth = 0.6) => {
+  return (
+    color: number,
+    rim = 0.4,
+    shadowDepth = 0.6,
+    surface: SurfaceName = 'fur',
+  ) => {
     const material = createPainterlyMaterial(globals, {
       color,
+      surface,
       colorVariant: 0xf0e0cc,
       grain: 0.3,
       grainScale: 1.8,
@@ -77,7 +84,7 @@ export class Owl implements StagedCreature {
     const solid = solidFactory(globals, this.materials);
     const coat = solid(0x5c4a34, 0.42);
     const face = solid(0xcdbb96, 0.55, 0.72);
-    const eye = solid(0x1c140c, 0.15, 0.4);
+    const eye = solid(0x1c140c, 0.15, 0.4, 'glass');
     const add = adder(this.body);
 
     // Body: one rounded, tapered-in mass sat flush on the ground — no legs
@@ -267,7 +274,7 @@ export class Kingfisher implements StagedCreature {
     const back = solid(0x1c8fae, 0.5);
     const breast = solid(0xc0632a, 0.4);
     const throat = solid(0xdcd3bb, 0.55, 0.65);
-    const bill = solid(0x1c140c, 0.15, 0.4);
+    const bill = solid(0x1c140c, 0.15, 0.4, 'glass');
     const leg = solid(0xb4472a, 0.2, 0.4);
     const add = adder(this.body);
 
@@ -361,7 +368,7 @@ export class Heron implements StagedCreature {
     const wing = solid(0x2c3846, 0.36);
     const pale = solid(0xc4ccd4, 0.5, 0.68);
     const dark = solid(0x22201e, 0.15, 0.4);
-    const bill = solid(0xc89a3a, 0.3, 0.5);
+    const bill = solid(0xc89a3a, 0.3, 0.5, 'varnish');
     const leg = solid(0x24282a, 0.18, 0.4);
     const add = adder(this.body);
     // Blue-grey and near-black legs on purpose (run 401): a first pass in

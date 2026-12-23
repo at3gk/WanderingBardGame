@@ -362,6 +362,15 @@ the panels are not asking for fur).
 
 ## Findings from shipped work (appended by consolidation runs)
 
+- 2026-12-23 (run 421, the physically based rebuild, human-set; supersedes
+  "bloom chains" under *Deliberately not recommended*). (1) In headless
+  profiling the post passes were within noise; the per-pixel material maps
+  were the cost. Budget the material before the bloom. (2) Relief needs a soft
+  terminator: with a hard toe on the sun response, a sun near the horizon
+  turns bumps into speckle. (3) Schlick's rise to full reflectance is wrong
+  for porous ground and leaves, and washes a field to straw with the sun
+  ahead. (4) Whatever must be read has to be drawn after temporal passes.
+
 - 2026-08-06 (runs 95-103, the finishing pass + hour-key arc): three
   facts the note didn't predict. (1) A render-target pipeline moves
   ALPHA BLENDING into linear light (three applies no tone mapping to

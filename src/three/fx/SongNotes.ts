@@ -187,6 +187,7 @@ import {
   createPainterlyMaterial,
   type PainterlyGlobals,
 } from '../painterly';
+import { NOTATION_CHUNK, NOTATION_LAYER, notationUniforms } from '../render/notationPass';
 
 /** What `currentLabelStyle()` answers — named here so the glyph code below reads. */
 type LabelStyle = ReturnType<typeof currentLabelStyle>;
@@ -1264,6 +1265,7 @@ export class SongNotes {
     // --- the ribbon -----------------------------------------------------
     this.ribbonMaterial = new ShaderMaterial({
       uniforms: {
+        ...notationUniforms,
         // The world's own light, exposed, with neither the foreground tier
         // nor the floor applied — both of those are per-fragment and live in
         // the shader. Starts neutral so a first frame drawn before the
@@ -1292,6 +1294,7 @@ export class SongNotes {
     this.ribbon.frustumCulled = false;
     this.ribbon.renderOrder = 10;
     this.ribbon.name = 'song-lane';
+    this.ribbon.layers.set(NOTATION_LAYER);
     // The ribbon is the first thing in this group to draw, which makes its
     // hook the cheapest place to pick up the two things the apparatus needs
     // from outside and is not handed: the scene's shared lighting, and the
@@ -1332,6 +1335,7 @@ export class SongNotes {
 
     this.glyphMaterial = new ShaderMaterial({
       uniforms: {
+        ...notationUniforms,
         uAtlas: { value: this.atlas },
         uCellSize: { value: [1 / ATLAS_COLS, 1 / ATLAS_ROWS] },
         uColor: { value: new Color(0xc98a4b).multiplyScalar(HEAD_INK) },
@@ -1361,6 +1365,7 @@ export class SongNotes {
     this.glyphs.frustumCulled = false;
     this.glyphs.renderOrder = 11;
     this.glyphs.name = 'song-glyphs';
+    this.glyphs.layers.set(NOTATION_LAYER);
     this.group.add(this.glyphs);
 
     // --- the burst ------------------------------------------------------
@@ -1388,6 +1393,7 @@ export class SongNotes {
 
     this.sparkMaterial = new ShaderMaterial({
       uniforms: {
+        ...notationUniforms,
         uNow: { value: 0 },
         uColor: { value: new Color(0xc98a4b) },
         uAccent: { value: new Color(0xf2c98a) },
@@ -1403,6 +1409,7 @@ export class SongNotes {
     this.sparks.frustumCulled = false;
     this.sparks.renderOrder = 12;
     this.sparks.name = 'song-sparks';
+    this.sparks.layers.set(NOTATION_LAYER);
     this.group.add(this.sparks);
   }
 
@@ -3209,6 +3216,7 @@ varying float vDepth;
 varying vec3 vWorld;
 
 ${LIGHT_CHUNK}
+${NOTATION_CHUNK}
 
 void main() {
   if (vAlpha < 0.004) discard;
@@ -3222,7 +3230,7 @@ void main() {
   float paper = 1.0 - 0.07 * (tooth * 0.6 + toothB * 0.4);
 
   vec3 color = vColor * paper * laneLight(vDepth, uFloorShare);
-  gl_FragColor = vec4(color, vAlpha);
+  gl_FragColor = vec4(color, vAlpha * notationVisible());
 
   // The two chunks every other surface in this game ends with. Without them
   // this shader would be writing a linear-space colour straight into a
@@ -3300,6 +3308,7 @@ varying float vDepth;
 varying float vLetter;
 
 ${LIGHT_CHUNK}
+${NOTATION_CHUNK}
 
 void main() {
   if (vAlpha < 0.004) discard;
@@ -3324,7 +3333,7 @@ void main() {
   // The note takes the light falling on the paper it is printed on — the
   // whole floor, not the paper's share of it, because the pitch letter is
   // what has to stay readable and the paper is what has to belong.
-  gl_FragColor = vec4(color * laneLight(vDepth, 1.0), cover * vAlpha);
+  gl_FragColor = vec4(color * laneLight(vDepth, 1.0), cover * vAlpha * notationVisible());
 
   // The two chunks the rest of the world's surfaces end with, and the reason
   // a note could not be lit before they were here.
@@ -3401,6 +3410,7 @@ void main() {
 `;
 
 const SPARK_FRAGMENT = /* glsl */ `
+${NOTATION_CHUNK}
 uniform vec3 uColor;
 uniform vec3 uAccent;
 
@@ -3414,6 +3424,6 @@ void main() {
   float halo = smoothstep(1.0, 0.2, d);
   float a = (core * core * 0.7 + halo * 0.3) * vAlpha;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(mix(uColor, uAccent, vTint), a);
+  gl_FragColor = vec4(mix(uColor, uAccent, vTint), a * notationVisible());
 }
 `;

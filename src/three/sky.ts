@@ -1084,10 +1084,17 @@ void main() {
   // bloom does not: light spills over a skyline, a sun does not.
   float sunDot = max(dot(dir, normalize(uSunDirection)), 0.0);
   float disc = smoothstep(0.995, 0.9995, sunDot) * (1.0 - ridge);
+  #ifdef SKY_CAPTURE
+    // The capture lights the world; the sun is already a light of its own.
+    // Below the horizon it holds the ground's bounce, not more sky.
+    disc = 0.0;
+    color = mix(color, uGroundBounce, smoothstep(0.02, -0.12, height));
+  #endif
   float bloom = pow(sunDot, 42.0) * 0.55 + pow(sunDot, 6.0) * 0.16;
   color += uSunColor * (disc * 0.9 + bloom);
 
   // Stars, faded in by night and by altitude so they don't sit in the fog.
+  #ifndef SKY_CAPTURE
   if (uStarness > 0.001 && ridge < 0.999) {
     vec2 grid = dir.xz / max(abs(dir.y) + 0.22, 0.06) * 34.0;
     vec2 cell = floor(grid);
@@ -1189,6 +1196,8 @@ void main() {
     color = mix(color, green, a);
   }
 
+  #endif
+
   gl_FragColor = vec4(color, 1.0);
 
   #include <tonemapping_fragment>
@@ -1198,6 +1207,8 @@ void main() {
 
 export class Sky {
   readonly mesh: Mesh;
+  /** The same sky without its sun disc, for EnvironmentLight to capture. */
+  readonly envMesh: Mesh;
   private readonly uniforms: {
     uZenith: IUniform<Color>;
     uHorizon: IUniform<Color>;
@@ -1255,6 +1266,21 @@ export class Sky {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -1000;
     this.mesh.name = 'sky';
+
+    // Shares the uniform objects, so apply() moves both at once.
+    const capture = new ShaderMaterial({
+      defines: { SKY_CAPTURE: '' },
+      uniforms: this.uniforms,
+      vertexShader: SKY_VERTEX,
+      fragmentShader: SKY_FRAGMENT,
+      side: BackSide,
+      depthWrite: false,
+      depthTest: false,
+      fog: false,
+    });
+    this.envMesh = new Mesh(this.mesh.geometry, capture);
+    this.envMesh.frustumCulled = false;
+    this.envMesh.name = 'sky-capture';
   }
 
   apply(state: SkyState, timeSeconds: number): void {
@@ -1319,5 +1345,6 @@ export class Sky {
   dispose(): void {
     this.mesh.geometry.dispose();
     (this.mesh.material as ShaderMaterial).dispose();
+    (this.envMesh.material as ShaderMaterial).dispose();
   }
 }

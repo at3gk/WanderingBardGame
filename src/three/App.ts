@@ -17,6 +17,7 @@ import {
   Clock,
   Color,
   DirectionalLight,
+  type Mesh,
   PCFSoftShadowMap,
   PerspectiveCamera,
   Scene,
@@ -26,6 +27,10 @@ import {
 } from 'three';
 import { createPainterlyGlobals, type PainterlyGlobals } from './painterly';
 import { FinishingPass } from './finishing';
+import { createDetailTexture } from './render/detailMaps';
+import { ENV_MAX_LOD, EnvironmentLight } from './render/environment';
+import { NOTATION_LAYER } from './render/notationPass';
+import { POST_BY_TIER } from './render/postSettings';
 import { computeFixedSteps, FIXED_STEP_MS } from './fixedStep';
 import { bootMark } from '../core/bootMarks';
 import { settleWithin, type Settled } from '../core/settle';
@@ -42,6 +47,8 @@ export const WARM_UP_TIMEOUT_MS = 2500;
 export interface Stage {
   readonly scene: Scene;
   readonly camera: PerspectiveCamera;
+  /** The sky to light the world from, without its sun disc. */
+  readonly envDome?: Mesh;
   /** Fixed-step simulation. `dt` is always `FIXED_STEP_MS / 1000`. */
   update(dt: number, elapsed: number): void;
   /** Per-frame, post-simulation. Camera smoothing and anything visual-only. */
@@ -258,6 +265,8 @@ export class App {
   readonly sun: DirectionalLight;
   /** Task 168: every frame leaves through this — see finishing.ts. */
   readonly finishing: FinishingPass;
+  /** The live HDR capture of the sky that lights every material. */
+  readonly environment: EnvironmentLight;
 
   private stage: Stage | null = null;
   private readonly clock = new Clock();
@@ -280,7 +289,9 @@ export class App {
     this.quality = quality;
 
     this.renderer = new WebGLRenderer({
-      antialias: quality.tier !== 'low',
+      // Only the composite's one triangle reaches the canvas; edges are the
+      // temporal pass's job (finishing.ts).
+      antialias: false,
       alpha: false,
       powerPreference: 'high-performance',
       // The sky is a full-screen gradient drawn every frame, so there is
@@ -301,12 +312,18 @@ export class App {
 
     host.appendChild(this.renderer.domElement);
 
-    // The canvas's own MSAA cannot reach an offscreen target, so the
-    // finishing pass carries its own samples — matching the `antialias`
-    // decision above: none on 'low', where it was already off.
-    this.finishing = new FinishingPass(this.renderer, quality.tier === 'low' ? 0 : 4);
-
     this.globals = createPainterlyGlobals();
+    this.finishing = new FinishingPass(this.renderer, POST_BY_TIER[quality.tier], this.globals);
+
+    this.environment = new EnvironmentLight(this.renderer);
+    this.globals.uEnvMap.value = this.environment.texture;
+    this.globals.uEnvMaxLod.value = ENV_MAX_LOD;
+    const { anisotropy, detailReachM } = POST_BY_TIER[quality.tier];
+    this.globals.uDetailMap.value = createDetailTexture(
+      Math.min(anisotropy, this.renderer.capabilities.getMaxAnisotropy()),
+    );
+    this.globals.uDetailAmount.value = 1;
+    this.globals.uDetailReach.value = detailReachM;
 
     this.sun = new DirectionalLight(0xffffff, 1);
     this.sun.castShadow = quality.shadows;
@@ -353,6 +370,9 @@ export class App {
   setStage(stage: Stage): void {
     if (this.stage && this.stage !== stage) this.stage.dispose?.();
     this.stage = stage;
+    stage.camera.layers.enable(NOTATION_LAYER);
+    if (stage.envDome) this.environment.setDome(stage.envDome);
+    this.globals.uEnvAmount.value = stage.envDome && this.environment.enabled ? 1 : 0;
     // The sun belongs to the app but has to live in whichever scene graph is
     // currently being rendered, along with its target.
     stage.scene.add(this.sun);
@@ -426,7 +446,8 @@ export class App {
     stage.render?.(this.accumulatorMs / FIXED_STEP_MS, frameDt);
     this.framesDrawn = n;
     if (n <= 4) bootMark(`frame${n}-prep`);
-    this.renderFrame(stage.scene, stage.camera);
+    this.lightFromSky();
+    this.finishing.render(this.renderer, stage.scene, stage.camera);
     // The first draws are where every material's shader gets compiled.
     if (n <= 4) bootMark(`frame${n}-draw`);
   }
@@ -436,9 +457,21 @@ export class App {
    * explicitly and then reads the canvas back (the pressed postcard) must
    * come through here, or it captures the ungraded scene — a postcard that
    * doesn't match the screen it was pressed from.
+   *
+   * It is a still: nothing of earlier frames is in it, so a tool that hides
+   * an object and reads back sees it gone. More `samples` buy smoother edges.
    */
-  renderFrame(scene: Scene, camera: PerspectiveCamera): void {
-    this.finishing.render(this.renderer, scene, camera);
+  renderFrame(scene: Scene, camera: PerspectiveCamera, samples = 1): void {
+    this.lightFromSky();
+    this.finishing.render(this.renderer, scene, camera, samples);
+  }
+
+  private lightFromSky(): void {
+    this.environment.update(
+      this.renderer,
+      this.globals.uSkyColor.value,
+      this.globals.uHorizonColor.value,
+    );
   }
 
   resize(): void {
@@ -485,6 +518,8 @@ export class App {
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.stage?.dispose?.();
     this.finishing.dispose();
+    this.environment.dispose();
+    this.globals.uDetailMap.value?.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
