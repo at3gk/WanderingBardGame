@@ -7,7 +7,7 @@ export interface PostSettings {
    * Scene size over canvas size, each axis. Physically based shading costs
    * more per pixel than what it replaced, so phones shade fewer of them: the
    * temporal pass rebuilds the detail from its jittered frames, and on low
-   * the plain upscale is the softness it always was.
+   * a single-frame anti-alias smooths what the upscale stretches.
    */
   renderScale: number;
   /** Temporal anti-aliasing and upscaling. Needs the depth texture. */

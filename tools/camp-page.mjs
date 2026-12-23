@@ -16,12 +16,16 @@
 // camp line has been read rather than in the camp's own frame.
 import { launch, BASE_URL } from './browser.mjs';
 const SHOTS = process.env.SHOTS === '1';
-const PROFILES = [
+const ALL = [
   ['phone-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],
   ['phone-landscape', { width: 844, height: 390, isMobile: true, hasTouch: true }],
   ['tablet', { width: 820, height: 1180, isMobile: true, hasTouch: true }],
   ['desktop', { width: 1280, height: 720 }],
 ];
+// ONLY=<profile,...> runs a subset. On a slow software-GL machine desktop can
+// time out waiting for the page: too few frames are drawn for the ~14 s of game
+// time it takes (run 422; the build before it did the same).
+const PROFILES = process.env.ONLY ? ALL.filter(([n]) => process.env.ONLY.split(',').includes(n)) : ALL;
 const browser = await launch();
 let covered = 0;
 for (const [name, { width, height, ...rest }] of PROFILES) {

@@ -335,6 +335,11 @@ login.
    mid-session auto-degradation — App.ts's stance against silent
    quality shifts is right, and boot detection cannot see temperature
    anyway; a hand toggle is the honest tool. Size: one run.
+   *Narrowed run 422:* the tier, scenery and effects still never change
+   mid-session, but on a detected tier the world's resolution may
+   (`render/resolution.ts`). Frame timing does see temperature, a rhythm
+   game suffers more from late frames than from a slightly softer hill,
+   and the notes stay at full resolution. A hand-picked tier is exempt.
 7. **HUD touch-target audit.** Everything tappable ≥44 pt equivalent
    (~59 CSS px at typical iPad scale is not required — 44 CSS px is the
    practical floor per the HIG's pt-to-px mapping at 1x), spacing per
@@ -643,3 +648,11 @@ note was visible 1040 ms before its beat instead of 1800, at about half its
 size. On a narrow screen every subject is paid for by another, so a camera
 change is judged first on what the player must read to play
 (`tools/note-lead.mjs`), then on what it was meant to improve.
+
+## Finding, run 422 (2026-12-23): frame time alone cannot name the culprit
+
+A web page sees when frames arrive, not why they are late. A slow GPU, a slow
+CPU and a phone capped at 30 fps to save battery look the same. So a change
+made to save GPU time has to be judged by whether it helped, and undone if it
+did not. A display that waits for its next refresh can also hide a real saving
+until there is enough of it, so the judging waits for the largest step.

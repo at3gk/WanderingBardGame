@@ -12,7 +12,10 @@
  *   shafts     sunlight through gaps, when the sun is in view
  *   composite  ACES, sRGB, the graded LUT, dither
  *
- * The low tier runs scene, bloom and composite only (postSettings.ts).
+ * The low tier runs scene, spatial, notation, bloom and composite: `spatial`
+ * is a single-frame anti-alias and upscale in place of everything temporal
+ * (postSettings.ts). The world's own size can also give a little to hold the
+ * frame rate (resolution.ts); everything after the upscale stays full size.
  *
  * Colour pipeline: three applies tone mapping and the sRGB encode only when
  * drawing to the *canvas*, so every target here holds raw linear light in
@@ -71,6 +74,7 @@ import {
   OCCLUSION_FRAGMENT,
   SCREEN_VERTEX,
   SHAFT_FRAGMENT,
+  SPATIAL_FRAGMENT,
   TEMPORAL_FRAGMENT,
   VELOCITY_FRAGMENT,
   VELOCITY_VERTEX,
@@ -123,6 +127,8 @@ class ScreenPass {
 export class FinishingPass {
   /** False only when the device cannot render to half float; see above. */
   readonly enabled: boolean;
+  /** Live frames only: multiplies the tier's renderScale. */
+  resolution = 1;
 
   private readonly screen = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private readonly lut: Data3DTexture | null = null;
@@ -145,7 +151,8 @@ export class FinishingPass {
   private readonly movers = new Scene();
   private readonly standIns: Mesh[] = [];
   private readonly standInBefore: Matrix4[] = [];
-  private readonly lastWorld = new WeakMap<Object3D, Matrix4>();
+  private readonly lastWorld = new WeakMap<Object3D, { matrix: Matrix4; seen: number }>();
+  private velocityFrame = 0;
   private velocityMaterial: ShaderMaterial | null = null;
 
   private frame = 0;
@@ -164,6 +171,8 @@ export class FinishingPass {
   private readonly forward = new Vector3();
   private readonly sun = new Vector3();
   private readonly depthRow = new Vector2();
+  private outW = 1;
+  private outH = 1;
   private readonly calmMotion: MediaQueryList | null;
 
   constructor(
@@ -202,12 +211,10 @@ export class FinishingPass {
     for (let i = 0; i < (post.temporal ? 2 : 1); i++) {
       const scene = target();
       scene.depthBuffer = true;
-      if (post.temporal) {
-        const depth = new DepthTexture(2, 2, UnsignedIntType);
-        depth.minFilter = NearestFilter;
-        depth.magFilter = NearestFilter;
-        scene.depthTexture = depth;
-      }
+      const depth = new DepthTexture(2, 2, UnsignedIntType);
+      depth.minFilter = NearestFilter;
+      depth.magFilter = NearestFilter;
+      scene.depthTexture = depth;
       this.scenes.push(scene);
     }
 
@@ -238,7 +245,14 @@ export class FinishingPass {
       { LUT_SIZE_F: `${LUT_SIZE}.0` },
     );
 
-    if (!post.temporal) return;
+    this.resolved = target();
+    if (!post.temporal) {
+      this.passes.spatial = new ScreenPass(SPATIAL_FRAGMENT, {
+        tScene: { value: this.scenes[0].texture },
+        uTexel: { value: new Vector2() },
+      });
+      return;
+    }
 
     this.velocity = target();
     this.velocity.texture.minFilter = NearestFilter;
@@ -246,7 +260,6 @@ export class FinishingPass {
     this.occlusionRaw = target();
     this.occlusion = target();
     this.history.push(target(), target());
-    this.resolved = target();
     this.shafts = target();
     this.composite.u.tShafts.value = this.shafts.texture;
 
@@ -329,9 +342,10 @@ export class FinishingPass {
     if (!this.enabled) return;
     const outW = Math.max(1, Math.floor(width * pixelRatio));
     const outH = Math.max(1, Math.floor(height * pixelRatio));
-    const w = Math.max(1, Math.round(outW * this.post.renderScale));
-    const h = Math.max(1, Math.round(outH * this.post.renderScale));
-    for (const scene of this.scenes) scene.setSize(w, h);
+    this.outW = outW;
+    this.outH = outH;
+    for (const scene of this.scenes) this.fitScene(scene, this.resolution);
+    this.resolved!.setSize(outW, outH);
 
     let bw = outW;
     let bh = outH;
@@ -342,20 +356,36 @@ export class FinishingPass {
     }
     if (!this.post.temporal) return;
 
+    for (const target of this.history) target.setSize(outW, outH);
+    this.shafts!.setSize(Math.max(1, Math.round(outW / 4)), Math.max(1, Math.round(outH / 4)));
+    (this.passes.temporal.u.uOutputSize.value as Vector2).set(outW, outH);
+    this.passes.shafts.u.uAspect.value = outW / outH;
+    this.hasHistory = false;
+    this.hasPrevious = false;
+  }
+
+  /**
+   * Size the target about to be drawn into, and what is measured against it.
+   * Only that one: when the resolution moves, last frame's picture keeps its
+   * old size, so the water still has something to reflect. The history is at
+   * output size and never notices.
+   */
+  private fitScene(target: WebGLRenderTarget, resolution: number): void {
+    const scale = this.post.renderScale * resolution;
+    const w = Math.max(1, Math.round(this.outW * scale));
+    const h = Math.max(1, Math.round(this.outH * scale));
+    target.setSize(w, h);
+    if (!this.post.temporal) {
+      (this.passes.spatial.u.uTexel.value as Vector2).set(1 / w, 1 / h);
+      return;
+    }
     const hw = Math.max(1, Math.round(w / 2));
     const hh = Math.max(1, Math.round(h / 2));
     this.velocity!.setSize(w, h);
     this.occlusionRaw!.setSize(hw, hh);
     this.occlusion!.setSize(hw, hh);
-    for (const target of this.history) target.setSize(outW, outH);
-    this.resolved!.setSize(outW, outH);
-    this.shafts!.setSize(Math.max(1, Math.round(outW / 4)), Math.max(1, Math.round(outH / 4)));
     (this.passes.occlude.u.uTexel.value as Vector2).set(1 / hw, 1 / hh);
     (this.passes.temporal.u.uSceneSize.value as Vector2).set(w, h);
-    (this.passes.temporal.u.uOutputSize.value as Vector2).set(outW, outH);
-    this.passes.shafts.u.uAspect.value = outW / outH;
-    this.hasHistory = false;
-    this.hasPrevious = false;
   }
 
   /**
@@ -368,9 +398,16 @@ export class FinishingPass {
       return;
     }
     if (!this.post.temporal) {
-      renderer.setRenderTarget(this.scenes[0]);
+      const target = this.scenes[0];
+      this.fitScene(target, still > 0 ? 1 : this.resolution);
+      const { elements } = camera.projectionMatrix;
+      this.depthRow.set(elements[10], elements[14]);
+      camera.layers.disable(NOTATION_LAYER);
+      renderer.setRenderTarget(target);
       renderer.render(scene, camera);
-      this.finish(renderer, this.scenes[0]);
+      this.draw(renderer, this.passes.spatial, this.resolved);
+      this.drawNotation(renderer, scene, camera, target);
+      this.finish(renderer, this.resolved!);
       return;
     }
     if (still > 0) {
@@ -408,6 +445,7 @@ export class FinishingPass {
     reproject.multiplyMatrices(this.before, this.nowInverse.copy(this.now).invert());
 
     const target = this.scenes[this.write];
+    this.fitScene(target, still > 0 ? 1 : this.resolution);
     const previous = this.scenes[1 - this.write];
     const p = camera.projectionMatrix.elements;
     this.depthRow.set(p[10], p[14]);
@@ -467,8 +505,30 @@ export class FinishingPass {
       still || !this.hasPrevious || this.calmMotion?.matches ? 0 : shutterFraction(frameDt);
     this.draw(renderer, this.passes.motion, this.resolved);
 
-    // --- notation, sharp
-    notationUniforms.uSceneDepth.value = target.depthTexture;
+    this.drawNotation(renderer, scene, camera, target);
+
+    // --- shafts
+    const lit = this.drawShafts(renderer, camera, up);
+    (this.composite!.u.uShaftColor.value as Color)
+      .copy(g.uSunColor.value)
+      .multiplyScalar(lit * SHAFT_STRENGTH);
+
+    this.finish(renderer, this.resolved!);
+
+    this.before.copy(this.now);
+    this.hasPrevious = true;
+    this.hasHistory = true;
+    this.write = 1 - this.write;
+  }
+
+  /** The staff and its notes, sharp, over the picture and behind the world. */
+  private drawNotation(
+    renderer: WebGLRenderer,
+    scene: Scene,
+    camera: PerspectiveCamera,
+    from: WebGLRenderTarget,
+  ): void {
+    notationUniforms.uSceneDepth.value = from.depthTexture;
     notationUniforms.uSceneDepthRow.value.copy(this.depthRow);
     notationUniforms.uNotationSize.value.set(this.resolved!.width, this.resolved!.height);
     notationUniforms.uNotationOver.value = 1;
@@ -485,19 +545,6 @@ export class FinishingPass {
     renderer.autoClear = autoClear;
     renderer.shadowMap.autoUpdate = shadows;
     notationUniforms.uNotationOver.value = 0;
-
-    // --- shafts
-    const lit = this.drawShafts(renderer, camera, up);
-    (this.composite!.u.uShaftColor.value as Color)
-      .copy(g.uSunColor.value)
-      .multiplyScalar(lit * SHAFT_STRENGTH);
-
-    this.finish(renderer, this.resolved!);
-
-    this.before.copy(this.now);
-    this.hasPrevious = true;
-    this.hasHistory = true;
-    this.write = 1 - this.write;
   }
 
   /** Bloom from the finished picture, then the display transform. */
@@ -536,14 +583,24 @@ export class FinishingPass {
    */
   private drawVelocity(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
     let count = 0;
+    this.velocityFrame++;
     scene.traverseVisible((object) => {
       const mesh = object as Mesh;
       if (!mesh.isMesh || (mesh as unknown as InstancedMesh).isInstancedMesh) return;
       const material = mesh.material as Material;
       if (Array.isArray(material) || material.transparent || !material.depthWrite) return;
-      const last = this.lastWorld.get(mesh);
-      if (!last) {
-        this.lastWorld.set(mesh, mesh.matrixWorld.clone());
+      const known = this.lastWorld.get(mesh);
+      if (!known) {
+        this.lastWorld.set(mesh, { matrix: mesh.matrixWorld.clone(), seen: this.velocityFrame });
+        return;
+      }
+      const last = known.matrix;
+      // Out of the picture last frame (a hidden creature, put down somewhere
+      // new): where it was then is not motion.
+      const fresh = known.seen !== this.velocityFrame - 1;
+      known.seen = this.velocityFrame;
+      if (fresh) {
+        last.copy(mesh.matrixWorld);
         return;
       }
       if (last.equals(mesh.matrixWorld)) return;

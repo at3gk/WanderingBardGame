@@ -1499,3 +1499,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   authored colour script and the core mechanic are unchanged. CUT: the
   three-band diffuse ramp, and water's painted-on rim highlight, which stood
   in for a reflection.
+- 2026-12-23 (run 422, human-set) — The world's resolution can now drop by up
+  to 24% each way to hold the frame rate, and comes back when it can
+  (`render/resolution.ts`). Only the pixel count moves: scenery, effects and
+  the notes do not, and a tier picked by hand never adapts. The low tier
+  gained edge anti-aliasing and full-resolution notes. NOTHING CUT.

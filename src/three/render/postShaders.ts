@@ -290,6 +290,46 @@ void main() {
 }
 `;
 
+/* ---- single-frame anti-aliasing and upscaling (low tier) ----------------- */
+
+/**
+ * FXAA along the local edge, reading the small scene and writing full size.
+ * Works on compressed light, so a lamp's edge smooths like any other.
+ */
+export const SPATIAL_FRAGMENT = /* glsl */ `
+uniform sampler2D tScene;
+/** One pixel of the scene, in uv. */
+uniform vec2 uTexel;
+varying vec2 vUv;
+const vec3 W = vec3(0.2126, 0.7152, 0.0722);
+vec3 at(vec2 uv) {
+  vec3 c = min(textureLod(tScene, uv, 0.0).rgb, vec3(24.0));
+  return c / (1.0 + dot(c, W));
+}
+void main() {
+  vec3 here = at(vUv);
+  float m = dot(here, W);
+  float nw = dot(at(vUv + vec2(-0.5, 0.5) * uTexel), W);
+  float ne = dot(at(vUv + vec2(0.5, 0.5) * uTexel), W);
+  float sw = dot(at(vUv + vec2(-0.5, -0.5) * uTexel), W);
+  float se = dot(at(vUv + vec2(0.5, -0.5) * uTexel), W);
+  float low = min(m, min(min(nw, ne), min(sw, se)));
+  float high = max(m, max(max(nw, ne), max(sw, se)));
+  vec3 c = here;
+  if (high - low > max(0.012, high * 0.08)) {
+    // Across the brightness gradient, which is along the edge.
+    vec2 along = vec2((nw + ne) - (sw + se), (nw + sw) - (ne + se));
+    float ease = max((nw + ne + sw + se) * 0.03125, 0.0078);
+    along = clamp(along / (min(abs(along.x), abs(along.y)) + ease), -6.0, 6.0) * uTexel;
+    vec3 near = 0.5 * (at(vUv - along / 6.0) + at(vUv + along / 6.0));
+    vec3 far = near * 0.5 + 0.25 * (at(vUv - along * 0.5) + at(vUv + along * 0.5));
+    float l = dot(far, W);
+    c = l < low || l > high ? near : far;
+  }
+  gl_FragColor = vec4(c / (1.0 - min(dot(c, W), 0.97)), 1.0);
+}
+`;
+
 /* ---- motion blur and sharpening ----------------------------------------- */
 
 export const MOTION_FRAGMENT = /* glsl */ `

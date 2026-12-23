@@ -65,8 +65,11 @@ try {
   (window as unknown as { bard: unknown }).bard = {
     app,
     stage,
-    pose: (options: { s?: number; dayFraction?: number; phase?: Phase | 'vista' }) =>
-      stage.pose(options),
+    pose: (options: { s?: number; dayFraction?: number; phase?: Phase | 'vista' }) => {
+      // A photograph is taken at full resolution, however slow the machine.
+      app.resolution.hold();
+      return stage.pose(options);
+    },
     describe: () => stage.describe(),
   };
 

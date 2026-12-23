@@ -31,6 +31,7 @@ import { createDetailTexture } from './render/detailMaps';
 import { ENV_MAX_LOD, EnvironmentLight } from './render/environment';
 import { NOTATION_LAYER } from './render/notationPass';
 import { POST_BY_TIER } from './render/postSettings';
+import { ResolutionGovernor } from './render/resolution';
 import { computeFixedSteps, FIXED_STEP_MS } from './fixedStep';
 import { bootMark } from '../core/bootMarks';
 import { settleWithin, type Settled } from '../core/settle';
@@ -61,12 +62,16 @@ export interface Stage {
  * Quality tiers. Picked once at boot from a cheap capability probe and
  * then *never* changed automatically mid-session: a game that silently
  * drops its own foliage density while you are looking at it is worse than
- * one that is honestly a bit slower.
+ * one that is honestly a bit slower. What may move is how many pixels the
+ * same picture is drawn with (render/resolution.ts), and only when the tier
+ * was detected rather than picked by hand.
  */
 export type QualityTier = 'low' | 'medium' | 'high';
 
 export interface QualitySettings {
   tier: QualityTier;
+  /** Detected, not picked by hand: the resolution may follow the frame rate. */
+  auto: boolean;
   pixelRatio: number;
   shadows: boolean;
   shadowMapSize: number;
@@ -121,7 +126,7 @@ function readProbe(): CapabilityProbe {
  * devices this game will actually meet — deviceMemory's absence on every
  * Apple engine already means an old iPad and a new one both read 'medium',
  * and only a real playtest can tell the two apart. No mid-session
- * auto-degradation, per the same research: this is read once at boot,
+ * change of tier, per the same research: this is read once at boot,
  * exactly like the probe it can override.
  *
  * Deliberately its own top-level key rather than riding a bookmark's — see
@@ -217,7 +222,7 @@ export function detectQuality(
   const dpr = probe.dpr;
   const tier = override ?? tierFor(probe);
 
-  const byTier: Record<QualityTier, QualitySettings> = {
+  const byTier: Record<QualityTier, Omit<QualitySettings, 'auto'>> = {
     low: {
       tier: 'low',
       pixelRatio: Math.min(dpr, 1.5),
@@ -250,7 +255,7 @@ export function detectQuality(
       viewDistance: 300,
     },
   };
-  return byTier[tier];
+  return { ...byTier[tier], auto: override === null };
 }
 
 export class App {
@@ -267,6 +272,8 @@ export class App {
   readonly finishing: FinishingPass;
   /** The live HDR capture of the sky that lights every material. */
   readonly environment: EnvironmentLight;
+  /** Trades the world's pixels for frame rate; see render/resolution.ts. */
+  readonly resolution = new ResolutionGovernor();
 
   private stage: Stage | null = null;
   private readonly clock = new Clock();
@@ -287,6 +294,7 @@ export class App {
   constructor(host: HTMLElement, quality: QualitySettings = detectQuality()) {
     this.host = host;
     this.quality = quality;
+    if (!quality.auto) this.resolution.hold();
 
     this.renderer = new WebGLRenderer({
       // Only the composite's one triangle reaches the canvas; edges are the
@@ -447,6 +455,8 @@ export class App {
     this.framesDrawn = n;
     if (n <= 4) bootMark(`frame${n}-prep`);
     this.lightFromSky();
+    this.resolution.sample(frameDt);
+    this.finishing.resolution = this.resolution.scale;
     this.finishing.render(this.renderer, stage.scene, stage.camera);
     // The first draws are where every material's shader gets compiled.
     if (n <= 4) bootMark(`frame${n}-draw`);
