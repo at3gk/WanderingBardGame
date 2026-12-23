@@ -49,13 +49,16 @@ executes YOUR vision — write it like you mean it.
 
 ## Git model
 
-Work directly on main. You are the only writer.
+You are the only writer. Main only accepts pull requests: a direct push is
+refused, so every run lands through its own PR (human-set, 2026-12-23).
 
 - Start of run: `git fetch origin && git pull --rebase origin main`.
-- End of run: push main. If the push is rejected (rare race with an
-  overlapping run), `git pull --rebase origin main`, resolve any conflict
-  yourself — prefer the remote's version of STATE/ROADMAP and re-apply your
-  entries — and push again.
+- End of run: push your session branch and open a pull request to main. The
+  repo's auto-merge lands it once the required `test-and-build` check passes,
+  and that deploys it. Check that it merged and the deploy succeeded.
+- If the check fails, fix it on the branch. If main moved and the PR
+  conflicts, merge origin/main into the branch, resolve it yourself (prefer
+  the remote's STATE/ROADMAP and re-apply your entries), and push again.
 - Never force-push. Never rewrite history.
 
 ## Session protocol (every run after run 0)
@@ -68,7 +71,7 @@ Work directly on main. You are the only writer.
 4. Update STATE.md (what/why/next, plus **Needs human playtest** items) and
    ROADMAP.md. You own the roadmap — reprioritize, add, and cut freely, but
    log cuts in DESIGN.md's changelog section.
-5. Commit with a clear message and push main.
+5. Commit with a clear message, push your branch and open a PR to main.
 
 ## Drift control
 
