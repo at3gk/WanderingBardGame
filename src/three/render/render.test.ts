@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { createPainterlyGlobals, createPainterlyMaterial } from '../painterly';
+import { buildDetailLayer, DETAIL_SIZE } from './detailMaps';
+import { isCameraCut, JITTER_PHASES, jitterAt, POST_BY_TIER, shutterFraction, SHUTTER_S } from './postSettings';
+import { DETAIL_LAYERS, SURFACES, type SurfaceName } from './surfaces';
+
+describe('surfaces', () => {
+  it('keeps every material inside physical bounds', () => {
+    for (const [name, s] of Object.entries(SURFACES)) {
+      expect(s.roughness, name).toBeGreaterThan(0.04);
+      expect(s.roughness, name).toBeLessThanOrEqual(1);
+      expect([0, 1], name).toContain(s.metalness);
+      // Real dielectrics reflect 2-5% head on.
+      expect(s.f0, name).toBeLessThanOrEqual(0.05);
+    }
+  });
+
+  it('reaches the material it is named on', () => {
+    const globals = createPainterlyGlobals();
+    for (const surface of Object.keys(SURFACES) as SurfaceName[]) {
+      const m = createPainterlyMaterial(globals, { surface });
+      expect(m.uniforms.uRoughness.value).toBe(SURFACES[surface].roughness);
+      expect(DETAIL_LAYERS[m.uniforms.uDetailLayer.value]).toBe(SURFACES[surface].detail);
+      // One capture lights everything: the uniform is shared, not copied.
+      expect(m.uniforms.uEnvMap).toBe(globals.uEnvMap);
+      expect('PAINTERLY_WATER' in m.defines!).toBe(surface === 'water');
+      m.dispose();
+    }
+  });
+});
+
+describe('detail maps', () => {
+  it.each(DETAIL_LAYERS)('%s has relief but no overall tilt', (layer) => {
+    const d = buildDetailLayer(layer);
+    const n = DETAIL_SIZE * DETAIL_SIZE;
+    let r = 0;
+    let g = 0;
+    let swing = 0;
+    for (let i = 0; i < n; i++) {
+      r += d[i * 4];
+      g += d[i * 4 + 1];
+      swing += Math.abs(d[i * 4] - 127.5);
+    }
+    // A mean slope would lean the whole world's light one way.
+    expect(Math.abs(r / n - 127.5)).toBeLessThan(1);
+    expect(Math.abs(g / n - 127.5)).toBeLessThan(1);
+    expect(swing / n).toBeGreaterThan(1);
+  });
+
+  it('wraps without a seam', () => {
+    const d = buildDetailLayer('soil');
+    const row = DETAIL_SIZE * 4;
+    let seam = 0;
+    let inner = 0;
+    for (let y = 0; y < DETAIL_SIZE; y++) {
+      seam += Math.abs(d[y * row] - d[y * row + row - 4]);
+      inner += Math.abs(d[y * row + row / 2] - d[y * row + row / 2 - 4]);
+    }
+    expect(seam).toBeLessThan(inner * 2);
+  });
+});
+
+describe('post settings', () => {
+  it('centres the jitter on the pixel', () => {
+    const all = Array.from({ length: JITTER_PHASES }, (_, i) => jitterAt(i));
+    expect(new Set(all.map(String)).size).toBe(JITTER_PHASES);
+    for (const axis of [0, 1]) {
+      expect(Math.abs(all.reduce((s, j) => s + j[axis], 0) / all.length)).toBeLessThan(0.1);
+      for (const j of all) expect(Math.abs(j[axis])).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it('blurs by time, not by frame, and never through a hitch', () => {
+    expect(shutterFraction(1 / 60) / 60).toBeCloseTo(SHUTTER_S);
+    expect(shutterFraction(1 / 30) / 30).toBeCloseTo(SHUTTER_S);
+    expect(shutterFraction(1 / 240)).toBe(1);
+    expect(shutterFraction(0.5)).toBe(0);
+    expect(shutterFraction(0)).toBe(0);
+  });
+
+  it('drops history on a cut and keeps it on a walk', () => {
+    expect(isCameraCut(0.05, 0.9999)).toBe(false);
+    expect(isCameraCut(40, 1)).toBe(true);
+    expect(isCameraCut(0, 0.2)).toBe(true);
+  });
+
+  it('asks nothing of the low tier that needs depth', () => {
+    const low = POST_BY_TIER.low;
+    expect(low.temporal || low.reflections).toBe(false);
+    expect(low.aoSamples + low.contactSteps + low.motionBlurTaps + low.shaftTaps).toBe(0);
+  });
+});

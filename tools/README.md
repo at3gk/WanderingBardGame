@@ -19,6 +19,11 @@ several of the *lessons* in those old checks (frame-rate-independent
 assertions, sampling from the trigger frame, treating a failing check as a
 claim about the check first) still apply to whatever gets written here next.
 
+**Stills and live frames** (run 421): `app.renderFrame(scene, camera)` draws a
+still that uses no earlier frame, so hide/re-render/read-back works as it always
+did. The game's own loop accumulates over time; below about 10 fps (software GL)
+moving edges in a live screenshot look rougher than they do at 60.
+
 ## Setup
 
 ```bash

@@ -50,6 +50,7 @@ export class Hares implements StagedCreature {
     const solid = (color: number, rim: number, shadowDepth = 0.6) => {
       const material = createPainterlyMaterial(globals, {
         color,
+        surface: 'fur',
         colorVariant: 0xf0e0cc,
         grain: 0.3,
         grainScale: 1.8,

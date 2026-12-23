@@ -292,6 +292,7 @@ export class FestivalGrounds {
   private solid(options: PainterlyOptions): ShaderMaterial {
     return this.track(
       createPainterlyMaterial(this.globals, {
+        surface: 'wood',
         grain: 0.35,
         grainScale: 1.6,
         rim: 0.4,
@@ -456,7 +457,7 @@ export class FestivalGrounds {
     const capGeometry = this.keep(translatedY(taperedBox(0.19, 0.1, 0.19, 0.22, 0.22), 0.075));
     const capMesh = new InstancedMesh(
       capGeometry,
-      this.solid({ color: LANTERN_METAL, colorVariant: 0x6d6053, rim: 0.5, grain: 0.3 }),
+      this.solid({ surface: 'metal', color: LANTERN_METAL, colorVariant: 0x6d6053, rim: 0.5, grain: 0.3 }),
       this.lanterns.length,
     );
     capMesh.castShadow = false;
@@ -468,6 +469,7 @@ export class FestivalGrounds {
     const glassMesh = new InstancedMesh(
       glassGeometry,
       this.solid({
+        surface: 'glass',
         color: 0xffc25e,
         colorVariant: 0xffe0a8,
         emissive: 0xffb347,
@@ -581,6 +583,7 @@ export class FestivalGrounds {
     // whoever is on the boards rather than in front of them.
     const poleGeometry = this.keep(taperedBox(0.09, STAGE_POLE_H_M, 0.09, 0.72));
     const bannerCloth = this.solid({
+      surface: 'cloth',
       color: mixColor(AWNING_CANVAS, palette.accent, BANNER_MIX),
       colorVariant: palette.accentAlt,
       rim: 0.55,
@@ -677,6 +680,7 @@ export class FestivalGrounds {
       const awning = new Mesh(
         this.keep(taperedBox(width + 0.22, 0.06, awningLength)),
         this.solid({
+          surface: 'cloth',
           color: mixColor(AWNING_CANVAS, palette.accent, AWNING_MIX[i % AWNING_MIX.length]),
           colorVariant: mixColor(AWNING_CANVAS, palette.accentAlt, 0.3),
           rim: 0.5,

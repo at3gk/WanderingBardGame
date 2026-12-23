@@ -323,6 +323,7 @@ export class RoadStage implements Stage {
   private readonly app: App;
   private readonly rig: CameraRig;
   private readonly sky = new Sky();
+  readonly envDome = this.sky.envMesh;
   private world: WorldStreamer;
   private readonly bard: Bard;
   /** The bard's grounded contact mark. See ContactShadow. */
@@ -2751,7 +2752,7 @@ export class RoadStage implements Stage {
       return;
     }
 
-    this.app.renderFrame(this.scene, this.camera);
+    this.app.renderFrame(this.scene, this.camera, 8);
     const pixels = new Uint8Array(w * h * 4);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
 

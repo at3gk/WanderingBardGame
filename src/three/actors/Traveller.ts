@@ -33,6 +33,7 @@
 
 import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D, type ShaderMaterial } from 'three';
 import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
+import type { SurfaceName } from '../render/surfaces';
 import { boxPart, faceMarkGeometry } from './Bard';
 
 /** Move a colour's value without moving its hue. */
@@ -279,8 +280,14 @@ export class Traveller {
     this.group.name = `traveller-${kind}`;
 
     const palette = PALETTES[kind];
-    const solid = (color: number, rim = 0.4, shadowDepth = 0.55) => {
+    const solid = (
+      color: number,
+      rim = 0.4,
+      shadowDepth = 0.55,
+      surface: SurfaceName = 'cloth',
+    ) => {
       const material = createPainterlyMaterial(globals, {
+        surface,
         color,
         colorVariant: 0xf0e0cc,
         grain: 0.3,
@@ -314,10 +321,10 @@ export class Traveller {
      * are what put light back on a face that no `dot(N,L)` term will ever
      * reach at this hour.
      */
-    const skin = solid(palette.skin, 0.72, 0.72);
+    const skin = solid(palette.skin, 0.72, 0.72, 'skin');
     const crown = solid(palette.crown, 0.45);
-    const carried = solid(carriedTone(palette.cloth, palette.carried), 0.4);
-    const seat = solid(palette.seat ?? palette.carried, 0.4);
+    const carried = solid(carriedTone(palette.cloth, palette.carried), 0.4, 0.55, 'wood');
+    const seat = solid(palette.seat ?? palette.carried, 0.4, 0.55, 'wood');
     /**
      * Eyes. Two dark facets, and they are the whole difference between a
      * figure and a prop at the distance these are seen.
@@ -327,7 +334,7 @@ export class Traveller {
      * traveller in shade keeps a warm dark face rather than gaining two
      * punched holes.
      */
-    const gaze = solid(scaleHex(palette.skin, 0.24), 0.14);
+    const gaze = solid(scaleHex(palette.skin, 0.24), 0.14, 0.55, 'glass');
 
     const add = (geometry: BufferGeometry, material: ShaderMaterial, x: number, y: number, z: number) => {
       const mesh = new Mesh(geometry, material);
@@ -375,7 +382,7 @@ export class Traveller {
        * comment already makes, applied to the one face that sits inside a
        * hood. The hood, shawl and every palette value are untouched.
        */
-      const faceSkin = solid(palette.skin, 0.85, 0.8);
+      const faceSkin = solid(palette.skin, 0.85, 0.8, 'skin');
       const face = add(boxPart(0.12, 0.1, 0.06, 0.95), faceSkin, 0, 0.725, 0.092);
       // The same rounded eye the standing kinds get, and set further proud:
       // at z 0.106 on a face whose front is at 0.110 these stood two

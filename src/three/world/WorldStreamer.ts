@@ -2034,6 +2034,7 @@ export class WorldStreamer {
     // every difference between a village oak and a riverside willow, which
     // is what keeps this at three shader programs instead of thirty.
     this.terrainMaterial = createPainterlyMaterial(globals, {
+      surface: 'soil',
       color: 0xffffff,
       colorVariant: 0xd8c98f,
       grain: 0.55,
@@ -2192,6 +2193,7 @@ export class WorldStreamer {
     });
 
     this.solidMaterial = createPainterlyMaterial(globals, {
+      surface: 'stone',
       color: 0xffffff,
       colorVariant: 0xbfae94,
       grain: 0.6,
@@ -2221,6 +2223,7 @@ export class WorldStreamer {
      * air as the ridge it stands on while holding a value step against it.
      */
     this.landmarkMaterial = createPainterlyMaterial(globals, {
+      surface: 'stone',
       color: 0xffffff,
       colorVariant: 0xbfae94,
       grain: 0.6,
@@ -2252,6 +2255,7 @@ export class WorldStreamer {
      * from far away, and they should not disagree about anything else.
      */
     this.dressingMaterial = createPainterlyMaterial(globals, {
+      surface: 'wood',
       color: 0xffffff,
       colorVariant: 0xbfae94,
       grain: 0.6,
@@ -2281,6 +2285,7 @@ export class WorldStreamer {
      * at 120 m, and haze at the scenery's rate would take most of them.
      */
     this.lanternMaterial = createPainterlyMaterial(globals, {
+      surface: 'glass',
       color: 0xffca88,
       colorVariant: 0xffab5c,
       grain: 0.18,
@@ -2313,6 +2318,7 @@ export class WorldStreamer {
      * grey monument is that its top wanders while its root does not.
      */
     this.smokeMaterial = createPainterlyMaterial(globals, {
+      surface: 'vapour',
       color: 0xffffff,
       colorVariant: 0xe8e2d8,
       grain: 0.3,
@@ -2358,6 +2364,7 @@ export class WorldStreamer {
      * to sit on.
      */
     this.waterMaterial = createPainterlyMaterial(globals, {
+      surface: 'water',
       color: 0xffffff,
       colorVariant: 0xdce8ee,
       grain: 0.24,
@@ -2371,7 +2378,10 @@ export class WorldStreamer {
       // mistake the rim term's own comment in `painterly.ts` records being
       // made with grass, for the same reason: a thing seen edge-on has no
       // edge. Turned down until it reads as sheen rather than as light.
-      rim: 0.28,
+      //
+      // Now 0: run 421 gave water a real mirror (Fresnel against the sky
+      // capture and the last frame), and the rim was standing in for it.
+      rim: 0,
       rimPower: 1.5,
       vertexColors: true,
       flatShading: false,
@@ -3622,7 +3632,12 @@ export class WorldStreamer {
       });
     }
 
-    const material = kind.material === 'foliage' ? this.foliageMaterial : this.solidMaterial;
+    // Standing water reflects the way the river does.
+    const material = kind.skyLit
+      ? this.waterMaterial
+      : kind.material === 'foliage'
+        ? this.foliageMaterial
+        : this.solidMaterial;
     const meshes: InstancedMesh[] = [];
     for (let v = 0; v < variants; v++) {
       const list = buckets[v];
