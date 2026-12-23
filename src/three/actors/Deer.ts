@@ -55,6 +55,8 @@ export class Deer {
         rim,
         rimPower: 2.1,
         bandSoftness: 0.09,
+        surface: 'skin',
+        detailSpace: 'local',
         flatShading: true,
         swayAttribute: false,
         sway: 0,

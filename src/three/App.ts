@@ -17,6 +17,7 @@ import {
   Clock,
   Color,
   DirectionalLight,
+  type Mesh,
   PCFSoftShadowMap,
   PerspectiveCamera,
   Scene,
@@ -24,8 +25,10 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { createPainterlyGlobals, type PainterlyGlobals } from './painterly';
-import { FinishingPass } from './finishing';
+import { createPainterlyGlobals, setMaterialQuality, type PainterlyGlobals, type SurfaceDetail } from './painterly';
+import { FinishingPass, type FrameSubjects } from './finishing';
+import { SkyEnvironment } from './environment';
+import { postSettingsFor } from './post/settings';
 import { computeFixedSteps, FIXED_STEP_MS } from './fixedStep';
 import { bootMark } from '../core/bootMarks';
 import { settleWithin, type Settled } from '../core/settle';
@@ -47,6 +50,10 @@ export interface Stage {
   /** Per-frame, post-simulation. Camera smoothing and anything visual-only. */
   render?(alpha: number, frameDt: number): void;
   resize?(width: number, height: number): void;
+  /** The dome, captured as the HDR environment that lights everything. */
+  readonly skyMesh?: Mesh;
+  /** What the post pipeline must treat specially; see finishing.ts. */
+  readonly subjects?: FrameSubjects;
   dispose?(): void;
 }
 
@@ -246,6 +253,13 @@ export function detectQuality(
   return byTier[tier];
 }
 
+/** How often a surface reads its maps; the scene pass is mostly this. */
+const SURFACE_DETAIL: Record<QualityTier, SurfaceDetail> = {
+  low: 'none',
+  medium: 'single',
+  high: 'full',
+};
+
 export class App {
   readonly renderer: WebGLRenderer;
   readonly globals: PainterlyGlobals;
@@ -259,6 +273,7 @@ export class App {
   /** Task 168: every frame leaves through this — see finishing.ts. */
   readonly finishing: FinishingPass;
 
+  private environment: SkyEnvironment | null = null;
   private stage: Stage | null = null;
   private readonly clock = new Clock();
   private accumulatorMs = 0;
@@ -280,7 +295,10 @@ export class App {
     this.quality = quality;
 
     this.renderer = new WebGLRenderer({
-      antialias: quality.tier !== 'low',
+      // Only the finishing composite draws to the canvas, and one flat
+      // triangle has no edges to smooth. The scene's own anti-aliasing is
+      // temporal, plus MSAA on the scene target for the high tier.
+      antialias: false,
       alpha: false,
       powerPreference: 'high-performance',
       // The sky is a full-screen gradient drawn every frame, so there is
@@ -301,12 +319,16 @@ export class App {
 
     host.appendChild(this.renderer.domElement);
 
-    // The canvas's own MSAA cannot reach an offscreen target, so the
-    // finishing pass carries its own samples — matching the `antialias`
-    // decision above: none on 'low', where it was already off.
-    this.finishing = new FinishingPass(this.renderer, quality.tier === 'low' ? 0 : 4);
-
     this.globals = createPainterlyGlobals();
+    const reducedMotion =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        : false;
+    const post = postSettingsFor(quality.tier, reducedMotion);
+    this.finishing = new FinishingPass(this.renderer, post, this.globals);
+    // Before any stage builds a material: both are compiled in.
+    setMaterialQuality(this.finishing.enabled ? post.reflectionSteps : 0, SURFACE_DETAIL[quality.tier]);
+    this.globals.uSurfaceMaps.value.anisotropy = quality.tier === 'high' ? 4 : 1;
 
     this.sun = new DirectionalLight(0xffffff, 1);
     this.sun.castShadow = quality.shadows;
@@ -353,6 +375,9 @@ export class App {
   setStage(stage: Stage): void {
     if (this.stage && this.stage !== stage) this.stage.dispose?.();
     this.stage = stage;
+    this.environment?.dispose();
+    this.environment = stage.skyMesh ? new SkyEnvironment(stage.skyMesh) : null;
+    this.globals.uEnvReady.value = 0;
     // The sun belongs to the app but has to live in whichever scene graph is
     // currently being rendered, along with its target.
     stage.scene.add(this.sun);
@@ -426,7 +451,7 @@ export class App {
     stage.render?.(this.accumulatorMs / FIXED_STEP_MS, frameDt);
     this.framesDrawn = n;
     if (n <= 4) bootMark(`frame${n}-prep`);
-    this.renderFrame(stage.scene, stage.camera);
+    this.renderFrame(stage.scene, stage.camera, frameDt);
     // The first draws are where every material's shader gets compiled.
     if (n <= 4) bootMark(`frame${n}-draw`);
   }
@@ -437,8 +462,14 @@ export class App {
    * come through here, or it captures the ungraded scene — a postcard that
    * doesn't match the screen it was pressed from.
    */
-  renderFrame(scene: Scene, camera: PerspectiveCamera): void {
-    this.finishing.render(this.renderer, scene, camera);
+  renderFrame(scene: Scene, camera: PerspectiveCamera, frameDt = 1 / 60): void {
+    // Low-tier materials only read the environment in water.
+    if (this.environment && this.finishing.enabled) {
+      this.environment.update(this.renderer);
+      this.globals.uEnvMap.value = this.environment.target.texture;
+      this.globals.uEnvReady.value = 1;
+    }
+    this.finishing.render(this.renderer, scene, camera, this.stage?.subjects, frameDt);
   }
 
   resize(): void {
@@ -484,6 +515,7 @@ export class App {
     window.removeEventListener('orientationchange', this.onResize);
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.stage?.dispose?.();
+    this.environment?.dispose();
     this.finishing.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();

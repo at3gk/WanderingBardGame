@@ -1923,6 +1923,7 @@ export class WorldStreamer {
   private readonly solidMaterial: ShaderMaterial;
   /** Open water: the one surface in the world with no albedo of its own. */
   private readonly waterMaterial: ShaderMaterial;
+  private readonly puddleMaterial: ShaderMaterial;
   /** solidMaterial with the haze halved, for the things the road aims at. */
   private readonly landmarkMaterial: ShaderMaterial;
   /** Stop dressing: the landmark treatment, with less haze again. */
@@ -2042,6 +2043,7 @@ export class WorldStreamer {
       rimPower: 3.5,
       vertexColors: true,
       groundTones: 1,
+      surface: 'earth',
       /**
        * Wide enough that the ground does not band at all.
        *
@@ -2253,6 +2255,7 @@ export class WorldStreamer {
      */
     this.dressingMaterial = createPainterlyMaterial(globals, {
       color: 0xffffff,
+      surface: 'wood',
       colorVariant: 0xbfae94,
       grain: 0.6,
       grainScale: 0.7,
@@ -2282,6 +2285,7 @@ export class WorldStreamer {
      */
     this.lanternMaterial = createPainterlyMaterial(globals, {
       color: 0xffca88,
+      surface: 'skin',
       colorVariant: 0xffab5c,
       grain: 0.18,
       grainScale: 1.1,
@@ -2314,6 +2318,7 @@ export class WorldStreamer {
      */
     this.smokeMaterial = createPainterlyMaterial(globals, {
       color: 0xffffff,
+      surface: 'cloth',
       colorVariant: 0xe8e2d8,
       grain: 0.3,
       grainScale: 0.16,
@@ -2359,6 +2364,7 @@ export class WorldStreamer {
      */
     this.waterMaterial = createPainterlyMaterial(globals, {
       color: 0xffffff,
+      surface: 'water',
       colorVariant: 0xdce8ee,
       grain: 0.24,
       grainScale: 0.05,
@@ -2384,6 +2390,20 @@ export class WorldStreamer {
       // landmark material exists to fix — and for the same reason: this is a
       // thing the walk is meant to see.
       fogScale: 0.6,
+    });
+
+    // Standing water in the ruts: the solid material it always was, with the
+    // river's reflection on top.
+    this.puddleMaterial = createPainterlyMaterial(globals, {
+      color: 0xffffff,
+      colorVariant: 0xdce8ee,
+      surface: 'water',
+      grain: 0.3,
+      grainScale: 0.7,
+      rim: 0.1,
+      bandSoftness: 0.4,
+      shadowDepth: 0.55,
+      vertexColors: true,
     });
   }
 
@@ -3622,7 +3642,11 @@ export class WorldStreamer {
       });
     }
 
-    const material = kind.material === 'foliage' ? this.foliageMaterial : this.solidMaterial;
+    const material = kind.skyLit
+      ? this.puddleMaterial
+      : kind.material === 'foliage'
+        ? this.foliageMaterial
+        : this.solidMaterial;
     const meshes: InstancedMesh[] = [];
     for (let v = 0; v < variants; v++) {
       const list = buckets[v];
@@ -4274,6 +4298,7 @@ export class WorldStreamer {
     this.foliageMaterial.dispose();
     this.solidMaterial.dispose();
     this.waterMaterial.dispose();
+    this.puddleMaterial.dispose();
     this.landmarkMaterial.dispose();
     this.dressingMaterial.dispose();
     this.lanternMaterial.dispose();

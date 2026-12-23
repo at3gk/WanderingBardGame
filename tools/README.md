@@ -854,6 +854,14 @@ every visible triangle of the bard while he plays. Exits 1 if any head
 overlaps him. For the walk, use `PHASES=walking POSES=60`. Run it after any
 change to the busk camera, the lane or his playing pose (run 420).
 
+## `frame-cost.mjs [tier] [width] [height]`
+
+Run 421's price tag for a frame: holds one pose, draws it repeatedly and waits
+for the GPU each time, then splits the total by pass (scene, occlusion,
+temporal, bloom and so on). Not pass/fail. It runs on a software rasteriser, so
+compare two builds (`BARD_URL=`) or two passes, never the milliseconds, and
+expect about 15% of noise. Run it alone: other browsers skew it.
+
 ## `note-lead.mjs`
 
 Run 419's check on the core mechanic: how long before its beat can a note be

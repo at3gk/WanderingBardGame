@@ -541,6 +541,8 @@ export class Campfire {
         bandSoftness: 0.09,
         flatShading: true,
         shadowDepth: 0.42,
+        // Most of a camp is timber; anything else says so.
+        surface: 'wood',
         ...options,
       }),
     );
@@ -561,6 +563,7 @@ export class Campfire {
       geometry,
       this.solid({
         color: palette.rock,
+        surface: 'stone',
         colorVariant: 0xcbbba4,
         rim: 0.3,
         baseShade: 0.25,
@@ -628,6 +631,7 @@ export class Campfire {
       geometry,
       this.solid({
         color: palette.rock,
+        surface: 'stone',
         colorVariant: 0x9c8d78,
         rim: 0.22,
         grain: 0.45,
@@ -675,6 +679,7 @@ export class Campfire {
     const geometry = this.keep(rockGeometry(Math.floor(rand() * 0xffff) + 1));
     const material = this.solid({
       color: COAL_COLOR,
+      surface: 'stone',
       colorVariant: 0x7a4a30,
       emissive: COAL_EMISSIVE,
       emissiveStrength: 0.12,
@@ -714,6 +719,7 @@ export class Campfire {
     const geometry = this.keep(rockGeometry(Math.floor(rand() * 0xffff) + 1));
     const material = this.solid({
       color: 0x55403a,
+      surface: 'stone',
       colorVariant: 0x2a1c16,
       emissive: COAL_EMISSIVE,
       emissiveStrength: 0.55,
@@ -804,6 +810,7 @@ export class Campfire {
       const step = FLAME_STEPS[i];
       const material = this.solid({
         color: step.color,
+        surface: 'skin',
         colorVariant: step.color,
         grain: 0.25,
         grainScale: 4.5,
@@ -964,7 +971,7 @@ export class Campfire {
       // the resting camera, so the side anybody sees is the shaded one, and
       // it sits in knee-high grass that is the same value as its shadow. The
       // fresnel edge is the only thing that draws a line between the two.
-      this.solid({ color: CANVAS_COLOR, colorVariant: 0xbda882, rim: 0.62, grain: 0.5 }),
+      this.solid({ color: CANVAS_COLOR, surface: 'cloth', colorVariant: 0xbda882, rim: 0.62, grain: 0.5 }),
     );
     roll.position.y = sink;
     roll.castShadow = true;
@@ -986,7 +993,7 @@ export class Campfire {
     // value in a row are a log.
     const pillow = new Mesh(
       this.keep(bedrollGeometry(0.46, 0.3, 0.19)),
-      this.solid({ color: 0xa8957a, colorVariant: 0xe0cfae, rim: 0.7, grain: 0.55 }),
+      this.solid({ color: 0xa8957a, surface: 'cloth', colorVariant: 0xe0cfae, rim: 0.7, grain: 0.55 }),
     );
     pillow.position.set(0, 0.15 + sink, -0.45);
     pillow.rotation.y = Math.PI / 2 + 0.12;
@@ -999,7 +1006,7 @@ export class Campfire {
     // reading as three separate lumps in a row.
     const blanket = new Mesh(
       this.keep(bedrollGeometry(0.98, 0.52, 0.22)),
-      this.solid({ color: BLANKET_COLOR, colorVariant: 0xd0996a, rim: 0.6, grain: 0.45 }),
+      this.solid({ color: BLANKET_COLOR, surface: 'cloth', colorVariant: 0xd0996a, rim: 0.6, grain: 0.45 }),
     );
     // Lifted so its crown clears the roll's rather than sitting level with
     // it. Two soft mounds of the same height, overlapping, merge into one
@@ -1026,8 +1033,8 @@ export class Campfire {
     lean.rotation.x = -0.22;
     group.add(lean);
 
-    const leather = this.solid({ color: LEATHER_COLOR, colorVariant: 0x8f6c48, rim: 0.42 });
-    const strapping = this.solid({ color: STRAP_COLOR, colorVariant: 0x7a5c40, rim: 0.35 });
+    const leather = this.solid({ color: LEATHER_COLOR, surface: 'skin', colorVariant: 0x8f6c48, rim: 0.42 });
+    const strapping = this.solid({ color: STRAP_COLOR, surface: 'skin', colorVariant: 0x7a5c40, rim: 0.35 });
 
     // Two stacked tapers rather than one box: the lower one widens and the
     // upper one narrows, so the pack has a belly. This is the whole reason
@@ -1082,7 +1089,7 @@ export class Campfire {
     // strapped to the pack rather than balanced on it.
     const roll = new Mesh(
       this.keep(bedrollGeometry(0.3, 0.15, 0.075)),
-      this.solid({ color: BLANKET_COLOR, colorVariant: 0xd0996a, rim: 0.5, grain: 0.5 }),
+      this.solid({ color: BLANKET_COLOR, surface: 'cloth', colorVariant: 0xd0996a, rim: 0.5, grain: 0.5 }),
     );
     roll.position.set(0, 0.6, -0.06);
     roll.rotation.y = Math.PI / 2;
@@ -1224,6 +1231,7 @@ export class Campfire {
 
     const metal = this.solid({
       color: LANTERN_METAL,
+      surface: 'metal',
       colorVariant: 0x6d6053,
       rim: 0.5,
       grain: 0.3,
@@ -1285,6 +1293,7 @@ export class Campfire {
       this.keep(taperedBox(0.096, 0.105, 0.096, 1, 1)),
       this.solid({
         color: LANTERN_GLASS,
+        surface: 'skin',
         colorVariant: 0xffe0a8,
         emissive: 0xffb347,
         emissiveStrength: 0.4,

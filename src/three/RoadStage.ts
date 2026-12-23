@@ -668,6 +668,8 @@ export class RoadStage implements Stage {
     bootMark('notes');
 
     this.buildFields(app.quality.particleDensity);
+    // Last, so a drifting mote never lands on top of a note.
+    this.overlay.push(this.notes.group);
     bootMark('fields');
 
     this.rig = new CameraRig();
@@ -779,6 +781,17 @@ export class RoadStage implements Stage {
 
   get camera() {
     return this.rig.camera;
+  }
+
+  get skyMesh() {
+    return this.sky.mesh;
+  }
+
+  private readonly overlay: Object3D[] = [];
+
+  /** Who moves by themselves, and what has to stay sharp. */
+  get subjects() {
+    return { actors: this.actors, overlay: this.overlay };
   }
 
   /**
@@ -3014,6 +3027,7 @@ export class RoadStage implements Stage {
       field.setOpacity(0);
       this.scene.add(field.mesh);
       this.fields.push({ id, field, opacity: 0 });
+      this.overlay.push(field.mesh);
     };
     add('fluff', new ParticleField(seedFluff(budget(90)), this.road.seed));
     add(

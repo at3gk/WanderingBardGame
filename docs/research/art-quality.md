@@ -662,6 +662,17 @@ the panels are not asking for fur).
   including props. A proxy shape without the props cannot find this
   fault and would pass a fix that leaves it in place.
 
+- **2026-12-23 (run 421), physically based light under a painted palette.** The
+  two are compatible when the palette keeps the *colour* and the physics adds
+  only what paint cannot: highlights, reflection, relief. What broke the look
+  was never the model but unoccluded leaf specular. A grass blade given a clean
+  dielectric highlight turned whole verges white; at a fifth of it they were
+  grass again.
+- **2026-12-23 (run 421), temporal anti-aliasing removes small lights.** Stars
+  and fireflies are smaller than the jitter, so averaging puts them out.
+  Anything small, bright and depthless belongs after the resolve, and so does
+  anything the player has to read.
+
 ## Source access notes
 
 Reached directly (fetched): adamgryu's effects thread (ThreadReader)

@@ -129,7 +129,9 @@ behind it (warmth is earned, not ambient) carries forward as the rule that
 The standing rules for the 3D world:
 
 - **One lighting model, no exceptions.** Every solid surface runs the same
-  painterly shader. The fastest way to make low-poly 3D read as an asset pile
+  painterly shader, which since run 421 is also a physically based one: GGX
+  highlights, and light from an HDR capture of the game's own sky.
+  The fastest way to make low-poly 3D read as an asset pile
   rather than an illustration is to let two objects be lit by different rules.
 - **Shadows are coloured, never grey.** Unlit faces take a cool tint from the
   sky and a warm bounce from the ground. This single substitution is most of
@@ -141,7 +143,10 @@ The standing rules for the 3D world:
 - **The sky is the light source.** Sky, horizon, sun, fog and bounce are one
   palette moved by one call. Nothing in the world is allowed to pick its own
   light colour.
-- **Texture comes from noise in world space, not from image maps.** Assets
+- **Texture is baked from noise at boot, never downloaded.** (Amended run 421,
+  human-set: it used to say noise in world space *instead of* image maps.)
+  Every surface now carries normal, roughness and cavity maps, made in code by
+  `surfaceMaps.ts`. Assets
   stay procedural (the CC0-or-procedural rule is unchanged, and it is also
   what keeps the bundle a fraction of the 5 MB pillar).
 - **Cream is still the notation's**, and the furniture still may not borrow
@@ -597,6 +602,18 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- **Run 421 (2026-12-23, human-set): the rendering pipeline.** The routine's
+  prompt asked for HDRI lighting, PBR materials, contact shadows, atmosphere,
+  reflections, filmic tone mapping, bloom, TAA and motion blur on every object,
+  with gameplay preserved. All of it is built; it was taken whole rather than
+  split because the passes only make sense together. Choices worth keeping:
+  the environment is captured from the live sky rather than loaded, because the
+  hour moves; the tone curve stays ACES, because every palette is written to
+  pay back what ACES takes; notes and particles draw *after* TAA and motion
+  blur, so nothing the player reads or taps is ever softened. Left out on
+  purpose: depth of field, chromatic aberration and lens flare, which all cost
+  legibility on a phone.
 
 - 2026-09-19 (runs 186-194, consolidated at 195) — **task 194 (the
   skylight-ambient-saturation gate) closes end to end, and a

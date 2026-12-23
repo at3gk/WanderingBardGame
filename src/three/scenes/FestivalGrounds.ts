@@ -299,6 +299,8 @@ export class FestivalGrounds {
         bandSoftness: 0.09,
         flatShading: true,
         shadowDepth: 0.42,
+        // Most of a camp is timber; anything else says so.
+        surface: 'wood',
         ...options,
       }),
     );
@@ -456,7 +458,7 @@ export class FestivalGrounds {
     const capGeometry = this.keep(translatedY(taperedBox(0.19, 0.1, 0.19, 0.22, 0.22), 0.075));
     const capMesh = new InstancedMesh(
       capGeometry,
-      this.solid({ color: LANTERN_METAL, colorVariant: 0x6d6053, rim: 0.5, grain: 0.3 }),
+      this.solid({ color: LANTERN_METAL, surface: 'metal', colorVariant: 0x6d6053, rim: 0.5, grain: 0.3 }),
       this.lanterns.length,
     );
     capMesh.castShadow = false;
@@ -469,6 +471,7 @@ export class FestivalGrounds {
       glassGeometry,
       this.solid({
         color: 0xffc25e,
+        surface: 'skin',
         colorVariant: 0xffe0a8,
         emissive: 0xffb347,
         // Higher than the camp lantern's 0.4, and it is a distance argument
@@ -582,6 +585,7 @@ export class FestivalGrounds {
     const poleGeometry = this.keep(taperedBox(0.09, STAGE_POLE_H_M, 0.09, 0.72));
     const bannerCloth = this.solid({
       color: mixColor(AWNING_CANVAS, palette.accent, BANNER_MIX),
+      surface: 'cloth',
       colorVariant: palette.accentAlt,
       rim: 0.55,
       grain: 0.45,
@@ -678,6 +682,7 @@ export class FestivalGrounds {
         this.keep(taperedBox(width + 0.22, 0.06, awningLength)),
         this.solid({
           color: mixColor(AWNING_CANVAS, palette.accent, AWNING_MIX[i % AWNING_MIX.length]),
+          surface: 'cloth',
           colorVariant: mixColor(AWNING_CANVAS, palette.accentAlt, 0.3),
           rim: 0.5,
           grain: 0.5,

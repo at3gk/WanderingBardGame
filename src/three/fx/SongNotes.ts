@@ -1296,10 +1296,14 @@ export class SongNotes {
     // hook the cheapest place to pick up the two things the apparatus needs
     // from outside and is not handed: the scene's shared lighting, and the
     // camera the lane is fanned for.
-    this.ribbon.onBeforeRender = (renderer, scene, camera) => {
+    this.ribbon.onBeforeRender = (renderer, _scene, camera) => {
       if (!this.lightSought) {
         this.lightSought = true;
-        this.adoptWorldLight(scene);
+        // Climbed for rather than taken from the hook: the post pipeline draws
+        // this group on its own, after anti-aliasing, and hands it no scene.
+        let root: Object3D = this.group;
+        while (root.parent) root = root.parent;
+        this.adoptWorldLight(root);
       }
       if ((camera as PerspectiveCamera).isPerspectiveCamera) {
         this.camera = camera as PerspectiveCamera;

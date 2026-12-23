@@ -1,6 +1,13 @@
 /**
  * The painterly material — the single art-direction anchor.
  *
+ * Since run 421 it is also a physically based one. The painted palette still
+ * decides what colour things are; on top of it every surface now carries a
+ * normal, roughness and cavity map (surfaceMaps.ts), a GGX sun highlight, and
+ * image-based light from an HDR capture of the game's own sky
+ * (environment.ts). It went in here rather than through three's
+ * MeshStandardMaterial precisely so the rule below still holds.
+ *
  * Every solid surface in the world runs this shader. That is the whole
  * point: a storybook look falls apart the moment two objects are lit by
  * different rules, and the fastest way to make low-poly 3D read as "cheap
@@ -10,10 +17,10 @@
  *
  * What it does, and why each part earns its cost:
  *
- * - **Banded diffuse.** Light is quantised into three broad bands with
- *   soft, slightly *irregular* edges. Hard toon banding reads as cel
- *   animation; a gradient reads as untextured 3D. The soft band edge,
- *   broken up by world-space noise, is what reads as a brush.
+ * - **Wrapped diffuse.** Three broad steps, once hard enough to read as
+ *   bands and now widened until they join (PBR_BAND_SOFTNESS). The wrap is
+ *   kept rather than swapped for plain Lambert because the low-sun palette is
+ *   tuned on it: at golden hour flat ground has a dot(N, L) of 0.12.
  * - **Sky-tinted shadow.** Unlit faces are not "the albedo times 0.4" —
  *   they take a cool tint from the sky colour, warm faces take the sun.
  *   This one substitution is most of the difference between "flat" and
@@ -41,10 +48,16 @@ import {
   ShaderMaterial,
   UniformsLib,
   UniformsUtils,
+  Matrix4,
   Vector3,
+  Vector4,
+  type CubeTexture,
+  type DataArrayTexture,
   type IUniform,
   type Side,
+  type Texture,
 } from 'three';
+import { createSurfaceMaps, SURFACE_SPECS, SURFACES, type SurfaceKind } from './surfaceMaps';
 
 /** Uniforms shared by every painterly surface in a scene. */
 export interface PainterlyGlobals {
@@ -102,7 +115,27 @@ export interface PainterlyGlobals {
   uHearthColor: IUniform<Color>;
   uHearthStrength: IUniform<number>;
   uHearthRadius: IUniform<number>;
+  /** Normal/roughness/cavity layers, one per SurfaceKind. */
+  uSurfaceMaps: IUniform<DataArrayTexture>;
+  /** The sky as an HDR cube, and whether a stage has captured one yet. */
+  uEnvMap: IUniform<CubeTexture | null>;
+  uEnvReady: IUniform<number>;
+  /**
+   * Last frame's picture and its linear depth, for water to trace against.
+   * uReflections stays 0 until the post pipeline has a frame to offer.
+   */
+  uSceneColor: IUniform<Texture | null>;
+  uSceneGeometry: IUniform<Texture | null>;
+  uPrevViewProjection: IUniform<Matrix4>;
+  uReflections: IUniform<number>;
 }
+
+/**
+ * One bake for the page's lifetime. Several things build throwaway globals
+ * (SongNotes reads constants out of a probe material), and none of them should
+ * pay for it again.
+ */
+let surfaceMaps: DataArrayTexture | null = null;
 
 export interface PainterlyOptions {
   /** Base albedo. Vertex colours multiply this when `vertexColors` is on. */
@@ -186,6 +219,14 @@ export interface PainterlyOptions {
    * objects in the world whose *purpose* is to be seen from far away.
    */
   fogScale?: number;
+  /** What it is made of: picks the maps, roughness and metalness. */
+  surface?: SurfaceKind;
+  /**
+   * Which space the surface maps are fixed in. `world` for anything that
+   * stands still, instanced scatter included; `local` for anything that walks,
+   * or the weave would slide through the cloth.
+   */
+  detailSpace?: 'world' | 'local';
 }
 
 /**
@@ -217,6 +258,13 @@ export function createPainterlyGlobals(): PainterlyGlobals {
     uHearthColor: { value: new Color(0xff9a4e) },
     uHearthStrength: { value: 0 },
     uHearthRadius: { value: 4.2 },
+    uSurfaceMaps: { value: (surfaceMaps ??= createSurfaceMaps()) },
+    uEnvMap: { value: null },
+    uEnvReady: { value: 0 },
+    uSceneColor: { value: null },
+    uSceneGeometry: { value: null },
+    uPrevViewProjection: { value: new Matrix4() },
+    uReflections: { value: 0 },
   };
 }
 
@@ -264,6 +312,9 @@ varying vec3 vInstanceColor;
 varying vec3 vWorldPosition;
 varying vec3 vWorldNormal;
 varying float vLocalHeight;
+/* Where this point sits in its material: before wind, so leaves carry their
+ * relief with them instead of swimming through it. */
+varying vec3 vDetailPosition;
 
 /*
  * Cheap 3D value noise. Deliberately not simplex: this is sampled once
@@ -315,6 +366,14 @@ void main() {
   #ifdef USE_INSTANCING
     modelMatrixFinal = modelMatrix * instanceMatrix;
     objectNormal = mat3(instanceMatrix) * objectNormal;
+  #endif
+
+  #ifdef PAINTERLY_LOCAL_DETAIL
+    // Scaled so a tile is the same number of metres on every part.
+    vDetailPosition = position * vec3(
+      length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));
+  #else
+    vDetailPosition = (modelMatrixFinal * vec4(position, 1.0)).xyz;
   #endif
 
   vec3 worldSeed = (modelMatrixFinal * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -1163,6 +1222,27 @@ const FRAGMENT = /* glsl */ `
  * the frame with no edge.
  */
 #define RIM_LOW_SUN 0.6
+/*
+ * --- the physically based layer (run 421) ---------------------------------
+ *
+ * PBR_BAND_SOFTNESS: the narrowest the diffuse steps may be. A normal map
+ * under a hard band posterises, so every material is widened to at least this.
+ * ENV_DIFFUSE: how much of the sky ambient comes from the captured cube rather
+ * than the two-colour hemisphere. Half, because the hemisphere is what the
+ * hour palettes were tuned on.
+ * ENV_SPECULAR: below 1 because the dome is painted in display colours, the
+ * same reason AMBIENT_STRENGTH is well below 1.
+ */
+#define PBR_BAND_SOFTNESS 0.16
+#define NORMAL_GAIN 1.6
+#define SURFACE_MAP_RANGE_M 45.0
+#define ENV_LOD 5.0
+#define ENV_DIFFUSE 0.5
+#define ENV_SPECULAR 0.6
+#define SUN_SPECULAR_MAX 6.0
+/* Forward scattering: haze between here and the sun is brighter than haze
+ * with the sun behind you. */
+#define SUN_INSCATTER 0.30
 /** Rec. 709 luminance weights, for the two hue rotations that must not lift. */
 #define LUMA_W vec3(0.2126, 0.7152, 0.0722)
 #include <packing>
@@ -1203,6 +1283,24 @@ uniform vec3 uHearthPosition;
 uniform vec3 uHearthColor;
 uniform float uHearthStrength;
 uniform float uHearthRadius;
+uniform highp sampler2DArray uSurfaceMaps;
+/* x layer, y relief, z tiles per metre, w metalness */
+uniform vec4 uSurface;
+uniform float uSpecular;
+uniform float uRoughness;
+uniform samplerCube uEnvMap;
+uniform float uEnvReady;
+varying vec3 vDetailPosition;
+#ifdef PAINTERLY_LOCAL_DETAIL
+  uniform mat4 modelMatrix;
+#endif
+#ifdef PAINTERLY_WATER
+  uniform float uTime;
+  uniform sampler2D uSceneColor;
+  uniform highp sampler2D uSceneGeometry;
+  uniform mat4 uPrevViewProjection;
+  uniform float uReflections;
+#endif
 
 varying vec3 vWorldPosition;
 varying vec3 vWorldNormal;
@@ -1269,6 +1367,109 @@ float noise21f(vec2 p) {
 }
 #endif
 
+/*
+ * One fetch of the surface maps: returns the height gradient as a vector in
+ * detail space, with roughness and cavity alongside.
+ *
+ * Projected down the facet's dominant axis rather than blended across three.
+ * On faceted geometry that choice is constant over a face, so there is no seam
+ * to blend away and it costs a third as much. Explicit gradients, because the
+ * axis changes between faces and an implicit mip there would draw a line.
+ */
+vec3 surfaceGradient(vec3 p, float scale, out float roughness, out float cavity) {
+  vec3 px = dFdx(p);
+  vec3 py = dFdy(p);
+  #ifdef PAINTERLY_GROUND_TONES
+    vec3 axis = vec3(0.0, 1.0, 0.0);
+  #else
+    vec3 axis = abs(cross(px, py));
+  #endif
+  vec2 uv, gx, gy;
+  bool top = axis.y >= max(axis.x, axis.z);
+  bool side = !top && axis.x > axis.z;
+  if (top) { uv = p.xz; gx = px.xz; gy = py.xz; }
+  else if (side) { uv = p.zy; gx = px.zy; gy = py.zy; }
+  else { uv = p.xy; gx = px.xy; gy = py.xy; }
+  vec4 map = textureGrad(uSurfaceMaps, vec3(uv * scale, uSurface.x), gx * scale, gy * scale);
+  roughness = map.b;
+  cavity = map.a;
+  vec2 g = (map.rg * 2.0 - 1.0) * uSurface.y * NORMAL_GAIN;
+  return top ? vec3(g.x, 0.0, g.y) : side ? vec3(0.0, g.y, g.x) : vec3(g, 0.0);
+}
+
+/* The sky a direction sees, blurred by roughness; below the horizon it sees
+ * the ground instead. */
+vec3 environment(vec3 dir, float roughness) {
+  vec3 ground = uGroundBounce * (0.25 + 0.75 * dot(uHorizonColor, LUMA_W));
+  vec3 sky = uEnvReady > 0.5
+    ? textureLod(uEnvMap, dir, roughness * ENV_LOD).rgb
+    : mix(uHorizonColor, uSkyColor, clamp(dir.y, 0.0, 1.0));
+  return mix(ground, sky, smoothstep(-0.25, 0.12, dir.y));
+}
+
+/* Split-sum environment BRDF, Karis's fit for mobile: no lookup texture. */
+vec2 environmentBrdf(float roughness, float ndv) {
+  vec4 r = roughness * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04);
+  float a = min(r.x * r.x, exp2(-9.28 * ndv)) * r.x + r.y;
+  return vec2(-1.04, 1.04) * a + r.zw;
+}
+
+/* GGX with a Smith visibility term. The 1/pi is left out of both this and the
+ * diffuse, so the two stay in proportion. */
+vec3 ggx(vec3 n, vec3 v, vec3 l, float roughness, vec3 f0) {
+  vec3 h = normalize(v + l);
+  float nl = max(dot(n, l), 0.0);
+  float nv = max(dot(n, v), 0.02);
+  float nh = max(dot(n, h), 0.0);
+  float a = roughness * roughness;
+  float a2 = max(a * a, 1e-4);
+  float d = nh * nh * (a2 - 1.0) + 1.0;
+  float vis = 0.5 / mix(2.0 * nl * nv, nl + nv, a);
+  vec3 f = f0 + (1.0 - f0) * pow(1.0 - max(dot(v, h), 0.0), 5.0);
+  return min(f * (a2 / (d * d) * vis * nl), vec3(SUN_SPECULAR_MAX));
+}
+
+#ifdef PAINTERLY_WATER
+/*
+ * What the water mirrors. Marches the reflected ray through last frame's depth
+ * and takes last frame's colour where it lands, so the far bank and the bard
+ * stand in the river; anything it cannot find on screen is the captured sky.
+ */
+vec3 waterReflection(vec3 origin, vec3 dir) {
+  vec3 sky = environment(vec3(dir.x, abs(dir.y), dir.z), 0.05);
+  #if PAINTERLY_REFLECTION_STEPS > 0
+  if (uReflections > 0.5) {
+    float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)) + uTime * 7.0));
+    float before = 0.0;
+    for (int i = 0; i < PAINTERLY_REFLECTION_STEPS; i++) {
+      float k = (float(i) + 0.4 + jitter * 0.8) / float(PAINTERLY_REFLECTION_STEPS);
+      float t = 0.15 + 42.0 * k * k;
+      vec4 clip = uPrevViewProjection * vec4(origin + dir * t, 1.0);
+      if (clip.w <= 0.0) break;
+      vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;
+      float behind = clip.w - texture2D(uSceneGeometry, uv).b;
+      if (behind > 0.05 && behind < 0.4 + (t - before) * 1.5) {
+        float lo = before;
+        float hi = t;
+        for (int j = 0; j < 4; j++) {
+          float mid = (lo + hi) * 0.5;
+          vec4 c = uPrevViewProjection * vec4(origin + dir * mid, 1.0);
+          vec2 at = c.xy / c.w * 0.5 + 0.5;
+          if (c.w > texture2D(uSceneGeometry, at).b) { hi = mid; uv = at; } else { lo = mid; }
+        }
+        vec2 edge = smoothstep(vec2(0.0), vec2(0.12), uv) * smoothstep(vec2(0.0), vec2(0.12), 1.0 - uv);
+        vec3 found = min(texture2D(uSceneColor, uv).rgb / max(uExposure, 0.01), vec3(4.0));
+        return mix(sky, found, edge.x * edge.y * (1.0 - k * 0.5));
+      }
+      before = t;
+    }
+  }
+  #endif
+  return sky;
+}
+#endif
+
 void main() {
   #ifdef PAINTERLY_FLAT_SHADING
     vec3 N = normalize(cross(dFdx(vWorldPosition), dFdy(vWorldPosition)));
@@ -1288,6 +1489,53 @@ void main() {
   float viewDepth = length(toCamera);
   vec3 V = toCamera / max(viewDepth, 0.0001);
   vec3 L = normalize(uSunDirection);
+
+  // --- surface maps -------------------------------------------------------
+  // Ns is the mapped normal and drives diffuse and specular only. N stays the
+  // form's own normal for everything that reasons about which way a mass
+  // faces: the model split below, handed a pebble's normal, would paint every
+  // pebble with its own warm and cool side.
+  float roughness = uRoughness;
+  float cavity = 1.0;
+  vec3 relief = vec3(0.0);
+  #if defined(PAINTERLY_LITE)
+    // The low tier: one roughness per material and the form's own normal. It
+    // is lit by the same model with the maps left out, not by a second model.
+  #elif defined(PAINTERLY_WATER)
+    float roughB;
+    float cavityB;
+    vec3 flow = vec3(uTime * 0.11, 0.0, uTime * 0.07);
+    relief = surfaceGradient(vDetailPosition + flow, uSurface.z, roughness, cavity)
+      + surfaceGradient(vDetailPosition * 1.7 - flow * 1.3, uSurface.z, roughB, cavityB);
+    // A ripple is smaller than a pixel well before the far bank.
+    relief *= 1.0 / (1.0 + viewDepth * 0.06);
+    cavity = 1.0;
+  #else
+    // Past this the mips have averaged the relief flat, so nothing is lost by
+    // not reading them, and most of a wide frame is past this.
+    if (viewDepth < SURFACE_MAP_RANGE_M) {
+      relief = surfaceGradient(vDetailPosition, uSurface.z, roughness, cavity);
+    #ifdef PAINTERLY_GROUND_DETAIL
+      // A second, wider reading at an unrelated scale, so the tile never shows.
+      float roughB;
+      float cavityB;
+      relief = relief * 0.65
+        + surfaceGradient(vDetailPosition + 13.7, uSurface.z * 0.31, roughB, cavityB) * 0.55;
+      roughness = (roughness + roughB) * 0.5;
+      cavity = (cavity + cavityB) * 0.5;
+    #endif
+      float gone = smoothstep(SURFACE_MAP_RANGE_M * 0.6, SURFACE_MAP_RANGE_M, viewDepth);
+      relief *= 1.0 - gone;
+      roughness = mix(roughness, uRoughness, gone);
+      cavity = mix(cavity, 1.0, gone);
+    }
+  #endif
+  #ifdef PAINTERLY_LOCAL_DETAIL
+    relief = normalize(modelMatrix[0].xyz) * relief.x
+      + normalize(modelMatrix[1].xyz) * relief.y
+      + normalize(modelMatrix[2].xyz) * relief.z;
+  #endif
+  vec3 Ns = normalize(N - (relief - N * dot(relief, N)));
 
   /*
    * How high the sun is, 0 at the horizon and 1 by mid-morning.
@@ -1496,6 +1744,9 @@ void main() {
 
   albedo = mix(albedo, albedo * uColorVariant, smoothstep(0.35, 0.75, grain) * uGrain);
 
+  // Pits hold less light than the ground around them.
+  albedo *= mix(1.0, cavity, 0.7);
+
   // --- the land key ------------------------------------------------------
   // The hour relights the land (landKey.ts carries the argument). An
   // attraction in the chroma plane, not a tint: albedos whose chroma
@@ -1533,28 +1784,35 @@ void main() {
   }
 
   // --- banded diffuse ----------------------------------------------------
-  float ndl = dot(N, L);
+  float ndl = dot(Ns, L);
   // See SHADOW_EDGE: three hands back a penumbra that a low sun stretches
   // into a stain metres wide. The riser is narrowed hard and then its centre
   // is walked about by world-space noise, so the boundary lands somewhere
   // different every half metre and the wash becomes a ragged line of
   // hard-edged lobes. Zero-mean, so the shadow keeps its place and its area.
-  float frayA = noise31f(vWorldPosition * SHADOW_FRAY_SCALE);
-  float frayB = noise31f(vWorldPosition * SHADOW_FRAY_SCALE * 2.9 + 5.1);
-  float frayFade = 1.0 - smoothstep(SHADOW_FRAY_NEAR_M, SHADOW_FRAY_FAR_M, viewDepth);
-  // See SHADOW_FRAY_COARSE: the fine octave above is faded out over exactly
-  // the twenty-to-seventy metre band where the terrain's own self-shadow
-  // ribbons live, so those boundaries were the one part of the shadow layer
-  // the edge work never reached. This octave is metres wide and never fades.
-  float frayC = noise31f(vWorldPosition * SHADOW_FRAY_COARSE_SCALE + 23.7);
-  float shadowCentre = 0.5
-    + (frayA * 0.62 + frayB * 0.38 - 0.5) * SHADOW_FRAY * frayFade
-    + (frayC - 0.5) * SHADOW_FRAY_COARSE;
-  float shadowMask = smoothstep(
-    shadowCentre - SHADOW_EDGE * 0.5,
-    shadowCentre + SHADOW_EDGE * 0.5,
-    getShadowMask()
-  );
+  float shadowRaw = getShadowMask();
+  float shadowMask = step(0.5, shadowRaw);
+  // The fray can only move the boundary inside 0.14..0.86, so a fragment that
+  // is plainly lit or plainly shadowed (nearly all of them) skips three octaves
+  // of 3D noise and comes out with exactly the value it had.
+  if (shadowRaw > 0.14 && shadowRaw < 0.86) {
+    float frayA = noise31f(vWorldPosition * SHADOW_FRAY_SCALE);
+    float frayB = noise31f(vWorldPosition * SHADOW_FRAY_SCALE * 2.9 + 5.1);
+    float frayFade = 1.0 - smoothstep(SHADOW_FRAY_NEAR_M, SHADOW_FRAY_FAR_M, viewDepth);
+    // See SHADOW_FRAY_COARSE: the fine octave above is faded out over exactly
+    // the twenty-to-seventy metre band where the terrain's own self-shadow
+    // ribbons live, so those boundaries were the one part of the shadow layer
+    // the edge work never reached. This octave is metres wide and never fades.
+    float frayC = noise31f(vWorldPosition * SHADOW_FRAY_COARSE_SCALE + 23.7);
+    float shadowCentre = 0.5
+      + (frayA * 0.62 + frayB * 0.38 - 0.5) * SHADOW_FRAY * frayFade
+      + (frayC - 0.5) * SHADOW_FRAY_COARSE;
+    shadowMask = smoothstep(
+      shadowCentre - SHADOW_EDGE * 0.5,
+      shadowCentre + SHADOW_EDGE * 0.5,
+      shadowRaw
+    );
+  }
 
   // Nudging the band edges with the grain is what keeps the terminator from
   // looking like a contour line on a map.
@@ -1562,9 +1820,10 @@ void main() {
   float soft = max(uBandSoftness, 0.001);
   float lit = ndl * 0.5 + 0.5 + wobble;
 
-  float band1 = smoothstep(0.46 - soft, 0.46 + soft, lit);
-  float band2 = smoothstep(0.62 - soft, 0.62 + soft, lit);
-  float band3 = smoothstep(0.86 - soft * 0.7, 0.86 + soft * 0.7, lit);
+  float ramp = max(soft, PBR_BAND_SOFTNESS);
+  float band1 = smoothstep(0.46 - ramp, 0.46 + ramp, lit);
+  float band2 = smoothstep(0.62 - ramp, 0.62 + ramp, lit);
+  float band3 = smoothstep(0.86 - ramp * 0.7, 0.86 + ramp * 0.7, lit);
 
   // Cast shadows only bite into the *lit* bands: a face already turned away
   // from the sun does not get darker for also being in shadow, which is
@@ -1652,6 +1911,15 @@ void main() {
   // term being the monochrome fault. See LOW_SUN_HORIZON.
   float sunBearing = clamp(dot(N, normalize(vec3(L.x, 0.0, L.z) + vec3(1e-5))), 0.0, 1.0);
   vec3 upperSky = mix(uSkyColor, uHorizonColor, lowSun * LOW_SUN_HORIZON * sunBearing);
+  // Half of it measured off the captured dome in the direction this surface
+  // actually faces (see ENV_DIFFUSE); the blurriest mips are its irradiance.
+  vec3 irradiance = upperSky;
+  #ifndef PAINTERLY_LITE
+  if (uEnvReady > 0.5) {
+    irradiance = environment(vec3(N.x, max(N.y, 0.12), N.z), 0.9);
+    upperSky = mix(upperSky, irradiance, ENV_DIFFUSE);
+  }
+  #endif
   vec3 ambient = mix(uGroundBounce, upperSky, skyFacing);
   // Horizon warmth leaks into faces pointing sideways, which is what makes
   // dawn and dusk read as dawn and dusk.
@@ -1857,6 +2125,34 @@ void main() {
   color += rimColor * (0.35 + albedo * 0.65) * fresnel * uRim
     * (0.3 + 0.7 * sunWrap) * (1.0 + lowSun * RIM_LOW_SUN);
 
+  // --- specular ------------------------------------------------------------
+  // Direct sun through GGX, and the captured sky through the split-sum fit.
+  // Grass and leaves are double sided and mostly seen from behind their own
+  // normal, so the normal is folded toward the eye first.
+  vec3 Nv = normalize(Ns - 2.0 * min(dot(Ns, V), 0.0) * V);
+  float metalness = uSurface.w;
+  #ifdef PAINTERLY_WATER
+    float ndv = clamp(dot(Nv, V), 0.0, 1.0);
+    float mirror = min(0.02 + 0.98 * pow(1.0 - ndv, 5.0), 0.8);
+    vec3 bounce = reflect(-V, Nv);
+    color = mix(color, waterReflection(vWorldPosition, bounce), mirror);
+    color += uSunColor * ggx(Nv, V, L, max(roughness, 0.12), vec3(0.02)) * shadowMask;
+  #else
+    vec3 f0 = mix(vec3(0.04), albedo, metalness);
+    color *= 1.0 - metalness * 0.6;
+    vec2 brdf = environmentBrdf(roughness, clamp(dot(Nv, V), 0.0, 1.0));
+    #if defined(PAINTERLY_LEAF) || defined(PAINTERLY_LITE)
+      // Rough enough that its reflection of the sky and its irradiance from
+      // it are nearly one number, and leaves are most of the overdraw.
+      vec3 radiance = irradiance;
+    #else
+      vec3 radiance = environment(reflect(-V, Nv), roughness);
+    #endif
+    color += (uSunColor * ggx(Nv, V, L, roughness, f0) * SUN_STRENGTH * shadowMask
+      + radiance * (f0 * brdf.x + brdf.y)
+        * ENV_SPECULAR * cavity * mix(0.6, 1.0, shadowMask)) * uSpecular * foregroundTier;
+  #endif
+
   // --- hearth ------------------------------------------------------------
   // Deliberately NOT banded, unlike the sun. Banding is a stylisation of
   // hard directional light; a fire is a small, flickering, close source and
@@ -1871,8 +2167,11 @@ void main() {
     // Inverse-square, softened near zero so standing in the fire does not
     // divide by nothing and blow the frame out.
     float falloff = 1.0 / (1.0 + (hearthDist * hearthDist) / max(uHearthRadius * uHearthRadius, 1e-4));
-    float wrapped = max(dot(N, HL) * 0.55 + 0.45, 0.0);
+    float wrapped = max(dot(Ns, HL) * 0.55 + 0.45, 0.0);
     color += albedo * uHearthColor * wrapped * falloff * uHearthStrength;
+    // The fire glints as well as warms.
+    color += uHearthColor * ggx(Nv, V, HL, max(roughness, 0.2), mix(vec3(0.04), albedo, metalness))
+      * falloff * uHearthStrength * uSpecular;
   }
 
   // --- contact shading ---------------------------------------------------
@@ -2036,6 +2335,10 @@ void main() {
   // below is right for scenery and wrong for a destination.
   float fogAmount = clamp(distanceFog * mix(0.45, 1.0, heightFalloff) * uFogScale, 0.0, 0.60);
   vec3 fogTint = mix(uFogColor, uHorizonColor, clamp(0.55 - vWorldPosition.y * 0.02, 0.0, 0.6));
+  // Haze between the eye and a low sun lights up; haze away from it does not.
+  float towardSun = pow(max(dot(-V, L), 0.0), 8.0);
+  fogTint += uSunColor * SUN_INSCATTER * towardSun
+    * mix(0.3, 1.0, lowSun) * smoothstep(-0.08, 0.04, uSunDirection.y);
   vec3 hazed = mix(color, fogTint, fogAmount);
 
   // See FOG_HUE_LEAD and FOG_CHROMA. The value of the distance is whatever
@@ -2065,6 +2368,20 @@ void main() {
   #include <colorspace_fragment>
 }
 `;
+
+/**
+ * What the quality tier compiles into every material: how many ray steps
+ * water gets, and whether surfaces read their maps at all. Set once by the
+ * app, at boot, before any stage builds a material.
+ */
+let reflectionSteps = 0;
+let surfaceDetail: SurfaceDetail = 'full';
+/** `none` skips the maps, `single` reads them once, `full` twice on ground. */
+export type SurfaceDetail = 'none' | 'single' | 'full';
+export function setMaterialQuality(steps: number, detail: SurfaceDetail): void {
+  reflectionSteps = Math.max(0, Math.floor(steps));
+  surfaceDetail = detail;
+}
 
 /**
  * Create a painterly material bound to a scene's shared globals.
@@ -2103,7 +2420,10 @@ export function createPainterlyMaterial(
     emissiveStrength = 0,
     flatShading = false,
     fogScale = 1,
+    surface = 'stone',
+    detailSpace = 'world',
   } = options;
+  const spec = SURFACE_SPECS[surface];
 
   const defines: Record<string, string | number | boolean> = {};
   if (vertexColors) defines.PAINTERLY_VERTEX_COLORS = '';
@@ -2111,6 +2431,14 @@ export function createPainterlyMaterial(
   if (swayAttribute) defines.USE_SWAY_ATTRIBUTE = '';
   if (fadeAttribute) defines.USE_FADE_ATTRIBUTE = '';
   if (flatShading) defines.PAINTERLY_FLAT_SHADING = '';
+  if (detailSpace === 'local') defines.PAINTERLY_LOCAL_DETAIL = '';
+  if (surface === 'leaf') defines.PAINTERLY_LEAF = '';
+  if (surfaceDetail === 'none') defines.PAINTERLY_LITE = '';
+  if (surfaceDetail === 'full' && groundTones > 0) defines.PAINTERLY_GROUND_DETAIL = '';
+  if (surface === 'water') {
+    defines.PAINTERLY_WATER = '';
+    defines.PAINTERLY_REFLECTION_STEPS = reflectionSteps;
+  }
   if (alphaTest > 0) defines.PAINTERLY_ALPHATEST = alphaTest.toFixed(4);
 
   const material = new ShaderMaterial({
@@ -2139,6 +2467,13 @@ export function createPainterlyMaterial(
         uSway: { value: sway },
         uSwaySpeed: { value: swaySpeed },
         uSwayHeight: { value: swayHeight },
+        uSpecular: { value: spec.specular },
+        uRoughness: { value: spec.roughness },
+        uSurface: {
+          value: new Vector4(
+            SURFACES.indexOf(surface), spec.bump, 1 / spec.tileM, spec.metalness,
+          ),
+        },
       },
     ]),
     vertexShader: VERTEX,
@@ -2187,6 +2522,7 @@ export function createFoliageMaterial(
     bandSoftness: 0.12,
     shadowDepth: 0.45,
     baseShade: 0.35,
+    surface: 'leaf',
     ...options,
   });
 }

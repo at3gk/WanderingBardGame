@@ -1512,6 +1512,7 @@ export class Bard {
      * rather than a decision. The cloak and the hat brim, which do move,
      * declare it explicitly and ship the attribute to go with it.
      */
+    const LEATHERY = new Set([colors.skin, colors.boots, colors.hatBand]);
     const solid = (color: number, rim = 0.5, shadowDepth = 0.45) =>
       this.track(
         createPainterlyMaterial(globals, {
@@ -1521,6 +1522,10 @@ export class Bard {
           grainScale: 1.8,
           rim,
           rimPower: 2.1,
+          // Skin, and the leather it is nearest to, have a soft sheen; the
+          // rest of him is wool.
+          surface: LEATHERY.has(color) ? 'skin' : 'cloth',
+          detailSpace: 'local',
           bandSoftness: 0.09,
           flatShading: true,
           swayAttribute: false,
@@ -1786,6 +1791,8 @@ export class Bard {
         // plastic highlight rather than as an edge.
         rim: 0.5,
         rimPower: 1.9,
+        surface: 'cloth',
+        detailSpace: 'local',
         sway: 0.12,
         swaySpeed: 1.35,
         swayAttribute: true,
@@ -2010,6 +2017,8 @@ export class Bard {
         grainScale: 1.8,
         rim: 0.6,
         rimPower: 2.1,
+        surface: 'cloth',
+        detailSpace: 'local',
         bandSoftness: 0.09,
         flatShading: true,
         // Carries `hatGeometry`'s baked crown seam. See `bakeFigureAO`.
@@ -2095,6 +2104,8 @@ export class Bard {
         grainScale: 2.2,
         rim: 0.9,
         rimPower: 1.7,
+        surface: 'wood',
+        detailSpace: 'local',
         flatShading: true,
         // Carries `instrumentGeometry`'s baked neck-to-bowl joint. Only
         // `parts.body` is baked; see `bakeFigureAO`.
@@ -2132,6 +2143,8 @@ export class Bard {
             grainScale: 2.6,
             rim: 0.12,
             rimPower: 2.4,
+            surface: 'wood',
+            detailSpace: 'local',
             flatShading: true,
             swayAttribute: false,
             sway: 0,
@@ -2160,6 +2173,8 @@ export class Bard {
             // three slivers of the same value as the board behind them.
             rim: 1.15,
             rimPower: 1.3,
+            surface: 'metal',
+            detailSpace: 'local',
             flatShading: true,
             swayAttribute: false,
             sway: 0,
