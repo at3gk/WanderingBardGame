@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes. Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Quality to
   low and say whether that fixed it.
+- [ ] **Edges.** Is any word or button hidden by the camera hole or the bottom
+  of the screen?
 - [ ] **How long** from opening it to the first note you can play?
 - [ ] **Sound after an interruption.** Take a call or lock the phone, then come
   back. Does the tune return? On an iPhone, does it play with the ringer off?
