@@ -30,6 +30,7 @@ import {
   glyphEnvelope,
   ledgerOffsetsForCell,
   headHalfSteps,
+  laneLiftM,
   laneSpan,
   painterlyConstant,
   paperBottomClearanceM,
@@ -398,11 +399,19 @@ describe('the ribbon prints exactly five staff lines', () => {
     // Desktop draws the notation at scale 1; the pin is against the frames
     // the panel actually photographs.
     expect(paperBottomClearanceM(lowest, 1)).toBeGreaterThanOrEqual(0.4);
-    // A phone's enlarged staff reaches proportionally further down. It may
-    // come nearer the road than the desktop staff, but never touch it —
-    // paper meeting the ground would read as a fence with its feet in the
-    // mud, and would wrap every stroke the roadside carries.
-    expect(paperBottomClearanceM(lowest, 1.3)).toBeGreaterThanOrEqual(0.15);
+    // A phone's enlarged staff grows up from its foot (task 338), so it
+    // keeps the same clearance rather than reaching further down.
+    expect(paperBottomClearanceM(lowest, 1.3)).toBeGreaterThanOrEqual(0.4);
+  });
+
+  it('grows a small screen\'s staff up from its foot, never down onto the bard', () => {
+    // Grown about its middle line, the phone's staff brought middle C and D
+    // down onto the lute at the barline (15 px in, run 420). Measured live
+    // by `tools/note-clear.mjs`; this is the arithmetic behind it.
+    for (const scale of [1.1, 1.2, 1.3]) {
+      expect(paperBottomClearanceM(0, scale)).toBeCloseTo(paperBottomClearanceM(0, 1), 10);
+      expect(laneLiftM(scale)).toBeGreaterThan(laneLiftM(1));
+    }
   });
 });
 

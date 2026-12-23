@@ -22,7 +22,10 @@ import { launch, BASE_URL } from './browser.mjs';
 const TRAVEL_MS = 1800;
 const MIN_LEAD = Number(process.env.MIN_LEAD ?? 1500);
 const SETTLE_MS = Number(process.env.SETTLE_MS ?? 3500);
-const POSES = (process.env.POSES ?? '148.2').split(',').map(Number);
+const POSES = process.env.POSES?.split(',').map(Number);
+// 148.2 is a busking stop, where a walking bard stops to play; the walk is
+// measured on open road instead (run 420).
+const DEFAULT_POSES = { busking: [148.2], walking: [60] };
 const PHASES = (process.env.PHASES ?? 'busking,walking').split(',');
 const ALL = [
   ['phone-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],
@@ -71,7 +74,7 @@ const browser = await launch();
 const fails = [];
 async function measure([name, { width, height, ...rest }]) {
   for (const phase of PHASES) {
-    for (const s of POSES) {
+    for (const s of POSES ?? DEFAULT_POSES[phase] ?? [60]) {
       const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, ...rest });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
