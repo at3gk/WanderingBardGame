@@ -39,6 +39,7 @@ async function until(what, ms, probe) {
       const got = await probe();
       if (got) return got;
     } catch (error) {
+      if (error.final) throw error;
       last = error;
     }
     await sleep(500);
@@ -52,8 +53,20 @@ function check(ok, what) {
   if (!ok) problems.push(what);
 }
 
-/** Start the app and return a way to evaluate JavaScript in its page. */
+/** What the phone's own log says about the app going away. */
+function deathNotes() {
+  const lines = adb('logcat', '-d', '-v', 'time').toString().split('\n');
+  const telling = /FATAL|AndroidRuntime|Fatal signal|am_kill|am_proc_died|am_crash|Killing \d+|Force stopping|has died|renderer.*(gone|crash)|lowmemorykiller|chromium.*(FATAL|ERROR)/i;
+  return lines.filter((l) => telling.test(l)).slice(-40).join('\n');
+}
+
+/**
+ * Start the app and return a way to evaluate JavaScript in its page. A dropped
+ * devtools connection throws and says whether the app died with it: a crash on
+ * opening must never read as a hiccup of the test.
+ */
 async function launch() {
+  adb('logcat', '-c');
   shell(`am start -W -n ${ACTIVITY}`);
   const pid = await until('the app process', 30_000, () => shell(`pidof ${PKG} || true`));
   const target = await until('the web view', 60_000, async () => {
@@ -67,19 +80,30 @@ async function launch() {
     socket.onerror = () => reject(new Error('devtools socket refused'));
   });
   let id = 0;
+  let closing = false;
+  let lost = null;
   const waiting = new Map();
+  socket.onclose = () => {
+    if (closing) return;
+    const now = shell(`pidof ${PKG} || true`);
+    const fate = now === pid ? 'is still running' : `died (was ${pid}, now ${now || 'nothing'})`;
+    lost = new Error(`devtools connection dropped; the app ${fate}\n${deathNotes()}`);
+    for (const { reject } of waiting.values()) reject(lost);
+    waiting.clear();
+  };
   socket.onmessage = (event) => {
     const message = JSON.parse(event.data);
     if (message.method === 'Runtime.exceptionThrown') {
       const d = message.params.exceptionDetails;
       check(false, `uncaught: ${d.exception?.description ?? d.text}`);
     }
-    waiting.get(message.id)?.(message);
+    waiting.get(message.id)?.resolve(message);
     waiting.delete(message.id);
   };
   const send = (method, params = {}) =>
-    new Promise((resolve) => {
-      waiting.set(++id, resolve);
+    new Promise((resolve, reject) => {
+      if (lost) return reject(lost);
+      waiting.set(++id, { resolve, reject });
       socket.send(JSON.stringify({ id, method, params }));
     });
   await send('Runtime.enable');
@@ -94,8 +118,17 @@ async function launch() {
     return result.result.value;
   };
   // The first rendered frame, not only a constructed game.
-  await until('the road', 180_000, () => run('window.bard?.app.renderer.info.render.frame > 2'));
-  return { run, close: () => socket.close() };
+  await until('the road', 180_000, () => {
+    if (lost) throw Object.assign(lost, { final: true });
+    return run('window.bard?.app.renderer.info.render.frame > 2');
+  });
+  return {
+    run,
+    close: () => {
+      closing = true;
+      socket.close();
+    },
+  };
 }
 
 /** What is on the glass, bars and all, scaled down by the page itself. */
@@ -120,6 +153,20 @@ const dump = shell(`dumpsys package ${PKG}`);
 check(!dump.includes('android.permission.INTERNET'), 'the app does not ask for the internet');
 shell('settings put secure immersive_mode_confirmations confirmed');
 shell('cmd connectivity airplane-mode enable');
+
+// A first launch is the one a new player gets, so it is worth repeating:
+// COLD_STARTS=6 opens a freshly wiped app that many times.
+const coldStarts = Number(process.env.COLD_STARTS ?? 1);
+for (let i = 1; i < coldStarts; i++) {
+  const began = Date.now();
+  try {
+    (await launch()).close();
+    check(true, `first launch ${i} (${Math.round((Date.now() - began) / 1000)} s)`);
+  } catch (error) {
+    check(false, `first launch ${i}: ${error.message}`);
+  }
+  shell(`pm clear ${PKG}`);
+}
 
 let app = await launch();
 const page = await app.run(`(async () => ({
