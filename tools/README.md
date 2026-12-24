@@ -748,6 +748,14 @@ went by, a save is missing or sound did not return. It fakes hiding, since
 headless Chromium never hides a page; `android-smoke.mjs` does it for real on an
 emulator. `SHOTS=1` writes pictures. About 60 s.
 
+## `sound-switch.mjs`
+
+M9's check of the sound switch. Turns it off mid-tune and listens to the real
+mix: silence, while hits, steps and touch ticks go on. Then that it is
+remembered, works over the title card, in practice and in a busk, is 48 px with
+nothing over it, and stays off the practice staff. `VIEWPORT=390x844`, `SHOTS=1`
+as usual. Exits 1 on a failure. About 45 s.
+
 ## `first-words.mjs`
 
 What the road says on a first visit. Fresh context, 390×844 touch viewport,

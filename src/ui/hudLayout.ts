@@ -60,6 +60,8 @@ export interface HudChrome {
   instrument: HudBox;
   /** The song being learnt. Bottom trailing corner, mirroring the instrument. */
   song: HudBox;
+  /** The sound switch, in the bottom row between the other two. */
+  sound: HudBox;
   /** The journal card: what the road just said. Up in the sky — see `hudChrome`. */
   journal: HudBox;
 }
@@ -111,6 +113,10 @@ export const JOURNAL_SKY_FRACTION = 0.28;
 /** Room for the longest purse readout the game can produce, at either type size. */
 const COINS_WIDTH_ROOMY = 132;
 const COINS_WIDTH_TIGHT = 108;
+
+/** The sound switch: a whole thumb, square, with a sliver either side on a phone. */
+export const SOUND_SIZE = 48;
+const SOUND_GAP_TIGHT = 4;
 
 /** Room for "Wayfarer's Lute", which is the longest instrument name. */
 const INSTRUMENT_WIDTH_ROOMY = 200;
@@ -180,9 +186,16 @@ export function hudChrome(viewport: HudViewport): HudChrome {
     height: rowHeight,
   };
 
+  // The sound switch stands between the two bottom corners, and the corners
+  // give up the room for it: they already take taps, so the road loses only
+  // the slit that was between them. On a phone held upright the three fill
+  // the row and share it evenly.
+  const soundGap = compact ? SOUND_GAP_TIGHT : gutter;
+  const soundSize = Math.min(SOUND_SIZE, innerWidth, innerHeight);
+  const cornersWidth = Math.max(0, innerWidth - soundSize - soundGap * 2);
   const instrumentWidth = Math.min(
     compact ? INSTRUMENT_WIDTH_TIGHT : INSTRUMENT_WIDTH_ROOMY,
-    innerWidth,
+    cornersWidth / 2,
   );
   const instrument: HudBox = {
     left: innerLeft,
@@ -192,18 +205,24 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   };
 
   // The songbook mirrors the instrument in the opposite bottom corner, and
-  // gives ground first when the two would meet: its width is whatever the
-  // instrument and a gutter have left, so on a narrow portrait screen the
-  // title ellipsises rather than the two corners overlapping.
+  // takes whatever the instrument and the sound switch have left, so on a
+  // narrow portrait screen the title ellipsises rather than overlapping.
   const songWidth = Math.max(
     0,
-    Math.min(compact ? SONG_WIDTH_TIGHT : SONG_WIDTH_ROOMY, innerWidth - instrumentWidth - gutter),
+    Math.min(compact ? SONG_WIDTH_TIGHT : SONG_WIDTH_ROOMY, cornersWidth - instrumentWidth),
   );
   const song: HudBox = {
     left: innerRight - songWidth,
     top: innerBottom - rowHeight,
     width: songWidth,
     height: rowHeight,
+  };
+
+  const sound: HudBox = {
+    left: instrument.left + instrumentWidth + soundGap,
+    top: innerBottom - soundSize,
+    width: soundSize,
+    height: soundSize,
   };
 
   // The card lives in the sky, and how much sky there is decides which of two
@@ -260,7 +279,7 @@ export function hudChrome(viewport: HudViewport): HudChrome {
     height: journalHeight,
   };
 
-  return { safe, gutter, compact, coins, instrument, song, journal };
+  return { safe, gutter, compact, coins, instrument, song, sound, journal };
 }
 
 /**
@@ -537,28 +556,37 @@ export function tonightsPageBox(
 
 /** Height of the campfire's one button. */
 export const CAMP_DOOR_HEIGHT = 52;
+/**
+ * Where the sound switch goes while the practice staff is up: the left edge,
+ * above the label link. In its usual place it sits on the staff's lowest note.
+ */
+export function practiceSoundBox(chrome: HudChrome): HudBox {
+  return { ...chrome.sound, left: chrome.safe.left + 4, top: chrome.sound.top - 12 };
+}
+
 /** Widest it gets, and the narrowest gap it will sit in between the corners. */
 const CAMP_DOOR_WIDTH = 280;
 const CAMP_DOOR_GAP_MIN = 240;
 
 /**
  * The one way on from the fire: centred at the bottom, in the thumb's reach.
- * Between the two corners where they leave room for it, above them where they
- * do not (any phone held upright).
+ * In the bottom row where the sound switch and the songbook leave room for it,
+ * above the row where they do not (any phone held upright).
  */
 export function campDoorBox(chrome: HudChrome): HudBox {
-  const { instrument, song, safe, gutter } = chrome;
-  const gap = song.left - (instrument.left + instrument.width) - gutter * 2;
+  const { instrument, sound, song, safe, gutter } = chrome;
+  const soundRight = sound.left + sound.width;
+  const gap = song.left - soundRight - gutter * 2;
   const beside = gap >= CAMP_DOOR_GAP_MIN;
   const width = Math.min(CAMP_DOOR_WIDTH, beside ? gap : safe.width - gutter * 2);
   const centre = beside
-    ? (instrument.left + instrument.width + song.left) / 2
+    ? (soundRight + song.left) / 2
     : safe.left + safe.width / 2;
   return {
     left: centre - width / 2,
     top: beside
       ? instrument.top + instrument.height - CAMP_DOOR_HEIGHT
-      : instrument.top - gutter - CAMP_DOOR_HEIGHT,
+      : sound.top - gutter - CAMP_DOOR_HEIGHT,
     width,
     height: CAMP_DOOR_HEIGHT,
   };

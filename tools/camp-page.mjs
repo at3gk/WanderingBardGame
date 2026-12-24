@@ -45,16 +45,21 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     };
     s.pose({ s: s.road.lengthM - 3 });
     // Timed in the page: a round trip here waits on a software-drawn frame.
-    const wait = setInterval(() => {
-      const now = performance.now();
-      if (s.journey.phase === 'resting') window.__sat ??= now;
-      if (!s.hud.isPageOpen) return;
-      window.__opened = now;
+    setInterval(() => {
+      if (s.journey.phase === 'resting') window.__sat ??= performance.now();
+    }, 20);
+    // Tapped in the same breath as it opens. From a timer, one slow frame could
+    // hold the tap until the page was fairly listening (run 433).
+    const show = s.hud.showPage.bind(s.hud);
+    s.hud.showPage = (page) => {
+      show(page);
+      if (window.__opened) return;
+      window.__opened = performance.now();
+      window.__sat ??= window.__opened;
       s.hud.campDoor.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       s.hud.pageBox.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       window.__earlyTapKept = s.hud.isPageOpen;
-      clearInterval(wait);
-    }, 20);
+    };
   });
   await page.waitForFunction(() => window.__opened, null, { timeout: 60000, polling: 100 });
   await page.waitForTimeout(3500); // the camera and the rows settle

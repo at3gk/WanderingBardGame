@@ -17,6 +17,7 @@ import {
   songBookBox,
   tonightsPageBox,
   campDoorBox,
+  practiceSoundBox,
   type HudBox,
   type HudViewport,
 } from './hudLayout';
@@ -48,6 +49,7 @@ function boxes(chrome: ReturnType<typeof hudChrome>): Array<[string, HudBox]> {
     ['coins', chrome.coins],
     ['instrument', chrome.instrument],
     ['song', chrome.song],
+    ['sound', chrome.sound],
     ['journal', chrome.journal],
   ];
 }
@@ -421,7 +423,33 @@ describe('campDoorBox (run 431: the one way on from the fire)', () => {
       expect(isTouchable(door), name).toBe(true);
       expect(contains(chrome.safe, door), name).toBe(true);
       expect(door.top, name).toBeGreaterThan(viewport.height / 2);
-      expect(overlaps(door, chrome.instrument) || overlaps(door, chrome.song), name).toBe(false);
+      for (const box of [chrome.instrument, chrome.song, chrome.sound]) {
+        expect(overlaps(door, box), name).toBe(false);
+      }
+    }
+  });
+});
+
+describe('the sound switch (run 433)', () => {
+  it('keeps off the practice staff, whose lines take the middle 60% of the screen', () => {
+    for (const { name, viewport } of [...SCREENS, { name: 'small', viewport: { width: 360, height: 740 } }]) {
+      const chrome = hudChrome(viewport);
+      const box = practiceSoundBox(chrome);
+      expect(contains(chrome.safe, box), name).toBe(true);
+      expect(box.left + box.width, name).toBeLessThanOrEqual(viewport.width * 0.2);
+    }
+  });
+
+  it('is 48 px of its own in the lower half, in the row it shares, on every screen', () => {
+    for (const { name, viewport } of [...SCREENS, { name: 'small', viewport: { width: 360, height: 740 } }]) {
+      const { safe, instrument, song, sound } = hudChrome(viewport);
+      expect(sound.width, name).toBeGreaterThanOrEqual(48);
+      expect(sound.height, name).toBeGreaterThanOrEqual(48);
+      expect(contains(safe, sound), name).toBe(true);
+      expect(sound.top, name).toBeGreaterThan(viewport.height / 2);
+      expect(overlaps(sound, instrument) || overlaps(sound, song), name).toBe(false);
+      // Room for "Wayfarer's Lute" and its catch at phone type.
+      expect(Math.min(instrument.width, song.width), name).toBeGreaterThanOrEqual(130);
     }
   });
 });
