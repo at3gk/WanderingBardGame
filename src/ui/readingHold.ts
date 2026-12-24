@@ -20,6 +20,13 @@ export const READING_WPM = 200;
 /** The longest a line's length alone can hold the card. */
 export const READING_CAP_SEC = 16;
 
+/**
+ * The most words a line may have if it can be up while notes are moving
+ * (M21, run 436). The full telling goes in the journal, which is read at the
+ * fire; the road only says the short of it.
+ */
+export const ROAD_LINE_WORDS = 12;
+
 /** Words in a line: whitespace-separated runs (a "♪" on its own counts). */
 export function wordCount(line: unknown): number {
   if (typeof line !== 'string') return 0;

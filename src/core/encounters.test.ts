@@ -678,8 +678,7 @@ describe("a traveller's ask (stakes, not failure)", () => {
 
   it('keeps the table voice, and the no-fail language, in every line', () => {
     for (const { ask } of allAsks(200)) {
-      for (const line of [ask.line, ask.fulfilledLine, ask.passedLine]) {
-        expect(line.length).toBeGreaterThan(40);
+      for (const line of [ask.line, ask.fulfilledLine, ask.passedLine, ask.fulfilledSaid, ask.passedSaid]) {
         expect(line.length).toBeLessThanOrEqual(120);
         expect(line).not.toContain('!');
         expect(line.endsWith('.')).toBe(true);

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **435**. Next first-time-player review: run **444**.
+Run counter: **436**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-432 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-433 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1728 tests; about 1.08 MB of JS.
+  practice, festival, Book Two. 1734 tests; about 1.08 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -22,13 +22,13 @@ handoff" mean that log.
   360x740 (run 424's three are all fixed):
   1. ~~Nothing ever asked them to read~~ (fixed in run 434).
   2. ~~The songbook can't be read~~ (fixed in run 435).
-  3. **The busk ends in 35 words**, up for 11 s over a tree while the next notes
-     are already arriving. A child gets nothing from it. (M21)
+  3. ~~The busk ends in 35 words~~ (fixed in run 436).
 
 ## Next
 
-**M21: fewer words on the road**, starting with the 35 the busk ends in. Then
-M13. M11's last piece, the practice staff's own buttons, can wait its turn.
+**M13: does a month cover the staff?** The claim the game stands on, and never
+simulated since the legs were shortened. Then M15. M22 is small and can fill a
+short run.
 
 ## Needs human playtest
 
@@ -118,6 +118,12 @@ Whenever convenient, one minute:
 **Words**
 - The journal has one waiting slot (`sayAfter`). Lines hold for their reading
   time, so two lines sent together replace each other unless one waits.
+- A line that can be up while notes move is 12 words at most, and a test says so
+  (`roadWords.test.ts`, run 436). The journal keeps the full telling for the
+  fire: record the long line, `say` the short one.
+- A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
+  one short line, about 3 s of `holdSec`. The stop is marked visited there, not
+  in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
 
@@ -200,6 +206,21 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 436** (2026-12-24, area: first minutes). **M21: the crowd says it.** On a
+busk's last note the listeners used to vanish, and up to 35 words about them
+came up over the next notes. Now they stay 3 s with their arms up, the child
+hops, you hear them clap, and one line of at most 8 words is gone before a note
+moves. A tap walks on, except in the first 0.8 s. A tune nobody played gets no
+cheer. Requests, how they end, and the welcome back are short too. *Why keep the
+long lines:* they are good, and the fire is where there is time to read them.
+*Also fixed:* a stop's pause ran out behind an open songbook, so the walk began
+unseen; closing the game as a busk ended would have played it again. *Measured
+on its own:* a clap peaks about as high as a played note (0.11-0.15 against 0.14)
+and a third as loud on average; the first setting was nearly twice that.
+*Checked:* `busk-end.mjs` at 360x740, 390x844 and 844x390; busk framing,
+interruption, songbook and first-words checks. *Not known:* whether it sounds
+like clapping on a phone speaker.
+
 **Run 435** (2026-12-24, area: mobile features). **M11: menus for a thumb.** The
 songbook and the instrument case were 13 px italics over the moving road, gone
 after 7 s, and the notes ran on underneath. Both are now a cream page standing on
@@ -227,15 +248,3 @@ button, so both fit. *Found by looking:* on two of three phones the page
 had no room to say the line was found; it now replaces "You played...".
 *Checked:* `fire-line.mjs`, `camp-page.mjs`, `interrupt.mjs`. *Not known:* whether
 a five-year-old follows "Where is D?" with nobody beside them.
-
-**Run 433** (2026-12-23, area: core feel). **M9: a tap you can feel, and a sound
-switch.** A small horn sits at the bottom centre, 48 px, on every screen from the
-title card to practice. Off, only the volume goes: notes, walk and ticks carry
-on. It is remembered, and drawn brighter when off, so silence explains itself.
-In the app each note hit asks the phone for one light tick; a miss gets none.
-*Why the system's tick, not `vibrate`:* it follows the phone's own setting and
-needs no permission. *Why live during a busk too:* that is when someone is likely to want
-it quiet; the cost is one 48 px spot where a tap is not a note. *Found by
-looking:* it first sat on practice's lowest note; moved. *Checked:*
-`sound-switch.mjs` listens to the real mix at 360x740, 390x844 and 844x390.
-*Not known:* how the tick feels, or whether a thumb hits the switch by accident.

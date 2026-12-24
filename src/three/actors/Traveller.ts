@@ -225,6 +225,17 @@ function aimLimb(
   return [shoulder[0] + ux * length, shoulder[1] + uy * length, shoulder[2] + uz * length];
 }
 
+/** An arm a cheer may lift, and where the constructor left it pointing. */
+interface FreeArm {
+  readonly arm: Object3D;
+  readonly hand: Object3D;
+  readonly shoulder: readonly [number, number, number];
+  readonly rest: readonly [number, number, number];
+  readonly up: readonly [number, number, number];
+  readonly length: number;
+  readonly handDrop: number;
+}
+
 /** A flat-ish low-poly disc, for cart wheels. Eight sides is plenty at this size. */
 function wheelGeometry(radius: number, thickness: number): BufferGeometry {
   const sides = 8;
@@ -273,6 +284,11 @@ export class Traveller {
   private elapsed = 0;
   /** How much the figure is attending to something: turns the head. */
   private attention = 0;
+  /** Thanks at the end of a busk (run 436): what was asked for, and what shows. */
+  private cheerTarget = 0;
+  private cheerShown = 0;
+  /** The hands that are free to go up. The walker keeps one on his staff. */
+  private readonly freeArms: FreeArm[] = [];
 
   constructor(globals: PainterlyGlobals, kind: TravellerKind, seed = 0) {
     this.kind = kind;
@@ -434,7 +450,17 @@ export class Traveller {
         // cloth and the gesture is invisible. Five centimetres proud of the
         // front face is what puts them in the picture.
         const at = aimLimb(arm, [side * 0.115, 0.56, 0.055], [side * 0.035, 0.34, 0.235], 0.26);
-        hands.push(arm, add(elderHand, skin, at[0], at[1] - 0.036, at[2]));
+        const hand = add(elderHand, skin, at[0], at[1] - 0.036, at[2]);
+        hands.push(arm, hand);
+        this.freeArms.push({
+          arm,
+          hand,
+          shoulder: [side * 0.115, 0.56, 0.055],
+          rest: [side * 0.035, 0.34, 0.235],
+          up: [side * 0.24, 0.86, 0.2],
+          length: 0.26,
+          handDrop: 0.036,
+        });
       }
       this.body.add(stone, torso, lap, neck, staff, ...hands, this.headPivot);
       // Leaning forward toward whatever she is listening to.
@@ -508,6 +534,16 @@ export class Traveller {
         const hand = add(handGeo, skin, at[0], at[1] - 0.039 * tall, at[2]);
         hand.castShadow = false;
         this.body.add(arm, hand);
+        if (kind === 'walker' && side === 1) return;
+        this.freeArms.push({
+          arm,
+          hand,
+          shoulder: [side * shoulderX, shoulder, 0.012],
+          rest: target,
+          up: [side * 0.34 * tall, shoulder + 0.5 * tall, 0.1],
+          length: armLen - 0.03 * tall,
+          handDrop: 0.039 * tall,
+        });
       };
 
       // Where each hand goes. Directions rather than reachable points: the
@@ -759,6 +795,34 @@ export class Traveller {
     this.attention = Math.min(1, Math.max(0, attention));
   }
 
+  /** Arms up and a hop, 0 to 1. Zero puts them straight back to listening. */
+  setCheer(cheer: number): void {
+    this.cheerTarget = Math.min(1, Math.max(0, cheer));
+    if (this.cheerTarget === 0 && this.cheerShown > 0) {
+      this.cheerShown = 0;
+      this.liftArms(0, 0);
+    }
+  }
+
+  private liftArms(up: number, wave: number): void {
+    for (const free of this.freeArms) {
+      const side = Math.sign(free.shoulder[0]);
+      const at = aimLimb(
+        free.arm,
+        free.shoulder,
+        [
+          free.rest[0] + (free.up[0] + side * wave - free.rest[0]) * up,
+          free.rest[1] + (free.up[1] - free.rest[1]) * up,
+          free.rest[2] + (free.up[2] - free.rest[2]) * up,
+        ],
+        free.length,
+      );
+      // A raised hand sits past the end of the sleeve, not below it.
+      const above = at[1] > free.shoulder[1] ? 0.3 : 1;
+      free.hand.position.set(at[0], at[1] - free.handDrop * above, at[2]);
+    }
+  }
+
   /**
    * Advance the idle.
    *
@@ -785,6 +849,14 @@ export class Traveller {
     const t = this.elapsed + this.phase;
     const breathe = Math.sin(t * 1.1);
     this.body.position.y = breathe * 0.008;
+    if (this.cheerTarget > 0) {
+      // Ease in, each at their own moment, so a crowd is not a chorus line.
+      this.cheerShown += (this.cheerTarget - this.cheerShown) * Math.min(1, dt * (5 + (this.phase % 3)));
+      this.liftArms(this.cheerShown, Math.sin(t * 11) * 0.09);
+      // The child jumps. The elder is sitting down, and stays there.
+      const hop = this.kind === 'child' ? 0.13 : this.kind === 'elder' ? 0 : 0.045;
+      this.body.position.y += Math.abs(Math.sin(t * 6.2)) * hop * this.cheerShown;
+    }
     /**
      * Leaning into the performance — the whole body, not the head.
      *

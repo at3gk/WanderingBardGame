@@ -1,4 +1,4 @@
-# STATE log, runs 1-432 (archive)
+# STATE log, runs 1-433 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,18 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 433** (2026-12-23, area: core feel). **M9: a tap you can feel, and a sound
+switch.** A small horn sits at the bottom centre, 48 px, on every screen from the
+title card to practice. Off, only the volume goes: notes, walk and ticks carry
+on. It is remembered, and drawn brighter when off, so silence explains itself.
+In the app each note hit asks the phone for one light tick; a miss gets none.
+*Why the system's tick, not `vibrate`:* it follows the phone's own setting and
+needs no permission. *Why live during a busk too:* that is when someone is likely to want
+it quiet; the cost is one 48 px spot where a tap is not a note. *Found by
+looking:* it first sat on practice's lowest note; moved. *Checked:*
+`sound-switch.mjs` listens to the real mix at 360x740, 390x844 and 844x390.
+*Not known:* how the tick feels, or whether a thumb hits the switch by accident.
 
 **Run 432** (2026-12-23, area: performance). **M5: first tap within 5 s, with
 room.** Phone profile, first visit: about 4.1 s, was 4.4 s; from the app's own

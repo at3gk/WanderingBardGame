@@ -698,6 +698,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-24 (run 436) — **the crowd says how it went.** A busk ends with the
+  listeners cheering and clapping for three seconds, not a paragraph over the
+  next notes. Rule: a line that can be up while notes move is 12 words at most,
+  and the journal keeps the full telling for the fire. Cut: the two-sentence
+  closing line on the road, and how long you were away in the welcome. Rejected:
+  a cheer for a tune nobody played (it would teach that tapping changes nothing).
+
 - 2026-12-24 (run 435) — **a page to choose from, held up while the road waits.**
   The songbook and the instrument case open on one solid page, and the tune holds
   its next note until the page is put away. The bottom corners are a lute and a
