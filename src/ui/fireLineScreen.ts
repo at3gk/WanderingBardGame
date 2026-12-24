@@ -34,6 +34,7 @@ import {
   helpLine,
   lineFound,
   lineTap,
+  nameWasEnough,
 } from '../core/fireLine';
 import type { InstrumentVoice } from '../core/instruments';
 import { type KeySignature, STAFF_LINE_STEPS, ledgerLineSteps, letterForStep, solfegeAtStep } from '../core/notation';
@@ -66,6 +67,8 @@ export interface FireLineOptions {
   sound: { ctx: AudioContext; destination: AudioNode } | null;
   /** The part of the screen clear of notches and gesture bars, asked for again on every resize. */
   safe: () => HudBox;
+  /** A place was asked for by name: was the name enough? Told once a place, the first time it comes up. */
+  onAsked: (step: number, found: boolean) => void;
   /** The whole line has been found and played back, or not. */
   onClose: (found: boolean) => void;
 }
@@ -85,6 +88,7 @@ export class FireLineScreen {
   private staff: FreePlayStaff = freePlayStaff(600, 60, 60);
   private progress: LineProgress = LINE_START;
   private playedBack = -1;
+  private readonly told = new Set<number>();
   private nameTimer = 0;
   private timers: number[] = [];
   private readonly onResize = () => this.layout();
@@ -323,7 +327,7 @@ export class FireLineScreen {
     const { line } = this.opts;
     if (lineFound(this.progress, line)) return;
     const column = this.progress.index;
-    this.progress = lineTap(this.progress, step, line);
+    this.moveTo(lineTap(this.progress, step, line));
     this.sound(practiceSemitoneAt(step, this.key));
     if (this.progress.index > column) touchTick();
     this.showName(step, column);
@@ -336,8 +340,18 @@ export class FireLineScreen {
     const note = this.opts.line[this.progress.index];
     if (!note) return;
     this.sound(note.semitone);
-    this.progress = helpLine(this.progress);
+    this.moveTo(helpLine(this.progress));
     this.render();
+  }
+
+  private moveTo(next: LineProgress): void {
+    const { line, onAsked } = this.opts;
+    const enough = nameWasEnough(this.progress, next, line);
+    const step = line[this.progress.index].step;
+    this.progress = next;
+    if (enough === null || this.told.has(step)) return;
+    this.told.add(step);
+    onAsked(step, enough);
   }
 
   /** Every place touched says its name, the right one or not. */

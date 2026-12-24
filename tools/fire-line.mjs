@@ -9,6 +9,7 @@
 //    clear of the button and the sound switch where a thumb would aim;
 //  - when it is all found the page is back by itself, with the line written on
 //    it, no second offer, and the way on still there;
+//  - a later fire asks for the place known least, and saves that it was found;
 //  - leaving early goes back to the fire and writes nothing (first screen).
 // SHOTS=1 writes line-<profile>-<n>.png (cwd). ONLY=<profile> runs one (~15 s).
 //
@@ -106,7 +107,7 @@ for (const [name, width, height] of PROFILES) {
     // Leave early, then sit down again as if at another fire.
     await page.evaluate(() => window.bard.stage.back());
     await pageUp();
-    const left = await page.evaluate(() => ({ open: !!window.bard.stage.lineScreen, wrote: window.bard.stage.hud.pageBox.textContent.includes('opening of'), offered: window.bard.stage.hud.offered }));
+    const left = await page.evaluate(() => ({ open: !!window.bard.stage.lineScreen, wrote: window.bard.stage.hud.pageBox.textContent.includes('You found'), offered: window.bard.stage.hud.offered }));
     check(!left.open && !left.wrote && !left.offered, 'leaving early was not the end of it');
     await page.evaluate(() => { const s = window.bard.stage; s.lineAnswered = false; s.openTonightsPage(); });
     await pageUp();
@@ -124,11 +125,32 @@ for (const [name, width, height] of PROFILES) {
   await shot();
   const end = await page.evaluate(() => {
     const s = window.bard.stage;
-    const row = [...s.hud.pageBox.children].find((m) => m.textContent.includes('opening of Mary'));
+    const row = [...s.hud.pageBox.children].find((m) => m.textContent.includes('a line of Mary'));
     return { written: !!row && row.offsetHeight > 0, offered: s.hud.offered, on: s.hud.campDoor.style.pointerEvents };
   });
   check(end.written, 'the line is not on the page');
   check(!end.offered && end.on === 'auto', 'the page came back with the wrong buttons');
+
+  // A later fire asks for what is known least, here low F, and remembers who found it.
+  await page.evaluate(() => {
+    const s = window.bard.stage;
+    for (const step of [0, 1, 2, 4, 5]) s.scaffold.positions[step] = { strength: 20, peak: 20, band: 1, gained: 0, found: 1 };
+    delete s.scaffold.positions[3];
+    s.journey = { ...s.journey, campfires: 6, tunes: ['oldman'] };
+    s.lineAnswered = false;
+    s.openTonightsPage();
+  });
+  await pageUp();
+  offer = await press('campOffer');
+  await page.touchscreen.tap(offer.x, offer.y);
+  await page.waitForFunction(() => window.bard.stage.lineScreen, null, { timeout: 5000 });
+  await page.waitForTimeout(500);
+  await shot();
+  st = await state();
+  check(st.steps.filter((step) => step === 3).length > 1, `a later fire asked for ${st.steps}`);
+  for (const step of st.steps) await tapStep(step);
+  const kept = await page.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('wb.learn'))[1]).p[3]);
+  check(kept?.[3] === 1, `finding F was not saved: ${kept}`);
   if (bad.length) failed++;
   console.log(`${bad.length ? `FAILED (${bad.join('; ')})` : 'ok    '} ${name.padEnd(10)} places ${st.staff.stepGap.toFixed(1)} px apart, buttons ${Math.round(offer.w)} + ${Math.round(door.w)} px`);
   await ctx.close();

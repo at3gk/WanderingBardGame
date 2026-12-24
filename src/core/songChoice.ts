@@ -17,6 +17,21 @@ import { isCustomSongId, loadCustomSongs } from './customSongs';
  */
 export type SongChoice = string | null;
 
+/**
+ * Where the rotation has got to: one on for every fire reached, and one on for
+ * every stop passed today.
+ *
+ * It is read from the walk, never counted while the game is open. A counter
+ * started again at every launch, so a household walking one leg at a time
+ * opened a third of its evenings on the same tune as the last, and the later
+ * tunes of each set, the only ones with a low F, were hardly met (run 437;
+ * `monthOfWalking.test.ts`). The first leg is unchanged, and the busk still
+ * plays the tune just walked if the country is the same.
+ */
+export function rotationPass(campfires: number, stopsPassed: number): number {
+  return campfires + stopsPassed;
+}
+
 /** The chosen song, or the rotation's pick when wandering. Falls back to rotation for an unknown id. */
 export function songForPass(choice: SongChoice, biomeId: string, pass: number): Song {
   if (choice) {

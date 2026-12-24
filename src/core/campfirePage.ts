@@ -31,7 +31,7 @@ export interface CampfirePageLine {
 }
 
 /**
- * What the fire offers. `line`: find the opening of a tune on the staff
+ * What the fire offers. `line`: find a line of a tune on the staff
  * (`fireLine.ts`). `heart`: play the carried tune from memory (`rehearsal.ts`).
  */
 export type FireOffer = 'line' | 'heart';

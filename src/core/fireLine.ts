@@ -9,7 +9,8 @@
  * stick. A place whose letter the walk has already faded is asked straight away.
  *
  * Nothing is marked. A note that isn't the one only sounds, and a second one
- * brings the dot back. Where the line got to is never written down.
+ * brings the dot back. Whether a name was enough does quietly set how soon that
+ * letter shows on tomorrow's walk (`askedByName` in `core/scaffold.ts`).
  */
 
 import { FREE_PLAY_HIGH_STEP, FREE_PLAY_LOW_STEP, practiceKey } from './freePlay';
@@ -32,35 +33,47 @@ export const LINE_MAX_NOTES = 10;
 /** This many taps elsewhere bring the dot back. */
 export const LINE_HELP_AFTER = 2;
 
-/** How many of the song's notes (rests counted) make its opening line. */
-function openingLength(song: Song): number {
-  let sounded = 0;
+/** A run of the song's notes, from the first up to but not including the last. */
+type Phrase = [from: number, to: number];
+
+/** The song cut where a singer would breathe. Scraps too short to ask about are left out. */
+function phrases(song: Song): Phrase[] {
+  const found: Phrase[] = [];
   let beat = -(song.pickupBeats ?? 0);
-  let lastBar = 0;
-  for (const [i, note] of song.notes.entries()) {
-    const atBar = i > 0 && Math.abs(beat / song.beatsPerBar - Math.round(beat / song.beatsPerBar)) < 1e-6;
-    if (atBar && sounded >= LINE_MIN_NOTES) lastBar = i;
-    if (!note.rest && sounded === LINE_MAX_NOTES) return lastBar || i;
-    if (!note.rest) sounded += 1;
-    beat += note.beats;
-    // A held note or a breath is where a singer would stop.
-    const next = song.notes[i + 1];
-    if (!note.rest && sounded >= LINE_MIN_NOTES && (note.beats >= 2 || next?.rest)) {
-      return next?.rest ? i + 2 : i + 1;
+  const beatAt = song.notes.map((note) => (beat += note.beats) - note.beats);
+  const onBar = (i: number) => {
+    const bars = beatAt[i] / song.beatsPerBar;
+    return Math.abs(bars - Math.round(bars)) < 1e-6;
+  };
+  const endOf = (from: number): number => {
+    let sounded = 0;
+    let lastBar = 0;
+    for (let i = from; i < song.notes.length; i++) {
+      const note = song.notes[i];
+      if (i > from && onBar(i) && sounded >= LINE_MIN_NOTES) lastBar = i;
+      if (note.rest) continue;
+      if (sounded === LINE_MAX_NOTES) return lastBar || i;
+      sounded += 1;
+      // A held note or a breath is where a singer would stop.
+      const next = song.notes[i + 1];
+      if (sounded >= LINE_MIN_NOTES && (note.beats >= 2 || next?.rest)) return next?.rest ? i + 2 : i + 1;
     }
+    return song.notes.length;
+  };
+  for (let from = 0; from < song.notes.length; ) {
+    const to = endOf(from);
+    const sounded = song.notes.slice(from, to).filter((note) => !note.rest).length;
+    if (from === 0 || sounded >= LINE_MIN_NOTES) found.push([from, to]);
+    from = to;
   }
-  return song.notes.length;
+  return found;
 }
 
-/**
- * The tune's opening line. `known` says whether the walk has already faded the
- * letter off a place. Empty when there is not enough of a tune to find.
- */
-export function fireLine(song: Song, known: (step: number) => boolean = () => false): LineNote[] {
+function lineOf(song: Song, [from, to]: Phrase, known: (step: number) => boolean): LineNote[] {
   const key = practiceKey(song);
   const seen = new Set<number>();
   const line: LineNote[] = [];
-  for (const note of song.notes.slice(0, openingLength(song))) {
+  for (const note of song.notes.slice(from, to)) {
     if (note.rest) {
       if (line.length > 0) line[line.length - 1].beats += note.beats;
       continue;
@@ -71,6 +84,41 @@ export function fireLine(song: Song, known: (step: number) => boolean = () => fa
     seen.add(step);
   }
   return line.length >= 2 ? line : [];
+}
+
+/**
+ * The tune's opening line. `known` says whether the walk has already faded the
+ * letter off a place. Empty when there is not enough of a tune to find.
+ */
+export function fireLine(song: Song, known: (step: number) => boolean = () => false): LineNote[] {
+  const [opening] = phrases(song);
+  return opening ? lineOf(song, opening, known) : [];
+}
+
+/**
+ * Of all the lines in tonight's tunes, the one that asks for the place this
+ * player knows least; the earlier one when nothing is between them.
+ *
+ * Openings alone never ask for low F, and hardly ever for A or B, in the whole
+ * songbook (run 437). `reading` is `readingOf` in `core/scaffold.ts`.
+ */
+export function mostUsefulLine(
+  songs: readonly Song[],
+  known: (step: number) => boolean,
+  reading: (step: number) => number,
+): { song: Song; line: LineNote[] } | null {
+  let best: { song: Song; line: LineNote[] } | null = null;
+  let weakest = Infinity;
+  for (const song of songs) {
+    for (const phrase of phrases(song)) {
+      const line = lineOf(song, phrase, known);
+      const least = Math.min(...line.filter((note) => note.asked).map((note) => reading(note.step)));
+      if (line.length === 0 || (best && least >= weakest)) continue;
+      best = { song, line };
+      weakest = least;
+    }
+  }
+  return best;
 }
 
 export interface LineProgress {
@@ -111,7 +159,22 @@ export function lineTap(progress: LineProgress, step: number, line: readonly Lin
   return { ...progress, strays, helped: progress.helped || sameName || strays >= LINE_HELP_AFTER };
 }
 
-/** Tonight's page, once the opening is found. Never says how. */
+/**
+ * What one tap, or one asking for help, says about the note being found: true
+ * when its name alone was enough, false when the dot had to come back, null
+ * when it says nothing yet or the dot was there from the start.
+ */
+export function nameWasEnough(
+  before: LineProgress,
+  after: LineProgress,
+  line: readonly LineNote[],
+): boolean | null {
+  if (!line[before.index]?.asked || before.helped) return null;
+  if (after.index > before.index) return true;
+  return after.helped ? false : null;
+}
+
+/** Tonight's page, once the line is found. Never says how. */
 export function lineFoundLine(title: string): string {
-  return `You found the opening of ${title} on the staff.`;
+  return `You found a line of ${title} on the staff.`;
 }

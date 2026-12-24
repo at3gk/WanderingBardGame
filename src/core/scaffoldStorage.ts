@@ -19,7 +19,8 @@ const SAVE_THROTTLE_MS = 5000;
 interface Stored {
   v: 1;
   t: number;
-  p: Record<string, [number, number, number]>;
+  /** Strength, peak, band, and times found by name once there have been any (run 437). */
+  p: Record<string, [number, number, number, number?]>;
   /** Chosen song id, or absent when wandering. See core/songChoice.ts. */
   s?: string;
   /**
@@ -130,9 +131,10 @@ export function loadScaffold(nowMs: number = Date.now()): ScaffoldState {
 
     for (const [step, tuple] of Object.entries(parsed.p)) {
       if (!Array.isArray(tuple)) continue;
-      const [strength, peak, band] = tuple;
+      const [strength, peak, band, found] = tuple;
       if (!Number.isFinite(strength) || !Number.isFinite(peak) || !Number.isFinite(band)) continue;
       state.positions[Number(step)] = { strength, peak, band, gained: 0 };
+      if (Number.isFinite(found) && Number(found) > 0) state.positions[Number(step)].found = Math.floor(Number(found));
     }
 
     songChoice = typeof parsed.s === 'string' ? parsed.s : null;
@@ -168,6 +170,7 @@ export function saveScaffold(state: ScaffoldState, force = false, nowMs: number 
     const p: Stored['p'] = {};
     for (const [step, s] of Object.entries(state.positions)) {
       p[step] = [Math.round(s.strength * 10) / 10, Math.round(s.peak * 10) / 10, s.band];
+      if (s.found) p[step].push(s.found);
     }
     const record: Stored = { v: 1, t: nowMs, p };
     if (songChoice) record.s = songChoice;

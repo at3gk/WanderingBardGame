@@ -102,7 +102,7 @@ import { readingHoldSec } from '../ui/readingHold';
 import { applausePlan, playApplause } from '../audio/applause';
 import { FreePlayScreen } from '../ui/freePlayScreen';
 import { FireLineScreen } from '../ui/fireLineScreen';
-import { fireLine, lineFoundLine, type LineNote } from '../core/fireLine';
+import { fireLine, lineFoundLine, mostUsefulLine, type LineNote } from '../core/fireLine';
 import { freePlayRowLabel } from '../core/freePlay';
 import { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
@@ -152,7 +152,7 @@ import { beatIntervalMs } from '../core/beats';
 import { expandSong, songDurationMs, songKey, type Song, type SongBeat } from '../core/song';
 import { rehearsalLine } from '../core/rehearsal';
 import { BOOK_TWO_SONGS, SONGS } from '../core/songs';
-import { songForPass } from '../core/songChoice';
+import { rotationPass, songForPass } from '../core/songChoice';
 import { deleteCustomSong, letGoFarewell, loadCustomSongs } from '../core/customSongs';
 import {
   extendWalkTune,
@@ -206,7 +206,7 @@ import { campfirePage, fireOffer, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
 import { postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
-import { encounter, supportFor } from '../core/scaffold';
+import { askedByName, encounter, readingOf, supportFor } from '../core/scaffold';
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
 import {
@@ -504,7 +504,6 @@ export class RoadStage implements Stage {
   private tuneKey: KeySignature | null = null;
   private creditedCoins = 0;
   private creditedDelight = 0;
-  private busksToday = 0;
   /** Has the short hint been needed yet, and is it up right now. */
   private everHinted = false;
   private hintUp = false;
@@ -585,8 +584,6 @@ export class RoadStage implements Stage {
   private passStumbles = 0;
   private lastWalkPass = 0;
   private hitsAtPassStart = 0;
-  /** Rotation cursor for the wandering songbook, one step per walking stretch. */
-  private walkPasses = 0;
   /**
    * Smoothed walking-speed multiplier. The *target* is `walkPaceFactor` of
    * the meter — instant, so recovery is instant — and this eases toward it
@@ -1609,11 +1606,16 @@ export class RoadStage implements Stage {
 
   // --- busking -----------------------------------------------------------
 
+  /** The tune for this stretch of road: the chosen one, or the rotation's. */
+  private roadSong(biome: string): Song {
+    const { songChoice, campfires, visited } = this.journey;
+    return songForPass(songChoice, biome, rotationPass(campfires, visited.length));
+  }
+
   private startBusk(): void {
     const instrument = this.instrument();
     const biome = biomeAt(this.road, this.journey.s);
-    const song = songForPass(this.journey.songChoice, biome, this.busksToday);
-    this.busksToday += 1;
+    const song = this.roadSong(biome);
 
     // The instrument bends the clock around the songbook rather than the
     // other way about: the tune is the tune, and a bell plays it slowly.
@@ -1883,8 +1885,7 @@ export class RoadStage implements Stage {
     if (this.performance) return;
     const instrument = this.instrument();
     const biome = biomeAt(this.road, this.journey.s);
-    const song = songForPass(this.journey.songChoice, biome, this.walkPasses);
-    this.walkPasses += 1;
+    const song = this.roadSong(biome);
 
     this.tuneBpm = BASE_BPM * instrument.tempoFeel;
     this.tuneBeatsPerBar = song.beatsPerBar;
@@ -3111,12 +3112,21 @@ export class RoadStage implements Stage {
     this.hud.setPractising(true);
   }
 
-  /** Tonight's tune and its opening line: the carried one, else the last one played today. */
+  /**
+   * Tonight's line: from the carried tune, else from the ones played today, the
+   * latest first. The first fire asks for an opening, the line anyone knows.
+   */
   private lineFor(): { song: Song; line: LineNote[] } | null {
-    const id = this.journey.songChoice ?? this.journey.tunes[this.journey.tunes.length - 1] ?? null;
-    const song = songForPass(id, biomeAt(this.road, this.journey.s), 0);
-    const line = fireLine(song, (step) => supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT);
-    return line.length > 0 ? { song, line } : null;
+    const { songChoice, tunes, campfires } = this.journey;
+    const biome = biomeAt(this.road, this.journey.s);
+    const ids = songChoice ? [songChoice] : tunes.length > 0 ? [...tunes].reverse() : [null];
+    const songs = ids.map((id) => songForPass(id, biome, 0));
+    const known = (step: number) => supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT;
+    if (campfires > 1) {
+      return mostUsefulLine(songs, known, (step) => readingOf(this.scaffold, step));
+    }
+    const line = fireLine(songs[0], known);
+    return line.length > 0 ? { song: songs[0], line } : null;
   }
 
   /** The fire's line (core/fireLine.ts). Leaving early is an answer too, and nothing is said about it. */
@@ -3132,6 +3142,10 @@ export class RoadStage implements Stage {
       voice: this.instrument().voice,
       sound: ctx && destination ? { ctx, destination } : null,
       safe: () => this.hud.safeBox,
+      onAsked: (step, found) => {
+        askedByName(this.scaffold, step, found);
+        saveScaffold(this.scaffold, true);
+      },
       onClose: (found) => {
         this.closeLine();
         if (found) this.lineFoundTitle = tonight.song.title;

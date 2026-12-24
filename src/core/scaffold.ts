@@ -46,6 +46,8 @@ export const MAX_STRENGTH = 40;
 export const SESSION_GAIN_CAP = 12;
 const HIT_GAIN = 1;
 const MISS_LOSS = 3;
+/** Finding a place from its name, unshown, says more about reading than any tap in time. */
+const FOUND_GAIN = 3;
 /** Strength at which a position's letter is considered known well enough to transfer to the same letter elsewhere. */
 const TRANSFER_STRENGTH = 20;
 const TRANSFER_INIT = 6;
@@ -75,6 +77,8 @@ export interface PositionState {
   band: number;
   /** Strength gained since this page load, capped by SESSION_GAIN_CAP. */
   gained: number;
+  /** Times it was found at the fire from its name alone. Absent is none. */
+  found?: number;
 }
 
 export interface ScaffoldState {
@@ -153,9 +157,35 @@ export function encounter(
   return state;
 }
 
+/**
+ * A place asked for by name at the fire (`core/fireLine.ts`, run 437).
+ *
+ * The one moment the game sees reading rather than timing, so it counts for
+ * three taps and is not held back by the sitting's cap, which the walk has
+ * usually used up by then. Needing the dot costs what a miss does: that letter
+ * comes a little earlier tomorrow. Neither is ever shown.
+ */
+export function askedByName(state: ScaffoldState, step: number, found: boolean): ScaffoldState {
+  const p = positionState(state, step);
+  p.strength = found ? Math.min(MAX_STRENGTH, p.strength + FOUND_GAIN) : Math.max(0, p.strength - MISS_LOSS);
+  p.peak = Math.max(p.peak, p.strength);
+  p.band = bandFor(p.strength, p.band);
+  if (found) p.found = (p.found ?? 0) + 1;
+  return state;
+}
+
 /** The stored support band for a position — how much help it has earned its way out of. */
 export function supportFor(state: ScaffoldState, step: number): number {
   return positionState(state, step).band;
+}
+
+/**
+ * How well a place is known, for choosing what the fire asks next: times found
+ * by name first, then the walk's strength between places that are level.
+ */
+export function readingOf(state: ScaffoldState, step: number): number {
+  const { found = 0, strength } = positionState(state, step);
+  return found + strength / (MAX_STRENGTH + 1);
 }
 
 /** Milliseconds before the hit line at which the letter becomes readable. */

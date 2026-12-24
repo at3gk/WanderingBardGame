@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M13 | learning | **Does a month cover the staff?** Simulate 13 legs of ordinary play: how often each position is met, and when its letter fades. Fix gaps by song order, not new songs. Legs are less than half as long since run 429, so expect slower fading. Decide too whether a note found by name at the fire (run 434) should count: it is better evidence of reading than any tap on the walk. |
 | M15 | return | **Day two.** Open the app on a second and a tenth day. The welcome should take one tap and show what is new on this road. Cut anything that repeats. |
 | M14 | art, sound | **The lute on a phone speaker.** Phone speakers drop the low end. Check the mix with the bass removed, and make the player's own note the clearest thing heard. |
 | M11 | mobile | **The practice staff's own buttons.** The songbook and the case are done (run 435). Give practice the same: 48 px, 17 px type, in the lower half, clear of the staff. |

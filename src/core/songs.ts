@@ -294,7 +294,9 @@ export const MULBERRY_BUSH: Song = {
  * curriculum (low → middle → upper) survives the variety.
  */
 export const SONGS_BY_BIOME: Record<string, Song[]> = {
-  village: [MARY_HAD_A_LITTLE_LAMB, HOT_CROSS_BUNS, ROW_YOUR_BOAT, THIS_OLD_MAN],
+  // This Old Man and Row are the only tunes with a low F, so they take turns
+  // with the two that have none: any two village stretches running meet it.
+  village: [MARY_HAD_A_LITTLE_LAMB, THIS_OLD_MAN, HOT_CROSS_BUNS, ROW_YOUR_BOAT],
   forest: [TWINKLE_TWINKLE, LONDON_BRIDGE, ARE_YOU_SLEEPING, MULBERRY_BUSH],
   riverside: [ODE_TO_JOY, JINGLE_BELLS, OLD_MACDONALD, ITSY_BITSY_SPIDER],
 };
