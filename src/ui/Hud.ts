@@ -54,8 +54,12 @@ const MEMENTO_MARK = '✽';
 /** From the line coming up to the gift being held out. */
 const GIFT_DELAY_MS = 1100;
 
-/** Where the chrome rests when nothing has happened for a while. */
-const IDLE_OPACITY = 0.36;
+/** Where the purse rests: quieter than when it has just changed, still readable (run 450). */
+const IDLE_OPACITY = 0.85;
+/** The purse during a busk: there is notation to read, and nothing in it to press. */
+const BUSK_OPACITY = 0.4;
+/** The marks along the bottom, when they are not the thing being used. */
+const MARK_OPACITY = 0.9;
 /** Seconds a change stays bright before easing back down. */
 const ATTENTION_SEC = 3.5;
 /** How long a page that has just opened ignores taps. */
@@ -192,62 +196,40 @@ export const INK = '#f0e2c6';
 const INK_SOFT = 'rgba(240, 226, 198, 0.84)';
 
 /**
- * What sits behind a journal line.
+ * What sits behind the words over the road: the sky gone quiet behind them.
  *
- * A soft radial smudge rather than a panel. The first version was a
- * rounded rectangle with a border and a backdrop blur, and against a bright
- * dawn sky it read as a grey dialog box dropped on top of a painting — the
- * one hard edge in a frame that has none.
- *
- * The radii are the whole trick and they are easy to get wrong: a
- * radial-gradient is *clipped* by its element, so an ellipse wider than the
- * box has its sides cut off at whatever opacity it had reached there, and
- * the result is a rectangle again. Just under half the width and half the
- * height put the transparent stop right on every edge, so there is nothing
- * to clip and no edge to see.
- *
- * What it is *made of* is the second half of the problem and it was wrong
- * for longer. It was a fixed rgba(28, 21, 26) — a neutral grey-purple, and
- * the only neutral grey in a game whose standing rule is that shadows are
- * never grey. Floating in a pink dusk sky it read as a smear on the lens.
- * So the wash now takes its hue from the sky the card is sitting in (see
- * `setTone`) and its peak alpha has come down from 0.55 to 0.34, with the
- * two-layer text shadow underneath doing more of the contrast work. The card
- * should read as the sky going quiet behind the words, not as a panel.
+ * One flat tone, blurred so it has no edge, fitted to the words. It used to be a
+ * radial smudge over the whole card, which had faded to nothing by the ends of
+ * a line: 2.3 to 1 at noon, where words need 4.5 (run 450). The tone is this
+ * sky's own colour, darkened, and never a grey; the brighter the sky, the more
+ * of it. Channels are 0..1. After a change here run `tools/word-contrast.mjs`.
  */
-function journalWash(
-  r: number,
-  g: number,
-  b: number,
-  atX = 50,
-  radiusX = 49,
-  alphaScale = 1,
-): string {
-  const stop = (alpha: number) =>
-    `rgba(${r}, ${g}, ${b}, ${Math.min(0.68, alpha * alphaScale).toFixed(3)})`;
-  // Peak 0.44: down from the original 0.55 (a panel), up from the 0.34
-  // retreat — four waves running read the card as "unbacked hairline
-  // italic that fails the moment the sky is light", judged on phones in
-  // a bright room, which is exactly the case the shadow alone cannot
-  // carry. Still radial, still sky-toned, still nothing to clip.
-  // radiusX exists for the purse (wave 16): an ellipse spanning a box much
-  // wider than its right-justified content reads as "a stray unlit quad"
-  // floating beside the words — the backing must hug the thing it backs.
-  return (
-    `radial-gradient(${radiusX}% 50% at ${atX}% 50%, ${stop(0.44)} 0%, ${stop(0.26)} 46%, ${stop(0)} 100%)`
-  );
+function shade(r: number, g: number, b: number): string {
+  const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const alpha = 0.5 + 0.28 * Math.max(0, Math.min(1, (luma - 0.15) / 0.4));
+  const tone = (v: number, floor: number) => Math.round(floor + 32 * Math.max(0, Math.min(1, v)));
+  return `rgba(${tone(r, 14)}, ${tone(g, 10)}, ${tone(b, 14)}, ${alpha.toFixed(2)})`;
+}
+
+/** The shade itself, to go first inside the thing it stands behind (which must be `isolation: isolate`). */
+function shadeBox(): HTMLElement {
+  return element('span', {
+    position: 'absolute',
+    inset: '-9px -14px',
+    zIndex: '-1',
+    borderRadius: '14px',
+    background: DUSK_SHADE,
+    filter: 'blur(9px)',
+    pointerEvents: 'none',
+  });
 }
 
 /** Before the sky has said anything: a warm dusk, not a grey. */
-const JOURNAL_WASH = journalWash(34, 22, 24);
+const DUSK_SHADE = shade(0.6, 0.4, 0.4);
 
-// The purse's own wash: the coin mark + digits sit right-justified in a
-// box sized for the longest possible readout, so the general trailing
-// ellipse peaked in empty space — wave 16's mobile lens read it as "a
-// soft grey elliptical smudge... a stray unlit quad" in three frames.
-// Tighter and pushed to the content's end, it reads as the sky going
-// quiet behind the numbers, which was always the design.
-const CORNER_WASH_PURSE = journalWash(34, 22, 24, 78, 34);
+/** Behind a mark at the foot of the screen, which stands on grass or road and not on sky. */
+const MARK_SHADE =
+  'radial-gradient(50% 50% at 50% 50%, rgba(30, 20, 28, 0.66) 0%, rgba(30, 20, 28, 0.6) 62%, rgba(30, 20, 28, 0) 100%)';
 
 /** The corners' text shadow: the journal's two-layer, not the old single. */
 const CORNER_SHADOW = '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 12px rgba(20, 14, 18, 0.7)';
@@ -261,6 +243,10 @@ export class Hud {
   private readonly root: HTMLDivElement;
   private readonly probe: HTMLDivElement;
   private readonly coinsBox: HTMLDivElement;
+  /** The coin and its number, and the shade that fits them. */
+  private readonly coinsTag: HTMLDivElement;
+  private readonly coinsShade = shadeBox();
+  private readonly lineShade = shadeBox();
   private readonly coinsValue: HTMLSpanElement;
   private readonly instrumentBox: HTMLDivElement;
   private readonly songBox: HTMLDivElement;
@@ -376,19 +362,26 @@ export class Hud {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'flex-end',
-      gap: '7px',
       transition: 'opacity 900ms ease',
       textShadow: CORNER_SHADOW,
-      background: CORNER_WASH_PURSE,
       // Weight, not size: wave 16 called the counter "thin cream with no
       // weight" — the one persistent stat should hold its line without
       // growing into a badge.
       fontWeight: '600',
     });
-    this.coinsBox.appendChild(coinMark());
+    this.coinsTag = element('div', {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '7px',
+      lineHeight: '1.2',
+      position: 'relative',
+      isolation: 'isolate',
+    });
+    this.coinsTag.append(this.coinsShade, coinMark());
     this.coinsValue = element('span', { letterSpacing: '0.02em' });
     this.coinsValue.textContent = '0';
-    this.coinsBox.appendChild(this.coinsValue);
+    this.coinsTag.appendChild(this.coinsValue);
+    this.coinsBox.appendChild(this.coinsTag);
     this.root.appendChild(this.coinsBox);
 
     // --- the case and the songbook ------------------------------------------
@@ -404,7 +397,7 @@ export class Hud {
         alignItems: 'center',
         justifyContent: 'center',
         transition: 'opacity 300ms ease',
-        background: journalWash(44, 36, 48, 50, 50),
+        background: MARK_SHADE,
         touchAction: 'none',
       });
       node.appendChild(mark);
@@ -431,7 +424,7 @@ export class Hud {
       justifyContent: 'center',
       cursor: 'pointer',
       transition: 'opacity 300ms ease',
-      background: journalWash(44, 36, 48, 50, 50),
+      background: MARK_SHADE,
       touchAction: 'none',
       userSelect: 'none',
       WebkitUserSelect: 'none',
@@ -461,7 +454,6 @@ export class Hud {
       alignItems: 'center',
       boxSizing: 'border-box',
       justifyContent: 'center',
-      background: JOURNAL_WASH,
       // A fraction of a degree off square, so the line sits on the page the
       // way handwriting does rather than the way a caption does.
       transform: 'rotate(-0.35deg)',
@@ -469,8 +461,12 @@ export class Hud {
       transition: 'opacity 700ms ease',
     });
     this.journalLine = element('p', {
-      margin: '0',
-      padding: '0 24px',
+      margin: '0 18px',
+      padding: '0 6px',
+      position: 'relative',
+      isolation: 'isolate',
+      // Two even lines, and a shade no wider than they are.
+      textWrap: 'balance',
       fontStyle: 'italic',
       // 500, not the face's default 400: the mobile lens's exact word was
       // "hairline". A book serif's italic at 400 thins to threads at
@@ -907,12 +903,12 @@ export class Hud {
     place(this.soundBox, this.practising ? practiceSoundBox(this.chrome) : this.chrome.sound);
   }
 
-  /** Draw the switch. Off is brighter than on: silence should explain itself. */
+  /** Draw the switch. Off is an amber cross: silence should explain itself. */
   setSoundOn(on: boolean): void {
     this.soundOn = on;
     this.soundBox.replaceChildren(soundMark(on));
     this.soundBox.setAttribute('aria-checked', String(on));
-    this.soundBox.style.opacity = on ? '0.55' : '1';
+    this.soundBox.style.opacity = on ? String(MARK_OPACITY) : '1';
   }
 
   /** Open the songbook as if its corner had been tapped. */
@@ -1270,8 +1266,19 @@ export class Hud {
   private showJournalLine(line: string): void {
     this.putSignAway();
     this.dropGift();
-    this.journalLine.textContent = line;
+    this.journalLine.replaceChildren(this.lineShade, line);
+    this.fitLine();
     this.journalBox.style.opacity = '1';
+  }
+
+  /** Draw the line's box in to its longest row: wrapped text fills the card however short its rows are. */
+  private fitLine(): void {
+    const { style } = this.journalLine;
+    style.width = '';
+    const words = document.createRange();
+    words.selectNodeContents(this.journalLine.lastChild ?? this.journalLine);
+    const rows = Array.from(words.getClientRects(), (row) => row.width);
+    if (rows.length > 0) style.width = `${Math.ceil(Math.max(...rows)) + 2}px`;
   }
 
   private applyJournal(change: JournalChange): void {
@@ -1283,11 +1290,8 @@ export class Hud {
   /**
    * Tell the card what colour the sky is.
    *
-   * Takes the world's current horizon colour, in 0..1 channels, and darkens
-   * it hard to make the wash. Darkening rather than tinting a fixed grey:
-   * the card has to read as *this* sky at a lower brightness, so at dusk it
-   * is a deep plum and at noon a cool slate, and it never becomes the one
-   * neutral in the frame.
+   * Takes the world's current horizon colour, in 0..1 channels; `shade` does
+   * the darkening.
    *
    * The string is only rebuilt when the colour has actually moved a step,
    * because assigning `style.background` is a style recalculation and the
@@ -1298,26 +1302,9 @@ export class Hud {
     const key = (quantise(r) << 16) | (quantise(g) << 8) | quantise(b);
     if (key === this.toneKey) return;
     this.toneKey = key;
-    // The scrim ruling (run 127), settling four waves of the same mobile
-    // verdict — "contrast is a lottery decided by time of day". The
-    // no-panel idiom STANDS; what changes is that the wash now enforces
-    // its own premise: "the sky going quiet behind the words" means a
-    // BRIGHT sky must go quieter. Peak alpha scales with the sky's own
-    // luma — up to ~1.45x (0.44 → 0.64) under a noon-white sky, exactly
-    // 1x at the dusk/night tones every previous calibration was judged
-    // against, so the hours that already read keep their tuning to the
-    // byte. Contrast stops being a lottery without a single hard edge.
-    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    const alphaScale = 1 + 0.45 * Math.max(0, Math.min(1, (luma - 0.25) / 0.5));
-    const wr = quantise(r) + 8;
-    const wg = quantise(g) + 6;
-    const wb = quantise(b) + 8;
-    const wash = journalWash(wr, wg, wb, 50, 49, alphaScale);
-    this.journalBox.style.background = wash;
-    // The purse follows the same sky.
-    // The purse keeps its own tighter ellipse (run 117 — this line used to
-    // clobber it with the generic trailing wash on the first sky change).
-    this.coinsBox.style.background = journalWash(wr, wg, wb, 78, 34, alphaScale);
+    const now = shade(quantise(r) / 60, quantise(g) / 60, quantise(b) / 60);
+    this.lineShade.style.background = now;
+    this.coinsShade.style.background = now;
   }
 
   /** Take the card down early, when the moment it described has passed. */
@@ -1371,6 +1358,7 @@ export class Hud {
     // The caption shrinks less than the chrome: corners can afford 0.88,
     // but the one line of prose the game speaks is read at arm's length.
     this.journalLine.style.fontSize = type(Math.round(17 * (this.chrome.compact ? 0.94 : 1)));
+    this.fitLine();
     this.menuPage.layout(this.chrome);
     this.sign?.layout(this.chrome);
     this.layoutPage();
@@ -1563,11 +1551,11 @@ export class Hud {
     // During a busk the corners get out of the way entirely but do not
     // vanish: a player checking their takings mid-tune should not have to
     // wonder whether the game has stopped keeping count.
-    const floor = this.mode === 'busking' ? IDLE_OPACITY * 0.5 : IDLE_OPACITY;
+    const floor = this.mode === 'busking' ? BUSK_OPACITY : IDLE_OPACITY;
     this.coinsBox.style.opacity = String(this.coinsAttention > 0 ? 1 : floor);
     // A mark that opens nothing just now is not drawn at all.
-    this.instrumentBox.style.opacity = !this.pickable() ? '0' : this.menu === 'case' ? '1' : '0.7';
-    this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' ? '1' : '0.7';
+    this.instrumentBox.style.opacity = !this.pickable() ? '0' : this.menu === 'case' ? '1' : String(MARK_OPACITY);
+    this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' ? '1' : String(MARK_OPACITY);
   }
 
   private readInsets(): Partial<SafeAreaInsets> {

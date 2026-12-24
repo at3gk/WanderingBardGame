@@ -999,6 +999,13 @@ app is killed. `node tools/android-smoke.mjs <apk>` with `adb` on the path
 the log. `COLD_STARTS=6` repeats the first launch on a wiped app; a lost
 connection reports whether the app died and what the phone logged. Says nothing about speed, heat, sound or feel.
 
+## `word-contrast.mjs`
+
+Can the journal's words, the purse and the bottom marks be seen against the world at six
+hours? Photographs each frame with and without the ink and gives WCAG ratios; fails under
+4.5 for words, 3 for marks. `SIGN=1` reads the road sign instead, `SHOTS=1` keeps the
+pictures. About 45 s. A walking bard resets the hour, so it stands him still.
+
 ## `staff-contrast.mjs`
 
 Can the staff be read at every hour? (run 444) Contrast of coming notes against their

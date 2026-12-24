@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-24 (run 450) — **the road's words stand on a shade that fits them.** One soft
+  dark shape in the sky's own colour, no wider than the words, darker as the sky gets
+  brighter. Amends the wide faint smudge of runs 117-127 and the purse that faded to a
+  third: both left words under 3 to 1 all day. Rejected: a bordered panel (a dialog box on
+  a painting) and bigger type (the size was never the fault).
 - 2026-12-24 (run 449) — **a copy of the walk, in plain words, in the songbook.** "Press a
   keepsake" and "Unfold a keepsake" became "Save a copy of my walk" and "Bring back a saved
   walk" and moved from the instrument case to the songbook's last page. A parent looking for
