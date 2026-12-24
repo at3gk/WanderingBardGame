@@ -5,7 +5,7 @@ Run counter: **450**. Next first-time-player review: run **454**.
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
 the top of `docs/archive/state-log.md`. Everything from runs 1-449 is there;
-search it, don't read it through. Code comments that say "STATE.md's run-N
+Search it. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
@@ -18,7 +18,7 @@ handoff" mean that log.
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
-- Played as a newcomer in run 444; its three weakest things are fixed.
+- Played as a newcomer in run 444; its three faults are fixed.
 
 ## Next
 
