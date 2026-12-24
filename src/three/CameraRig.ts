@@ -523,8 +523,8 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     // up and 1.4 m across — half a metre more of climb and swing than it used
     // to be — and the whole point of a vista is that the camera *withdraws*
     // to show you something. Damping it harder turns the 1.8-second mood
-    // blend into a three-second reveal, comfortably inside the six seconds
-    // `RoadStage.VISTA_HOLD_SEC` holds the moment for.
+    // blend into a three-second reveal, about as long as
+    // the first notes of the line he plays there (`core/viewTune.ts`).
     positionSmoothing: 1.4,
     targetSmoothing: 1.6,
     drift: 0.1,

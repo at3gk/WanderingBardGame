@@ -1013,6 +1013,13 @@ Every screen with words on it at `TEXT=1.5`, the largest type the game draws (ru
 under something else. `VIEWPORTS`, `ONLY=<screen>`, `SHOTS=dir`. About 20 s a size.
 `TEXT=1.5` works on every other tool too: `browser.mjs` tells the page.
 
+## `view-stop.mjs`
+
+Does the stop at a view answer, and is it in the picture? (run 446) Walks into the
+view on four days across three screens, half only watching and half tapping: every
+note must sound with a bird, inside the frame, and the walk go on by itself.
+`NIGHT=1`, `DAYLIST=`, `VIEWPORT=`, `OUT=dir`. About 50 s.
+
 ## `who-learns.mjs`
 
 Does a letter fade for playing and stay for drumming? (run 445) Plays the first 20 s

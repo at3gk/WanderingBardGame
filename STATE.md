@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **445**. Next first-time-player review: run **454**.
+Run counter: **446**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-443 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-444 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1793 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1818 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -20,11 +20,11 @@ handoff" mean that log.
   It has only ever run on an emulator.
 - Played as a newcomer in run 444. Weakest: the staff was hard to see (fixed);
   tapping without looking made the letters fade (fixed, run 445); the view looks
-  like a stall (M24).
+  like a stall (fixed, run 446).
 
 ## Next
 
-M24. The last two runs were learning, so not M25 next. M12's code is in (run 440); the rest of it needs question 1 below.
+M25 (learning) or M16 (mobile). M26 is first minutes again, after one of those. M12's code is in (run 440); the rest of it needs question 1 below.
 
 ## Needs human playtest
 
@@ -141,8 +141,11 @@ Whenever convenient, one minute:
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and again
   on tonight's page, read back out of the journal's own words. A new gift needs
   both, and a test says so. Run `meeting-gift.mjs` (30 s).
-- Taps are ignored for the first moment of any stop (`holdGuardSec`): they were
-  meant for notes. A new kind of stop must set it.
+- Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
+  they were meant for notes. A new kind of stop must set it, or answer them as a view does.
+- A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
+  the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
+  own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs` (50 s).
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
@@ -245,17 +248,15 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
-**Run 445** (2026-12-24, area: learning). **M23: letters fade for playing, not for
-drumming.** A thumb tapping at random hits every note, and every hit took that place's
-letter nearer to going. Now it still sounds and pays, but the letters stay. *Decided:* a
-late answer does not count either; it still needed its letter. A steady beat-tapper is
-not told apart from a reader. *Checked:* in the running game 28 of 28 hits count when
-played, 2 of 30 when drummed; in a simulated month a drummer keeps nearly every letter and
-a steady player loses them all. *Found:* "a miss brings the letter back" could never run,
-so it is cut; a test leaned on it to say beginners keep their letters. They don't (M25).
+**Run 446** (2026-12-24, area: first minutes). **M24: the view earns its stop.** It was six
+silent seconds with nothing to look at. Now the bard plays the tune's last line there and
+a bird goes up for every note, higher for a higher one, so the line's shape hangs in the
+sky. Watch and it plays itself; tap and you play it. 6 to 10 s. *Decided:* a tap no longer
+skips it, it plays, which is over sooner. *Checked:* four days, three screens, day and
+moonlight: every note, every bird in the frame. *Left:* the first 100 s (M26).
 
-**Run 444** (2026-12-24, area: learning). **Review, and a staff you can see.** At dawn,
-the first thing anyone sees, dark notes stood on dark road: as low as 1.1 to 1, where 3 is
-the usual floor. Now 3.4 or better at every hour, letters 5 and lines 4. *Decided:* the
-bard's legs show less through the paper. *Found:* M23 and M24. *Not known:* sunlight on a
-real screen.
+**Run 445** (2026-12-24, area: learning). **M23: letters fade for playing, not for
+drumming.** A thumb tapping at random hits every note, and each hit took a letter nearer
+to going. Now it still sounds and pays, but the letters stay. *Decided:* a late answer
+does not count either; a steady beat-tapper is not told apart from a reader. *Found:*
+beginners do not keep their letters, though a test had said so (M25).
