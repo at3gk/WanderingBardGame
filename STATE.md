@@ -18,9 +18,7 @@ handoff" mean that log.
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
-- Played as a newcomer in run 444. Weakest: the staff was hard to see (fixed);
-  tapping without looking made the letters fade (fixed, run 445); the view looks
-  like a stall (fixed, run 446).
+- Played as a newcomer in run 444; the three weakest things are fixed (runs 444-446).
 
 ## Next
 
@@ -227,8 +225,8 @@ Whenever convenient, one minute:
   Open app changes as a draft PR and mark it ready when that job is green.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
-- The emulator's first launch has twice lost its debugger with the app alive (runs 426,
-  433); the check now reconnects by itself. "The app died" or "started again" is real.
+- The emulator check reconnects by itself if the debugger drops. "The app died" or
+  "started again" is real.
 
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and must be public domain.
