@@ -232,6 +232,8 @@ import { AUDIO_MANIFEST } from '../audio/manifest';
 import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
 import { copyToShelf } from '../core/appShelf';
+import { loadSoundOn, saveSoundOn } from '../core/soundSwitch';
+import { touchTick } from '../core/touchTick';
 import { SoundWatch } from '../audio/soundWatch';
 import { heardOffsetSec, settleHeardOffsetMs } from '../audio/heardClock';
 import { bootMark } from '../core/bootMarks';
@@ -255,6 +257,8 @@ const HARES_GONE_M = 30;
  * unhurried and a drum's brisk.
  */
 const BASE_BPM = 92;
+/** The whole mix, with the sound switch on. */
+const MASTER_GAIN = 0.9;
 /**
  * How far in from the end of the ground a walk begins. The camera stands four
  * metres behind the bard, and the ground starts at 0: from there the bottom of
@@ -604,6 +608,8 @@ export class RoadStage implements Stage {
   private leftAtMs: number | null = null;
   /** Silent on purpose until the next touch, e.g. the headphones came out. */
   private hushed = false;
+  /** The player's own switch. Off, everything runs as usual at no volume. */
+  private soundOn = loadSoundOn();
   /** The audio clock at the last played note: see `sound`. */
   private lastNoteSec = Number.NaN;
 
@@ -756,6 +762,8 @@ export class RoadStage implements Stage {
       this.hud.onPostcard(() => this.pressPostcard());
     }
     this.hud.onWalkOn(() => this.walkOn());
+    this.hud.setSoundOn(this.soundOn);
+    this.hud.onSoundSwitch((on) => this.switchSound(on));
     this.hud.onFreePlay(() => this.openFreePlay());
     this.hud.onImportMidi(() => this.openImportMidi());
     this.hud.onLetGo((id) => this.letTuneGo(id));
@@ -1525,6 +1533,7 @@ export class RoadStage implements Stage {
     this.notes.strike(beat.index, judgement);
     this.bard.pluck(judgement === 'perfect' ? 1 : 0.75);
     this.sound(beat);
+    touchTick();
   }
 
   /**
@@ -3023,11 +3032,13 @@ export class RoadStage implements Stage {
       practice: this.practiceSong(),
       onClose: () => this.closeFreePlay(),
     });
+    this.hud.setPractising(true);
   }
 
   private closeFreePlay(): void {
     this.freePlayScreen?.destroy();
     this.freePlayScreen = null;
+    this.hud.setPractising(false);
     // Picks up anything saved this visit (task 176's last piece) — cheap
     // either way, so this doesn't need to know whether a save happened.
     this.refreshSongbook();
@@ -3319,7 +3330,7 @@ export class RoadStage implements Stage {
         if (!this.hushed) this.wakeSound();
       };
       const master = ctx.createGain();
-      master.gain.value = 0.9;
+      master.gain.value = this.soundOn ? MASTER_GAIN : 0;
       master.connect(ctx.destination);
       this.ctx = ctx;
       this.master = master;
@@ -3349,6 +3360,23 @@ export class RoadStage implements Stage {
       this.ctx = null;
       this.master = null;
     }
+  }
+
+  /**
+   * The sound switch. Turns the volume down and nothing else: the tune is timed
+   * by the audio clock, so stopping the sound itself would stop the walk.
+   */
+  private switchSound(on: boolean): void {
+    this.soundOn = on;
+    saveSoundOn(on);
+    copyToShelf();
+    // This tap may be the first one, and turning sound on should bring it.
+    if (on) this.startAudio();
+    const { ctx, master } = this;
+    if (!ctx || !master) return;
+    // Too short to hear as a fade, long enough not to click.
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(on ? MASTER_GAIN : 0, ctx.currentTime, 0.015);
   }
 
   /**

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **432**. Next first-time-player review: run **434**.
+Run counter: **433**. Next first-time-player review: run **434**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-428 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-429 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1713 tests; about 1.06 MB of JS.
+  practice, festival, Book Two. 1719 tests; about 1.08 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -27,7 +27,8 @@ handoff" mean that log.
 
 **M8: the fire asks for one line.** The page now has room for one short offer,
 and its current "tap anywhere" line folds the page first when the tap lands on
-it. M9 (haptic and a sound switch) is as good a pick. Then run 434's review.
+it. Run 434 is the first-time-player review, so do that first; M8 is the
+suggested task after it.
 
 ## Needs human playtest
 
@@ -99,6 +100,9 @@ Whenever convenient, one minute:
   tap a waiting note late, or call `stage.wait.cancel()`.
 - Blooms and sparks run on `SongNotes.fxMs`, not the tune clock, which can stop.
 
+- The sound switch (run 433) is the gain on `master`, never a stopped context:
+  the tune is timed by the audio clock. Send every new sound through `master`.
+
 **Interruptions** (run 430, the block of that name in `RoadStage.ts`)
 - One rule for all: `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune must read its time through
@@ -116,6 +120,14 @@ Whenever convenient, one minute:
   time, so two lines sent together replace each other unless one waits.
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
+
+**The bottom row** (run 433)
+- Three things share it: instrument, sound switch, songbook (`hudChrome`). They
+  take taps, so the road loses that strip. Put nothing more in it.
+- The switch hangs on the host above every screen, and moves to the left edge
+  over the practice staff (`practiceSoundBox`), whose lowest note is under it.
+- The tick on a hit is `core/touchTick.ts`; the shell provides `BardTouch`. iOS
+  needs its own (M18). A browser has none, on purpose.
 
 **The fire** (run 431)
 - Everything the evening says is on tonight's page; nothing goes in the journal
@@ -176,6 +188,18 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 433** (2026-12-23, area: core feel). **M9: a tap you can feel, and a sound
+switch.** A small horn sits at the bottom centre, 48 px, on every screen from the
+title card to practice. Off, only the volume goes: notes, walk and ticks carry
+on. It is remembered, and drawn brighter when off, so silence explains itself.
+In the app each note hit asks the phone for one light tick; a miss gets none.
+*Why the system's tick, not `vibrate`:* it follows the phone's own setting and
+needs no permission. *Why live during a busk too:* that is when someone is likely to want
+it quiet; the cost is one 48 px spot where a tap is not a note. *Found by
+looking:* it first sat on practice's lowest note; moved. *Checked:*
+`sound-switch.mjs` listens to the real mix at 360x740, 390x844 and 844x390.
+*Not known:* how the tick feels, or whether a thumb hits the switch by accident.
+
 **Run 432** (2026-12-23, area: performance). **M5: first tap within 5 s, with
 room.** Phone profile, first visit: about 4.1 s, was 4.4 s; from the app's own
 files, 2.1 s, was 2.3 s. The second frame is on screen 20% sooner on low, 24% on
@@ -215,16 +239,3 @@ browser, and on the emulator for real (home, headphones, an answered call, back,
 killed), which found that a kill lost metres and a slow frame lost a note. *Not known:* any real phone, any iPhone.
 *Known:* a tune being recorded in "Make a song" is still lost if the phone
 kills the app.
-
-**Run 429** (2026-12-23, area: onboarding). **M7: the first fire in one
-sitting.** Roads are 570-720 m (were 1200-1800) with one busk, one view and one
-or two meetings (were about twelve stops). *Why shorter, not faster:* the pace
-is the cozy part. *Checked* over two years of real days: 5 to 7 minutes of
-steady play, never three minutes of plain road, always company, busk always
-first. *Played* today's 690 m leg end to end at 390x844: fire at 7 min 25 s
-with the harness missing two notes in three, which slows him; by arithmetic about 6 min 10 s
-at full stride. A new player's first fire brings the reed flute. *Also:*
-unlock thresholds scaled to match; a save further along than its road now ends
-opens at the camp. *Known:* a month now holds less than half the notes it did,
-so M13 matters more. *Not known:* whether it feels complete or cut short
-(PLAYTEST).

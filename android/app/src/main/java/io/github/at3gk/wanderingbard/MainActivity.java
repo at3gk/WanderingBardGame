@@ -8,17 +8,19 @@ import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 /**
- * The web view, plus three things a web page cannot do on Android: hear the
+ * The web view, plus four things a web page cannot do on Android: hear the
  * back button, know that sound should stop (headphones pulled out, a call
- * answered over the game), and save at once. The first two only call the game,
- * which decides (`bard.back`, `bard.hush` in src/main.ts); the third is
- * explained in src/core/appShelf.ts. No permissions are needed.
+ * answered over the game), save at once, and tick under the thumb. The first two only call the game,
+ * which decides (`bard.back`, `bard.hush` in src/main.ts); the others are
+ * explained in src/core/appShelf.ts and touchTick.ts. No permissions are needed.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -50,11 +52,31 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    /** `window.BardTouch` in the game. Called off the main thread. */
+    private static class Touch {
+
+        private final View view;
+
+        Touch(View view) {
+            this.view = view;
+        }
+
+        /** Does nothing when touch feedback is off in the phone's settings. */
+        @JavascriptInterface
+        public void tick() {
+            view.post(() -> view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK));
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        if (bridge != null) bridge.getWebView().addJavascriptInterface(new Shelf(getApplicationContext()), "BardShelf");
+        if (bridge != null) {
+            View web = bridge.getWebView();
+            bridge.getWebView().addJavascriptInterface(new Shelf(getApplicationContext()), "BardShelf");
+            bridge.getWebView().addJavascriptInterface(new Touch(web), "BardTouch");
+        }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

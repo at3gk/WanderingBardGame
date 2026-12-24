@@ -195,11 +195,21 @@ check(
 await shot(app.run, 'android-first.jpg');
 const [, w, h] = shell('wm size').match(/(\d+)x(\d+)/).map(Number);
 await app.run(`window.__taps = 0; addEventListener('pointerdown', () => window.__taps++, true)`);
+// The tick under the thumb (M9): counted on its way to the phone.
+check(await app.run('typeof window.BardTouch?.tick') === 'function', 'the phone offers a touch tick');
+await app.run(`(() => { const phone = window.BardTouch; window.__ticks = 0;
+  window.BardTouch = { tick() { phone.tick(); window.__ticks++; } }; })()`);
 for (let i = 0; i < 6; i++) {
   shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.75)}`);
   await sleep(600);
 }
 check((await app.run('window.__taps')) === 6, 'six taps on the glass reach the game');
+{
+  const { ticks, hits } = await app.run('({ ticks: window.__ticks, hits: bard.stage.performance?.hits ?? 0 })');
+  check(ticks > 0 && ticks === hits, `one tick for each note hit (${ticks} for ${hits})`);
+  // An emulator has no motor, so what the system made of it is only printed.
+  console.log(shell(`dumpsys vibrator_manager | grep -m3 ${PKG} || true`) || 'no vibration recorded');
+}
 
 console.log(`before: ${await app.run('bard.describe()')}`);
 const picture = await shot(app.run, 'android-walk.jpg');

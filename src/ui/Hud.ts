@@ -30,6 +30,7 @@ import {
   bookCapacity,
   bookPage,
   campDoorBox,
+  practiceSoundBox,
   hudChrome,
   instrumentCaseBox,
   orderBookRows,
@@ -299,6 +300,16 @@ export class Hud {
   /** The points the page was last laid out against, so a settling camera relays it only when they really move. */
   private pageAvoidUsed: readonly ScreenPoint[] = [];
 
+  /**
+   * The sound switch (M9). It hangs on the host rather than in `root`, above
+   * the title card and the practice staff: there is no screen in this game on
+   * which a parent may not want it quiet.
+   */
+  private readonly soundBox: HTMLElement;
+  private soundCb: ((on: boolean) => void) | null = null;
+  private soundOn = true;
+  private practising = false;
+
   private chrome: HudChrome;
   private coins = -1;
   private instrument = '';
@@ -553,6 +564,38 @@ export class Hud {
     });
     this.root.appendChild(this.songBox);
     this.root.appendChild(this.bookBox);
+
+    // --- the sound switch ---------------------------------------------------
+    this.soundBox = element('div', {
+      position: 'fixed',
+      zIndex: '6',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      cursor: 'pointer',
+      transition: 'opacity 300ms ease',
+      background: journalWash(44, 36, 48, 50, 50),
+      touchAction: 'none',
+      userSelect: 'none',
+      WebkitUserSelect: 'none',
+      WebkitTapHighlightColor: 'transparent',
+    });
+    this.soundBox.setAttribute('role', 'switch');
+    this.soundBox.setAttribute('aria-label', 'Sound');
+    this.soundBox.tabIndex = 0;
+    const flip = (event: Event) => {
+      event.preventDefault();
+      // Not a note: the road must not hear it.
+      event.stopPropagation();
+      this.setSoundOn(!this.soundOn);
+      this.soundCb?.(this.soundOn);
+    };
+    this.soundBox.addEventListener('pointerdown', flip);
+    this.soundBox.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') flip(event);
+    });
+    host.appendChild(this.soundBox);
+    this.setSoundOn(true);
 
     // --- the journal ------------------------------------------------------
     this.journalBox = element('div', {
@@ -973,6 +1016,29 @@ export class Hud {
         for (const row of rows) row.style.opacity = '1';
       }),
     );
+  }
+
+  /** Somebody flipped the sound switch. */
+  onSoundSwitch(cb: (on: boolean) => void): void {
+    this.soundCb = cb;
+  }
+
+  /** The practice staff is up: the switch steps off its lowest note. */
+  setPractising(on: boolean): void {
+    this.practising = on;
+    this.placeSound();
+  }
+
+  private placeSound(): void {
+    place(this.soundBox, this.practising ? practiceSoundBox(this.chrome) : this.chrome.sound);
+  }
+
+  /** Draw the switch. Off is brighter than on: silence should explain itself. */
+  setSoundOn(on: boolean): void {
+    this.soundOn = on;
+    this.soundBox.replaceChildren(soundMark(on));
+    this.soundBox.setAttribute('aria-checked', String(on));
+    this.soundBox.style.opacity = on ? '0.55' : '1';
   }
 
   /** Open the songbook as if its corner had been tapped. For the title card's second door. */
@@ -1530,6 +1596,7 @@ export class Hud {
     place(this.coinsBox, this.chrome.coins);
     place(this.instrumentBox, this.chrome.instrument);
     place(this.songBox, this.chrome.song);
+    this.placeSound();
     place(this.journalBox, this.chrome.journal);
 
     const scale = this.chrome.compact ? 0.88 : 1;
@@ -1551,6 +1618,7 @@ export class Hud {
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('orientationchange', this.onResize);
     this.root.remove();
+    this.soundBox.remove();
   }
 
   /** What the open case would list: everything bar the one already in hand. */
@@ -2067,6 +2135,37 @@ function coinMark(): SVGSVGElement {
 
   svg.appendChild(rim);
   svg.appendChild(face);
+  return svg;
+}
+
+/**
+ * A small horn with the sound coming out of it, or a cross where the sound was.
+ * The one mark here that is a plain icon on purpose: it has to be known at a
+ * glance by somebody who has never read a word of this game.
+ */
+function soundMark(on: boolean): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '24');
+  svg.setAttribute('height', '24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.pointerEvents = 'none';
+  const horn = document.createElementNS(ns, 'path');
+  horn.setAttribute('d', 'M3.2 9.4 L6.9 9.2 L11.8 5 L12 19.1 L7 14.9 L3 14.7 Z');
+  horn.setAttribute('fill', '#f0e2c6');
+  const air = document.createElementNS(ns, 'path');
+  air.setAttribute(
+    'd',
+    on
+      ? 'M15 9 C16.5 10.6 16.5 13.3 14.9 15 M17.8 6.3 C21 9.4 20.9 14.7 17.6 17.8'
+      : 'M15.4 9.2 L21 14.9 M21.1 9 L15.3 15',
+  );
+  air.setAttribute('fill', 'none');
+  air.setAttribute('stroke', on ? '#f0e2c6' : '#ffb454');
+  air.setAttribute('stroke-width', on ? '1.7' : '2.2');
+  air.setAttribute('stroke-linecap', 'round');
+  svg.append(horn, air);
   return svg;
 }
 

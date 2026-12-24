@@ -1,4 +1,4 @@
-# STATE log, runs 1-428 (archive)
+# STATE log, runs 1-429 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,19 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 429** (2026-12-23, area: onboarding). **M7: the first fire in one
+sitting.** Roads are 570-720 m (were 1200-1800) with one busk, one view and one
+or two meetings (were about twelve stops). *Why shorter, not faster:* the pace
+is the cozy part. *Checked* over two years of real days: 5 to 7 minutes of
+steady play, never three minutes of plain road, always company, busk always
+first. *Played* today's 690 m leg end to end at 390x844: fire at 7 min 25 s
+with the harness missing two notes in three, which slows him; by arithmetic about 6 min 10 s
+at full stride. A new player's first fire brings the reed flute. *Also:*
+unlock thresholds scaled to match; a save further along than its road now ends
+opens at the camp. *Known:* a month now holds less than half the notes it did,
+so M13 matters more. *Not known:* whether it feels complete or cut short
+(PLAYTEST).
 
 **Run 428** (2026-12-23, area: onboarding). **M4: shown, not told.** The game
 opens with the first note already at the barline, ringed in gold, and the bard

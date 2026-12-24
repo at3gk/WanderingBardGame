@@ -9,7 +9,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 | # | Area | Task |
 |---|---|---|
 | M8 | learning | **The fire asks for one line.** After the page, offer one phrase of the tune just walked on the practice ladder: optional, unmarked, about 30 seconds. Reuse practice; build no new screen. It replaces the page's "tap anywhere" line, and must not compete with the walk-on button. |
-| M9 | core feel | **A tap you can feel, and a sound switch.** Light haptic on a hit (none on a miss), honouring the phone's setting. There is no way to silence the game today; add one within thumb reach. |
 | M11 | mobile | **Thumb-sized menus.** Songbook, instruments and practice in portrait: 48 px rows, opened and closed from the lower half, clear of gesture bars. |
 | M12 | performance | **Cool and steady for 20 minutes.** Frame-rate cap, less work while resting or paused, a sensible default tier for mid-range Android. Tune to the human's report from a real phone once there is one. |
 | M13 | learning | **Does a month cover the staff?** Simulate 13 legs of ordinary play: how often each position is met, and when its letter fades. Fix gaps by song order, not new songs. Legs are less than half as long since run 429, so expect slower fading. |
@@ -17,7 +16,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 | M15 | return | **Day two.** Open the app on a second and a tenth day. The welcome should take one tap and show what is new on this road. Cut anything that repeats. |
 | M16 | mobile | **Saves that last.** Android already copies every save to the app's own storage (run 430, `core/appShelf.ts`); give iOS the same `BardShelf` (Safari deletes web saves after 7 days away), and make the keepsake export work through the phone's share sheet. The app hides the keepsake and postcard rows until then (`IS_APP` in RoadStage). |
 | M17 | onboarding | **Playable by everyone.** Large system text, contrast over bright sky, reduced motion, left thumb, screen reader names. |
-| M18 | store | **iOS project.** Add the Capacitor iOS shell and an unsigned simulator build in Actions. Signing needs an Apple account: Blocked on human. |
+| M18 | store | **iOS project.** Add the Capacitor iOS shell and an unsigned simulator build in Actions. Give it a `BardTouch` tick like Android's (run 433). Signing needs an Apple account: Blocked on human. |
 | M19 | store | **Store kit.** App icon, splash, screenshots from the real game, listing text, privacy page, data-safety and families-policy answers. Look up the current rules when doing it. |
 | M20 | store | **Release candidate.** Release build ready to sign, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |
 

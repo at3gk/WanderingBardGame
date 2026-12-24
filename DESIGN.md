@@ -74,7 +74,7 @@ All of these, on the installed Android app:
 - [ ] A first-time player taps in time within 30 s without reading a word.
 - [ ] A leg takes 5 to 7 minutes of steady play.
 - [ ] Every control used while walking is in the lower half of the screen and
-      at least 48 px tall. Sound can be turned off.
+      at least 48 px tall. Sound can be turned off (run 433).
 - [ ] A call, lock, app switch, unplugged headphones, the back button and
       being killed in the background each lose nothing.
 - [ ] Fully playable in aeroplane mode from the first launch.
@@ -1647,3 +1647,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   history is in `docs/archive/`. Nothing in the game changed. CUT from the open
   questions: the v0.1 tag, a fourth forest song, art-critique wave 20, and a
   brighter dawn road behind the bard. v1.0 needs none of them.
+- 2026-12-23 (run 433) — The game has a sound switch, bottom centre on every
+  screen, and in the app a light tick on each note hit. No tick on a miss, no
+  separate haptics setting (the phone's own is obeyed), and no vibration in a
+  browser. NOTHING CUT.
