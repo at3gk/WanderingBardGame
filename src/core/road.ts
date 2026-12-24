@@ -107,10 +107,13 @@ export interface DailyRoad {
   stops: RoadStop[];
 }
 
-// A day's walk. Long enough that the biome changes read as travel, short
-// enough that a player who wants to reach the campfire in one sitting can.
-export const ROAD_MIN_LENGTH_M = 1200;
-export const ROAD_MAX_LENGTH_M = 1800;
+// A day's walk: five to seven minutes from trailhead to campfire, stops
+// included (DESIGN.md, v1.0 for mobile). It was 1200-1800 m until run 429, which is thirteen
+// minutes of perfect play and more like twenty with its dozen stops, so a
+// newcomer put the phone down before ever seeing a fire. `legPace.test.ts`
+// holds the minutes; change these two and it says what a leg now costs.
+export const ROAD_MIN_LENGTH_M = 570;
+export const ROAD_MAX_LENGTH_M = 720;
 
 // Curve shape. Amplitude over wavelength is what sets how hard the road
 // leans: at 38/320 the measured tangent averages about 5 degrees, stays under
@@ -233,42 +236,25 @@ export const CORRIDOR_HALF_WIDTH_M = 4.5;
  */
 export const CORRIDOR_FALLOFF_M = 7;
 
-/** No two stops are ever closer than this. */
-export const MIN_STOP_SPACING_M = 60;
+/** No two stops are ever closer than this: about half a minute of playing between them. */
+export const MIN_STOP_SPACING_M = 70;
 
-const FIRST_STOP_MIN_M = 90;
-const FIRST_STOP_MAX_M = 160;
-const BUSK_GAP_MIN_M = 150;
-const BUSK_GAP_MAX_M = 250;
 /**
- * No busking spot within this much of the campfire. Arriving at camp straight
- * off a performance robs the rest scene of its contrast; a last stretch of
- * plain walking is what makes the fire feel like the end of something. An
- * encounter may still fall in there — meeting someone on the way to camp is a
- * quiet beat, not a working one.
- */
-const TAIL_QUIET_M = 140;
-/** Vistas want a view, which means not standing at either end of the day. */
-const VISTA_MARGIN_M = 150;
-/**
- * Two vistas must be a real walk apart.
+ * Where on the road the day's one busk stands, as a share of its length.
  *
- * The elevation profile is probed every 15 m, so the shoulders either side of
- * a broad summit are separate local maxima and the generic 60 m stop spacing
- * happily accepts both. Measured over three thousand roads, that put the day's
- * two viewpoints within 100 m of each other on one road in six, and 60 m apart
- * at worst — the same view twice, half a minute apart, which reads as the
- * generator stuttering rather than as two places worth stopping. Deduplicating
- * the profile into prominent peaks would be the thorough fix; a flat minimum
- * separation gets the same result here because the road is only long enough
- * for two vistas anyway.
+ * One, not the half dozen a longer road had: a leg is one crowd and one or two
+ * meetings, never a pile of new ideas. Early, because it is the first thing
+ * that happens to a new player, and it must not be the thing they stopped just
+ * short of. Late enough (about a minute in) that the tapping is already
+ * theirs when people gather.
  */
-const VISTA_SEPARATION_M = 300;
+const BUSK_FROM = 0.22;
+const BUSK_TO = 0.36;
+/** A vista wants a view, which means not standing on top of the campfire. */
+const VISTA_MARGIN_M = 90;
 /** Elevation profile resolution used to find local high points. */
 const VISTA_PROBE_STEP_M = 15;
-const ENCOUNTER_CHANCE = 0.8;
 const CROSSROADS_CHANCE = 0.5;
-const MAX_CROSSROADS = 2;
 
 /**
  * Per-road derived seeds.
@@ -507,7 +493,7 @@ export function generateRoad(seed: number, dayKey: string): DailyRoad {
 }
 
 function buildBands(rand: Rand, lengthM: number): RoadBand[] {
-  const count = randInt(rand, 3, Math.min(5, 3 + BIOMES.length));
+  const count = randInt(rand, 2, 3);
 
   // Weights rather than random cut points: independent cut points can land
   // arbitrarily close together and produce a band the player crosses in three
@@ -573,28 +559,25 @@ function buildStops(
   // It is the one stop whose position is a promise rather than a preference.
   place('campfire', lengthM);
 
-  // Busking spots are the spine of the day, so they claim their ground next.
-  let s = randRange(rand, FIRST_STOP_MIN_M, FIRST_STOP_MAX_M);
-  while (s <= lengthM - TAIL_QUIET_M) {
-    place('busk', s);
-    s += randRange(rand, BUSK_GAP_MIN_M, BUSK_GAP_MAX_M);
+  // The busk claims its ground next: it is the middle of the leg's story.
+  const busk = lengthM * randRange(rand, BUSK_FROM, BUSK_TO);
+  place('busk', busk);
+
+  // Half the time, somebody to meet at a crossroads, on a seam between two
+  // biomes. Anywhere else a crossroads is scenery; where the country changes
+  // it gives the player a readable reason the world just looked different.
+  if (chance(rand, CROSSROADS_CHANCE)) {
+    bands.slice(1).some((band) => band.startS > busk && place('crossroads', band.startS));
   }
 
-  // Vistas third, because unlike an encounter a vista cannot be moved — the
-  // whole point is that it sits on a high point. Encounters go last for the
-  // same reason in reverse: they fit anywhere, so they fill what is left.
-  placeVistas(rand, field, lengthM, place);
+  // The vista next, because unlike a meeting it cannot be moved: the whole
+  // point is that it sits on a high point. After the busk, so that nothing
+  // stops the tune while a new player is still finding it.
+  placeVista(field, busk, lengthM, place);
 
-  // A crossroads at a biome seam. Putting it anywhere else makes it scenery;
-  // putting it exactly where the country changes makes it a junction, and
-  // gives the player a readable reason the world just looked different.
-  let crossroads = 0;
-  for (let i = 1; i < bands.length && crossroads < MAX_CROSSROADS; i++) {
-    if (!chance(rand, CROSSROADS_CHANCE)) continue;
-    if (place('crossroads', bands[i].startS)) crossroads++;
-  }
-
-  placeEncounters(rand, taken, place);
+  // Then somebody to meet, in the longest stretch left, if it has room. When
+  // there was no crossroads it always does, so no leg goes by without company.
+  placeEncounter(rand, taken.filter((at) => at >= busk), place);
 
   // Sorted by distance, with a total order even for coincident stops so that
   // two engines cannot disagree about which came first. `localeCompare` would
@@ -610,17 +593,15 @@ function buildStops(
   });
 }
 
-function placeVistas(
-  rand: Rand,
+function placeVista(
   field: RoadField,
+  fromS: number,
   lengthM: number,
   place: (kind: RoadStopKind, s: number) => boolean
 ): void {
-  const wanted = randInt(rand, 1, 2);
-
   const probes: number[] = [];
   const heights: number[] = [];
-  for (let s = VISTA_MARGIN_M; s <= lengthM - VISTA_MARGIN_M; s += VISTA_PROBE_STEP_M) {
+  for (let s = Math.ceil(fromS + MIN_STOP_SPACING_M); s <= lengthM - VISTA_MARGIN_M; s += VISTA_PROBE_STEP_M) {
     probes.push(s);
     heights.push(laneHeight(field, s));
   }
@@ -638,38 +619,18 @@ function placeVistas(
 
   // Summits first, then any remaining ground by height. A vista on a shoulder
   // is a weaker beat than one on a summit, but a day with nowhere to stop and
-  // look is worse than either, and the busk spacing can genuinely leave every
-  // summit blocked on a short road.
-  const order = summits.concat(rest);
-
-  const chosen: number[] = [];
-  for (let i = 0; i < order.length && chosen.length < wanted; i++) {
-    const s = probes[order[i]];
-    if (chosen.some((other) => Math.abs(other - s) < VISTA_SEPARATION_M)) continue;
-    if (place('vista', s)) chosen.push(s);
-  }
+  // look is worse than either, and the busk can genuinely block every summit.
+  summits.concat(rest).some((i) => place('vista', probes[i]));
 }
 
-function placeEncounters(
+function placeEncounter(
   rand: Rand,
   taken: number[],
   place: (kind: RoadStopKind, s: number) => boolean
 ): void {
-  let count = 0;
-  // First pass leaves gaps empty sometimes, so the walk has quiet stretches.
-  for (const gap of gapsIn(taken)) {
-    if (!chance(rand, ENCOUNTER_CHANCE)) continue;
-    if (place('encounter', encounterSpot(rand, gap))) count++;
-  }
-  if (count > 0) return;
-
-  // A day with nothing but busking on it has no story in it, so if the dice
-  // emptied every gap, take the roomiest one for certain.
   const width = (g: Gap): number => g.to - g.from;
   const gaps = gapsIn(taken).sort((a, b) => width(b) - width(a) || a.from - b.from);
-  for (const gap of gaps) {
-    if (place('encounter', encounterSpot(rand, gap))) return;
-  }
+  gaps.some((gap) => place('encounter', encounterSpot(rand, gap)));
 }
 
 interface Gap {
@@ -690,9 +651,8 @@ function gapsIn(taken: number[]): Gap[] {
 }
 
 /**
- * A spot inside a gap, jittered off dead centre so that a road of evenly
- * spaced busking spots does not also have evenly spaced encounters between
- * them. The jitter is bounded by whatever room the spacing rule leaves, with
+ * A spot inside a gap, jittered off dead centre so that the meeting is not at
+ * the same moment of every leg. The jitter is bounded by whatever room the spacing rule leaves, with
  * 3 m held back so the result is never exactly on the limit.
  */
 function encounterSpot(rand: Rand, gap: Gap): number {

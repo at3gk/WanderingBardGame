@@ -25,8 +25,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **How long** from opening it to the first note you can play?
 - [ ] **Sound after an interruption.** Take a call or lock the phone, then come
   back. Does the tune return? On an iPhone, does it play with the ringer off?
-- [ ] **The first fire.** It is about 13 minutes of walking away today. Would a
-  new player get there?
+- [ ] **The first fire.** Since run 429 it should be 5 to 7 minutes away. How long did
+  it take you? Did the walk feel complete, or cut short? Did anyone new stop
+  before it?
 
 **Busking**
 

@@ -153,6 +153,7 @@ import { deleteCustomSong, letGoFarewell, loadCustomSongs } from '../core/custom
 import {
   extendWalkTune,
   startWalkTune as newWalkTune,
+  WALK_SPEED,
   walkPaceFactor,
   type WalkTune,
 } from '../core/walk';
@@ -233,8 +234,6 @@ import { heardOffsetSec, settleHeardOffsetMs } from '../audio/heardClock';
 import { bootMark } from '../core/bootMarks';
 import { inputLagMs } from '../core/inputLag';
 
-/** Metres per second at a comfortable walk. */
-const WALK_SPEED = 2.2;
 /** How close to a stop counts as arriving. */
 const ARRIVE_RADIUS = 4;
 /**

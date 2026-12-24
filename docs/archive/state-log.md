@@ -1,4 +1,4 @@
-# STATE log, runs 1-424 (archive)
+# STATE log, runs 1-425 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,21 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 425** (2026-12-23, area: setup). **Setup step 2: the memory files are
+small again.** STATE.md went from 596 KB to under 10, ROADMAP.md from 685 to
+under 6. The old text is in `docs/archive/`, unedited. *Why:* a run could not
+read its own memory, so facts were rediscovered and stale "next" pointers
+survived for hundreds of runs. What was still true came forward: the traps
+above, and the playtest questions of runs 366-424, which had never reached
+PLAYTEST.md and are now its Round 8. A new test (`src/memoryFiles.test.ts`)
+fails if either live file passes 15 KB or the roadmap passes 20 tasks.
+*Dropped from "Blocked on human":* the v0.1 tag (v1.0 is the target); making
+the headless checks a merge gate (main already requires `test-and-build`); the
+fourth forest song (v1.0 adds no songs); art-critique wave 20 and the dawn
+road-brightness question (rendering is finished). The overlapping-notes
+question is answered by the human's direction and went into M3. No game code
+changed, so nothing was replayed.
 
 **Run 424** (2026-12-23, area: setup). Setup step 1: phone app first. CLAUDE.md,
 DESIGN.md's "v1.0 for mobile", and roadmap M1-M20. Played a first visit; the

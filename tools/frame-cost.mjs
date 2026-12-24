@@ -17,7 +17,7 @@ await page.waitForFunction(() => window.bard?.app?.framesDrawn > 1, null, { time
 const r = await page.evaluate((frames) => {
   const { app, stage, pose } = window.bard;
   app.stop();
-  pose({ s: 420, dayFraction: 0.5, phase: 'walking' });
+  pose({ s: 181, dayFraction: 0.5, phase: 'walking' });
   // A posed jump swings the sun for a second or two; measure after it settles.
   for (let i = 0; i < 240; i++) {
     stage.update(1 / 60, app.elapsedMs / 1000 + i / 60);

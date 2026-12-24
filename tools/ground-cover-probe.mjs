@@ -72,8 +72,8 @@ import { BASE_URL, launch } from './browser.mjs';
 // what a resting frame looks like when journey.s and the camp actually agree
 // — see the printed comparison for what each pose measures.
 const POSES = [
-  { name: '07-night-campfire (pinned s:1400)', s: 1400, day: 0.95, phase: 'resting' },
-  { name: '03-noon-forest (pinned, baseline)', s: 620, day: 0.55, phase: 'walking' },
+  { name: '07-night-campfire (pinned s:602)', s: 602, day: 0.95, phase: 'resting' },
+  { name: '03-noon-forest (pinned, baseline)', s: 267, day: 0.55, phase: 'walking' },
 ];
 
 // Ground cover farther than this from the camera is past any plausible

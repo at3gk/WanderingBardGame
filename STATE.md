@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **428**. Next first-time-player review: run **434**.
+Run counter: **429**. Next first-time-player review: run **434**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-424 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-425 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
@@ -21,14 +21,14 @@ handoff" mean that log.
 - Weakest things for a newcomer, found by playing run 424 at 390x844:
   1. ~~The staff can't really be read on a phone~~ (fixed in run 427).
   2. ~~A newcomer is told, not shown~~ (fixed in run 428).
-  3. **The first fire is too far and too quiet** (M7, M10): 13 minutes of perfect
-     play, then a small dim page that took about 14 s to appear.
+  3. **The first fire is too quiet** (M10): a small dim page, 14 s after sitting
+     down, because it waits for the arrival line to be read. That it was also
+     too far is fixed (run 429).
 
 ## Next
 
-**M7: the first fire in one sitting.** It is the last of the three weakest
-things, but onboarding has had one run (428), so M7 may follow once; after that
-pick another area. M6 (interruptions) is the best pick elsewhere.
+**M6: interruptions lose nothing.** Onboarding has had two runs (428, 429), so
+it must be another area, and a phone interrupts. M10 is the best pick after it.
 
 ## Needs human playtest
 
@@ -103,6 +103,13 @@ Whenever convenient, one minute:
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
 
+**The road**
+- A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that and its
+  stops into minutes; change the length, the stops or `WALK_SPEED` and it
+  answers. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
+- Tools' posed `s` values were scaled by 0.43 to fit. `frame-quality.mjs` is
+  pinned to 2026-10-09, whose road is river, forest, village in that order.
+
 **Saves**
 - Safari deletes a site's saves after 7 days away unless it is on the home
   screen. The app must not rely on web storage alone (M16).
@@ -147,6 +154,19 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 429** (2026-12-23, area: onboarding). **M7: the first fire in one
+sitting.** Roads are 570-720 m (were 1200-1800) with one busk, one view and one
+or two meetings (were about twelve stops). *Why shorter, not faster:* the pace
+is the cozy part. *Checked* over two years of real days: 5 to 7 minutes of
+steady play, never three minutes of plain road, always company, busk always
+first. *Played* today's 690 m leg end to end at 390x844: fire at 7 min 25 s
+with the harness missing two notes in three, which slows him; by arithmetic about 6 min 10 s
+at full stride. A new player's first fire brings the reed flute. *Also:*
+unlock thresholds scaled to match; a save further along than its road now ends
+opens at the camp. *Known:* a month now holds less than half the notes it did,
+so M13 matters more. *Not known:* whether it feels complete or cut short
+(PLAYTEST).
+
 **Run 428** (2026-12-23, area: onboarding). **M4: shown, not told.** The game
 opens with the first note already at the barline, ringed in gold, and the bard
 standing ready. A tap anywhere plays it and sets him off. The next three notes
@@ -185,18 +205,3 @@ phone itself guarantees nothing is sent; system bars hidden, so a stray thumb
 does not leave the game; portrait not locked, since tablets must work; a test
 key kept in the repo, so updates keep the walk, signing only the `.debug` app;
 keepsake and postcard rows left out of the app until M16.
-
-**Run 425** (2026-12-23, area: setup). **Setup step 2: the memory files are
-small again.** STATE.md went from 596 KB to under 10, ROADMAP.md from 685 to
-under 6. The old text is in `docs/archive/`, unedited. *Why:* a run could not
-read its own memory, so facts were rediscovered and stale "next" pointers
-survived for hundreds of runs. What was still true came forward: the traps
-above, and the playtest questions of runs 366-424, which had never reached
-PLAYTEST.md and are now its Round 8. A new test (`src/memoryFiles.test.ts`)
-fails if either live file passes 15 KB or the roadmap passes 20 tasks.
-*Dropped from "Blocked on human":* the v0.1 tag (v1.0 is the target); making
-the headless checks a merge gate (main already requires `test-and-build`); the
-fourth forest song (v1.0 adds no songs); art-critique wave 20 and the dawn
-road-brightness question (rendering is finished). The overlapping-notes
-question is answered by the human's direction and went into M3. No game code
-changed, so nothing was replayed.

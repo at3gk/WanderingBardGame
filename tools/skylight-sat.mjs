@@ -99,8 +99,8 @@ import { BASE_URL, launch } from './browser.mjs';
 
 const SHOTS = [
   { name: '01-dawn-road', s: 60, day: 0.24, phase: 'walking', viewport: [1600, 900] },
-  { name: '03-noon-forest', s: 620, day: 0.55, phase: 'walking', viewport: [1600, 900] },
-  { name: '09-phone-landscape', s: 900, day: 0.82, phase: 'busking', viewport: [844, 390] },
+  { name: '03-noon-forest', s: 267, day: 0.55, phase: 'walking', viewport: [1600, 900] },
+  { name: '09-phone-landscape', s: 387, day: 0.82, phase: 'busking', viewport: [844, 390] },
 ];
 
 const outDir = process.argv[2] ?? null;

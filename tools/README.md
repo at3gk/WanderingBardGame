@@ -885,7 +885,7 @@ another build for a before/after. Needs `vite preview` on 4173.
 ## `busk-frame.mjs`
 
 Run 417's check for task 335: is the crowd in the picture when the bard
-busks? Poses a busk at four stops (`POSES`, default 148.2, 940, 620, 1500)
+busks? Poses a busk at four stops (`POSES`, default 148.2, 404, 267, 645)
 on phone portrait and landscape, tablet portrait and desktop (`ONLY=` to
 narrow), waits `SETTLE_MS` (2.5 s), and projects the bard's chest, each
 standing listener's chest, and the staff ribbon's screen box (from the

@@ -10,7 +10,7 @@
 // screenshot (jNN.png, cwd) ~0.6 s after each journal change. NEAR_CAMP=<m>
 // (task 286) poses the bard that many metres short of the campfire 2 s in,
 // via the stage's `pose` handle, so the fire can be reached in a short run
-// (a leg is ~1 km; 480 s of walking did not get there).
+// (a whole leg takes about 460 s here, since the harness misses notes).
 //
 // RETURNING=1 (task 303) seeds a case left open three hours ago (as
 // first-words.mjs does), so the stretch is a coming-back visit.

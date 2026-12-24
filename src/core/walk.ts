@@ -29,6 +29,14 @@ import type { SongMeterConfig } from './songMeter';
 import { expandSong, songDurationMs, type Song, type SongBeat } from './song';
 
 /**
+ * Metres per second at full stride.
+ *
+ * Here rather than in the scene because it is half of how long a leg takes;
+ * `legPace.test.ts` divides the road by it.
+ */
+export const WALK_SPEED = 2.2;
+
+/**
  * At or below this meter the bard has stopped walking.
  *
  * Deliberately well below the meter's own `fullStrideMeter` rather than at

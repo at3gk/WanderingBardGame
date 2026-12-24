@@ -348,8 +348,8 @@ describe('terrainHeight', () => {
 describe('bands', () => {
   it('cover the whole road with no gap, overlap or zero-length stretch', () => {
     for (const r of sweep(300)) {
-      expect(r.bands.length).toBeGreaterThanOrEqual(3);
-      expect(r.bands.length).toBeLessThanOrEqual(5);
+      expect(r.bands.length).toBeGreaterThanOrEqual(2);
+      expect(r.bands.length).toBeLessThanOrEqual(3);
       expect(r.bands[0].startS).toBe(0);
       expect(r.bands[r.bands.length - 1].endS).toBe(r.lengthM);
       for (let i = 0; i < r.bands.length; i++) {
@@ -431,42 +431,24 @@ describe('stops', () => {
     }
   });
 
-  it('give the day a full spread of things to do', () => {
+  it('give every leg one busk, one view and one or two meetings', () => {
     for (const r of sweep(300)) {
       const count = (kind: string): number => r.stops.filter((s) => s.kind === kind).length;
-      expect(count('busk')).toBeGreaterThanOrEqual(3);
-      expect(count('vista')).toBeGreaterThanOrEqual(1);
-      expect(count('vista')).toBeLessThanOrEqual(2);
-      expect(count('encounter')).toBeGreaterThanOrEqual(1);
-      expect(count('crossroads')).toBeLessThanOrEqual(2);
+      expect(count('busk')).toBe(1);
+      expect(count('vista')).toBe(1);
+      // Somebody to meet on every leg, and never a crowd of them.
+      expect(count('encounter') + count('crossroads')).toBeGreaterThanOrEqual(1);
+      expect(count('encounter')).toBeLessThanOrEqual(1);
+      expect(count('crossroads')).toBeLessThanOrEqual(1);
     }
   });
 
-  it('space busking spots the way the design asks', () => {
-    for (const r of sweep(100)) {
-      const busks = r.stops.filter((s) => s.kind === 'busk').map((s) => s.s);
-      for (let i = 1; i < busks.length; i++) {
-        expect(busks[i] - busks[i - 1]).toBeGreaterThanOrEqual(150);
-        expect(busks[i] - busks[i - 1]).toBeLessThanOrEqual(250);
-      }
-    }
-  });
-
-  it('interleave encounters rather than bunching them', () => {
-    // Encounters are placed one per gap between already-placed stops, so two
-    // of them can never end up side by side no matter how the dice fall —
-    // there is always something else to walk past in between.
-    for (const r of sweep(200)) {
-      for (let i = 1; i < r.stops.length; i++) {
-        const pair = [r.stops[i - 1].kind, r.stops[i].kind];
-        expect(pair).not.toEqual(['encounter', 'encounter']);
-      }
-      const busks = r.stops.filter((s) => s.kind === 'busk').map((s) => s.s);
-      for (const e of r.stops.filter((s) => s.kind === 'encounter')) {
-        // Never before the day has properly started, and never past the fire.
-        expect(busks.some((b) => b < e.s)).toBe(true);
-        expect(e.s).toBeLessThan(r.lengthM);
-      }
+  it('open the leg with the busk, once the tapping has had a minute', () => {
+    // The first stop a new player reaches is the crowd, and they reach it.
+    for (const r of sweep(300)) {
+      expect(r.stops[0].kind).toBe('busk');
+      expect(r.stops[0].s).toBeGreaterThan(115);
+      expect(r.stops[0].s).toBeLessThan(260);
     }
   });
 
@@ -498,30 +480,15 @@ describe('stops', () => {
     busks.forEach((stop, i) => expect(stop.id).toBe(`${DAY}/busk/${i}`));
   });
 
-  it('keep the two vistas of a day a real walk apart', () => {
-    // Local maxima of a profile probed every 15 m include the shoulders of a
-    // single broad summit, and the generic 60 m stop spacing accepts them, so
-    // without this rule one road in six put both viewpoints inside 100 m of
-    // each other — the same view twice.
-    for (const r of sweep(400)) {
-      const vistas = r.stops.filter((s) => s.kind === 'vista').map((s) => s.s);
-      if (vistas.length < 2) continue;
-      expect(vistas[1] - vistas[0]).toBeGreaterThanOrEqual(300);
-    }
-  });
-
-  it('actually fill most of the gaps with encounters', () => {
-    // The "at least one encounter" assertion above is satisfied by the
-    // forced-fallback encounter alone, so it holds even if the per-gap roll
-    // almost never fires — dropping the chance from 0.8 to 0.05 passes it.
-    // The average is what tells you encounters are the norm rather than the
-    // consolation prize. A day offers about five and a half gaps, so at a 0.8
-    // chance the mean lands near 4.6; the fallback floor alone would sit near
-    // 1.3, and a chance of 1 would sit near 5.7. Both bounds therefore bite.
+  it('average one and a half meetings, half of the roads having a crossroads', () => {
+    // The nominal day that paces the instruments counts on this
+    // (`NOMINAL_DAY` in instruments.ts).
     const roads = sweep(300);
-    const mean = roads.reduce((n, r) => n + r.stops.filter((s) => s.kind === 'encounter').length, 0) / roads.length;
-    expect(mean).toBeGreaterThan(3.5);
-    expect(mean).toBeLessThan(5.2);
+    const mean = (kinds: string[]): number =>
+      roads.reduce((n, r) => n + r.stops.filter((s) => kinds.includes(s.kind)).length, 0) / roads.length;
+    expect(mean(['encounter', 'crossroads'])).toBeGreaterThan(1.35);
+    expect(mean(['encounter', 'crossroads'])).toBeLessThan(1.65);
+    expect(mean(['crossroads'])).toBeGreaterThan(0.35);
   });
 
   it('reuse ids across roads that share a day key, which is why the two must travel together', () => {
@@ -598,6 +565,10 @@ describe('the road is the same road', () => {
   // one only asks whether it is the *same* road, and a deliberate change to
   // the generator is expected to update it in the same commit.
   //
+  // Updated a fourth time on 2026-12-23, deliberately: a leg became five to
+  // seven minutes long, so the length, the bands and every stop moved. The
+  // ground did not: bends and hills come from their own streams.
+  //
   // Updated a third time on 2026-07-30, deliberately: `CORRIDOR_FALLOFF_M`
   // came in from 18 m to 7 m, so the ground within twenty metres of the road
   // is no longer graded flat and every player's road changes shape beside
@@ -624,27 +595,17 @@ describe('the road is the same road', () => {
   const pinned = generateRoad(20260728, '2026-07-28');
 
   it('lays out the pinned day exactly as it did', () => {
-    expect(pinned.lengthM).toBe(1320);
+    expect(pinned.lengthM).toBe(600);
     expect(pinned.bands.map((b) => [b.startS, b.endS, b.biomeId])).toEqual([
-      [0, 265.69037710572394, 'forest'],
-      [265.69037710572394, 550.5611917200555, 'riverside'],
-      [550.5611917200555, 814.0071387087421, 'forest'],
-      [814.0071387087421, 1098.455287486514, 'village'],
-      [1098.455287486514, 1320, 'forest'],
+      [0, 195.83885531558462, 'riverside'],
+      [195.83885531558462, 405.8155012694923, 'village'],
+      [405.8155012694923, 600, 'riverside'],
     ]);
     expect(pinned.stops.map((s) => [s.s, s.kind, s.id, s.seed])).toEqual([
-      [142.85020551178604, 'busk', '2026-07-28/busk/0', 3514572248],
-      [210, 'vista', '2026-07-28/vista/0', 1387528194],
-      [281.4769762288116, 'encounter', '2026-07-28/encounter/0', 1699331970],
-      [366.0124420421198, 'busk', '2026-07-28/busk/1', 3531349067],
-      [494.9035118538423, 'encounter', '2026-07-28/encounter/1', 1716109813],
-      [587.2728376183659, 'busk', '2026-07-28/busk/2', 3548126910],
-      [660, 'vista', '2026-07-28/vista/1', 1404306037],
-      [723.2728187798986, 'encounter', '2026-07-28/encounter/2', 1665776300],
-      [788.2052101427689, 'busk', '2026-07-28/busk/3', 3564904737],
-      [910.0974212703767, 'encounter', '2026-07-28/encounter/3', 1682554143],
-      [1011.3831164082512, 'busk', '2026-07-28/busk/4', 3581682580],
-      [1320, 'campfire', '2026-07-28/campfire/0', 4175580662],
+      [195.42024661414322, 'busk', '2026-07-28/busk/0', 3514572248],
+      [332.2551332331305, 'encounter', '2026-07-28/encounter/0', 1699331970],
+      [431, 'vista', '2026-07-28/vista/0', 1387528194],
+      [600, 'campfire', '2026-07-28/campfire/0', 4175580662],
     ]);
   });
 
