@@ -231,6 +231,7 @@ import { ambienceBusGain, melodyGain, musicBusGain, type MixInput } from '../aud
 import { AUDIO_MANIFEST } from '../audio/manifest';
 import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
+import { copyToShelf } from '../core/appShelf';
 import { SoundWatch } from '../audio/soundWatch';
 import { heardOffsetSec, settleHeardOffsetMs } from '../audio/heardClock';
 import { bootMark } from '../core/bootMarks';
@@ -1011,7 +1012,10 @@ export class RoadStage implements Stage {
     this.saveTimer += dt;
     if (this.saveTimer > 5) {
       this.saveTimer = 0;
-      if (!this.restoring) saveJourney(this.journey);
+      if (!this.restoring) {
+        saveJourney(this.journey);
+        copyToShelf();
+      }
     }
   }
 
@@ -3108,6 +3112,7 @@ export class RoadStage implements Stage {
       // quietly halve the idle yield of anyone who closed the tab mid-road.
       quality: this.tuneMode === 'busk' && this.performance ? this.performance.peakWarmth : 0.5,
     });
+    copyToShelf();
   }
 
   // --- particles ---------------------------------------------------------

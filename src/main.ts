@@ -14,6 +14,7 @@ import { RoadStage } from './three/RoadStage';
 import type { Phase } from './core/journey';
 import { bootMark } from './core/bootMarks';
 import { IS_APP } from './core/appBuild';
+import { restoreFromShelf } from './core/appShelf';
 
 // Everything before this line is the bundle arriving and three.js and the
 // game's modules evaluating; the marks after it are ours (task 261).
@@ -38,6 +39,7 @@ function fail(message: string, detail?: unknown): void {
 }
 
 try {
+  restoreFromShelf();
   const app = new App(host);
   bootMark('app');
   // The heads-up chrome lives inside the game element rather than loose in

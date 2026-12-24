@@ -175,9 +175,11 @@ const page = await app.run(`(async () => ({
   webview: navigator.userAgent.match(/Chrome\\/(\\d+)/)?.[1],
   size: innerWidth + 'x' + innerHeight,
   screen: screen.width + 'x' + screen.height,
+  shelf: typeof window.BardShelf?.load,
   workers: (await navigator.serviceWorker?.getRegistrations?.() ?? []).length,
 }))()`);
 console.log(JSON.stringify(page));
+check(page.shelf === 'function', 'the app has its own storage for saves');
 check(page.workers === 0, 'no service worker in the app');
 // Before version 140 a web view reports camera cutouts wrongly, so Capacitor
 // keeps the page below them and a plum band shows there. Phones update their
@@ -276,8 +278,8 @@ await attempt('a call', async () => {
   };
   await sleep(2000);
   await phone('ringing');
-  // A silenced phone rings without telling apps, so the promise is about the
-  // call itself: once it is answered, the game is quiet.
+  // Ringing changes nothing an app can see here (run 430), so the promise is
+  // about the call itself: once it is answered, the game is quiet.
   adb('emu', 'gsm', 'accept', '5551234');
   await sleep(3000);
   await phone('answered');

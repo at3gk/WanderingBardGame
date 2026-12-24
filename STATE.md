@@ -104,6 +104,8 @@ Whenever convenient, one minute:
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
 - With no sound the tune runs on the game's clock (`tuneAnchorSec` is NaN), and
   goes back by itself (`audio/soundWatch.ts`). Never ask `ctx.state` alone.
+- The web view writes `localStorage` to disk late, so the app copies every save to
+  its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - A new full-screen thing must be closable from `RoadStage.back()`.
 - The day turns at midnight **UTC**, tea time in America. `staysOnRoad` keeps a
   walk left under 4 hours ago on its own road.
@@ -171,11 +173,12 @@ walk was only saved if the page closed politely, which a phone never does. Now
 leaving saves and goes silent, and coming back finds the next note waiting, on
 the road, in a busk and at the fire. *Why wait instead of rewinding or counting
 in:* it is the one thing the game has already taught. Headphones out, or a call
-ringing over the game, means silence until a tap (Android; `MainActivity`). Back
+answered over the game, means silence until a tap (Android; `MainActivity`). Back
 closes what is open, then leaves. *Found on the way:* a walk was thrown away if
 the day turned over (midnight UTC) while the app was closed; fixed. An app left
 open overnight now starts the new day's road. *Checked:* `interrupt.mjs` in a
-browser; the emulator check is pending. *Not known:* any real phone, any iPhone.
+browser, and on the emulator for real (home, headphones, an answered call, back,
+killed), which found that a kill lost metres and a slow frame lost a note. *Not known:* any real phone, any iPhone.
 *Known:* a tune being recorded in "Make a song" is still lost if the phone
 kills the app.
 
