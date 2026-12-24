@@ -50,19 +50,19 @@ function measure() {
   // overlap can be blamed on an actual musical gap rather than guessed from
   // BPM arithmetic. `writeGlyphs` fills the signature marks first (0 for a
   // Book One song, the only book the built-in tune rotation plays), then
-  // `live`'s own Map iteration order — insertion order, which is ascending
-  // hitTimeMs since beats are harvested in order and never re-inserted — so
-  // slot (signatureLength + k) is the k-th entry of `live.values()`.
-  const liveBeats = [...notes.live.values()];
+  // the live notes in draw order (`painted`, see paintOrder), so slot
+  // (signatureLength + k) is the k-th of those.
+  const liveBeats = notes.painted;
   const signatureLength = notes.signature.length;
 
   const glyphs = [];
   const count = Math.min(scale.length, alpha.length);
   for (let i = 0; i < count; i++) {
     if (alpha[i] < 0.25 || scale[i] <= 0) continue;
+    const at = notes.laneToWorld(new cam.position.constructor(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]));
     const beat = liveBeats[i - signatureLength];
     glyphs.push({
-      world: { x: pos[i * 3], y: pos[i * 3 + 1], z: pos[i * 3 + 2] },
+      world: { x: at.x, y: at.y, z: at.z },
       scale: scale[i],
       hitTimeMs: beat?.hitTimeMs ?? null,
     });
@@ -114,7 +114,8 @@ function measure() {
 const browser = await launch();
 console.log('viewport                 sample  glyphs  worstGap/need  ratio   gapMs  (ratio<1 = OVERLAP)');
 const summary = [];
-for (const vp of VIEWPORTS) {
+// ONLY=390x844 measures one screen.
+for (const vp of VIEWPORTS.filter((v) => !process.env.ONLY || v.name.startsWith(process.env.ONLY))) {
   const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
   await page.goto(BASE_URL, { waitUntil: 'load' });
   await page.waitForTimeout(2000);

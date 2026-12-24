@@ -8,6 +8,10 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 421** (2026-12-23, area: art). Physically based rendering and the post
+chain. In software rendering, a frame costs about 1.4x (low) to 1.6x (medium)
+what it did.
+
 ---
 
 

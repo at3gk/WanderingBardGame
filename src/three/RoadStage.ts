@@ -674,6 +674,7 @@ export class RoadStage implements Stage {
     bootMark('fields');
 
     this.rig = new CameraRig();
+    this.notes.setCamera(this.rig.camera);
     this.rig.setMood(PHASE_TO_MOOD[this.journey.phase], 0);
 
     // Aerial perspective, stated against the ground's own reach rather than
