@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **447**. Next first-time-player review: run **454**.
+Run counter: **448**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-446 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-447 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1829 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1872 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -24,7 +24,7 @@ handoff" mean that log.
 
 ## Next
 
-M26 (first minutes), then M16 (mobile). M12's code is in (run 440); the rest of it needs question 1 below.
+M16 (mobile), then M17 (onboarding). M12's code is in (run 440); the rest of it needs question 1 below.
 
 ## Needs human playtest
 
@@ -147,6 +147,8 @@ Whenever convenient, one minute:
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
   the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
   own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs` (50 s).
+- On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
+  `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs` (60 s).
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
@@ -249,9 +251,9 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
-**Run 447** (2026-12-24, area: learning). **M25: letters leave when they are ready.** They
-came late from the first leg, for a beginner almost as soon as for a steady player. Now
-a place moves one step on its first day, and a missed note takes a step back.
-Simulated: steady players' letters come late around leg 3, beginners' around 4 to 7 or
-later. *Found:* every reopening of the game gave each place a whole new day of fading;
-and someone walking once a week would have stood still, so time away takes at most half.
+**Run 448** (2026-12-24, area: first minutes). **M26: the road answers.** Played as a
+newcomer: 109 s of notes with nothing out there noticing. Now a line of the tune played
+to its end sends birds up from the grass, and one calls back its last note. The first
+comes 5 to 12 s in, then one every 20 s at most. *Decided:* a line not played is never
+remarked on; four birds at most, since more looked like bats at night. *Not known:* whether it
+charms or distracts (PLAYTEST, Round 8).

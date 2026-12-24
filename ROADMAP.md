@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M26 | first minutes | **Something happens in the first 100 s.** Nothing but notes until the busk (the other half of M24). Play it as a newcomer first; look for a small answer from the road to good playing, using what exists (the birds of run 446, a passer-by), not a new system. |
 | M16 | mobile | **Saves that last.** Android already copies every save to the app's own storage (run 430, `core/appShelf.ts`); give iOS the same `BardShelf` (Safari deletes web saves after 7 days away), and make the keepsake export work through the phone's share sheet. The app hides the keepsake and postcard rows until then (`IS_APP` in RoadStage). |
 | M17 | onboarding | **Playable by everyone.** Large system text (run 443) and the staff's contrast (run 444) are done. Left: the pale words and corner marks over a bright sky, reduced motion, left thumb, screen reader names. |
 | M18 | store | **iOS project.** Add the Capacitor iOS shell and an unsigned simulator build in Actions. Give it a `BardTouch` tick (run 433) and `BardText` size (run 443) like Android's. Signing needs an Apple account: Blocked on human. |

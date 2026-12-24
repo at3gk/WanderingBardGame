@@ -689,6 +689,32 @@ export class Ambience {
   }
 }
 
+/** Peak of a bird that answers the tune: there to be noticed, never over the lute (0.22). */
+const BIRD_CALL_GAIN = 0.02;
+
+/**
+ * A bird calling a note back (`core/roadAnswer.ts`): a quick slide up into the
+ * pitch, then the pitch again. Unlike the birds in the hedge it is in tune.
+ */
+export function playBirdCall(ctx: AudioContext, destination: AudioNode, hz: number, whenSec: number): void {
+  const blip = (at: number, lengthSec: number, fromHz: number, level: number): void => {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(fromHz, at);
+    osc.frequency.exponentialRampToValueAtTime(hz, at + lengthSec * 0.4);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, at);
+    env.gain.linearRampToValueAtTime(level, at + 0.018);
+    env.gain.exponentialRampToValueAtTime(VOICE_SILENCE, at + lengthSec);
+    osc.connect(env).connect(destination);
+    osc.onended = () => env.disconnect();
+    osc.start(at);
+    osc.stop(at + lengthSec + 0.02);
+  };
+  blip(whenSec, 0.09, hz * 0.84, BIRD_CALL_GAIN * 0.8);
+  blip(whenSec + 0.13, 0.2, hz * 0.94, BIRD_CALL_GAIN);
+}
+
 /**
  * One bird, one cricket, one owl, one frog.
  *

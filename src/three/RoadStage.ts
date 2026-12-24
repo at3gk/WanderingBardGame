@@ -60,7 +60,8 @@ import { fogReachAt } from './fogReach';
 import { skylightSatGate } from './skylightGate';
 import { isPrimaryContact } from './inputGesture';
 import { birdHeight, viewLine, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
-import { birdPath } from './viewStaging';
+import { birdPitchHz, RoadAnswer } from '../core/roadAnswer';
+import { answerPath, birdPath } from './viewStaging';
 import { roadSurfaceHeight, TERRAIN_REACH, WorldStreamer } from './world/WorldStreamer';
 import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
@@ -229,7 +230,7 @@ import {
 import { revealLeads } from '../core/reveal';
 import { keyDisplayName, staffStepAt, type KeySignature } from '../core/notation';
 import { HEADS_ALPHA, headsLevel, shownLevel, type HeadsLevel } from '../core/mastery';
-import { Ambience, dayShape } from '../audio/ambience';
+import { Ambience, dayShape, playBirdCall } from '../audio/ambience';
 import {
   adaptiveDrive,
   initialAdaptiveState,
@@ -253,6 +254,10 @@ import { inputLagMs } from '../core/inputLag';
 
 /** How close to a stop counts as arriving. */
 const ARRIVE_RADIUS = 4;
+/** No birds go up this close to a stop: they would still be leaving when it starts. */
+const ANSWER_CLEAR_M = 18;
+/** The birds call once the player's own note has been heard. */
+const ANSWER_CALL_SEC = 0.3;
 /**
  * How far behind the bard the hares' circle stays drawn (task 320): they do
  * not leave, so they are let go only once they are a few pixels in the fog.
@@ -400,6 +405,9 @@ export class RoadStage implements Stage {
   private readonly actors = new Group();
   /** The birds a view sends up. */
   private readonly flock: Flock;
+  /** Which lines of the walk's tune the road answers, and with how many birds. */
+  private readonly roadAnswer = new RoadAnswer();
+  private answerSide = 1;
   readonly figures = this.actors;
   private readonly notes: SongNotes;
   private readonly hud: Hud;
@@ -1215,6 +1223,30 @@ export class RoadStage implements Stage {
     this.flock.send(this.ahead(from, true), this.ahead(to, false));
   }
 
+  /**
+   * A note of the walk was played. If it ended a line, birds go up from the
+   * grass ahead and call that note back (core/roadAnswer.ts).
+   */
+  private answerLine(beat: SongBeat): void {
+    const { s, visited } = this.journey;
+    // Something is about to happen by itself; the sky is that thing's.
+    const free = !this.road.stops.some((stop) => stop.s > s && stop.s - s < ANSWER_CLEAR_M && !visited.includes(stop.id));
+    const count = this.roadAnswer.hit(beat.index, beat.hitTimeMs, free);
+    if (count === 0) return;
+    const side = this.answerSide;
+    this.answerSide = -side;
+    const paths = Array.from({ length: count }, (_, i) => {
+      const { from, to } = answerPath(i, side);
+      return { from: this.ahead(from, true), to: this.ahead(to, false) };
+    });
+    const { heading } = this.subject;
+    this.flock.scatter(paths, new Vector3(Math.sin(heading), 0.06, Math.cos(heading)));
+    const destination = this.musicBus ?? this.master;
+    if (!this.ctx || !destination) return;
+    const hz = birdPitchHz(semitoneToFrequency(AUDIO_MANIFEST.rootFrequencyHz, beat.semitone));
+    playBirdCall(this.ctx, destination, hz, this.ctx.currentTime + ANSWER_CALL_SEC);
+  }
+
   /** A place given as metres right, up and forward of the bard, in the world. */
   private ahead(place: { right: number; up: number; forward: number }, onGround: boolean): Vector3 {
     const { position, heading } = this.subject;
@@ -1632,6 +1664,7 @@ export class RoadStage implements Stage {
     this.bard.pluck(judgement === 'perfect' ? 1 : 0.75);
     this.sound(beat);
     touchTick();
+    if (this.tuneMode === 'walk') this.answerLine(beat);
   }
 
   /**
@@ -1968,6 +2001,7 @@ export class RoadStage implements Stage {
     this.playingId = song.id;
     this.walkTune = newWalkTune(song, this.tuneBpm);
     this.beats = this.walkTune.beats;
+    this.roadAnswer.begin(song);
 
     this.performance = createPerformance();
     this.tuneMode = 'walk';

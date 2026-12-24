@@ -23,6 +23,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **The view** (run 446). Partway along, the staff goes away and birds go up.
   Does it feel like a treat or an interruption? Did you keep tapping, and did you
   notice that your taps play the notes?
+- [ ] **The birds** (run 448, 1 minute). Play the first line of the tune without stopping.
+  Birds go up from the grass and one calls. Did you notice? Did you connect it with your
+  playing? Did it ever make you miss a note?
 - [ ] **The first note** (run 428). Hand the phone to someone new and say
   nothing. Do they tap within a few seconds? Do they see that each note wants
   a tap, or do they only tap once and wait?

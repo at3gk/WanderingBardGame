@@ -89,6 +89,7 @@ try {
         const { layers } = adaptive.updateAdaptive(adaptive.initialAdaptiveState(0), { mode, meter: drive, warmth: drive, biomeId: 'village', key: tune.key, instrument: input.instrument, dayFraction: 0.55, nowSec: 0, barSec: 4*beatSec, barAnchorSec: 0 });
         for (const l of layers) { const v = output.makeBackingVoice(ctx, bus, l.id); v.gain.gain.value = l.targetGain; for (const o of v.oscillators) o.frequency.value = hz(l.semitoneOffset); }
       }
+      if (parts.bird) ambience.playBirdCall(ctx, bus, parts.bird, 0.1);
       if (parts.outdoors) {
         const amb = new ambience.Ambience(ctx, outdoors, { seed: 5, masterGain: mix.ambienceBusGain(input), fadeSec: 0.1 });
         const tick = () => { amb.setScene({ biomeId: 'village', dayFraction: 0.55, weather: 'breezy' }); amb.update(ctx.currentTime); };
@@ -115,6 +116,11 @@ try {
       for (const s of [0,2,4,5,7,9,11,12,14,16,17,19]) {
         const x = await render({ id, mode: 'walking', drive: 1, note: s, parts: { melody: true, raw: true } });
         out.notes.push([s, strike(x), strike(phone(x))]);
+      }
+      out.bird = -99;
+      for (const bird of [1760, 2093, 3322]) {
+        const x = await render({ id, mode: 'walking', drive: 1, note: 0, parts: { bird, raw: true } });
+        out.bird = Math.max(out.bird, strike(phone(x)));
       }
       return out;
     };
@@ -148,6 +154,11 @@ try {
     console.log(`  one note, middle C up, phone: ${m.notes.map((n) => f(n[2])).join('')}`);
     const { walking, busking } = m.modes;
     const [flatNotes, phoneNotes] = [1, 2].map((k) => m.notes.map((n) => n[k]));
+    // The birds that answer a line (run 448) call over the ringing end of a note.
+    if (id === 'lute') {
+      const under = phoneNotes.reduce((a, b) => a + b) / phoneNotes.length - m.bird;
+      check(under > 4 && under < 12, `on a phone, an answering bird is 4 to 12 dB under a played note (${under.toFixed(1)})`);
+    }
     const spread = (a) => Math.max(...a) - Math.min(...a);
     // The lute is what everyone learns on. A drum or a bell leans on the band for its tune.
     const over = id === 'lute' ? 6 : 3;
