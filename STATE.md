@@ -159,11 +159,11 @@ Whenever convenient, one minute:
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
 - Download links do nothing in a web view.
-- **Open question:** one first launch in nine on the emulator (run 426, main)
-  lost its connection two seconds in. Cause unknown: that check could not tell a
-  crash from a dropped socket. It can now, and opens three fresh installs per
-  build. If `android.yml` fails with "the app died", read the log lines under it
-  before anything else.
+- Twice (runs 426, 433) the emulator's *first* launch lost its debugger two
+  seconds in. In 433 the app was alive, same process, no crash logged. Likely the
+  airplane mode the check has just turned on; not proven. The check now
+  connects again and demands the same page, still running. If it says "the app
+  died" or "started again", that is a real fault: read the log lines under it.
 
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and must be public domain.

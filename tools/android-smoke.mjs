@@ -65,11 +65,30 @@ function deathNotes() {
  * Start the app and return a way to evaluate JavaScript in its page. A dropped
  * devtools connection throws and says whether the app died with it: a crash on
  * opening must never read as a hiccup of the test.
+ *
+ * While the game is still opening, a connection that drops under a living app
+ * is looked into once (run 433): connect again, and the page must be the very
+ * one that was there, older than the drop, and go on to draw the road. A page
+ * that reloaded or a second drop still fails.
  */
 async function launch() {
   adb('logcat', '-c');
   shell(`am start -W -n ${ACTIVITY}`);
   const pid = await until('the app process', 30_000, () => shell(`pidof ${PKG} || true`));
+  try {
+    return await connect(pid);
+  } catch (error) {
+    if (!error.alive) throw error;
+    const app = await connect(pid);
+    const age = await app.run('performance.now()');
+    const since = Date.now() - error.at;
+    if (age < since) throw new Error(`${error.message}\nand the page started again (${Math.round(age)} ms old, ${since} ms after the drop)`);
+    console.log(`note the debugger dropped while opening; same app, same page (${Math.round(age)} ms old, ${since} ms after the drop)`);
+    return app;
+  }
+}
+
+async function connect(pid) {
   const target = await until('the web view', 60_000, async () => {
     adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${pid}`);
     const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
@@ -88,7 +107,7 @@ async function launch() {
     if (closing) return;
     const now = shell(`pidof ${PKG} || true`);
     const fate = now === pid ? 'is still running' : `died (was ${pid}, now ${now || 'nothing'})`;
-    lost = new Error(`devtools connection dropped; the app ${fate}\n${deathNotes()}`);
+    lost = Object.assign(new Error(`devtools connection dropped; the app ${fate}\n${deathNotes()}`), { alive: now === pid, at: Date.now() });
     for (const { reject } of waiting.values()) reject(lost);
     waiting.clear();
   };
@@ -207,7 +226,7 @@ check((await app.run('window.__taps')) === 6, 'six taps on the glass reach the g
 {
   const { ticks, hits } = await app.run('({ ticks: window.__ticks, hits: bard.stage.performance?.hits ?? 0 })');
   check(ticks > 0 && ticks === hits, `one tick for each note hit (${ticks} for ${hits})`);
-  // An emulator has no motor, so what the system made of it is only printed.
+  // Android's own note of having played it, for the log.
   console.log(shell(`dumpsys vibrator_manager | grep -m3 ${PKG} || true`) || 'no vibration recorded');
 }
 
