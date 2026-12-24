@@ -28,7 +28,7 @@ if (!APK) {
   process.exit(2);
 }
 
-const adb = (...args) => execFileSync('adb', args, { maxBuffer: 64e6 });
+const adb = (...args) => execFileSync('adb', args, { maxBuffer: 64e6, timeout: 120_000 });
 const shell = (cmd) => adb('shell', cmd).toString().trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -123,8 +123,18 @@ async function connect(pid) {
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
       if (lost) return reject(lost);
-      waiting.set(++id, { resolve, reject });
-      socket.send(JSON.stringify({ id, method, params }));
+      const mine = ++id;
+      // A page that reloads never answers what the old one was asked.
+      const late = setTimeout(() => {
+        waiting.delete(mine);
+        reject(new Error(`no answer in 30 s to ${JSON.stringify(params).slice(0, 120)}`));
+      }, 30_000);
+      const done = (settle) => (value) => {
+        clearTimeout(late);
+        settle(value);
+      };
+      waiting.set(mine, { resolve: done(resolve), reject: done(reject) });
+      socket.send(JSON.stringify({ id: mine, method, params }));
     });
   await send('Runtime.enable');
   /** `touched`: as if from a tap, which is what a file picker asks for. */
@@ -361,8 +371,9 @@ await attempt('a saved walk', async () => {
   await app.run(`(() => { const s = bard.stage; s.journey = { ...s.journey, coins: 1 }; s.persist(); s.keepsake('restore'); })()`, true);
   await until('the file screen', 30_000, () => /documentsui/i.test(inFront()));
   await tapWords('wandering-bard-keepsake.*');
-  await until('the walk to come back', 90_000, () =>
-    app.run('performance.now() > 0 && window.bard?.app.renderer.info.render.frame > 2 && bard.stage.journey.coins >= 4321'));
+  await sleep(5000); // it says so for a moment, then opens again
+  await until('the walk to come back', 120_000, () =>
+    app.run('window.bard?.app.renderer.info.render.frame > 2 && bard.stage.journey.coins >= 4321'));
   check(true, 'a saved walk: choosing the file brings it back');
 });
 if (!front()) shell(`am start -W -n ${ACTIVITY}`);
