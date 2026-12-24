@@ -4,7 +4,7 @@ Run counter: **440**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-437 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-438 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
@@ -248,16 +248,3 @@ purpose:* bells sound where they are written, not an octave down; a beginner's
 notes are 3 dB quieter than a good player's, not 7. *Checked:* `phone-mix.mjs`,
 the live game's own output, sound switch, first note, busk end. *Not known:* how
 any real phone sounds; the filter is a typical one, and nobody has listened.
-
-**Run 438** (2026-12-24, area: reasons to return). **M15: day two.** Coming back met
-a dim road under a menu of four choices and a line that never changed; the road's
-name was said behind it, unread. The first tap only closed it. Now a sign gives
-the road's name, one new thing (a tune never carried through, else the country
-ahead, or that tonight is the festival) and the row of fires, and the first tap
-plays. *Cut:* the title card; the coin line, the same number on every new day;
-"The fire is glad of the company", the same on every page, now one of 11 small
-finds in the case, a different one each day of the week. *Why keep the bookmark
-on the sign:* a child handed the phone must not walk a parent's road by mistake.
-*Found by looking:* sideways, that button sat on the waiting note. *Checked:*
-`day-two.mjs` on four screens; songbook, sound, interruption, first-note, camp-page
-and first-words checks. *Not known:* whether anyone reads the sign before tapping.

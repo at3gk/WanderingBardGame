@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M11 | mobile | **The practice staff's own buttons.** The songbook and the case are done (run 435). Give practice the same: 48 px, 17 px type, in the lower half, clear of the staff. |
 | M22 | onboarding | **A meeting without reading.** Found in run 436: a meeting still stands the bard still for up to 15 s beside a sentence of about 20 words, plus a gift told only in words. Shorten the pause, say it in 12 words, and show the gift. The full line is already in the journal. |
+| M11 | mobile | **The practice staff's own buttons.** The songbook and the case are done (run 435). Give practice the same: 48 px, 17 px type, in the lower half, clear of the staff. |
 | M16 | mobile | **Saves that last.** Android already copies every save to the app's own storage (run 430, `core/appShelf.ts`); give iOS the same `BardShelf` (Safari deletes web saves after 7 days away), and make the keepsake export work through the phone's share sheet. The app hides the keepsake and postcard rows until then (`IS_APP` in RoadStage). |
 | M17 | onboarding | **Playable by everyone.** Large system text, contrast over bright sky, reduced motion, left thumb, screen reader names. |
 | M18 | store | **iOS project.** Add the Capacitor iOS shell and an unsigned simulator build in Actions. Give it a `BardTouch` tick like Android's (run 433). Signing needs an Apple account: Blocked on human. |

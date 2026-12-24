@@ -1,4 +1,4 @@
-# STATE log, runs 1-437 (archive)
+# STATE log, runs 1-438 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,19 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 438** (2026-12-24, area: reasons to return). **M15: day two.** Coming back met
+a dim road under a menu of four choices and a line that never changed; the road's
+name was said behind it, unread. The first tap only closed it. Now a sign gives
+the road's name, one new thing (a tune never carried through, else the country
+ahead, or that tonight is the festival) and the row of fires, and the first tap
+plays. *Cut:* the title card; the coin line, the same number on every new day;
+"The fire is glad of the company", the same on every page, now one of 11 small
+finds in the case, a different one each day of the week. *Why keep the bookmark
+on the sign:* a child handed the phone must not walk a parent's road by mistake.
+*Found by looking:* sideways, that button sat on the waiting note. *Checked:*
+`day-two.mjs` on four screens; songbook, sound, interruption, first-note, camp-page
+and first-words checks. *Not known:* whether anyone reads the sign before tapping.
 
 **Run 437** (2026-12-24, area: learning). **M13: a month covers the staff.**
 Walked 13 legs in a test for many players. Two faults. The tune rotation began
