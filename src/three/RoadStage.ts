@@ -126,6 +126,7 @@ import {
   earn,
   enterPhase,
   loadJourney,
+  staysOnRoad,
   noteFestival,
   noteRehearsal,
   recordEntry,
@@ -230,6 +231,7 @@ import { ambienceBusGain, melodyGain, musicBusGain, type MixInput } from '../aud
 import { AUDIO_MANIFEST } from '../audio/manifest';
 import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
+import { SoundWatch } from '../audio/soundWatch';
 import { heardOffsetSec, settleHeardOffsetMs } from '../audio/heardClock';
 import { bootMark } from '../core/bootMarks';
 import { inputLagMs } from '../core/inputLag';
@@ -262,6 +264,9 @@ const TRAILHEAD_M = 6;
 function fromTrailhead(journey: JourneyState): JourneyState {
   return journey.s < TRAILHEAD_M ? { ...journey, s: TRAILHEAD_M } : journey;
 }
+
+/** Away this long, the road says welcome back without the app being reopened. */
+const WELCOME_AFTER_MS = 30 * 60_000;
 
 /** How long a note waits before three words are said about it. */
 const HINT_AFTER_MS = 2500;
@@ -587,6 +592,13 @@ export class RoadStage implements Stage {
   private readonly layers = new Map<AdaptiveLayerId, LayerVoice>();
   /** Set once if the browser refuses an AudioContext. The walk continues silently. */
   private audioFailed = false;
+  private readonly soundWatch = new SoundWatch();
+  /** Epoch ms the game was hidden at, or null while it is on screen. */
+  private leftAtMs: number | null = null;
+  /** Silent on purpose until the next touch, e.g. the headphones came out. */
+  private hushed = false;
+  /** The audio clock at the last played note: see `sound`. */
+  private lastNoteSec = Number.NaN;
 
   private readonly onPointerDown = (event: PointerEvent) => {
     // Only the primary contact. A second finger landing mid-tune is a hand
@@ -602,9 +614,18 @@ export class RoadStage implements Stage {
     // somebody cannot get out of.
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === 'Tab') return;
+    if (event.key === 'Escape') {
+      // An open screen that handled its own Escape has already closed.
+      if (!event.defaultPrevented) this.back();
+      return;
+    }
+    this.wakeSound();
     this.tap(inputLagMs(performance.now(), event.timeStamp));
   };
   private readonly onPageHide = () => this.persist();
+  private readonly onVisibility = () => (document.hidden ? this.leave() : this.comeBack());
+  /** Any touch, on any screen, may bring back sound the phone has stopped. */
+  private readonly onAnyTouch = () => this.wakeSound();
 
   /**
    * Set the moment a keepsake import succeeds. From then on the records in
@@ -618,8 +639,10 @@ export class RoadStage implements Stage {
   constructor(app: App, options: RoadStageOptions = {}) {
     this.app = app;
 
-    const key = options.dayKeyOverride ?? dayKey();
-    const resumed = loadJourney(key);
+    const today = options.dayKeyOverride ?? dayKey();
+    const resumed = loadJourney(today, options.dayKeyOverride ? undefined : Date.now());
+    // Usually today; yesterday's when the day turned during this very walk.
+    const key = resumed?.dayKey ?? today;
     // The road is the *leg's* road: a tab closed on a moonlit leg reopens on
     // that same moonlit road, not on the morning's shared one. Leg 0 keeps
     // the old identity exactly — `legSeed(key, 0)` is `dailySeed` and
@@ -774,6 +797,10 @@ export class RoadStage implements Stage {
     app.renderer.domElement.addEventListener('pointerdown', this.onPointerDown);
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('pagehide', this.onPageHide);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    // Both ends of a touch: Safari may only allow sound on the second.
+    window.addEventListener('pointerdown', this.onAnyTouch, true);
+    window.addEventListener('pointerup', this.onAnyTouch, true);
 
     // The title card, for a bard with a road behind them (DESIGN.md's "A
     // small title card"). Gated on lifetime metres rather than on the mere
@@ -888,6 +915,7 @@ export class RoadStage implements Stage {
 
   update(dt: number): void {
     const before = this.journey.s;
+    this.watchSound();
 
     if (this.walking && this.journey.phase === 'walking') {
       // The tune gates the stride (v0.8): a healthy meter is a full walk, a
@@ -959,7 +987,7 @@ export class RoadStage implements Stage {
         this.updateWalkTune(dt);
       } else if (this.tuneMode === 'rehearsal') {
         this.tuneSimMs += dt * 1000;
-        this.updateRehearsal();
+        this.updateRehearsal(dt);
       }
     }
 
@@ -1353,10 +1381,10 @@ export class RoadStage implements Stage {
     );
   }
 
-  private updateRehearsal(): void {
+  private updateRehearsal(dt: number): void {
     const performance = this.performance;
     if (!performance) return;
-    const now = this.tuneNowMs();
+    const now = this.tuneNowOrHeld(dt);
 
     const result = tickPerformance(performance, now, this.beats, this.judgingConfig());
     for (const index of result.missed) this.notes.soften(index);
@@ -1379,6 +1407,7 @@ export class RoadStage implements Stage {
     if (!performance || !song) return;
 
     const line = rehearsalLine(song.title, performance.hits, song.notes.length);
+    this.stopWaiting();
     this.performance = null;
     this.tuneMode = null;
     this.rehearsalSong = null;
@@ -1578,7 +1607,7 @@ export class RoadStage implements Stage {
     const performance = this.performance;
     if (!performance) return;
 
-    const now = this.tuneNowMs();
+    const now = this.tuneNowOrHeld(dt);
     const result = tickPerformance(performance, now, this.beats, this.judgingConfig());
     for (const index of result.missed) this.notes.soften(index);
 
@@ -1650,6 +1679,7 @@ export class RoadStage implements Stage {
     this.performance = null;
     this.tuneMode = null;
     this.beats = [];
+    this.stopWaiting();
     this.buskCrowd = null;
     this.listenerSlots.length = 0;
     this.notes.setActive(false);
@@ -1680,6 +1710,26 @@ export class RoadStage implements Stage {
   }
 
   /**
+   * The tune's time this frame. Held on a waiting note, the clocks are carried
+   * along with it, so the tune goes on from this note whenever the tap comes.
+   */
+  private tuneNowOrHeld(dt: number): number {
+    const now = this.tuneNowMs();
+    if (this.wait.tick(now, dt * 1000)) {
+      this.tuneSimMs = now;
+      this.anchorToSimClock();
+      this.hintIfStuck();
+    }
+    this.notes.setWaiting(this.wait.heldMs > 0 ? (this.wait.beat?.index ?? null) : null);
+    return now;
+  }
+
+  private stopWaiting(): void {
+    this.wait.cancel();
+    this.notes.setWaiting(null);
+  }
+
+  /**
    * Three words, for whoever is still looking at a waiting note once the road
    * has said its name. The note itself is the instruction; this only repeats
    * it, and it goes the moment they tap.
@@ -1699,7 +1749,8 @@ export class RoadStage implements Stage {
    */
   private anchorNewTune(leadSec: number): void {
     this.heardOffsetMs = heardOffsetSec(this.ctx) * 1000;
-    this.tuneAnchorSec = this.ctx ? this.ctx.currentTime + leadSec : Number.NaN;
+    this.tuneAnchorSec =
+      this.ctx && !this.soundWatch.stopped ? this.ctx.currentTime + leadSec : Number.NaN;
   }
 
   /**
@@ -1707,7 +1758,8 @@ export class RoadStage implements Stage {
    * the tune keeps the time it has been flying on, offset and all.
    */
   private anchorToSimClock(): void {
-    if (!this.ctx) return;
+    // No sound, no audio clock: the tune is on the game's own (SoundWatch).
+    if (!this.ctx || this.soundWatch.stopped) return;
     this.heardOffsetMs = heardOffsetSec(this.ctx) * 1000;
     this.tuneAnchorSec = this.ctx.currentTime - (this.tuneSimMs + this.heardOffsetMs) / 1000;
   }
@@ -1796,15 +1848,7 @@ export class RoadStage implements Stage {
     const tune = this.walkTune;
     if (!performance || !tune) return;
 
-    const now = this.tuneNowMs();
-    // Held on a waiting note, the clocks are carried along with it, so the
-    // tune goes on from this note whenever the tap comes.
-    if (this.wait.tick(now, dt * 1000)) {
-      this.tuneSimMs = now;
-      this.anchorToSimClock();
-      this.hintIfStuck();
-    }
-    this.notes.setWaiting(this.wait.heldMs > 0 ? (this.wait.beat?.index ?? null) : null);
+    const now = this.tuneNowOrHeld(dt);
     // In place, so the judge and the staff keep reading the same array.
     const beatsBefore = this.beats.length;
     extendWalkTune(tune, now);
@@ -1892,8 +1936,7 @@ export class RoadStage implements Stage {
     this.tuneMode = null;
     this.walkTune = null;
     this.beats = [];
-    this.wait.cancel();
-    this.notes.setWaiting(null);
+    this.stopWaiting();
     if (this.hintUp) {
       this.hintUp = false;
       this.hud.clearSay();
@@ -3057,7 +3100,8 @@ export class RoadStage implements Stage {
     saveScaffold(this.scaffold, true);
     saveJourney(this.journey, true);
     saveIdle({
-      since: Date.now(),
+      // A page closed while hidden was left when it was hidden.
+      since: this.leftAtMs ?? Date.now(),
       instrumentId: this.journey.instrumentId,
       // The busk's crowd, when there is one. The walk's tune also carries a
       // warmth, but it has no crowd, and letting it stand in here would
@@ -3137,6 +3181,91 @@ export class RoadStage implements Stage {
     }
   }
 
+  // --- interruptions (ROADMAP M6) ------------------------------------------
+  //
+  // A call, the lock button, another app, a headset pulled out. One rule for
+  // all of them: save, go quiet, and on the way back let the next note wait to
+  // be tapped, so nothing went by while nobody was looking.
+
+  /** The game is no longer on screen. There may be no later chance to save. */
+  private leave(): void {
+    if (this.leftAtMs !== null) return;
+    this.leftAtMs = Date.now();
+    this.pauseTune();
+    this.persist();
+  }
+
+  private comeBack(): void {
+    const left = this.leftAtMs;
+    if (left === null) return;
+    const awayMs = Date.now() - left;
+    if (!this.restoring && dayKey() !== this.journey.dayKey && !staysOnRoad(this.journey.phase, awayMs)) {
+      // A new day, a new road. `leave` has saved, and saving again now would
+      // forget how long they were away, so hold the reload's own save off.
+      this.restoring = true;
+      location.reload();
+      return;
+    }
+    this.leftAtMs = null;
+    if (this.restoring) return;
+    if (awayMs >= WELCOME_AFTER_MS) {
+      const welcome = this.collectIdle();
+      if (welcome) this.hud.sayAfter(welcome, 11);
+    } else {
+      // Playing again: an absence that is over must not pay out later.
+      saveIdle(null);
+    }
+    if (!this.hushed) this.wakeSound();
+  }
+
+  /** Go silent until the next touch. The Android shell calls this. */
+  hush(): void {
+    this.hushed = true;
+    this.pauseTune();
+  }
+
+  /** Close the top thing that is open; false when there is nothing to close. */
+  back(): boolean {
+    if (this.importDialog) this.closeImportMidi();
+    else if (this.freePlayScreen) this.freePlayScreen.back();
+    else return this.hud.closeTop();
+    return true;
+  }
+
+  private pauseTune(): void {
+    const { ctx, performance } = this;
+    this.tuneToSimClock();
+    if (ctx) {
+      this.soundWatch.stop(ctx.currentTime);
+      void ctx.suspend().catch(() => undefined);
+    }
+    if (performance && !this.posed) {
+      this.wait.pickUp(this.beats, this.tuneSimMs, performance.noteIndex, lateWindowMs());
+    }
+  }
+
+  private tuneToSimClock(): void {
+    if (this.performance) this.tuneSimMs = this.tuneNowMs();
+    this.tuneAnchorSec = Number.NaN;
+  }
+
+  /** Ask for sound again, unless the game is off screen. Safe on every touch. */
+  private wakeSound(): void {
+    if (this.leftAtMs !== null) return;
+    this.hushed = false;
+    const { ctx } = this;
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') {
+      void ctx.resume().catch(() => undefined);
+    }
+  }
+
+  private watchSound(): void {
+    if (!this.ctx) return;
+    const change = this.soundWatch.look(this.ctx.currentTime, performance.now());
+    if (change === 'stopped') this.tuneToSimClock();
+    else if (change === 'back' && this.performance) this.anchorToSimClock();
+  }
+
   // --- audio -------------------------------------------------------------
 
   /**
@@ -3151,7 +3280,7 @@ export class RoadStage implements Stage {
   private startAudio(): void {
     if (this.audioFailed) return;
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+      this.wakeSound();
       return;
     }
     try {
@@ -3164,9 +3293,7 @@ export class RoadStage implements Stage {
       // regaining focus recovers sound as soon as the OS allows it.
       applyPlaybackAudioSession(navigator as unknown as NavigatorWithAudioSession);
       ctx.onstatechange = () => {
-        if (ctx.state !== 'running' && ctx.state !== 'closed') {
-          void ctx.resume().catch(() => undefined);
-        }
+        if (!this.hushed) this.wakeSound();
       };
       const master = ctx.createGain();
       master.gain.value = 0.9;
@@ -3318,6 +3445,10 @@ export class RoadStage implements Stage {
     const ctx = this.ctx;
     const destination = this.musicBus ?? this.master;
     if (!ctx || !destination || beat.rest) return;
+    // One note per moment of the audio clock. While a call holds that clock
+    // still, every tap would otherwise queue up and sound at once afterwards.
+    if (ctx.currentTime === this.lastNoteSec) return;
+    this.lastNoteSec = ctx.currentTime;
     const instrument = this.instrument();
     const holdSec = (beat.beats * beatIntervalMs(this.tuneBpm)) / 1000;
     const mix = this.mixInput();
@@ -3554,6 +3685,9 @@ export class RoadStage implements Stage {
     this.app.renderer.domElement.removeEventListener('pointerdown', this.onPointerDown);
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('pagehide', this.onPageHide);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    window.removeEventListener('pointerdown', this.onAnyTouch, true);
+    window.removeEventListener('pointerup', this.onAnyTouch, true);
     this.freePlayScreen?.destroy();
     this.importDialog?.destroy();
     this.hud.dispose();

@@ -57,7 +57,7 @@ try {
   });
 
   /**
-   * The handle the headless checks drive the game through — the only global
+   * The handle the headless checks and the Android shell use — the only global
    * the game defines. `pose` in particular is what lets
    * `tools/postcard.mjs` stand the bard somewhere specific at a specific
    * hour and photograph it: a critic reviewing the art cannot play, so the
@@ -69,6 +69,9 @@ try {
     pose: (options: { s?: number; dayFraction?: number; phase?: Phase | 'vista' }) =>
       stage.pose(options),
     describe: () => stage.describe(),
+    // The Android shell's two calls (MainActivity.java).
+    back: () => stage.back(),
+    hush: () => stage.hush(),
   };
 
   // The precache worker (task 172): the whole build is one JS file and a

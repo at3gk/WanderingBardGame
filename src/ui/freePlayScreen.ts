@@ -428,8 +428,7 @@ export class FreePlayScreen {
     this.root.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' && event.key !== 'Esc') return;
       event.preventDefault();
-      if (this.naming) this.onCancelName();
-      else this.opts.onClose();
+      this.back();
     });
 
     window.addEventListener('resize', this.onResize);
@@ -439,6 +438,12 @@ export class FreePlayScreen {
     this.layout();
     this.renderRecordUI();
     this.renderLabelToggle();
+  }
+
+  /** Escape, or the phone's back button: out of naming first, then out of the screen. */
+  back(): void {
+    if (this.naming) this.onCancelName();
+    else this.opts.onClose();
   }
 
   destroy(): void {

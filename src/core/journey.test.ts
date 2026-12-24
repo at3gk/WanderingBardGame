@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, beforeEach } from 'vitest';
 import {
   DAWN_FRACTION,
   DEFAULT_INSTRUMENT_ID,
@@ -23,6 +23,7 @@ import {
   isDayComplete,
   legsToFestival,
   loadJourney,
+  staysOnRoad,
   noteFestival,
   noteRehearsal,
   recordEntry,
@@ -640,6 +641,42 @@ function put(raw: string): Storage & { map: Map<string, string> } {
 
 afterEach(() => {
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: undefined });
+});
+
+describe('a walk the day turned over (M6)', () => {
+  const MIN = 60_000;
+  const at = 1_800_000_000_000;
+  const walk = (phase: 'walking' | 'resting', s: number) => ({
+    ...createJourney(DAY, 600),
+    phase,
+    s,
+  });
+
+  beforeEach(() => installStorage(memoryStorage()));
+
+  it('is finished on its own road when it was left only a while ago', () => {
+    saveJourney(walk('walking', 300), true, at);
+    expect(loadJourney(NEXT_DAY, at + 20 * MIN)).toMatchObject({ dayKey: DAY, s: 300 });
+  });
+
+  it('gives way to the new day after hours, at a fire, or when nobody asks', () => {
+    saveJourney(walk('walking', 300), true, at);
+    expect(loadJourney(NEXT_DAY, at + 5 * 60 * MIN)?.dayKey).toBe(NEXT_DAY);
+    expect(loadJourney(NEXT_DAY)?.dayKey).toBe(NEXT_DAY);
+    saveJourney(walk('resting', 600), true, at);
+    expect(loadJourney(NEXT_DAY, at + MIN)?.dayKey).toBe(NEXT_DAY);
+  });
+
+  it('a clock set backwards does not hold on to an old road', () => {
+    saveJourney(walk('walking', 300), true, at);
+    expect(loadJourney(NEXT_DAY, at - MIN)?.dayKey).toBe(NEXT_DAY);
+  });
+
+  it('a fire is kept for a glance away, a walk for an evening', () => {
+    expect(staysOnRoad('resting', 5 * MIN)).toBe(true);
+    expect(staysOnRoad('resting', 60 * MIN)).toBe(false);
+    expect(staysOnRoad('walking', 60 * MIN)).toBe(true);
+  });
 });
 
 describe('saveJourney / loadJourney', () => {

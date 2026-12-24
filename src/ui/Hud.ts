@@ -984,10 +984,12 @@ export class Hud {
     });
     const shadow = '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 14px rgba(20, 14, 18, 0.7)';
     const dismiss = () => {
+      if (this.dismissSheet === dismiss) this.dismissSheet = null;
       veil.style.opacity = '0';
       veil.style.pointerEvents = 'none';
       window.setTimeout(() => veil.remove(), 600);
     };
+    this.dismissSheet = dismiss;
     veil.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       dismiss();
@@ -1254,6 +1256,23 @@ export class Hud {
         for (const row of rows) row.style.opacity = '1';
       }),
     );
+  }
+
+  /** Puts away the sheet that is up, if one is. */
+  private dismissSheet: (() => void) | null = null;
+
+  /**
+   * Close whatever is open on top, one thing per call; false when nothing is.
+   * The phone's back button (M6). The title card does not count: it is the
+   * front door, and back from there leaves.
+   */
+  closeTop(): boolean {
+    if (this.dismissSheet) this.dismissSheet();
+    else if (this.caseOpen) this.setCaseOpen(false);
+    else if (this.bookOpen) this.setBookOpen(false);
+    else if (this.pageShown) this.hidePage();
+    else return false;
+    return true;
   }
 
   /** Fold tonight's page away. */
