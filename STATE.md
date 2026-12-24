@@ -214,8 +214,9 @@ moves. A tap walks on, except in the first 0.8 s. A tune nobody played gets no
 cheer. Requests, how they end, and the welcome back are short too. *Why keep the
 long lines:* they are good, and the fire is where there is time to read them.
 *Also fixed:* a stop's pause ran out behind an open songbook, so the walk began
-unseen; closing the game as a busk ended would have played it again. *Found by
-measuring:* the clapping was louder than a played note; turned down.
+unseen; closing the game as a busk ended would have played it again. *Measured
+on its own:* a clap peaks about as high as a played note (0.11-0.15 against 0.14)
+and a third as loud on average; the first setting was nearly twice that.
 *Checked:* `busk-end.mjs` at 360x740, 390x844 and 844x390; busk framing,
 interruption, songbook and first-words checks. *Not known:* whether it sounds
 like clapping on a phone speaker.
