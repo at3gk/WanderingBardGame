@@ -58,10 +58,22 @@ function probeExecutable() {
 
 export async function launch(extraArgs = []) {
   const executablePath = probeExecutable();
-  return chromium.launch({
+  const browser = await chromium.launch({
     args: [...GL_ARGS, ...extraArgs],
     ...(executablePath ? { executablePath } : {}),
   });
+  // TEXT=1.5 runs any check as a phone whose font size is turned up (run 443):
+  // the page is told what the Android shell would tell it.
+  const text = Number(process.env.TEXT ?? 1);
+  if (text !== 1) {
+    const newContext = browser.newContext.bind(browser);
+    browser.newContext = async (options) => {
+      const context = await newContext(options);
+      await context.addInitScript((scale) => { window.BardText = { scale: () => scale }; }, text);
+      return context;
+    };
+  }
+  return browser;
 }
 
 export const BASE_URL = process.env.BARD_URL ?? 'http://localhost:4173/WanderingBardGame/';

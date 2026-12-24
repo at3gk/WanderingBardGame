@@ -1,3 +1,4 @@
+import { type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { bindRowActivation, fireRow, INK, lineGlyph } from './Hud';
 import type { HudChrome } from './hudLayout';
@@ -48,7 +49,7 @@ export class RoadSignBoard {
     };
     this.name = row({ lineHeight: '1.25', letterSpacing: '0.02em' });
     this.name.textContent = sign.name;
-    const line = row({ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '17px', lineHeight: '1.4' });
+    const line = row({ display: 'flex', alignItems: 'center', gap: '9px', fontSize: type(17), lineHeight: '1.4' });
     if (sign.tune) line.appendChild(lineGlyph());
     line.appendChild(document.createTextNode(sign.line));
     if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total));
@@ -64,7 +65,7 @@ export class RoadSignBoard {
         borderRadius: `${DOOR_HEIGHT / 2}px`,
         border: '1.5px solid rgba(243, 198, 143, 0.8)',
         background: 'rgba(43, 28, 34, 0.92)',
-        fontSize: '17px',
+        fontSize: type(17),
         fontWeight: '600',
         cursor: 'pointer',
         pointerEvents: 'auto',
@@ -96,12 +97,12 @@ export class RoadSignBoard {
     if (this.door) {
       Object.assign(this.door.style, {
         position: beside ? 'absolute' : 'relative',
-        left: beside ? 'calc(50% + 150px)' : '',
+        left: beside ? `calc(50% + ${type(150)})` : '',
         top: beside ? '64px' : '',
         marginTop: beside ? '0' : '10px',
       });
     }
-    this.name.style.fontSize = compact ? '27px' : '34px';
+    this.name.style.fontSize = type(compact ? 27 : 34);
   }
 
   putAway(): void {

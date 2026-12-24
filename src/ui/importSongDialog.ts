@@ -31,6 +31,7 @@
  * sits open across two picks, unlike `FreePlayScreen`, which stays mounted
  * for a whole free-play session.
  */
+import { type } from './textScale';
 import { importMidi, type MelodyNote } from '../core/midi';
 import { importMusicXml } from '../core/musicxml';
 import { saveImportedSong, type SaveCustomSongResult } from '../core/customSongs';
@@ -141,15 +142,13 @@ export class ImportSongDialog {
     title.textContent = "Couldn't import that file";
     panel.appendChild(title);
 
-    const body = element('div', { fontSize: '14px', lineHeight: '1.4' });
+    const body = element('div', { fontSize: type(16), lineHeight: '1.4' });
     body.textContent = message;
     panel.appendChild(body);
 
     const ok = element('div', {
-      marginTop: '14px',
-      textAlign: 'center',
-      textDecoration: 'underline',
-      cursor: 'pointer',
+      ...THUMB,
+      marginTop: '8px',
     });
     ok.textContent = 'OK';
     ok.addEventListener('pointerdown', (event) => {
@@ -174,7 +173,7 @@ export class ImportSongDialog {
     Object.assign(input.style, {
       width: '100%',
       boxSizing: 'border-box',
-      font: `400 16px/1.4 ${BOOK_FACE}`,
+      font: `400 ${type(17)}/1.4 ${BOOK_FACE}`,
       color: INK,
       background: 'rgba(240, 226, 198, 0.1)',
       border: `1px solid ${PANEL_BORDER}`,
@@ -183,13 +182,13 @@ export class ImportSongDialog {
     } satisfies Partial<CSSStyleDeclaration>);
     panel.appendChild(input);
 
-    const error = element('div', { fontSize: '13px', color: RECORD_RED, marginTop: '8px', minHeight: '16px' });
+    const error = element('div', { fontSize: type(16), color: RECORD_RED, marginTop: '8px', minHeight: '23px' });
     panel.appendChild(error);
 
-    const buttonRow = element('div', { display: 'flex', justifyContent: 'center', gap: '16px', marginTop: '14px', cursor: 'pointer' });
-    const save = element('div', { textDecoration: 'underline' });
+    const buttonRow = element('div', { display: 'flex', justifyContent: 'center', gap: '16px', marginTop: '8px' });
+    const save = element('div', THUMB);
     save.textContent = 'Save';
-    const cancel = element('div', {});
+    const cancel = element('div', THUMB);
     cancel.textContent = 'Cancel';
     buttonRow.appendChild(save);
     buttonRow.appendChild(cancel);
@@ -234,7 +233,7 @@ export class ImportSongDialog {
       alignItems: 'center',
       justifyContent: 'center',
       background: 'rgba(0, 0, 0, 0.45)',
-      font: `400 16px/1.4 ${BOOK_FACE}`,
+      font: `400 ${type(17)}/1.4 ${BOOK_FACE}`,
       color: INK,
     });
     overlay.addEventListener('pointerdown', (event) => {
@@ -273,6 +272,17 @@ export class ImportSongDialog {
 }
 
 type Style = Partial<Record<string, string>>;
+
+/** Something to press: a whole thumb. */
+const THUMB: Style = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: '48px',
+  minWidth: '96px',
+  textDecoration: 'underline',
+  cursor: 'pointer',
+};
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, style: Style): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);

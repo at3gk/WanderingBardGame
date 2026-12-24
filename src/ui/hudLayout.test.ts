@@ -484,3 +484,25 @@ describe('the practice staff (M11, run 442)', () => {
     });
   });
 });
+
+describe('bigger words (M17, run 443)', () => {
+  const phones = [[360, 740], [390, 844], [844, 390], [820, 1180]] as const;
+  it.each(phones)('%ix%i: everything holding words grows and nothing leaves the screen', (width, height) => {
+    const plain = hudChrome({ width, height });
+    const big = hudChrome({ width, height, text: 1.5 });
+    expect(plain.text).toBe(1);
+    expect(big.journal.top).toBe(plain.journal.top);
+    expect(big.journal.top + big.journal.height).toBeLessThanOrEqual(height * JOURNAL_SKY_FRACTION + 0.01);
+    expect(overlaps(big.journal, big.coins)).toBe(false);
+    const page = menuPageLayout(big, 14, 'right');
+    expect(page.row).toBe(72);
+    expect(page.rows * page.columns).toBeGreaterThanOrEqual(6);
+    expect(contains(big.safe, page.box)).toBe(true);
+    const [door, offer] = [campDoorBox(big, true), campOfferBox(big)];
+    expect(door.height).toBeGreaterThan(campDoorBox(plain, true).height);
+    for (const box of [door, offer]) {
+      expect(contains(big.safe, box)).toBe(true);
+      expect(overlaps(box, big.sound)).toBe(false);
+    }
+  });
+});

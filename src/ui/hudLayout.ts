@@ -37,6 +37,8 @@ export interface HudViewport {
   height: number;
   /** Safe-area insets in CSS pixels. Missing sides are zero. */
   insets?: Partial<SafeAreaInsets>;
+  /** How much bigger than usual the words are (`textScale.ts`). */
+  text?: number;
 }
 
 /** A box in CSS pixels from the top-left of the viewport. */
@@ -52,6 +54,8 @@ export interface HudChrome {
   safe: HudBox;
   /** Breathing room between a box and the edge of the safe rectangle. */
   gutter: number;
+  /** How much bigger than usual the words are: 1 to 1.5. Whatever holds words grows by it. */
+  text: number;
   /** A phone, roughly. Drives type size and how much the card may take. */
   compact: boolean;
   /** The purse. Top trailing corner, and a touch target because it will be one. */
@@ -133,6 +137,7 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   const width = size(viewport?.width);
   const height = size(viewport?.height);
   const insets = resolveInsets(viewport?.insets, width, height);
+  const text = Math.max(1, size(viewport?.text));
   const compact = Math.min(width, height) < COMPACT_EDGE;
   if (compact) insets.bottom = Math.min(Math.max(insets.bottom, BOTTOM_KINDNESS), height);
 
@@ -164,7 +169,7 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   // already the right size cannot be given the wrong one by accident.
   const rowHeight = Math.min(HUD_TOUCH_TARGET, innerHeight);
 
-  const coinsWidth = Math.min(compact ? COINS_WIDTH_TIGHT : COINS_WIDTH_ROOMY, innerWidth);
+  const coinsWidth = Math.min((compact ? COINS_WIDTH_TIGHT : COINS_WIDTH_ROOMY) * text, innerWidth);
   const coins: HudBox = {
     left: innerRight - coinsWidth,
     top: innerTop,
@@ -218,7 +223,7 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   const journalHeight = Math.max(
     0,
     Math.min(
-      journalWanted,
+      journalWanted * text,
       skyBottom - journalTop,
       // And never taller than the room the corners have left it, whichever
       // placement it took.
@@ -235,7 +240,7 @@ export function hudChrome(viewport: HudViewport): HudChrome {
     height: journalHeight,
   };
 
-  return { safe, gutter, compact, coins, instrument, song, sound, journal };
+  return { safe, gutter, text, compact, coins, instrument, song, sound, journal };
 }
 
 /** A row on a menu page: a whole thumb, and 17 px type with air around it. */
@@ -252,9 +257,10 @@ const MENU_WIDTH_TWO = 690;
 
 export interface MenuPageLayout {
   box: HudBox;
-  /** Rows in a column, and columns on the page. */
+  /** Rows in a column, columns on the page, and how tall a row is. */
   rows: number;
   columns: number;
+  row: number;
   /** Heights of the heading (0 where there is no room for one) and the foot. */
   head: number;
   foot: number;
@@ -268,23 +274,25 @@ export interface MenuPageLayout {
  * column instead.
  */
 export function menuPageLayout(chrome: HudChrome, count: number, side: 'left' | 'right'): MenuPageLayout {
-  const { safe, sound } = chrome;
+  const { safe, sound, text } = chrome;
+  const row = MENU_ROW * text;
+  const foot = MENU_FOOT * text;
   const wanted = Math.max(1, Math.floor(Number.isFinite(count) ? count : 0));
   const bottom = sound.top - MENU_GAP;
   const room = Math.max(0, bottom - safe.top - MENU_GAP);
   const short = room < 360;
-  const head = short ? 0 : MENU_HEAD;
+  const head = short ? 0 : MENU_HEAD * text;
   const columns = short && safe.width >= 560 ? 2 : 1;
-  const fit = Math.floor((room - head - MENU_FOOT - MENU_PAD) / MENU_ROW);
+  const fit = Math.floor((room - head - foot - MENU_PAD) / row);
   const most = Math.max(1, Math.min(MENU_ROWS_MAX, fit));
   const rows = Math.min(most, Math.ceil(wanted / columns));
-  const height = Math.min(room, head + rows * MENU_ROW + MENU_FOOT + MENU_PAD);
+  const height = Math.min(room, head + rows * row + foot + MENU_PAD);
   const width = Math.max(0, Math.min(safe.width - MENU_GAP * 2, columns === 2 ? MENU_WIDTH_TWO : MENU_WIDTH));
   // Centred where it all but fills the screen, else in its own corner.
   const spare = safe.width - width;
   const edge = spare < 120 ? spare / 2 : chrome.gutter;
   const left = side === 'left' ? safe.left + edge : safe.left + safe.width - width - edge;
-  return { box: { left, top: bottom - height, width, height }, rows, columns, head, foot: MENU_FOOT };
+  return { box: { left, top: bottom - height, width, height }, rows, columns, row, head, foot };
 }
 
 /**
@@ -544,7 +552,8 @@ export function practiceLayout(chrome: HudChrome, width: number, height: number,
     tools: row,
     hint: { left: safe.left + PRACTICE_EDGE, top: safe.top + 16, width: safe.width - PRACTICE_EDGE * 2 },
     staffWidth: Math.min(340, width * 0.86),
-    staffTop: safe.top + 64,
+    // Big type sets the hint on two lines.
+    staffTop: safe.top + 64 + Math.round((chrome.text - 1) * 60),
     staffBottom: height - row.top + 28,
   };
 }
@@ -565,6 +574,8 @@ const CAMP_PAIR_GAP = 12;
  */
 export function campDoorBox(chrome: HudChrome, offering = false): HudBox {
   const { instrument, sound, song, safe, gutter } = chrome;
+  // Big words take a second line.
+  const height = CAMP_DOOR_HEIGHT + Math.round((chrome.text - 1) * 32);
   const soundRight = sound.left + sound.width;
   const gap = song.left - soundRight - gutter * 2;
   const beside = gap >= (offering ? CAMP_PAIR_GAP_MIN : CAMP_DOOR_GAP_MIN);
@@ -576,10 +587,10 @@ export function campDoorBox(chrome: HudChrome, offering = false): HudBox {
   const both: HudBox = {
     left: centre - width / 2,
     top: beside
-      ? instrument.top + instrument.height - CAMP_DOOR_HEIGHT
-      : sound.top - gutter - CAMP_DOOR_HEIGHT,
+      ? instrument.top + instrument.height - height
+      : sound.top - gutter - height,
     width,
-    height: CAMP_DOOR_HEIGHT,
+    height,
   };
   if (!offering) return both;
   const half = (width - CAMP_PAIR_GAP) / 2;

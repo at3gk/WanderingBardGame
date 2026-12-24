@@ -998,3 +998,10 @@ app is killed. `node tools/android-smoke.mjs <apk>` with `adb` on the path
 (Node 22 or later); it also works on a phone on USB. Prints its screenshot to
 the log. `COLD_STARTS=6` repeats the first launch on a wiped app; a lost
 connection reports whether the app died and what the phone logged. Says nothing about speed, heat, sound or feel.
+
+## `big-text.mjs`
+
+Every screen with words on it at `TEXT=1.5`, the largest type the game draws (run
+443). Fails if words leave the screen, spill out of their button, or lie on or
+under something else. `VIEWPORTS`, `ONLY=<screen>`, `SHOTS=dir`. About 20 s a size.
+`TEXT=1.5` works on every other tool too: `browser.mjs` tells the page.

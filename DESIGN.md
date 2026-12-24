@@ -1720,3 +1720,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   small find in the case instead, a different one each day). MOVED: the second
   bookmark and the picture quality, to the back of the songbook. The other
   bookmark is also on the sign when it holds a journey.
+- 2026-12-24 (run 443) — The phone's font-size setting is obeyed, up to 150%.
+  CUT at big sizes: the day's moments on tonight's page, when they would force
+  the type down. Past 150% a sentence no longer fits over a 360 px road.
