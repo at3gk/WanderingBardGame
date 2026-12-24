@@ -134,7 +134,7 @@ for (const [name, width, height] of PROFILES) {
   // A later fire asks for what is known least, here low F, and remembers who found it.
   await page.evaluate(() => {
     const s = window.bard.stage;
-    for (const step of [0, 1, 2, 4, 5]) s.scaffold.positions[step] = { strength: 20, peak: 20, band: 1, gained: 0, found: 1 };
+    for (const step of [0, 1, 2, 4, 5]) s.scaffold.positions[step] = { strength: 20, peak: 20, band: 1, gained: 0, cap: 11, found: 1 };
     delete s.scaffold.positions[3];
     s.journey = { ...s.journey, campfires: 6, tunes: ['oldman'] };
     s.lineAnswered = false;

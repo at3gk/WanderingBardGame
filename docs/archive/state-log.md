@@ -1,4 +1,4 @@
-# STATE log, runs 1-444 (archive)
+# STATE log, runs 1-446 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,18 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 446** (2026-12-24, area: first minutes). **M24: the view earns its stop.** It was six
+silent seconds. Now the bard plays the tune's last line there and
+a bird goes up for every note, higher for a higher one, so the line's shape hangs in the
+sky. Watch and it plays itself; tap and you play it. *Decided:* a tap no longer
+skips it, it plays, which is over sooner. *Left:* the first 100 s (M26).
+
+**Run 445** (2026-12-24, area: learning). **M23: letters fade for playing, not for
+drumming.** A thumb tapping at random hits every note, and each hit took a letter nearer
+to going. Now it still sounds and pays, but the letters stay. *Decided:* a late answer
+does not count either; a steady beat-tapper is not told apart from a reader. *Found:*
+beginners do not keep their letters, though a test had said so (M25).
 
 **Run 444** (2026-12-24, area: learning). **Review, and a staff you can see.** At dawn,
 the first thing anyone sees, dark notes stood on dark road: as low as 1.1 to 1, where 3 is

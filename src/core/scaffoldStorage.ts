@@ -1,5 +1,5 @@
 import { bookmarkKey } from './profiles';
-import { beginSession, createScaffold, decayForDaysAway, ScaffoldState } from './scaffold';
+import { beginSession, createScaffold, decayForDaysAway, ScaffoldState, SESSION_GAIN_CAP } from './scaffold';
 
 /**
  * The only thing this game persists. ~200 bytes: how familiar each staff
@@ -15,12 +15,20 @@ import { beginSession, createScaffold, decayForDaysAway, ScaffoldState } from '.
 
 const KEY = 'wb.learn.v1';
 const SAVE_THROTTLE_MS = 5000;
+/**
+ * Opened again sooner than this, it is still the same sitting. A phone closes a
+ * game it is not showing, and until run 447 every reopening gave each place its
+ * whole day's fading again.
+ */
+const SAME_SITTING_MS = 4 * 3_600_000;
 
 interface Stored {
   v: 1;
   t: number;
   /** Strength, peak, band, and times found by name once there have been any (run 437). */
   p: Record<string, [number, number, number, number?]>;
+  /** What each place has gained this sitting, and what it may gain (run 447). Absent when nothing has. */
+  g?: Record<string, [number, number]>;
   /** Chosen song id, or absent when wandering. See core/songChoice.ts. */
   s?: string;
   /**
@@ -133,7 +141,7 @@ export function loadScaffold(nowMs: number = Date.now()): ScaffoldState {
       if (!Array.isArray(tuple)) continue;
       const [strength, peak, band, found] = tuple;
       if (!Number.isFinite(strength) || !Number.isFinite(peak) || !Number.isFinite(band)) continue;
-      state.positions[Number(step)] = { strength, peak, band, gained: 0 };
+      state.positions[Number(step)] = { strength, peak, band, gained: 0, cap: 0 };
       if (Number.isFinite(found) && Number(found) > 0) state.positions[Number(step)].found = Math.floor(Number(found));
     }
 
@@ -150,12 +158,23 @@ export function loadScaffold(nowMs: number = Date.now()): ScaffoldState {
 
     labelStyle = parsed.l === 'solfege' ? 'solfege' : 'letter';
 
-    const hoursAway = Math.max(0, (nowMs - (parsed.t ?? nowMs)) / 3_600_000);
-    decayForDaysAway(state, Math.floor(hoursAway / 24));
+    const awayMs = Math.max(0, nowMs - (parsed.t ?? nowMs));
+    decayForDaysAway(state, Math.floor(awayMs / 86_400_000));
+    beginSession(state);
+    if (awayMs < SAME_SITTING_MS) {
+      for (const [step, sitting] of Object.entries(parsed.g ?? {})) {
+        const place = state.positions[Number(step)];
+        if (!place || !Array.isArray(sitting)) continue;
+        const [gained, cap] = sitting;
+        if (!(gained >= 0) || !(cap >= gained) || cap > SESSION_GAIN_CAP) continue;
+        place.gained = gained;
+        place.cap = cap;
+      }
+    }
   } catch {
     return createScaffold();
   }
-  return beginSession(state);
+  return state;
 }
 
 let lastSaveMs = 0;
@@ -168,11 +187,14 @@ export function saveScaffold(state: ScaffoldState, force = false, nowMs: number 
   lastSaveMs = nowMs;
   try {
     const p: Stored['p'] = {};
+    const g: NonNullable<Stored['g']> = {};
     for (const [step, s] of Object.entries(state.positions)) {
       p[step] = [Math.round(s.strength * 10) / 10, Math.round(s.peak * 10) / 10, s.band];
       if (s.found) p[step].push(s.found);
+      if (s.gained > 0) g[step] = [s.gained, s.cap];
     }
     const record: Stored = { v: 1, t: nowMs, p };
+    if (Object.keys(g).length > 0) record.g = g;
     if (songChoice) record.s = songChoice;
     if (Object.keys(songWalks).length > 0) record.w = songWalks;
     if (labelStyle === 'solfege') record.l = 'solfege';

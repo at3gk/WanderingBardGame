@@ -21,8 +21,10 @@ import { letterForStep } from './notation';
  * confounded by melodic memory of a tune the child already knows. So this
  * is a *dosage* schedule driven by exposure, not an assessment. Which taps
  * count as exposure at all is `core/attention.ts`: drumming does not (run 445).
- * Only the fire, which asks for a place by name, can bring a letter back
- * within a day. A note that goes by unplayed says nothing about reading.
+ * A note that goes by while somebody is playing takes back one of today's
+ * steps (`passedBy`, run 447), so a letter goes only from a place that is played
+ * more often than not. Below where the day began, only the fire, which asks for
+ * a place by name, can bring a letter back.
  */
 
 /**
@@ -42,8 +44,16 @@ export const SUPPORT_LEAD_MS = [350, 600, 950, 1350, 1800];
 
 export const MAX_SUPPORT = 4;
 export const MAX_STRENGTH = 40;
-/** Most strength one page-load may add to a position, so a scaffold can't vanish inside a single sitting. */
+/**
+ * Most strength one sitting may add to a position, so a scaffold can't vanish
+ * inside it. A place met for the first time gets half: its letter comes 450 ms
+ * late by the end of the first leg and no later. A place that has been known
+ * before comes back faster, up to the full cap (run 447).
+ */
+export const FIRST_SITTING_CAP = 6;
 export const SESSION_GAIN_CAP = 12;
+/** Peak strength that buys one more step a sitting. */
+const PEAK_PER_STEP = 4;
 const HIT_GAIN = 1;
 /** What needing the dot at the fire costs. */
 const DOT_LOSS = 3;
@@ -52,9 +62,12 @@ const FOUND_GAIN = 3;
 /** Strength at which a position's letter is considered known well enough to transfer to the same letter elsewhere. */
 const TRANSFER_STRENGTH = 20;
 const TRANSFER_INIT = 6;
-/** A position that ever reached this peak never falls all the way back to always-labelled. */
-const FLOOR_PEAK = 12;
-const FLOOR_STRENGTH = 6;
+/**
+ * Time away never takes a place below half its best, or below this if that is
+ * less. Without it somebody who walks once a week would lose each week exactly
+ * what a sitting gives, and stay where they were (run 447).
+ */
+const MOST_KEPT = 10;
 const DECAY_PER_DAY = 1.5;
 const DECAY_MAX_DAYS = 10;
 
@@ -74,8 +87,10 @@ export interface PositionState {
   peak: number;
   /** Current support band, remembered so hysteresis has something to be hysteretic about. */
   band: number;
-  /** Strength gained since this page load, capped by SESSION_GAIN_CAP. */
+  /** Strength gained this sitting, never more than `cap`. */
   gained: number;
+  /** What this sitting may add, set by how well the place was known when it began. */
+  cap: number;
   /** Times it was found at the fire from its name alone. Absent is none. */
   found?: number;
 }
@@ -86,6 +101,11 @@ export interface ScaffoldState {
 
 export function createScaffold(): ScaffoldState {
   return { positions: {} };
+}
+
+/** What a sitting may add to a place whose best so far is `peak`. */
+export function sittingCap(peak: number): number {
+  return Math.min(SESSION_GAIN_CAP, FIRST_SITTING_CAP + Math.floor(peak / PEAK_PER_STEP));
 }
 
 /**
@@ -103,7 +123,7 @@ export function positionState(state: ScaffoldState, step: number): PositionState
     ([otherStep, p]) => p.strength >= TRANSFER_STRENGTH && letterForStep(Number(otherStep)) === letter
   );
   const strength = knowsLetterElsewhere ? TRANSFER_INIT : 0;
-  const created: PositionState = { strength, peak: strength, band: MAX_SUPPORT, gained: 0 };
+  const created: PositionState = { strength, peak: strength, band: MAX_SUPPORT, gained: 0, cap: sittingCap(strength) };
   created.band = bandFor(strength, MAX_SUPPORT);
   state.positions[step] = created;
   return created;
@@ -122,19 +142,32 @@ function bandFor(strength: number, currentBand: number): number {
  *
  * Exposure is all a tap can honestly evidence, so it nudges by one, and no
  * place gains more than the cap in one sitting.
- *
- * Until run 445 this also took a miss, which was said to bring the letter back.
- * It never ran: a tap that has a note is always in that note's window, so it is
- * never judged a miss.
  */
 export function encounter(state: ScaffoldState, step: number): ScaffoldState {
   const p = positionState(state, step);
-  if (p.gained < SESSION_GAIN_CAP) {
-    const gain = Math.min(HIT_GAIN, SESSION_GAIN_CAP - p.gained);
+  if (p.gained < p.cap) {
+    const gain = Math.min(HIT_GAIN, p.cap - p.gained);
     p.strength = Math.min(MAX_STRENGTH, p.strength + gain);
     p.gained += gain;
   }
   p.peak = Math.max(p.peak, p.strength);
+  p.band = bandFor(p.strength, p.band);
+  return state;
+}
+
+/**
+ * Records one note that went by while somebody was playing (`Attention.passed`).
+ *
+ * It takes back one of today's steps and nothing older: a slip is not a sign of
+ * having forgotten. Hits and slips cancel, so a beginner who catches half the
+ * notes keeps their letters, and nobody is told either way.
+ */
+export function passedBy(state: ScaffoldState, step: number): ScaffoldState {
+  const p = positionState(state, step);
+  const loss = Math.min(HIT_GAIN, p.gained, p.strength);
+  if (loss <= 0) return state;
+  p.gained -= loss;
+  p.strength -= loss;
   p.band = bandFor(p.strength, p.band);
   return state;
 }
@@ -212,15 +245,19 @@ export function decayForDaysAway(state: ScaffoldState, daysAway: number): Scaffo
   if (daysAway <= 0) return state;
   const days = Math.min(daysAway, DECAY_MAX_DAYS);
   for (const p of Object.values(state.positions)) {
-    const floor = p.peak >= FLOOR_PEAK ? FLOOR_STRENGTH : 0;
-    p.strength = Math.max(floor, p.strength - DECAY_PER_DAY * days);
+    const floor = Math.min(MOST_KEPT, p.peak / 2);
+    // The fire may have put it below its floor already; time away never lifts it.
+    p.strength = Math.max(Math.min(floor, p.strength), p.strength - DECAY_PER_DAY * days);
     p.band = bandFor(p.strength, p.band);
   }
   return state;
 }
 
-/** Clears per-session gain caps. Called once when a session begins. */
+/** Starts a new sitting: nothing gained yet, and a cap from what is known by now. */
 export function beginSession(state: ScaffoldState): ScaffoldState {
-  for (const p of Object.values(state.positions)) p.gained = 0;
+  for (const p of Object.values(state.positions)) {
+    p.gained = 0;
+    p.cap = sittingCap(p.peak);
+  }
   return state;
 }

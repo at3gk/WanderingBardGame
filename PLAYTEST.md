@@ -155,8 +155,9 @@ each, on different days if you can — the fade is deliberately slow within
 one sitting. Then answer one question: **were the letters disappearing
 faster than they were ready for?**
 
-- Too fast → lower `SESSION_GAIN_CAP` in `src/core/scaffold.ts` (currently
-  12, meaning at most two support bands per sitting). That is the dial.
+- Too fast → lower `FIRST_SITTING_CAP` in `src/core/scaffold.ts` (6 since run
+  447: one support band in a place's first sitting, rising to 12 for a place
+  known well before). That is the dial.
   Not the band thresholds, not the lead times.
 - Too slow / never noticed → raise it, but only after checking they were
   actually getting letterless notes at all.
@@ -424,8 +425,8 @@ the learning model is verified mechanically by `tools/learning-check.mjs`
 sessions). What no harness can judge:
 
 - [ ] **Pace.** After 2–3 sittings, do notes lose their letters faster than
-  the child is ready for? The single dial is `SESSION_GAIN_CAP`
-  (`src/core/scaffold.ts`, currently +12 = two bands per sitting) — *not*
+  the child is ready for? (Slower since run 447.) The dial is `FIRST_SITTING_CAP`
+  (`src/core/scaffold.ts`, currently +6 = one band in the first sitting) — *not*
   the band thresholds. Turn that down first if it's too fast.
 - [ ] **Do they notice the letter arriving?** At the faded bands it appears
   350–950ms before the tap. Does the child's eye catch it, or is it lost

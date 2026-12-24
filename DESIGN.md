@@ -518,7 +518,10 @@ name at the fire), not an assessment, and the model
 never claims to measure what a child knows. It does refuse one kind of
 exposure (run 445): a note hit among stray taps, or late, still sounds and pays
 but takes no letter away, because drumming hits everything and looks at
-nothing. A letter comes back after needing the dot at the fire, or days away. The
+nothing. And since run 447 a note that goes by while somebody is playing takes back
+one of that day's steps, so a letter goes only from a place played more often than
+missed. A new place moves one step in its first sitting; a place known before moves
+faster. A letter comes back after needing the dot at the fire, or days away. The
 honest limit: this game can teach note names to a child who attends; it
 cannot make a child attend.
 
@@ -1743,3 +1746,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-24 (run 445) — Letters fade only for notes played in time by someone who
   is not drumming (`core/attention.ts`). CUT: "a miss brings the letter back", which
   no tap could ever trigger.
+- 2026-12-24 (run 447) — Letters leave when they are ready: one step on a place's
+  first day, none while as many notes go by as are played, and closing and opening
+  the game no longer starts the day's fading again. In the simulated month a steady
+  player's letters first come late around leg 3 (was 1) and reach the floor around
+  legs 6 to 9. NOTHING CUT.

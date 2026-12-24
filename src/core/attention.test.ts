@@ -42,6 +42,14 @@ describe('which hits count as learning', () => {
     }
   });
 
+  it('blames a note that went by only on somebody who was playing', () => {
+    const attention = new Attention();
+    expect(attention.passed(0)).toBe(false);
+    attention.hit('good', 1000);
+    expect(attention.passed(2000)).toBe(true);
+    expect(attention.passed(9000)).toBe(false);
+  });
+
   it('takes one bounce a hit, so very fast drumming is still drumming', () => {
     const attention = new Attention();
     let counted = 0;

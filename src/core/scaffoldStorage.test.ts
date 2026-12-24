@@ -97,6 +97,41 @@ describe('label style (ROADMAP task 191 piece 2a)', () => {
   });
 });
 
+describe('one sitting (run 447)', () => {
+  const HOUR = 3_600_000;
+  const drill = () => {
+    installStorage(memoryStorage());
+    const state = createScaffold();
+    for (let i = 0; i < 40; i++) encounter(state, 2);
+    saveScaffold(state, true, NOW);
+    return state.positions[2].strength;
+  };
+  const reopenedAfter = (ms: number) => {
+    const back = loadScaffold(NOW + ms);
+    for (let i = 0; i < 40; i++) encounter(back, 2);
+    return back.positions[2].strength;
+  };
+
+  it('is not started again by closing the game and opening it', () => {
+    const strength = drill();
+    expect(reopenedAfter(HOUR)).toBe(strength);
+  });
+
+  it('is over after an evening away', () => {
+    const strength = drill();
+    expect(reopenedAfter(5 * HOUR)).toBeGreaterThan(strength);
+  });
+
+  it('reads nonsense as a new sitting', () => {
+    const store = memoryStorage();
+    store.map.set(LEARN_KEY, JSON.stringify({ v: 1, t: NOW, p: { 2: [6, 6, 3], 3: [6, 6, 3] }, g: { 2: [1, 999], 3: 'x', 9: [1, 2] } }));
+    installStorage(store);
+    const back = loadScaffold(NOW + HOUR);
+    expect(back.positions[2]).toMatchObject({ gained: 0, cap: 7 });
+    expect(back.positions[3]).toMatchObject({ gained: 0, cap: 7 });
+  });
+});
+
 describe('places found by name (run 437)', () => {
   it('come back after a save, and older saves read as none', () => {
     const store = memoryStorage();
