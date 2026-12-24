@@ -1,0 +1,178 @@
+// What the mix sounds like out of a phone (ROADMAP M14). Renders the game's own
+// voices, backing, outdoors and output stage offline, faster than real time,
+// then measures them flat and through a small speaker: 12 dB an octave lost
+// below 1 kHz, the usual resonance of a phone's micro speaker.
+//
+// Usage: node tools/phone-mix.mjs      (starts its own dev server; no build needed)
+// ONLY=lute one instrument. WAV=1 writes mix-<instrument>.wav and mix-<instrument>-phone.wav.
+// Exits 1 if a target below is missed.
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { launch } from './browser.mjs';
+
+const PORT = 5187;
+const base = `http://localhost:${PORT}/WanderingBardGame/`;
+const server = spawn('node_modules/.bin/vite', ['--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const browser = await launch();
+const failures = [];
+const check = (ok, what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures.push(what); };
+const f = (n) => n.toFixed(1).padStart(6);
+
+function wav(samples, rate) {
+  const out = Buffer.alloc(44 + samples.length * 2);
+  out.write('RIFF', 0); out.writeUInt32LE(36 + samples.length * 2, 4); out.write('WAVEfmt ', 8);
+  out.writeUInt32LE(16, 16); out.writeUInt16LE(1, 20); out.writeUInt16LE(1, 22);
+  out.writeUInt32LE(rate, 24); out.writeUInt32LE(rate * 2, 28); out.writeUInt16LE(2, 32); out.writeUInt16LE(16, 34);
+  out.write('data', 36); out.writeUInt32LE(samples.length * 2, 40);
+  samples.forEach((v, i) => out.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), 44 + i * 2));
+  return out;
+}
+
+try {
+  for (let i = 0; ; i++) {
+    try { if ((await fetch(base)).ok) break; } catch { /* not up yet */ }
+    if (i > 100) throw new Error('the dev server never came up');
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  // One page per worker, each its own process: rendering is offline, so sharing the machine changes no number.
+  const open = async () => {
+  const page = await (await browser.newContext()).newPage();
+  await page.route('**/blank.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
+  await page.goto(`${base}blank.html`);
+  await page.addScriptTag({ type: 'module', content: `
+    const at = (m) => import('${base}src/' + m + '.ts');
+    const [voice, mix, adaptive, output, ambience, manifest, inst, songs] = await Promise.all(
+      ['audio/instrumentVoice','audio/mix','audio/adaptive','audio/output','audio/ambience','audio/manifest','core/instruments','core/songs'].map(at));
+    const RATE = 48000;
+    const root = manifest.AUDIO_MANIFEST.rootFrequencyHz;
+    const hz = (s) => root * 2 ** (s / 12);
+    const biquad = (x, b, a) => {
+      const y = new Float32Array(x.length); let x1=0,x2=0,y1=0,y2=0;
+      for (let i=0;i<x.length;i++){const v=b[0]*x[i]+b[1]*x1+b[2]*x2-a[0]*y1-a[1]*y2;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v;}
+      return y;
+    };
+    // ITU-R BS.1770 weighting at 48 kHz.
+    const weigh = (x) => biquad(biquad(x,[1.53512485958697,-2.69169618940638,1.19839281085285],[-1.69065929318241,0.73248077421585]),[1,-2,1],[-1.99004745483398,0.99007225036621]);
+    const phone = (x) => { // 2nd-order Butterworth highpass, 1 kHz
+      const w=2*Math.PI*1000/RATE,c=Math.cos(w),al=Math.sin(w)/Math.SQRT2,a0=1+al;
+      return biquad(x,[(1+c)/2/a0,-(1+c)/a0,(1+c)/2/a0],[-2*c/a0,(1-al)/a0]);
+    };
+    const lufs = (p) => p > 0 ? -0.691 + 10*Math.log10(p) : -99;
+    const powers = (x, sec, hop) => { const n=sec*RATE|0,h=hop*RATE|0,out=[]; for(let i=0;i+n<=x.length;i+=h){let p=0;for(let j=i;j<i+n;j++)p+=x[j]*x[j];out.push(p/n);} return out; };
+    const mean = (a) => a.reduce((s,v)=>s+v,0)/a.length;
+    // Integrated loudness, gated as the standard says. Mono content plays from both channels: +3.
+    const loud = (x) => { let p=powers(weigh(x),0.4,0.1).filter((v)=>lufs(v)>-70); if(!p.length) return -99;
+      const g=lufs(mean(p))-10; p=p.filter((v)=>lufs(v)>g); return lufs(mean(p))+3.01; };
+    const peak = (x) => 20*Math.log10(x.reduce((m,v)=>Math.max(m,Math.abs(v)),1e-9));
+    // How loud one note sounds: its loudest 125 ms.
+    const strike = (x) => lufs(Math.max(...powers(weigh(x),0.125,0.02)))+3.01;
+
+    const scene = (id, mode, drive) => ({ mode, drive, instrument: inst.instrumentById(id), dayFraction: 0.55, biomeId: 'village', weather: 'breezy' });
+    async function render({ id, mode, drive, parts, tune = songs.MARY_HAD_A_LITTLE_LAMB, note = null }) {
+      const input = scene(id, mode, drive);
+      const beatSec = 60 / (92 * input.instrument.tempoFeel);
+      const beats = tune.notes.reduce((s,n)=>s+n.beats,0);
+      const lengthSec = note === null ? Math.min(11, beats*beatSec) : 0.7;
+      const ctx = new OfflineAudioContext(1, lengthSec*RATE, RATE);
+      const { volume, outdoors } = output.makeOutput(ctx);
+      if (parts.raw) { volume.disconnect(); volume.connect(ctx.destination); }
+      const bus = ctx.createGain(); bus.gain.value = mix.musicBusGain(); bus.connect(volume);
+      if (parts.melody) {
+        let t = 0;
+        for (const n of note === null ? tune.notes : [{ semitone: note, beats: 1 }]) {
+          if (t >= lengthSec) break;
+          if (!n.rest) voice.playVoiceNote(ctx, bus, input.instrument.voice, hz(n.semitone), t+0.005, { holdSec: n.beats*beatSec, gain: mix.melodyGain(mode, drive) });
+          t += n.beats*beatSec;
+        }
+      }
+      if (parts.backing) {
+        const { layers } = adaptive.updateAdaptive(adaptive.initialAdaptiveState(0), { mode, meter: drive, warmth: drive, biomeId: 'village', key: tune.key, instrument: input.instrument, dayFraction: 0.55, nowSec: 0, barSec: 4*beatSec, barAnchorSec: 0 });
+        for (const l of layers) { const v = output.makeBackingVoice(ctx, bus, l.id); v.gain.gain.value = l.targetGain; for (const o of v.oscillators) o.frequency.value = hz(l.semitoneOffset); }
+      }
+      if (parts.outdoors) {
+        const amb = new ambience.Ambience(ctx, outdoors, { seed: 5, masterGain: mix.ambienceBusGain(input), fadeSec: 0.1 });
+        const tick = () => { amb.setScene({ biomeId: 'village', dayFraction: 0.55, weather: 'breezy' }); amb.update(ctx.currentTime); };
+        tick();
+        for (let t = 0.5; t < lengthSec; t += 0.5) ctx.suspend(t).then(() => { tick(); return ctx.resume(); });
+      }
+      return (await ctx.startRendering()).getChannelData(0);
+    }
+    window.measure = async (id) => {
+      const out = { modes: {}, notes: [] };
+      for (const [mode, drive] of [['walking',1],['busking',1]]) {
+        const row = {};
+        for (const part of ['melody','backing','outdoors']) {
+          const x = await render({ id, mode, drive, parts: { [part]: true, raw: true } });
+          row[part] = [loud(x), loud(phone(x))];
+        }
+        const x = await render({ id, mode, drive, parts: { melody: true, backing: true, outdoors: true } });
+        row.all = [loud(x), loud(phone(x))]; row.peak = peak(x);
+        const dry = await render({ id, mode, drive, parts: { melody: true, backing: true, outdoors: true, raw: true } });
+        row.dry = peak(dry);
+        if (mode === 'walking') window.last = [x, phone(x)];
+        out.modes[mode] = row;
+      }
+      for (const s of [0,2,4,5,7,9,11,12,14,16,17,19]) {
+        const x = await render({ id, mode: 'walking', drive: 1, note: s, parts: { melody: true, raw: true } });
+        out.notes.push([s, strike(x), strike(phone(x))]);
+      }
+      return out;
+    };
+    window.WAV = ${process.env.WAV === '1'};
+    window.ids = inst.INSTRUMENTS.map((i) => i.id);
+  ` });
+  await page.waitForFunction(() => window.measure, null, { timeout: 60000 });
+  return page;
+  };
+  const first = await open();
+  const ids = (await first.evaluate(() => window.ids)).filter((id) => !process.env.ONLY || id === process.env.ONLY);
+  const pages = [first, ...await Promise.all(ids.slice(1, 3).map(open))];
+  const queue = [...ids];
+  const measured = {};
+  await Promise.all(pages.map(async (page) => {
+    for (let id = queue.shift(); id; id = queue.shift()) {
+      measured[id] = await page.evaluate(async (i) => {
+        const m = await window.measure(i);
+        return { ...m, sound: window.WAV ? window.last.map((x) => Array.from(x)) : null };
+      }, id);
+    }
+  }));
+  for (const id of ids) {
+    const m = measured[id];
+    console.log(`\n${id}   loudness in LUFS, flat / phone`);
+    for (const [mode, r] of Object.entries(m.modes)) {
+      const pair = (p) => `${f(p[0])} /${f(p[1])}`;
+      console.log(`  ${mode}: all ${pair(r.all)}   melody ${pair(r.melody)}   backing ${pair(r.backing)}   outdoors ${pair(r.outdoors)}   peak ${f(r.peak)} dB (${f(r.dry)} before the limiter)`);
+    }
+    console.log(`  one note, middle C up, flat : ${m.notes.map((n) => f(n[1])).join('')}`);
+    console.log(`  one note, middle C up, phone: ${m.notes.map((n) => f(n[2])).join('')}`);
+    const { walking, busking } = m.modes;
+    const [flatNotes, phoneNotes] = [1, 2].map((k) => m.notes.map((n) => n[k]));
+    const spread = (a) => Math.max(...a) - Math.min(...a);
+    // The lute is what everyone learns on. A drum or a bell leans on the band for its tune.
+    const over = id === 'lute' ? 6 : 3;
+    for (const [mode, r] of Object.entries(m.modes)) {
+      check(r.melody[0] > r.backing[0] && r.melody[1] > r.backing[1] + over, `${mode}: the played tune is over the band, by ${over} dB or more on a phone`);
+      check(r.melody[0] > r.outdoors[0] + 12 && r.melody[1] > r.outdoors[1] + 12, `${mode}: the outdoors stays 12 dB under the tune`);
+      check(r.peak < -0.2, `${mode}: nothing clips`);
+    }
+    check(Math.abs(walking.all[0] + 18) < 5, 'as loud as a phone game should be (-18 LUFS, give or take 5)');
+    check(busking.all[0] >= walking.all[0], 'a busk is at least as loud as the walk');
+    // A drum has no pitch, so nobody reads a tune off its low notes.
+    if (id !== 'hand-drum') {
+      // A high flute or bell really is the louder one.
+      const most = id === 'lute' ? 8 : 13;
+      check(spread(phoneNotes) < most, `on a phone, middle C is within ${most} dB of the top of the staff (${spread(phoneNotes).toFixed(1)})`);
+    }
+    check(spread(flatNotes) < 5, `on headphones, all notes are within 5 dB (${spread(flatNotes).toFixed(1)})`);
+    if (process.env.WAV === '1') {
+      const [flat, small] = m.sound;
+      writeFileSync(`mix-${id}.wav`, wav(flat, 48000));
+      writeFileSync(`mix-${id}-phone.wav`, wav(small, 48000));
+    }
+  }
+} finally {
+  await browser.close();
+  server.kill();
+}
+if (failures.length) { console.error(`\n${failures.length} problem(s)`); process.exit(1); }

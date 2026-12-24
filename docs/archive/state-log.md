@@ -1,4 +1,4 @@
-# STATE log, runs 1-435 (archive)
+# STATE log, runs 1-436 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,21 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 436** (2026-12-24, area: first minutes). **M21: the crowd says it.** On a
+busk's last note the listeners used to vanish, and up to 35 words about them
+came up over the next notes. Now they stay 3 s with their arms up, the child
+hops, you hear them clap, and one line of at most 8 words is gone before a note
+moves. A tap walks on, except in the first 0.8 s. A tune nobody played gets no
+cheer. Requests, how they end, and the welcome back are short too. *Why keep the
+long lines:* they are good, and the fire is where there is time to read them.
+*Also fixed:* a stop's pause ran out behind an open songbook, so the walk began
+unseen; closing the game as a busk ended would have played it again. *Measured
+on its own:* a clap peaks about as high as a played note (0.11-0.15 against 0.14)
+and a third as loud on average; the first setting was nearly twice that.
+*Checked:* `busk-end.mjs` at 360x740, 390x844 and 844x390; busk framing,
+interruption, songbook and first-words checks. *Not known:* whether it sounds
+like clapping on a phone speaker.
 
 **Run 435** (2026-12-24, area: mobile features). **M11: menus for a thumb.** The
 songbook and the instrument case were 13 px italics over the moving road, gone

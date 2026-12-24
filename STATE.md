@@ -1,33 +1,29 @@
 # STATE
 
-Run counter: **438**. Next first-time-player review: run **444**.
+Run counter: **439**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-435 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-436 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1754 tests; about 1.08 MB of JS.
+  practice, festival, Book Two. 1759 tests; about 1.08 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
-- Weakest things for a newcomer, found by playing run 434 at 390x844 and
-  360x740 (run 424's three are all fixed):
-  1. ~~Nothing ever asked them to read~~ (fixed in run 434).
-  2. ~~The songbook can't be read~~ (fixed in run 435).
-  3. ~~The busk ends in 35 words~~ (fixed in run 436).
+- The three weakest things found by playing in runs 424 and 434 are all fixed.
 
 ## Next
 
-**M14: the lute on a phone speaker** (nothing has been done for sound since run
-436). M22 is small and can fill a short run; so is M11's practice staff.
+**M12: cool and steady for 20 minutes** (performance has had no run of its own
+since 432). M22 is small and can fill a short run; so is M11's practice staff.
 
 ## Needs human playtest
 
@@ -102,6 +98,10 @@ Whenever convenient, one minute:
 
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
+- Loudness is measured, not reasoned (run 439): `mix.ts` and `adaptive.ts`
+  compare like with like, `audio/output.ts` sets what is heard, each voice has a
+  `level`. After any change to a sound run `phone-mix.mjs` (25 s, no build).
+  Browser checks: listen over 0.5 s or more, or slow frames hide every attack.
 
 **Interruptions** (run 430, the block of that name in `RoadStage.ts`)
 - One rule for all: `leave` saves and suspends the sound, `comeBack` lets the
@@ -218,6 +218,19 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 439** (2026-12-24, area: art and sound). **M14: the lute on a phone
+speaker.** Rendered the real mix through a small-speaker filter. The hum under the
+tune was 17 dB louder than the lute, 10 dB on a phone: the player's own note was
+the thing you could not hear. Now the lute is 16 dB louder on a phone and 12
+over the band on the walk, 7 at a busk. Middle C was 9 dB under high G there,
+now 7: low notes lean on the harmonics a phone can play. The drum, once lost on
+a phone, can be heard; the six are about as loud as each other; birds and wind
+are up, still 15 dB or more under. A soft limit stops clipping. *Changed on
+purpose:* bells sound where they are written, not an octave down; a beginner's
+notes are 3 dB quieter than a good player's, not 7. *Checked:* `phone-mix.mjs`,
+the live game's own output, sound switch, first note, busk end. *Not known:* how
+any real phone sounds; the filter is a typical one, and nobody has listened.
+
 **Run 438** (2026-12-24, area: reasons to return). **M15: day two.** Coming back met
 a dim road under a menu of four choices and a line that never changed; the road's
 name was said behind it, unread. The first tap only closed it. Now a sign gives
@@ -245,18 +258,3 @@ of seven. *Why count the fire:* it is the only
 evidence of reading there is. *Not fixed:* someone who picks one tune
 for the whole month learns that tune's places only. *Checked:* `fire-line.mjs`
 on three screens, songbook. *Not known:* whether anyone can really read after it.
-
-**Run 436** (2026-12-24, area: first minutes). **M21: the crowd says it.** On a
-busk's last note the listeners used to vanish, and up to 35 words about them
-came up over the next notes. Now they stay 3 s with their arms up, the child
-hops, you hear them clap, and one line of at most 8 words is gone before a note
-moves. A tap walks on, except in the first 0.8 s. A tune nobody played gets no
-cheer. Requests, how they end, and the welcome back are short too. *Why keep the
-long lines:* they are good, and the fire is where there is time to read them.
-*Also fixed:* a stop's pause ran out behind an open songbook, so the walk began
-unseen; closing the game as a busk ended would have played it again. *Measured
-on its own:* a clap peaks about as high as a played note (0.11-0.15 against 0.14)
-and a third as loud on average; the first setting was nearly twice that.
-*Checked:* `busk-end.mjs` at 360x740, 390x844 and 844x390; busk framing,
-interruption, songbook and first-words checks. *Not known:* whether it sounds
-like clapping on a phone speaker.

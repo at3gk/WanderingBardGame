@@ -699,6 +699,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-24 (run 439) — **your note is the loudest thing.** Measured through a
+  phone-speaker filter, the backing had been well over the player's lute. The rule is
+  now a check, not an intention: the tune over the band everywhere, by 6 dB or more
+  for the lute on a phone. Low notes borrow from their harmonics so middle C carries. Bells
+  now sound at the written pitch, which amends the register rule. Rejected: a
+  compressor (6 ms late, and the outdoors would pump) and a "phone" sound
+  setting (one more thing to choose).
+
 - 2026-12-24 (run 437) — **the fire asks for what you know least.** From the second
   fire, its line is any phrase of tonight's tunes, picked for the place found by
   name least often. Openings alone never asked for low F, A or B. The tunes also

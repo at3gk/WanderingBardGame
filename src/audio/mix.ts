@@ -94,8 +94,11 @@ export const MELODY_GAIN = 0.22;
  * that tracks a stat continuously. It is allowed to, because it is not the
  * arrangement — it is one person playing more softly to themselves than they
  * would to a road, which is a thing people actually do.
+ *
+ * Three decibels, not the seven it was until run 439: a beginner's meter lives
+ * near the floor, and theirs are the notes that most need to be heard.
  */
-export const NOODLE_GAIN = 0.1;
+export const NOODLE_GAIN = 0.15;
 
 /**
  * Fraction of the time some part of the melody is sounding.

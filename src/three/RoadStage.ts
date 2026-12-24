@@ -235,6 +235,7 @@ import {
 } from '../audio/adaptive';
 import { ambienceBusGain, melodyGain, musicBusGain, type MixInput } from '../audio/mix';
 import { AUDIO_MANIFEST } from '../audio/manifest';
+import { BACKING_LAYER_IDS, MASTER_GAIN, makeBackingVoice, makeOutput, type BackingVoice } from '../audio/output';
 import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
 import { copyToShelf } from '../core/appShelf';
@@ -263,8 +264,6 @@ const HARES_GONE_M = 30;
  * unhurried and a drum's brisk.
  */
 const BASE_BPM = 92;
-/** The whole mix, with the sound switch on. */
-const MASTER_GAIN = 0.9;
 /**
  * How far in from the end of the ground a walk begins. The camera stands four
  * metres behind the bard, and the ground starts at 0: from there the bottom of
@@ -329,21 +328,6 @@ const PHASE_TO_MOOD: Record<Phase, CameraMood> = {
   encounter: 'encounter',
   resting: 'resting',
 };
-
-/** The layer voices the adaptive backing is built from. See `startAudio`. */
-const LAYER_WAVEFORMS: Record<AdaptiveLayerId, OscillatorType> = {
-  drone: 'sawtooth',
-  pulse: 'triangle',
-  harmony: 'sine',
-  counter: 'triangle',
-  shimmer: 'sine',
-};
-
-interface LayerVoice {
-  gain: GainNode;
-  oscillators: OscillatorNode[];
-  filter: BiquadFilterNode;
-}
 
 /** The camera takes 1.6 s to settle on the fire; the page opens as it lands. */
 const CAMP_PAGE_WAIT_SEC = 2;
@@ -622,7 +606,7 @@ export class RoadStage implements Stage {
   private musicBus: GainNode | null = null;
   private ambience: Ambience | null = null;
   private adaptive: AdaptiveState = initialAdaptiveState();
-  private readonly layers = new Map<AdaptiveLayerId, LayerVoice>();
+  private readonly layers = new Map<AdaptiveLayerId, BackingVoice>();
   /** Set once if the browser refuses an AudioContext. The walk continues silently. */
   private audioFailed = false;
   private readonly soundWatch = new SoundWatch();
@@ -3456,9 +3440,8 @@ export class RoadStage implements Stage {
       ctx.onstatechange = () => {
         if (!this.hushed) this.wakeSound();
       };
-      const master = ctx.createGain();
-      master.gain.value = this.soundOn ? MASTER_GAIN : 0;
-      master.connect(ctx.destination);
+      const { volume: master, outdoors } = makeOutput(ctx);
+      if (!this.soundOn) master.gain.value = 0;
       this.ctx = ctx;
       this.master = master;
       // The music and the outdoors are separate buses on purpose: the whole
@@ -3470,7 +3453,7 @@ export class RoadStage implements Stage {
       musicBus.gain.value = musicBusGain();
       musicBus.connect(master);
       this.musicBus = musicBus;
-      this.ambience = new Ambience(ctx, master, {
+      this.ambience = new Ambience(ctx, outdoors, {
         seed: this.road.seed,
         masterGain: ambienceBusGain(this.mixInput()),
       });
@@ -3507,39 +3490,14 @@ export class RoadStage implements Stage {
   }
 
   /**
-   * The backing band, as five held voices.
+   * The backing band, as five held voices (`audio/output.ts`).
    *
    * `audio/adaptive.ts` decides *membership* — who has joined in and when —
    * and hands back bar-aligned ramps. All this has to provide is something
-   * for those ramps to move: one filtered pair of detuned oscillators per
-   * layer, running continuously at zero gain. Continuous rather than started
-   * and stopped per phrase because starting an oscillator is a
-   * discontinuity, and a crowd joining in should not click.
+   * for those ramps to move.
    */
   private buildLayers(ctx: AudioContext, destination: AudioNode): void {
-    for (const id of Object.keys(LAYER_WAVEFORMS) as AdaptiveLayerId[]) {
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      // Dark. These sit under a melody and under the outdoors; anything
-      // with top end on it stops being a backing and starts being a synth.
-      filter.frequency.value = id === 'shimmer' ? 3200 : 1400;
-      filter.Q.value = 0.6;
-      filter.connect(gain).connect(destination);
-
-      const oscillators: OscillatorNode[] = [];
-      for (const detune of [-5, 5]) {
-        const osc = ctx.createOscillator();
-        osc.type = LAYER_WAVEFORMS[id];
-        osc.frequency.value = 110;
-        osc.detune.value = detune;
-        osc.connect(filter);
-        osc.start();
-        oscillators.push(osc);
-      }
-      this.layers.set(id, { gain, oscillators, filter });
-    }
+    for (const id of BACKING_LAYER_IDS) this.layers.set(id, makeBackingVoice(ctx, destination, id));
   }
 
   /**
@@ -3640,7 +3598,7 @@ export class RoadStage implements Stage {
         // some browsers drop outright.
         ctx.currentTime + 0.005,
         // `melodyGain` is what makes a stopped bard noodle quietly in place:
-        // 0.10 at an empty meter, 0.22 in full stride, smoothstepped so a
+        // 0.15 at an empty meter, 0.22 in full stride, smoothstepped so a
         // jittering meter does not tremolo the tune.
         { holdSec, gain: melodyGain(mix.mode, mix.drive) },
       );

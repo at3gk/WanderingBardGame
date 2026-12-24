@@ -78,6 +78,12 @@ export interface InstrumentVoice {
   transient: number;
   /** `[rate Hz, depth cents]`. Depth 0 means none; rate is then unused. */
   vibrato: [number, number];
+  /**
+   * Trim that makes one note of this voice about as loud as one of the lute's.
+   * Equal amplitudes are not equal loudness: before run 439 the flute was 20 dB
+   * over the drum. Measured, not guessed: `tools/phone-mix.mjs` checks it.
+   */
+  level: number;
 }
 
 export type UnlockRule =
@@ -144,6 +150,7 @@ const LUTE: Instrument = {
     cutoffHz: 5200,
     transient: 0.3,
     vibrato: [0, 0],
+    level: 1,
   },
   color: 0xc98a4b,
   accent: 0xf2c98a,
@@ -178,6 +185,7 @@ const REED_FLUTE: Instrument = {
     // Slow and wide: a player's breath, not an LFO. Anything above about
     // 6 Hz stops reading as a human and starts reading as a effect.
     vibrato: [5.2, 18],
+    level: 0.32,
   },
   color: 0x86a06a,
   accent: 0xcfe09e,
@@ -208,11 +216,13 @@ const HAND_DRUM: Instrument = {
     detuneCents: 0,
     // Dark by a wide margin — the lowest cutoff of the six. A drum with the
     // lute's top end sounds like a snare, which is the wrong century.
-    cutoffHz: 900,
+    // (900 until run 439, which left nothing a phone's speaker can play.)
+    cutoffHz: 2200,
     // Almost all slap. The pitched part of a hand drum is the smaller half
     // of what you hear.
     transient: 0.95,
     vibrato: [0, 0],
+    level: 2.7,
   },
   color: 0xa45a3c,
   accent: 0xe0a07a,
@@ -249,6 +259,7 @@ const SMALL_HARP: Instrument = {
     cutoffHz: 4000,
     transient: 0.14,
     vibrato: [0, 0],
+    level: 0.8,
   },
   color: 0x4e8c86,
   accent: 0x9fd6ca,
@@ -296,6 +307,7 @@ const HURDY_GURDY: Instrument = {
     // running slightly out of round, a mechanical wobble rather than a
     // human one.
     vibrato: [6.8, 9],
+    level: 0.6,
   },
   color: 0x8b4a63,
   accent: 0xd98fa6,
@@ -340,6 +352,7 @@ const BELLS: Instrument = {
     cutoffHz: 9000,
     transient: 0.4,
     vibrato: [0, 0],
+    level: 1.2,
   },
   color: 0x6b7fa8,
   accent: 0xafc4ea,

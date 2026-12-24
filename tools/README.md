@@ -934,6 +934,16 @@ travel, lane length, head size and barline x. Exits 1 under `MIN_LEAD`
 framing. `ONLY=`, `POSES=`, `PHASES=`, `SHOTS=1`; `BARD_URL=` points it at
 another build for a before/after. Needs `vite preview` on 4173.
 
+## `phone-mix.mjs`
+
+Run 439's check of the mix. Renders the game's own voices, band, outdoors and
+output stage offline and measures loudness (LUFS) flat and through a phone-like
+speaker (12 dB an octave lost below 1 kHz), for each instrument, walking and
+busking, plus one note at a time up the staff. Exits 1 if the player's tune is not
+over the band, if the outdoors intrudes, if anything clips, or if low notes get
+lost. Starts its own dev server; no build. About 25 s. `ONLY=lute`; `WAV=1`
+writes both versions to listen to. It is a typical speaker, not any one phone.
+
 ## `busk-end.mjs`
 
 Run 436's check of how a busk ends: the staff clears, the listeners stay and
