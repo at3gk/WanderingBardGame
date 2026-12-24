@@ -22,7 +22,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   a tap, or do they only tap once and wait?
 - [ ] **Edges.** Is any word or button hidden by the camera hole or the bottom
   of the screen?
-- [ ] **How long** from opening it to the first note you can play?
+- [ ] **How long** from opening it to the first note you can play? Count seconds,
+  once on the first opening and once on a later one.
 - [ ] **Interruptions** (run 430). In the middle of a tune: lock the phone, take
   a call, pull the headphones out. Is it silent each time, is the next note
   waiting when you look again, and does one tap bring the tune back? Does the

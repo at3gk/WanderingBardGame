@@ -695,6 +695,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-23 (run 432) — **one shader for every ordinary surface.** Cloth,
+  stone, bark and leaf differ by numbers, not by program, so the road opens
+  sooner and looks the same. Rejected: a loading screen, and splitting the
+  download, until a real phone says the start is still slow.
+
 - 2026-12-23 (run 431) — **the fire says three things and lets you go.** What
   you played, how far the festival is (drawn as well as written) and tomorrow's
   road, then one button to walk on and a line saying that stopping is fine.

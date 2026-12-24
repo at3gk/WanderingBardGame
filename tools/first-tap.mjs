@@ -19,6 +19,11 @@
 // line, which is the game's own pacing, not load time. Exits 1 if any first
 // visit is over 5 s.
 //
+// `links` counts the shader programs linked before that first hit. Each costs
+// a phone tens of ms, so there is a budget (LINKS_OK): over it, look for a
+// material with its own program that could share one (createPainterlyMaterial).
+// TIER=low|medium|high picks the quality tier; headless gets low by itself.
+//
 // Profiles: unthrottled, and a throttled phone (1.6 Mbps / 150 ms RTT,
 // CPU 4×). Each as a first visit (fresh context: cold cache, no service
 // worker) and a return visit (same context reloaded once the worker is
@@ -39,9 +44,20 @@ const PROFILES = [
   },
 ];
 
+const TIER = process.env.TIER ?? null;
+/** Run 432 measured 16 on low, down from 19, by merging the painterly programs. */
+const LINKS_OK = TIER === 'medium' || TIER === 'high' ? 28 : 18;
+
 const TAPPER = () => {
   const marks = { boot: null, frame: null, tune: null, hit: null };
   window.__firstTap = marks;
+  const gl = WebGL2RenderingContext.prototype;
+  const link = gl.linkProgram;
+  marks.links = 0;
+  gl.linkProgram = function (program) {
+    marks.links += 1;
+    return link.call(this, program);
+  };
   const tick = () => {
     const bard = window.bard;
     if (bard) {
@@ -51,14 +67,15 @@ const TAPPER = () => {
       }
       const perf = bard.stage?.performance;
       if (perf && marks.tune === null) marks.tune = performance.now();
-      if (perf && perf.hits > 0) {
-        marks.hit = performance.now();
-        return;
-      }
       const canvas = bard.app?.renderer?.domElement;
       canvas?.dispatchEvent(
         new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }),
       );
+      // Read now, not on the next tick: a tick can be a whole slow frame away.
+      if (perf && perf.hits > 0) {
+        marks.hit = performance.now();
+        return;
+      }
     }
     setTimeout(tick, 40);
   };
@@ -107,6 +124,7 @@ const rows = [];
 for (const viewport of VIEWPORTS) {
   for (const profile of PROFILES) {
     const context = await browser.newContext({ viewport, hasTouch: true });
+    if (TIER) await context.addInitScript((t) => localStorage.setItem('wb.quality.v1', t), TIER);
     await context.addInitScript(TAPPER);
     const page = await context.newPage();
     const errors = [];
@@ -130,11 +148,13 @@ for (const viewport of VIEWPORTS) {
 await browser.close();
 
 const f = (n) => (n === null ? '—' : `${(n / 1000).toFixed(2)}s`);
-console.log('viewport  profile      visit  kB    js      boot    frame   hit');
+console.log('viewport  profile      visit  kB    js      boot    frame   hit     links');
 let over = false;
+let many = false;
 for (const r of rows) {
   for (const [visit, m] of [['first', r.cold], ['return', r.warm]]) {
-    console.log(`${r.viewport.padEnd(9)} ${r.profile.padEnd(12)} ${visit.padEnd(6)} ${String(m.kb).padEnd(5)} ${f(m.js).padEnd(7)} ${f(m.boot).padEnd(7)} ${f(m.frame).padEnd(7)} ${f(m.hit)}`);
+    console.log(`${r.viewport.padEnd(9)} ${r.profile.padEnd(12)} ${visit.padEnd(6)} ${String(m.kb).padEnd(5)} ${f(m.js).padEnd(7)} ${f(m.boot).padEnd(7)} ${f(m.frame).padEnd(7)} ${f(m.hit).padEnd(7)} ${m.links}`);
+    if (m.links > LINKS_OK) many = true;
     if (visit === 'first' && m.hit > 5000) over = true;
   }
   if (process.env.MARKS) {
@@ -147,4 +167,5 @@ for (const r of rows) {
   if (r.errors.length) console.log(`  page errors: ${r.errors.join(' | ')}`);
 }
 console.log(over ? 'OVER 5 s on a first visit — queue a fix with the breakdown.' : 'Every first visit credited a tap inside 5 s.');
-process.exitCode = over ? 1 : 0;
+if (many) console.log(`More than ${LINKS_OK} shader programs before the first note: see the header.`);
+process.exitCode = over || many ? 1 : 0;

@@ -293,6 +293,19 @@ uniform float uSwayHeight;
 uniform float uWindStrength;
 uniform vec3 uWindDirection;
 
+#ifdef PAINTERLY_SHARED
+  // A mesh without one of these reads whatever the slot last held, so each is
+  // believed only where the material says its geometry carries it.
+  uniform float uHasSway;
+  uniform float uHasColor;
+  uniform float uHasMatter;
+  uniform float uDetailLayer;
+  uniform float uDetailScale;
+  uniform float uRelief;
+  uniform float uRoughness;
+  uniform float uMetalness;
+  uniform float uF0;
+#endif
 #ifdef USE_SWAY_ATTRIBUTE
   attribute float aSway;
 #endif
@@ -359,7 +372,7 @@ float noise31(vec3 p) {
   );
 }
 
-#ifdef PAINTERLY_MATTER_ATTRIBUTE
+#ifdef PAINTERLY_SHARED
   // Looked up here, not per pixel. A face never mixes two materials, so the
   // interpolated values are constant across it.
   attribute float aMatter;
@@ -370,18 +383,25 @@ float noise31(vec3 p) {
 #endif
 
 void main() {
-  #ifdef PAINTERLY_MATTER_ATTRIBUTE
-    int matterRow = int(aMatter + 0.5);
-    vMatter = MATTER[matterRow];
-    vMatterMap = MATTER_MAP[matterRow];
+  #ifdef PAINTERLY_SHARED
+    // 0 is the material's own surface; the table starts at 1 (matterId).
+    int matterId = uHasMatter > 0.5 ? int(aMatter + 0.5) : 0;
+    if (matterId > 0) {
+      vMatter = MATTER[matterId - 1];
+      vMatterMap = MATTER_MAP[matterId - 1];
+    } else {
+      vMatter = vec4(uRoughness, uMetalness, uF0, uRelief);
+      vMatterMap = vec2(uDetailLayer, uDetailScale);
+    }
   #endif
   vec3 transformed = position;
   vec3 objectNormal = normal;
 
-  #ifdef USE_SWAY_ATTRIBUTE
-    float swayWeight = aSway;
-  #else
-    float swayWeight = uSwayHeight > 0.0 ? clamp(position.y / uSwayHeight, 0.0, 1.0) : 0.0;
+  float swayWeight = uSwayHeight > 0.0 ? clamp(position.y / uSwayHeight, 0.0, 1.0) : 0.0;
+  #ifdef PAINTERLY_SHARED
+    if (uHasSway > 0.5) swayWeight = aSway;
+  #elif defined(USE_SWAY_ATTRIBUTE)
+    swayWeight = aSway;
   #endif
   #ifdef USE_FADE_ATTRIBUTE
     vFade = aFade;
@@ -425,7 +445,9 @@ void main() {
     vDetailNormal = normal;
   #endif
 
-  #ifdef PAINTERLY_VERTEX_COLORS
+  #ifdef PAINTERLY_SHARED
+    vVertexColor = uHasColor > 0.5 ? color : vec3(1.0);
+  #elif defined(PAINTERLY_VERTEX_COLORS)
     vVertexColor = color;
   #endif
   #ifdef PAINTERLY_GROUND_TONES
@@ -1334,7 +1356,8 @@ uniform float uRelief;
 uniform float uRoughness;
 uniform float uMetalness;
 uniform float uF0;
-#ifdef PAINTERLY_MATTER_ATTRIBUTE
+#ifdef PAINTERLY_SHARED
+  uniform float uFlatShading;
   varying vec4 vMatter;
   varying vec2 vMatterMap;
   #define M_ROUGHNESS vMatter.x
@@ -1617,14 +1640,15 @@ vec4 screenReflection(vec3 origin, vec3 dir) {
 #endif
 
 void main() {
-  #ifdef PAINTERLY_FLAT_SHADING
-    vec3 N = normalize(cross(dFdx(vWorldPosition), dFdy(vWorldPosition)));
-    // Screen-space derivatives give an unsigned facet normal; flip it back
-    // toward the interpolated one so back-facing quantisation doesn't
-    // invert the lighting on a silhouette.
-    N *= sign(dot(N, vWorldNormal));
-  #else
-    vec3 N = normalize(vWorldNormal);
+  vec3 N = normalize(vWorldNormal);
+  #ifdef PAINTERLY_SHARED
+    if (uFlatShading > 0.5) {
+      // Screen-space derivatives give an unsigned facet normal; flip it back
+      // toward the interpolated one so back-facing quantisation doesn't
+      // invert the lighting on a silhouette.
+      vec3 facet = normalize(cross(dFdx(vWorldPosition), dFdy(vWorldPosition)));
+      N = facet * sign(dot(facet, vWorldNormal));
+    }
   #endif
 
   // The distance to the camera is wanted twice — once by the ground's fine
@@ -2503,12 +2527,11 @@ void main() {
 }
 `;
 
-/** The surface table as GLSL, with the material's own surface as row 0. */
-function matterTable(own: SurfaceName): Record<string, string | number> {
-  const rows = [own, ...SURFACE_NAMES].map((name) => SURFACES[name]);
+/** The surface table as GLSL, in `matterId` order from 1. */
+function matterTable(): Record<string, string | number> {
+  const rows = SURFACE_NAMES.map((name) => SURFACES[name]);
   const glsl = (x: number) => x.toFixed(4);
   return {
-    PAINTERLY_MATTER_ATTRIBUTE: '',
     MATTER_ROWS: rows.length,
     MATTER_LIGHT: rows
       .map((s) => `vec4(${[s.roughness, s.metalness, s.f0, s.relief].map(glsl).join(', ')})`)
@@ -2564,13 +2587,26 @@ export function createPainterlyMaterial(
   const defines: Record<string, string | number | boolean> = {
     DETAIL_SLOPE_RANGE: DETAIL_SLOPE_RANGE.toFixed(1),
   };
+  /*
+   * One program for every ordinary surface (run 432). Each program costs a
+   * phone tens of milliseconds to link, in front of the first frame or as a
+   * hitch when something new walks into view, and these used to differ only by
+   * which attributes the geometry had and whether it was faceted. Those are
+   * uniforms now. Ground, water and smoke do different work per pixel and keep
+   * their own; three still splits on instancing and on double-sidedness.
+   */
+  const shared = surface !== 'water' && groundTones === 0 && !fadeAttribute;
+  if (shared) {
+    Object.assign(defines, matterTable());
+    defines.PAINTERLY_SHARED = '';
+  } else if (flatShading || matterAttribute) {
+    throw new Error(`painterly: ${surface} has its own program, without facets or a matter attribute`);
+  }
   if (surface === 'water') defines.PAINTERLY_WATER = '';
-  if (vertexColors) defines.PAINTERLY_VERTEX_COLORS = '';
+  if (shared || vertexColors) defines.PAINTERLY_VERTEX_COLORS = '';
   if (groundTones > 0) defines.PAINTERLY_GROUND_TONES = '';
-  if (matterAttribute) Object.assign(defines, matterTable(surface));
-  if (swayAttribute) defines.USE_SWAY_ATTRIBUTE = '';
+  if (shared || swayAttribute) defines.USE_SWAY_ATTRIBUTE = '';
   if (fadeAttribute) defines.USE_FADE_ATTRIBUTE = '';
-  if (flatShading) defines.PAINTERLY_FLAT_SHADING = '';
   if (alphaTest > 0) defines.PAINTERLY_ALPHATEST = alphaTest.toFixed(4);
 
   const material = new ShaderMaterial({
@@ -2605,6 +2641,10 @@ export function createPainterlyMaterial(
         uSway: { value: sway },
         uSwaySpeed: { value: swaySpeed },
         uSwayHeight: { value: swayHeight },
+        uHasSway: { value: swayAttribute ? 1 : 0 },
+        uHasColor: { value: vertexColors ? 1 : 0 },
+        uHasMatter: { value: matterAttribute ? 1 : 0 },
+        uFlatShading: { value: flatShading ? 1 : 0 },
       },
     ]),
     vertexShader: VERTEX,

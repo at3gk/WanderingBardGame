@@ -610,7 +610,16 @@ export class FinishingPass {
     if (!this.enabled || !this.composite) return renderer.compileAsync(scene, camera);
     const previous = renderer.getRenderTarget();
     renderer.setRenderTarget(this.scenes[0]);
-    const jobs: Promise<unknown>[] = [renderer.compileAsync(scene, camera)];
+    // The temporal tiers draw the notation through a camera that sees only its
+    // layer, where no light reaches it, and three keys a program on the lights:
+    // compiled with the rest it would be the wrong program (run 432).
+    const alone = (part: Object3D): boolean =>
+      this.post.temporal &&
+      (part.layers.isEnabled(NOTATION_LAYER) || part.children.some((child) => alone(child)));
+    const unlit = new Scene();
+    const jobs: Promise<unknown>[] = scene.children.map((child) =>
+      renderer.compileAsync(child, camera, alone(child) ? unlit : scene),
+    );
     for (const pass of Object.values(this.passes)) {
       jobs.push(renderer.compileAsync(pass.scene, this.screen));
     }

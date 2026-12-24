@@ -652,3 +652,12 @@ The human set Android first, then iOS, as the goal and approved Capacitor. The
 submission. Apple's guideline 4.2 (no repackaged websites) is still a real
 risk, and is a reason to do haptics, offline, interruptions and native saves
 properly before the iOS build.
+
+## Finding, run 432 (2026-12-23): count shader programs, not just time
+
+Each large program cost about 65 ms to link here, one after another, and a new
+one appearing mid-walk is a hitch. Three.js makes a program for every distinct
+set of defines, so options that only select data belong in uniforms. Starting
+links early bought nothing without `KHR_parallel_shader_compile`: the browser
+puts each link off until its result is needed, and preparing them costs the main
+thread as much as it saves.
