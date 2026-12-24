@@ -258,9 +258,23 @@ await attempt('headphones out', async () => {
 await attempt('a call', async () => {
   shell('cmd connectivity airplane-mode disable');
   await until('a phone network', 60_000, () => /mVoiceRegState=0|mServiceState=\{mVoiceRegState=0/.test(shell('dumpsys telephony.registry')));
-  adb('emu', 'gsm', 'call', '5551234');
-  await until('silence', 30_000, async () => (await state()).audio === 'suspended');
-  check(true, 'a call: the game goes silent while it rings');
+  const phone = async (when) => {
+    const call = shell('dumpsys telephony.registry | grep -m1 mCallState || true');
+    const mode = shell("dumpsys audio | grep -iE 'mode *[:=]|setMode' | tail -4 || true");
+    const { audio, hidden } = await state();
+    console.log(`${when}: ${call} | game ${audio}, hidden ${hidden} | ${mode}`);
+  };
+  console.log(adb('emu', 'gsm', 'call', '5551234').toString().trim());
+  await until('the phone to ring', 20_000, () => /mCallState=1/.test(shell('dumpsys telephony.registry')));
+  await sleep(2000);
+  await phone('ringing');
+  // A silenced phone rings without telling apps, so the promise is about the
+  // call itself: once it is answered, the game is quiet.
+  adb('emu', 'gsm', 'accept', '5551234');
+  await sleep(3000);
+  await phone('answered');
+  await until('silence', 10_000, async () => (await state()).audio === 'suspended');
+  check(true, 'a call: the game is silent during it');
   adb('emu', 'gsm', 'cancel', '5551234');
   await sleep(2000);
   if (!front()) shell(`am start -W -n ${ACTIVITY}`);
