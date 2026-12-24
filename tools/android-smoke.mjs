@@ -345,7 +345,8 @@ shell('cmd connectivity airplane-mode enable');
 // --- files (M16): out through Android's own screens and back in -------------
 /** What another app's screen shows, and a tap on the thing that says `words`. */
 const screenText = () => {
-  shell('uiautomator dump /sdcard/ui.xml');
+  // A dump that fails leaves the last screen's behind, and a tap meant for this one lands anywhere.
+  shell('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml');
   return shell('cat /sdcard/ui.xml');
 };
 const tapWords = (words) => until(`"${words}" on the screen`, 30_000, () => {
@@ -370,7 +371,11 @@ await attempt('a saved walk', async () => {
 
   await app.run(`(() => { const s = bard.stage; s.journey = { ...s.journey, coins: 1 }; s.persist(); s.keepsake('restore'); })()`, true);
   await until('the file screen', 30_000, () => /documentsui/i.test(inFront()));
+  await sleep(2000);
   await tapWords('wandering-bard-keepsake.*');
+  await until('the game again', 30_000, front).catch((error) => {
+    throw new Error(`${error.message}; ${inFront()} shows ${(screenText().match(/ text="[^"]+"/g) ?? []).join('').slice(0, 600)}`);
+  });
   await sleep(5000); // it says so for a moment, then opens again
   await until('the walk to come back', 120_000, () =>
     app.run('window.bard?.app.renderer.info.render.frame > 2 && bard.stage.journey.coins >= 4321'));
