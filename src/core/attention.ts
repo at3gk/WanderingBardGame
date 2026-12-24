@@ -23,14 +23,18 @@ const REMEMBERED = 8;
 const STRAYS_ALLOWED = 1;
 /** One extra tap this soon after a hit is the same thumb bouncing. */
 const BOUNCE_MS = 120;
+/** A note that goes by this long after the last tap went by nobody. */
+const PLAYING_MS = 4000;
 
 export class Attention {
   /** The last few taps, oldest first: true for one that met no note. */
   private strays: boolean[] = [];
   private lastHitMs = Number.NEGATIVE_INFINITY;
+  private lastTapMs = Number.NEGATIVE_INFINITY;
 
   /** A tap with no note under it, at `atMs` on any steady clock. */
   stray(atMs: number): void {
+    this.lastTapMs = atMs;
     const bounced = atMs - this.lastHitMs <= BOUNCE_MS;
     // One bounce a hit. A second is drumming.
     this.lastHitMs = Number.NEGATIVE_INFINITY;
@@ -40,9 +44,18 @@ export class Attention {
   /** A tap that hit a note. True when it should count as learning its place. */
   hit(judgement: Judgement, atMs: number): boolean {
     this.lastHitMs = atMs;
+    this.lastTapMs = atMs;
     this.remember(false);
     if (judgement !== 'perfect' && judgement !== 'good') return false;
     return this.strays.filter(Boolean).length <= STRAYS_ALLOWED;
+  }
+
+  /**
+   * A note went by with no tap. True when somebody was playing, so it says the
+   * place was not ready. Looking at the view, or a phone put down, says nothing.
+   */
+  passed(atMs: number): boolean {
+    return atMs - this.lastTapMs <= PLAYING_MS;
   }
 
   private remember(stray: boolean): void {

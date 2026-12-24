@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **446**. Next first-time-player review: run **454**.
+Run counter: **447**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-444 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-446 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1818 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1829 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -24,7 +24,7 @@ handoff" mean that log.
 
 ## Next
 
-M25 (learning) or M16 (mobile). M26 is first minutes again, after one of those. M12's code is in (run 440); the rest of it needs question 1 below.
+M26 (first minutes), then M16 (mobile). M12's code is in (run 440); the rest of it needs question 1 below.
 
 ## Needs human playtest
 
@@ -32,8 +32,8 @@ PLAYTEST.md has every open question; Round 8 is the current one. The three
 that change what gets built next:
 1. On a real phone, is the walk smooth, and does it get hot? Which phone?
    (runs 421-422, 440; the last of M12)
-2. Do letters fade too fast for a child? In the simulated month a steady player's
-   reach the floor by leg 4 to 6. (Round 4; sets `SESSION_GAIN_CAP`, M25)
+2. Do letters fade too fast for a child? Slower since run 447; a simulation chose
+   the pace, no child has. (Round 4; sets `FIRST_SITTING_CAP`)
 3. Take a call, lock the phone, pull the headphones out: is it silent while you
    are away, and does the tune come back when you tap? (run 430)
 
@@ -114,8 +114,10 @@ Whenever convenient, one minute:
 
 **Learning** (run 445)
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
-  eight taps on nothing. Never show or hint at this. Only the fire and days away bring
-  a letter back. Run `who-learns.mjs` (50 s).
+  eight taps on nothing. Never show or hint at this. Run `who-learns.mjs` (80 s).
+- A note that goes by takes back one of today's steps (`passedBy`, run 447), only while
+  somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
+  the app closes. After any change `monthOfWalking.test.ts` says which leg letters go on.
 
 **Interruptions** (run 430, the block of that name in `RoadStage.ts`)
 - One rule for all: `leave` saves and suspends the sound, `comeBack` lets the
@@ -247,14 +249,9 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
-**Run 446** (2026-12-24, area: first minutes). **M24: the view earns its stop.** It was six
-silent seconds. Now the bard plays the tune's last line there and
-a bird goes up for every note, higher for a higher one, so the line's shape hangs in the
-sky. Watch and it plays itself; tap and you play it. *Decided:* a tap no longer
-skips it, it plays, which is over sooner. *Left:* the first 100 s (M26).
-
-**Run 445** (2026-12-24, area: learning). **M23: letters fade for playing, not for
-drumming.** A thumb tapping at random hits every note, and each hit took a letter nearer
-to going. Now it still sounds and pays, but the letters stay. *Decided:* a late answer
-does not count either; a steady beat-tapper is not told apart from a reader. *Found:*
-beginners do not keep their letters, though a test had said so (M25).
+**Run 447** (2026-12-24, area: learning). **M25: letters leave when they are ready.** They
+came late from the first leg, for a beginner almost as soon as for a steady player. Now
+a place moves one step on its first day, and a missed note takes a step back.
+Simulated: steady players' letters come late around leg 3, beginners' around 4 to 7 or
+later. *Found:* every reopening of the game gave each place a whole new day of fading;
+and someone walking once a week would have stood still, so time away takes at most half.

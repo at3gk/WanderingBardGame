@@ -8,10 +8,13 @@ import {
   decayForDaysAway,
   displaySupport,
   encounter,
+  FIRST_SITTING_CAP,
   leadMsFor,
   MAX_SUPPORT,
+  passedBy,
   readingOf,
   SESSION_GAIN_CAP,
+  sittingCap,
   SUPPORT_LEAD_MS,
   supportFor,
 } from './scaffold';
@@ -19,7 +22,8 @@ import {
 /** Play a position `n` times cleanly, spread over enough sessions to beat the per-session cap. */
 function practise(state: ReturnType<typeof createScaffold>, step: number, times: number) {
   for (let i = 0; i < times; i++) {
-    if (i > 0 && i % SESSION_GAIN_CAP === 0) beginSession(state);
+    const place = state.positions[step];
+    if (place && place.gained >= place.cap) beginSession(state);
     encounter(state, step);
   }
   return state;
@@ -72,11 +76,39 @@ describe('support withdraws as a position is practised', () => {
     expect(leadMsFor(supportFor(s, 2))).toBe(350);
   });
 
-  it('cannot fade a position more than two bands in one sitting', () => {
+  it('moves a new place one step in its first sitting, however long that is', () => {
     const s = createScaffold();
-    // 40 hits without ever starting a new session.
-    for (let i = 0; i < 40; i++) encounter(s, 2);
-    expect(supportFor(s, 2)).toBe(2);
+    for (let i = 0; i < 400; i++) encounter(s, 2);
+    expect(supportFor(s, 2)).toBe(3);
+  });
+
+  it('gives a place back faster the better it was once known, up to the full cap', () => {
+    expect(sittingCap(0)).toBe(FIRST_SITTING_CAP);
+    for (let peak = 1; peak <= 40; peak++) expect(sittingCap(peak)).toBeGreaterThanOrEqual(sittingCap(peak - 1));
+    expect(sittingCap(40)).toBe(SESSION_GAIN_CAP);
+  });
+});
+
+describe('a note that goes by', () => {
+  it('takes back today, and never what was there before', () => {
+    const s = practise(createScaffold(), 2, 6);
+    beginSession(s);
+    const before = s.positions[2].strength;
+    encounter(s, 2);
+    for (let i = 0; i < 10; i++) passedBy(s, 2);
+    expect(s.positions[2].strength).toBe(before);
+    expect(supportFor(s, 2)).toBe(3);
+  });
+
+  it('keeps the letter for someone who catches half, and not for someone who catches most', () => {
+    const half = createScaffold();
+    const most = createScaffold();
+    for (let i = 0; i < 100; i++) {
+      (i % 2 ? encounter : passedBy)(half, 2);
+      (i % 5 ? encounter : passedBy)(most, 2);
+    }
+    expect(supportFor(half, 2)).toBe(MAX_SUPPORT);
+    expect(supportFor(most, 2)).toBe(3);
   });
 });
 
@@ -129,6 +161,27 @@ describe('time away softens the fade without un-teaching', () => {
     practise(s, 2, 30);
     decayForDaysAway(s, 365);
     expect(supportFor(s, 2)).toBeLessThan(MAX_SUPPORT);
+  });
+
+  it('still gets somewhere for someone who walks once a week', () => {
+    const s = createScaffold();
+    const best: number[] = [];
+    for (let week = 0; week < 10; week++) {
+      if (week > 0) decayForDaysAway(s, 7);
+      beginSession(s);
+      for (let i = 0; i < 40; i++) encounter(s, 2);
+      best.push(s.positions[2].strength);
+    }
+    best.slice(1).forEach((strength, i) => expect(strength).toBeGreaterThan(best[i]));
+    expect(supportFor(s, 2)).toBeLessThanOrEqual(2);
+  });
+
+  it('never lifts a place the fire has already put below its floor', () => {
+    const s = practise(createScaffold(), 2, 6);
+    askedByName(s, 2, false);
+    askedByName(s, 2, false);
+    decayForDaysAway(s, 7);
+    expect(s.positions[2].strength).toBe(0);
   });
 
   it('does nothing for a same-day return', () => {
@@ -218,11 +271,11 @@ describe('the answer always beats the tap', () => {
 
 describe('a place asked for by name at the fire', () => {
   it('counts when the walk has used up the sitting', () => {
-    const state = practise(createScaffold(), 4, SESSION_GAIN_CAP);
+    const state = practise(createScaffold(), 4, FIRST_SITTING_CAP);
     encounter(state, 4);
-    expect(state.positions[4].strength).toBe(SESSION_GAIN_CAP);
+    expect(state.positions[4].strength).toBe(FIRST_SITTING_CAP);
     askedByName(state, 4, true);
-    expect(state.positions[4].strength).toBe(SESSION_GAIN_CAP + 3);
+    expect(state.positions[4].strength).toBe(FIRST_SITTING_CAP + 3);
   });
 
   it('never moves a letter more than one step for needing the dot', () => {

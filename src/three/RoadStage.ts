@@ -212,7 +212,7 @@ import { roadName } from '../core/roadName';
 import { roadSign } from '../core/roadSign';
 import { giftShown } from '../core/gifts';
 import { Attention } from '../core/attention';
-import { askedByName, encounter, readingOf, supportFor } from '../core/scaffold';
+import { askedByName, encounter, passedBy, readingOf, supportFor } from '../core/scaffold';
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
 import {
@@ -1495,7 +1495,7 @@ export class RoadStage implements Stage {
     const now = this.tuneNowOrHeld(dt);
 
     const result = tickPerformance(performance, now, this.beats, this.judgingConfig());
-    for (const index of result.missed) this.notes.soften(index);
+    this.notesWentBy(result.missed);
     // The same catch as the walk: on a faded staff, a silent gone-by note
     // is the stumble, and the ink answers it.
     if (result.missed.length > 0 && this.headsEarned > 0) {
@@ -1555,6 +1555,23 @@ export class RoadStage implements Stage {
     this.notes.setActive(false);
     this.notes.setHeadsAlpha(1);
     this.hud.say(line, 12);
+  }
+
+  /**
+   * Notes nobody tapped. They dim, and while somebody is playing each one also
+   * takes back a step toward losing its letter (core/scaffold.ts). Saved with
+   * the next hit: a lost one is only a letter that goes a tap sooner.
+   */
+  private notesWentBy(missed: readonly number[]): void {
+    if (missed.length === 0) return;
+    const playing = this.attention.passed(globalThis.performance.now());
+    for (const index of missed) {
+      this.notes.soften(index);
+      if (!playing) continue;
+      const beat = this.beats.find((b) => b.index === index);
+      const step = beat && !beat.rest ? staffStepAt(beat.semitone) : null;
+      if (step !== null) passedBy(this.scaffold, step);
+    }
   }
 
   private playNote(lagMs: number): void {
@@ -1728,7 +1745,7 @@ export class RoadStage implements Stage {
 
     const now = this.tuneNowOrHeld(dt);
     const result = tickPerformance(performance, now, this.beats, this.judgingConfig());
-    for (const index of result.missed) this.notes.soften(index);
+    this.notesWentBy(result.missed);
 
     // The crowd as individuals: sustained low warmth loses the marginal
     // listener, warmth recovered brings them back. The model owns the when;
@@ -2030,13 +2047,11 @@ export class RoadStage implements Stage {
     }
 
     const result = tickPerformance(performance, now, this.beats, this.judgingConfig());
-    for (const index of result.missed) this.notes.soften(index);
+    this.notesWentBy(result.missed);
     // On a ghosted or clean staff, a note lapsing untapped IS the recall
     // stumble the design promises to answer — the child was keeping the
     // rhythm from memory and the note went by silent, so the ink comes
-    // back a level for the rest of the pass. Deliberately NOT fed to the
-    // scaffold (an unplayed note is no evidence about reading, and its
-    // contract ignores them); this is display help, which is free.
+    // back a level for the rest of the pass.
     if (result.missed.length > 0 && this.headsEarned > 0) {
       this.passStumbles += result.missed.length;
       this.applyHeadsAlpha();

@@ -1022,6 +1022,7 @@ note must sound with a bird, inside the frame, and the walk go on by itself.
 
 ## `who-learns.mjs`
 
-Does a letter fade for playing and stay for drumming? (run 445) Plays the first 20 s
-twice at 360x740, once properly and once tapping at random, and compares hits with
-what the scaffold learned. `SHOTS=dir`. About 50 s.
+Does a letter fade for playing and stay for drumming? (runs 445, 447) Plays the first
+20 s three times at 360x740: properly, tapping at random, and answering one note in
+three. Compares hits with what the scaffold learned, and checks that reopening the
+game does not start the day's fading again. `SHOTS=dir`. About 80 s.

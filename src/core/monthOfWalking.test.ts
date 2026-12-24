@@ -3,10 +3,10 @@ import { Attention } from './attention';
 import { FESTIVAL_LEGS } from './journey';
 import { mostUsefulLine } from './fireLine';
 import { staffStepAt } from './notation';
-import { WALK_PERFORMANCE_CONFIG, applyJudgement, createPerformance, judge, pickBeat } from './performance';
+import { WALK_PERFORMANCE_CONFIG, applyJudgement, createPerformance, judge, lateWindowMs, pickBeat } from './performance';
 import { dailySeed } from './rng';
 import { biomeAt, generateRoad } from './road';
-import { askedByName, beginSession, createScaffold, decayForDaysAway, encounter, readingOf, supportFor } from './scaffold';
+import { askedByName, beginSession, createScaffold, decayForDaysAway, encounter, passedBy, readingOf, supportFor } from './scaffold';
 import type { Song } from './song';
 import { rotationPass, songForPass } from './songChoice';
 import { WALK_SPEED, extendWalkTune, startWalkTune } from './walk';
@@ -51,11 +51,15 @@ interface Month {
   faded: boolean[];
   /** The leg on which that first happened, counting from 1. One past the last is never. */
   fadedOn: number[];
+  /** The leg on which its letter first reached the floor, 350 ms before the line. */
+  goneOn: number[];
+  /** Places whose letter already came 850 ms late or more after the first leg. */
+  fadedOnFirst: number;
   openings: string[];
 }
 
 function walkAMonth(firstDay: number, player: Player): Month {
-  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), openings: [] };
+  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [] };
   const scaffold = createScaffold();
   let dice = firstDay * 31 + 7;
   const roll = () => (dice = (dice * 48271 + 11) % 2147483647) % 100;
@@ -67,7 +71,20 @@ function walkAMonth(firstDay: number, player: Player): Month {
     const beats = tune.beats.filter((beat) => !beat.rest && beat.hitTimeMs <= ms);
     const performance = createPerformance();
     let first = 0;
+    let unpassed = 0;
+    /** Everything whose window has closed by `now` went by. */
+    const goBy = (now: number) => {
+      for (; unpassed < beats.length; unpassed++) {
+        const beat = beats[unpassed];
+        const closed = beat.hitTimeMs + lateWindowMs(WALK_PERFORMANCE_CONFIG);
+        if (closed >= now) break;
+        if (beat.index < performance.noteIndex) continue;
+        applyJudgement(performance, 'miss', WALK_PERFORMANCE_CONFIG, { beatIndex: beat.index });
+        if (attention.passed(clock + closed)) passedBy(scaffold, staffStepAt(beat.semitone) as number);
+      }
+    };
     for (const at of player.taps(beats.map((beat) => beat.hitTimeMs), ms, roll).sort((x, y) => x - y)) {
+      goBy(at);
       while (first < beats.length && beats[first].hitTimeMs < at - 1000) first++;
       const beat = pickBeat(performance, beats.slice(first, first + 8), at);
       if (!beat) {
@@ -80,6 +97,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
       month.met[step] += 1;
       if (attention.hit(judgement, clock + at)) encounter(scaffold, step);
     }
+    goBy(ms);
     clock += ms;
   };
 
@@ -117,7 +135,9 @@ function walkAMonth(firstDay: number, player: Player): Month {
     }
     month.fadedOn.forEach((on, step) => {
       if (on > leg + 1 && supportFor(scaffold, step) <= 2) month.fadedOn[step] = leg + 1;
+      if (month.goneOn[step] > leg + 1 && supportFor(scaffold, step) === 0) month.goneOn[step] = leg + 1;
     });
+    if (leg === 0) month.fadedOnFirst = month.fadedOn.filter((on) => on === 1).length;
   }
   month.faded = month.met.map((_, step) => supportFor(scaffold, step) <= 2);
   return month;
@@ -165,11 +185,17 @@ describe('a month of walking', () => {
     }
   });
 
+  it('takes no letter far on the first leg, and the last step from no place before the fourth', () => {
+    expect(steady.every((month) => month.fadedOnFirst === 0)).toBe(true);
+    expect(share(steady, (month) => Math.min(...month.goneOn) >= 4)).toBeGreaterThan(0.95);
+  });
+
+  it('has most letters at the floor by the festival for a steady player', () => {
+    expect(share(steady, (month) => month.goneOn.filter((on) => on <= FESTIVAL_LEGS).length > PLACES / 2)).toBeGreaterThan(0.95);
+  });
+
   it('leaves a beginner their letters for longer, and still asks', () => {
-    // Not by much: a few legs for the rare places, hours for the common ones.
-    // Before run 445 this fed the scaffold misses the game never makes, and
-    // so said a beginner kept their letters all month. See ROADMAP M25.
-    expect(firstFade(beginner)).toBeGreaterThan(firstFade(steady) + 0.3);
+    expect(firstFade(beginner)).toBeGreaterThan(firstFade(steady) + 2);
     for (let step = 0; step < PLACES; step++) {
       expect(share(beginner, (month) => month.asked[step] > 0), NAMES[step]).toBeGreaterThan(0.8);
     }
