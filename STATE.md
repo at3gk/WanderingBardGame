@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **442**. Next first-time-player review: run **444**.
+Run counter: **443**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-440 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-441 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1782 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1789 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -22,7 +22,7 @@ handoff" mean that log.
 
 ## Next
 
-**M16: saves that last**, or M17; then the run 444 review. M12's code is in (run
+**Run 444 is the first-time-player review.** Then M16, or the rest of M17. M12's code is in (run
 440); what is left of it needs question 1 below.
 
 ## Needs human playtest
@@ -141,6 +141,11 @@ Whenever convenient, one minute:
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
 
+- Every font size goes through `type(px)` in `ui/textScale.ts` (run 443): the phone's
+  own setting, 1 to 1.5. The shell turns the web view's zoom off and passes the
+  number (`BardText`; iOS needs its own, M18). A box that holds words must grow by
+  `HudChrome.text`. Run `big-text.mjs` (20 s a size); `TEXT=1.5` works on any tool.
+
 **Coming back** (run 438)
 - No menu at the door. A sign (`core/roadSign.ts` says what, `ui/roadSign.ts`
   draws it) names the road and one new thing, over a road that is ready to play.
@@ -235,6 +240,16 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 443** (2026-12-24, area: onboarding). **M17, first piece: big words.** An
+Android web view enlarges type after the page is laid out, so our boxes never knew. Now
+the game reads the setting, to 150%, and every screen makes room: taller songbook rows
+with a second line, taller fire buttons, three-line journal. *Decided:* tonight's page
+drops lines before it shrinks type. *Found:* Save, Cancel and OK on "Import a song" were
+bare words; now 48 px. *Checked:* 12 screens at 360x740 and 844x390 at 150%, and
+ordinary size as before. *Not known:* the setting on a real phone. The letters inside
+the walk's notes do not grow. *Left in M17:* contrast at noon, reduced motion, left
+thumb, screen reader.
+
 **Run 442** (2026-12-24, area: mobile features). **M11 finished: practice for a
 thumb.** Record and close sat in the top corners, By heart and do re mi were 13 px
 links. All are now 48 px buttons under the staff, or beside it when the phone is
@@ -244,13 +259,3 @@ the lowest place, B3, was drawn off the screen, at the fire too; fixed in both. 
 a recorded tune would not save without a typed name; now it is "My song". A right
 note ticks. *Checked:* `practice.mjs` on three screens, fire line sideways, sound
 switch. *Not known:* whether anyone presses Record by accident.
-
-**Run 441** (2026-12-24, area: onboarding). **M22: a meeting without reading.** A
-meeting held the bard up to 16 s beside some twenty words. Now 5 to 7 s and 12 words,
-with the full telling kept for the fire. All 36 gifts are drawn. *Found:* a tap still
-in rhythm walked past a meeting or a view at once, so many were never seen: now
-ignored for 1.4 s, or 2.4 s with a gift. *Found:* a gift was never written down; now
-it is, and its picture outlasts plain moments on a small page. *Why drawn flat, not in
-the world:* a pear at that distance is a few pixels. *Checked:* `meeting-gift.mjs`,
-camp page, busk end, all at phone size.
-*Not known:* whether a child knows a gift by its picture; whether 5 s feels short.

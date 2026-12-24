@@ -44,6 +44,7 @@
  * change multi-letter syllables need — deliberately not attempted here,
  * since this DOM label has no such constraint and the walk staff does.
  */
+import { TEXT_SCALE, type } from './textScale';
 import {
   FREE_PLAY_LOW_STEP,
   FREE_PLAY_HIGH_STEP,
@@ -179,7 +180,7 @@ export class FreePlayScreen {
       zIndex: '5',
       background: BACKDROP,
       touchAction: 'none',
-      font: `400 17px/1.35 ${BOOK_FACE}`,
+      font: `400 ${type(17)}/1.35 ${BOOK_FACE}`,
       color: INK,
       userSelect: 'none',
       WebkitUserSelect: 'none',
@@ -241,7 +242,7 @@ export class FreePlayScreen {
       left: '50%',
       pointerEvents: 'none',
       fontStyle: 'italic',
-      fontSize: '22px',
+      fontSize: type(22),
       transform: 'translate(-50%, -50%)',
       opacity: '0',
       transition: 'opacity 160ms ease',
@@ -289,7 +290,7 @@ export class FreePlayScreen {
       width: '100%',
       boxSizing: 'border-box',
       minHeight: `${PRACTICE_BUTTON}px`,
-      font: `400 17px/1.35 ${BOOK_FACE}`,
+      font: `400 ${type(17)}/1.35 ${BOOK_FACE}`,
       color: INK,
       background: 'rgba(240, 226, 198, 0.1)',
       border: `1px solid ${STAFF_LINE_COLOR}`,
@@ -748,6 +749,8 @@ function button(text: string, press: () => void): HTMLDivElement {
     alignItems: 'center',
     justifyContent: 'center',
     whiteSpace: 'nowrap',
+    // Three of these share a 360 px row, so their words stop growing sooner.
+    fontSize: `${17 * Math.min(TEXT_SCALE, 1.3)}px`,
     borderRadius: '24px',
     background: BUTTON_FACE,
     boxShadow: BUTTON_RULE,

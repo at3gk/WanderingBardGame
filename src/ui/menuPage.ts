@@ -1,5 +1,6 @@
+import { TEXT_SCALE, type } from './textScale';
 import { bindRowActivation, BOOK_FACE } from './Hud';
-import { bookPage, menuPageLayout, MENU_ROW, type HudChrome } from './hudLayout';
+import { bookPage, menuPageLayout, type HudChrome } from './hudLayout';
 
 /**
  * A page held up in front of the road: the songbook, and the instrument case.
@@ -59,7 +60,7 @@ export class MenuPage {
       color: PAGE_INK,
       borderRadius: '10px',
       boxShadow: '0 6px 28px rgba(20, 14, 18, 0.55), inset 0 0 26px rgba(150, 105, 60, 0.22)',
-      font: `500 17px/1.25 ${BOOK_FACE}`,
+      font: `500 ${type(17)}/1.25 ${BOOK_FACE}`,
       touchAction: 'none',
     });
     this.page.setAttribute('role', 'dialog');
@@ -135,7 +136,7 @@ export class MenuPage {
     this.head.style.display = at.head > 0 ? 'flex' : 'none';
     this.head.style.height = `${at.head}px`;
     this.foot.style.height = `${at.foot}px`;
-    this.list.style.gridTemplateRows = `repeat(${at.rows}, ${MENU_ROW}px)`;
+    this.list.style.gridTemplateRows = `repeat(${at.rows}, ${at.row}px)`;
     this.list.style.gridTemplateColumns = `repeat(${at.columns}, minmax(0, 1fr))`;
     this.draw();
   }
@@ -160,7 +161,7 @@ export function menuRow(text: string, options: { now?: boolean; soft?: boolean }
     display: 'flex',
     alignItems: 'center',
     boxSizing: 'border-box',
-    height: `${MENU_ROW}px`,
+    height: '100%',
     minWidth: '0',
     boxShadow: RULE,
     borderRadius: options.now ? '6px' : '0',
@@ -170,7 +171,7 @@ export function menuRow(text: string, options: { now?: boolean; soft?: boolean }
     cursor: 'pointer',
   });
   // The margin every title keeps, so the mark never pushes one along.
-  const mark = box({ flex: '0 0 24px', textAlign: 'center', fontSize: '15px' });
+  const mark = box({ flex: '0 0 24px', textAlign: 'center', fontSize: type(15) });
   mark.textContent = options.now ? '♪' : '';
   mark.setAttribute('aria-hidden', 'true');
   row.append(mark, menuWords(text));
@@ -181,6 +182,8 @@ export function menuRow(text: string, options: { now?: boolean; soft?: boolean }
 export function menuWords(text: string): HTMLSpanElement {
   const span = document.createElement('span');
   Object.assign(span.style, { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: '0' });
+  // Big type needs a second line sooner than it needs three dots.
+  if (TEXT_SCALE > 1) Object.assign(span.style, { whiteSpace: 'normal', display: '-webkit-box', webkitBoxOrient: 'vertical', webkitLineClamp: '2' });
   span.textContent = text;
   return span;
 }
@@ -188,7 +191,7 @@ export function menuWords(text: string): HTMLSpanElement {
 /** A shelf's name. Not a choice, so it does not look like one. */
 export function menuHeading(text: string): HTMLDivElement {
   const row = menuRow(text, { soft: true });
-  Object.assign(row.style, { cursor: 'default', fontSize: '15px', fontWeight: '600', alignItems: 'flex-end', paddingBottom: '6px' });
+  Object.assign(row.style, { cursor: 'default', fontSize: type(15), fontWeight: '600', alignItems: 'flex-end', paddingBottom: '6px' });
   return row;
 }
 

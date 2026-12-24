@@ -22,6 +22,7 @@
  * Nothing in this file computes a coordinate.
  */
 
+import { TEXT_SCALE, type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { RoadSignBoard, type SignDoor } from './roadSign';
 import { MEMENTO_KIND } from '../core/encounters';
@@ -348,7 +349,7 @@ export class Hud {
       // interface must never do.
       pointerEvents: 'none',
       zIndex: '3',
-      font: `400 16px/1.45 ${BOOK_FACE}`,
+      font: `400 ${type(16)}/1.45 ${BOOK_FACE}`,
       color: INK,
       // A tap that lands on the HUD must not select the text under it.
       userSelect: 'none',
@@ -478,7 +479,8 @@ export class Hud {
       // "hairline". A book serif's italic at 400 thins to threads at
       // phone sizes; one weight step keeps the voice and holds the stroke.
       fontWeight: '500',
-      lineHeight: '1.5',
+      // Three lines have to fit in the sky at any size.
+      lineHeight: TEXT_SCALE > 1 ? '1.3' : '1.5',
       textAlign: 'center',
       // Two shadows: a tight one for edge contrast and a wide soft one that
       // does the work when the line falls over a bright sky.
@@ -537,7 +539,10 @@ export class Hud {
         boxSizing: 'border-box',
         borderRadius: '26px',
         boxShadow: '0 2px 14px rgba(20, 14, 18, 0.5)',
-        fontSize: '17px',
+        textAlign: 'center',
+        padding: '0 8px',
+        fontSize: type(17),
+        lineHeight: '1.15',
         fontWeight: '600',
         opacity: '0',
         transition: 'opacity 500ms ease',
@@ -965,7 +970,7 @@ export class Hud {
       opacity: '0',
       transition: 'opacity 500ms ease',
       zIndex: '4',
-      font: `400 17px/1.55 ${BOOK_FACE}`,
+      font: `400 ${type(17)}/1.55 ${BOOK_FACE}`,
       textAlign: 'center',
       padding: '0 24px',
     });
@@ -1009,7 +1014,7 @@ export class Hud {
     }
 
     const rows: HTMLElement[] = [];
-    const title = element('div', { fontSize: '24px', color: INK, textShadow: shadow });
+    const title = element('div', { fontSize: type(24), color: INK, textShadow: shadow });
     title.textContent = options.title;
     rows.push(title);
     if (options.glyph) {
@@ -1030,7 +1035,7 @@ export class Hud {
     for (const [i, door] of (options.doors ?? []).entries()) {
       const row = element('div', {
         fontStyle: 'italic',
-        fontSize: i === 0 ? '20px' : '16px',
+        fontSize: type(i === 0 ? 20 : 16),
         color: i === 0 ? INK : INK_SOFT,
         textShadow: shadow,
         padding: '12px 26px',
@@ -1136,7 +1141,7 @@ export class Hud {
     const height = window.innerHeight || 0;
     // 17 even on a phone: this is the one thing in the game meant to be read
     // sitting still, and often aloud.
-    this.pageBox.style.fontSize = `${this.chrome.compact ? 17 : 18}px`;
+    this.pageBox.style.fontSize = type(this.chrome.compact ? 17 : 18);
     this.pageBox.style.lineHeight = '1.35';
     place(this.campDoor, campDoorBox(this.chrome, this.offered !== null));
     place(this.campOffer, campOfferBox(this.chrome));
@@ -1161,7 +1166,12 @@ export class Hud {
       const rank = (row: HTMLElement) => (row.dataset.kept === 'found' ? 2 : row.dataset.kept === 'gift' ? 1 : 0);
       const inOrder = this.pageMoments.slice().sort((a, b) => rank(a) - rank(b));
       inOrder.slice(0, -1).forEach(hide);
-      if (!fits()) this.pageBox.style.fontSize = '15px';
+      // Somebody who asked for big words gets fewer of them, not smaller ones.
+      if (TEXT_SCALE > 1) [...rest, ...inOrder.slice(-1)].forEach(hide);
+      // Big type comes down only as far as it must.
+      for (let px = Math.max(15, Math.ceil(17 * TEXT_SCALE) - 2); px >= 15 && !fits(); px--) {
+        this.pageBox.style.fontSize = `${px}px`;
+      }
       const last = inOrder.slice(-1);
       // A gift or a find is worth more tonight than being told, again, that
       // stopping is safe.
@@ -1226,8 +1236,8 @@ export class Hud {
       position: 'absolute',
       top: '100%',
       left: '50%',
-      width: '132px',
-      marginLeft: '-66px',
+      width: type(132),
+      marginLeft: `-${type(66)}`,
       padding: '10px 0 12px',
       display: 'flex',
       flexDirection: 'column',
@@ -1235,7 +1245,7 @@ export class Hud {
       background: 'radial-gradient(50% 50% at 50% 50%, rgba(44, 30, 30, 0.78) 0%, rgba(44, 30, 30, 0.6) 55%, rgba(44, 30, 30, 0) 100%)',
       fontStyle: 'italic',
       fontWeight: '500',
-      fontSize: '15px',
+      fontSize: type(15),
       lineHeight: '1.3',
       textAlign: 'center',
       textShadow: '0 1px 2px rgba(20, 14, 18, 0.85)',
@@ -1361,7 +1371,7 @@ export class Hud {
     const insets = this.readInsets();
     const width = window.innerWidth || 0;
     const height = window.innerHeight || 0;
-    this.chrome = hudChrome({ width, height, insets });
+    this.chrome = hudChrome({ width, height, insets, text: TEXT_SCALE });
 
     place(this.coinsBox, this.chrome.coins);
     place(this.instrumentBox, this.chrome.instrument);
@@ -1370,10 +1380,10 @@ export class Hud {
     place(this.journalBox, this.chrome.journal);
 
     const scale = this.chrome.compact ? 0.88 : 1;
-    this.coinsBox.style.fontSize = `${Math.round(20 * scale)}px`;
+    this.coinsBox.style.fontSize = type(Math.round(20 * scale));
     // The caption shrinks less than the chrome: corners can afford 0.88,
     // but the one line of prose the game speaks is read at arm's length.
-    this.journalLine.style.fontSize = `${Math.round(17 * (this.chrome.compact ? 0.94 : 1))}px`;
+    this.journalLine.style.fontSize = type(Math.round(17 * (this.chrome.compact ? 0.94 : 1)));
     this.menuPage.layout(this.chrome);
     this.sign?.layout(this.chrome);
     this.layoutPage();
@@ -1556,7 +1566,7 @@ export class Hud {
     const row = menuRow(entry.name, { now: entry.id === this.pinnedSongId });
     row.setAttribute('aria-label', entry.keyName ? `${entry.name}, in ${entry.keyName}` : entry.name);
     const after = (text: string) => {
-      const span = element('span', { flex: '0 0 auto', marginLeft: '8px', fontSize: '15px', color: PAGE_INK_SOFT });
+      const span = element('span', { flex: '0 0 auto', marginLeft: '8px', fontSize: type(15), color: PAGE_INK_SOFT });
       span.textContent = text;
       row.appendChild(span);
     };

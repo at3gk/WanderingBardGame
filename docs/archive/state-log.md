@@ -1,4 +1,4 @@
-# STATE log, runs 1-440 (archive)
+# STATE log, runs 1-441 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,16 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 441** (2026-12-24, area: onboarding). **M22: a meeting without reading.** A
+meeting held the bard up to 16 s beside some twenty words. Now 5 to 7 s and 12 words,
+with the full telling kept for the fire. All 36 gifts are drawn. *Found:* a tap still
+in rhythm walked past a meeting or a view at once, so many were never seen: now
+ignored for 1.4 s, or 2.4 s with a gift. *Found:* a gift was never written down; now
+it is, and its picture outlasts plain moments on a small page. *Why drawn flat, not in
+the world:* a pear at that distance is a few pixels. *Checked:* `meeting-gift.mjs`,
+camp page, busk end, all at phone size.
+*Not known:* whether a child knows a gift by its picture; whether 5 s feels short.
 
 **Run 440** (2026-12-24, area: performance). **M12: cool and steady, the code half.**
 The game drew as often as the screen asked: twice the heat on a 120 Hz phone, and

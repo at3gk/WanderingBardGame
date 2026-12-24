@@ -13,6 +13,7 @@
  * the game plays it back in its own rhythm and goes back to the fire.
  */
 
+import { TEXT_SCALE, type } from './textScale';
 import {
   FREE_PLAY_HIGH_STEP,
   FREE_PLAY_LOW_STEP,
@@ -101,7 +102,7 @@ export class FireLineScreen {
       // Thin enough that the fire still glows behind it.
       background: 'rgba(24, 15, 20, 0.88)',
       touchAction: 'none',
-      font: `400 17px/1.35 ${BOOK_FACE}`,
+      font: `400 ${type(17)}/1.35 ${BOOK_FACE}`,
       color: INK,
       userSelect: 'none',
       WebkitUserSelect: 'none',
@@ -131,7 +132,7 @@ export class FireLineScreen {
       { duration: 1100, iterations: Infinity, easing: 'ease-out' },
     );
     this.name = box({
-      fontSize: '20px',
+      fontSize: type(20),
       transform: 'translate(-50%, -50%)',
       opacity: '0',
       transition: 'opacity 160ms ease',
@@ -146,7 +147,7 @@ export class FireLineScreen {
       textAlign: 'center',
       pointerEvents: 'none',
     });
-    this.title = plain({ fontStyle: 'italic', fontSize: '16px', opacity: '0.85' });
+    this.title = plain({ fontStyle: 'italic', fontSize: type(16), opacity: '0.85' });
     this.title.textContent = opts.song.title;
     this.disc = plain({
       width: `${DISC}px`,
@@ -228,7 +229,7 @@ export class FireLineScreen {
     });
     this.staff = short
       ? freePlayStaff(height, safe.top + 12, foot + 12)
-      : freePlayStaff(height, safe.top + 152, foot + BUTTON + 44);
+      : freePlayStaff(height, safe.top + 152 + Math.round((TEXT_SCALE - 1) * 46), foot + BUTTON + 44);
     this.drawStaff();
     this.render();
   }

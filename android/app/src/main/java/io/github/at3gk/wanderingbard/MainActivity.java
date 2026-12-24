@@ -17,11 +17,12 @@ import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 /**
- * The web view, plus four things a web page cannot do on Android: hear the
+ * The web view, plus five things a web page cannot do on Android: hear the
  * back button, know that sound should stop (headphones pulled out, a call
- * answered over the game), save at once, and tick under the thumb. The first two only call the game,
+ * answered over the game), save at once, tick under the thumb, and learn
+ * how big the phone's owner likes their words. The first two only call the game,
  * which decides (`bard.back`, `bard.hush` in src/main.ts); the others are
- * explained in src/core/appShelf.ts and touchTick.ts. No permissions are needed.
+ * explained in src/core/appShelf.ts, touchTick.ts and src/ui/textScale.ts. No permissions are needed.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -69,6 +70,21 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    /** `window.BardText` in the game (src/ui/textScale.ts): the phone's font size. */
+    private static class Text {
+
+        private final float size;
+
+        Text(float size) {
+            this.size = size;
+        }
+
+        @JavascriptInterface
+        public float scale() {
+            return size;
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -82,6 +98,11 @@ public class MainActivity extends BridgeActivity {
             View web = bridge.getWebView();
             bridge.getWebView().addJavascriptInterface(new Shelf(getApplicationContext()), "BardShelf");
             bridge.getWebView().addJavascriptInterface(new Touch(web), "BardTouch");
+            // The game makes room for bigger words itself. Left alone, the web
+            // view enlarges them after the page is laid out and they spill.
+            bridge.getWebView().getSettings().setTextZoom(100);
+            float size = getResources().getConfiguration().fontScale;
+            bridge.getWebView().addJavascriptInterface(new Text(size), "BardText");
         }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
