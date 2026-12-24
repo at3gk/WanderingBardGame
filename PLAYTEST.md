@@ -18,8 +18,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Big words** — in the phone's settings turn Font size to its largest, then
   open the game. Are the songbook and the fire's page bigger, with nothing cut
   off? (run 443)
-- [ ] **The new staff** (run 427). Held upright, can you read the letters at
-  arm's length? Does your thumb cover notes that are still coming?
+- [ ] **The new staff** (runs 427, 444). Held upright, can you read the letters at
+  arm's length? In sunlight too? Is the paper too bright on a night road? Does your thumb cover notes that are still coming?
 - [ ] **The first note** (run 428). Hand the phone to someone new and say
   nothing. Do they tap within a few seconds? Do they see that each note wants
   a tap, or do they only tap once and wait?

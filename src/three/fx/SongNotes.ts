@@ -1088,6 +1088,17 @@ const FLAT_SIGNATURE_ARC_M = -0.54;
 const FLAT_FAR_FADE_START = 0.88;
 /** The same on the left, where a key signature has to stand on whole lines. */
 const FLAT_NEAR_FADE_SHARE = 0.2;
+/**
+ * The flat staff's own paper (run 444). `PAPER_ALPHA` and `PAPER_FLOOR_SHARE`
+ * were tuned for the lane that stands in the world, where a strong paper is a
+ * slab across the view. On an upright phone they left dark heads on dark road:
+ * a coming note stood at 1.1 (night) to 2.6 (noon) to 1 against its paper, and
+ * the first thing a new player sees is a dawn. Here the staff is what is being read, so
+ * its paper is nearly solid and lit as the notes are. A floor at every hour:
+ * `tools/staff-contrast.mjs`.
+ */
+const FLAT_PAPER_ALPHA = 0.8;
+const FLAT_PAPER_FLOOR_SHARE = 1;
 
 /** How many points the lane's path is sampled at. */
 const PATH_SAMPLES = 30;
@@ -1817,6 +1828,7 @@ export class SongNotes {
       this.uFlat.value = flat ? 1 : 0;
       // Nothing in the world may cover the staff the player is reading.
       for (const m of [this.ribbonMaterial, this.glyphMaterial, this.sparkMaterial, this.ringMaterial]) m.depthTest = !flat;
+      this.ribbonMaterial.uniforms.uFloorShare.value = flat ? FLAT_PAPER_FLOOR_SHARE : PAPER_FLOOR_SHARE;
       this.glyphMaterial.uniforms.uMakeup.value = flat ? 0 : GLYPH_DEPTH_MAKEUP;
       this.glyphMaterial.uniforms.uFront.value = flat ? 0 : GLYPH_FRONT_M;
       this.sparkBirth.array.fill(-1000);
@@ -2102,6 +2114,7 @@ export class SongNotes {
       this.flat ? this.flat.tailM : this.signature.length > 0 ? SIGNATURE_TAIL_M : TAIL_M,
       this.flat ? FLAT_FAR_FADE_START : FAR_FADE_START,
       this.flat ? FLAT_NEAR_FADE_SHARE : NEAR_FADE_SHARE,
+      this.flat ? FLAT_PAPER_ALPHA : PAPER_ALPHA,
     );
     this.rows = layout.rows;
     this.cols = layout.cols;
@@ -2646,6 +2659,7 @@ export function ribbonLayout(
   tailM: number = TAIL_M,
   farFadeStart: number = FAR_FADE_START,
   nearFadeShare: number = NEAR_FADE_SHARE,
+  paperAlpha: number = PAPER_ALPHA,
 ): RibbonLayout {
   const inkHalf = LINE_HALF_STEPS;
   const soft = INK_SOFT_STEPS;
@@ -2727,7 +2741,7 @@ export function ribbonLayout(
     rows,
     cols,
     ink,
-    alpha: (r, c) => (ink(r, c) ? INK_ALPHA : PAPER_ALPHA) * fadeV(rows[r]) * fadeU(cols[c]),
+    alpha: (r, c) => (ink(r, c) ? INK_ALPHA : paperAlpha) * fadeV(rows[r]) * fadeU(cols[c]),
   };
 }
 
@@ -2861,7 +2875,7 @@ export function flatEnvelope(progress: number): { alpha: number; scale: number }
   const p = Math.min(progress, 1);
   const urgency = smoothstep(URGENCY_START, URGENCY_END, p);
   return {
-    alpha: smoothstep(0, 0.12, p) * (0.72 + 0.28 * urgency),
+    alpha: smoothstep(0, 0.12, p) * (0.9 + 0.1 * urgency),
     scale: 1 + (ARRIVAL_SWELL - 1) * urgency,
   };
 }
