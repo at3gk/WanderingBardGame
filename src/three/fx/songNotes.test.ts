@@ -27,6 +27,8 @@ import {
   FLOOR_WARMTH,
   PAINTERLY_CONSTANTS,
   cellFor,
+  flatEnvelope,
+  flatStaff,
   glyphEnvelope,
   ledgerOffsetsForCell,
   headHalfSteps,
@@ -34,9 +36,11 @@ import {
   laneSpan,
   painterlyConstant,
   paperBottomClearanceM,
+  paintOrder,
   paperEdges,
   ribbonLayout,
   sideEase,
+  signatureArcM,
   unitLuminance,
 } from './SongNotes';
 import { createPainterlyGlobals, createPainterlyMaterial } from '../painterly';
@@ -666,3 +670,91 @@ describe('ledger lines in the note atlas (run 310)', () => {
 function needsLedgerStep(step: number): boolean {
   return step <= 0 || step >= 12;
 }
+
+describe('the flat staff on a phone held upright (run 427)', () => {
+  const PHONES = [
+    [360, 740],
+    [390, 844],
+    [412, 915],
+    [320, 568],
+    [820, 1180],
+  ] as const;
+
+  it('is for tall frames only', () => {
+    expect(flatStaff(844 / 390, 50)).toBeNull();
+    expect(flatStaff(1024 / 768, 50)).toBeNull();
+    for (const [w, h] of PHONES) expect(flatStaff(w / h, 60)).not.toBeNull();
+  });
+
+  it('keeps staff lines at least 10 px apart, whatever the lens', () => {
+    for (const [w, h] of PHONES) {
+      for (const fov of [40, 60, 75]) {
+        const f = flatStaff(w / h, fov)!;
+        const pxPerM = h / (2 * f.depth * Math.tan((fov * Math.PI) / 360));
+        // STEP_M, through the one exported number that carries it.
+        expect(f.stepShare * h * 2).toBeGreaterThanOrEqual(10);
+        expect((f.stepShare * h) / pxPerM).toBeCloseTo(0.082, 5);
+      }
+    }
+  });
+
+  it('keeps every note either book writes in the lower half, clear of the corner buttons', () => {
+    for (const [w, h] of PHONES) {
+      const f = flatStaff(w / h, 60)!;
+      const step = f.stepShare * h;
+      const middle = h / 2 - (f.middleY * step) / 0.082;
+      for (const song of [...SONGS, ...BOOK_TWO_SONGS]) {
+        const key = songKey(song);
+        for (const note of song.notes) {
+          if (note.semitone === null || note.semitone === undefined) continue;
+          const at = key ? spellInKey(note.semitone, key).step : staffStepAt(note.semitone);
+          if (at === null) continue;
+          const y = middle - (at - 6) * step;
+          expect(y - step).toBeGreaterThan(h / 2);
+          expect(y + step).toBeLessThan(h - 40);
+        }
+      }
+    }
+  });
+
+  it('never lets two heads touch, even in the fastest bar', () => {
+    let shortest = Infinity;
+    for (const song of [...SONGS, ...BOOK_TWO_SONGS]) {
+      for (const note of song.notes) shortest = Math.min(shortest, note.beats);
+    }
+    const fastest = Math.max(...INSTRUMENTS.map((i) => i.tempoFeel));
+    const gapMs = shortest * beatIntervalMs(BASE_BPM * fastest);
+    const headM = headHalfSteps() * 0.082 * 2 * (28 / 21) * flatEnvelope(1).scale;
+    for (const [w, h] of PHONES) {
+      for (const keyed of [false, true]) {
+        const f = flatStaff(w / h, 60, keyed)!;
+        expect((f.arcM * gapMs) / TRAVEL_TIME_MS).toBeGreaterThan(headM);
+      }
+    }
+  });
+
+  it('prints a signature in order from the left, on the paper', () => {
+    // Left on the flat staff is further before the barline.
+    for (let i = 1; i < 4; i++) {
+      expect(signatureArcM(i, 4, true)).toBeGreaterThan(signatureArcM(i - 1, 4, true));
+      expect(signatureArcM(i, 4, false)).toBeLessThan(signatureArcM(i - 1, 4, false));
+    }
+    const f = flatStaff(390 / 844, 60, true)!;
+    expect(-signatureArcM(0, 4, true)).toBeLessThan(f.tailM);
+  });
+
+  it('draws a head at its engraved size until it lands', () => {
+    for (let p = 0; p <= 0.45; p += 0.05) expect(flatEnvelope(p).scale).toBe(1);
+    expect(flatEnvelope(1).alpha).toBe(1);
+    expect(flatEnvelope(0.5).alpha).toBeGreaterThan(0.7);
+  });
+
+  it('draws the next note to tap last, over the ones behind it and the ones answered', () => {
+    const order = [
+      { state: 'struck', hitTimeMs: 0 },
+      { state: 'travelling', hitTimeMs: 300 },
+      { state: 'travelling', hitTimeMs: 600 },
+    ] as const;
+    expect([...order].sort(paintOrder).map((n) => n.hitTimeMs)).toEqual([0, 600, 300]);
+  });
+});

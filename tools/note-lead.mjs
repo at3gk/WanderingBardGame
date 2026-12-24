@@ -48,6 +48,7 @@ function probe(TRAVEL_MS) {
   /** Centre x and half-width of a full head `lead` ms before its beat, CSS px. */
   const at = (lead) => {
     n.pointOnLane(n.arcAt(1 - lead / TRAVEL_MS), v);
+    n.laneToWorld(v);
     const side = v.clone().addScaledVector(right, size / 2).project(camera).x;
     const x = v.project(camera).x;
     return { x: ((x + 1) / 2) * w, half: (Math.abs(side - x) / 2) * w };
@@ -64,7 +65,7 @@ function probe(TRAVEL_MS) {
     phase: stage.journey.phase,
     lead,
     run: Math.abs(at(lead).x - bar.x),
-    lane: n.builtLengthStep / 20,
+    lane: n.flat ? 1 : n.builtLengthStep / 20, // the flat staff is never shortened
     head: bar.half,
     bar: bar.x / w,
   };

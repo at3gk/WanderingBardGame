@@ -694,6 +694,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-23 (run 427) — **on a phone held upright the staff leaves the
+  world.** It lies flat across the lower third, barline at the left, notes
+  arriving from the right. The receding lane stays for wide screens. Given up:
+  notes coming down the road toward the bard, in portrait. Gained: level lines
+  25 px apart and notes that never touch, which the teaching rests on.
+
 - 2026-09-19 (runs 186-194, consolidated at 195) — **task 194 (the
   skylight-ambient-saturation gate) closes end to end, and a
   keyboard/screen-reader accessibility pass (tasks 195-197) ships and

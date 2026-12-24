@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **426**. Next first-time-player review: run **434**.
+Run counter: **427**. Next first-time-player review: run **434**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
@@ -11,7 +11,7 @@ handoff" mean that log.
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1691 tests; about 1.06 MB of JS.
+  practice, festival, Book Two. 1698 tests; about 1.06 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -19,9 +19,7 @@ handoff" mean that log.
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
 - Weakest things for a newcomer, found by playing run 424 at 390x844:
-  1. **The staff can't really be read on a phone** (M3): a slanted ribbon about
-     65 px wide, bending lines, notes covering each other, while the bottom
-     third of the screen is bare road.
+  1. ~~The staff can't really be read on a phone~~ (fixed in run 427).
   2. **A newcomer is told, not shown** (M4): 21 words over the trees from 5 s to
      14 s, and if they do nothing the notes flow past a bard who has stopped.
   3. **The first fire is too far and too quiet** (M7, M10): 13 minutes of perfect
@@ -29,9 +27,9 @@ handoff" mean that log.
 
 ## Next
 
-**M3, first piece: lay the staff out level, wide and low in portrait.** It is
-the weakest thing in the game and the teaching rests on it. Setup is finished,
-so the "no more than two runs in one area" rule counts from here.
+**M4: shown, not told.** The first note waits at the barline until tapped, and
+the 21-word instruction goes. The flat staff leaves room for it to be obvious.
+Core feel has had one run (427), so another area is the better pick anyway.
 
 ## Needs human playtest
 
@@ -71,6 +69,11 @@ Whenever convenient, one minute:
 - `App.renderFrame` draws a still with no history. Tools rely on that.
 
 **Camera and staff**
+- Two staves (run 427). A frame narrower than 0.9 of its height gets the
+  **flat staff** (`flatStaff` in `SongNotes.ts`): camera space, level, barline
+  at the left, notes from the right, always drawn over the world. Wider frames
+  keep the lane in the world, and the camera and lane notes below are about
+  that one. Tools must pass lane points through `notes.laneToWorld`.
 - Portrait is a different shot, not a narrower one. A mood without its own
   `tall` entry in `CameraRig.ts` has its `side` halved, which has broken the
   camp, meetings and the busk in turn.
@@ -139,6 +142,20 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 427** (2026-12-23, area: core feel). **M3: a staff you can read on a
+phone.** Upright, the staff now lies flat across the lower third: lines 25 px
+apart at 390 wide (was a bent ribbon 65 px across), letters about 17 px, heads
+at least twice as far apart as they need in play (`headgap.mjs` 2.18, was 0.40),
+and notes run left to right in reading order. *Why camera space:* a lane in the
+world has to recede, and receding is what bent the lines and stacked the heads.
+*Decided:* the barline is on the left, so what comes next is on the right as in
+print; the strip under the staff is left for the thumb; heads stay one size
+until they land. `paintOrder` came over from the stranded branch. Landscape is
+unchanged. *Seen:* a minute of play, 360x740, a busk, a tune in three sharps,
+turning the phone. *Known:* his boots stand behind the top of the staff; a note
+is wholly on screen 1560 ms before its beat (was 1800). *Not known:* whether a
+real thumb hides coming notes (PLAYTEST).
+
 **Run 426** (2026-12-23, area: setup). **Setup step 3: an Android app to
 install.** Capacitor wraps the same game; Actions builds a debug APK and opens
 it on an emulator (`tools/android-smoke.mjs`). On the emulator
@@ -175,7 +192,3 @@ material: crowns are leaves, trunks bark, iron iron.
 
 **Run 422** (2026-12-23, area: art). Shadows meet the feet that cast them; 25%
 fewer draws a frame.
-
-**Run 421** (2026-12-23, area: art). Physically based rendering and the post
-chain. In software rendering, a frame costs about 1.4x (low) to 1.6x (medium)
-what it did.

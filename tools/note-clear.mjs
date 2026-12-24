@@ -89,6 +89,8 @@ async function probe({ FRAMES, LAST_STEP, SWELL }) {
     });
     const centre = new V3();
     n.pointOnLane(0, centre);
+    const own = centre.clone();
+    n.laneToWorld(centre);
     const right = new V3().setFromMatrixColumn(camera.matrixWorld, 0);
     const size = n.glyphMaterial.uniforms.uSize.value;
     const c0 = px(centre.clone());
@@ -101,7 +103,7 @@ async function probe({ FRAMES, LAST_STEP, SWELL }) {
     const ry = rx * (21 / 28);
     const stepM = 0.082 * n.notationScale; // STEP_M
     for (let step = 0; step <= LAST_STEP; step++) {
-      const c = px(new V3(centre.x, centre.y + (step - 6) * stepM, centre.z));
+      const c = px(n.laneToWorld(new V3(own.x, own.y + (step - 6) * stepM, own.z)));
       for (const [t, tag] of tris) {
         // In units of the head's own ellipse, so its edge is at 1.
         const d = triDist(t.map((p) => [(p[0] - c[0]) / rx, (p[1] - c[1]) / ry]));
@@ -114,9 +116,9 @@ async function probe({ FRAMES, LAST_STEP, SWELL }) {
     Object.assign(out, { head: rx * 2, bar: c0[0] / w });
   }
   const p = new V3(); n.pointAt(0.6, p);
-  const b = new V3(); n.pointOnLane(0, b);
+  const b = new V3(); n.pointOnLane(0, b); n.laneToWorld(b);
   const side = Math.hypot(b.x - p.x, b.z - p.z);
-  return { ...out, touched: [...out.touched].sort((a, b) => a - b), side, lane: n.builtLengthStep / 20 };
+  return { ...out, touched: [...out.touched].sort((a, b) => a - b), side, lane: n.flat ? 1 : n.builtLengthStep / 20 };
 }
 
 const browser = await launch();

@@ -137,6 +137,13 @@
  *   place this arrangement is strictly better than running the shared
  *   material.
  *
+ * **On a phone held upright it is not in the world at all** (run 427). Every
+ * argument above is about a wide frame. In a tall one the receding lane came
+ * out 65 px wide with bent rules and heads on top of each other, over a
+ * bottom third of bare road. There the staff is laid flat to the glass
+ * instead, level and wide under the bard, with the barline on the left and
+ * the notes coming from the right, the way music is read. See `flatStaff`.
+ *
  * Nothing here flashes and nothing shakes. A hit blooms and scatters in the
  * instrument's colour along its own `noteMotion`; a miss softens toward paper
  * and fades. There is no red anywhere in this file, and there is not going to
@@ -1047,6 +1054,37 @@ const MOTION_INDEX: Record<Instrument['noteMotion'], number> = {
   cascade: 3,
 };
 
+/**
+ * The flat staff: what a tall frame gets instead of the lane in the world.
+ *
+ * It lives in the camera's own space, so it is level and still whatever the
+ * camera does. It stands at the depth where one `STEP_M` covers the wanted
+ * share of the frame, which keeps every other size in this file (heads, ink,
+ * sparks, drift) meaning what it already means.
+ *
+ * - A step is 3.2 per cent of the width: 12.5 px on a 390-wide phone, so
+ *   lines are 25 px apart and a letter about 17 px tall. A squarer frame is
+ *   held by its height instead, or the staff would climb the bard.
+ * - The middle line sits 76.5 per cent down: under the bard's boots, above
+ *   the corner buttons, with a strip below it for the thumb.
+ * - The barline sits a quarter of the way in. A key signature needs the room
+ *   on its left, so a keyed tune moves it to 38 per cent.
+ */
+const FLAT_ASPECT_MAX = 0.9;
+const FLAT_STEP_OF_WIDTH = 0.032;
+const FLAT_STEP_OF_HEIGHT = 0.0158;
+const FLAT_MIDDLE_DOWN = 0.765;
+const FLAT_BAR_ACROSS = 0.25;
+const FLAT_BAR_ACROSS_KEYED = 0.38;
+/** How far past the right edge a note is born, so it slides in rather than pops. */
+const FLAT_BORN_PAST_M = 0.16;
+/** The signature's last mark: clear of a gone-by note, and room for four in all. */
+const FLAT_SIGNATURE_ARC_M = -0.54;
+/** Nothing recedes here, so the paper holds its strength almost to the edge. */
+const FLAT_FAR_FADE_START = 0.88;
+/** The same on the left, where a key signature has to stand on whole lines. */
+const FLAT_NEAR_FADE_SHARE = 0.2;
+
 /** How many points the lane's path is sampled at. */
 const PATH_SAMPLES = 30;
 /** How far past the barline, as a share of `LANE_LENGTH_M`, the path is sampled. */
@@ -1171,6 +1209,8 @@ export class SongNotes {
   /** Where in `beats` the visible window starts. Only ever moves forward. */
   private cursor = 0;
   private readonly live = new Map<number, LiveNote>();
+  /** `live` in the order it is drawn, bottom first. See `paintOrder`. */
+  private readonly painted: LiveNote[] = [];
 
   private readonly road: RoadSampler;
 
@@ -1207,7 +1247,9 @@ export class SongNotes {
    */
   private notationScale = 1;
   private viewportPx = NOTATION_REFERENCE_PX;
-  /** World height of the middle line. One value: the staff has to be level. */
+  /** The flat staff this frame uses, or null for the lane in the world. */
+  private flat: FlatStaff | null = null;
+  /** Height of the middle line. One value: the staff has to be level. */
   private middleY = LANE_LIFT_M;
 
   private readonly scratch = new Vector3();
@@ -1237,6 +1279,8 @@ export class SongNotes {
    * cheaper than threading a camera through the whole stage.
    */
   private camera: PerspectiveCamera | null = null;
+  /** 1 while positions are in the camera's space (`flat`). All three materials share it. */
+  private readonly uFlat: IUniform<number> = { value: 0 };
   private lightSought = false;
 
   constructor(options: SongNotesOptions) {
@@ -1278,6 +1322,7 @@ export class SongNotes {
         uTierDepth: { value: this.painterly.FG_TIER_DEPTH },
         uTierNear: { value: this.painterly.FG_TIER_NEAR_M },
         uTierFar: { value: this.painterly.FG_TIER_FAR_M },
+        uFlat: this.uFlat,
       },
       vertexShader: RIBBON_VERTEX,
       fragmentShader: RIBBON_FRAGMENT,
@@ -1352,6 +1397,7 @@ export class SongNotes {
         uTierDepth: { value: this.painterly.FG_TIER_DEPTH },
         uTierNear: { value: this.painterly.FG_TIER_NEAR_M },
         uTierFar: { value: this.painterly.FG_TIER_FAR_M },
+        uFlat: this.uFlat,
         uFront: { value: GLYPH_FRONT_M },
         uNearDepth: { value: 6 },
         uMakeup: { value: GLYPH_DEPTH_MAKEUP },
@@ -1398,6 +1444,7 @@ export class SongNotes {
         uColor: { value: new Color(0xc98a4b) },
         uAccent: { value: new Color(0xf2c98a) },
         uMotion: { value: 2 },
+        uFlat: this.uFlat,
       },
       vertexShader: SPARK_VERTEX,
       fragmentShader: SPARK_FRAGMENT,
@@ -1436,6 +1483,19 @@ export class SongNotes {
   /** Where the travelling heads should settle, 0..1. See `headTarget`. */
   setHeadsAlpha(target: number): void {
     this.headTarget = Math.min(1, Math.max(0, Number.isFinite(target) ? target : 1));
+  }
+
+  /** The camera this will be drawn for, so the first frame is already laid out for it. */
+  setCamera(camera: PerspectiveCamera): void {
+    this.camera = camera;
+  }
+
+  /**
+   * A point from this object's own space to the world's. They are the same
+   * space except on the flat staff. The headless checks measure through it.
+   */
+  laneToWorld(point: Vector3): Vector3 {
+    return this.flat && this.camera ? point.applyMatrix4(this.camera.matrixWorld) : point;
   }
 
   /**
@@ -1601,6 +1661,17 @@ export class SongNotes {
    * dip, which is what a floating thing does.
    */
   private samplePath(): void {
+    this.chooseShape();
+    if (this.flat) {
+      const { barX, middleY, depth } = this.flat;
+      this.middleY = middleY;
+      for (let i = 0; i < PATH_SAMPLES; i++) {
+        this.pathArc[i] = this.laneArcM * pathT(i);
+        this.pathX[i] = barX + this.pathArc[i];
+        this.pathZ[i] = -depth;
+      }
+      return;
+    }
     this.fitScreen();
     const fan = this.fanShare();
     const nearSide = SIDE_NEAR_M * (NEAR_FAN_FLOOR + (1 - NEAR_FAN_FLOOR) * fan);
@@ -1670,6 +1741,37 @@ export class SongNotes {
     // a gone-by note somewhere to rest.
     const zero = arcAtT(this.pathArc, 0);
     for (let i = 0; i < PATH_SAMPLES; i++) this.pathArc[i] -= zero;
+  }
+
+  /**
+   * Flat staff or lane in the world, by the shape of the frame. Turning the
+   * phone switches live; sparks still in the air are put out, because their
+   * positions belong to the space they were born in.
+   */
+  private chooseShape(): void {
+    const camera = this.camera;
+    const was = this.flat;
+    this.flat = camera ? flatStaff(camera.aspect, camera.fov, this.signature.length > 0) : null;
+    if (this.flat) {
+      if (was && Math.abs(was.arcM - this.flat.arcM) < 1e-4 && was.tailM === this.flat.tailM) return;
+      this.laneArcM = this.flat.arcM;
+      this.notationScale = 1;
+      this.glyphMaterial.uniforms.uSize.value = glyphWorldSize();
+    } else {
+      if (!was) return;
+      this.laneArcM = arcForLength(this.laneLengthM);
+    }
+    if (!was !== !this.flat) {
+      const flat = this.flat !== null;
+      this.uFlat.value = flat ? 1 : 0;
+      // Nothing in the world may cover the staff the player is reading.
+      for (const m of [this.ribbonMaterial, this.glyphMaterial, this.sparkMaterial]) m.depthTest = !flat;
+      this.glyphMaterial.uniforms.uMakeup.value = flat ? 0 : GLYPH_DEPTH_MAKEUP;
+      this.glyphMaterial.uniforms.uFront.value = flat ? 0 : GLYPH_FRONT_M;
+      this.sparkBirth.array.fill(-1000);
+      this.sparkBirth.needsUpdate = true;
+    }
+    this.buildRibbon();
   }
 
   /**
@@ -1946,7 +2048,9 @@ export class SongNotes {
       this.printedLow,
       this.printedHigh,
       this.laneArcM,
-      this.signature.length > 0 ? SIGNATURE_TAIL_M : TAIL_M,
+      this.flat ? this.flat.tailM : this.signature.length > 0 ? SIGNATURE_TAIL_M : TAIL_M,
+      this.flat ? FLAT_FAR_FADE_START : FAR_FADE_START,
+      this.flat ? FLAT_NEAR_FADE_SHARE : NEAR_FADE_SHARE,
     );
     this.rows = layout.rows;
     this.cols = layout.cols;
@@ -2055,7 +2159,9 @@ export class SongNotes {
     const faceZ = -fx / flen;
 
     const sun = g.uSunDirection.value;
-    const ndl = faceX * sun.x + faceZ * sun.z;
+    // The flat staff faces the reader, not the sun, and is lit the same
+    // whichever way the road turns.
+    const ndl = this.flat ? 0 : faceX * sun.x + faceZ * sun.z;
     const lit = ndl * 0.5 + 0.5;
     const soft = 0.09;
     const sunAmount =
@@ -2077,7 +2183,7 @@ export class SongNotes {
 
     // Where a note at the barline stands, so the glyphs' depth make-up has
     // something to be measured against. See `GLYPH_DEPTH_MAKEUP`.
-    if (this.camera) {
+    if (this.camera && !this.flat) {
       this.pointOnLane(0, this.scratchB);
       this.glyphMaterial.uniforms.uNearDepth.value = Math.max(
         1,
@@ -2126,7 +2232,7 @@ export class SongNotes {
     // one mark on the paper that is true for every note at once. Fixed on
     // the paper's tail, staggered in entry order like a printed signature.
     for (const [order, mark] of this.signature.entries()) {
-      this.pointOnLane(SIGNATURE_ARC_M - order * SIGNATURE_STAGGER_M, this.scratchB);
+      this.pointOnLane(signatureArcM(order, this.signature.length, this.flat !== null), this.scratchB);
       pos[i * 3] = this.scratchB.x;
       pos[i * 3 + 1] = this.middleY + (mark.step - MIDDLE_STEP) * STEP_M * this.notationScale;
       pos[i * 3 + 2] = this.scratchB.z;
@@ -2139,7 +2245,10 @@ export class SongNotes {
       i++;
     }
 
-    for (const note of this.live.values()) {
+    this.painted.length = 0;
+    this.painted.push(...this.live.values());
+    this.painted.sort(paintOrder);
+    for (const note of this.painted) {
       if (i >= TOTAL_GLYPHS) break;
 
       const progress = scrollProgress(note, nowMs, TRAVEL_TIME_MS);
@@ -2151,7 +2260,7 @@ export class SongNotes {
       // Born small and dim, readable through the runway, boldest at the
       // barline. The envelope is a pure function so the test can pin its
       // shape — see `glyphEnvelope` for why each piece exists.
-      const env = glyphEnvelope(progress);
+      const env = this.flat ? flatEnvelope(progress) : glyphEnvelope(progress);
       let a = env.alpha;
       let scaleMul = env.scale;
       let paleness = 0;
@@ -2473,6 +2582,8 @@ export function ribbonLayout(
   // The paper's tail past the barline. TAIL_M ordinarily; a keyed song's
   // paper extends to carry its signature (SIGNATURE_TAIL_M) — task 165.
   tailM: number = TAIL_M,
+  farFadeStart: number = FAR_FADE_START,
+  nearFadeShare: number = NEAR_FADE_SHARE,
 ): RibbonLayout {
   const inkHalf = LINE_HALF_STEPS;
   const soft = INK_SOFT_STEPS;
@@ -2520,6 +2631,7 @@ export function ribbonLayout(
   // A couple more through the tail, for the near dissolve.
   colSet.add(-tailM * 0.62);
   colSet.add(-tailM * 0.3);
+  if (nearFadeShare < 0.38) colSet.add(-tailM * (1 - nearFadeShare));
   const cols = [...colSet].sort((a, b) => a - b);
 
   // Slack on the band tests, because the rows and columns are *placed* at
@@ -2538,8 +2650,8 @@ export function ribbonLayout(
   };
   /** How present the paper is at an arc distance from the barline. */
   const fadeU = (arc: number): number => {
-    const near = smoothstep(-tailM, -tailM * (1 - NEAR_FADE_SHARE), arc);
-    const far = 1 - smoothstep(laneArcM * FAR_FADE_START, laneArcM, arc);
+    const near = smoothstep(-tailM, -tailM * (1 - nearFadeShare), arc);
+    const far = 1 - smoothstep(laneArcM * farFadeStart, laneArcM, arc);
     return near * far;
   };
   const ink = (r: number, c: number): boolean => {
@@ -2633,6 +2745,78 @@ export function glyphEnvelope(progress: number): { alpha: number; scale: number 
     alpha: born * (CRUISE_INK + (1 - CRUISE_INK) * urgency),
     scale: (SPAWN_SCALE + (1 - SPAWN_SCALE) * grown) * (1 + (ARRIVAL_SWELL - 1) * urgency),
   };
+}
+
+/**
+ * Where a signature's mark stands, in metres of arc from the barline. The
+ * first mark is always the leftmost, as printed: past the barline the lane in
+ * the world runs right on the screen, and the flat staff runs left.
+ */
+export function signatureArcM(order: number, count: number, flat: boolean): number {
+  if (!flat) return SIGNATURE_ARC_M - order * SIGNATURE_STAGGER_M;
+  return FLAT_SIGNATURE_ARC_M - (count - 1 - order) * SIGNATURE_STAGGER_M;
+}
+
+/** Where the flat staff lies, in the camera's own space, in metres. */
+export interface FlatStaff {
+  /** Distance in front of the camera. */
+  depth: number;
+  /** The barline, right of the frame's centre. */
+  barX: number;
+  /** The middle line, up from the frame's centre. */
+  middleY: number;
+  /** From the barline to where a note is born, just past the right edge. */
+  arcM: number;
+  /** From the barline to the left edge, where the paper ends. */
+  tailM: number;
+  /** One diatonic step, as a share of the frame's height. */
+  stepShare: number;
+}
+
+/** The flat staff for a frame, or null when the frame is wide enough for the lane. */
+export function flatStaff(aspect: number, fovDeg: number, keyed = false): FlatStaff | null {
+  if (!(aspect > 0) || aspect > FLAT_ASPECT_MAX) return null;
+  const stepShare = Math.min(FLAT_STEP_OF_WIDTH * aspect, FLAT_STEP_OF_HEIGHT);
+  const height = STEP_M / stepShare;
+  const width = height * aspect;
+  const bar = keyed ? FLAT_BAR_ACROSS_KEYED : FLAT_BAR_ACROSS;
+  return {
+    depth: height / (2 * Math.tan((fovDeg * Math.PI) / 360)),
+    barX: (bar - 0.5) * width,
+    middleY: (0.5 - FLAT_MIDDLE_DOWN) * height,
+    arcM: (1 - bar) * width + FLAT_BORN_PAST_M,
+    tailM: bar * width,
+    stepShare,
+  };
+}
+
+/**
+ * `glyphEnvelope` for the flat staff. No perspective shrinks a far note here,
+ * so it is drawn at its engraved size all the way and only swells as it
+ * lands: a head that changed size would not sit in its space.
+ */
+export function flatEnvelope(progress: number): { alpha: number; scale: number } {
+  const p = Math.min(progress, 1);
+  const urgency = smoothstep(URGENCY_START, URGENCY_END, p);
+  return {
+    alpha: smoothstep(0, 0.12, p) * (0.72 + 0.28 * urgency),
+    scale: 1 + (ARRIVAL_SWELL - 1) * urgency,
+  };
+}
+
+/**
+ * Which of two notes is drawn first, and so underneath.
+ *
+ * The glyphs write no depth, so where two heads overlap the later one drawn
+ * wins. Notes already answered go to the bottom and the rest are drawn from
+ * the far end in: the next note to tap is always whole.
+ */
+export function paintOrder(
+  a: Pick<LiveNote, 'state' | 'hitTimeMs'>,
+  b: Pick<LiveNote, 'state' | 'hitTimeMs'>,
+): number {
+  const waiting = Number(a.state === 'travelling') - Number(b.state === 'travelling');
+  return waiting || b.hitTimeMs - a.hitTimeMs;
 }
 
 /**
@@ -3188,7 +3372,14 @@ vec3 laneLight(float depth, float floorShare) {
 }
 `;
 
+/** The flat staff is on the glass: nothing in the world stands before it. */
+const VISIBLE_CHUNK = /* glsl */ `
+uniform float uFlat;
+float staffVisible() { return uFlat > 0.5 ? 1.0 : notationVisible(); }
+`;
+
 const RIBBON_VERTEX = /* glsl */ `
+uniform float uFlat;
 attribute vec3 aColor;
 attribute float aAlpha;
 
@@ -3202,8 +3393,9 @@ void main() {
   vAlpha = aAlpha;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
-  vDepth = length(cameraPosition - world.xyz);
-  gl_Position = projectionMatrix * viewMatrix * world;
+  vec4 view = uFlat > 0.5 ? world : viewMatrix * world;
+  vDepth = length(view.xyz);
+  gl_Position = projectionMatrix * view;
 }
 `;
 
@@ -3217,6 +3409,7 @@ varying vec3 vWorld;
 
 ${LIGHT_CHUNK}
 ${NOTATION_CHUNK}
+${VISIBLE_CHUNK}
 
 void main() {
   if (vAlpha < 0.004) discard;
@@ -3230,7 +3423,7 @@ void main() {
   float paper = 1.0 - 0.07 * (tooth * 0.6 + toothB * 0.4);
 
   vec3 color = vColor * paper * laneLight(vDepth, uFloorShare);
-  gl_FragColor = vec4(color, vAlpha * notationVisible());
+  gl_FragColor = vec4(color, vAlpha * staffVisible());
 
   // The two chunks every other surface in this game ends with. Without them
   // this shader would be writing a linear-space colour straight into a
@@ -3253,6 +3446,7 @@ uniform float uSize;
 uniform float uFront;
 uniform float uNearDepth;
 uniform float uMakeup;
+uniform float uFlat;
 
 varying vec2 vQuad;
 varying vec2 vCell;
@@ -3267,7 +3461,8 @@ void main() {
   vAlpha = aAlpha;
   vPale = aPale;
   vLetter = aLetter;
-  vDepth = length(cameraPosition - aPos);
+  vec4 view = uFlat > 0.5 ? vec4(aPos, 1.0) : viewMatrix * vec4(aPos, 1.0);
+  vDepth = length(view.xyz);
 
   // Billboarded in view space from the view matrix's own basis, the same way
   // the particle fields do it: a lookAt per glyph would cost a matrix per
@@ -3285,7 +3480,6 @@ void main() {
   // A share of the perspective shrink is given back so a note at the far end
   // still carries a legible letter. See GLYPH_DEPTH_MAKEUP.
   float makeup = mix(1.0, max(vDepth, 0.001) / uNearDepth, uMakeup);
-  vec4 view = viewMatrix * vec4(aPos, 1.0);
   view.xy += position.xy * uSize * aScale * makeup;
   view.z += uFront;
   gl_Position = projectionMatrix * view;
@@ -3309,6 +3503,7 @@ varying float vLetter;
 
 ${LIGHT_CHUNK}
 ${NOTATION_CHUNK}
+${VISIBLE_CHUNK}
 
 void main() {
   if (vAlpha < 0.004) discard;
@@ -3333,7 +3528,7 @@ void main() {
   // The note takes the light falling on the paper it is printed on — the
   // whole floor, not the paper's share of it, because the pitch letter is
   // what has to stay readable and the paper is what has to belong.
-  gl_FragColor = vec4(color * laneLight(vDepth, 1.0), cover * vAlpha * notationVisible());
+  gl_FragColor = vec4(color * laneLight(vDepth, 1.0), cover * vAlpha * staffVisible());
 
   // The two chunks the rest of the world's surfaces end with, and the reason
   // a note could not be lit before they were here.
@@ -3361,6 +3556,7 @@ attribute float aKind;
 
 uniform float uNow;
 uniform float uMotion;
+uniform float uFlat;
 
 varying vec2 vQuad;
 varying float vAlpha;
@@ -3403,7 +3599,8 @@ void main() {
     vAlpha = alive * (1.0 - t) * (1.0 - t * 0.4);
   }
 
-  vec4 view = viewMatrix * vec4(aOrigin + offset, 1.0);
+  vec4 view = vec4(aOrigin + offset, 1.0);
+  if (uFlat < 0.5) view = viewMatrix * view;
   view.xy += position.xy * size;
   gl_Position = projectionMatrix * view;
 }
@@ -3411,6 +3608,7 @@ void main() {
 
 const SPARK_FRAGMENT = /* glsl */ `
 ${NOTATION_CHUNK}
+${VISIBLE_CHUNK}
 uniform vec3 uColor;
 uniform vec3 uAccent;
 
@@ -3424,6 +3622,6 @@ void main() {
   float halo = smoothstep(1.0, 0.2, d);
   float a = (core * core * 0.7 + halo * 0.3) * vAlpha;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(mix(uColor, uAccent, vTint), a * notationVisible());
+  gl_FragColor = vec4(mix(uColor, uAccent, vTint), a * staffVisible());
 }
 `;
