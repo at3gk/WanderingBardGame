@@ -34,6 +34,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **The first fire.** Since run 429 it should be 5 to 7 minutes away. How long did
   it take you? Did the walk feel complete, or cut short? Did anyone new stop
   before it?
+- [ ] **Find the tune** (run 434, 1 minute). At the fire, press "Find the tune" and
+  hand the phone to a child. When the dot goes and it asks "Where is D?", do they
+  look for the place, guess, or stop? Did they want to do it again?
 - [ ] **The page at the fire** (run 431). Can you read it at arm's length? Ask a
   child what the row of little fires means. Did anyone press "Walk on" by
   accident, or feel they had to?

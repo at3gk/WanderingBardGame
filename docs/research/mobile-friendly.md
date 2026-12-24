@@ -10,6 +10,11 @@ accounts, no payments, no analytics, no paid services without human action;
 carries its source; where a primary source was unreachable, that is said
 instead of papered over.
 
+> **Read again in run 434.** Still sound on saves, audio and touch sizes. Out of
+> date in one place: the app stores are no longer a "separate track". The human
+> chose Android, then iOS, through Capacitor (2026-12-23; DESIGN.md's v1.0). The
+> warning about thin wrappers (Apple's guideline 4.2) still matters for M18.
+
 ## Honest summary of what the evidence supports
 
 Almost everything that makes this game feel native on a family iPad is

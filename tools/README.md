@@ -873,6 +873,14 @@ Tonight's page on five screens, with a full day behind it: opens promptly, fits,
 keeps off the fire, the bard and the purse, ignores a stray early tap, and its
 button is in the thumb's reach and walks on (run 431). Exits 1 on a failure.
 
+## `fire-line.mjs`
+
+The fire's one line, played with real touches on three phone screens (run 434):
+both buttons can be pressed, a place is shown first and asked for later, help
+comes back when it should, nothing covers a place, and the page returns saying
+what was found. `ONLY=small|portrait|landscape` runs one, about 30 s.
+`SHOTS=1` for pictures. Exits 1 on a failure.
+
 ## `camp-arrival.mjs`
 
 Run 408's check for task 325: the first seconds at camp on both phones.

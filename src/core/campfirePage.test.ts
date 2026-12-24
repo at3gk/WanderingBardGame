@@ -6,6 +6,7 @@ import {
   WELCOME_LINE,
   campfirePage,
   festivalLine,
+  fireOffer,
   UNLOCK_KIND,
   otherBookmarkPage,
   playedLine,
@@ -117,23 +118,21 @@ describe('campfirePage', () => {
     expect(campfirePage(atFire(FESTIVAL_LEGS)).festival).toContain('festival');
   });
 
-  it('carries the fire’s asking while an attempt is open, and only then', () => {
-    const open = campfirePage(atFire(2), 'Twinkle Twinkle Little Star');
-    expect(open.invitation).toContain('Twinkle Twinkle Little Star');
-    expect(open.invitation).toContain('from memory');
-
-    const played = campfirePage({ ...atFire(2), rehearsed: true }, 'Twinkle Twinkle Little Star');
-    expect(played.invitation).toBeUndefined();
-
-    const wandering = campfirePage(atFire(2), null);
-    expect(wandering.invitation).toBeUndefined();
+  it('offers one thing at a time: the line, then by heart if a tune is carried', () => {
+    expect(fireOffer({ line: false, heart: false }, false)).toBe('line');
+    expect(fireOffer({ line: false, heart: false }, true)).toBe('line');
+    expect(fireOffer({ line: true, heart: false }, true)).toBe('heart');
+    expect(fireOffer({ line: true, heart: false }, false)).toBeUndefined();
+    expect(fireOffer({ line: true, heart: true }, true)).toBeUndefined();
+    expect(campfirePage(atFire(2), 'line').offer).toBe('line');
+    expect(campfirePage(atFire(2)).offer).toBeUndefined();
   });
 
   it('heads the page with the road, when the road has been named', () => {
-    const named = campfirePage(atFire(2), null, 'Larchwind Road');
+    const named = campfirePage(atFire(2), undefined, 'Larchwind Road');
     expect(named.title).toBe('Larchwind Road');
 
-    expect(campfirePage(atFire(2), null, null).title).toBe("Tonight's page");
+    expect(campfirePage(atFire(2), undefined, null).title).toBe("Tonight's page");
     expect(campfirePage(atFire(2)).title).toBe("Tonight's page");
   });
 
@@ -295,7 +294,7 @@ describe('otherBookmarkPage', () => {
 
 describe('campfirePage — the evening in three things (run 431)', () => {
   it('names what was played', () => {
-    const page = campfirePage(atFire(1), null, 'Larchwind Road', ['A', 'B']);
+    const page = campfirePage(atFire(1), undefined, 'Larchwind Road', ['A', 'B']);
     expect(page.played).toBe('You played A and B.');
     // Something was played, so the day was not "a quiet road".
     expect(page.moments).toEqual([]);

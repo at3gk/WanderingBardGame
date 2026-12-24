@@ -58,7 +58,9 @@ Little Lamb* can tap it blind. So v1.0 rests on two things together:
 2. **The fire asks.** Practice, where you find the next note on a big still
    staff, already exists behind the songbook. In v1.0 each campfire offers one
    short line of the tune just walked, to find by thumb. It can be skipped, it
-   is never marked, and a wrong note only sounds.
+   is never marked, and a wrong note only sounds. **Shown, then asked** (run
+   434): a dot shows a place the first time, and when it comes back only its name
+   is given.
 
 No new mechanic. Both exist today; v1.0 makes the first legible and brings the
 second to where players already are.
@@ -386,9 +388,10 @@ names its key after the title ("in B♭", run 308), small and upright.
 
 **The first five minutes' promise, sequenced:** minute one is the tune
 working under your fingers (no front-loading, straight into the walk);
-the **first campfire** (~8-10 minutes in) is where the journal opens,
+the **first campfire** (5 to 7 minutes in) is where the journal opens,
 the festival is named, tomorrow's road glows on the horizon, and
-rehearsal is introduced. Stated success metric: a new household reaches
+the fire asks for one line (run 434; playing by heart is offered after it,
+once a tune is carried). Stated success metric: a new household reaches
 the first campfire in one sitting, sees the festival named, and wants
 tomorrow's road.
 
@@ -694,6 +697,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-23 (run 434) — **the fire asks for one line.** The opening of
+  tonight's tune, on a big staff: each place is shown once, then asked for by
+  name. This is the first time a new player is asked to read, not only to tap.
+  Cut: the page's "tap anywhere" asking on ordinary nights; the by-heart
+  rehearsal is now a button, offered after the line. Rejected: a dot on every
+  note (that is tapping a dot), any count of tries, and making it a step you
+  must pass to walk on.
 
 - 2026-12-23 (run 432) — **one shader for every ordinary surface.** Cloth,
   stone, bark and leaf differ by numbers, not by program, so the road opens

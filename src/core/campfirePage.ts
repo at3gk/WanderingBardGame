@@ -19,7 +19,6 @@
 
 import { IDLE_JOURNAL_KIND } from './idle';
 import { FESTIVAL_LEGS, legsToFestival, type JourneyState, type PeekedJournal } from './journey';
-import { rehearsalInvitation } from './rehearsal';
 import { nextDayKey, legSeed } from './rng';
 import { generateRoad } from './road';
 import { roadName } from './roadName';
@@ -29,6 +28,22 @@ export interface CampfirePageLine {
   /** The sky the moment happened under, so the page can tint it. */
   dayFraction: number;
   kind: string;
+}
+
+/**
+ * What the fire offers. `line`: find the opening of a tune on the staff
+ * (`fireLine.ts`). `heart`: play the carried tune from memory (`rehearsal.ts`).
+ */
+export type FireOffer = 'line' | 'heart';
+
+/**
+ * Tonight's offer, one at a time: the line first, because finding a tune comes
+ * before knowing it, then by heart when a tune is carried. Leaving either one
+ * counts as an answer; the fire does not ask again.
+ */
+export function fireOffer(answered: { line: boolean; heart: boolean }, carrying: boolean): FireOffer | undefined {
+  if (!answered.line) return 'line';
+  return carrying && !answered.heart ? 'heart' : undefined;
 }
 
 export interface CampfirePage {
@@ -48,13 +63,10 @@ export interface CampfirePage {
   tomorrow?: string;
   /** The line that lets the player go: nothing is lost by stopping. */
   rest?: string;
-  /**
-   * The fire's asking — the rehearsal invitation, when a song is carried
-   * and this leg's attempt has not been played. Absent otherwise. This is
-   * the "rehearsal is introduced" beat of the first-campfire promise: it
-   * is introduced by being offered, on the page, in the fire's own voice.
-   */
+  /** The festival eve's asking, set by the caller. An ordinary fire asks with `offer`. */
   invitation?: string;
+  /** The fire's offer: the button beside the way on. One at a time (run 434). */
+  offer?: FireOffer;
   /**
    * The moonlit road's door (DESIGN.md, "The true goal": hybrid pacing) —
    * walking on past the campfire opens another leg tonight. Always offered
@@ -109,7 +121,7 @@ export const WELCOME_LINE =
 export const WELCOME_KIND = 'welcome';
 
 /** The walk-on button. The one clear way on, so it says only that. */
-export const WALK_ON_LINE = 'Walk on by moonlight';
+export const WALK_ON_LINE = 'Walk on';
 
 /**
  * Said beside the button, because a lone button reads as an instruction.
@@ -223,21 +235,18 @@ function keepMoments<T extends { kind: string }>(entries: readonly T[], room: nu
 /**
  * Compose tonight's page from the journey as it sits at the fire.
  *
- * `carriedTitle` is the pinned song's display title, resolved by the
- * caller (this module stays loadable without the songbook, the same
- * boundary journey.ts keeps): given while an attempt is still open, it
- * becomes the fire's asking.
+ * `offer` is what the fire offers tonight (`fireOffer`), decided by the caller.
  *
  * `roadNameText` is the day's road, named (`roadName.ts`), and when it is
  * given the page is headed with it — the page a bard closes is the page of
  * a *place*, and that place is the one everyone else walked today. Passed
  * in rather than derived here for the same boundary reason: this module
  * knows the journey, not which seed built it. `tuneTitles` are today's tunes
- * by title, resolved by the caller like `carriedTitle`.
+ * by title, resolved by the caller: this module loads without the songbook.
  */
 export function campfirePage(
   state: JourneyState,
-  carriedTitle: string | null = null,
+  offer: FireOffer | undefined = undefined,
   roadNameText: string | null = null,
   tuneTitles: readonly string[] = [],
 ): CampfirePage {
@@ -289,9 +298,7 @@ export function campfirePage(
   }
   const tomorrow = tomorrowLine(state.dayKey);
   if (tomorrow) page.tomorrow = tomorrow;
-  if (carriedTitle && !state.rehearsed) {
-    page.invitation = rehearsalInvitation(carriedTitle);
-  }
+  if (offer) page.offer = offer;
   return page;
 }
 

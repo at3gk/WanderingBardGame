@@ -1,4 +1,4 @@
-# STATE log, runs 1-429 (archive)
+# STATE log, runs 1-431 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,34 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 431** (2026-12-23, area: return). **M10: a fire worth reaching.** The page
+opens about 2 s after he sits (was 14 s), in 17 px type (was 13) on one soft
+dark ground. It says what was played, by title; the festival, with a row of
+thirteen fires lit one per night, for a child who can't read the line; and
+tomorrow's road by name and country. "Walk on by moonlight" is now a button at the
+thumb, and beside it: "Your walk is kept. Stop here whenever you like." *Why cut
+the camp line:* it said the day twice and held up the page. *Also:* moments on
+the page went from six to three; an instrument found is always kept; the page
+after the festival no longer says the gate is still ahead. *Checked:* `camp-page.mjs` on five screens
+with a full day behind it, and by eye at 360x740 and 390x844. *Known:* upright,
+the page covers tomorrow's skyline until it is folded; a 360-wide page may have
+no room for moments. *Not known:* whether a child reads the fires as distance.
+
+**Run 430** (2026-12-23, area: mobile). **M6: interruptions lose nothing.**
+Before this, the tune kept running and sounding with the screen off, and the
+walk was only saved if the page closed politely, which a phone never does. Now
+leaving saves and goes silent, and coming back finds the next note waiting, on
+the road, in a busk and at the fire. *Why wait instead of rewinding or counting
+in:* it is the one thing the game has already taught. Headphones out, or a call
+answered over the game, means silence until a tap (Android; `MainActivity`). Back
+closes what is open, then leaves. *Found on the way:* a walk was thrown away if
+the day turned over (midnight UTC) while the app was closed; fixed. An app left
+open overnight now starts the new day's road. *Checked:* `interrupt.mjs` in a
+browser, and on the emulator for real (home, headphones, an answered call, back,
+killed), which found that a kill lost metres and a slow frame lost a note. *Not known:* any real phone, any iPhone.
+*Known:* a tune being recorded in "Make a song" is still lost if the phone
+kills the app.
 
 **Run 429** (2026-12-23, area: onboarding). **M7: the first fire in one
 sitting.** Roads are 570-720 m (were 1200-1800) with one busk, one view and one

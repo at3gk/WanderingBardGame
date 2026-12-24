@@ -100,6 +100,8 @@ import { applyPlaybackAudioSession, type NavigatorWithAudioSession } from '../au
 import { BOOK_FACE, Hud, type SongEntry } from '../ui/Hud';
 import { readingHoldSec } from '../ui/readingHold';
 import { FreePlayScreen } from '../ui/freePlayScreen';
+import { FireLineScreen } from '../ui/fireLineScreen';
+import { fireLine, lineFoundLine, type LineNote } from '../core/fireLine';
 import { freePlayRowLabel } from '../core/freePlay';
 import { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
@@ -197,11 +199,11 @@ import {
 import { describeIdleYield, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
 import { IS_APP } from '../core/appBuild';
 import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
-import { campfirePage, UNLOCK_KIND,
+import { campfirePage, fireOffer, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
 import { postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
-import { encounter } from '../core/scaffold';
+import { encounter, supportFor } from '../core/scaffold';
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
 import {
@@ -295,6 +297,8 @@ const HINT_AFTER_MS = 2500;
  * and no button worth adding.
  */
 const MIN_BUSK_MS = 30_000;
+/** A letter the walk has faded this far is asked for at the fire without being shown first. */
+const LINE_KNOWN_SUPPORT = 1;
 /** However short the tune, and however long. */
 const MIN_BUSK_PASSES = 1;
 const MAX_BUSK_PASSES = 3;
@@ -391,6 +395,11 @@ export class RoadStage implements Stage {
   private readonly hudHost: HTMLElement;
   /** The free-play staff (task 176 piece 4), open at most one at a time. */
   private freePlayScreen: FreePlayScreen | null = null;
+  private lineScreen: FireLineScreen | null = null;
+  /** The fire's line was taken up tonight, finished or not. It is not offered twice. */
+  private lineAnswered = false;
+  /** The tune whose opening was found at this fire, for tonight's page. */
+  private lineFoundTitle: string | null = null;
   private importDialog: ImportSongDialog | null = null;
 
   private journey: JourneyState;
@@ -762,6 +771,7 @@ export class RoadStage implements Stage {
       this.hud.onPostcard(() => this.pressPostcard());
     }
     this.hud.onWalkOn(() => this.walkOn());
+    this.hud.onOffer((offer) => (offer === 'line' ? this.openLine() : this.startRehearsal()));
     this.hud.setSoundOn(this.soundOn);
     this.hud.onSoundSwitch((on) => this.switchSound(on));
     this.hud.onFreePlay(() => this.openFreePlay());
@@ -1300,14 +1310,13 @@ export class RoadStage implements Stage {
       }
       if (this.hud.isPageArriving) return;
     }
-    // At the fire with the page open and an attempt still standing, the tap
-    // is the answer to the fire's asking — the rehearsal begins. On the
-    // festival eve the asking stands whether or not a song is pinned:
-    // every arriving bard is met with something to play.
+    // On the festival eve a tap is the answer to the festival's asking, and
+    // the set begins, whether or not a song is pinned. An ordinary fire asks
+    // with a button on the page (run 434), so a tap there only opens the page.
     if (
       this.journey.phase === 'resting' &&
       !this.performance &&
-      (this.journey.songChoice || isFestivalEve(this.journey)) &&
+      isFestivalEve(this.journey) &&
       !this.journey.rehearsed
     ) {
       this.startRehearsal();
@@ -2533,23 +2542,26 @@ export class RoadStage implements Stage {
    * Tonight's page, as it stands right now. Its own method rather than a
    * one-shot inside `makeCamp` because the page can be re-opened by a tap
    * at the fire, and a re-opened page must be current — the rehearsal's
-   * journal line on it, the spent invitation off it. The carried song's
-   * title rides along so the page can carry the fire's asking (task 162).
+   * journal line on it, the spent offer off it.
    */
   private composeTonightsPage(): CampfirePage {
-    const carried = this.journey.songChoice
-      ? songForPass(this.journey.songChoice, biomeAt(this.road, this.journey.s), 0).title
-      : null;
     const titles = this.journey.tunes.map((id) => {
       const song = songForPass(id, '', 0);
       return song.id === id ? song.title : '';
     });
     const page = campfirePage(
       this.journey,
-      carried,
+      fireOffer(
+        { line: this.lineAnswered || !this.lineFor(), heart: this.journey.rehearsed },
+        this.journey.songChoice !== null,
+      ),
       roadName(this.road.seed),
       titles.filter((title) => title !== ''),
     );
+
+    // In the place of what was played, which has been read by now and which a
+    // short screen never drops.
+    if (this.lineFoundTitle) page.played = lineFoundLine(this.lineFoundTitle);
 
     // The night the long way ends, the page is the festival's (task 163,
     // first piece): title, arrival, and an asking that stands for every
@@ -2566,6 +2578,7 @@ export class RoadStage implements Stage {
       if (!this.journey.rehearsed) page.invitation = arrival.invitation;
       delete page.walkOn;
       delete page.rest;
+      delete page.offer;
       delete page.fires;
       delete page.tomorrow;
     }
@@ -2742,6 +2755,9 @@ export class RoadStage implements Stage {
   }
 
   private strikeCamp(): void {
+    this.closeLine();
+    this.lineAnswered = false;
+    this.lineFoundTitle = null;
     this.hud.hidePage();
     // A rehearsal cut short by the day turning over is simply not written:
     // the next fire asks again, which is the kind reading of a closed tab.
@@ -3019,7 +3035,7 @@ export class RoadStage implements Stage {
    * and unexplained; the songbook itself remains reachable either way.
    */
   private openFreePlay(): void {
-    if (this.freePlayScreen) return;
+    if (this.freePlayScreen || this.lineScreen) return;
     this.startAudio();
     const ctx = this.ctx;
     const destination = this.musicBus ?? this.master;
@@ -3033,6 +3049,43 @@ export class RoadStage implements Stage {
       onClose: () => this.closeFreePlay(),
     });
     this.hud.setPractising(true);
+  }
+
+  /** Tonight's tune and its opening line: the carried one, else the last one played today. */
+  private lineFor(): { song: Song; line: LineNote[] } | null {
+    const id = this.journey.songChoice ?? this.journey.tunes[this.journey.tunes.length - 1] ?? null;
+    const song = songForPass(id, biomeAt(this.road, this.journey.s), 0);
+    const line = fireLine(song, (step) => supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT);
+    return line.length > 0 ? { song, line } : null;
+  }
+
+  /** The fire's line (core/fireLine.ts). Leaving early is an answer too, and nothing is said about it. */
+  private openLine(): void {
+    const tonight = this.lineFor();
+    if (this.lineScreen || this.freePlayScreen || !tonight) return;
+    this.startAudio();
+    this.lineAnswered = true;
+    const { ctx } = this;
+    const destination = this.musicBus ?? this.master;
+    this.lineScreen = new FireLineScreen(this.hudHost, {
+      ...tonight,
+      voice: this.instrument().voice,
+      sound: ctx && destination ? { ctx, destination } : null,
+      safe: () => this.hud.safeBox,
+      onClose: (found) => {
+        this.closeLine();
+        if (found) this.lineFoundTitle = tonight.song.title;
+        this.openTonightsPage();
+      },
+    });
+    this.hud.setPractising(true);
+  }
+
+  private closeLine(): void {
+    if (!this.lineScreen) return;
+    this.lineScreen.destroy();
+    this.lineScreen = null;
+    this.hud.setPractising(false);
   }
 
   private closeFreePlay(): void {
@@ -3262,6 +3315,7 @@ export class RoadStage implements Stage {
   back(): boolean {
     if (this.importDialog) this.closeImportMidi();
     else if (this.freePlayScreen) this.freePlayScreen.back();
+    else if (this.lineScreen) this.lineScreen.back();
     else return this.hud.closeTop();
     return true;
   }

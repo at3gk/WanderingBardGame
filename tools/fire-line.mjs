@@ -1,0 +1,137 @@
+// Can the fire's one line be found by thumb? (M8, run 434)
+//
+// Sits down at the fire, takes the offer with a real touch, and finds the
+// opening of Mary Had a Little Lamb, on three phone screens. Checks:
+//  - the offer and the way on are both 48 px or more, on top, and apart;
+//  - a place is shown with a dot first, and given by name only when it returns;
+//  - two taps elsewhere bring the dot back, and so does tapping the name;
+//  - every place on the staff is on screen, 26 px or more from the next, and
+//    clear of the button and the sound switch where a thumb would aim;
+//  - when it is all found the page is back by itself, with the line written on
+//    it, no second offer, and the way on still there;
+//  - leaving early goes back to the fire and writes nothing (first screen).
+// SHOTS=1 writes line-<profile>-<n>.png (cwd). ONLY=<profile> runs one (~15 s).
+//
+// Usage: npm run build && npx vite preview &  node tools/fire-line.mjs
+import { launch, BASE_URL } from './browser.mjs';
+const SHOTS = process.env.SHOTS === '1';
+const PROFILES = [
+  ['small', 360, 740],
+  ['portrait', 390, 844],
+  ['landscape', 844, 390],
+].filter(([name]) => !process.env.ONLY || process.env.ONLY === name);
+const browser = await launch();
+let failed = 0;
+for (const [name, width, height] of PROFILES) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const bad = [];
+  const check = (ok, what) => ok || bad.push(what);
+  page.on('pageerror', (e) => bad.push(e.message));
+  let n = 0;
+  const shot = async () => SHOTS && page.screenshot({ path: `line-${name}-${++n}.png` });
+  const press = async (which) => {
+    const at = await page.evaluate((key) => {
+      const b = window.bard.stage.hud[key].getBoundingClientRect();
+      const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      return { x, y, w: b.width, h: b.height, left: b.left, right: b.right, top: window.bard.stage.hud[key].contains(document.elementFromPoint(x, y)) };
+    }, which);
+    return at;
+  };
+  const state = () =>
+    page.evaluate(() => {
+      const s = window.bard.stage.lineScreen;
+      return s && { ...s.progress, dot: s.dot.style.display !== 'none', disc: s.disc.textContent, hint: s.hint.textContent, steps: s.opts.line.map((l) => l.step), staff: s.staff };
+    });
+  const stepY = (st, step) => st.staff.bottomY - (step + 1) * st.staff.stepGap;
+  const tapStep = async (step) => page.touchscreen.tap(width / 2, stepY(await state(), step));
+
+  await page.goto(BASE_URL);
+  await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
+  const sit = () =>
+    page.evaluate(() => {
+      const s = window.bard.stage;
+      s.journey = { ...s.journey, tunes: ['twinkle', 'mary'] };
+      s.pose({ s: s.road.lengthM - 1 });
+    });
+  await sit();
+  const pageUp = () => page.waitForFunction(() => window.bard.stage.hud.isPageOpen && !window.bard.stage.hud.isPageArriving, null, { timeout: 30000, polling: 100 });
+  await pageUp();
+  await page.waitForTimeout(SHOTS ? 2000 : 300);
+  await shot();
+  let offer = await press('campOffer');
+  const door = await press('campDoor');
+  for (const [b, what] of [[offer, 'offer'], [door, 'way on']]) check(b.w >= 48 && b.h >= 48 && b.top, `${what} can't be pressed`);
+  check(offer.right <= door.left || door.right <= offer.left, 'the two buttons touch');
+  await page.touchscreen.tap(offer.x, offer.y);
+  await page.waitForFunction(() => window.bard.stage.lineScreen, null, { timeout: 5000 });
+  await page.waitForTimeout(500);
+
+  let st = await state();
+  check(st.dot && st.disc === 'E', 'the first place is not shown');
+  await shot();
+  const reach = await page.evaluate(({ y0, gap }) => {
+    const s = window.bard.stage.lineScreen;
+    const out = [];
+    for (let i = 0; i < 14; i++) {
+      const y = y0 - i * gap;
+      for (const x of [-0.42, -0.2, 0, 0.2, 0.42]) {
+        const px = innerWidth / 2 + x * s.staffWidth();
+        const hit = document.elementFromPoint(px, y);
+        if (!hit || s.leave.contains(hit) || s.disc.contains(hit) || window.bard.stage.hud.soundBox.contains(hit) || y > innerHeight) out.push(i - 1);
+      }
+    }
+    return out;
+  }, { y0: st.staff.bottomY, gap: st.staff.stepGap });
+  check(reach.length === 0, `places covered: ${reach}`);
+  check(st.staff.stepGap >= 26, `places ${st.staff.stepGap.toFixed(1)} px apart`);
+
+  for (const step of st.steps.slice(0, 3)) await tapStep(step);
+  st = await state();
+  check(st.index === 3 && !st.dot, 'the returning place was shown, not asked');
+  check(st.hint === 'Where is D?', `hint: ${st.hint}`);
+  await shot();
+  await tapStep(5);
+  check(!(await state()).dot, 'one stray already brought the dot');
+  await tapStep(6);
+  st = await state();
+  check(st.dot && st.index === 3, 'two strays did not bring the dot');
+  await tapStep(st.steps[3]);
+  const disc = await page.evaluate(() => { const b = window.bard.stage.lineScreen.disc.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+  await page.touchscreen.tap(...disc);
+  st = await state();
+  check(st.dot && st.index === 4, 'tapping the name did not show the place');
+
+  if (name === PROFILES[0][0]) {
+    // Leave early, then sit down again as if at another fire.
+    await page.evaluate(() => window.bard.stage.back());
+    await pageUp();
+    const left = await page.evaluate(() => ({ open: !!window.bard.stage.lineScreen, wrote: window.bard.stage.hud.pageBox.textContent.includes('opening of'), offered: window.bard.stage.hud.offered }));
+    check(!left.open && !left.wrote && !left.offered, 'leaving early was not the end of it');
+    await page.evaluate(() => { const s = window.bard.stage; s.lineAnswered = false; s.openTonightsPage(); });
+    await pageUp();
+    offer = await press('campOffer');
+    await page.touchscreen.tap(offer.x, offer.y);
+    await page.waitForFunction(() => window.bard.stage.lineScreen, null, { timeout: 5000 });
+  }
+  st = await state();
+  for (const step of st.steps.slice(st.index)) await tapStep(step);
+  if (SHOTS) await page.waitForTimeout(1500);
+  await shot();
+  await page.waitForFunction(() => !window.bard.stage.lineScreen, null, { timeout: 15000 }).catch(() => bad.push('never went back'));
+  await pageUp();
+  if (SHOTS) await page.waitForTimeout(1500);
+  await shot();
+  const end = await page.evaluate(() => {
+    const s = window.bard.stage;
+    const row = [...s.hud.pageBox.children].find((m) => m.textContent.includes('opening of Mary'));
+    return { written: !!row && row.offsetHeight > 0, offered: s.hud.offered, on: s.hud.campDoor.style.pointerEvents };
+  });
+  check(end.written, 'the line is not on the page');
+  check(!end.offered && end.on === 'auto', 'the page came back with the wrong buttons');
+  if (bad.length) failed++;
+  console.log(`${bad.length ? `FAILED (${bad.join('; ')})` : 'ok    '} ${name.padEnd(10)} places ${st.staff.stepGap.toFixed(1)} px apart, buttons ${Math.round(offer.w)} + ${Math.round(door.w)} px`);
+  await ctx.close();
+}
+await browser.close();
+process.exit(failed ? 1 : 0);

@@ -12,10 +12,6 @@
  * learned and the line says so.
  */
 
-export function rehearsalInvitation(songTitle: string): string {
-  return `When you are ready, tap anywhere — the fire would hear ${songTitle}, from memory.`;
-}
-
 /** The journal's line for tonight's attempt. `hits` of `total` notes landed. */
 export function rehearsalLine(songTitle: string, hits: number, total: number): string {
   const played = Math.max(0, Math.floor(Number.isFinite(hits) ? hits : 0));
