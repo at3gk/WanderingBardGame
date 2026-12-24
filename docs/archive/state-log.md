@@ -1,4 +1,4 @@
-# STATE log, runs 1-433 (archive)
+# STATE log, runs 1-434 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,21 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 434** (2026-12-23, area: learning). **Review, and M8: the fire asks for one
+line.** Beside "Walk on" there is now "Find the tune", with a small staff on it.
+It gives the opening of tonight's tune, 5 to 10 notes, on a big still staff. The
+first time a place comes up a gold dot shows it; when it returns only its name
+is given and the player finds it. Two strays, or a tap on the name, bring the
+dot back. Found, the line plays back in its own rhythm and the page returns
+saying so. *Why names without dots:* tapping a dot is not reading; recalling the
+place is. A place whose letter the walk has faded is asked at once. *Why a small
+screen of its own:* the practice one also records, names and switches labels. *Cut:* the
+page's "tap anywhere" line, which folded the page first; "by moonlight" on the
+button, so both fit. *Found by looking:* on two of three phones the page
+had no room to say the line was found; it now replaces "You played...".
+*Checked:* `fire-line.mjs`, `camp-page.mjs`, `interrupt.mjs`. *Not known:* whether
+a five-year-old follows "Where is D?" with nobody beside them.
 
 **Run 433** (2026-12-23, area: core feel). **M9: a tap you can feel, and a sound
 switch.** A small horn sits at the bottom centre, 48 px, on every screen from the

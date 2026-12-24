@@ -37,6 +37,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Find the tune** (run 434, 1 minute). At the fire, press "Find the tune" and
   hand the phone to a child. When the dot goes and it asks "Where is D?", do they
   look for the place, guess, or stop? Did they want to do it again?
+- [ ] **A line from the middle** (run 437, 1 minute). From the second fire on, the
+  line may come from the middle of a tune. When it plays back, do they know the
+  tune? Is it still fun, or has it become a test?
 - [ ] **The book and the lute** (run 435, 1 minute). Does anyone new tap the small
   book, bottom right, without being told? Can they pick a tune and get walking
   again? Do they know what the lute opens? (In the app the lute appears once you

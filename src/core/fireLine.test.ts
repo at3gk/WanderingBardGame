@@ -8,6 +8,8 @@ import {
   lineFound,
   lineFoundLine,
   lineTap,
+  mostUsefulLine,
+  nameWasEnough,
 } from './fireLine';
 import { BOOK_TWO_SONGS, HOT_CROSS_BUNS, MARY_HAD_A_LITTLE_LAMB, ODE_TO_JOY, SONGS } from './songs';
 import type { Song } from './song';
@@ -94,5 +96,52 @@ describe('finding the line', () => {
   it('is written down without a verdict', () => {
     expect(lineFoundLine('Ode to Joy')).toContain('Ode to Joy');
     expect(lineFoundLine('x')).not.toMatch(/fail|lose|lost|wrong|miss|streak|score|perfect|well done/i);
+  });
+});
+
+describe('mostUsefulLine', () => {
+  const nothing = () => false;
+  const only = (weak: number) => (step: number) => (step === weak ? 0 : 1);
+
+  it('is the opening of the first tune when nothing is between them', () => {
+    const best = mostUsefulLine([MARY_HAD_A_LITTLE_LAMB, ODE_TO_JOY], nothing, () => 0);
+    expect(best?.song.id).toBe('mary');
+    expect(best?.line).toEqual(mary);
+  });
+
+  it('looks past the openings for the place known least', () => {
+    // Low F, which no opening in the book asks for.
+    const best = mostUsefulLine(SONGS, nothing, only(3));
+    expect(best?.line.some((note) => note.asked && note.step === 3)).toBe(true);
+  });
+
+  it('can ask for every place from middle C to the G above the staff', () => {
+    for (let step = 0; step <= 11; step++) {
+      const line = mostUsefulLine(SONGS, () => true, only(step))?.line ?? [];
+      expect(line.some((note) => note.asked && note.step === step), String(step)).toBe(true);
+      expect(line.length).toBeLessThanOrEqual(LINE_MAX_NOTES);
+    }
+  });
+});
+
+describe('nameWasEnough', () => {
+  const askedAt = { ...LINE_START, index: 3 }; // D, back again
+  const after = (step: number) => lineTap(askedAt, step, mary);
+
+  it('says nothing about a place the dot was showing', () => {
+    expect(nameWasEnough(LINE_START, lineTap(LINE_START, mary[0].step, mary), mary)).toBeNull();
+  });
+
+  it('is yes when the place is found, even after one stray', () => {
+    expect(nameWasEnough(askedAt, after(1), mary)).toBe(true);
+    const strayed = after(4);
+    expect(nameWasEnough(askedAt, strayed, mary)).toBeNull();
+    expect(nameWasEnough(strayed, lineTap(strayed, 1, mary), mary)).toBe(true);
+  });
+
+  it('is no once the dot has to come back, and only once', () => {
+    const helped = helpLine(askedAt);
+    expect(nameWasEnough(askedAt, helped, mary)).toBe(false);
+    expect(nameWasEnough(helped, lineTap(helped, 1, mary), mary)).toBeNull();
   });
 });

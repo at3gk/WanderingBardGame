@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **436**. Next first-time-player review: run **444**.
+Run counter: **437**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-433 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-434 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1734 tests; about 1.08 MB of JS.
+  practice, festival, Book Two. 1748 tests; about 1.08 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -26,9 +26,8 @@ handoff" mean that log.
 
 ## Next
 
-**M13: does a month cover the staff?** The claim the game stands on, and never
-simulated since the legs were shortened. Then M15. M22 is small and can fill a
-short run.
+**M15: day two.** Run 437 already made the second leg open on a new tune; look at
+the welcome and what repeats. Then M14. M22 is small and can fill a short run.
 
 ## Needs human playtest
 
@@ -36,7 +35,8 @@ PLAYTEST.md has every open question; Round 8 is the current one. The three
 that change what gets built next:
 1. On a real phone, is the walk smooth, and does it get hot? Which phone?
    (runs 421-422; sets M12)
-2. Do letters fade too fast for a child? (Round 4; sets `SESSION_GAIN_CAP`)
+2. Do letters fade too fast for a child? In the simulated month a steady player's
+   reach the floor by leg 4 to 6. (Round 4; sets `SESSION_GAIN_CAP`)
 3. Take a call, lock the phone, pull the headphones out: is it silent while you
    are away, and does the tune come back when you tap? (run 430)
 
@@ -146,7 +146,9 @@ Whenever convenient, one minute:
   first, then by heart when a tune is carried. Only the festival eve still
   starts on a tap anywhere.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
-  must not feed the scaffold until M13 decides how. Run `fire-line.mjs`
+  feeds the scaffold through `askedByName` only, once a place a line (run 437).
+  Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
+  Run `fire-line.mjs`
   (`ONLY=small`, about 30 s a screen).
 - Everything the evening says is on tonight's page; nothing goes in the journal
   at camp. It opens 2 s after sitting down, or on a tap.
@@ -206,6 +208,21 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 437** (2026-12-24, area: learning). **M13: a month covers the staff.**
+Walked 13 legs in a test for many players. Two faults. The tune rotation began
+again at every launch, so a third of legs opened on the same tune as the last and
+low F was rare. And the fire only asked for openings: low F, A and B were never
+asked for by name, by anyone. Now the rotation is read from fires and stops
+(`rotationPass`), This Old Man comes second in the village, and from the second
+fire the line is any phrase of tonight's tunes, picked for the place found least
+often. A place found by name counts for three taps; needing the dot costs a miss.
+*Measured, steady player, a month:* every place met 40 times at the very least and asked by name in
+over 97% of months. *A beginner* (55% of notes hit) is never asked for low F in one month
+of seven. *Why count the fire:* it is the only
+evidence of reading there is. *Not fixed:* someone who picks one tune
+for the whole month learns that tune's places only. *Checked:* `fire-line.mjs`
+on three screens, songbook. *Not known:* whether anyone can really read after it.
+
 **Run 436** (2026-12-24, area: first minutes). **M21: the crowd says it.** On a
 busk's last note the listeners used to vanish, and up to 35 words about them
 came up over the next notes. Now they stay 3 s with their arms up, the child
@@ -233,18 +250,3 @@ washes. *Also:* a key pressed on a button no longer plays a note as well.
 *Checked:* `songbook.mjs` at 360x740, 390x844 and 844x390; camp, sound,
 interruption, fire-line and walk-on checks. *Not known:* whether a child sees
 that the small book is theirs to open.
-
-**Run 434** (2026-12-23, area: learning). **Review, and M8: the fire asks for one
-line.** Beside "Walk on" there is now "Find the tune", with a small staff on it.
-It gives the opening of tonight's tune, 5 to 10 notes, on a big still staff. The
-first time a place comes up a gold dot shows it; when it returns only its name
-is given and the player finds it. Two strays, or a tap on the name, bring the
-dot back. Found, the line plays back in its own rhythm and the page returns
-saying so. *Why names without dots:* tapping a dot is not reading; recalling the
-place is. A place whose letter the walk has faded is asked at once. *Why a small
-screen of its own:* the practice one also records, names and switches labels. *Cut:* the
-page's "tap anywhere" line, which folded the page first; "by moonlight" on the
-button, so both fit. *Found by looking:* on two of three phones the page
-had no room to say the line was found; it now replaces "You played...".
-*Checked:* `fire-line.mjs`, `camp-page.mjs`, `interrupt.mjs`. *Not known:* whether
-a five-year-old follows "Where is D?" with nobody beside them.

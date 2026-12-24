@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { createScaffold } from './scaffold';
+import { askedByName, createScaffold, encounter } from './scaffold';
 import { currentLabelStyle, loadScaffold, saveScaffold, setLabelStyle } from './scaffoldStorage';
 
 /** Private to `scaffoldStorage.ts`, repeated here for the same reason `keepsake.test.ts` does. */
@@ -94,5 +94,22 @@ describe('label style (ROADMAP task 191 piece 2a)', () => {
 
     const raw = JSON.parse(store.map.get(LEARN_KEY) as string);
     expect(raw.l).toBeUndefined();
+  });
+});
+
+describe('places found by name (run 437)', () => {
+  it('come back after a save, and older saves read as none', () => {
+    const store = memoryStorage();
+    installStorage(store);
+    const state = createScaffold();
+    encounter(state, 2, 'hit', true);
+    askedByName(state, 3, true);
+    saveScaffold(state, true, NOW);
+    expect(JSON.parse(store.map.get(LEARN_KEY) as string).p[2]).toHaveLength(3);
+
+    const back = loadScaffold(NOW);
+    expect(back.positions[3].found).toBe(1);
+    expect(back.positions[2].found).toBeUndefined();
+    expect(back.positions[2].strength).toBe(1);
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TRAVEL_TIME_MS } from './beats';
 import { DEFAULT_PERFORMANCE_CONFIG } from './performance';
 import {
+  askedByName,
   beginSession,
   createScaffold,
   decayForDaysAway,
@@ -9,6 +10,7 @@ import {
   encounter,
   leadMsFor,
   MAX_SUPPORT,
+  readingOf,
   SESSION_GAIN_CAP,
   SUPPORT_LEAD_MS,
   supportFor,
@@ -258,5 +260,32 @@ describe('the answer always beats the tap', () => {
     // Harmless today (the note is simply born lettered) but it would make the
     // most-supported band silently identical to the one below it.
     expect(Math.max(...SUPPORT_LEAD_MS)).toBeLessThanOrEqual(TRAVEL_TIME_MS);
+  });
+});
+
+describe('a place asked for by name at the fire', () => {
+  it('counts when the walk has used up the sitting', () => {
+    const state = practise(createScaffold(), 4, SESSION_GAIN_CAP);
+    encounter(state, 4, 'hit', true);
+    expect(state.positions[4].strength).toBe(SESSION_GAIN_CAP);
+    askedByName(state, 4, true);
+    expect(state.positions[4].strength).toBe(SESSION_GAIN_CAP + 3);
+  });
+
+  it('never moves a letter more than one step for needing the dot', () => {
+    for (let times = 0; times <= 40; times++) {
+      const state = practise(createScaffold(), 4, times);
+      const before = supportFor(state, 4);
+      askedByName(state, 4, false);
+      expect(supportFor(state, 4)).toBeGreaterThanOrEqual(before);
+      expect(supportFor(state, 4) - before).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('puts a place found by name behind every place that has not been', () => {
+    const state = practise(createScaffold(), 4, 60);
+    askedByName(state, 1, true);
+    expect(readingOf(state, 1)).toBeGreaterThan(readingOf(state, 4));
+    expect(readingOf(state, 4)).toBeGreaterThan(readingOf(state, 2));
   });
 });

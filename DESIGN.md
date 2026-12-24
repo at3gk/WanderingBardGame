@@ -512,7 +512,8 @@ already sing.
 **What the game can and cannot know.** A tap proves *timing*, not reading —
 it is confounded by melodic memory, by repeated phrases, and by the fact
 that steady tapping hits most quarter notes anyway. So the fade is a
-**dosage schedule driven by exposure**, not an assessment, and the model
+**dosage schedule driven by exposure** (and, since run 437, by places found by
+name at the fire), not an assessment, and the model
 never claims to measure what a child knows. The one inference it trusts is
 asymmetric: an isolated miss during otherwise-good play means that note
 just asked too much, so help returns. Quick to help, slow to withdraw. The
@@ -570,7 +571,8 @@ real music and an ascending tour of the staff:
   *Ode to Joy* keeps the only dotted rhythm of the founding three — the
   advanced vignette the set grew up around.
 
-Each biome rotates its own four in order rather than repeating one song,
+Each biome rotates its own four in order, from one leg to the next (run 437),
+rather than repeating one song,
 so a full walk is well past its first lap before anything sounds twice.
 Recognition is still the point: a child who already knows how *Twinkle*
 goes has something to attach the symbols to, which a generated phrase can
@@ -697,6 +699,16 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-24 (run 437) — **the fire asks for what you know least.** From the second
+  fire, its line is any phrase of tonight's tunes, picked for the place found by
+  name least often. Openings alone never asked for low F, A or B. The tunes also
+  take turns across legs instead of starting over at each launch. A place found by
+  name now counts toward the fade, and needing the dot brings its letter back a
+  little; this amends "driven by exposure" in Pedagogy, since recalling a place
+  from its name is not a tap in time. Still never marked or shown. Rejected: new
+  songs to fill the gap, asking for a place out of nowhere with no tune, and
+  swapping the tune of someone who has chosen one.
 
 - 2026-12-24 (run 436) — **the crowd says how it went.** A busk ends with the
   listeners cheering and clapping for three seconds, not a paragraph over the
