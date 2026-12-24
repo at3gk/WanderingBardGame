@@ -1012,3 +1012,9 @@ Every screen with words on it at `TEXT=1.5`, the largest type the game draws (ru
 443). Fails if words leave the screen, spill out of their button, or lie on or
 under something else. `VIEWPORTS`, `ONLY=<screen>`, `SHOTS=dir`. About 20 s a size.
 `TEXT=1.5` works on every other tool too: `browser.mjs` tells the page.
+
+## `who-learns.mjs`
+
+Does a letter fade for playing and stay for drumming? (run 445) Plays the first 20 s
+twice at 360x740, once properly and once tapping at random, and compares hits with
+what the scaffold learned. `SHOTS=dir`. About 50 s.

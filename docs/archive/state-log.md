@@ -1,4 +1,4 @@
-# STATE log, runs 1-442 (archive)
+# STATE log, runs 1-443 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,15 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 443** (2026-12-24, area: onboarding). **M17, first piece: big words.** An
+Android web view enlarges type after the page is laid out, so our boxes never knew. Now
+the game reads the setting, to 150%, and every screen makes room: taller songbook rows
+with a second line, taller fire buttons, three-line journal. *Decided:* tonight's page
+drops lines before it shrinks type. *Found:* Save, Cancel and OK on "Import a song" were
+bare words; now 48 px. *Checked:* 12 screens at 360x740 and 844x390 at 150%, and
+ordinary size as before. *Not known:* the setting on a real phone. The letters inside
+the walk's notes do not grow.
 
 **Run 442** (2026-12-24, area: mobile features). **M11 finished: practice for a
 thumb.** Record and close sat in the top corners, By heart and do re mi were 13 px
