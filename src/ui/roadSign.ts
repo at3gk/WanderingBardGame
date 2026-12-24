@@ -97,7 +97,7 @@ export class RoadSignBoard {
       Object.assign(this.door.style, {
         position: beside ? 'absolute' : 'relative',
         left: beside ? 'calc(50% + 150px)' : '',
-        top: beside ? '44px' : '',
+        top: beside ? '64px' : '',
         marginTop: beside ? '0' : '10px',
       });
     }
