@@ -662,6 +662,11 @@ export class Hud {
     this.offerCb = handler;
   }
 
+  /** Where everything stands now, for a screen laid over this one. */
+  get layout(): HudChrome {
+    return this.chrome;
+  }
+
   /** The part of the screen clear of notches and gesture bars. */
   get safeBox(): HudBox {
     return this.chrome.safe;

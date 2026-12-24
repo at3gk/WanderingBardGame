@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **441**. Next first-time-player review: run **444**.
+Run counter: **442**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-439 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-440 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1783 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1782 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -22,8 +22,8 @@ handoff" mean that log.
 
 ## Next
 
-**M11: the practice staff's own buttons**, then M16. M12's code is in (run 440);
-what is left of it needs question 1 below.
+**M16: saves that last**, or M17; then the run 444 review. M12's code is in (run
+440); what is left of it needs question 1 below.
 
 ## Needs human playtest
 
@@ -162,6 +162,9 @@ Whenever convenient, one minute:
   Run `songbook.mjs`.
 - The switch hangs on the host above every screen, and moves to the left edge
   over the practice staff (`practiceSoundBox`), whose lowest note is under it.
+- The practice staff's buttons (run 442) are placed by `practiceLayout`, which tests
+  hold to 48 px, the lower half and clear of every place. Three beside "Back" is
+  what a 360 px row holds. Its backdrop is solid. Run `practice.mjs` (35 s).
 - The tick on a hit is `core/touchTick.ts`; the shell provides `BardTouch`. iOS
   needs its own (M18). A browser has none, on purpose.
 
@@ -232,6 +235,16 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 442** (2026-12-24, area: mobile features). **M11 finished: practice for a
+thumb.** Record and close sat in the top corners, By heart and do re mi were 13 px
+links. All are now 48 px buttons under the staff, or beside it when the phone is
+sideways, and the staff is wider and drawn heavier. *Found:* the walk's own staff
+showed through behind this one; now solid. *Found:* sideways on a 360 px tall phone
+the lowest place, B3, was drawn off the screen, at the fire too; fixed in both. *Found:*
+a recorded tune would not save without a typed name; now it is "My song". A right
+note ticks. *Checked:* `practice.mjs` on three screens, fire line sideways, sound
+switch. *Not known:* whether anyone presses Record by accident.
+
 **Run 441** (2026-12-24, area: onboarding). **M22: a meeting without reading.** A
 meeting held the bard up to 16 s beside some twenty words. Now 5 to 7 s and 12 words,
 with the full telling kept for the fire. All 36 gifts are drawn. *Found:* a tap still
@@ -241,14 +254,3 @@ it is, and its picture outlasts plain moments on a small page. *Why drawn flat, 
 the world:* a pear at that distance is a few pixels. *Checked:* `meeting-gift.mjs`,
 camp page, busk end, all at phone size.
 *Not known:* whether a child knows a gift by its picture; whether 5 s feels short.
-
-**Run 440** (2026-12-24, area: performance). **M12: cool and steady, the code half.**
-The game drew as often as the screen asked: twice the heat on a 120 Hz phone, and
-full speed behind a menu. Now 60 at most and less at rest (see Rendering); the app
-asks Android for 60 Hz. *Found:* on a 60 Hz screen a hair of jitter made the bard
-move no steps, then two, in 13% of simulated frames; now under 0.3%. *Why steady 30 and
-not a lighter picture mid-walk:* swinging looks worse than either, and quality never
-changes under a player. A rest of 20 s earns another try at 60. *Checked:*
-`frame-pace.mjs` at 60, 90 and 120 Hz, first-note, first-tap, interruptions, a turn of
-the phone behind the practice staff. *Not known:* heat or speed on any real phone; the
-chip list is judgement. A 90 Hz browser gets 45 fps with slightly uneven steps.

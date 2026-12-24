@@ -1,4 +1,4 @@
-# STATE log, runs 1-439 (archive)
+# STATE log, runs 1-440 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,17 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 440** (2026-12-24, area: performance). **M12: cool and steady, the code half.**
+The game drew as often as the screen asked: twice the heat on a 120 Hz phone, and
+full speed behind a menu. Now 60 at most and less at rest (see Rendering); the app
+asks Android for 60 Hz. *Found:* on a 60 Hz screen a hair of jitter made the bard
+move no steps, then two, in 13% of simulated frames; now under 0.3%. *Why steady 30 and
+not a lighter picture mid-walk:* swinging looks worse than either, and quality never
+changes under a player. A rest of 20 s earns another try at 60. *Checked:*
+`frame-pace.mjs` at 60, 90 and 120 Hz, first-note, first-tap, interruptions, a turn of
+the phone behind the practice staff. *Not known:* heat or speed on any real phone; the
+chip list is judgement. A 90 Hz browser gets 45 fps with slightly uneven steps.
 
 **Run 439** (2026-12-24, area: art and sound). **M14: the lute on a phone
 speaker.** Rendered the real mix through a small-speaker filter. The hum under the

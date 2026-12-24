@@ -21,7 +21,7 @@
  * `stopRecording` (freezes the take). A frozen take that still has a
  * problem (`recordingProblem`: the save gate's verdict, said in tapping
  * words — "tap more notes — a tune needs 16", "tap 2 more to finish
- * the bar") shows that message and a single "keep tapping"
+ * the bar") shows that message and a single "Go on"
  * button — `resumeRecording`, the module's own declined-kindly path — with
  * no separate "discard" concept: pressing record again from that state
  * calls `startRecording` again, which the module already documents as a
@@ -47,11 +47,7 @@
 import {
   FREE_PLAY_LOW_STEP,
   FREE_PLAY_HIGH_STEP,
-  MIN_TOP_MARGIN,
-  MIN_BOTTOM_MARGIN,
   freePlayStaff,
-  HINT_TOP_PAD,
-  hintTopPad,
   freePlayStepY,
   freePlayStepAt,
   FreePlayStaff,
@@ -73,7 +69,7 @@ import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
 import type { InstrumentVoice } from '../core/instruments';
 import { AUDIO_MANIFEST } from '../audio/manifest';
-import { BOOK_FACE, bindRowActivation } from './Hud';
+import { BOOK_FACE } from './Hud';
 import {
   RecordingSession,
   EMPTY_RECORDING,
@@ -86,17 +82,22 @@ import {
 } from '../core/customSongs';
 import { currentLabelStyle, setLabelStyle } from '../core/scaffoldStorage';
 import type { ScaffoldState } from '../core/scaffold';
-
-/** Room above/below the ladder for the hint line, the close mark and a phone's notch. */
-const TOP_MARGIN = MIN_TOP_MARGIN + 30;
-const BOTTOM_MARGIN = MIN_BOTTOM_MARGIN + 24;
+import { touchTick } from '../core/touchTick';
+import { PRACTICE_BUTTON, PRACTICE_GAP, practiceLayout, type HudBox, type HudChrome, type PracticeLayout } from './hudLayout';
+import { onPress } from './menuPage';
 
 const INK = '#f0e2c6';
 const STAFF_LINE_COLOR = 'rgba(240, 226, 198, 0.5)';
 const LEDGER_COLOR = 'rgba(240, 226, 198, 0.65)';
-/** No sky to go quiet behind here — free play owns the whole screen, so it earns a real backdrop. */
-const BACKDROP = 'rgba(20, 14, 18, 0.95)';
+/** Solid: at 95% the walk's own staff and letters showed through behind this one (run 442). */
+const BACKDROP = '#1c1419';
 const RECORD_RED = '#d1503a';
+
+/** The name a tune gets if none is typed: a child who can't write yet can still press Save. */
+const UNNAMED = 'My song';
+
+const BUTTON_FACE = 'rgba(43, 28, 34, 0.9)';
+const BUTTON_RULE = 'inset 0 0 0 1.5px rgba(240, 226, 198, 0.62)';
 
 const DEFAULT_HINT = 'Tap a line or a space to hear it';
 /** Practice's resting hint: the instruction, not the tune's name (titles run long on a 320px phone). */
@@ -125,6 +126,8 @@ export interface FreePlayScreenOptions {
    * it on, a wrong tap just sounds. Null/absent is plain free play.
    */
   practice?: Song | null;
+  /** Where the HUD stands, asked for again on every resize. */
+  chrome: () => HudChrome;
   onClose: () => void;
 }
 
@@ -134,17 +137,21 @@ export class FreePlayScreen {
   private readonly staffLayer: HTMLDivElement;
   private readonly noteLabel: HTMLDivElement;
   private readonly hint: HTMLDivElement;
+  /** The buttons, all in the thumb's half (`practiceLayout`): the way out, and the rest. */
+  private readonly backButton: HTMLDivElement;
+  private readonly tools: HTMLDivElement;
   private readonly recordButton: HTMLDivElement;
-  private readonly controlsRow: HTMLDivElement;
+  private readonly heartButton: HTMLDivElement;
+  private readonly keepButton: HTMLDivElement;
   private readonly nameScrim: HTMLDivElement;
   private readonly nameInput: HTMLInputElement;
   private readonly nameError: HTMLDivElement;
   private readonly labelToggle: HTMLDivElement;
-  private readonly host: HTMLElement;
   private readonly ctx: AudioContext;
   private readonly destination: AudioNode;
   private readonly opts: FreePlayScreenOptions;
-  private staff: FreePlayStaff;
+  private staff: FreePlayStaff = freePlayStaff(600, 60, 60);
+  private at!: PracticeLayout;
   private labelTimer: ReturnType<typeof setTimeout> | null = null;
   private hintTimer: ReturnType<typeof setTimeout> | null = null;
   private session: RecordingSession = EMPTY_RECORDING;
@@ -162,7 +169,6 @@ export class FreePlayScreen {
   private readonly onResize = () => this.layout();
 
   constructor(host: HTMLElement, ctx: AudioContext, destination: AudioNode, opts: FreePlayScreenOptions) {
-    this.host = host;
     this.ctx = ctx;
     this.destination = destination;
     this.opts = opts;
@@ -173,19 +179,16 @@ export class FreePlayScreen {
       zIndex: '5',
       background: BACKDROP,
       touchAction: 'none',
-      font: `400 16px/1.4 ${BOOK_FACE}`,
+      font: `400 17px/1.35 ${BOOK_FACE}`,
       color: INK,
       userSelect: 'none',
       WebkitUserSelect: 'none',
+      WebkitTapHighlightColor: 'transparent',
     });
 
     this.hint = element('div', {
       position: 'absolute',
-      top: '0',
-      left: '0',
-      right: '0',
       textAlign: 'center',
-      padding: `${HINT_TOP_PAD}px 12px 0`,
       fontStyle: 'italic',
       letterSpacing: '0.02em',
       pointerEvents: 'none',
@@ -193,64 +196,13 @@ export class FreePlayScreen {
     this.hint.textContent = DEFAULT_HINT;
     this.root.appendChild(this.hint);
 
-    // The "keep tapping" link's home: the bottom-right corner, mirroring the
-    // label toggle in the bottom-left. Until run 313 it was a centred row at
-    // top 44px, which put the link's box (y≈50-72) across the A5/G5 rungs on
-    // every screen size, so a tap aimed at those notes pressed the link. In
-    // the corner it sizes to its own words and sits off the ladder's centre.
-    this.controlsRow = element('div', {
-      position: 'absolute',
-      right: '14px',
-      bottom: '10px',
-      textAlign: 'right',
-      pointerEvents: 'none',
-    });
-    this.root.appendChild(this.controlsRow);
-
-    this.recordButton = element('div', {
-      position: 'absolute',
-      top: '6px',
-      left: '10px',
-      width: '40px',
-      height: '40px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      fontSize: '20px',
-      lineHeight: '1',
-      cursor: 'pointer',
-      color: RECORD_RED,
-    });
-    this.recordButton.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.onRecordButton();
-    });
-    bindRowActivation(this.recordButton, true, () => this.onRecordButton());
-    this.root.appendChild(this.recordButton);
-
-    const close = element('div', {
-      position: 'absolute',
-      top: '6px',
-      right: '10px',
-      width: '40px',
-      height: '40px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      fontSize: '24px',
-      lineHeight: '1',
-      cursor: 'pointer',
-    });
-    close.textContent = '×';
-    close.setAttribute('aria-label', 'Close free play');
-    close.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.opts.onClose();
-    });
-    bindRowActivation(close, true, () => this.opts.onClose());
-    this.root.appendChild(close);
+    this.backButton = button('Back', () => this.back());
+    this.backButton.style.position = 'absolute';
+    this.tools = element('div', { position: 'absolute', display: 'flex', gap: `${PRACTICE_GAP}px` });
+    this.heartButton = button('', () => this.onToggleByHeart());
+    this.keepButton = button('Go on', () => this.onKeepTapping());
+    this.labelToggle = button('', () => this.onToggleLabelStyle());
+    this.recordButton = button('', () => this.onRecordButton());
 
     this.staffLayer = element('div', { position: 'absolute', inset: '0', pointerEvents: 'none' });
     this.root.appendChild(this.staffLayer);
@@ -271,8 +223,8 @@ export class FreePlayScreen {
     this.pip = element('div', {
       position: 'absolute',
       left: '50%',
-      width: '17px',
-      height: '12px',
+      width: '22px',
+      height: '16px',
       borderRadius: '50%',
       background: PIP_COLOR,
       boxShadow: '0 0 10px rgba(232, 184, 90, 0.55)',
@@ -297,33 +249,7 @@ export class FreePlayScreen {
     });
     this.root.appendChild(this.noteLabel);
 
-    // The label-style toggle: in the bottom-left corner, styled like
-    // `keepTapping` below (italic, underlined, self-describing text rather
-    // than an icon a family would have to learn). It was a full-width strip
-    // centred under the ladder until run 311; on a short landscape phone
-    // `freePlayStaff` squeezes the bottom margin to fit every rung, which
-    // put the lowest note (B3) under that strip, so a tap aimed at it
-    // toggled the labels instead. In the corner it sizes to its own words
-    // and sits clear of the ladder, which is centred and at most 260px wide.
-    this.labelToggle = element('div', {
-      position: 'absolute',
-      left: '14px',
-      bottom: '10px',
-      textAlign: 'left',
-      fontStyle: 'italic',
-      fontSize: '13px',
-      letterSpacing: '0.02em',
-      textDecoration: 'underline',
-      cursor: 'pointer',
-      opacity: '0.8',
-    });
-    this.labelToggle.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.onToggleLabelStyle();
-    });
-    bindRowActivation(this.labelToggle, true, () => this.onToggleLabelStyle());
-    this.root.appendChild(this.labelToggle);
+    this.root.append(this.backButton, this.tools);
 
     // The name dialog: a scrim (blocks staff taps underneath, per its own
     // pointerdown stop below) plus a centered panel. Hidden by default —
@@ -333,9 +259,10 @@ export class FreePlayScreen {
       position: 'absolute',
       inset: '0',
       display: 'none',
-      alignItems: 'center',
+      // High up: a phone's keyboard takes the lower half.
+      alignItems: 'flex-start',
       justifyContent: 'center',
-      background: 'rgba(0, 0, 0, 0.45)',
+      background: 'rgba(0, 0, 0, 0.6)',
     });
     this.nameScrim.addEventListener('pointerdown', (event) => {
       event.preventDefault();
@@ -357,11 +284,12 @@ export class FreePlayScreen {
     this.nameInput = document.createElement('input');
     this.nameInput.type = 'text';
     this.nameInput.maxLength = 30;
-    this.nameInput.placeholder = 'My song';
+    this.nameInput.placeholder = UNNAMED;
     Object.assign(this.nameInput.style, {
       width: '100%',
       boxSizing: 'border-box',
-      font: `400 16px/1.4 ${BOOK_FACE}`,
+      minHeight: `${PRACTICE_BUTTON}px`,
+      font: `400 17px/1.35 ${BOOK_FACE}`,
       color: INK,
       background: 'rgba(240, 226, 198, 0.1)',
       border: `1px solid ${STAFF_LINE_COLOR}`,
@@ -374,41 +302,16 @@ export class FreePlayScreen {
     panel.appendChild(this.nameInput);
 
     this.nameError = element('div', {
-      fontSize: '13px',
-      color: RECORD_RED,
-      marginTop: '8px',
-      minHeight: '16px',
+      color: '#ec8a72',
+      marginTop: '6px',
+      minHeight: '23px',
     });
     panel.appendChild(this.nameError);
 
-    const buttonRow = element('div', {
-      display: 'flex',
-      justifyContent: 'center',
-      gap: '16px',
-      marginTop: '14px',
-      cursor: 'pointer',
-    });
-    const saveButton = element('div', { textDecoration: 'underline' });
-    saveButton.textContent = 'Save';
-    const cancelButton = element('div', {});
-    cancelButton.textContent = 'Cancel';
-    buttonRow.appendChild(saveButton);
-    buttonRow.appendChild(cancelButton);
+    const buttonRow = element('div', { display: 'flex', gap: `${PRACTICE_GAP}px`, marginTop: '6px' });
+    buttonRow.append(button('Cancel', () => this.onCancelName()), button('Save', () => this.onSaveName()));
     panel.appendChild(buttonRow);
-
     panel.addEventListener('pointerdown', (event) => event.stopPropagation());
-    saveButton.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.onSaveName();
-    });
-    bindRowActivation(saveButton, true, () => this.onSaveName());
-    cancelButton.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.onCancelName();
-    });
-    bindRowActivation(cancelButton, true, () => this.onCancelName());
 
     this.nameScrim.appendChild(panel);
     this.root.appendChild(this.nameScrim);
@@ -433,11 +336,9 @@ export class FreePlayScreen {
 
     window.addEventListener('resize', this.onResize);
 
-    this.staff = freePlayStaff(host.clientHeight, TOP_MARGIN, BOTTOM_MARGIN);
     host.appendChild(this.root);
-    this.layout();
-    this.renderRecordUI();
     this.renderLabelToggle();
+    this.renderRecordUI();
   }
 
   /** Escape, or the phone's back button: out of naming first, then out of the screen. */
@@ -454,12 +355,19 @@ export class FreePlayScreen {
     this.root.remove();
   }
 
+  /** Measured again whenever the screen turns or a button comes or goes. */
   private layout(): void {
-    const h = this.root.clientHeight || this.host.clientHeight || window.innerHeight;
-    this.staff = freePlayStaff(h, TOP_MARGIN, BOTTOM_MARGIN);
-    // On a short landscape phone the ladder's top rung climbs to y=34; the
-    // hint gives up its padding so A5's ledger doesn't underline its words.
-    this.hint.style.paddingTop = `${hintTopPad(this.staff)}px`;
+    const w = this.root.clientWidth || window.innerWidth;
+    const h = this.root.clientHeight || window.innerHeight;
+    const chrome = this.opts.chrome();
+    this.at = practiceLayout(chrome, w, h, this.tools.childElementCount);
+    const { hint, beside, back, tools, staffTop, staffBottom } = this.at;
+    Object.assign(this.hint.style, { left: `${hint.left}px`, top: `${hint.top}px`, width: `${hint.width}px` });
+    place(this.backButton, back);
+    place(this.tools, tools);
+    this.tools.style.flexDirection = beside ? 'column' : 'row';
+    this.nameScrim.style.paddingTop = `${chrome.safe.top + 24}px`;
+    this.staff = freePlayStaff(h, staffTop, staffBottom);
     this.drawStaffLines();
     this.renderPip();
   }
@@ -469,9 +377,8 @@ export class FreePlayScreen {
     return this.practiceSteps.length > 0 && !this.session.recording && !this.naming;
   }
 
-  /** The staff lines' width: the ladder is centred and at most 260px wide. */
   private ladderWidth(): number {
-    return Math.min(260, (this.root.clientWidth || 320) * 0.6);
+    return this.at.staffWidth;
   }
 
   /** The written line, leaving the staff's left end to a keyed tune's signature (task 237). */
@@ -525,21 +432,22 @@ export class FreePlayScreen {
         position: 'absolute',
         left: `calc(50% + ${x}px)`,
         top: `${freePlayStepY(note.step, this.staff)}px`,
-        width: '15px',
-        height: '11px',
+        width: '20px',
+        height: '15px',
         borderRadius: '50%',
         background: WRITTEN_COLOR,
         transform: 'translate(-50%, -50%) rotate(-20deg)',
       });
       this.writtenLayer.appendChild(head);
     }
+    const pipX = line.offsetX(line.pipColumn);
+    // Both, always, so by heart there is no hint in them.
+    this.writtenLayer.append(this.noteLedgers(FREE_PLAY_LOW_STEP, pipX), this.noteLedgers(FREE_PLAY_HIGH_STEP, pipX));
     if (!pipShown(this.byHeart, this.help)) {
       this.pip.style.display = 'none';
       return;
     }
     const pipStep = this.practiceSteps[this.practiceIndex];
-    const pipX = line.offsetX(line.pipColumn);
-    this.writtenLayer.appendChild(this.noteLedgers(pipStep, pipX));
     this.pip.style.display = 'block';
     this.pip.style.left = `calc(50% + ${pipX}px)`;
     this.pip.style.top = `${freePlayStepY(pipStep, this.staff)}px`;
@@ -553,8 +461,8 @@ export class FreePlayScreen {
         position: 'absolute',
         left: `calc(50% + ${x}px)`,
         top: `${freePlayStepY(ledger, this.staff)}px`,
-        width: '24px',
-        height: '1px',
+        width: '30px',
+        height: '2px',
         transform: 'translate(-50%, -50%)',
         background: LEDGER_COLOR,
       }));
@@ -578,13 +486,13 @@ export class FreePlayScreen {
     for (const step of STAFF_LINE_STEPS) {
       this.staffLayer.appendChild(this.ledgerMark(step, width, STAFF_LINE_COLOR));
     }
-    // The beginner's first ledger lines: middle C's below the staff and
-    // A5's above it. `ledgerLineSteps` puts them where the staff would —
-    // the ladder's bottom rung, B3, hangs under middle C's line rather than
-    // wearing one through itself (the same rule the walk's atlas follows).
-    const ledgers = new Set([...ledgerLineSteps(FREE_PLAY_LOW_STEP), ...ledgerLineSteps(FREE_PLAY_HIGH_STEP)]);
+    // The short lines above and below the staff, so the outer places have
+    // somewhere to aim. Practising, they belong to the column being written
+    // (`renderPip`): one left in the middle of the page read as a stray.
+    if (this.practising) return;
+    const ledgers = [...ledgerLineSteps(FREE_PLAY_LOW_STEP), ...ledgerLineSteps(FREE_PLAY_HIGH_STEP)];
     for (const step of ledgers) {
-      this.staffLayer.appendChild(this.ledgerMark(step, width * 0.3, LEDGER_COLOR));
+      this.staffLayer.appendChild(this.ledgerMark(step, Math.min(78, width * 0.3), LEDGER_COLOR));
     }
   }
 
@@ -595,7 +503,7 @@ export class FreePlayScreen {
       left: '50%',
       top: `${y}px`,
       width: `${width}px`,
-      height: '1px',
+      height: '2px',
       transform: 'translate(-50%, -50%)',
       background: color,
     });
@@ -618,6 +526,7 @@ export class FreePlayScreen {
       const right = result.index !== before || result.finished;
       const wasShown = pipShown(this.byHeart, this.help);
       if (this.byHeart) this.help = byHeartTap(this.help, right);
+      if (right) touchTick();
       if (right && wasShown) this.pulsePip();
       if (result.finished) this.chime();
       this.renderPip();
@@ -696,16 +605,18 @@ export class FreePlayScreen {
     }, 900);
   }
 
-  /** Switches and persists the label style, then redraws the toggle's own text. */
+  /** Switches and saves how notes are named, and says so: nothing else shows it until the next tap. */
   private onToggleLabelStyle(): void {
     setLabelStyle(currentLabelStyle() === 'solfege' ? 'letter' : 'solfege', this.opts.scaffold);
     this.renderLabelToggle();
+    this.flashHint(currentLabelStyle() === 'solfege' ? 'Notes are do, re, mi' : 'Notes are A, B, C');
   }
 
-  /** The toggle always names the style tapping it would switch TO, like `keepTapping`'s own link. */
+  /** Names the style tapping it would switch to. */
   private renderLabelToggle(): void {
-    this.labelToggle.textContent =
-      currentLabelStyle() === 'solfege' ? 'Back to letters (A B C)' : 'Try solfège (do re mi)';
+    const solfege = currentLabelStyle() === 'solfege';
+    this.labelToggle.textContent = solfege ? 'A B C' : 'do re mi';
+    this.labelToggle.setAttribute('aria-label', solfege ? 'Name notes A B C' : 'Name notes do re mi');
   }
 
   /** The record button: starts a fresh take, or freezes the one in progress. */
@@ -723,32 +634,7 @@ export class FreePlayScreen {
     this.renderRecordUI();
   }
 
-  /**
-   * By heart's way in and out (task 235), in the bottom-right corner while
-   * practising: "play by heart" sends the dot away, "show the dot" brings it
-   * back for good. Named for what tapping it does, like the label toggle.
-   */
-  private byHeartLink(): HTMLDivElement {
-    const link = element('div', {
-      pointerEvents: 'auto',
-      display: 'inline-block',
-      fontSize: '13px',
-      letterSpacing: '0.02em',
-      textDecoration: 'underline',
-      fontStyle: 'italic',
-      cursor: 'pointer',
-      opacity: '0.8',
-    });
-    link.textContent = this.byHeart ? 'show the dot' : 'play by heart';
-    link.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.onToggleByHeart();
-    });
-    bindRowActivation(link, true, () => this.onToggleByHeart());
-    return link;
-  }
-
+  /** By heart's way in and out (task 235). */
   private onToggleByHeart(): void {
     this.byHeart = !this.byHeart;
     this.help = NO_HELP;
@@ -776,7 +662,7 @@ export class FreePlayScreen {
   }
 
   private onSaveName(): void {
-    const result = finishRecording(this.session, this.nameInput.value);
+    const result = finishRecording(this.session, this.nameInput.value.trim() || UNNAMED);
     if ('error' in result) {
       this.nameError.textContent = result.error;
       return;
@@ -797,60 +683,40 @@ export class FreePlayScreen {
     }, 2600);
   }
 
-  /** Redraws the record button, hint line and controls row from `session`/`naming` — the one place all of that state becomes pixels. */
+  /** Redraws the buttons and the hint from `session`/`naming`, the one place that state becomes pixels. */
   private renderRecordUI(): void {
+    const { recording, steps } = this.session;
+    const practice = this.practiceSteps.length > 0;
     this.nameScrim.style.display = this.naming ? 'flex' : 'none';
-    this.recordButton.style.visibility = this.naming ? 'hidden' : 'visible';
-    this.controlsRow.replaceChildren();
-    this.renderPip();
+    // Behind the name dialog nothing else can be reached, by a key either.
+    for (const node of [this.backButton, this.tools]) node.style.visibility = this.naming ? 'hidden' : 'visible';
 
-    if (this.hintTimer !== null) return; // a flashed confirmation is still showing itself out
+    const mark = element('span', { color: RECORD_RED, marginRight: '7px' });
+    mark.textContent = recording ? '■' : '●';
+    this.recordButton.replaceChildren(mark, recording ? 'Stop' : 'Record');
+    this.recordButton.setAttribute('aria-label', recording ? 'Stop and save recording' : 'Start recording');
+    this.heartButton.textContent = this.byHeart ? 'Show dot' : 'By heart';
 
-    if (this.naming) {
-      this.recordButton.textContent = '■';
-      this.recordButton.setAttribute('aria-label', 'Stop and save recording');
-      this.hint.textContent = 'Name your song to save it';
-      return;
+    // Stopped with a take that can't be saved yet: `onRecordButton` has
+    // already sent a clean one to the name dialog.
+    const unfinished = !recording && !this.naming && steps.length > 0;
+    const tools = [this.labelToggle, this.recordButton];
+    if (unfinished) tools.unshift(this.keepButton);
+    else if (practice && !recording) tools.unshift(this.heartButton);
+    // Only when they differ: taking a button out of the page drops its focus.
+    if (tools.length !== this.tools.childElementCount || tools.some((node, i) => this.tools.children[i] !== node)) {
+      this.tools.replaceChildren(...tools);
     }
+    this.layout();
 
-    if (this.session.recording) {
-      this.recordButton.textContent = '■';
-      this.recordButton.setAttribute('aria-label', 'Stop and save recording');
-      const n = this.session.steps.length;
-      this.hint.textContent = recordingProblem(this.session.steps) ?? `${n} notes — tap ■ to stop and save`;
-      return;
-    }
-
-    this.recordButton.textContent = '●';
-    this.recordButton.setAttribute('aria-label', 'Start recording');
-
-    if (this.session.steps.length === 0) {
-      this.hint.textContent = !this.practiceSteps.length ? DEFAULT_HINT : this.byHeart ? BY_HEART_HINT : PRACTICE_HINT;
-      if (this.practiceSteps.length) this.controlsRow.appendChild(this.byHeartLink());
-      return;
-    }
-
-    // Stopped with a take that still can't be saved (too short, etc.) —
-    // `onRecordButton` already sent a clean take straight to the name
-    // dialog, so reaching here means a problem is still open.
-    this.hint.textContent = recordingProblem(this.session.steps) ?? DEFAULT_HINT;
-    const keepTapping = element('div', {
-      pointerEvents: 'auto',
-      display: 'inline-block',
-      fontSize: '13px',
-      letterSpacing: '0.02em',
-      textDecoration: 'underline',
-      fontStyle: 'italic',
-      cursor: 'pointer',
-    });
-    keepTapping.textContent = 'keep tapping';
-    keepTapping.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.onKeepTapping();
-    });
-    bindRowActivation(keepTapping, true, () => this.onKeepTapping());
-    this.controlsRow.appendChild(keepTapping);
+    if (this.hintTimer !== null) return; // a flashed message is still showing itself out
+    const problem = recordingProblem(steps)?.replace(/^./, (first) => first.toUpperCase());
+    if (this.naming) this.hint.textContent = '';
+    else if (recording) {
+      this.hint.textContent =
+        steps.length === 0 ? 'Tap notes to make a tune' : problem ?? `${steps.length} notes. Tap ■ to save`;
+    } else if (unfinished) this.hint.textContent = problem ?? DEFAULT_HINT;
+    else this.hint.textContent = !practice ? DEFAULT_HINT : this.byHeart ? BY_HEART_HINT : PRACTICE_HINT;
   }
 }
 
@@ -859,5 +725,35 @@ type Style = Partial<Record<string, string>>;
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, style: Style): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   Object.assign(node.style, style);
+  return node;
+}
+
+function place(node: HTMLElement, at: HudBox): void {
+  Object.assign(node.style, {
+    left: `${at.left}px`,
+    top: `${at.top}px`,
+    width: `${at.width}px`,
+    height: `${at.height}px`,
+  });
+}
+
+/** A whole thumb high, sharing its row equally. */
+function button(text: string, press: () => void): HTMLDivElement {
+  const node = element('div', {
+    flex: '1 1 0',
+    minWidth: '0',
+    height: `${PRACTICE_BUTTON}px`,
+    boxSizing: 'border-box',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    whiteSpace: 'nowrap',
+    borderRadius: '24px',
+    background: BUTTON_FACE,
+    boxShadow: BUTTON_RULE,
+    cursor: 'pointer',
+  });
+  node.textContent = text;
+  onPress(node, press);
   return node;
 }

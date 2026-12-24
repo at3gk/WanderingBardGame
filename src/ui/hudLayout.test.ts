@@ -1,3 +1,4 @@
+import { freePlayStaff } from '../core/freePlay';
 import { describe, expect, it } from 'vitest';
 import {
   BOTTOM_KINDNESS,
@@ -18,6 +19,8 @@ import {
   tonightsPageBox,
   campDoorBox,
   campOfferBox,
+  PRACTICE_GAP,
+  practiceLayout,
   practiceSoundBox,
   type HudBox,
   type HudViewport,
@@ -429,5 +432,55 @@ describe('the sound switch (run 433)', () => {
       // The two marks either side are a whole thumb each as well.
       expect(Math.min(instrument.width, song.width, instrument.height, song.height), name).toBeGreaterThanOrEqual(48);
     }
+  });
+});
+
+describe('the practice staff (M11, run 442)', () => {
+  const PHONES = [
+    ...SCREENS,
+    { name: 'small', viewport: { width: 360, height: 740 } },
+    { name: 'small sideways', viewport: { width: 740, height: 360 } },
+    { name: 'oldest', viewport: { width: 320, height: 568 } },
+  ];
+  const each = (run: (at: ReturnType<typeof practiceLayout>, chrome: ReturnType<typeof hudChrome>, v: HudViewport, what: string) => void) => {
+    for (const { name, viewport } of PHONES) {
+      for (const tools of [2, 3]) {
+        const chrome = hudChrome(viewport);
+        run(practiceLayout(chrome, viewport.width, viewport.height, tools), chrome, viewport, `${name}, ${tools} tools`);
+      }
+    }
+  };
+
+  it('keeps every button a whole thumb, in the lower half, on screen and apart', () => {
+    each((at, chrome, { height }, what) => {
+      const tools = what.endsWith('3 tools') ? 3 : 2;
+      const share = (at.beside ? at.tools.height : at.tools.width) - PRACTICE_GAP * (tools - 1);
+      expect(share / tools, what).toBeGreaterThanOrEqual(48);
+      expect(Math.min(at.back.width, at.back.height), what).toBeGreaterThanOrEqual(48);
+      const boxes = [at.back, at.tools, practiceSoundBox(chrome)];
+      for (const [i, box] of boxes.entries()) {
+        expect(contains(chrome.safe, box), what).toBe(true);
+        expect(box.top, what).toBeGreaterThanOrEqual(height / 2);
+        for (const other of boxes.slice(i + 1)) expect(overlaps(box, other), what).toBe(false);
+      }
+    });
+  });
+
+  it('keeps every place on screen and clear of the buttons', () => {
+    each((at, chrome, { width, height }, what) => {
+      const staff = freePlayStaff(height, at.staffTop, at.staffBottom);
+      const reach = staff.stepGap / 2;
+      expect(staff.topY, what).toBeGreaterThanOrEqual(chrome.safe.top);
+      expect(staff.bottomY, what).toBeLessThan(height);
+      const ladder: HudBox = {
+        left: (width - at.staffWidth) / 2,
+        top: staff.topY,
+        width: at.staffWidth,
+        height: staff.bottomY - staff.topY + reach,
+      };
+      for (const box of [at.back, at.tools, practiceSoundBox(chrome)]) expect(overlaps(ladder, box), what).toBe(false);
+      const line: HudBox = { ...at.hint, height: 23 };
+      expect(overlaps(ladder, line), what).toBe(false);
+    });
   });
 });

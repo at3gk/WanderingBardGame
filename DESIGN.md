@@ -699,6 +699,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-24 (run 442) — **the practice staff is played with a thumb.** Its four
+  corner marks became 48 px buttons at the foot (sideways: beside the staff). Its
+  short lines now stand in the column being written, as at the fire. A tune saved
+  without a name is "My song". Rejected: hiding Record while a tune is carried,
+  since the only way to it would then be letting the tune go.
+
 - 2026-12-24 (run 441) — **a meeting is a look, not a paragraph.** 5 to 7 s, 12
   words at most, and a gift is a picture with a short name, drawn again at the fire. The
   naming of the road, and the rest of the telling, moved to tonight's page. Amends
