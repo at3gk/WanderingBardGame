@@ -257,15 +257,23 @@ await attempt('headphones out', async () => {
 
 await attempt('a call', async () => {
   shell('cmd connectivity airplane-mode disable');
-  await until('a phone network', 60_000, () => /mVoiceRegState=0|mServiceState=\{mVoiceRegState=0/.test(shell('dumpsys telephony.registry')));
+  // An emulator's phone line does not always come up. No line, no call: say so.
+  const rang = await until('the phone to ring', 60_000, async () => {
+    if (/mCallState=1/.test(shell('dumpsys telephony.registry'))) return true;
+    adb('emu', 'gsm', 'call', '5551234');
+    await sleep(3000);
+    return false;
+  }).catch(() => false);
+  if (!rang) {
+    console.log(`not tested: a call (the emulator never rang; ${shell('getprop gsm.sim.state')}, ${shell('dumpsys telephony.registry | grep -m1 -o "mVoiceRegState=[^,]*" || true')})`);
+    return;
+  }
   const phone = async (when) => {
     const call = shell('dumpsys telephony.registry | grep -m1 mCallState || true');
     const mode = shell("dumpsys audio | grep -iE 'mode *[:=]|setMode' | tail -4 || true");
     const { audio, hidden } = await state();
     console.log(`${when}: ${call} | game ${audio}, hidden ${hidden} | ${mode}`);
   };
-  console.log(adb('emu', 'gsm', 'call', '5551234').toString().trim());
-  await until('the phone to ring', 20_000, () => /mCallState=1/.test(shell('dumpsys telephony.registry')));
   await sleep(2000);
   await phone('ringing');
   // A silenced phone rings without telling apps, so the promise is about the

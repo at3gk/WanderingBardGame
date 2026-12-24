@@ -57,15 +57,16 @@ export class TuneWait {
   }
 
   /**
-   * Wait again after an interruption, for the first note not yet settled. A
-   * note already at the barline (up to `lateMs` past it) is given back rather
-   * than lost. If a note was being waited for, it still is.
+   * Wait again after an interruption, for the first note not yet settled,
+   * however late the clock says it is: on a slow phone the last frame drawn
+   * can be well behind the clock, and that note was still theirs to play. If a
+   * note was being waited for, it still is.
    */
-  pickUp(beats: readonly WaitableBeat[], nowMs: number, settledBefore: number, lateMs: number): void {
+  pickUp(beats: readonly WaitableBeat[], settledBefore: number): void {
     if (this.target) return;
     this.begin(
       beats.filter((b) => b.index >= settledBefore),
-      nowMs - lateMs,
+      Number.NEGATIVE_INFINITY,
     );
   }
 

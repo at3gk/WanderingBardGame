@@ -3240,7 +3240,7 @@ export class RoadStage implements Stage {
       void ctx.suspend().catch(() => undefined);
     }
     if (performance && !this.posed) {
-      this.wait.pickUp(this.beats, this.tuneSimMs, performance.noteIndex, lateWindowMs());
+      this.wait.pickUp(this.beats, performance.noteIndex);
     }
   }
 

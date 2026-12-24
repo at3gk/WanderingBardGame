@@ -69,7 +69,11 @@ try {
   };
   const awayAndBack = async (label) => {
     const before = await read();
-    await page.evaluate(() => window.__hide(true));
+    // Behind a long frame, as on a slow phone: the clock is ahead of the staff.
+    await page.evaluate(() => {
+      for (const end = performance.now() + 900; performance.now() < end; );
+      window.__hide(true);
+    });
     await wait(400);
     const gone = await read();
     check(gone.ctx === 'suspended', `${label}: silent while away (${gone.ctx})`);
