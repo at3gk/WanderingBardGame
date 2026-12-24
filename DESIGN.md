@@ -72,7 +72,9 @@ All of these, on the installed Android app:
 - [ ] First tap counted within 5 s of a cold start on a mid-range phone.
       (Lab stand-in: `tools/first-tap.mjs`, phone profile, first visit.)
 - [ ] On a 360-wide portrait screen, neighbouring staff lines at the barline
-      are at least 10 px apart and the next note to tap is never covered.
+      are at least 10 px apart and the next note to tap is never covered. At every
+      hour a coming note stands at 3 to 1 or better against its paper.
+      (Lab stand-in: `tools/staff-contrast.mjs`.)
 - [ ] A first-time player taps in time within 30 s without reading a word.
 - [ ] A leg takes 5 to 7 minutes of steady play.
 - [ ] Every control used while walking is in the lower half of the screen and
@@ -698,6 +700,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-24 (run 444) — **the phone's staff is a sheet, not a veil.** Its paper is
+  nearly solid and keeps its light at night. Amends the half-strength paper of runs
+  86-89, which still holds for the lane in the world on wide screens. Rejected:
+  pale notes at night (a note should look the same at every hour) and an outline
+  round each head (it blurs which line or space the note sits on).
 
 - 2026-12-24 (run 442) — **the practice staff is played with a thumb.** Its four
   corner marks became 48 px buttons at the foot (sideways: beside the staff). Its

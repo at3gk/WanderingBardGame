@@ -8,14 +8,16 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
+| M23 | learning | **Letters fade for looking, not for drumming.** Tapping at random hits every note (run 444: 37 of 37 in 26 s) and each hit counts toward fading that place's letter. A note hit among stray taps should still sound, pay and never scold, but not count as learning. Check with `monthOfWalking.test.ts`. |
+| M24 | first minutes | **The view earns its stop.** The staff vanishes for 6 s and nothing says why; to a newcomer the game has stalled. Give the eye something to look at, let the tune ring on, or cut the stop. Then look at the first 100 s, where nothing but notes happens. |
 | M16 | mobile | **Saves that last.** Android already copies every save to the app's own storage (run 430, `core/appShelf.ts`); give iOS the same `BardShelf` (Safari deletes web saves after 7 days away), and make the keepsake export work through the phone's share sheet. The app hides the keepsake and postcard rows until then (`IS_APP` in RoadStage). |
-| M17 | onboarding | **Playable by everyone.** Large system text is done (run 443). Left: contrast over bright sky, reduced motion, left thumb, screen reader names. |
+| M17 | onboarding | **Playable by everyone.** Large system text (run 443) and the staff's contrast (run 444) are done. Left: the pale words and corner marks over a bright sky, reduced motion, left thumb, screen reader names. |
 | M18 | store | **iOS project.** Add the Capacitor iOS shell and an unsigned simulator build in Actions. Give it a `BardTouch` tick (run 433) and `BardText` size (run 443) like Android's. Signing needs an Apple account: Blocked on human. |
 | M19 | store | **Store kit.** App icon, splash, screenshots from the real game, listing text, privacy page, data-safety and families-policy answers. Look up the current rules when doing it. |
 | M20 | store | **Release candidate.** Release build ready to sign, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
-Every tenth run (next: 444) is a first-time-player review that reorders this
+Every tenth run (next: 454) is a first-time-player review that reorders this
 table. It is not a task in it.
 
 Tasks 1-341 and the reasons for them: `docs/archive/roadmap-tasks-1-341.md`.

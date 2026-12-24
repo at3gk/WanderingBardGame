@@ -12,6 +12,9 @@ unreachable, that is said instead of papered over.
 > is its competence finding applied: a true thing the player can now do, offered,
 > never owed, with no count kept.
 
+> **Read again in run 444** (recommendations and rejected list). Nothing overturned.
+> What playing showed weak now is the first leg, not a missing reason to return.
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

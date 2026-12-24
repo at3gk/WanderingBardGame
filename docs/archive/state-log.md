@@ -1,4 +1,4 @@
-# STATE log, runs 1-441 (archive)
+# STATE log, runs 1-442 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,16 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 442** (2026-12-24, area: mobile features). **M11 finished: practice for a
+thumb.** Record and close sat in the top corners, By heart and do re mi were 13 px
+links. All are now 48 px buttons under the staff, or beside it when the phone is
+sideways, and the staff is wider and drawn heavier. *Found:* the walk's own staff
+showed through behind this one; now solid. *Found:* sideways on a 360 px tall phone
+the lowest place, B3, was drawn off the screen, at the fire too; fixed in both. *Found:*
+a recorded tune would not save without a typed name; now it is "My song". A right
+note ticks. *Checked:* `practice.mjs` on three screens, fire line sideways, sound
+switch. *Not known:* whether anyone presses Record by accident.
 
 **Run 441** (2026-12-24, area: onboarding). **M22: a meeting without reading.** A
 meeting held the bard up to 16 s beside some twenty words. Now 5 to 7 s and 12 words,

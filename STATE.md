@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **443**. Next first-time-player review: run **444**.
+Run counter: **444**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-441 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-442 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
@@ -18,12 +18,13 @@ handoff" mean that log.
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
-- The three weakest things found by playing in runs 424 and 434 are all fixed.
+- Played as a newcomer in run 444. Weakest: the staff was hard to see (fixed);
+  tapping without looking makes the letters fade (M23); the view looks like a
+  stall (M24).
 
 ## Next
 
-**Run 444 is the first-time-player review.** Then M16, or the rest of M17. M12's code is in (run
-440); what is left of it needs question 1 below.
+M23, then M24. M12's code is in (run 440); the rest of it needs question 1 below.
 
 ## Needs human playtest
 
@@ -89,6 +90,8 @@ Whenever convenient, one minute:
   place changes, `cut()`.
 - A note's drawn position is also the timing cue. Any sideways nudge to part
   two notes must be gone well before the barline.
+- The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
+  change to staff, note or sky colours run `staff-contrast.mjs` (60 s).
 - The staff grows up from its foot (`laneLiftM`), so low notes clear the lute.
 
 **Timing and audio**
@@ -211,11 +214,8 @@ Whenever convenient, one minute:
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
 - Download links do nothing in a web view.
-- Twice (runs 426, 433) the emulator's *first* launch lost its debugger two
-  seconds in. In 433 the app was alive, same process, no crash logged. Likely the
-  airplane mode the check has just turned on; not proven. The check now
-  connects again and demands the same page, still running. If it says "the app
-  died" or "started again", that is a real fault: read the log lines under it.
+- The emulator's first launch has twice lost its debugger with the app alive (runs 426,
+  433); the check now reconnects by itself. "The app died" or "started again" is real.
 
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and must be public domain.
@@ -240,6 +240,16 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 444** (2026-12-24, area: learning). **Review, and a staff you can see.** Played a
+whole first leg at 360x740, then as someone who waits, taps late and taps at random. At
+dawn, the first thing anyone sees, dark notes stood on dark road: 1.1 to 2.6 to 1 at
+their worst across the day, where 3 is the usual floor. Now 3.4 or better at every hour, letters 5 and lines 4.
+*Why:* the paper was tuned for the old lane in the world, and never for the phone's staff.
+*Decided:* the bard's legs show less through it. *Found, not fixed:* random taps
+score every note and count as learning (M23); the view stops the tune for 6 s and says
+nothing (M24). *Checked:* six hours on two phones, the first-tap ring, sparks. Wide
+screens are unchanged. *Not known:* sunlight on a real screen.
+
 **Run 443** (2026-12-24, area: onboarding). **M17, first piece: big words.** An
 Android web view enlarges type after the page is laid out, so our boxes never knew. Now
 the game reads the setting, to 150%, and every screen makes room: taller songbook rows
@@ -247,15 +257,4 @@ with a second line, taller fire buttons, three-line journal. *Decided:* tonight'
 drops lines before it shrinks type. *Found:* Save, Cancel and OK on "Import a song" were
 bare words; now 48 px. *Checked:* 12 screens at 360x740 and 844x390 at 150%, and
 ordinary size as before. *Not known:* the setting on a real phone. The letters inside
-the walk's notes do not grow. *Left in M17:* contrast at noon, reduced motion, left
-thumb, screen reader.
-
-**Run 442** (2026-12-24, area: mobile features). **M11 finished: practice for a
-thumb.** Record and close sat in the top corners, By heart and do re mi were 13 px
-links. All are now 48 px buttons under the staff, or beside it when the phone is
-sideways, and the staff is wider and drawn heavier. *Found:* the walk's own staff
-showed through behind this one; now solid. *Found:* sideways on a 360 px tall phone
-the lowest place, B3, was drawn off the screen, at the fire too; fixed in both. *Found:*
-a recorded tune would not save without a typed name; now it is "My song". A right
-note ticks. *Checked:* `practice.mjs` on three screens, fire line sideways, sound
-switch. *Not known:* whether anyone presses Record by accident.
+the walk's notes do not grow.

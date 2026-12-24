@@ -15,6 +15,9 @@ instead of papered over.
 > chose Android, then iOS, through Capacitor (2026-12-23; DESIGN.md's v1.0). The
 > warning about thin wrappers (Apple's guideline 4.2) still matters for M18.
 
+> **Read again in run 444.** Its one gap was contrast: it covers touch size, not whether
+> the thing to be read can be seen. See the finding at the end.
+
 ## Honest summary of what the evidence supports
 
 Almost everything that makes this game feel native on a family iPad is
@@ -666,3 +669,10 @@ set of defines, so options that only select data belong in uniforms. Starting
 links early bought nothing without `KHR_parallel_shader_compile`: the browser
 puts each link off until its result is needed, and preparing them costs the main
 thread as much as it saves.
+
+## Finding, run 444 (2026-12-24): measure contrast at every hour
+
+A see-through reading surface borrows its contrast from the world behind it. Ours
+was approved on daylight frames and sat at 1.1 to 1 at night. WCAG's figure for
+graphics is 3 to 1. With a moving sun, check the worst hour, not the usual one
+(`tools/staff-contrast.mjs`).

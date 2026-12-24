@@ -746,7 +746,8 @@ describe('the flat staff on a phone held upright (run 427)', () => {
   it('draws a head at its engraved size until it lands', () => {
     for (let p = 0; p <= 0.45; p += 0.05) expect(flatEnvelope(p).scale).toBe(1);
     expect(flatEnvelope(1).alpha).toBe(1);
-    expect(flatEnvelope(0.5).alpha).toBeGreaterThan(0.7);
+    // Dark enough to read while it is still coming (tools/staff-contrast.mjs).
+    expect(flatEnvelope(0.4).alpha).toBeGreaterThanOrEqual(0.9);
   });
 
   it('draws the next note to tap last, over the ones behind it and the ones answered', () => {

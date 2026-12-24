@@ -999,6 +999,13 @@ app is killed. `node tools/android-smoke.mjs <apk>` with `adb` on the path
 the log. `COLD_STARTS=6` repeats the first launch on a wiped app; a lost
 connection reports whether the app died and what the phone logged. Says nothing about speed, heat, sound or feel.
 
+## `staff-contrast.mjs`
+
+Can the staff be read at every hour? (run 444) Contrast of coming notes against their
+paper, letters against their heads and lines against the paper, off the real frame, at
+six hours and three places. Fails under 3, 4.5 and 3 to 1. `VIEWPORT`, `HOURS`, `POSES`,
+`SHOTS=1`. About 60 s. Upright screens only.
+
 ## `big-text.mjs`
 
 Every screen with words on it at `TEXT=1.5`, the largest type the game draws (run
