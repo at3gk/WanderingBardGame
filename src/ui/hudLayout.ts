@@ -484,6 +484,71 @@ export function practiceSoundBox(chrome: HudChrome): HudBox {
   return { ...chrome.sound, left: chrome.safe.left + 4, top: chrome.sound.top - 12 };
 }
 
+/** Where the practice staff's own things go (run 442). */
+export interface PracticeLayout {
+  /** Held sideways: the words and buttons stand beside the staff, not above and below it. */
+  beside: boolean;
+  back: HudBox;
+  /** The other buttons: a row of equal shares, or beside the staff a stack. */
+  tools: HudBox;
+  hint: { left: number; top: number; width: number };
+  staffWidth: number;
+  /** Room kept above the highest place and below the lowest. */
+  staffTop: number;
+  staffBottom: number;
+}
+
+export const PRACTICE_BUTTON = 48;
+export const PRACTICE_GAP = 8;
+const PRACTICE_EDGE = 12;
+const PRACTICE_ROW_WIDTH = 420;
+/** Less height than this and the staff needs all of it. */
+const PRACTICE_SHORT = 540;
+
+/**
+ * The practice staff, with every button in the thumb's half. Upright: the staff,
+ * a row of `tools` under it, and the way back beside the sound switch at the
+ * foot. Sideways there is no height to spare, so the staff takes all of it, the
+ * tools stack on the right and the way back stays on the left.
+ */
+export function practiceLayout(chrome: HudChrome, width: number, height: number, tools: number): PracticeLayout {
+  const { safe } = chrome;
+  const sound = practiceSoundBox(chrome);
+  const right = safe.left + safe.width;
+  const foot = safe.top + safe.height;
+  const backLeft = sound.left + sound.width + PRACTICE_GAP;
+  if (safe.height < PRACTICE_SHORT && width > height) {
+    const staffWidth = Math.min(260, width * 0.6);
+    const staffLeft = (width - staffWidth) / 2 - PRACTICE_EDGE;
+    const staffRight = (width + staffWidth) / 2 + PRACTICE_EDGE;
+    const toolsWidth = Math.min(170, right - PRACTICE_EDGE - staffRight);
+    const stack = tools * PRACTICE_BUTTON + (tools - 1) * PRACTICE_GAP;
+    const hintLeft = safe.left + PRACTICE_EDGE;
+    return {
+      beside: true,
+      back: { left: backLeft, top: sound.top, width: Math.min(170, staffLeft - backLeft), height: PRACTICE_BUTTON },
+      tools: { left: right - PRACTICE_EDGE - toolsWidth, top: foot - PRACTICE_GAP - stack, width: toolsWidth, height: stack },
+      hint: { left: hintLeft, top: safe.top + 24, width: staffLeft - hintLeft },
+      staffWidth,
+      staffTop: safe.top + PRACTICE_EDGE,
+      staffBottom: height - foot + PRACTICE_EDGE,
+    };
+  }
+  const rowWidth = Math.min(PRACTICE_ROW_WIDTH, safe.width - PRACTICE_EDGE * 2);
+  const rowLeft = safe.left + (safe.width - rowWidth) / 2;
+  const row = { left: rowLeft, top: sound.top - PRACTICE_GAP - PRACTICE_BUTTON, width: rowWidth, height: PRACTICE_BUTTON };
+  const left = Math.max(rowLeft, backLeft);
+  return {
+    beside: false,
+    back: { left, top: sound.top, width: rowLeft + rowWidth - left, height: PRACTICE_BUTTON },
+    tools: row,
+    hint: { left: safe.left + PRACTICE_EDGE, top: safe.top + 16, width: safe.width - PRACTICE_EDGE * 2 },
+    staffWidth: Math.min(340, width * 0.86),
+    staffTop: safe.top + 64,
+    staffBottom: height - row.top + 28,
+  };
+}
+
 /** Widest it gets, and the narrowest gap it will sit in between the corners. */
 const CAMP_DOOR_WIDTH = 280;
 const CAMP_DOOR_GAP_MIN = 240;

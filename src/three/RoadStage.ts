@@ -3105,6 +3105,7 @@ export class RoadStage implements Stage {
       // Task 233: a tune pinned in the songbook comes with the ladder as
       // practice (a pip on its next note); wandering opens plain free play.
       practice: this.practiceSong(),
+      chrome: () => this.hud.layout,
       onClose: () => this.closeFreePlay(),
     });
     this.hud.setPractising(true);

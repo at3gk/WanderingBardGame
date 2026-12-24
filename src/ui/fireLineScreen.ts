@@ -227,7 +227,7 @@ export class FireLineScreen {
       left: `${short ? safe.left + safe.width - button - 12 : safe.left + (safe.width - button) / 2}px`,
     });
     this.staff = short
-      ? freePlayStaff(height, safe.top + 24, foot + 24)
+      ? freePlayStaff(height, safe.top + 12, foot + 12)
       : freePlayStaff(height, safe.top + 152, foot + BUTTON + 44);
     this.drawStaff();
     this.render();

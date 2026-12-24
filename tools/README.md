@@ -772,6 +772,14 @@ the road, the corner and Close each put it away; a tune taken there opens with
 its first note waiting; letting a tune go still asks first. `VIEWPORT=390x844`,
 `SHOTS=1` as usual. Exits 1 on a failure. About 40 s.
 
+## `practice.mjs`
+
+M11's check of the practice staff, on three phone screens. Every button is 48 px,
+17 px type, on top and in the lower half; every place on the staff answers a touch
+across its width; finding notes, By heart, the names, and recording, stopping short,
+naming and saving a tune all work by touch; Back leaves. `SHOTS=1` as usual. Exits 1
+on a failure. About 35 s.
+
 ## `day-two.mjs`
 
 M15's check of coming back. Seeds real saves (the second day, the tenth, a walk

@@ -50,6 +50,9 @@ on an Android phone. Best first: the top three decide what gets built next.
   book, bottom right, without being told? Can they pick a tune and get walking
   again? Do they know what the lute opens? (In the app the lute appears once you
   own a second instrument.)
+- [ ] **Practice** (run 442, 1 minute). Choose a tune in the book, then "Practise
+  this tune". Can you find every line and space with a thumb? Did you ever press a
+  button when you meant a note, or start a recording by accident?
 - [ ] **The page at the fire** (run 431). Can you read it at arm's length? Ask a
   child what the row of little fires means. Did anyone press "Walk on" by
   accident, or feel they had to?
