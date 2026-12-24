@@ -46,8 +46,7 @@ Later, not yet:
   pressing submit. (M18-M20)
 
 Whenever convenient, one minute:
-- Close two leftover pull requests, #446 and #409. Their work is already on
-  main or no longer wanted.
+- Close two leftover pull requests, #446 and #409: done or no longer wanted.
 
 ## Know before touching
 
@@ -249,11 +248,10 @@ Whenever convenient, one minute:
 ## Recent runs
 
 **Run 446** (2026-12-24, area: first minutes). **M24: the view earns its stop.** It was six
-silent seconds with nothing to look at. Now the bard plays the tune's last line there and
+silent seconds. Now the bard plays the tune's last line there and
 a bird goes up for every note, higher for a higher one, so the line's shape hangs in the
-sky. Watch and it plays itself; tap and you play it. 6 to 10 s. *Decided:* a tap no longer
-skips it, it plays, which is over sooner. *Checked:* four days, three screens, day and
-moonlight: every note, every bird in the frame. *Left:* the first 100 s (M26).
+sky. Watch and it plays itself; tap and you play it. *Decided:* a tap no longer
+skips it, it plays, which is over sooner. *Left:* the first 100 s (M26).
 
 **Run 445** (2026-12-24, area: learning). **M23: letters fade for playing, not for
 drumming.** A thumb tapping at random hits every note, and each hit took a letter nearer
