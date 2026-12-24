@@ -38,6 +38,7 @@ const result = await page.evaluate(
           new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }),
         );
       tap(); // bring the audio up
+      stage.wait.cancel(); // timing is what is measured: let the tune run
       // Each note is tapped at its heard moment by spinning the main thread
       // through the last stretch before it (timers slip by tens of ms while
       // SwiftShader draws; the audio clock runs on its own thread, so the

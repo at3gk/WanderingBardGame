@@ -66,7 +66,8 @@ await page.evaluate(() => {
       for (const beat of stage.beats) {
         if (beat.rest || done.has(beat.hitTimeMs)) continue;
         const lead = beat.hitTimeMs - heardMs();
-        if (lead < -30) { done.add(beat.hitTimeMs); continue; }
+        // A note the tune is waiting on (core/tuneWait.ts) is never too late.
+        if (lead < -30 && stage.wait.beat?.index !== beat.index) { done.add(beat.hitTimeMs); continue; }
         if (lead > 25) continue;
         done.add(beat.hitTimeMs);
         tap(); tapped = true; lastTapAt = performance.now(); break;

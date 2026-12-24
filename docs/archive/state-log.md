@@ -8,6 +8,16 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 424** (2026-12-23, area: setup). Setup step 1: phone app first. CLAUDE.md,
+DESIGN.md's "v1.0 for mobile", and roadmap M1-M20. Played a first visit; the
+three weakest things are listed above.
+
+**Run 423** (2026-12-23, area: art). Parts of a merged mesh each wear their own
+material: crowns are leaves, trunks bark, iron iron.
+
+**Run 422** (2026-12-23, area: art). Shadows meet the feet that cast them; 25%
+fewer draws a frame.
+
 **Run 421** (2026-12-23, area: art). Physically based rendering and the post
 chain. In software rendering, a frame costs about 1.4x (low) to 1.6x (medium)
 what it did.
