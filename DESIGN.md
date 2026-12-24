@@ -699,6 +699,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-24 (run 440) — **draw enough, and no more.** 60 frames a second at most, 30
+  at the fire, in a menu or on a waiting note, one a second behind the practice
+  screens, and a steady 30 for a phone that cannot hold 60. Quality is still
+  fixed for a session; a phone that could not draw it starts on Low next time. Rejected:
+  30 everywhere (timing is read off the motion) and lowering the picture mid-walk.
+
 - 2026-12-24 (run 439) — **your note is the loudest thing.** Measured through a
   phone-speaker filter, the backing had been well over the player's lute. The rule is
   now a check, not an intention: the tune over the band everywhere, by 6 dB or more

@@ -211,6 +211,9 @@ check(
   `the road fills the screen (${page.size} of ${page.screen}, web view ${page.webview})`,
 );
 
+// For the log (M12): the screen rate asked for, and what the game made of this device.
+console.log(shell(`dumpsys window windows | grep -m1 -o 'preferredRefreshRate=[0-9.]*' || true`) || 'no refresh rate listed');
+console.log(await app.run('bard.stage.qualityLabel()'));
 await shot(app.run, 'android-first.jpg');
 const [, w, h] = shell('wm size').match(/(\d+)x(\d+)/).map(Number);
 await app.run(`window.__taps = 0; addEventListener('pointerdown', () => window.__taps++, true)`);

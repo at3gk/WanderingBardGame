@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **439**. Next first-time-player review: run **444**.
+Run counter: **440**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-436 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-438 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1759 tests; about 1.08 MB of JS.
+  practice, festival, Book Two. 1779 tests; about 1.08 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -22,15 +22,15 @@ handoff" mean that log.
 
 ## Next
 
-**M12: cool and steady for 20 minutes** (performance has had no run of its own
-since 432). M22 is small and can fill a short run; so is M11's practice staff.
+**M22: a meeting without reading**, then M11's practice staff. M12's code is in
+(run 440); what is left of it needs question 1 below.
 
 ## Needs human playtest
 
 PLAYTEST.md has every open question; Round 8 is the current one. The three
 that change what gets built next:
 1. On a real phone, is the walk smooth, and does it get hot? Which phone?
-   (runs 421-422; sets M12)
+   (runs 421-422, 440; the last of M12)
 2. Do letters fade too fast for a child? In the simulated month a steady player's
    reach the floor by leg 4 to 6. (Round 4; sets `SESSION_GAIN_CAP`)
 3. Take a call, lock the phone, pull the headphones out: is it silent while you
@@ -64,6 +64,13 @@ Whenever convenient, one minute:
   temporal and blur passes, so they stay sharp. Keep them there.
 - If a phone struggles, lower `renderScale` and `detailReachM` in
   `POST_BY_TIER` first. Never change quality in the middle of a session.
+- How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
+  says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
+  that can't hold 60. A new full-screen thing that hides the road is `covered`.
+  The game does not step on a skipped refresh. Run `frame-pace.mjs` (10 s).
+- `Auto` starts on Low for the cheapest chips by name, and at the next opening
+  after 40 s under 24 fps (`wb.quality.struggled.v1`). Slow tools can set that
+  too: a reused browser profile may come back on Low.
 - `App.renderFrame` draws a still with no history. Tools rely on that.
 
 **Camera and staff**
@@ -218,6 +225,17 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 440** (2026-12-24, area: performance). **M12: cool and steady, the code half.**
+The game drew as often as the screen asked: twice the heat on a 120 Hz phone, and
+full speed behind a menu. Now 60 at most and less at rest (see Rendering); the app
+asks Android for 60 Hz. *Found:* on a 60 Hz screen a hair of jitter made the bard
+move no steps, then two, in 13% of simulated frames; now under 0.3%. *Why steady 30 and
+not a lighter picture mid-walk:* swinging looks worse than either, and quality never
+changes under a player. A rest of 20 s earns another try at 60. *Checked:*
+`frame-pace.mjs` at 60, 90 and 120 Hz, first-note, first-tap, interruptions, a turn of
+the phone behind the practice staff. *Not known:* heat or speed on any real phone; the
+chip list is judgement. A 90 Hz browser gets 45 fps with slightly uneven steps.
+
 **Run 439** (2026-12-24, area: art and sound). **M14: the lute on a phone
 speaker.** Rendered the real mix through a small-speaker filter. The hum under the
 tune was 17 dB louder than the lute, 10 dB on a phone: the player's own note was
@@ -230,31 +248,3 @@ purpose:* bells sound where they are written, not an octave down; a beginner's
 notes are 3 dB quieter than a good player's, not 7. *Checked:* `phone-mix.mjs`,
 the live game's own output, sound switch, first note, busk end. *Not known:* how
 any real phone sounds; the filter is a typical one, and nobody has listened.
-
-**Run 438** (2026-12-24, area: reasons to return). **M15: day two.** Coming back met
-a dim road under a menu of four choices and a line that never changed; the road's
-name was said behind it, unread. The first tap only closed it. Now a sign gives
-the road's name, one new thing (a tune never carried through, else the country
-ahead, or that tonight is the festival) and the row of fires, and the first tap
-plays. *Cut:* the title card; the coin line, the same number on every new day;
-"The fire is glad of the company", the same on every page, now one of 11 small
-finds in the case, a different one each day of the week. *Why keep the bookmark
-on the sign:* a child handed the phone must not walk a parent's road by mistake.
-*Found by looking:* sideways, that button sat on the waiting note. *Checked:*
-`day-two.mjs` on four screens; songbook, sound, interruption, first-note, camp-page
-and first-words checks. *Not known:* whether anyone reads the sign before tapping.
-
-**Run 437** (2026-12-24, area: learning). **M13: a month covers the staff.**
-Walked 13 legs in a test for many players. Two faults. The tune rotation began
-again at every launch, so a third of legs opened on the same tune as the last and
-low F was rare. And the fire only asked for openings: low F, A and B were never
-asked for by name, by anyone. Now the rotation is read from fires and stops
-(`rotationPass`), This Old Man comes second in the village, and from the second
-fire the line is any phrase of tonight's tunes, picked for the place found least
-often. A place found by name counts for three taps; needing the dot costs a miss.
-*Measured, steady player, a month:* every place met 40 times at the very least and asked by name in
-over 97% of months. *A beginner* (55% of notes hit) is never asked for low F in one month
-of seven. *Why count the fire:* it is the only
-evidence of reading there is. *Not fixed:* someone who picks one tune
-for the whole month learns that tune's places only. *Checked:* `fire-line.mjs`
-on three screens, songbook. *Not known:* whether anyone can really read after it.
