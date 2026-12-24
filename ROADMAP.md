@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M17 | onboarding | **Playable by everyone.** Large system text (run 443) and the staff's contrast (run 444) are done. Left: the pale words and corner marks over a bright sky, reduced motion, left thumb, screen reader names. |
+| M17 | onboarding | **Playable by everyone.** Large system text (run 443), the staff's contrast (run 444) and the words' and marks' (run 450) are done. Left: reduced motion, left thumb, screen reader names. |
 | M18 | store | **iOS project.** Add the Capacitor iOS shell and an unsigned simulator build in Actions. Give it what Android's shell has: `BardShelf` (run 430; Safari deletes web saves after 7 days away), `BardFiles` (run 449, the share sheet does both), a `BardTouch` tick and `BardText` size. Signing needs an Apple account: Blocked on human. |
 | M19 | store | **Store kit.** App icon, splash, screenshots from the real game, listing text, privacy page, data-safety and families-policy answers. Look up the current rules when doing it. |
 | M20 | store | **Release candidate.** Release build ready to sign, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |

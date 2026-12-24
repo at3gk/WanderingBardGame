@@ -1,4 +1,4 @@
-# STATE log, runs 1-448 (archive)
+# STATE log, runs 1-449 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,13 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 449** (2026-12-24, area: mobile). **M16: a walk that outlives the phone.** The app
+hid "save a copy" and the postcard, since download links do nothing in it. Now the copy goes
+to Android's own save screen, the postcard to its share sheet. Both rows left the case for
+the songbook's last page, so a new player sees no case. *Found:* a copy left out the
+family's own tunes; and the file picker, for songs too, did nothing for anybody who read the
+page for 5 s first. *Not known:* what a real phone's share sheet offers (PLAYTEST, Round 8).
 
 **Run 448** (2026-12-24, area: first minutes). **M26: the road answers.** Played as a
 newcomer: 109 s of notes with nothing out there noticing. Now a line of the tune played

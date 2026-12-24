@@ -40,7 +40,7 @@ export class RoadSignBoard {
     // One soft dark shape behind the words, as on tonight's page: the sky can be
     // any brightness.
     this.box.appendChild(
-      div({ position: 'absolute', inset: '-4px 2%', background: 'rgba(30, 20, 28, 0.62)', filter: 'blur(14px)' }),
+      div({ position: 'absolute', inset: '-4px 2%', background: 'rgba(30, 20, 28, 0.78)', filter: 'blur(14px)' }),
     );
     const row = (style: Partial<Record<string, string>>): HTMLDivElement => {
       const node = div({ position: 'relative', ...style });

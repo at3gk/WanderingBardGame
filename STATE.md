@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **449**. Next first-time-player review: run **454**.
+Run counter: **450**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-448 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-449 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
@@ -18,7 +18,7 @@ handoff" mean that log.
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
-- Played as a newcomer in run 444; the three weakest things are fixed (runs 444-446).
+- Played as a newcomer in run 444; its three weakest things are fixed.
 
 ## Next
 
@@ -43,7 +43,7 @@ Later, not yet:
 - A Google Play developer account, an Apple developer account, the price, and
   pressing submit. (M18-M20)
 
-Whenever convenient, one minute:
+Whenever convenient:
 - Close two leftover pull requests, #446 and #409: done or no longer wanted.
 
 ## Know before touching
@@ -130,6 +130,8 @@ Whenever convenient, one minute:
   walk left under 4 hours ago on its own road.
 
 **Words**
+- Words over the road stand on `shade` in `Hud.ts` (run 450). After any change to them, the
+  purse, the bottom marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1` for the sign).
 - The journal has one waiting slot (`sayAfter`). Lines hold for their reading
   time, so two lines sent together replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most, and a test says so
@@ -162,7 +164,7 @@ Whenever convenient, one minute:
 - No menu at the door. A sign (`core/roadSign.ts` says what, `ui/roadSign.ts`
   draws it) names the road and one new thing, over a road that is ready to play.
   Any tap puts it away *and* plays the waiting note; so does any journal line or
-  menu. Nobody back at the fire gets one: tonight's page has it all.
+  menu. Nobody back at the fire gets one.
 - Its one button is the other bookmark, and only if that one has a journey.
   Whose book it is, the saved copy and the picture quality end the songbook.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
@@ -251,9 +253,8 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
-**Run 449** (2026-12-24, area: mobile). **M16: a walk that outlives the phone.** The app
-hid "save a copy" and the postcard, since download links do nothing in it. Now the copy goes
-to Android's own save screen, the postcard to its share sheet. Both rows left the case for
-the songbook's last page, so a new player sees no case. *Found:* a copy left out the
-family's own tunes; and the file picker, for songs too, did nothing for anybody who read the
-page for 5 s first. *Not known:* what a real phone's share sheet offers (PLAYTEST, Round 8).
+**Run 450** (2026-12-24, area: first minutes). **M17: words you can see at noon.** By day
+the road's words stood at 2.3 to 1 against the sky (4.5 is the floor) and the purse at 1.3
+(3 is). Now one soft shade fits the words, darker under a brighter sky; the worst hour
+gives 7.3 for words, 4.5 purse, 3.8 marks. *Decided:* the purse rests at 0.85, not 0.36: a
+number nobody can read is only a smudge. *Not known:* real sunlight (PLAYTEST, Round 8).
