@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **434**. Next first-time-player review: run **444**.
+Run counter: **435**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-431 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-432 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1732 tests; about 1.08 MB of JS.
+  practice, festival, Book Two. 1728 tests; about 1.08 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -21,15 +21,14 @@ handoff" mean that log.
 - Weakest things for a newcomer, found by playing run 434 at 390x844 and
   360x740 (run 424's three are all fixed):
   1. ~~Nothing ever asked them to read~~ (fixed in run 434).
-  2. **The songbook can't be read.** Faint 13 px italics straight over the
-     moving road, long titles cut off, and a corner that says "Wandering". (M11)
+  2. ~~The songbook can't be read~~ (fixed in run 435).
   3. **The busk ends in 35 words**, up for 11 s over a tree while the next notes
      are already arriving. A child gets nothing from it. (M21)
 
 ## Next
 
-**M11: thumb-sized menus**, starting with the songbook: a solid page behind the
-titles, bigger type, and a corner that looks like a book. Then M21.
+**M21: fewer words on the road**, starting with the 35 the busk ends in. Then
+M13. M11's last piece, the practice staff's own buttons, can wait its turn.
 
 ## Needs human playtest
 
@@ -122,9 +121,15 @@ Whenever convenient, one minute:
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
 
-**The bottom row** (run 433)
-- Three things share it: instrument, sound switch, songbook (`hudChrome`). They
-  take taps, so the road loses that strip. Put nothing more in it.
+**The bottom row** (runs 433, 435)
+- Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). They take
+  taps, so the road loses those three spots. Put nothing more in it. The case
+  is not drawn while it would hold one thing (a new player in the app).
+- The case and the book open on one solid page (`ui/menuPage.ts`, sized by
+  `menuPageLayout`). While it is up the bard stands and the next note waits
+  (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
+  opens with its first note waiting. Anything new to choose goes on that page.
+  Run `songbook.mjs`.
 - The switch hangs on the host above every screen, and moves to the left edge
   over the practice staff (`practiceSoundBox`), whose lowest note is under it.
 - The tick on a hit is `core/touchTick.ts`; the shell provides `BardTouch`. iOS
@@ -195,6 +200,19 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 435** (2026-12-24, area: mobile features). **M11: menus for a thumb.** The
+songbook and the instrument case were 13 px italics over the moving road, gone
+after 7 s, and the notes ran on underneath. Both are now a cream page standing on
+the bottom row: 48 px rows, 17 px type, no title cut off at 360 wide, the current
+choice marked, Close and "Turn the page" at the foot. *Why the tune waits:* a page
+that hides the staff must not cost notes. *Why marks, not names, in the corners:*
+a book and a lute are known without reading, and the road got back most of
+its bottom row. *Cut:* the word "Wandering", the self-closing timer, the sky-coloured
+washes. *Also:* a key pressed on a button no longer plays a note as well.
+*Checked:* `songbook.mjs` at 360x740, 390x844 and 844x390; camp, sound,
+interruption, fire-line and walk-on checks. *Not known:* whether a child sees
+that the small book is theirs to open.
+
 **Run 434** (2026-12-23, area: learning). **Review, and M8: the fire asks for one
 line.** Beside "Walk on" there is now "Find the tune", with a small staff on it.
 It gives the opening of tonight's tune, 5 to 10 notes, on a big still staff. The
@@ -221,15 +239,3 @@ it quiet; the cost is one 48 px spot where a tap is not a note. *Found by
 looking:* it first sat on practice's lowest note; moved. *Checked:*
 `sound-switch.mjs` listens to the real mix at 360x740, 390x844 and 844x390.
 *Not known:* how the tick feels, or whether a thumb hits the switch by accident.
-
-**Run 432** (2026-12-23, area: performance). **M5: first tap within 5 s, with
-room.** Phone profile, first visit: about 4.1 s, was 4.4 s; from the app's own
-files, 2.1 s, was 2.3 s. The second frame is on screen 20% sooner on low, 24% on
-medium. *How:* near-identical shader programs now share one, so there are fewer
-to link before the first note (16, was 19) and fewer hitches as new things walk
-into view (27 in a day, was 37). Seven posed pictures on both tiers: six
-identical, one off by at most 5 in 255. The staff's shaders were also being warmed up for the wrong
-light on medium; fixed. *Also:* `first-tap.mjs` noticed a hit one slow frame late,
-so older figures (4.8 s, and 5.7 s on this machine) read too high. *Tried and
-dropped:* starting the links while the world is built. It cost as much as it
-saved. *Left:* on the web about 1.9 s is the download. *Not known:* any real phone.

@@ -28,18 +28,15 @@ import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs
 import type { FireOffer } from '../core/campfirePage';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
 import {
-  bookCapacity,
-  bookPage,
   campDoorBox,
   campOfferBox,
   practiceSoundBox,
   hudChrome,
-  instrumentCaseBox,
   orderBookRows,
   PAGE_MAX_WIDTH,
-  songBookBox,
   tonightsPageBox,
 } from './hudLayout';
+import { menuHeading, MenuPage, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
 /**
@@ -57,18 +54,6 @@ const ATTENTION_SEC = 3.5;
 const PAGE_ARRIVING_MS = 900;
 /** How long a journal line stays up if nobody replaces it. */
 const DEFAULT_HOLD_SEC = 7.5;
-/**
- * How long an open case waits before shutting itself again.
- *
- * There is no scrim behind it and no close control, on purpose: a full-screen
- * catcher would have to swallow a tap to dismiss, and in this game a swallowed
- * tap is a missed note or a vista you asked to leave and did not. So the case
- * closes on a choice, on the corner being tapped again, on the phase changing,
- * and otherwise on its own after a while — which is also what an actual case
- * left open on the roadside would not do, but is the closest a screen gets.
- */
-const CASE_HOLD_SEC = 7;
-
 /** What the case can hold: an instrument's id and what it is called. */
 export interface CaseEntry {
   id: string;
@@ -165,10 +150,10 @@ function pageInk(dayFraction: number): string {
   return INK;
 }
 
-/** What the song corner says while no song is pinned. */
-const WANDERING_LABEL = 'Wandering';
-/** The row that hands the rotation back. */
-const WANDER_ROW_LABEL = 'Wander the songbook';
+/** The row that hands the tunes back to the road. */
+const WANDER_ROW_LABEL = 'Any tune, as we go';
+const BOOK_HEADING = 'Which tune shall we walk to?';
+const CASE_HEADING = 'Which instrument shall we play?';
 /** The row that opens the MIDI file picker (task 177 piece 4's last slice). */
 const IMPORT_SONG_LABEL = 'Import a song ♪';
 
@@ -250,18 +235,6 @@ function journalWash(
 /** Before the sky has said anything: a warm dusk, not a grey. */
 const JOURNAL_WASH = journalWash(34, 22, 24);
 
-/**
- * The corner labels get the same wash, and the reason is two critique waves
- * saying the same sentence: "thin italic, plateless, low-contrast, floating
- * directly on world geometry" (wave 7, then all six wave-8 lenses). The
- * design idiom resists a panel — the journal's own header explains why a
- * rounded rectangle died — so the corners get what the card got: the sky
- * going quiet behind the words. The ellipse is biased toward the corner's
- * own content (the purse justifies right, the instrument left), because a
- * wash centred in the box would peak beside the words it exists to back.
- */
-const CORNER_WASH_LEADING = journalWash(34, 22, 24, 32);
-const CORNER_WASH_TRAILING = journalWash(34, 22, 24, 68);
 // The purse's own wash: the coin mark + digits sit right-justified in a
 // box sized for the longest possible readout, so the general trailing
 // ellipse peaked in empty space — wave 16's mobile lens read it as "a
@@ -284,13 +257,11 @@ export class Hud {
   private readonly coinsBox: HTMLDivElement;
   private readonly coinsValue: HTMLSpanElement;
   private readonly instrumentBox: HTMLDivElement;
-  private readonly instrumentName: HTMLSpanElement;
-  private readonly caseCatch: SVGSVGElement;
-  private readonly caseBox: HTMLDivElement;
   private readonly songBox: HTMLDivElement;
-  private readonly songName: HTMLSpanElement;
-  private readonly songCatch: SVGSVGElement;
-  private readonly bookBox: HTMLDivElement;
+  /** The solid page the case and the songbook are both read on (M11). */
+  private readonly menuPage: MenuPage;
+  private menu: 'case' | 'book' | null = null;
+  private menuCb: ((open: boolean) => void) | null = null;
   private readonly journalBox: HTMLDivElement;
   private readonly journalLine: HTMLParagraphElement;
   private readonly pageBox: HTMLDivElement;
@@ -323,23 +294,16 @@ export class Hud {
 
   private chrome: HudChrome;
   private coins = -1;
-  private instrument = '';
   private mode: HudMode = 'walking';
 
   /** Everything the bard could take out, the one in hand included. */
   private caseEntries: CaseEntry[] = [];
   private heldId = '';
-  private caseOpen = false;
-  private caseHold = 0;
   private chosen: ((id: string) => void) | null = null;
 
   /** Every song the road could play, and which one is pinned (or null). */
   private songEntries: SongEntry[] = [];
   private pinnedSongId: string | null = null;
-  private bookOpen = false;
-  private bookHold = 0;
-  /** Which page of the book is open, when it does not all fit. See `bookPage`. */
-  private bookPageIndex = 0;
   private songChosen: ((id: string | null) => void) | null = null;
   private keepsakeCb: ((action: KeepsakeAction) => void) | null = null;
   private walkOnCb: (() => void) | null = null;
@@ -359,8 +323,6 @@ export class Hud {
 
   /** Seconds of brightness left on each piece. */
   private coinsAttention = 0;
-  private instrumentAttention = 0;
-  private songAttention = 0;
   private readonly journal = new JournalSlot();
   /** Last sky colour the wash was built from, quantised. See `setTone`. */
   private toneKey = -1;
@@ -421,160 +383,36 @@ export class Hud {
     this.coinsBox.appendChild(this.coinsValue);
     this.root.appendChild(this.coinsBox);
 
-    // --- what is in your hands, and what else is in the case ---------------
+    // --- the case and the songbook ------------------------------------------
     //
-    // The corner is a readout until there is more than one instrument in the
-    // case, and then it is also the handle that opens it. That is the whole
-    // interface: this game has no menus and does not want one, so choosing an
-    // instrument is the same gesture as reading which one you are holding.
-    //
-    // It is the only thing on the screen that takes a tap away from the game.
-    // The rule everywhere else is that the whole window belongs to the road,
-    // and carving 164 by 44 out of the bottom corner is a real cost — a vista
-    // dismissed by tapping there does not dismiss. It is the smallest area
-    // that can hold the name that has to be there anyway, and the corner
-    // stops taking taps entirely during a busk, which is the moment where a
-    // swallowed tap is a missed note rather than a second attempt.
-    // `flex-start`, not `flex-end`, though the rows grow up from the bottom:
-    // the box is sized by the layout to exactly the rows that fit, so there
-    // is never free space to justify away — and when more rows are given
-    // than fit, `flex-end` puts the overflow *above* the box, where CSS
-    // provides no way to scroll to it. Found live: a 12-row songbook on a
-    // desktop rendered its first four rows over the sky, untappable.
-    this.caseBox = element('div', {
-      position: 'absolute',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'flex-start',
-      boxSizing: 'border-box',
-      overflowY: 'auto',
-      overflowX: 'hidden',
-      pointerEvents: 'none',
-      // The journal's wash, not one of its own. A second wash was tried with
-      // its ellipse pushed out sideways so the shorter rows had ink under
-      // them, and it made the mistake that function's header warns about: an
-      // ellipse wider than its box is clipped at the box's edge, so the case
-      // gained a hard vertical border down one side — the only straight edge
-      // in a frame that has none. One wash, and the text shadows carry the
-      // rows that fall outside it, exactly as they do in the card.
-      background: JOURNAL_WASH,
-      opacity: '0',
-      transition: 'opacity 320ms ease',
-    });
-    // Appended below, after `instrumentBox` — DOM order is also Tab order,
-    // and the case's own rows need to come right after the corner that
-    // reveals them so opening it with the keyboard and pressing Tab again
-    // actually reaches them, rather than skipping forward past a box that
-    // sits earlier in the document.
-
-    this.instrumentBox = element('div', {
-      position: 'absolute',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '8px',
-      transition: 'opacity 900ms ease',
-      textShadow: CORNER_SHADOW,
-      background: CORNER_WASH_LEADING,
-    });
-    this.instrumentName = element('span', {
-      fontStyle: 'italic',
-      // 500 like the caption (run 100's move): a book serif's italic at 400
-      // thins to threads at phone size — the lens's word was "hairline".
-      fontWeight: '500',
-      color: INK_SOFT,
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-    });
-    this.instrumentBox.appendChild(this.instrumentName);
-    this.caseCatch = caseMark();
-    this.caseCatch.style.display = 'none';
-    this.instrumentBox.appendChild(this.caseCatch);
-    this.instrumentBox.setAttribute('role', 'button');
-    this.instrumentBox.setAttribute('aria-expanded', 'false');
-    this.instrumentBox.tabIndex = -1;
-    this.instrumentBox.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      this.setCaseOpen(!this.caseOpen);
-    });
-    // Enter and Space are a DOM button's own activation keys; Space also
-    // pages the document by default, so it needs the same preventDefault a
-    // pointerdown gets from the browser for free.
-    this.instrumentBox.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
-      event.preventDefault();
-      this.setCaseOpen(!this.caseOpen);
-    });
-    this.root.appendChild(this.instrumentBox);
-    this.root.appendChild(this.caseBox);
-
-    // --- the song being learnt, and the rest of the songbook ---------------
-    //
-    // The instrument corner's mirror image, in the opposite bottom corner and
-    // built by exactly the same rules: a readout that is also the handle, a
-    // stack of rows that reads as the corner opened, and no scrim. The one
-    // structural difference is that the book always has somewhere to go —
-    // "wander" is a choice too — so its catch shows whenever the moment
-    // allows choosing at all, rather than waiting for a second entry.
-    this.bookBox = element('div', {
-      position: 'absolute',
-      display: 'flex',
-      flexDirection: 'column',
-      // See the case above for why this is not `flex-end`.
-      justifyContent: 'flex-start',
-      boxSizing: 'border-box',
-      overflowY: 'auto',
-      overflowX: 'hidden',
-      pointerEvents: 'none',
-      background: JOURNAL_WASH,
-      opacity: '0',
-      transition: 'opacity 320ms ease',
-    });
-    // Same reason as the case above: appended below, after `songBox`, so
-    // Tab order matches the keyboard path (open the book, then Tab into it).
-
-    this.songBox = element('div', {
-      position: 'absolute',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'flex-end',
-      gap: '8px',
-      transition: 'opacity 900ms ease',
-      textShadow: CORNER_SHADOW,
-      background: CORNER_WASH_TRAILING,
-    });
-    this.songName = element('span', {
-      fontStyle: 'italic',
-      // 500 with the caption and the instrument corner — see instrumentName.
-      fontWeight: '500',
-      color: INK_SOFT,
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-    });
-    this.songName.textContent = WANDERING_LABEL;
-    this.songBox.appendChild(this.songName);
-    // Set once here to match the initial textContent above; setSongbook only
-    // updates the label on a *change* of textContent, so without this the
-    // starting "Wandering" state would never get a label at all.
-    this.songBox.setAttribute('aria-label', 'Songbook, wandering');
-    this.songCatch = caseMark();
-    this.songCatch.style.display = 'none';
-    this.songBox.appendChild(this.songCatch);
-    this.songBox.setAttribute('role', 'button');
-    this.songBox.setAttribute('aria-expanded', 'false');
-    this.songBox.tabIndex = -1;
-    this.songBox.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      this.setBookOpen(!this.bookOpen);
-    });
-    this.songBox.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
-      event.preventDefault();
-      this.setBookOpen(!this.bookOpen);
-    });
-    this.root.appendChild(this.songBox);
-    this.root.appendChild(this.bookBox);
+    // Two marks in the bottom corners, each opening a page. They are not live
+    // during a busk, where a swallowed tap is a missed note.
+    this.menuPage = new MenuPage(this.root, () => this.closeMenu());
+    const corner = (which: 'case' | 'book', mark: SVGSVGElement): HTMLDivElement => {
+      const node = element('div', {
+        position: 'absolute',
+        zIndex: '2',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        transition: 'opacity 300ms ease',
+        background: journalWash(44, 36, 48, 50, 50),
+        touchAction: 'none',
+      });
+      node.appendChild(mark);
+      node.setAttribute('aria-haspopup', 'dialog');
+      node.setAttribute('aria-expanded', 'false');
+      const toggle = () => (this.menu === which ? this.closeMenu() : this.openMenu(which));
+      onPress(node, toggle);
+      node.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' && this.menu === which) this.menuPage.focusFirst();
+      });
+      return node;
+    };
+    this.instrumentBox = corner('case', luteMark());
+    this.songBox = corner('book', bookMark());
+    this.songBox.setAttribute('aria-label', 'Songbook');
+    this.root.append(this.instrumentBox, this.songBox);
 
     // --- the sound switch ---------------------------------------------------
     this.soundBox = element('div', {
@@ -744,30 +582,20 @@ export class Hud {
   }
 
   setInstrument(name: string): void {
-    if (name === this.instrument) return;
-    this.instrument = name;
-    this.instrumentName.textContent = name;
-    this.instrumentAttention = ATTENTION_SEC;
     this.instrumentBox.setAttribute('aria-label', `Instrument case, holding the ${name}`);
   }
 
   /**
    * What is in the case, and which one is in the bard's hands.
    *
-   * The open case lists everything *except* the one being held, because the
-   * one being held is already named in the corner directly beneath it. A list
-   * that repeated it would need a tick or a highlight to say which row was
-   * the current one, and this way the question does not come up: the corner
-   * is what you have out, the rows above are what else you could.
+   * With one instrument and nothing else to offer there is no case to open.
    */
   setCase(entries: readonly CaseEntry[], heldId: string): void {
     this.caseEntries = Array.isArray(entries)
       ? entries.filter((e) => e && typeof e.id === 'string' && typeof e.name === 'string')
       : [];
     this.heldId = typeof heldId === 'string' ? heldId : '';
-    this.buildCase();
-    if (this.caseRows().length === 0) this.setCaseOpen(false);
-    this.layoutCase();
+    this.drawMenu();
     this.applyPickable();
   }
 
@@ -778,10 +606,8 @@ export class Hud {
 
   /**
    * The songbook, and which tune is pinned for the walk (null while
-   * wandering). The corner names the pinned song, or says "Wandering"; the
-   * open book lists everything else, with the wander row on top whenever a
-   * song is pinned. `freePlayLabel` names the ladder row (task 238); hosts
-   * that omit it keep "Make a song ♪".
+   * wandering). `freePlayLabel` names the ladder row (task 238); hosts that
+   * omit it keep "Make a song ♪".
    */
   setSongbook(entries: readonly SongEntry[], pinnedId: string | null, freePlayLabel?: string): void {
     this.freePlayLabel =
@@ -790,19 +616,7 @@ export class Hud {
       ? entries.filter((e) => e && typeof e.id === 'string' && typeof e.name === 'string')
       : [];
     this.pinnedSongId = typeof pinnedId === 'string' && pinnedId !== '' ? pinnedId : null;
-    const pinned = this.songEntries.find((e) => e.id === this.pinnedSongId);
-    const label = pinned ? pinned.name : WANDERING_LABEL;
-    if (label !== this.songName.textContent) {
-      this.songName.textContent = label;
-      this.songAttention = ATTENTION_SEC;
-      this.songBox.setAttribute(
-        'aria-label',
-        label === WANDERING_LABEL ? 'Songbook, wandering' : `Songbook, playing ${label}`,
-      );
-    }
-    this.buildBook();
-    if (this.bookRows().length === 0) this.setBookOpen(false);
-    this.layoutBook();
+    this.drawMenu();
     this.applyPickable();
   }
 
@@ -820,7 +634,6 @@ export class Hud {
    */
   onKeepsake(handler: (action: KeepsakeAction) => void): void {
     this.keepsakeCb = handler;
-    this.buildCase();
     this.applyPickable();
   }
 
@@ -870,7 +683,6 @@ export class Hud {
    */
   onFreePlay(handler: () => void): void {
     this.freePlayCb = handler;
-    this.buildBook();
   }
 
   /**
@@ -881,7 +693,6 @@ export class Hud {
    */
   onImportMidi(handler: () => void): void {
     this.importMidiCb = handler;
-    this.buildBook();
   }
 
   /**
@@ -891,7 +702,6 @@ export class Hud {
    */
   onLetGo(handler: (id: string) => void): void {
     this.letGoCb = handler;
-    this.buildBook();
   }
 
   /** Whether tonight's page is open. The stage re-opens it on a tap at the fire. */
@@ -1087,7 +897,17 @@ export class Hud {
 
   /** Open the songbook as if its corner had been tapped. For the title card's second door. */
   openBook(): void {
-    this.setBookOpen(true);
+    this.openMenu('book');
+  }
+
+  /** A page is up, and the road should hold still for it. */
+  get isMenuOpen(): boolean {
+    return this.menu !== null;
+  }
+
+  /** Called when a page goes up and when it is put away. */
+  onMenu(handler: (open: boolean) => void): void {
+    this.menuCb = handler;
   }
 
   /**
@@ -1407,8 +1227,7 @@ export class Hud {
    */
   closeTop(): boolean {
     if (this.dismissSheet) this.dismissSheet();
-    else if (this.caseOpen) this.setCaseOpen(false);
-    else if (this.bookOpen) this.setBookOpen(false);
+    else if (this.menu) this.closeMenu();
     else if (this.pageShown) this.hidePage();
     else return false;
     return true;
@@ -1572,14 +1391,10 @@ export class Hud {
     const wb = quantise(b) + 8;
     const wash = journalWash(wr, wg, wb, 50, 49, alphaScale);
     this.journalBox.style.background = wash;
-    this.caseBox.style.background = wash;
-    this.bookBox.style.background = wash;
-    // The corner washes follow the same sky, biased toward their content.
+    // The purse follows the same sky.
     // The purse keeps its own tighter ellipse (run 117 — this line used to
     // clobber it with the generic trailing wash on the first sky change).
-    this.instrumentBox.style.background = journalWash(wr, wg, wb, 32, 49, alphaScale);
     this.coinsBox.style.background = journalWash(wr, wg, wb, 78, 34, alphaScale);
-    this.songBox.style.background = journalWash(wr, wg, wb, 68, 49, alphaScale);
   }
 
   /** Take the card down early, when the moment it described has passed. */
@@ -1601,33 +1416,18 @@ export class Hud {
     // Whatever else changes, the case shuts. Starting a tune with the case
     // open would leave a column of names over the road for as long as the
     // timer had left, and it is the wrong moment to be choosing anyway.
-    this.setCaseOpen(false);
-    this.setBookOpen(false);
+    this.closeMenu();
     this.applyPickable();
     this.applyOpacity();
   }
 
   update(dt: number): void {
     const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
-    const before =
-      this.coinsAttention > 0 || this.instrumentAttention > 0 || this.songAttention > 0;
+    const before = this.coinsAttention > 0;
     this.coinsAttention = Math.max(0, this.coinsAttention - step);
-    this.instrumentAttention = Math.max(0, this.instrumentAttention - step);
-    this.songAttention = Math.max(0, this.songAttention - step);
-    if (before || this.coinsAttention > 0 || this.instrumentAttention > 0 || this.songAttention > 0)
-      this.applyOpacity();
+    if (before) this.applyOpacity();
 
     this.applyJournal(this.journal.tick(step));
-
-    if (this.caseHold > 0) {
-      this.caseHold -= step;
-      if (this.caseHold <= 0) this.setCaseOpen(false);
-    }
-
-    if (this.bookHold > 0) {
-      this.bookHold -= step;
-      if (this.bookHold <= 0) this.setBookOpen(false);
-    }
   }
 
   /** Re-measure and re-place. Cheap enough to call on every resize event. */
@@ -1645,15 +1445,10 @@ export class Hud {
 
     const scale = this.chrome.compact ? 0.88 : 1;
     this.coinsBox.style.fontSize = `${Math.round(20 * scale)}px`;
-    this.instrumentBox.style.fontSize = `${Math.round(15 * scale)}px`;
-    this.caseBox.style.fontSize = `${Math.round(15 * scale)}px`;
-    this.songBox.style.fontSize = `${Math.round(15 * scale)}px`;
-    this.bookBox.style.fontSize = `${Math.round(15 * scale)}px`;
     // The caption shrinks less than the chrome: corners can afford 0.88,
     // but the one line of prose the game speaks is read at arm's length.
     this.journalLine.style.fontSize = `${Math.round(17 * (this.chrome.compact ? 0.94 : 1))}px`;
-    this.layoutCase();
-    this.layoutBook();
+    this.menuPage.layout(this.chrome);
     this.layoutPage();
     this.applyOpacity();
   }
@@ -1665,457 +1460,192 @@ export class Hud {
     this.soundBox.remove();
   }
 
-  /** What the open case would list: everything bar the one already in hand. */
-  private caseRows(): CaseEntry[] {
-    return this.caseEntries.filter((entry) => entry.id !== this.heldId);
-  }
-
-  private buildCase(): void {
-    this.caseBox.replaceChildren();
-    for (const entry of this.caseRows()) {
-      const row = element('div', {
-        display: 'flex',
-        alignItems: 'center',
-        flex: '0 0 auto',
-        boxSizing: 'border-box',
-        // Flush with the corner label below rather than indented from it.
-        // The case and the name in hand are one column read from the bottom
-        // up, and an indent turns them into a heading and a submenu.
-        padding: '0',
-        fontStyle: 'italic',
-        color: INK_SOFT,
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        cursor: 'pointer',
-        textShadow: '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 12px rgba(20, 14, 18, 0.7)',
+  /** What the open case lists: every instrument in it, the one in hand marked. */
+  private caseMenu(): HTMLElement[] {
+    const rows = this.caseEntries.map((entry) => {
+      const row = menuRow(entry.name, { now: entry.id === this.heldId });
+      onPress(row, () => {
+        this.closeMenu();
+        if (entry.id !== this.heldId) this.chosen?.(entry.id);
       });
-      row.textContent = entry.name;
-      const activate = () => {
-        this.setCaseOpen(false);
-        this.chosen?.(entry.id);
-      };
-      // pointerdown rather than click, to match the game's own input: a tap
-      // that has to wait for pointerup before anything moves feels like the
-      // interface is thinking about it.
-      row.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        activate();
-      });
-      bindRowActivation(row, this.caseOpen, activate);
-      this.caseBox.appendChild(row);
-    }
-
-    // The case's lining: two quiet rows for pressing the whole journey into
-    // a keepsake file and unfolding one back in. They live in the case, not
-    // the songbook, for a size reason that is also a story reason: the book
-    // holds enough songs that anything after them sits below the layout's
-    // whole-rows fold and is never seen, while the case holds a handful of
-    // instruments at most — and the case is the bard's own luggage, which is
-    // where a family keeps the things it cannot lose. Smaller, dimmer type
-    // so a player scanning for an instrument reads past them; full row
-    // height, because shrinking the *target* would trade the 44 pt touch
-    // floor for typography.
+      return row;
+    });
+    // The case's lining: pressing the whole journey into a keepsake file and
+    // unfolding one again. The bard's own luggage is where a family keeps the
+    // things it cannot lose.
     if (this.keepsakeCb) {
       for (const [action, label] of [
         ['save', 'Press a keepsake'],
         ['restore', 'Unfold a keepsake'],
       ] as const) {
-        const row = element('div', {
-          display: 'flex',
-          alignItems: 'center',
-          flex: '0 0 auto',
-          boxSizing: 'border-box',
-          padding: '0',
-          fontStyle: 'italic',
-          fontSize: '0.85em',
-          color: 'rgba(240, 226, 198, 0.55)',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          cursor: 'pointer',
-          textShadow: '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 12px rgba(20, 14, 18, 0.7)',
-        });
-        row.textContent = label;
-        const activate = () => {
-          this.setCaseOpen(false);
+        const row = menuRow(label, { soft: true });
+        onPress(row, () => {
+          this.closeMenu();
           this.keepsakeCb?.(action);
-        };
-        row.addEventListener('pointerdown', (event) => {
-          event.preventDefault();
-          activate();
         });
-        bindRowActivation(row, this.caseOpen, activate);
-        this.caseBox.appendChild(row);
+        rows.push(row);
       }
     }
-    this.layoutCase();
+    return rows;
   }
 
-  /**
-   * Size and place the case.
-   *
-   * The row height comes from the layout rather than from the type, so a row
-   * is exactly as tall as the instrument corner it grew out of — which is a
-   * touch target by construction, and which keeps the stack reading as one
-   * ruled column rather than as text that happens to be listed.
-   */
-  private layoutCase(): void {
-    const rows = this.caseBox.children;
-    place(this.caseBox, instrumentCaseBox(this.chrome, rows.length));
-    const height = this.chrome.instrument.height;
-    for (const row of Array.from(rows)) {
-      (row as HTMLElement).style.height = `${height}px`;
-    }
-  }
-
-  /**
-   * Whether the corner is a handle at the moment, or only a readout. The
-   * keepsake rows count toward openability: a brand-new device has one
-   * instrument and no case rows, and that is exactly the device that most
-   * needs "Unfold a keepsake" to be reachable.
-   */
-  private pickable(): boolean {
-    if (this.caseRows().length === 0 && !this.keepsakeCb) return false;
-    return this.mode === 'walking' || this.mode === 'resting';
-  }
-
-  private applyPickable(): void {
-    const handle = this.pickable();
-    this.instrumentBox.style.pointerEvents = handle ? 'auto' : 'none';
-    this.instrumentBox.style.cursor = handle ? 'pointer' : 'default';
-    this.caseCatch.style.display = handle ? 'block' : 'none';
-    // A control that is not a handle right now (mid-busk, or nothing else in
-    // the case) drops out of tab order entirely rather than sitting focusable
-    // and inert — the same thing `pointerEvents: 'none'` already does for a
-    // pointer.
-    this.instrumentBox.tabIndex = handle ? 0 : -1;
-    this.instrumentBox.setAttribute('aria-disabled', handle ? 'false' : 'true');
-
-    const book = this.bookPickable();
-    this.songBox.style.pointerEvents = book ? 'auto' : 'none';
-    this.songBox.style.cursor = book ? 'pointer' : 'default';
-    this.songCatch.style.display = book ? 'block' : 'none';
-    this.songBox.tabIndex = book ? 0 : -1;
-    this.songBox.setAttribute('aria-disabled', book ? 'false' : 'true');
-  }
-
-  private setCaseOpen(open: boolean): void {
-    const next = open && this.pickable();
-    if (next === this.caseOpen) return;
-    // One stack at a time: a case and a book both open is two columns of
-    // choices over the road, which is a menu by another name.
-    if (next) this.setBookOpen(false);
-    this.caseOpen = next;
-    this.caseHold = next ? CASE_HOLD_SEC : 0;
-    this.caseBox.style.opacity = next ? '1' : '0';
-    this.caseBox.style.pointerEvents = next ? 'auto' : 'none';
-    // The rows themselves were last built with `this.caseOpen`'s old value
-    // baked into their `tabIndex` (`bindRowActivation`, called from
-    // `buildCase`) — a toggle with no rebuild in between needs to update
-    // them here, the same way `pointerEvents` just did above.
-    for (const row of Array.from(this.caseBox.children)) {
-      if ((row as HTMLElement).getAttribute('role') === 'button') (row as HTMLElement).tabIndex = next ? 0 : -1;
-    }
-    this.instrumentBox.setAttribute('aria-expanded', String(next));
-    // Bring the corner up with the case: the label and the rows above it are
-    // one object while it is open, and a handle at idle opacity with a lit
-    // stack over it reads as two.
-    this.instrumentAttention = next ? Math.max(this.instrumentAttention, CASE_HOLD_SEC) : 0;
-    this.applyOpacity();
-  }
-
-  /**
-   * What the open book would list: wander (when pinned), then every other
-   * song, then the door to the free-play staff (when wired) — last, so
-   * paging to it never bumps an existing song off the first page — except
-   * while a pinned tune can be practised, when the door sits under wander
-   * (task 239, `orderBookRows`).
-   */
-  private bookRows(): Array<{
-    id: string | null;
-    name: string;
-    heading?: true;
-    wear?: 0 | 1 | 2 | 3;
-    freePlay?: true;
-    importMidi?: true;
-    keyName?: string;
-    letGo?: true;
-  }> {
-    const rows: Array<{
-      id: string | null;
-      name: string;
-      heading?: true;
-      wear?: 0 | 1 | 2 | 3;
-      freePlay?: true;
-      importMidi?: true;
-      keyName?: string;
-      letGo?: true;
-    }> = [];
-    for (const entry of this.songEntries) {
-      if (entry.heading) rows.push(entry);
-      else if (entry.id !== this.pinnedSongId) rows.push(entry);
-    }
-    return orderBookRows(
-      this.pinnedSongId !== null ? { id: null, name: WANDER_ROW_LABEL } : null,
-      rows,
-      this.freePlayCb ? { id: null, name: this.freePlayLabel, freePlay: true } : null,
-      this.importMidiCb ? { id: null, name: IMPORT_SONG_LABEL, importMidi: true } : null,
-      this.freePlayLabel === PRACTISE_LABEL,
+  /** The page is only ever drawn while it is up. */
+  private drawMenu(fresh = false): void {
+    if (!this.menu) return;
+    const book = this.menu === 'book';
+    this.menuPage.show(
+      {
+        heading: book ? BOOK_HEADING : CASE_HEADING,
+        side: book ? 'right' : 'left',
+        rows: book ? this.bookMenu() : this.caseMenu(),
+      },
+      this.chrome,
+      fresh,
     );
   }
 
-  private buildBook(): void {
-    this.bookBox.replaceChildren();
-    // Page the book to the chrome's capacity (task 165): the fold used to
-    // silently cut every row past what fit — everything past four on a
-    // short landscape phone — and Book Two only made an existing fault
-    // longer. Now the last slot turns the page instead.
-    const { shown, pages } = bookPage(this.bookRows(), bookCapacity(this.chrome), this.bookPageIndex);
-    const shadow = '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 12px rgba(20, 14, 18, 0.7)';
-    const makeRow = (style: Record<string, string> = {}) =>
-      element('div', {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        flex: '0 0 auto',
-        boxSizing: 'border-box',
-        padding: '0',
-        fontStyle: 'italic',
-        color: INK_SOFT,
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        cursor: 'pointer',
-        textShadow: shadow,
-        ...style,
-      });
-    // A row's words always sit in their own span. Text set straight on the
-    // flex row becomes an anonymous flex item that `text-overflow` never
-    // reaches, and with `justify-content: flex-end` it spills off the
-    // *left* edge — a 320px phone read "nd the Mulberry Bush" and
-    // "cDonald Had a Farm" (found by headless check, run 309). In a span
-    // with `min-width: 0` the title shrinks and ellipsizes at its end.
-    const rowLabel = (text: string) => {
-      const label = element('span', { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: '0' });
-      label.textContent = text;
-      return label;
-    };
-    for (const entry of shown) {
-      if (entry.heading) {
-        // A shelf label, set like the page titles: small caps, no hand.
-        const row = makeRow({
-          fontStyle: 'normal',
-          fontSize: '0.72em',
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-          cursor: 'default',
-        });
-        row.appendChild(rowLabel(entry.name));
-        this.bookBox.appendChild(row);
-        continue;
-      }
-      // A family tune asking "let … go?" (task 247): the same row, in place,
-      // so nothing a finger is aimed at moves. Only the title may shorten —
-      // "let “…” go?" and the yes always survive a 320px fold. The yes waits
-      // at the row's far edge and only counts once the question has stood
-      // for `LET_GO_ARM_MS`, so a double tap on the × cannot answer itself.
-      // Anywhere else on the row is a keep, and so is the book folding.
-      const ask = this.letGoAsk;
-      if (ask && entry.letGo && entry.id === ask.id && this.letGoCb) {
-        const row = makeRow({ color: INK, cursor: 'pointer' });
-        row.setAttribute('aria-label', `Keep ${entry.name}`);
-        const keep = () => {
-          this.letGoAsk = null;
-          this.bookHold = CASE_HOLD_SEC;
-          this.buildBook();
-        };
-        const [before, after] = letGoQuestion('\u0000').split('\u0000');
-        const fixed = (text: string) => {
-          const span = element('span', { flex: '0 0 auto', whiteSpace: 'pre' });
-          span.textContent = text;
-          return span;
-        };
-        row.appendChild(fixed(before));
-        row.appendChild(rowLabel(entry.name));
-        row.appendChild(fixed(after));
-        const yesButton = this.rowButton(LET_GO_YES_LABEL, { marginLeft: '0.3em', fontStyle: 'normal' }, () => {
-          if (!letGoArmed(ask.at, performance.now())) return;
-          this.letGoAsk = null;
-          this.letGoCb?.(entry.id as string);
-        });
-        yesButton.setAttribute('aria-label', `Yes, let ${entry.name} go`);
-        row.appendChild(yesButton);
-        row.addEventListener('pointerdown', (event) => {
-          event.preventDefault();
-          keep();
-        });
-        bindRowActivation(row, this.bookOpen, keep);
-        this.bookBox.appendChild(row);
-        continue;
-      }
-      // A page wears where it has been carried (task 154). Quiet on purpose:
-      // warmer ink, then a scribe's mark in the margin. No count, no badge,
-      // no tooltip — a reader who never notices has lost nothing, and one
-      // who does has only been told "this one has been on the road".
-      const wear = entry.wear ?? 0;
-      const row = makeRow(
-        wear >= 1
-          ? {
-              color: 'rgba(240, 226, 198, 0.92)',
-              textShadow: `${shadow}, 0 0 7px rgba(240, 203, 166, 0.22)`,
-              ...(wear >= 3 ? { letterSpacing: '0.01em' } : {}),
-            }
-          : {},
-      );
-      const keyName = typeof entry.keyName === 'string' && entry.keyName !== '' ? entry.keyName : null;
-      if (entry.letGo && this.letGoCb && typeof entry.id === 'string') {
-        // The × sits at the row's left, before the title: the title (what a
-        // pin-tap aims at) stays exactly where it always was.
-        const id = entry.id;
-        const letGo = this.rowButton('×', { color: INK_SOFT, fontStyle: 'normal', marginRight: '0.35em' }, () => {
-          this.letGoAsk = { id, at: performance.now() };
-          this.bookHold = CASE_HOLD_SEC;
-          this.buildBook();
-        });
-        letGo.setAttribute('aria-label', `Let ${entry.name} go`);
-        row.setAttribute('aria-label', entry.name);
-        row.appendChild(letGo);
-      }
-      if (wear >= 2) {
-        const mark = element('span', {
-          color: INK_SOFT,
-          marginRight: '0.4em',
-          flex: '0 0 auto',
-        });
-        mark.textContent = wear >= 3 ? '❧' : '·';
-        row.appendChild(mark);
-      }
-      row.appendChild(rowLabel(entry.name));
-      if (keyName) {
-        // The key, pencilled after the title (Book Two only): smaller,
-        // upright, soft ink, and never the part that gets cut — a long
-        // title ellipsizes first, so "in B♭" always survives the fold.
-        const key = element('span', {
-          color: INK_SOFT,
-          fontStyle: 'normal',
-          fontSize: '0.78em',
-          marginLeft: '0.45em',
-          flex: '0 0 auto',
-        });
-        key.textContent = `in ${keyName}`;
-        row.appendChild(key);
-      }
-      const activate = () => {
-        this.setBookOpen(false);
-        if (entry.freePlay) this.freePlayCb?.();
-        else if (entry.importMidi) this.importMidiCb?.();
-        else this.songChosen?.(entry.id);
-      };
-      row.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        activate();
-      });
-      bindRowActivation(row, this.bookOpen, activate);
-      this.bookBox.appendChild(row);
-    }
-    if (pages > 1) {
-      const turn = makeRow({ color: INK });
-      turn.appendChild(rowLabel('turn the page ⤵'));
-      const activate = () => {
-        this.bookPageIndex += 1;
-        this.bookHold = CASE_HOLD_SEC;
-        this.buildBook();
-      };
-      turn.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        activate();
-      });
-      bindRowActivation(turn, this.bookOpen, activate);
-      this.bookBox.appendChild(turn);
-    }
-    this.layoutBook();
+  private openMenu(which: 'case' | 'book'): void {
+    if (which === 'book' ? !this.bookPickable() : !this.pickable()) return;
+    const already = this.menu !== null;
+    this.menu = which;
+    this.letGoAsk = null;
+    this.drawMenu(true);
+    this.showMenuState();
+    if (!already) this.menuCb?.(true);
+  }
+
+  private closeMenu(): void {
+    if (!this.menu) return;
+    const corner = this.menu === 'book' ? this.songBox : this.instrumentBox;
+    const hadFocus = this.menuPage.hasFocus;
+    this.menu = null;
+    // A question left open when the book folds is a keep.
+    this.letGoAsk = null;
+    this.menuPage.hide();
+    this.showMenuState();
+    if (hadFocus) corner.focus({ preventScroll: true });
+    this.menuCb?.(false);
+  }
+
+  private showMenuState(): void {
+    this.instrumentBox.setAttribute('aria-expanded', String(this.menu === 'case'));
+    this.songBox.setAttribute('aria-expanded', String(this.menu === 'book'));
+    this.applyOpacity();
   }
 
   /**
-   * A small tappable word inside a book row (the × and the keep/yes of task
-   * 247). Its taps and keys stop at itself, so the row under it never also
-   * pins its song.
+   * Whether there is a case to open just now. Never for one instrument alone:
+   * a new player gets no mark that leads to a page with one thing on it.
    */
-  private rowButton(text: string, style: Style, activate: () => void): HTMLSpanElement {
-    const button = element('span', {
-      flex: '0 0 auto',
-      alignSelf: 'stretch',
-      display: 'flex',
-      alignItems: 'center',
-      padding: '0 0.45em',
-      cursor: 'pointer',
-      ...style,
-    });
-    button.textContent = text;
-    button.setAttribute('role', 'button');
-    button.tabIndex = this.bookOpen ? 0 : -1;
-    button.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      activate();
-    });
-    button.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
-      event.preventDefault();
-      event.stopPropagation();
-      activate();
-    });
-    return button;
-  }
-
-  private layoutBook(): void {
-    const rows = this.bookBox.children;
-    place(this.bookBox, songBookBox(this.chrome, rows.length));
-    const height = this.chrome.song.height;
-    for (const row of Array.from(rows)) {
-      (row as HTMLElement).style.height = `${height}px`;
-    }
-  }
-
-  /**
-   * Whether the song corner is a handle at the moment. Same moments as the
-   * case — never during a busk, where a swallowed tap is a missed note —
-   * but with no two-entry requirement, because wandering is always on offer.
-   */
-  private bookPickable(): boolean {
-    if (this.songEntries.length === 0) return false;
+  private pickable(): boolean {
+    if (this.caseEntries.length < 2 && !this.keepsakeCb) return false;
     return this.mode === 'walking' || this.mode === 'resting';
   }
 
-  private setBookOpen(open: boolean): void {
-    const next = open && this.bookPickable();
-    if (next === this.bookOpen) return;
-    if (next) this.setCaseOpen(false);
-    // Opened afresh, the book opens at its first page.
-    if (next && this.bookPageIndex !== 0) {
-      this.bookPageIndex = 0;
-      this.buildBook();
+  /** The same moments for the book, and always then: there is always a tune to choose. */
+  private bookPickable(): boolean {
+    return this.songEntries.length > 0 && (this.mode === 'walking' || this.mode === 'resting');
+  }
+
+  private applyPickable(): void {
+    for (const [node, live] of [
+      [this.instrumentBox, this.pickable()],
+      [this.songBox, this.bookPickable()],
+    ] as const) {
+      node.style.pointerEvents = live ? 'auto' : 'none';
+      node.style.cursor = live ? 'pointer' : 'default';
+      node.tabIndex = live ? 0 : -1;
+      node.setAttribute('aria-disabled', String(!live));
     }
-    this.bookOpen = next;
-    // A question left open when the book folds is a keep: it never waits,
-    // half-answered, for the next time the book is opened.
-    if (!next && this.letGoAsk) {
-      this.letGoAsk = null;
-      this.buildBook();
-    }
-    this.bookHold = next ? CASE_HOLD_SEC : 0;
-    this.bookBox.style.opacity = next ? '1' : '0';
-    this.bookBox.style.pointerEvents = next ? 'auto' : 'none';
-    // See the matching loop in `setCaseOpen` for why this is needed here too.
-    // Nested too: a Your songs row's × and its keep/yes are buttons of their own.
-    for (const node of Array.from(this.bookBox.querySelectorAll('[role="button"]'))) {
-      (node as HTMLElement).tabIndex = next ? 0 : -1;
-    }
-    this.songBox.setAttribute('aria-expanded', String(next));
-    this.songAttention = next ? Math.max(this.songAttention, CASE_HOLD_SEC) : 0;
     this.applyOpacity();
+  }
+
+  /**
+   * What the open book lists: the road's own choice, then every song in its
+   * place with the one being learnt marked, then the doors to the free-play
+   * staff and the file picker. While a pinned tune can be practised, that door
+   * comes up under the first row (task 239, `orderBookRows`).
+   */
+  private bookMenu(): HTMLElement[] {
+    const wander = menuRow(WANDER_ROW_LABEL, { now: this.pinnedSongId === null });
+    onPress(wander, () => this.takeSong(null));
+    const door = (label: string, act: (() => void) | null): HTMLElement | null => {
+      if (!act) return null;
+      // Practising the tune in hand is the reading itself, so it is not the quiet kind.
+      const row = menuRow(label, { soft: label !== PRACTISE_LABEL });
+      onPress(row, () => {
+        this.closeMenu();
+        act();
+      });
+      return row;
+    };
+    return orderBookRows<HTMLElement>(
+      wander,
+      this.songEntries.map((entry) => this.songRow(entry)),
+      door(this.freePlayLabel, this.freePlayCb),
+      door(IMPORT_SONG_LABEL, this.importMidiCb),
+      this.pinnedSongId !== null && this.freePlayLabel === PRACTISE_LABEL,
+    );
+  }
+
+  private takeSong(id: string | null): void {
+    this.closeMenu();
+    if (id !== this.pinnedSongId) this.songChosen?.(id);
+  }
+
+  private songRow(entry: SongEntry): HTMLElement {
+    if (entry.heading) return menuHeading(entry.name);
+    // A family tune asking "let … go?" (task 247): the same row, in place, so
+    // nothing a finger is aimed at moves. Only the title may shorten. The yes
+    // waits at the far edge and only counts once the question has stood for
+    // `LET_GO_ARM_MS`, so a double tap on the × cannot answer itself. Anywhere
+    // else on the row is a keep, and so is the book folding.
+    const ask = this.letGoAsk;
+    if (ask && entry.letGo && entry.id === ask.id && this.letGoCb) {
+      const row = menuRow('');
+      row.setAttribute('aria-label', `Keep ${entry.name}`);
+      const [before, after] = letGoQuestion('\u0000').split('\u0000');
+      const fixed = (text: string) => {
+        const span = menuWords(text);
+        Object.assign(span.style, { flex: '0 0 auto', whiteSpace: 'pre' });
+        return span;
+      };
+      const yes = rowButton(LET_GO_YES_LABEL, `Yes, let ${entry.name} go`, () => {
+        if (!letGoArmed(ask.at, performance.now())) return;
+        this.letGoAsk = null;
+        this.letGoCb?.(entry.id);
+      });
+      row.append(fixed(before), menuWords(entry.name), fixed(after), yes);
+      onPress(row, () => {
+        this.letGoAsk = null;
+        this.drawMenu();
+      });
+      return row;
+    }
+
+    const row = menuRow(entry.name, { now: entry.id === this.pinnedSongId });
+    row.setAttribute('aria-label', entry.keyName ? `${entry.name}, in ${entry.keyName}` : entry.name);
+    const after = (text: string) => {
+      const span = element('span', { flex: '0 0 auto', marginLeft: '8px', fontSize: '15px', color: PAGE_INK_SOFT });
+      span.textContent = text;
+      row.appendChild(span);
+    };
+    // The key, pencilled after a Book Two title, and never the part cut off.
+    if (entry.keyName) after(`in ${entry.keyName}`);
+    // A page wears where it has been carried (task 154): a scribe's mark after
+    // the title. No count and no badge; missing it loses nothing.
+    const wear = entry.wear ?? 0;
+    if (wear >= 2) after(wear >= 3 ? '❧' : '·');
+    if (entry.letGo && this.letGoCb) {
+      row.appendChild(
+        rowButton('×', `Let ${entry.name} go`, () => {
+          this.letGoAsk = { id: entry.id, at: performance.now() };
+          this.drawMenu();
+        }),
+      );
+    }
+    onPress(row, () => this.takeSong(entry.id));
+    return row;
   }
 
   private applyOpacity(): void {
@@ -2124,8 +1654,9 @@ export class Hud {
     // wonder whether the game has stopped keeping count.
     const floor = this.mode === 'busking' ? IDLE_OPACITY * 0.5 : IDLE_OPACITY;
     this.coinsBox.style.opacity = String(this.coinsAttention > 0 ? 1 : floor);
-    this.instrumentBox.style.opacity = String(this.instrumentAttention > 0 ? 0.9 : floor);
-    this.songBox.style.opacity = String(this.songAttention > 0 ? 0.9 : floor);
+    // A mark that opens nothing just now is not drawn at all.
+    this.instrumentBox.style.opacity = !this.pickable() ? '0' : this.menu === 'case' ? '1' : '0.7';
+    this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' ? '1' : '0.7';
   }
 
   private readInsets(): Partial<SafeAreaInsets> {
@@ -2213,33 +1744,65 @@ function soundMark(on: boolean): SVGSVGElement {
   return svg;
 }
 
-/**
- * The catch on the case.
- *
- * Two short strokes leaning up toward each other, drawn slightly off true and
- * with unequal arms so it reads as a mark made with a pen rather than as a
- * disclosure triangle out of a settings screen. It is the only affordance the
- * interface has, and it appears only while the case has something in it and
- * the moment allows opening it — so its presence is the whole message.
- */
-function caseMark(): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 14 10');
-  svg.setAttribute('width', '12');
-  svg.setAttribute('height', '9');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.style.flex = '0 0 auto';
-  svg.style.opacity = '0.65';
-
-  const stroke = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  stroke.setAttribute('d', 'M1.8 7.4 L6.9 2.4 L12.3 6.9');
-  stroke.setAttribute('fill', 'none');
-  stroke.setAttribute('stroke', '#f0e2c6');
-  stroke.setAttribute('stroke-width', '1.5');
-  stroke.setAttribute('stroke-linecap', 'round');
-  stroke.setAttribute('stroke-linejoin', 'round');
-  svg.appendChild(stroke);
+function mark(paths: ReadonlyArray<readonly [d: string, fill: string]>): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [name, value] of Object.entries({ viewBox: '0 0 32 32', width: '32', height: '32', 'aria-hidden': 'true' })) {
+    svg.setAttribute(name, value);
+  }
+  svg.style.pointerEvents = 'none';
+  for (const [d, fill] of paths) {
+    const path = document.createElementNS(ns, 'path');
+    for (const [name, value] of Object.entries({
+      d, fill, stroke: '#f0e2c6', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    })) {
+      path.setAttribute(name, value);
+    }
+    svg.appendChild(path);
+  }
   return svg;
+}
+
+/** An open book with a note on its page: the tunes are in here. */
+function bookMark(): SVGSVGElement {
+  return mark([
+    ['M16 8.6 C12.4 5.9 7.6 5.5 3.4 6.4 L3.2 24.4 C7.7 23.5 12.3 24 16 26.6 C19.8 24 24.4 23.6 28.7 24.5 L28.6 6.3 C24.4 5.4 19.6 5.9 16 8.6 Z', 'rgba(240, 226, 198, 0.2)'],
+    ['M16 8.6 L16 26.4 M7 11.4 L12 12.2 M7 15.6 L12 16.4', 'none'],
+    ['M23.6 18.4 L23.4 11', 'none'],
+    ['M23.6 18.2 C23.6 20.4 19.6 20.8 19.6 18.7 C19.6 16.8 23.6 16.2 23.6 18.2 Z', '#f0e2c6'],
+  ]);
+}
+
+/** A lute, leaning. */
+function luteMark(): SVGSVGElement {
+  return mark([
+    ['M17.6 13.4 C13 10.6 5.6 14 4.9 20.3 C4.4 25 7.7 27.6 11.9 27 C18 26.2 21.4 18.9 18.7 14.4 Z', 'rgba(240, 226, 198, 0.2)'],
+    ['M11 21 L25 7.2 M23.2 4.8 L27.4 9', 'none'],
+    ['M14.2 19.6 C14.2 21.4 11.4 21.4 11.4 19.6 C11.4 17.9 14.2 17.9 14.2 19.6 Z', '#f0e2c6'],
+  ]);
+}
+
+/**
+ * A button inside a book row (the × and the yes of task 247), a whole thumb
+ * wide at the far edge. It keeps its press, so the row under it does nothing.
+ */
+function rowButton(text: string, label: string, act: () => void): HTMLElement {
+  const button = element('span', {
+    flex: '0 0 auto',
+    alignSelf: 'stretch',
+    minWidth: '48px',
+    marginLeft: 'auto',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontWeight: '600',
+    color: PAGE_INK_SOFT,
+    cursor: 'pointer',
+  });
+  button.textContent = text;
+  button.setAttribute('aria-label', label);
+  onPress(button, act);
+  return button;
 }
 
 /**

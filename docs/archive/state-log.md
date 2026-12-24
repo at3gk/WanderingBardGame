@@ -1,4 +1,4 @@
-# STATE log, runs 1-431 (archive)
+# STATE log, runs 1-432 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,18 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 432** (2026-12-23, area: performance). **M5: first tap within 5 s, with
+room.** Phone profile, first visit: about 4.1 s, was 4.4 s; from the app's own
+files, 2.1 s, was 2.3 s. The second frame is on screen 20% sooner on low, 24% on
+medium. *How:* near-identical shader programs now share one, so there are fewer
+to link before the first note (16, was 19) and fewer hitches as new things walk
+into view (27 in a day, was 37). Seven posed pictures on both tiers: six
+identical, one off by at most 5 in 255. The staff's shaders were also being warmed up for the wrong
+light on medium; fixed. *Also:* `first-tap.mjs` noticed a hit one slow frame late,
+so older figures (4.8 s, and 5.7 s on this machine) read too high. *Tried and
+dropped:* starting the links while the world is built. It cost as much as it
+saved. *Left:* on the web about 1.9 s is the download. *Not known:* any real phone.
 
 **Run 431** (2026-12-23, area: return). **M10: a fire worth reaching.** The page
 opens about 2 s after he sits (was 14 s), in 17 px type (was 13) on one soft

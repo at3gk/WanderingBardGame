@@ -56,9 +56,9 @@ export interface HudChrome {
   compact: boolean;
   /** The purse. Top trailing corner, and a touch target because it will be one. */
   coins: HudBox;
-  /** The instrument in hand. Bottom leading corner, and likewise. */
+  /** The instrument case. Bottom leading corner. */
   instrument: HudBox;
-  /** The song being learnt. Bottom trailing corner, mirroring the instrument. */
+  /** The songbook. Bottom trailing corner, mirroring the case. */
   song: HudBox;
   /** The sound switch, in the bottom row between the other two. */
   sound: HudBox;
@@ -114,22 +114,8 @@ export const JOURNAL_SKY_FRACTION = 0.28;
 const COINS_WIDTH_ROOMY = 132;
 const COINS_WIDTH_TIGHT = 108;
 
-/** The sound switch: a whole thumb, square, with a sliver either side on a phone. */
+/** Each thing on the bottom row: a whole thumb, square. */
 export const SOUND_SIZE = 48;
-const SOUND_GAP_TIGHT = 4;
-
-/** Room for "Wayfarer's Lute", which is the longest instrument name. */
-const INSTRUMENT_WIDTH_ROOMY = 200;
-const INSTRUMENT_WIDTH_TIGHT = 164;
-
-/**
- * Room for a song title. The longest in the book ("Twinkle Twinkle Little
- * Star") does not fit the tight width and ellipsises, which is fine — the
- * corner is a handle first and a label second, and the open book shows the
- * full titles.
- */
-const SONG_WIDTH_ROOMY = 220;
-const SONG_WIDTH_TIGHT = 168;
 
 /**
  * The gesture-strip kindness: on a phone-sized screen that reports NO bottom
@@ -186,44 +172,14 @@ export function hudChrome(viewport: HudViewport): HudChrome {
     height: rowHeight,
   };
 
-  // The sound switch stands between the two bottom corners, and the corners
-  // give up the room for it: they already take taps, so the road loses only
-  // the slit that was between them. On a phone held upright the three fill
-  // the row and share it evenly.
-  const soundGap = compact ? SOUND_GAP_TIGHT : gutter;
-  const soundSize = Math.min(SOUND_SIZE, innerWidth, innerHeight);
-  const cornersWidth = Math.max(0, innerWidth - soundSize - soundGap * 2);
-  const instrumentWidth = Math.min(
-    compact ? INSTRUMENT_WIDTH_TIGHT : INSTRUMENT_WIDTH_ROOMY,
-    cornersWidth / 2,
-  );
-  const instrument: HudBox = {
-    left: innerLeft,
-    top: innerBottom - rowHeight,
-    width: instrumentWidth,
-    height: rowHeight,
-  };
-
-  // The songbook mirrors the instrument in the opposite bottom corner, and
-  // takes whatever the instrument and the sound switch have left, so on a
-  // narrow portrait screen the title ellipsises rather than overlapping.
-  const songWidth = Math.max(
-    0,
-    Math.min(compact ? SONG_WIDTH_TIGHT : SONG_WIDTH_ROOMY, cornersWidth - instrumentWidth),
-  );
-  const song: HudBox = {
-    left: innerRight - songWidth,
-    top: innerBottom - rowHeight,
-    width: songWidth,
-    height: rowHeight,
-  };
-
-  const sound: HudBox = {
-    left: instrument.left + instrumentWidth + soundGap,
-    top: innerBottom - soundSize,
-    width: soundSize,
-    height: soundSize,
-  };
+  // Three things on the bottom row, a whole thumb each: the case, the sound
+  // switch and the songbook. The two corners were labels until run 435, which
+  // took half the row's taps away from the road to say very little.
+  const cell = Math.max(0, Math.min(SOUND_SIZE, innerWidth / 3, innerHeight));
+  const onRow = (left: number): HudBox => ({ left, top: innerBottom - cell, width: cell, height: cell });
+  const instrument = onRow(innerLeft);
+  const sound = onRow(innerLeft + (innerWidth - cell) / 2);
+  const song = onRow(innerRight - cell);
 
   // The card lives in the sky, and how much sky there is decides which of two
   // places it takes.
@@ -282,84 +238,53 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   return { safe, gutter, compact, coins, instrument, song, sound, journal };
 }
 
-/**
- * The open case: what the bard could be playing instead.
- *
- * A stack of rows rising out of the instrument corner, flush with it and the
- * same width, because this is meant to read as that one object opened rather
- * than as a panel that arrived from off-screen. Each row is as tall as the
- * row it opened from, which is a touch target by construction — the corner
- * has been sized as one since long before anything could be tapped.
- *
- * The count is passed in rather than derived because this file knows nothing
- * about instruments and should not learn: it is told how many rows to make
- * room for and answers with a rectangle.
- *
- * The ceiling is the journal card's foot, not the top of the safe rectangle.
- * The card's slot is spoken for whether or not a line happens to be in it —
- * the same reasoning that puts the card under the purse row rather than
- * checking whether the purse has anything in it — and on a phone in
- * landscape, where the card has moved up into the purse row, that ceiling is
- * what stops an open case from swallowing the line that is very often the
- * reason it was opened.
- *
- * Whole rows only. Where the room does not divide evenly the case is short by
- * a row and scrolls, which is a far better failure than a half-height row at
- * the top that looks like a rendering fault and is a poor touch target
- * besides.
- */
-export function instrumentCaseBox(chrome: HudChrome, count: number): HudBox {
-  const rows = Math.max(0, Math.floor(Number.isFinite(count) ? count : 0));
-  const { instrument, safe, gutter, journal } = chrome;
-  const ceiling = Math.max(safe.top + gutter, journal.top + journal.height + gutter);
-  const room = Math.max(0, instrument.top - ceiling);
-  const row = instrument.height;
-  const fit = row > 0 ? Math.min(rows, Math.floor(room / row)) : 0;
-  const height = fit * row;
-  return {
-    left: instrument.left,
-    top: instrument.top - height,
-    width: instrument.width,
-    height,
-  };
+/** A row on a menu page: a whole thumb, and 17 px type with air around it. */
+export const MENU_ROW = 48;
+const MENU_HEAD = 38;
+const MENU_FOOT = 48;
+/** The page's own top and bottom margins together. */
+const MENU_PAD = 12;
+const MENU_GAP = 8;
+/** More rows than this and the top one is out of a thumb's reach. */
+const MENU_ROWS_MAX = 8;
+const MENU_WIDTH = 420;
+const MENU_WIDTH_TWO = 690;
+
+export interface MenuPageLayout {
+  box: HudBox;
+  /** Rows in a column, and columns on the page. */
+  rows: number;
+  columns: number;
+  /** Heights of the heading (0 where there is no room for one) and the foot. */
+  head: number;
+  foot: number;
 }
 
 /**
- * The open songbook: what the road could be playing instead.
- *
- * `instrumentCaseBox`'s twin, rising out of the song corner with the same
- * ceiling (the journal card's foot) and the same whole-rows-only rule, for
- * the same reasons — see that function. The one difference is which corner
- * it grows from.
+ * The page the songbook and the case are read on (M11). It stands on the
+ * bottom row, so the corner that opened it still closes it, and grows up from
+ * there: the buttons at its foot are always under the thumb. A phone on its
+ * side has no height to spare, so it gives up the heading and takes a second
+ * column instead.
  */
-export function songBookBox(chrome: HudChrome, count: number): HudBox {
-  const rows = Math.max(0, Math.floor(Number.isFinite(count) ? count : 0));
-  const { song, safe, gutter, journal } = chrome;
-  const ceiling = Math.max(safe.top + gutter, journal.top + journal.height + gutter);
-  const room = Math.max(0, song.top - ceiling);
-  const row = song.height;
-  const fit = row > 0 ? Math.min(rows, Math.floor(room / row)) : 0;
-  const height = fit * row;
-  return {
-    left: song.left,
-    top: song.top - height,
-    width: song.width,
-    height,
-  };
-}
-
-/**
- * How many whole rows the open songbook can show on this chrome. The same
- * arithmetic `songBookBox` sizes with, exported so the book can page: the
- * fold used to silently cut every row past this count — on a 844x390
- * landscape phone that was everything past FOUR — which made the far end
- * of the songbook unreachable exactly where screens are smallest.
- */
-export function bookCapacity(chrome: HudChrome): number {
-  const { song, safe, gutter, journal } = chrome;
-  const ceiling = Math.max(safe.top + gutter, journal.top + journal.height + gutter);
-  const room = Math.max(0, song.top - ceiling);
-  return song.height > 0 ? Math.floor(room / song.height) : 0;
+export function menuPageLayout(chrome: HudChrome, count: number, side: 'left' | 'right'): MenuPageLayout {
+  const { safe, sound } = chrome;
+  const wanted = Math.max(1, Math.floor(Number.isFinite(count) ? count : 0));
+  const bottom = sound.top - MENU_GAP;
+  const room = Math.max(0, bottom - safe.top - MENU_GAP);
+  const short = room < 360;
+  const head = short ? 0 : MENU_HEAD;
+  const columns = short && safe.width >= 560 ? 2 : 1;
+  const fit = Math.floor((room - head - MENU_FOOT - MENU_PAD) / MENU_ROW);
+  const most = Math.max(1, Math.min(MENU_ROWS_MAX, fit));
+  const rows = Math.min(most, Math.ceil(wanted / columns));
+  const height = Math.min(room, head + rows * MENU_ROW + MENU_FOOT + MENU_PAD);
+  const width = Math.max(0, Math.min(safe.width - MENU_GAP * 2, columns === 2 ? MENU_WIDTH_TWO : MENU_WIDTH));
+  // Centred where it all but fills the screen, else in its own corner.
+  const spare = safe.width - width;
+  const edge = spare < 120 ? spare / 2 : chrome.gutter;
+  const left = side === 'left' ? safe.left + edge : safe.left + safe.width - width - edge;
+  return { box: { left, top: bottom - height, width, height }, rows, columns, head, foot: MENU_FOOT };
 }
 
 /**
@@ -388,21 +313,16 @@ export function orderBookRows<T>(
 }
 
 /**
- * Which of the book's rows this page shows. When everything fits, one page
- * and no turn row; otherwise the last visible slot is reserved for the
- * "turn the page" row, and `page` wraps, so tapping it cycles through the
- * whole book on any screen. Pure, so the smallest landscape phone is a
- * unit test rather than a surprise.
+ * Which of the rows this page shows. `page` wraps, so turning the page goes
+ * round the whole book on any screen.
  */
 export function bookPage<T>(
   rows: readonly T[],
   capacity: number,
   page: number,
 ): { shown: T[]; pages: number } {
-  const cap = Math.max(1, Math.floor(Number.isFinite(capacity) ? capacity : 1));
-  if (rows.length <= cap) return { shown: rows.slice(), pages: 1 };
-  const size = Math.max(1, cap - 1);
-  const pages = Math.ceil(rows.length / size);
+  const size = Math.max(1, Math.floor(Number.isFinite(capacity) ? capacity : 1));
+  const pages = Math.max(1, Math.ceil(rows.length / size));
   const p = ((Math.trunc(page) % pages) + pages) % pages;
   return { shown: rows.slice(p * size, p * size + size), pages };
 }
