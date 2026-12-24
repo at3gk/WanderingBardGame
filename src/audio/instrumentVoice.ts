@@ -238,11 +238,11 @@ export function spectralCentroidRatio(voice: InstrumentVoice): number {
  * Derived from what the voice *is* rather than from a table of ids, so it
  * cannot go stale:
  *
- * - **Inharmonic or very long-ringing goes down.** A circular membrane and a
- *   bell are both physically large objects, and both are already listed by
- *   `instruments.ts` as having no clear pitch or an enormous one. A hand drum
- *   at middle C is a bongo; a bell at middle C is a bicycle bell. Down an
- *   octave each and they become the instruments they are named after.
+ * - **A skin goes down.** Inharmonic and quickly over: a hand drum at middle C
+ *   is a bongo, and an octave down it is a hand drum. A bell is inharmonic too
+ *   but stays where it is written (run 439; it went down until then): the pitch
+ *   people hear in a bell is its prime, which is the note on the staff, its hum
+ *   is already an octave under that, and a phone could play neither lower down.
  * - **A near-sine with a slow attack goes up.** That combination only
  *   describes a blown pipe, and blown pipes are soprano instruments — a reed
  *   flute sounding at middle C is a hum, and the whole point of the voice is
@@ -252,7 +252,7 @@ export function spectralCentroidRatio(voice: InstrumentVoice): number {
  *   as it in life.
  */
 export function voiceRegisterOctaves(voice: InstrumentVoice): number {
-  if (voiceInharmonicity(voice) >= 0.25 || voiceRingSec(voice) >= 3.5) return -1;
+  if (voiceInharmonicity(voice) >= 0.25 && voiceRingSec(voice) < 3.5) return -1;
   if (safe(voice.attackMs) >= 60 && spectralCentroidRatio(voice) <= 1.6) return 1;
   return 0;
 }
@@ -314,6 +314,25 @@ export function defaultHoldSec(voice: InstrumentVoice): number {
   return voice.sustain > 0 ? attackSec + decaySec + 0.25 : attackSec + decaySec;
 }
 
+/** Where a phone's speaker, and a wooden box, speak most easily. */
+const BODY_HZ = 1800;
+const BODY_BOOST = 3;
+
+/**
+ * How much the instrument's body adds to a partial at `partialHz` of a note at
+ * `noteHz`. 1 means nothing.
+ *
+ * A phone loses about 12 dB an octave below 1 kHz, so middle C, the first note
+ * anyone learns here, came out 9 dB under the G at the top of the staff
+ * (run 439). The ear names a pitch from its harmonics even when the fundamental
+ * is missing, so the low notes lean on theirs. High notes need no help.
+ */
+export function bodyGain(partialHz: number, noteHz: number): number {
+  if (!(partialHz > 0) || !(noteHz > 0)) return 1;
+  const octaves = Math.log2(partialHz / BODY_HZ);
+  return 1 + BODY_BOOST * Math.min(1, Math.pow(330 / noteHz, 1.5)) * Math.exp(-0.5 * octaves * octaves);
+}
+
 /**
  * Which oscillators to run, at what frequency and level.
  *
@@ -343,7 +362,8 @@ export function planPartials(
     .slice()
     .sort((a, b) => b[1] - a[1])
     .slice(0, perStack)
-    .sort((a, b) => a[0] - b[0]);
+    .sort((a, b) => a[0] - b[0])
+    .map(([ratio, amplitude]): [number, number] => [ratio, amplitude * bodyGain(ratio * frequencyHz, frequencyHz)]);
 
   let total = 0;
   for (const [, amplitude] of usable) total += amplitude;
@@ -448,10 +468,10 @@ export function planTransient(
   // bell rather than string", so the same number decides both.
   const inharmonic = clamp01(voiceInharmonicity(voice));
   const multiple = 3 - 1.6 * inharmonic;
-  // The floor keeps a plectrum's click out of the mud. A membrane's slap
-  // *is* low, though, and a drum whose transient is forced above 320 Hz
-  // stops being a hand drum and becomes a bongo.
-  const floorHz = 320 - 300 * inharmonic;
+  // The floor keeps a plectrum's click out of the mud. A palm's slap on a skin
+  // is broad and sits over the thump, which the tuned part supplies; until run
+  // 439 it was held under 200 Hz too, and a phone played nothing of the drum.
+  const floorHz = 320 + 700 * inharmonic;
   const centreHz = clamp(frequencyHz * multiple, floorHz, Math.max(floorHz + 40, ceilingHz));
 
   return { gain: 0.9 * amount, durationSec, centreHz, q: 0.9 - 0.5 * inharmonic };
@@ -505,7 +525,7 @@ export function planVoice(
       ? { rateHz: voice.vibrato[0], depthCents: voice.vibrato[1] }
       : null,
     cutoffHz: Math.max(80, Math.min(safe(voice.cutoffHz) || 20000, nyquistHz)),
-    gain: options.gain ?? 0.2,
+    gain: (options.gain ?? 0.2) * voice.level,
     // The stack's longest partial, not the nominal envelope: a bell's hum
     // outlives its own reference envelope, and stopping the oscillators at
     // the reference end would cut the one partial the instrument is for.

@@ -31,6 +31,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **The tick and the switch** (run 433). In the app, do you feel a light tick
   on each note you hit? Too weak, too strong, or just late? Does your thumb ever
   turn the sound off by accident? (The switch is the small horn, bottom centre.)
+- [ ] **The sound of it** (run 439, 2 minutes). Out of the phone's own speaker at
+  half volume: is your own note the clearest thing? Can you hear a low C as well as
+  a high G? Then with headphones: is it too loud, too bright, or harsh?
 - [ ] **The first fire.** Since run 429 it should be 5 to 7 minutes away. How long did
   it take you? Did the walk feel complete, or cut short? Did anyone new stop
   before it?

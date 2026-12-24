@@ -30,6 +30,7 @@ const plain: InstrumentVoice = {
   cutoffHz: 4000,
   transient: 0,
   vibrato: [0, 0],
+  level: 1,
 };
 
 const sustained: InstrumentVoice = { ...plain, sustain: 0.7, decayMs: 120, releaseMs: 200 };
@@ -308,7 +309,7 @@ describe('the stack does not die together', () => {
 describe('register', () => {
   it('puts each of the six where the real instrument lives', () => {
     expect(voiceRegisterOctaves(voiceOf('hand-drum'))).toBe(-1);
-    expect(voiceRegisterOctaves(voiceOf('bells'))).toBe(-1);
+    expect(voiceRegisterOctaves(voiceOf('bells'))).toBe(0);
     expect(voiceRegisterOctaves(voiceOf('reed-flute'))).toBe(1);
     expect(voiceRegisterOctaves(voiceOf('lute'))).toBe(0);
     expect(voiceRegisterOctaves(voiceOf('harp'))).toBe(0);
@@ -364,11 +365,12 @@ describe('the transient says what struck the thing', () => {
     expect(pluck?.q).toBeCloseTo(0.9, 6);
   });
 
-  it('gives a membrane a broad thump close to it', () => {
+  it('gives a membrane a broad slap, high enough for a phone to play', () => {
     const drum = planTransient(voiceOf('hand-drum'), 130.81);
     const lute = planTransient(voiceOf('lute'), 130.81);
     expect(drum?.q).toBeLessThan(lute?.q ?? 0);
-    expect(drum?.centreHz).toBeLessThan(lute?.centreHz ?? 0);
+    expect(drum?.centreHz).toBeGreaterThan(450);
+    expect(drum?.centreHz).toBeLessThan(900);
   });
 
   it('still keeps every burst inside its own voice and inside the nyquist', () => {
