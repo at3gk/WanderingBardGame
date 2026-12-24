@@ -752,7 +752,7 @@ emulator. `SHOTS=1` writes pictures. About 60 s.
 
 M9's check of the sound switch. Turns it off mid-tune and listens to the real
 mix: silence, while hits, steps and touch ticks go on. Then that it is
-remembered, works over the title card, in practice and in a busk, is 48 px with
+remembered, works under the road sign, in practice and in a busk, is 48 px with
 nothing over it, and stays off the practice staff. `VIEWPORT=390x844`, `SHOTS=1`
 as usual. Exits 1 on a failure. About 45 s.
 
@@ -763,6 +763,15 @@ type and not cut off; the page stays up, and nothing goes by behind it; a tap on
 the road, the corner and Close each put it away; a tune taken there opens with
 its first note waiting; letting a tune go still asks first. `VIEWPORT=390x844`,
 `SHOTS=1` as usual. Exits 1 on a failure. About 40 s.
+
+## `day-two.mjs`
+
+M15's check of coming back. Seeds real saves (the second day, the tenth, a walk
+left halfway, the festival's day, a family with two bookmarks, a fresh second
+one) and checks that the sign says something true and new, covers neither the
+note nor the purse, and that the first tap plays a note and puts it away. Three
+screens, about a minute each: `VIEWPORT=390x844` and `CASES=two,family` narrow
+it, `SHOTS=<dir>` writes pictures. Exits 1 on a failure.
 
 ## `first-words.mjs`
 

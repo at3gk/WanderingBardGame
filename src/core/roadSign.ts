@@ -1,0 +1,99 @@
+/**
+ * What the road says to somebody coming back (ROADMAP M15, run 438).
+ *
+ * It used to be a menu: a title, a line that never changed and four doors, over
+ * a road too dim to see, while the road's name was said unread behind it. Now
+ * the road stands there ready to play and a sign gives its name and the *one*
+ * thing that is new, because one is what gets read.
+ *
+ * Nothing here may measure the time away or what was missed.
+ *
+ * Pure: no DOM, no storage, no clock.
+ */
+
+import { FESTIVAL_LEGS, legsToFestival, type JourneyState } from './journey';
+import { biomeAt, type DailyRoad } from './road';
+import { roadName } from './roadName';
+import { rotationPass, songForPass } from './songChoice';
+
+export interface RoadSign {
+  name: string;
+  line: string;
+  /** The line is about a tune, so a note can be drawn beside it. */
+  tune: boolean;
+  /** The way to the festival, once a fire has been reached and until it is played. */
+  fires?: { lit: number; total: number };
+}
+
+export const KEPT_LINE = 'The road kept your place.';
+export const FRESH_LINE = 'Tap the note to begin.';
+export const FESTIVAL_TONIGHT_LINE = "Tonight's fire is the festival.";
+
+const COUNTRY: Readonly<Record<string, string>> = {
+  village: 'village',
+  forest: 'forest',
+  riverside: 'river',
+};
+
+export function andList(items: readonly string[]): string {
+  if (items.length < 2) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** The kinds of country a road goes through, in the order it does. */
+export function countryOf(road: DailyRoad): string[] {
+  const country: string[] = [];
+  for (const band of road.bands) {
+    const word = COUNTRY[band.biomeId];
+    if (word && !country.includes(word)) country.push(word);
+  }
+  return country;
+}
+
+/**
+ * The first tune this road will play that has never been carried right through,
+ * by title, or null. Asked of the same rotation the walk uses, so it is kept.
+ */
+export function newTuneOn(
+  road: DailyRoad,
+  campfires: number,
+  choice: string | null,
+  walks: Readonly<Record<string, number>>,
+): string | null {
+  let from = 0;
+  for (const [passed, stop] of road.stops.entries()) {
+    const song = songForPass(choice, biomeAt(road, from), rotationPass(campfires, passed));
+    if (!walks[song.id]) return song.title;
+    from = stop.s;
+  }
+  return null;
+}
+
+export function roadSign(
+  journey: JourneyState,
+  road: DailyRoad,
+  walks: Readonly<Record<string, number>>,
+  /** At the start of the road, rather than partway along it. */
+  setting: boolean,
+): RoadSign {
+  const sign: RoadSign = { name: roadName(road.seed), line: KEPT_LINE, tune: false };
+  if (journey.festivals === 0 && journey.campfires > 0) {
+    sign.fires = { lit: Math.min(FESTIVAL_LEGS, journey.campfires), total: FESTIVAL_LEGS };
+  }
+  if (!setting) return sign;
+  if (journey.totalMetres <= 0) {
+    sign.line = FRESH_LINE;
+  } else if (journey.festivals === 0 && legsToFestival(journey) === 1) {
+    sign.line = FESTIVAL_TONIGHT_LINE;
+  } else {
+    const tune = newTuneOn(road, journey.campfires, journey.songChoice, walks);
+    const country = andList(countryOf(road));
+    if (tune) {
+      sign.line = `New today: ${tune}`;
+      sign.tune = true;
+    } else if (country) {
+      sign.line = `${country[0].toUpperCase()}${country.slice(1)} today.`;
+    }
+  }
+  return sign;
+}

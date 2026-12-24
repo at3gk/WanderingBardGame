@@ -206,6 +206,7 @@ import { campfirePage, fireOffer, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
 import { postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
+import { roadSign } from '../core/roadSign';
 import { askedByName, encounter, readingOf, supportFor } from '../core/scaffold';
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
@@ -317,6 +318,9 @@ const BUSK_THANKS_GUARD_SEC = 0.8;
 
 /** How long the road holds on a vista or on somebody met, unless tapped. */
 const VISTA_HOLD_SEC = 6;
+
+/** The two people who can keep a journey on one phone (task 157). */
+const BOOKMARK_NAMES = ['The first bookmark', 'The second bookmark'] as const;
 
 const PHASE_TO_MOOD: Record<Phase, CameraMood> = {
   waking: 'walking',
@@ -789,6 +793,13 @@ export class RoadStage implements Stage {
     this.hud.onFreePlay(() => this.openFreePlay());
     this.hud.onImportMidi(() => this.openImportMidi());
     this.hud.onLetGo((id) => this.letTuneGo(id));
+    this.hud.setSetupDoors(() => {
+      const other: 0 | 1 = activeBookmark() === 1 ? 0 : 1;
+      return [
+        { label: BOOKMARK_NAMES[other], open: () => this.switchBookmark(other) },
+        { label: this.qualityLabel(), open: () => this.cycleQuality() },
+      ];
+    });
     // The other bookmark's page (task 157 piece 3): offered only when the
     // other bench cushion holds a journey at all. Composed lazily at tap
     // time so it reads whatever their record says TONIGHT, and their road
@@ -808,22 +819,26 @@ export class RoadStage implements Stage {
     // therefore gains its entries.
     this.refreshCase();
     this.refreshSongbook();
-    // The road introduces itself, once, at the trailhead. Everyone opening
-    // the tab today is standing on this same named road — which is the only
-    // sharedness this game wants: a place held in common, with nothing to
-    // compare and nobody to be behind. Said at the start of the walk rather
-    // than on a resume, because a name that arrives eight hundred metres in
-    // is an interruption, not a greeting.
-    if (
-      (this.journey.phase === 'waking' || this.journey.phase === 'walking') &&
-      this.journey.s < 50
-    ) {
-      this.sayRoadAside();
+    // The road introduces itself. Everyone opening the game today is standing on
+    // this same named road, which is the only sharedness this game wants. To a
+    // newcomer it is one line said at the trailhead; somebody with a road behind
+    // them, or beside a bookmark that has one, gets the sign (M15). Not at the
+    // fire, where tonight's page says all of it.
+    const other: 0 | 1 = activeBookmark() === 1 ? 0 : 1;
+    const setting = this.journey.s < 50;
+    if (this.journey.phase !== 'resting') {
+      if (this.journey.totalMetres > 0 || hasJourneyRecord(other)) {
+        this.hud.showSign(
+          roadSign(this.journey, this.road, allSongWalks(), setting),
+          hasJourneyRecord(other)
+            ? { label: BOOKMARK_NAMES[other], open: () => this.switchBookmark(other) }
+            : undefined,
+        );
+      } else if (setting) {
+        this.sayRoadAside();
+        if (welcomeBack) this.hud.sayAfter(welcomeBack, 5);
+      }
     }
-    // The welcome-back line (retention rec 5) follows whatever is up — the
-    // greeting at a trailhead — instead of being replaced by it in this same frame (task 280).
-    // Not at the fire: tonight's page opens with its own welcome.
-    if (welcomeBack && this.journey.phase !== 'resting') this.hud.sayAfter(welcomeBack, 5);
 
     // A day loaded mid-road opens with its tune already in the air: the
     // constructor never goes through `setPhase`, so the walk's tune has to
@@ -838,33 +853,6 @@ export class RoadStage implements Stage {
     // Both ends of a touch: Safari may only allow sound on the second.
     window.addEventListener('pointerdown', this.onAnyTouch, true);
     window.addEventListener('pointerup', this.onAnyTouch, true);
-
-    // The title card, for a bard with a road behind them (DESIGN.md's "A
-    // small title card"). Gated on lifetime metres rather than on the mere
-    // existence of a record: someone who opened the tab once and never
-    // walked has nothing to continue, and DESIGN's rule is that a player
-    // with nothing to choose goes straight to the road.
-    //
-    // Task 157 widens the gate by one case: the card ALSO shows when the
-    // OTHER bookmark holds a journey — a fresh second bookmark has walked
-    // nowhere, but the family's first bookmark is a real thing to choose,
-    // and this card is the only surface that can offer the way back.
-    const walked = !!resumed && resumed.totalMetres > 0;
-    const otherBookmark: 0 | 1 = activeBookmark() === 1 ? 0 : 1;
-    if (walked || hasJourneyRecord(otherBookmark)) {
-      this.hud.showTitleCard(
-        () => this.hud.openBook(),
-        {
-          label: otherBookmark === 1 ? 'The second bookmark' : 'The first bookmark',
-          open: () => this.switchBookmark(otherBookmark),
-        },
-        !walked,
-        {
-          label: this.qualityLabel(),
-          cycle: () => this.cycleQuality(),
-        },
-      );
-    }
   }
 
   get camera() {
@@ -1309,6 +1297,7 @@ export class RoadStage implements Stage {
    */
   private tap(lagMs = 0): void {
     this.startAudio();
+    this.hud.putSignAway();
     // A held moment answers first: while the road is holding on a vista or
     // on somebody met there is no tune running, and the tap means "walk on".
     if (this.holdSec > 0) {
@@ -1835,7 +1824,7 @@ export class RoadStage implements Stage {
    */
   private hintIfStuck(): void {
     if (this.everHinted || this.wait.heldMs < HINT_AFTER_MS) return;
-    if (this.hud.isMenuOpen || this.hud.journalHoldLeft > 0 || this.hud.hasWaitingLine) return;
+    if (this.hud.isMenuOpen || this.hud.isSignUp || this.hud.journalHoldLeft > 0 || this.hud.hasWaitingLine) return;
     this.everHinted = true;
     this.hintUp = true;
     this.hud.say('Tap the note.', 3600);
@@ -2864,7 +2853,7 @@ export class RoadStage implements Stage {
     this.journey = earn(this.journey, yielded.coins, yielded.delight);
     const line = describeIdleYield(yielded);
     // Tagged, not counted: tonight's page reads this kind back to open with
-    // a welcome (campfirePage's WELCOME_LINE), and the tag is all it reads.
+    // a welcome (campfirePage's welcomeLine), and the tag is all it reads.
     this.journey = recordEntry(this.journey, { kind: IDLE_JOURNAL_KIND, line });
     this.hud.setCoins(this.journey.coins);
     return idleWords(yielded);
@@ -3227,7 +3216,7 @@ export class RoadStage implements Stage {
   }
 
   /**
-   * The title card's quality door (task 192 piece 2). Names the override
+   * The songbook's quality door (task 192 piece 2). Names the override
    * when one is set; otherwise names the auto tier this boot actually
    * landed on, so "Auto" never reads as a mystery.
    */

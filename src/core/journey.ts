@@ -744,7 +744,7 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
  */
 /**
  * Whether a bookmark holds any journey at all (task 157). Read-only and
- * deliberately shallow — the title card only needs to know whether the
+ * deliberately shallow — the road sign only needs to know whether the
  * other bench cushion is occupied, never anything about how far that
  * bookmark walked.
  */
