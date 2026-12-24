@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **444**. Next first-time-player review: run **454**.
+Run counter: **445**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-442 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-443 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1789 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1793 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -19,12 +19,12 @@ handoff" mean that log.
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
 - Played as a newcomer in run 444. Weakest: the staff was hard to see (fixed);
-  tapping without looking makes the letters fade (M23); the view looks like a
-  stall (M24).
+  tapping without looking made the letters fade (fixed, run 445); the view looks
+  like a stall (M24).
 
 ## Next
 
-M23, then M24. M12's code is in (run 440); the rest of it needs question 1 below.
+M24. The last two runs were learning, so not M25 next. M12's code is in (run 440); the rest of it needs question 1 below.
 
 ## Needs human playtest
 
@@ -33,7 +33,7 @@ that change what gets built next:
 1. On a real phone, is the walk smooth, and does it get hot? Which phone?
    (runs 421-422, 440; the last of M12)
 2. Do letters fade too fast for a child? In the simulated month a steady player's
-   reach the floor by leg 4 to 6. (Round 4; sets `SESSION_GAIN_CAP`)
+   reach the floor by leg 4 to 6. (Round 4; sets `SESSION_GAIN_CAP`, M25)
 3. Take a call, lock the phone, pull the headphones out: is it silent while you
    are away, and does the tune come back when you tap? (run 430)
 
@@ -112,6 +112,11 @@ Whenever convenient, one minute:
   compare like with like, `audio/output.ts` sets what is heard, each voice has a
   `level`. After any change to a sound run `phone-mix.mjs` (25 s, no build).
   Browser checks: listen over 0.5 s or more, or slow frames hide every attack.
+
+**Learning** (run 445)
+- A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
+  eight taps on nothing. Never show or hint at this. Only the fire and days away bring
+  a letter back. Run `who-learns.mjs` (50 s).
 
 **Interruptions** (run 430, the block of that name in `RoadStage.ts`)
 - One rule for all: `leave` saves and suspends the sound, `comeBack` lets the
@@ -240,21 +245,17 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
-**Run 444** (2026-12-24, area: learning). **Review, and a staff you can see.** Played a
-whole first leg at 360x740, then as someone who waits, taps late and taps at random. At
-dawn, the first thing anyone sees, dark notes stood on dark road: 1.1 to 2.6 to 1 at
-their worst across the day, where 3 is the usual floor. Now 3.4 or better at every hour, letters 5 and lines 4.
-*Why:* the paper was tuned for the old lane in the world, and never for the phone's staff.
-*Decided:* the bard's legs show less through it. *Found, not fixed:* random taps
-score every note and count as learning (M23); the view stops the tune for 6 s and says
-nothing (M24). *Checked:* six hours on two phones, the first-tap ring, sparks. Wide
-screens are unchanged. *Not known:* sunlight on a real screen.
+**Run 445** (2026-12-24, area: learning). **M23: letters fade for playing, not for
+drumming.** A thumb tapping at random hits every note, and every hit took that place's
+letter nearer to going. Now it still sounds and pays, but the letters stay. *Decided:* a
+late answer does not count either; it still needed its letter. A steady beat-tapper is
+not told apart from a reader. *Checked:* in the running game 28 of 28 hits count when
+played, 2 of 30 when drummed; in a simulated month a drummer keeps nearly every letter and
+a steady player loses them all. *Found:* "a miss brings the letter back" could never run,
+so it is cut; a test leaned on it to say beginners keep their letters. They don't (M25).
 
-**Run 443** (2026-12-24, area: onboarding). **M17, first piece: big words.** An
-Android web view enlarges type after the page is laid out, so our boxes never knew. Now
-the game reads the setting, to 150%, and every screen makes room: taller songbook rows
-with a second line, taller fire buttons, three-line journal. *Decided:* tonight's page
-drops lines before it shrinks type. *Found:* Save, Cancel and OK on "Import a song" were
-bare words; now 48 px. *Checked:* 12 screens at 360x740 and 844x390 at 150%, and
-ordinary size as before. *Not known:* the setting on a real phone. The letters inside
-the walk's notes do not grow.
+**Run 444** (2026-12-24, area: learning). **Review, and a staff you can see.** At dawn,
+the first thing anyone sees, dark notes stood on dark road: as low as 1.1 to 1, where 3 is
+the usual floor. Now 3.4 or better at every hour, letters 5 and lines 4. *Decided:* the
+bard's legs show less through the paper. *Found:* M23 and M24. *Not known:* sunlight on a
+real screen.

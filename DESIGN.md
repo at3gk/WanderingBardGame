@@ -515,9 +515,10 @@ it is confounded by melodic memory, by repeated phrases, and by the fact
 that steady tapping hits most quarter notes anyway. So the fade is a
 **dosage schedule driven by exposure** (and, since run 437, by places found by
 name at the fire), not an assessment, and the model
-never claims to measure what a child knows. The one inference it trusts is
-asymmetric: an isolated miss during otherwise-good play means that note
-just asked too much, so help returns. Quick to help, slow to withdraw. The
+never claims to measure what a child knows. It does refuse one kind of
+exposure (run 445): a note hit among stray taps, or late, still sounds and pays
+but takes no letter away, because drumming hits everything and looks at
+nothing. A letter comes back after needing the dot at the fire, or days away. The
 honest limit: this game can teach note names to a child who attends; it
 cannot make a child attend.
 
@@ -1731,3 +1732,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-24 (run 443) — The phone's font-size setting is obeyed, up to 150%.
   CUT at big sizes: the day's moments on tonight's page, when they would force
   the type down. Past 150% a sentence no longer fits over a 360 px road.
+- 2026-12-24 (run 445) — Letters fade only for notes played in time by someone who
+  is not drumming (`core/attention.ts`). CUT: "a miss brings the letter back", which
+  no tap could ever trigger.

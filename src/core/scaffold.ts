@@ -19,10 +19,10 @@ import { letterForStep } from './notation';
  *
  * Honest about what it can measure: a tap proves timing, not reading — it's
  * confounded by melodic memory of a tune the child already knows. So this
- * is a *dosage* schedule driven by exposure, not an assessment. The one
- * inference it trusts is asymmetric: an isolated miss during otherwise-good
- * play means the screen just asked too much. Quick to help, slow to
- * withdraw.
+ * is a *dosage* schedule driven by exposure, not an assessment. Which taps
+ * count as exposure at all is `core/attention.ts`: drumming does not (run 445).
+ * Only the fire, which asks for a place by name, can bring a letter back
+ * within a day. A note that goes by unplayed says nothing about reading.
  */
 
 /**
@@ -45,7 +45,8 @@ export const MAX_STRENGTH = 40;
 /** Most strength one page-load may add to a position, so a scaffold can't vanish inside a single sitting. */
 export const SESSION_GAIN_CAP = 12;
 const HIT_GAIN = 1;
-const MISS_LOSS = 3;
+/** What needing the dot at the fire costs. */
+const DOT_LOSS = 3;
 /** Finding a place from its name, unshown, says more about reading than any tap in time. */
 const FOUND_GAIN = 3;
 /** Strength at which a position's letter is considered known well enough to transfer to the same letter elsewhere. */
@@ -62,11 +63,9 @@ const WITHDRAW_AT: Record<number, number> = { 3: 6, 2: 12, 1: 20, 0: 30 };
 /**
  * Falling below this while in a band *restores* one band of support.
  *
- * Every gap here is wider than MISS_LOSS, so no single miss can ever flip a
- * band on its own — otherwise a position sitting on a threshold would
- * bounce between "letter" and "no letter" on alternating notes, which reads
- * as the game being indecisive rather than helpful. Two misses still bring
- * help back, which is the responsiveness the model is supposed to have.
+ * Every gap here is wider than DOT_LOSS, so needing the dot once can never flip
+ * a band on its own: a letter that comes and goes from one evening to the next
+ * reads as the game being indecisive. Needing it twice brings help back.
  */
 const RESTORE_BELOW: Record<number, number> = { 3: 3, 2: 8, 1: 15, 0: 26 };
 
@@ -119,40 +118,23 @@ function bandFor(strength: number, currentBand: number): number {
 }
 
 /**
- * Records one played note.
+ * Records one note played by somebody who was looking (`core/attention.ts`).
  *
- * A hit is exposure, and exposure is all a tap can honestly evidence, so it
- * nudges by one. A miss *while the bard is still walking* is the one signal
- * worth trusting — an isolated stumble during good play plausibly means
- * that note surprised the child — so it costs three. A miss while the meter
- * has already collapsed is ignored entirely: a child who has lost the beat
- * misses everything, and wiping the whole board for that would be both
- * wrong and cruel.
+ * Exposure is all a tap can honestly evidence, so it nudges by one, and no
+ * place gains more than the cap in one sitting.
+ *
+ * Until run 445 this also took a miss, which was said to bring the letter back.
+ * It never ran: a tap that has a note is always in that note's window, so it is
+ * never judged a miss.
  */
-export function encounter(
-  state: ScaffoldState,
-  step: number,
-  outcome: 'hit' | 'miss',
-  walking: boolean
-): ScaffoldState {
+export function encounter(state: ScaffoldState, step: number): ScaffoldState {
   const p = positionState(state, step);
-
-  if (outcome === 'hit') {
-    if (p.gained < SESSION_GAIN_CAP) {
-      const gain = Math.min(HIT_GAIN, SESSION_GAIN_CAP - p.gained);
-      p.strength = Math.min(MAX_STRENGTH, p.strength + gain);
-      p.gained += gain;
-    }
-    p.peak = Math.max(p.peak, p.strength);
-  } else if (walking) {
-    p.strength = Math.max(0, p.strength - MISS_LOSS);
-    // Give the session allowance back too, or a position that is missed a
-    // lot burns through its cap and can no longer climb at all for the rest
-    // of the sitting — the cap is meant to slow the fade, not to strand a
-    // child who had a wobble halfway through.
-    p.gained = Math.max(0, p.gained - MISS_LOSS);
+  if (p.gained < SESSION_GAIN_CAP) {
+    const gain = Math.min(HIT_GAIN, SESSION_GAIN_CAP - p.gained);
+    p.strength = Math.min(MAX_STRENGTH, p.strength + gain);
+    p.gained += gain;
   }
-
+  p.peak = Math.max(p.peak, p.strength);
   p.band = bandFor(p.strength, p.band);
   return state;
 }
@@ -162,12 +144,12 @@ export function encounter(
  *
  * The one moment the game sees reading rather than timing, so it counts for
  * three taps and is not held back by the sitting's cap, which the walk has
- * usually used up by then. Needing the dot costs what a miss does: that letter
+ * usually used up by then. Needing the dot costs as much: that letter
  * comes a little earlier tomorrow. Neither is ever shown.
  */
 export function askedByName(state: ScaffoldState, step: number, found: boolean): ScaffoldState {
   const p = positionState(state, step);
-  p.strength = found ? Math.min(MAX_STRENGTH, p.strength + FOUND_GAIN) : Math.max(0, p.strength - MISS_LOSS);
+  p.strength = found ? Math.min(MAX_STRENGTH, p.strength + FOUND_GAIN) : Math.max(0, p.strength - DOT_LOSS);
   p.peak = Math.max(p.peak, p.strength);
   p.band = bandFor(p.strength, p.band);
   if (found) p.found = (p.found ?? 0) + 1;

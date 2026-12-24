@@ -208,6 +208,7 @@ import { postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/pos
 import { roadName } from '../core/roadName';
 import { roadSign } from '../core/roadSign';
 import { giftShown } from '../core/gifts';
+import { Attention } from '../core/attention';
 import { askedByName, encounter, readingOf, supportFor } from '../core/scaffold';
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
@@ -562,6 +563,8 @@ export class RoadStage implements Stage {
    * fresh scaffold reproduces the old always-labelled staff exactly.
    */
   private readonly scaffold = loadScaffold();
+  /** Which hits count as learning. Kept from tune to tune: it is about the thumb. */
+  private readonly attention = new Attention();
   /**
    * Letter-reveal leads, parallel to `this.beats` BY REFERENCE: the walk
    * tune extends its beats array in place, so the staff must see this
@@ -1507,21 +1510,21 @@ export class RoadStage implements Stage {
     // penalty for drumming along, and no sound either — a click with no
     // note behind it would teach the player that the tune is somewhere it
     // is not.
-    if (!beat) return;
-
-    // The scaffold hears about the tap before the meter moves: its own
-    // contract ignores misses once the meter has collapsed (a child who
-    // has lost the beat misses everything), so the collapse test must read
-    // the meter as it stood when the tap was judged.
-    const meterAlive = performance.meter >= 0.3;
+    // It is remembered, though: a note hit among stray taps still sounds and
+    // pays, but takes no letter away (core/attention.ts).
+    const touchedMs = globalThis.performance.now() - lagMs;
+    if (!beat) {
+      this.attention.stray(touchedMs);
+      return;
+    }
 
     const judgement = judge(beat, now);
     applyJudgement(performance, judgement, this.judgingConfig(), { beatIndex: beat.index });
 
-    if (!beat.rest) {
+    if (this.attention.hit(judgement, touchedMs)) {
       const step = staffStepAt(beat.semitone);
       if (step !== null) {
-        encounter(this.scaffold, step, judgement === 'miss' ? 'miss' : 'hit', meterAlive);
+        encounter(this.scaffold, step);
         saveScaffold(this.scaffold);
       }
     }

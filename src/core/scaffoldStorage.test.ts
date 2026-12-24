@@ -102,7 +102,7 @@ describe('places found by name (run 437)', () => {
     const store = memoryStorage();
     installStorage(store);
     const state = createScaffold();
-    encounter(state, 2, 'hit', true);
+    encounter(state, 2);
     askedByName(state, 3, true);
     saveScaffold(state, true, NOW);
     expect(JSON.parse(store.map.get(LEARN_KEY) as string).p[2]).toHaveLength(3);

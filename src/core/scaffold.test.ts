@@ -20,7 +20,7 @@ import {
 function practise(state: ReturnType<typeof createScaffold>, step: number, times: number) {
   for (let i = 0; i < times; i++) {
     if (i > 0 && i % SESSION_GAIN_CAP === 0) beginSession(state);
-    encounter(state, step, 'hit', true);
+    encounter(state, step);
   }
   return state;
 }
@@ -75,70 +75,23 @@ describe('support withdraws as a position is practised', () => {
   it('cannot fade a position more than two bands in one sitting', () => {
     const s = createScaffold();
     // 40 hits without ever starting a new session.
-    for (let i = 0; i < 40; i++) encounter(s, 2, 'hit', true);
+    for (let i = 0; i < 40; i++) encounter(s, 2);
     expect(supportFor(s, 2)).toBe(2);
   });
 });
 
-describe('support returns when the child struggles', () => {
-  it('does not flip a band on one single miss', () => {
-    const s = createScaffold();
-    practise(s, 2, 6);
-    expect(supportFor(s, 2)).toBe(3);
-    encounter(s, 2, 'miss', true);
+describe('support returns when a name is not found', () => {
+  it('does not flip a band the first time', () => {
+    const s = practise(createScaffold(), 2, 6);
+    askedByName(s, 2, false);
     expect(supportFor(s, 2)).toBe(3); // one wobble is not evidence
   });
 
-  it('walks back a band after two misses during good play', () => {
-    const s = createScaffold();
-    practise(s, 2, 6);
-    encounter(s, 2, 'miss', true);
-    encounter(s, 2, 'miss', true);
+  it('walks back a band the second time', () => {
+    const s = practise(createScaffold(), 2, 6);
+    askedByName(s, 2, false);
+    askedByName(s, 2, false);
     expect(supportFor(s, 2)).toBe(4);
-  });
-
-  it('never oscillates a band on alternating miss/hit', () => {
-    const s = createScaffold();
-    practise(s, 2, 6);
-    const bands = new Set<number>();
-    for (let i = 0; i < 10; i++) {
-      encounter(s, 2, i % 2 === 0 ? 'miss' : 'hit', true);
-      bands.add(supportFor(s, 2));
-    }
-    expect(bands.size).toBeLessThanOrEqual(2);
-  });
-
-  it('gives back session allowance on a miss, so a wobble cannot strand a position', () => {
-    const s = createScaffold();
-    // Burn most of the session cap, then stumble repeatedly.
-    practise(s, 2, 12);
-    for (let i = 0; i < 4; i++) encounter(s, 2, 'miss', true);
-    // The child must still be able to climb again within the same sitting.
-    const before = supportFor(s, 2);
-    for (let i = 0; i < 8; i++) encounter(s, 2, 'hit', true);
-    expect(supportFor(s, 2)).toBeLessThanOrEqual(before);
-  });
-
-  it('ignores misses once the bard has already stopped — a lost child misses everything', () => {
-    const s = createScaffold();
-    practise(s, 2, 12);
-    const before = supportFor(s, 2);
-    for (let i = 0; i < 10; i++) encounter(s, 2, 'miss', false);
-    expect(supportFor(s, 2)).toBe(before);
-  });
-
-  it('does not flicker between bands at a threshold', () => {
-    const s = createScaffold();
-    practise(s, 2, 6); // band 3, strength 6
-    // Alternating miss/hit around the boundary must not oscillate every time.
-    encounter(s, 2, 'miss', true); // 3 -> band 4
-    const bands = new Set<number>();
-    for (let i = 0; i < 6; i++) {
-      encounter(s, 2, 'hit', true);
-      bands.add(supportFor(s, 2));
-    }
-    // Climbing back from 3 to 9 crosses the withdraw threshold once, not repeatedly.
-    expect(bands.size).toBeLessThanOrEqual(2);
   });
 });
 
@@ -266,7 +219,7 @@ describe('the answer always beats the tap', () => {
 describe('a place asked for by name at the fire', () => {
   it('counts when the walk has used up the sitting', () => {
     const state = practise(createScaffold(), 4, SESSION_GAIN_CAP);
-    encounter(state, 4, 'hit', true);
+    encounter(state, 4);
     expect(state.positions[4].strength).toBe(SESSION_GAIN_CAP);
     askedByName(state, 4, true);
     expect(state.positions[4].strength).toBe(SESSION_GAIN_CAP + 3);

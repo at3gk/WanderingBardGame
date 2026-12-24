@@ -14,7 +14,7 @@ const CALM = { struggling: false, lost: false };
 /** A scaffold that has genuinely learned one position. */
 function learned(step: number, hits: number) {
   const s = createScaffold();
-  for (let i = 0; i < hits; i++) encounter(s, step, 'hit', true);
+  for (let i = 0; i < hits; i++) encounter(s, step);
   return s;
 }
 

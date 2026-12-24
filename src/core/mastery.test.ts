@@ -17,7 +17,7 @@ function earned(steps: number[]): ScaffoldState {
   for (let round = 0; round < 4; round++) {
     beginSession(s);
     for (const step of steps) {
-      for (let i = 0; i < 12; i++) encounter(s, step, 'hit', true);
+      for (let i = 0; i < 12; i++) encounter(s, step);
     }
   }
   for (const step of steps) expect(supportFor(s, step)).toBe(0);
