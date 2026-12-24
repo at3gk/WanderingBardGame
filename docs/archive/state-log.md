@@ -1,4 +1,4 @@
-# STATE log, runs 1-446 (archive)
+# STATE log, runs 1-447 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,13 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 447** (2026-12-24, area: learning). **M25: letters leave when they are ready.** They
+came late from the first leg, for a beginner almost as soon as for a steady player. Now
+a place moves one step on its first day, and a missed note takes a step back.
+Simulated: steady players' letters come late around leg 3, beginners' around 4 to 7 or
+later. *Found:* every reopening of the game gave each place a whole new day of fading;
+and someone walking once a week would have stood still, so time away takes at most half.
 
 **Run 446** (2026-12-24, area: first minutes). **M24: the view earns its stop.** It was six
 silent seconds. Now the bard plays the tune's last line there and

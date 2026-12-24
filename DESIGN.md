@@ -1751,3 +1751,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   the game no longer starts the day's fading again. In the simulated month a steady
   player's letters first come late around leg 3 (was 1) and reach the floor around
   legs 6 to 9. NOTHING CUT.
+- 2026-12-24 (run 448) — The road answers: a line of the walk's tune played to its end
+  sends a few birds up from the grass ahead, and one calls back the last note. It says
+  nothing about a line that was not played, and shows no count. NOTHING CUT.

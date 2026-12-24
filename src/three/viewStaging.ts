@@ -27,3 +27,17 @@ export function birdPath(index: number, count: number, height: number): { from: 
     to: { right: LINE_CENTRE_M + along * LINE_WIDTH_M, up: LINE_LOW_M + height * LINE_RISE_M, forward: LINE_FORWARD_M },
   };
 }
+
+/**
+ * The birds that answer a line on the walk (`core/roadAnswer.ts`): out of the
+ * grass on one side, across the road and up into the empty sky above the bard,
+ * the first in front and the rest behind it on both sides. `side` is 1 or -1.
+ */
+export function answerPath(index: number, side: number): { from: Place; to: Place } {
+  const rank = Math.ceil(index / 2);
+  const wing = index % 2 === 0 ? 1 : -1;
+  return {
+    from: { right: side * (2.7 + (index % 3) * 0.45), up: 0.1, forward: 7 + (index % 4) * 0.8 },
+    to: { right: 0.45 - side * 0.35 + wing * rank ** 0.5 * 1.05, up: 3.5 - rank * 0.4 + wing * 0.12, forward: 12 - rank * 0.6 },
+  };
+}

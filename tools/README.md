@@ -1020,6 +1020,13 @@ view on four days across three screens, half only watching and half tapping: eve
 note must sound with a bird, inside the frame, and the walk go on by itself.
 `NIGHT=1`, `DAYLIST=`, `VIEWPORT=`, `OUT=dir`. About 50 s.
 
+## `road-answer.mjs`
+
+Does the road answer a line played, where the player can see it? (run 448) Plays the
+first line on three days and screens: birds must go up within 25 s, stay in the frame
+and clear of the staff, and call. `FLIGHT=2` is the biggest flight, `FROM=300` starts
+along the road, `NIGHT=1`, `DAYLIST=`, `VIEWPORT=`, `OUT=dir`. About 60 s.
+
 ## `who-learns.mjs`
 
 Does a letter fade for playing and stay for drumming? (runs 445, 447) Plays the first
