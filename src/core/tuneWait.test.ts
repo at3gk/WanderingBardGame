@@ -81,3 +81,27 @@ describe('the tune waits for the player', () => {
     expect(wait.clock(50)).toBe(50);
   });
 });
+
+describe('pickUp, after an interruption', () => {
+  const beats = [0, 500, 1000, 1500].map((hitTimeMs, index) => ({ index, hitTimeMs }));
+
+  it('gives back the first unsettled note, however far the clock has run past it', () => {
+    const wait = new TuneWait();
+    wait.pickUp(beats, 2);
+    expect(wait.beat?.index).toBe(2);
+    expect(wait.clock(1700)).toBe(1000);
+  });
+
+  it('never asks again for a note already settled', () => {
+    const wait = new TuneWait();
+    wait.pickUp(beats, 3);
+    expect(wait.beat?.index).toBe(3);
+  });
+
+  it('keeps the note that was already being waited for', () => {
+    const wait = new TuneWait();
+    wait.begin(beats, 0);
+    wait.pickUp(beats, 2);
+    expect(wait.beat?.index).toBe(0);
+  });
+});

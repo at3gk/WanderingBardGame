@@ -14,6 +14,7 @@ import { RoadStage } from './three/RoadStage';
 import type { Phase } from './core/journey';
 import { bootMark } from './core/bootMarks';
 import { IS_APP } from './core/appBuild';
+import { restoreFromShelf } from './core/appShelf';
 
 // Everything before this line is the bundle arriving and three.js and the
 // game's modules evaluating; the marks after it are ours (task 261).
@@ -38,6 +39,7 @@ function fail(message: string, detail?: unknown): void {
 }
 
 try {
+  restoreFromShelf();
   const app = new App(host);
   bootMark('app');
   // The heads-up chrome lives inside the game element rather than loose in
@@ -57,7 +59,7 @@ try {
   });
 
   /**
-   * The handle the headless checks drive the game through — the only global
+   * The handle the headless checks and the Android shell use — the only global
    * the game defines. `pose` in particular is what lets
    * `tools/postcard.mjs` stand the bard somewhere specific at a specific
    * hour and photograph it: a critic reviewing the art cannot play, so the
@@ -69,6 +71,10 @@ try {
     pose: (options: { s?: number; dayFraction?: number; phase?: Phase | 'vista' }) =>
       stage.pose(options),
     describe: () => stage.describe(),
+    // The Android shell's calls (MainActivity.java).
+    save: () => stage.persist(),
+    back: () => stage.back(),
+    hush: () => stage.hush(),
   };
 
   // The precache worker (task 172): the whole build is one JS file and a

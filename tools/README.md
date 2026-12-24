@@ -735,6 +735,16 @@ bard who has stopped. `SHOTS=1` writes a picture at each step. About 50 s.
 A page driven through `window.bard.stage.pose` never waits: posing means there
 is no player, so the tune runs as it always did for the picture tools.
 
+## `interrupt.mjs`
+
+M6's check that interruptions lose nothing. Leaves and comes back in the middle
+of the walk's tune, a busk and the fire's tune; takes the sound away as a call
+does; hushes as pulled headphones do; presses back; kills the page over midnight
+UTC; leaves it open overnight; loses the graphics context. Exits 1 if a note
+went by, a save is missing or sound did not return. It fakes hiding, since
+headless Chromium never hides a page; `android-smoke.mjs` does it for real on an
+emulator. `SHOTS=1` writes pictures. About 60 s.
+
 ## `first-words.mjs`
 
 What the road says on a first visit. Fresh context, 390×844 touch viewport,

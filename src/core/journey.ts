@@ -598,6 +598,21 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
   };
 }
 
+/** A walk left for less than this is still the same walk, whatever the date. */
+export const SAME_WALK_MS = 4 * 3_600_000;
+/** At the fire the leg is over, so only a glance away counts as the same visit. */
+export const SAME_FIRE_MS = 10 * 60_000;
+
+/**
+ * Whether a bard left for `awayMs` stays on their road although the day has
+ * changed. The day turns at midnight UTC, which is tea time in America, so
+ * without this a phone call at the wrong minute cost a child half a walk.
+ */
+export function staysOnRoad(phase: Phase, awayMs: number): boolean {
+  if (!(awayMs >= 0)) return false;
+  return awayMs < (phase === 'resting' ? SAME_FIRE_MS : SAME_WALK_MS);
+}
+
 // ---------------------------------------------------------------------------
 // Persistence
 // ---------------------------------------------------------------------------
@@ -607,6 +622,8 @@ type StoredEntry = [s: number, dayFraction: number, kind: string, line: string];
 interface Stored {
   v: number;
   day: string;
+  /** When this was written, epoch ms. Absent in saves from before run 430. */
+  t?: number;
   phase: string;
   s: number;
   f: number;
@@ -662,6 +679,7 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
     const record: Stored = {
       v: SCHEMA_VERSION,
       day: j.dayKey,
+      t: now,
       phase: j.phase,
       s: round(j.s, 1),
       f: round(j.dayFraction, 4),
@@ -762,7 +780,7 @@ export function hasJourneyRecord(bookmark: 0 | 1): boolean {
   }
 }
 
-export function loadJourney(dayKey: string): JourneyState | null {
+export function loadJourney(dayKey: string, nowMs?: number): JourneyState | null {
   const store = storage();
   if (!store) return null;
 
@@ -802,7 +820,13 @@ export function loadJourney(dayKey: string): JourneyState | null {
         : [],
     });
 
-    return candidate.dayKey === dayKey ? candidate : startNewDay(candidate, dayKey);
+    if (candidate.dayKey === dayKey) return candidate;
+    // `nowMs` is the caller offering to finish yesterday's road (M6).
+    if (nowMs !== undefined && candidate.phase !== 'resting' && candidate.s > 0) {
+      const awayMs = nowMs - finiteOr(parsed.t, Number.NEGATIVE_INFINITY);
+      if (staysOnRoad(candidate.phase, awayMs)) return candidate;
+    }
+    return startNewDay(candidate, dayKey);
   } catch {
     return null;
   }

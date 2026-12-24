@@ -1,4 +1,5 @@
-// android-smoke: does the APK open, draw, take a tap and keep its save?
+// android-smoke: does the APK open, draw, take a tap, sit out interruptions and
+// keep its save?
 //
 // Runs against a booted emulator (or a phone on USB) with `adb` on the path:
 //
@@ -174,9 +175,11 @@ const page = await app.run(`(async () => ({
   webview: navigator.userAgent.match(/Chrome\\/(\\d+)/)?.[1],
   size: innerWidth + 'x' + innerHeight,
   screen: screen.width + 'x' + screen.height,
+  shelf: typeof window.BardShelf?.load,
   workers: (await navigator.serviceWorker?.getRegistrations?.() ?? []).length,
 }))()`);
 console.log(JSON.stringify(page));
+check(page.shelf === 'function', 'the app has its own storage for saves');
 check(page.workers === 0, 'no service worker in the app');
 // Before version 140 a web view reports camera cutouts wrongly, so Capacitor
 // keeps the page below them and a plum band shows there. Phones update their
@@ -198,18 +201,125 @@ for (let i = 0; i < 6; i++) {
 }
 check((await app.run('window.__taps')) === 6, 'six taps on the glass reach the game');
 
-const saved = await until('a save', 60_000, () => app.run(`localStorage.getItem('${SAVE_KEY}')`));
 console.log(`before: ${await app.run('bard.describe()')}`);
 const picture = await shot(app.run, 'android-walk.jpg');
-// The web view writes storage to disk a few seconds after the page does.
-await sleep(10_000);
-app.close();
 
+// --- interruptions (M6): each one for real, not faked in the page ----------
+const HOME = 3;
+const BACK = 4;
+const key = (code) => shell(`input keyevent ${code}`);
+const front = () => shell('dumpsys activity activities | grep -m1 -i topResumedActivity || true').includes(PKG);
+const state = () => app.run(`(() => { const s = bard.stage; return {
+  hidden: document.hidden, audio: s.ctx?.state, misses: s.performance?.misses, hits: s.performance?.hits,
+  s: s.journey.s, saved: JSON.parse(localStorage.getItem('${SAVE_KEY}') ?? '{}').s,
+  ringing: s.notes.ring.visible, sheet: !!s.hud.dismissSheet, error: s.audioFailed,
+}; })()`);
+const attempt = async (what, body) => {
+  try {
+    await body();
+  } catch (error) {
+    check(false, `${what}: ${error.message}`);
+  }
+};
+const tapGlass = () => shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.45)}`);
+
+await attempt('another app', async () => {
+  key(HOME);
+  await until('the game to be hidden', 10_000, async () => (await state()).hidden);
+  await sleep(1000);
+  const gone = await state();
+  console.log(JSON.stringify(gone));
+  check(gone.audio === 'suspended', 'another app: the game goes silent');
+  check(Math.abs(gone.s - gone.saved) < 0.2, 'another app: the walk is saved on the way out');
+  await sleep(4000);
+  shell(`am start -W -n ${ACTIVITY}`);
+  const back = await until('the waiting note', 60_000, async () => {
+    const now = await state();
+    return !now.hidden && now.ringing && now;
+  });
+  console.log(JSON.stringify(back));
+  check(back.misses <= gone.misses, 'another app: no note went by');
+  tapGlass();
+  await until('the tune to go on', 20_000, async () => {
+    const now = await state();
+    return now.hits > back.hits && now.audio === 'running';
+  });
+  check(true, 'another app: one tap goes on, with sound');
+});
+
+await attempt('headphones out', async () => {
+  // Only the system may say this; the emulator image lets a test be root.
+  shell('su 0 am broadcast -a android.media.AUDIO_BECOMING_NOISY');
+  await until('silence', 20_000, async () => (await state()).audio === 'suspended');
+  check(true, 'headphones out: silent');
+  tapGlass();
+  await until('sound', 20_000, async () => (await state()).audio === 'running');
+  check(true, 'headphones out: a tap brings the sound back');
+});
+
+await attempt('a call', async () => {
+  shell('cmd connectivity airplane-mode disable');
+  // An emulator's phone line does not always come up. No line, no call: say so.
+  const rang = await until('the phone to ring', 60_000, async () => {
+    if (/mCallState=1/.test(shell('dumpsys telephony.registry'))) return true;
+    adb('emu', 'gsm', 'call', '5551234');
+    await sleep(3000);
+    return false;
+  }).catch(() => false);
+  if (!rang) {
+    console.log(`not tested: a call (the emulator never rang; ${shell('getprop gsm.sim.state')}, ${shell('dumpsys telephony.registry | grep -m1 -o "mVoiceRegState=[^,]*" || true')})`);
+    return;
+  }
+  const phone = async (when) => {
+    const call = shell('dumpsys telephony.registry | grep -m1 mCallState || true');
+    const mode = shell("dumpsys audio | grep -iE 'mode *[:=]|setMode' | tail -4 || true");
+    const { audio, hidden } = await state();
+    console.log(`${when}: ${call} | game ${audio}, hidden ${hidden} | ${mode}`);
+  };
+  await sleep(2000);
+  await phone('ringing');
+  // Ringing changes nothing an app can see here (run 430), so the promise is
+  // about the call itself: once it is answered, the game is quiet.
+  adb('emu', 'gsm', 'accept', '5551234');
+  await sleep(3000);
+  await phone('answered');
+  await until('silence', 10_000, async () => (await state()).audio === 'suspended');
+  check(true, 'a call: the game is silent during it');
+  adb('emu', 'gsm', 'cancel', '5551234');
+  await sleep(2000);
+  if (!front()) shell(`am start -W -n ${ACTIVITY}`);
+  await until('the waiting note', 60_000, async () => {
+    const now = await state();
+    return !now.hidden && now.ringing;
+  });
+  tapGlass();
+  await until('sound', 20_000, async () => (await state()).audio === 'running');
+  check(true, 'a call: afterwards a tap goes on');
+});
+shell('cmd connectivity airplane-mode enable');
+
+await attempt('back', async () => {
+  await app.run(`bard.stage.hud.showSheet({ title: 'Back' })`);
+  key(BACK);
+  await until('the sheet to close', 20_000, async () => !(await state()).sheet);
+  check(front(), 'back: closes what is open and stays');
+  key(BACK);
+  await until('the game to leave', 20_000, () => !front());
+  check(shell(`pidof ${PKG} || true`) !== '', 'back: with nothing open, leaves without ending the walk');
+});
+
+// Swiped away two seconds after the game was gone from the screen.
+const leaving = Date.now();
+await until('the game to be hidden', 20_000, async () => (await state()).hidden);
+console.log(`hidden ${Date.now() - leaving} ms after leaving`);
+await sleep(2000);
+const left = await state();
+app.close();
 shell(`am force-stop ${PKG}`);
 app = await launch();
-const again = await app.run(`localStorage.getItem('${SAVE_KEY}')`);
-console.log(`after:  ${await app.run('bard.describe()')}`);
-check(!!again && JSON.parse(again).s >= JSON.parse(saved).s, 'the walk survives being killed');
+const again = await state();
+console.log(`after:  ${await app.run('bard.describe()')} (left at ${left.s}, saved ${left.saved})`);
+check(left.s > 0 && Math.abs(again.s - left.s) < 0.2, 'being killed two seconds after leaving loses nothing');
 app.close();
 
 console.log(`SHOT-BEGIN\n${picture.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
@@ -217,4 +327,4 @@ if (problems.length) {
   console.error(`\n${problems.length} problem(s)`);
   process.exit(1);
 }
-console.log('\nThe app opens offline, takes taps and keeps its save.');
+console.log('\nThe app opens offline, takes taps, sits out interruptions and keeps its save.');

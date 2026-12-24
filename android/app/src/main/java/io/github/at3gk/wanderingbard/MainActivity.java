@@ -1,14 +1,101 @@
 package io.github.at3gk.wanderingbard;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.media.AudioManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
+/**
+ * The web view, plus three things a web page cannot do on Android: hear the
+ * back button, know that sound should stop (headphones pulled out, a call
+ * answered over the game), and save at once. The first two only call the game,
+ * which decides (`bard.back`, `bard.hush` in src/main.ts); the third is
+ * explained in src/core/appShelf.ts. No permissions are needed.
+ */
 public class MainActivity extends BridgeActivity {
+
+    private final BroadcastReceiver noisy = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            hush();
+        }
+    };
+    private AudioManager.OnModeChangedListener calls;
+
+    /** `window.BardShelf` in the game. Called off the main thread. */
+    private static class Shelf {
+
+        private final SharedPreferences prefs;
+
+        Shelf(Context context) {
+            prefs = context.getSharedPreferences("bard-shelf", Context.MODE_PRIVATE);
+        }
+
+        @JavascriptInterface
+        public String load() {
+            return prefs.getString("saves", null);
+        }
+
+        @JavascriptInterface
+        public void save(String text) {
+            prefs.edit().putString("saves", text).apply();
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        if (bridge != null) bridge.getWebView().addJavascriptInterface(new Shelf(getApplicationContext()), "BardShelf");
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (bridge == null) {
+                    moveTaskToBack(true);
+                    return;
+                }
+                // Close what is open; if nothing is, leave without ending the walk.
+                bridge.getWebView().evaluateJavascript("!!window.bard && window.bard.back()", closed -> {
+                    if (!"true".equals(closed)) moveTaskToBack(true);
+                });
+            }
+        });
+
+        registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            calls = mode -> {
+                if (mode != AudioManager.MODE_NORMAL) hush();
+            };
+            getSystemService(AudioManager.class).addOnModeChangedListener(getMainExecutor(), calls);
+        }
+    }
+
+    /** The web view hears that it is hidden seconds later on a slow phone. Save now. */
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (bridge != null) bridge.getWebView().evaluateJavascript("window.bard && window.bard.save()", null);
+    }
+
+    @Override
+    public void onDestroy() {
+        unregisterReceiver(noisy);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            getSystemService(AudioManager.class).removeOnModeChangedListener(calls);
+        }
+        super.onDestroy();
+    }
+
+    private void hush() {
+        if (bridge != null) bridge.getWebView().evaluateJavascript("window.bard && window.bard.hush()", null);
     }
 }
