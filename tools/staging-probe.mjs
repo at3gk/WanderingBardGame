@@ -17,8 +17,8 @@
 import { BASE_URL, launch } from './browser.mjs';
 
 const POSES = [
-  { name: '05-golden-busk', s: 940, day: 0.82, phase: 'busking' },
-  { name: '06-dusk-encounter', s: 1120, day: 0.88, phase: 'encounter' },
+  { name: '05-golden-busk', s: 404, day: 0.82, phase: 'busking' },
+  { name: '06-dusk-encounter', s: 482, day: 0.88, phase: 'encounter' },
 ];
 
 const VIEWPORT = { width: 1600, height: 900 };

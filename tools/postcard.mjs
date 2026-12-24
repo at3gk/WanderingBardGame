@@ -30,18 +30,18 @@ const SHOTS = [
   // busking, with the stave in it, and read as a rendering fault. It was
   // not one — a player standing at 340 really is busking. The shot was
   // simply asking for something the road does not do there.
-  { name: '02-morning-open', s: 265, day: 0.42, phase: 'walking', viewport: [1600, 900] },
-  { name: '03-noon-forest', s: 620, day: 0.55, phase: 'walking', viewport: [1600, 900] },
-  { name: '04-golden-vista', s: 900, day: 0.8, phase: 'vista', viewport: [1600, 900] },
-  { name: '05-golden-busk', s: 940, day: 0.82, phase: 'busking', viewport: [1600, 900] },
-  { name: '06-dusk-encounter', s: 1120, day: 0.88, phase: 'encounter', viewport: [1600, 900] },
+  { name: '02-morning-open', s: 114, day: 0.42, phase: 'walking', viewport: [1600, 900] },
+  { name: '03-noon-forest', s: 267, day: 0.55, phase: 'walking', viewport: [1600, 900] },
+  { name: '04-golden-vista', s: 387, day: 0.8, phase: 'vista', viewport: [1600, 900] },
+  { name: '05-golden-busk', s: 404, day: 0.82, phase: 'busking', viewport: [1600, 900] },
+  { name: '06-dusk-encounter', s: 482, day: 0.88, phase: 'encounter', viewport: [1600, 900] },
   // `s` here is a placeholder, overwritten below at runtime with the road's
   // true last stop before the shot loop runs — see the comment above that
   // override. Never rely on the literal value in this entry.
-  { name: '07-night-campfire', s: 1400, day: 0.95, phase: 'resting', viewport: [1600, 900] },
-  { name: '08-phone-portrait', s: 420, day: 0.5, phase: 'walking', viewport: [390, 844] },
-  { name: '09-phone-landscape', s: 900, day: 0.82, phase: 'busking', viewport: [844, 390] },
-  { name: '10-tablet', s: 700, day: 0.7, phase: 'walking', viewport: [1024, 768] },
+  { name: '07-night-campfire', s: 602, day: 0.95, phase: 'resting', viewport: [1600, 900] },
+  { name: '08-phone-portrait', s: 181, day: 0.5, phase: 'walking', viewport: [390, 844] },
+  { name: '09-phone-landscape', s: 387, day: 0.82, phase: 'busking', viewport: [844, 390] },
+  { name: '10-tablet', s: 301, day: 0.7, phase: 'walking', viewport: [1024, 768] },
   /*
    * 11-13 (run 94): three poses the critique never saw. Three panel waves
    * running called the sheet "one camera repeated as if it were ten
@@ -68,9 +68,9 @@ const SHOTS = [
    * UTC day, so a fixed `s` drifts out of step with where the camp actually
    * sits and can pose a frame with no ground cover streamed in at all.
    */
-  { name: '11-morning-vista', s: 500, day: 0.35, phase: 'vista', viewport: [1600, 900] },
-  { name: '12-dusk-walk', s: 1300, day: 0.92, phase: 'walking', viewport: [1600, 900] },
-  { name: '13-dusk-walk-phone', s: 1250, day: 0.91, phase: 'walking', viewport: [390, 844] },
+  { name: '11-morning-vista', s: 215, day: 0.35, phase: 'vista', viewport: [1600, 900] },
+  { name: '12-dusk-walk', s: 559, day: 0.92, phase: 'walking', viewport: [1600, 900] },
+  { name: '13-dusk-walk-phone', s: 538, day: 0.91, phase: 'walking', viewport: [390, 844] },
 ];
 
 /**

@@ -134,7 +134,7 @@ async function poseAt(time) {
     if (typeof handle?.pose !== 'function') {
       return `window.bard.pose is not a function (got ${typeof handle?.pose})`;
     }
-    handle.pose({ s: 620, dayFraction, phase: 'vista' });
+    handle.pose({ s: 267, dayFraction, phase: 'vista' });
     return null;
   }, time);
   if (outcome) throw new Error(`cannot drive the clock: ${outcome}`);

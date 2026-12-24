@@ -27,14 +27,14 @@ import { BASE_URL, launch } from './browser.mjs';
 // ordinary variance or an outlier against the kind of counts a vista frame
 // normally gets.
 const POSES = [
-  { name: '04-golden-vista (pinned)', s: 900, day: 0.8 },
-  { name: '11-morning-vista (pinned)', s: 500, day: 0.35 },
+  { name: '04-golden-vista (pinned)', s: 387, day: 0.8 },
+  { name: '11-morning-vista (pinned)', s: 215, day: 0.35 },
   { name: 'probe s=100', s: 100, day: 0.2 },
-  { name: 'probe s=300', s: 300, day: 0.3 },
-  { name: 'probe s=700', s: 700, day: 0.45 },
-  { name: 'probe s=1100', s: 1100, day: 0.6 },
-  { name: 'probe s=1500', s: 1500, day: 0.75 },
-  { name: 'probe s=1900', s: 1900, day: 0.9 },
+  { name: 'probe s=129', s: 129, day: 0.3 },
+  { name: 'probe s=301', s: 301, day: 0.45 },
+  { name: 'probe s=473', s: 473, day: 0.6 },
+  { name: 'probe s=645', s: 645, day: 0.75 },
+  { name: 'probe s=817', s: 817, day: 0.9 },
 ];
 
 const VIEWPORT = { width: 1600, height: 900 };

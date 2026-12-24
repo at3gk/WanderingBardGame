@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ROAD_MAX_LENGTH_M, ROAD_MIN_LENGTH_M } from './road';
 import { mulberry32, subSeed } from './rng';
 import {
   INSTRUMENTS,
@@ -473,24 +474,24 @@ describe('unlock rules', () => {
 
 describe('pacing', () => {
   it('measures a nominal day against the road the generator actually builds', () => {
-    // ROAD_MIN_LENGTH_M..ROAD_MAX_LENGTH_M in road.ts is 1200..1800, and a
+    // ROAD_MIN_LENGTH_M..ROAD_MAX_LENGTH_M in road.ts is 570..720, and a
     // day ends at one campfire. If those change, this estimate is stale.
-    expect(NOMINAL_DAY.totalMetres).toBeGreaterThanOrEqual(1200);
-    expect(NOMINAL_DAY.totalMetres).toBeLessThanOrEqual(1800);
+    expect(NOMINAL_DAY.totalMetres).toBeGreaterThanOrEqual(ROAD_MIN_LENGTH_M);
+    expect(NOMINAL_DAY.totalMetres).toBeLessThanOrEqual(ROAD_MAX_LENGTH_M);
     expect(NOMINAL_DAY.campfires).toBe(1);
   });
 
   it('converts each rule into days by dividing by a nominal day, and nothing else', () => {
     // The ordering test below only checks that the estimates increase, which
     // a badly scaled estimator would also satisfy. These pin the arithmetic
-    // to numbers worked out from NOMINAL_DAY by hand: 900 m at 1500 m a day,
-    // 6 meetings at 4 a day, 3 nights at 1 a night.
+    // to numbers worked out from NOMINAL_DAY by hand: 400 m at 630 m a day,
+    // 3 meetings at 1.5 a day, 3 nights at 1 a night.
     expect(unlockDayEstimate({ type: 'start' })).toBe(0);
-    expect(unlockDayEstimate({ type: 'distance', metres: 900 })).toBeCloseTo(0.6, 10);
-    expect(unlockDayEstimate({ type: 'encounters', count: 6 })).toBeCloseTo(1.5, 10);
-    expect(unlockDayEstimate({ type: 'coins', coins: 700 })).toBeCloseTo(7 / 3, 10);
+    expect(unlockDayEstimate({ type: 'distance', metres: 400 })).toBeCloseTo(400 / 630, 10);
+    expect(unlockDayEstimate({ type: 'encounters', count: 3 })).toBeCloseTo(2, 10);
+    expect(unlockDayEstimate({ type: 'coins', coins: 110 })).toBeCloseTo(110 / 45, 10);
     expect(unlockDayEstimate({ type: 'campfires', count: 3 })).toBe(3);
-    expect(unlockDayEstimate({ type: 'distance', metres: 6000 })).toBeCloseTo(4, 10);
+    expect(unlockDayEstimate({ type: 'distance', metres: 2500 })).toBeCloseTo(2500 / 630, 10);
     // A threshold of nothing costs nothing, and is not confused with `start`.
     expect(unlockDayEstimate({ type: 'coins', coins: 0 })).toBe(0);
   });
@@ -503,7 +504,7 @@ describe('pacing', () => {
     expect(() => {
       NOMINAL_DAY.totalCoins = 9000;
     }).toThrow();
-    expect(NOMINAL_DAY.totalCoins).toBe(300);
+    expect(NOMINAL_DAY.totalCoins).toBe(45);
   });
 
   it('orders the unlocks strictly, so the catalogue order is the play order', () => {

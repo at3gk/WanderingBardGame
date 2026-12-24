@@ -1265,8 +1265,8 @@ export function treeSeed(kind: string, variant: number): number {
  * against sky is just another prop on a plain and gives the walk nothing to
  * be going toward.
  *
- * Roughly one every three hundred metres, which on a 1200–1800 m road is
- * four to six in a day. More often and they stop being events; less often
+ * Roughly one every three hundred metres, which on a 570–720 m road is
+ * two in a leg. More often and they stop being events; less often
  * and most of the walk has an empty skyline, which is what it had before.
  */
 const LANDMARK_SPACING_M = 300;

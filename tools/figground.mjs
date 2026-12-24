@@ -3,12 +3,12 @@ import { BASE_URL, launch } from './browser.mjs';
 
 const SHOTS = [
   { name: '01-dawn-road', s: 60, day: 0.24, phase: 'walking', viewport: [1600, 900] },
-  { name: '02-morning-open', s: 265, day: 0.42, phase: 'walking', viewport: [1600, 900] },
-  { name: '03-noon-forest', s: 620, day: 0.55, phase: 'walking', viewport: [1600, 900] },
-  { name: '04-golden-vista', s: 900, day: 0.8, phase: 'vista', viewport: [1600, 900] },
-  { name: '06-dusk-encounter', s: 1120, day: 0.88, phase: 'encounter', viewport: [1600, 900] },
-  { name: '08-phone-portrait', s: 420, day: 0.5, phase: 'walking', viewport: [390, 844] },
-  { name: '10-tablet', s: 700, day: 0.7, phase: 'walking', viewport: [1024, 768] },
+  { name: '02-morning-open', s: 114, day: 0.42, phase: 'walking', viewport: [1600, 900] },
+  { name: '03-noon-forest', s: 267, day: 0.55, phase: 'walking', viewport: [1600, 900] },
+  { name: '04-golden-vista', s: 387, day: 0.8, phase: 'vista', viewport: [1600, 900] },
+  { name: '06-dusk-encounter', s: 482, day: 0.88, phase: 'encounter', viewport: [1600, 900] },
+  { name: '08-phone-portrait', s: 181, day: 0.5, phase: 'walking', viewport: [390, 844] },
+  { name: '10-tablet', s: 301, day: 0.7, phase: 'walking', viewport: [1024, 768] },
 ];
 const only = process.argv[2] ?? null;
 

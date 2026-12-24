@@ -26,7 +26,7 @@ const SHOTS = process.env.SHOTS === '1';
 const STRICT = process.env.STRICT === '1';
 const SETTLE_MS = Number(process.env.SETTLE_MS ?? 2500);
 const BARD_HALF = 0.055;
-const POSES = (process.env.POSES ?? '148.2,940,620,1500').split(',').map(Number);
+const POSES = (process.env.POSES ?? '148.2,404,267,645').split(',').map(Number);
 const ALL_PROFILES = [
   ['phone-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],
   ['phone-landscape', { width: 844, height: 390, isMobile: true, hasTouch: true }],

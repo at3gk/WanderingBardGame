@@ -39,11 +39,11 @@ import { BASE_URL, launch } from './browser.mjs';
 // re-litigate it here). Kept in the same order/names so a reader can line
 // this file's output up against fog-hue-band.mjs's own.
 const POSES = [
-  { name: '02-morning', s: 265, day: 0.42, phase: 'walking' },
-  { name: '03-noon', s: 620, day: 0.55, phase: 'walking' },
-  { name: '04-golden-vista', s: 900, day: 0.8, phase: 'vista' },
-  { name: '11-morning-vista', s: 500, day: 0.35, phase: 'vista' },
-  { name: '10-tablet-afternoon', s: 700, day: 0.7, phase: 'walking' },
+  { name: '02-morning', s: 114, day: 0.42, phase: 'walking' },
+  { name: '03-noon', s: 267, day: 0.55, phase: 'walking' },
+  { name: '04-golden-vista', s: 387, day: 0.8, phase: 'vista' },
+  { name: '11-morning-vista', s: 215, day: 0.35, phase: 'vista' },
+  { name: '10-tablet-afternoon', s: 301, day: 0.7, phase: 'walking' },
 ];
 
 const VIEWPORT = { width: 1600, height: 900 };

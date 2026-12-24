@@ -28,7 +28,8 @@ fully offline. The web version is the demo and the test build.
 
 **First day.**
 - One leg takes 5 to 7 minutes and ends at a campfire, in one sitting.
-- On the way: one busk or one meeting, never a crowd of new ideas.
+- On the way: one busk, one view and one or two meetings, never a crowd of
+  new ideas.
 - Stopping halfway is safe. A call, a locked screen or a swipe away costs
   nothing, and the walk resumes from where it was.
 - The fire says three things: what you played, that a festival is ahead, and
@@ -693,6 +694,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-23 (run 429) — **a leg is five to seven minutes.** Roads went from
+  1200-1800 m to 570-720 m, with one busk, one view and one or two meetings
+  instead of about a dozen stops. Cut: five of six busks a day. The busk comes
+  first, about a minute and a half in. Instrument thresholds came down by the
+  same share, so each still arrives on the day it did. Rejected: a faster
+  walk, which would have hurried the one thing that should not be hurried.
 
 - 2026-12-23 (run 428) — **the tune waits for the player.** On opening, and
   whenever the bard has stopped, the next note stands at the barline until it

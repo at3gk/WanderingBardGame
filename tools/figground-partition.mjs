@@ -1,10 +1,10 @@
 import { BASE_URL, launch } from './browser.mjs';
 const SHOTS = [
   { name: '01-dawn', s: 60, day: 0.24, phase: 'walking' },
-  { name: '02-morn', s: 265, day: 0.42, phase: 'walking' },
-  { name: '03-noon', s: 620, day: 0.55, phase: 'walking' },
-  { name: '04-gold', s: 900, day: 0.8, phase: 'vista' },
-  { name: '10-tab', s: 700, day: 0.7, phase: 'walking' },
+  { name: '02-morn', s: 114, day: 0.42, phase: 'walking' },
+  { name: '03-noon', s: 267, day: 0.55, phase: 'walking' },
+  { name: '04-gold', s: 387, day: 0.8, phase: 'vista' },
+  { name: '10-tab', s: 301, day: 0.7, phase: 'walking' },
 ];
 const browser = await launch();
 const out = [];

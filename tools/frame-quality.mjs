@@ -74,11 +74,12 @@
 import { BASE_URL, launch } from './browser.mjs';
 
 /**
- * The default measurement day. 2026-07-30's road puts forest at the noon
- * pose's `s` (the biome whose treeline gives daylight frames their value
- * anchor), and its numbers sit mid-band among the forest dates swept.
+ * The default measurement day, re-pinned in run 429 when a leg became 570-720 m.
+ * This road is riverside to 181 m, forest to 429, then village to the camp at
+ * 630, so each pose stands in the biome it was written to measure: morning by
+ * the river, noon in the forest, the rest in the village.
  */
-const GAUGE_DAY = '2026-07-30';
+const GAUGE_DAY = '2026-10-09';
 
 const only = process.argv[2] ?? null;
 
@@ -106,8 +107,7 @@ const only = process.argv[2] ?? null;
 // narrows *this pose's* own range even as the postcards read as a better,
 // not flatter, frame. See the long note in world/palette.ts before touching
 // either number again.
-// `gaugeDay` overrides GAUGE_DAY for one pose. Only noon-village carries
-// one: it exists precisely to measure the OTHER road family.
+// `gaugeDay` overrides GAUGE_DAY for one pose. None needs it since run 429.
 //
 // `minLandP90` (task 125) is the land-masked counterpart to `minStops`: a
 // floor under the land's own upper-percentile linear luminance, so a wave
@@ -124,8 +124,8 @@ const only = process.argv[2] ?? null;
 // phone-portrait 0.63, phone-landscape 0.20), the same headroom discipline
 // as the valueStops floor.
 const POSES = [
-  { name: 'morning', s: 265, day: 0.42, viewport: [1600, 900], minHue: 0.1, minLandP90: 0.22 },
-  { name: 'noon', s: 620, day: 0.55, viewport: [1600, 900], minHue: 0.15, minLandP90: 0.19 },
+  { name: 'morning', s: 114, day: 0.42, viewport: [1600, 900], minHue: 0.1, minLandP90: 0.22 },
+  { name: 'noon', s: 300, day: 0.55, viewport: [1600, 900], minHue: 0.15, minLandP90: 0.19 },
   // The true finding under task 182's false alarm: a village noon really is
   // the flattest frame family the game draws — bright walls over bright
   // ground with no dark anchor in frame (p10 ~0.17 linear where forest sits
@@ -137,26 +137,25 @@ const POSES = [
   // regression this gate exists to catch.
   {
     name: 'noon-village',
-    s: 620,
+    s: 520,
     day: 0.55,
     viewport: [1600, 900],
     minHue: 0.15,
     minStops: 1.6,
     minLandP90: 0.45,
-    gaugeDay: '2026-08-01',
   },
-  { name: 'golden', s: 900, day: 0.8, viewport: [1600, 900] },
-  { name: 'night', s: 1400, day: 0.95, viewport: [1600, 900] },
+  { name: 'golden', s: 540, day: 0.8, viewport: [1600, 900] },
+  { name: 'night', s: 602, day: 0.95, viewport: [1600, 900] },
   {
     name: 'phone-portrait',
-    s: 420,
+    s: 480,
     day: 0.5,
     viewport: [390, 844],
     minHue: 0.1,
     minStops: 1.6,
     minLandP90: 0.42,
   },
-  { name: 'phone-landscape', s: 900, day: 0.82, viewport: [844, 390], minLandP90: 0.13 },
+  { name: 'phone-landscape', s: 540, day: 0.82, viewport: [844, 390], minLandP90: 0.13 },
 ];
 
 /**

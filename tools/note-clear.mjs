@@ -29,7 +29,7 @@ const SETTLE_MS = Number(process.env.SETTLE_MS ?? 3500);
 const FRAMES = Number(process.env.FRAMES ?? 16);
 const LAST_STEP = 12;
 const SWELL = 1.14; // SongNotes' ARRIVAL_SWELL
-const POSES = (process.env.POSES ?? '148.2,940').split(',').map(Number);
+const POSES = (process.env.POSES ?? '148.2,404').split(',').map(Number);
 const PHASES = (process.env.PHASES ?? 'busking').split(',');
 const ALL = [
   ['phone-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],

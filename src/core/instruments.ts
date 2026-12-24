@@ -182,9 +182,9 @@ const REED_FLUTE: Instrument = {
   color: 0x86a06a,
   accent: 0xcfe09e,
   noteMotion: 'drift',
-  // Roughly two-thirds of a day's road (1200–1800 m), so the first unlock
+  // Roughly two-thirds of a day's road (570–720 m), so the first unlock
   // lands inside the first walk without being handed over at the gate.
-  unlock: { type: 'distance', metres: 900 },
+  unlock: { type: 'distance', metres: 400 },
   tempoFeel: 0.92,
 };
 
@@ -218,7 +218,7 @@ const HAND_DRUM: Instrument = {
   accent: 0xe0a07a,
   noteMotion: 'pulse',
   // About four encounters a day, so a day and a half of meeting people.
-  unlock: { type: 'encounters', count: 6 },
+  unlock: { type: 'encounters', count: 3 },
   tempoFeel: 1.12,
 };
 
@@ -256,7 +256,7 @@ const SMALL_HARP: Instrument = {
   // Coins accrue continuously while busking, so this is the vaguest of the
   // five metrics; 700 is a little over two modest days and well under two
   // thorough ones. See NOMINAL_DAY for what "modest" is calibrated against.
-  unlock: { type: 'coins', coins: 700 },
+  unlock: { type: 'coins', coins: 110 },
   tempoFeel: 0.88,
 };
 
@@ -346,7 +346,7 @@ const BELLS: Instrument = {
   noteMotion: 'spiral',
   // Four days of walking. The last instrument should feel like arriving,
   // and four days is still inside "a handful" — nothing here is a grind.
-  unlock: { type: 'distance', metres: 6000 },
+  unlock: { type: 'distance', metres: 2500 },
   tempoFeel: 0.82,
 };
 
@@ -379,16 +379,18 @@ export interface UnlockProgress {
  * One ordinary day, used only to reason about pacing.
  *
  * Deliberately a *modest* day rather than an average one: the road is
- * 1200–1800 m so 1500 is a fair middle, but 300 coins assumes busking a
- * few spots rather than every one, and four encounters assumes not
- * detouring for them. Under-estimating the day means every unlock arrives
+ * 570–720 m so 630 is a fair middle, with one busk and one or two meetings on
+ * it, and 45 coins is a busk played well rather than perfectly. (Until run
+ * 429 a day was 1500 m, 300 coins and four meetings; the unlock thresholds
+ * came down with it, so each instrument still arrives on the day it did.)
+ * Under-estimating the day means every unlock arrives
  * earlier than the estimate says, which is the direction an unlock schedule
  * should be wrong in.
  */
 export const NOMINAL_DAY: UnlockProgress = {
-  totalMetres: 1500,
-  totalCoins: 300,
-  totalEncounters: 4,
+  totalMetres: 630,
+  totalCoins: 45,
+  totalEncounters: 1.5,
   campfires: 1,
 };
 
