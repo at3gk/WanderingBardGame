@@ -1,30 +1,28 @@
 # STATE
 
-Run counter: **448**. Next first-time-player review: run **454**.
+Run counter: **449**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-447 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-448 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1872 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1876 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
-- Played as a newcomer in run 444. Weakest: the staff was hard to see (fixed);
-  tapping without looking made the letters fade (fixed, run 445); the view looks
-  like a stall (fixed, run 446).
+- Played as a newcomer in run 444; the three weakest things are fixed (runs 444-446).
 
 ## Next
 
-M16 (mobile), then M17 (onboarding). M12's code is in (run 440); the rest of it needs question 1 below.
+M17 (onboarding), then M18 (store). The rest of M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -166,14 +164,14 @@ Whenever convenient, one minute:
   Any tap puts it away *and* plays the waiting note; so does any journal line or
   menu. Nobody back at the fire gets one: tonight's page has it all.
 - Its one button is the other bookmark, and only if that one has a journey.
-  Whose book it is and the picture quality are the last rows of the songbook.
+  Whose book it is, the saved copy and the picture quality end the songbook.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
 
 **The bottom row** (runs 433, 435)
 - Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). They take
   taps, so the road loses those three spots. Put nothing more in it. The case
-  is not drawn while it would hold one thing (a new player in the app).
+  is not drawn while it would hold one thing (a new player).
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
@@ -212,7 +210,10 @@ Whenever convenient, one minute:
 
 **Saves**
 - Safari deletes a site's saves after 7 days away unless it is on the home
-  screen. The app must not rely on web storage alone (M16).
+  screen. iOS needs its own `BardShelf` (M18).
+- A file goes out through `core/phoneFiles.ts` (run 449), never a download link. A new
+  save key belongs in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
+  Run `keepsake.mjs` (70 s).
 
 **The app**
 - Two builds: `npm run build` (web, `dist`) and `npm run build:app` (phone,
@@ -224,9 +225,8 @@ Whenever convenient, one minute:
   Open app changes as a draft PR and mark it ready when that job is green.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
-- Download links do nothing in a web view.
-- The emulator's first launch has twice lost its debugger with the app alive (runs 426,
-  433); the check now reconnects by itself. "The app died" or "started again" is real.
+- The emulator check reconnects by itself if the debugger drops. "The app died" or
+  "started again" is real.
 
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and must be public domain.
@@ -251,9 +251,9 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
-**Run 448** (2026-12-24, area: first minutes). **M26: the road answers.** Played as a
-newcomer: 109 s of notes with nothing out there noticing. Now a line of the tune played
-to its end sends birds up from the grass, and one calls back its last note. The first
-comes 5 to 12 s in, then one every 20 s at most. *Decided:* a line not played is never
-remarked on; four birds at most, since more looked like bats at night. *Not known:* whether it
-charms or distracts (PLAYTEST, Round 8).
+**Run 449** (2026-12-24, area: mobile). **M16: a walk that outlives the phone.** The app
+hid "save a copy" and the postcard, since download links do nothing in it. Now the copy goes
+to Android's own save screen, the postcard to its share sheet. Both rows left the case for
+the songbook's last page, so a new player sees no case. *Found:* a copy left out the
+family's own tunes; and the file picker, for songs too, did nothing for anybody who read the
+page for 5 s first. *Not known:* what a real phone's share sheet offers (PLAYTEST, Round 8).

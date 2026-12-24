@@ -75,6 +75,7 @@ try {
     save: () => stage.persist(),
     back: () => stage.back(),
     hush: () => stage.hush(),
+    kept: (safe: boolean) => stage.kept(safe),
   };
 
   // The precache worker (task 172): the whole build is one JS file and a

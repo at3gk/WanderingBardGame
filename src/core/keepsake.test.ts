@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { CUSTOM_SONGS_KEY } from './customSongs';
 import { IDLE_STORAGE_KEY } from './idle';
 import { JOURNEY_STORAGE_KEY } from './journey';
 import { KEEPSAKE_FILENAME, exportKeepsake, importKeepsake } from './keepsake';
@@ -121,6 +122,18 @@ describe('exportKeepsake', () => {
     const parsed = JSON.parse(exportKeepsake(NOW) as string);
     expect(Object.keys(parsed.records)).toEqual([IDLE_STORAGE_KEY]);
     expect(parsed.records[IDLE_STORAGE_KEY]).toEqual(IDLE_RECORD);
+  });
+
+  it('carries the tunes the family made, there and back', () => {
+    const songs = { v: 1, songs: [{ id: 'custom:1', title: 'Für Oma ♪', n: [[0, 1], [2, 1]] }] };
+    const store = seedAll();
+    store.map.set(CUSTOM_SONGS_KEY, JSON.stringify(songs));
+    const text = exportKeepsake(NOW) as string;
+
+    const fresh = memoryStorage();
+    installStorage(fresh);
+    expect(importKeepsake(text)).toBe('restored');
+    expect(JSON.parse(fresh.map.get(CUSTOM_SONGS_KEY)!)).toEqual(songs);
   });
 
   it('returns null when there is no storage at all', () => {

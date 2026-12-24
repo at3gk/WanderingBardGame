@@ -705,6 +705,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-24 (run 449) — **a copy of the walk, in plain words, in the songbook.** "Press a
+  keepsake" and "Unfold a keepsake" became "Save a copy of my walk" and "Bring back a saved
+  walk" and moved from the instrument case to the songbook's last page. A parent looking for
+  a backup should not have to guess the poem, and the case is now only for instruments. In
+  the app the copy goes to the phone's save screen, which works with no other app and can
+  say whether it worked; the share sheet is for the postcard. Rejected: a share or storage
+  plugin (two dependencies for sixty lines), and any cloud copy.
 - 2026-12-24 (run 446) — **a view is played, not waited out.** The bard plays the
   tune's last line to the land and a bird goes up for each note, higher for a higher
   one; a tap plays the next note. Amends the silent stop, where the one tap meant

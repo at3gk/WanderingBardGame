@@ -31,6 +31,7 @@
  * sits open across two picks, unlike `FreePlayScreen`, which stays mounted
  * for a whole free-play session.
  */
+import { whenFingerLifts } from '../core/phoneFiles';
 import { type } from './textScale';
 import { importMidi, type MelodyNote } from '../core/midi';
 import { importMusicXml } from '../core/musicxml';
@@ -85,7 +86,7 @@ export class ImportSongDialog {
     this.fileInput.addEventListener('cancel', () => this.finish());
     this.host.appendChild(this.fileInput);
 
-    this.fileInput.click();
+    whenFingerLifts(() => this.fileInput.click());
   }
 
   destroy(): void {

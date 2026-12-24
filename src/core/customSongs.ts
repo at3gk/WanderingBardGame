@@ -125,7 +125,7 @@ function storage(): Storage | null {
   }
 }
 
-const STORAGE_KEY = 'wb.customsongs.v1';
+export const CUSTOM_SONGS_KEY = 'wb.customsongs.v1';
 
 interface StoredSong {
   id: string;
@@ -151,7 +151,7 @@ export function loadCustomSongs(): Song[] {
   const store = storage();
   if (!store) return [];
   try {
-    const raw = store.getItem(bookmarkKey(STORAGE_KEY));
+    const raw = store.getItem(bookmarkKey(CUSTOM_SONGS_KEY));
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Stored;
     if (!parsed || parsed.v !== 1 || !Array.isArray(parsed.songs)) return [];
@@ -187,7 +187,7 @@ function writeCustomSongs(songs: readonly Song[]): void {
         n: s.notes.map((n) => (n.rest ? [n.semitone, n.beats, 1] : [n.semitone, n.beats]) as StoredSong['n'][number]),
       })),
     };
-    store.setItem(bookmarkKey(STORAGE_KEY), JSON.stringify(record));
+    store.setItem(bookmarkKey(CUSTOM_SONGS_KEY), JSON.stringify(record));
   } catch {
     // Quota or private browsing: the save quietly fails and the tune is
     // simply not kept, the same kind failure scaffoldStorage.ts accepts.

@@ -1,4 +1,4 @@
-# STATE log, runs 1-447 (archive)
+# STATE log, runs 1-448 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,13 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 448** (2026-12-24, area: first minutes). **M26: the road answers.** Played as a
+newcomer: 109 s of notes with nothing out there noticing. Now a line of the tune played
+to its end sends birds up from the grass, and one calls back its last note. The first
+comes 5 to 12 s in, then one every 20 s at most. *Decided:* a line not played is never
+remarked on; four birds at most, since more looked like bats at night. *Not known:* whether it
+charms or distracts (PLAYTEST, Round 8).
 
 **Run 447** (2026-12-24, area: learning). **M25: letters leave when they are ready.** They
 came late from the first leg, for a beginner almost as soon as for a steady player. Now

@@ -1,7 +1,7 @@
 /**
  * The keepsake — the save, as a piece of paper.
  *
- * Everything this game remembers lives in three `localStorage` keys, and
+ * Everything this game remembers lives in a few `localStorage` keys, and
  * `localStorage` is not a safe place to keep anything. Safari's Intelligent
  * Tracking Prevention deletes *all* script-writable storage for a site after
  * seven days without interaction; a family that plays every other weekend can
@@ -30,12 +30,14 @@
  * the bytes that were never exported at all.
  */
 
+import { CUSTOM_SONGS_KEY } from './customSongs';
 import { bookmarkKey } from './profiles';
 import { IDLE_STORAGE_KEY } from './idle';
 import { JOURNEY_STORAGE_KEY } from './journey';
 
 /**
- * Everything the game persists, listed in one place because a key that is
+ * Everything the game remembers about one walker (not the phone's own settings:
+ * sound, picture quality), listed in one place because a key that is
  * missing here is a key a family silently loses.
  *
  * `wb.learn.v1` is private to `scaffoldStorage.ts` — it is not exported there
@@ -43,7 +45,7 @@ import { JOURNEY_STORAGE_KEY } from './journey';
  * scaffold record — so it is repeated as a literal rather than imported. If
  * that key is ever versioned up, this line has to move with it.
  */
-const KNOWN_KEYS: readonly string[] = [JOURNEY_STORAGE_KEY, 'wb.learn.v1', IDLE_STORAGE_KEY];
+const KNOWN_KEYS: readonly string[] = [JOURNEY_STORAGE_KEY, 'wb.learn.v1', IDLE_STORAGE_KEY, CUSTOM_SONGS_KEY];
 
 /** What the exported file is called when the player saves it. */
 export const KEEPSAKE_FILENAME = 'wandering-bard-keepsake.json';
@@ -109,7 +111,7 @@ export type KeepsakeImportResult = 'restored' | 'nothing-inside' | 'unreadable';
 /**
  * Write a keepsake's records back into storage.
  *
- * Only the three known keys are written. Unknown keys in the file are ignored
+ * Only the known keys are written. Unknown keys in the file are ignored
  * without comment: a keepsake arrives from outside the game — a text file, a
  * paste, a message forwarded between phones — and a restore that wrote
  * whatever keys it was handed would be a way to put arbitrary values into this
