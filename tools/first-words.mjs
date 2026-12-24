@@ -1,13 +1,12 @@
-// First-visit journal check (task 279): does a brand-new player read how to
-// play? Run 361 found the walk's one instruction was replaced by the road's
-// greeting in the same constructor frame, so it never showed.
+// First-visit journal check (task 279): what does the road say, and is any
+// line replaced before it could be read? How a newcomer learns to play is
+// first-note.mjs's question.
 //
 // Usage: npm run build && npx vite preview &  node tools/first-words.mjs
 // SECONDS=30 (default) sets how long to watch; task 280's audit used 180.
 // RETURNING=1 (task 280) seeds a case left open three hours ago, so the
 // visit is a *coming back* at the trailhead: the welcome-back line (retention
-// rec 5) must show as well as the greeting. The walk's instruction is not
-// required then — a player with an open case has played before.
+// rec 5) must show as well as the greeting.
 //
 // Every `hud.say` that replaces a line still inside its hold is logged as
 // a REPLACED row (task 280). Lines said in the constructor, before
@@ -16,14 +15,11 @@
 //
 // Fresh context (cold storage: a first visit), phone viewport, built game.
 // Polls the journal every 100 ms and logs each line as it becomes visible,
-// with its time since `window.bard` appeared. Exits 1 if the walk's
-// instruction ("Tap as each note reaches the barline …") never shows, or if
-// the road's greeting never shows (the fix must not trade one for the
-// other).
+// with its time since `window.bard` appeared. Exits 1 if the road's greeting
+// never shows.
 import { launch, BASE_URL } from './browser.mjs';
 
 const SECONDS = Number(process.env.SECONDS ?? 30);
-const INSTRUCTION = /^Tap as each note reaches the barline/;
 const GREETING = /, (this morning|this afternoon|this evening|by moonlight)\.$/;
 const RETURNING = process.env.RETURNING === '1';
 // describeIdleYield's line always says how long the bard was away.
@@ -85,7 +81,6 @@ try {
     SECONDS,
   );
   for (const { t, line } of seen) console.log(`${t.toFixed(1).padStart(5)} s  ${line}`);
-  const instruction = seen.find((e) => INSTRUCTION.test(e.line));
   const greeting = seen.find((e) => GREETING.test(e.line));
   if (!greeting) {
     console.log('FAIL: the road greeting never showed');
@@ -98,12 +93,8 @@ try {
       failed = true;
     }
     if (!failed) console.log('ok: greeting and welcome-back both read');
-  } else {
-    if (!instruction) {
-      console.log('FAIL: the walk instruction never showed');
-      failed = true;
-    }
-    if (!failed) console.log('ok: greeting, then instruction');
+  } else if (!failed) {
+    console.log('ok: greeting read');
   }
   const replaced = seen.filter((e) => e.line.startsWith('REPLACED')).length;
   console.log(`${replaced} line(s) replaced inside their hold after boot`);

@@ -536,6 +536,10 @@ const PAST_GRACE_MS = 260;
 /** How long a struck note's bloom lasts. */
 const STRIKE_MS = 420;
 
+/** The waiting note's ring: how wide it grows, in staff metres, and how often one goes out. */
+const RING_M = 0.95;
+const RING_PERIOD_SEC = 1.5;
+
 /**
  * The approach envelope: how a travelling note's ink and size run over its
  * flight. See `glyphEnvelope`, which is the only consumer, and the test that
@@ -1098,7 +1102,7 @@ interface LiveNote {
   step: number | null;
   cell: number;
   state: 'travelling' | 'struck' | 'softened';
-  /** Busk-clock time the state was entered. */
+  /** Effects-clock time (`fxMs`) the state was entered. */
   changedMs: number;
   /**
    * Flight milliseconds before the hit at which the letter becomes
@@ -1263,6 +1267,18 @@ export class SongNotes {
    */
   private readonly floorColor = unitLuminance(new Color(FLOOR_WARMTH));
   private nowMs = 0;
+  /**
+   * Time for things that finish on their own: blooms, sparks, the ring. The
+   * tune clock can stand still (core/tuneWait.ts) and a spark must not.
+   */
+  private fxMs = 0;
+  private lastWallMs = 0;
+  /** The note standing at the barline to be tapped, and since when. */
+  private waitingIndex: number | null = null;
+  private waitingSinceMs = 0;
+  private readonly ring: Mesh;
+  private readonly ringMaterial: ShaderMaterial;
+  private readonly ringGeometry = new BufferGeometry();
 
   /**
    * The painterly lighting model's own constants, read off a painterly
@@ -1407,6 +1423,29 @@ export class SongNotes {
       transparent: true,
       depthWrite: false,
     });
+    // --- the ring round a waiting note ----------------------------------
+    this.ringGeometry.setAttribute('position', quadPositions());
+    this.ringMaterial = new ShaderMaterial({
+      uniforms: {
+        ...notationUniforms,
+        uTime: { value: 0 },
+        uSize: { value: RING_M },
+        uFlat: this.uFlat,
+      },
+      vertexShader: RING_VERTEX,
+      fragmentShader: RING_FRAGMENT,
+      transparent: true,
+      depthWrite: false,
+    });
+    this.ring = new Mesh(this.ringGeometry, this.ringMaterial);
+    this.ring.frustumCulled = false;
+    this.ring.visible = false;
+    // Over the paper, under the note.
+    this.ring.renderOrder = 10.5;
+    this.ring.name = 'song-ring';
+    this.ring.layers.set(NOTATION_LAYER);
+    this.group.add(this.ring);
+
     this.glyphs = new Mesh(this.glyphGeometry, this.glyphMaterial);
     this.glyphs.frustumCulled = false;
     this.glyphs.renderOrder = 11;
@@ -1570,7 +1609,7 @@ export class SongNotes {
     const note = this.live.get(index);
     if (!note || note.state !== 'travelling') return;
     note.state = 'struck';
-    note.changedMs = this.nowMs;
+    note.changedMs = this.fxMs;
     this.burst(note, judgement);
   }
 
@@ -1579,7 +1618,14 @@ export class SongNotes {
     const note = this.live.get(index);
     if (!note || note.state !== 'travelling') return;
     note.state = 'softened';
-    note.changedMs = this.nowMs;
+    note.changedMs = this.fxMs;
+  }
+
+  /** The note to ring at the barline, or null for none. Safe every frame. */
+  setWaiting(index: number | null): void {
+    if (index === this.waitingIndex) return;
+    this.waitingIndex = index;
+    this.waitingSinceMs = this.fxMs;
   }
 
   /** Show or hide the whole apparatus. Hidden costs a few draw calls, not thirty. */
@@ -1613,6 +1659,9 @@ export class SongNotes {
 
     const dtMs = Math.min(100, Math.max(0, nowMs - this.nowMs));
     this.nowMs = nowMs;
+    const wall = performance.now();
+    this.fxMs += clamp(wall - this.lastWallMs, 0, 100);
+    this.lastWallMs = wall;
     if (!this.group.visible) return;
 
     // Settle the head fade toward its target: rising (help returning)
@@ -1629,13 +1678,15 @@ export class SongNotes {
     this.harvest(nowMs);
     this.writeGlyphs(nowMs);
     this.updateLight();
-    this.sparkMaterial.uniforms.uNow.value = nowMs / 1000;
+    this.sparkMaterial.uniforms.uNow.value = this.fxMs / 1000;
   }
 
   dispose(): void {
     this.glyphGeometry.dispose();
     this.glyphMaterial.dispose();
     this.sparkGeometry.dispose();
+    this.ringGeometry.dispose();
+    this.ringMaterial.dispose();
     this.sparkMaterial.dispose();
     this.ribbonGeometry.dispose();
     this.ribbonMaterial.dispose();
@@ -1765,7 +1816,7 @@ export class SongNotes {
       const flat = this.flat !== null;
       this.uFlat.value = flat ? 1 : 0;
       // Nothing in the world may cover the staff the player is reading.
-      for (const m of [this.ribbonMaterial, this.glyphMaterial, this.sparkMaterial]) m.depthTest = !flat;
+      for (const m of [this.ribbonMaterial, this.glyphMaterial, this.sparkMaterial, this.ringMaterial]) m.depthTest = !flat;
       this.glyphMaterial.uniforms.uMakeup.value = flat ? 0 : GLYPH_DEPTH_MAKEUP;
       this.glyphMaterial.uniforms.uFront.value = flat ? 0 : GLYPH_FRONT_M;
       this.sparkBirth.array.fill(-1000);
@@ -2213,7 +2264,7 @@ export class SongNotes {
     for (const [index, note] of this.live) {
       const done =
         note.state === 'struck'
-          ? nowMs - note.changedMs > STRIKE_MS
+          ? this.fxMs - note.changedMs > STRIKE_MS
           : nowMs > note.hitTimeMs + PAST_MS;
       if (done) this.live.delete(index);
     }
@@ -2248,6 +2299,7 @@ export class SongNotes {
     this.painted.length = 0;
     this.painted.push(...this.live.values());
     this.painted.sort(paintOrder);
+    this.ring.visible = false;
     for (const note of this.painted) {
       if (i >= TOTAL_GLYPHS) break;
 
@@ -2266,14 +2318,14 @@ export class SongNotes {
       let paleness = 0;
 
       if (note.state === 'struck') {
-        const t = clamp((nowMs - note.changedMs) / STRIKE_MS, 0, 1);
+        const t = clamp((this.fxMs - note.changedMs) / STRIKE_MS, 0, 1);
         // Blooms outward and gives its light to the burst. Alpha falls
         // faster than the scale grows, so it reads as dissolving into the
         // sparks rather than as a balloon.
         scaleMul = env.scale * (1 + t * 0.85);
         a *= (1 - t) * (1 - t);
       } else if (note.state === 'softened') {
-        const t = clamp((nowMs - note.changedMs) / PAST_MS, 0, 1);
+        const t = clamp((this.fxMs - note.changedMs) / PAST_MS, 0, 1);
         paleness = smoothstep(0, 0.35, t);
         a *= 1 - t * t;
         // Sinks a little as it goes past, the way a dropped note feels.
@@ -2283,6 +2335,16 @@ export class SongNotes {
         // only after the grace — an unstruck note at the barline stays fully
         // lit through the moment it asks to be tapped. See PAST_GRACE_MS.
         a *= 1 - clamp((nowMs - note.hitTimeMs - PAST_GRACE_MS) / (PAST_MS - PAST_GRACE_MS), 0, 1);
+      }
+
+      if (note.index === this.waitingIndex && note.state === 'travelling') {
+        const t = (this.fxMs - this.waitingSinceMs) / 1000;
+        // It breathes, and rings go out from it: the one thing on a still
+        // staff that is asking for something.
+        scaleMul *= 1 + 0.07 * Math.sin((t * Math.PI * 2) / RING_PERIOD_SEC);
+        this.ring.visible = true;
+        this.ring.position.set(this.scratchB.x, y, this.scratchB.z);
+        this.ringMaterial.uniforms.uTime.value = t;
       }
 
       const col = note.cell % ATLAS_COLS;
@@ -2361,7 +2423,7 @@ export class SongNotes {
     // tail. This is the only place in the game that grades anything, and it
     // grades it in light for half a second rather than in a number.
     const weight = judgement === 'perfect' ? 1 : judgement === 'good' ? 0.82 : 0.6;
-    const now = this.nowMs / 1000;
+    const now = this.fxMs / 1000;
 
     // Sizes are in metres and were set by looking at frames rather than by
     // taste: the first pass used sparks a third this size, and at the five
@@ -3541,6 +3603,45 @@ void main() {
   // it should have been — measured, the letter's contrast against its own
   // note head fell from 3.8 to 1.1 and the pitch letters became unreadable,
   // which is the one regression this file is not allowed to ship.
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`;
+
+const RING_VERTEX = /* glsl */ `
+uniform float uSize;
+uniform float uFlat;
+varying vec2 vQuad;
+void main() {
+  vQuad = position.xy;
+  vec4 view = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+  if (uFlat < 0.5) view = viewMatrix * view;
+  view.xy += position.xy * uSize;
+  gl_Position = projectionMatrix * view;
+}
+`;
+
+const RING_FRAGMENT = /* glsl */ `
+${NOTATION_CHUNK}
+${VISIBLE_CHUNK}
+uniform float uTime;
+varying vec2 vQuad;
+
+float ringAt(float d, float t) {
+  float r = mix(0.3, 0.92, 1.0 - (1.0 - t) * (1.0 - t));
+  float w = mix(0.1, 0.045, t);
+  return smoothstep(w, w * 0.35, abs(d - r)) * (1.0 - t) * smoothstep(0.0, 0.08, t);
+}
+
+void main() {
+  float d = length(vQuad) * 2.0;
+  float cycle = uTime / ${RING_PERIOD_SEC.toFixed(2)};
+  // A steady glow behind the head, and two rings half a breath apart.
+  float glow = smoothstep(0.62, 0.12, d) * 0.6;
+  float a = max(glow, max(ringAt(d, fract(cycle)), ringAt(d, fract(cycle + 0.5))));
+  a *= smoothstep(0.0, 0.25, uTime) * staffVisible();
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(1.0, 0.62, 0.12, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

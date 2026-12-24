@@ -724,21 +724,27 @@ perfect; on the pre-change build 0/11 (every tap judged 150 ms late).
 Needs `vite preview` on 4173.
 
 
+## `first-note.mjs`
+
+M4's check that a newcomer is shown, not told. One fresh visit, four players
+in turn: nobody touches it, one tap, taps at random, the phone put down. Exits
+1 if a note is missed while nobody plays, the hint runs past four words, one
+tap does not start the tune, random tapping gets nowhere, or notes flow past a
+bard who has stopped. `SHOTS=1` writes a picture at each step. About 50 s.
+
+A page driven through `window.bard.stage.pose` never waits: posing means there
+is no player, so the tune runs as it always did for the picture tools.
+
 ## `first-words.mjs`
 
-Task 279's check that a first visit is told how to play. Fresh context
-(a first visit: empty storage), 390×844 touch viewport, built game. Polls
-the journal every 100 ms for `SECONDS` (default 30) and logs each line as
-it becomes visible, with its time. Exits 1 if the road's greeting or the
-walk's instruction ("Tap as each note reaches the barline …") never shows.
-Run 362: greeting at 0.0 s, instruction at 5.2 s, card down at 14.4 s; on
-the pre-change build only the greeting ever showed (run 361's finding).
+What the road says on a first visit. Fresh context, 390×844 touch viewport,
+built game. Polls the journal every 100 ms for `SECONDS` (default 30) and
+logs each line with its time. Exits 1 if the road's greeting never shows.
 Needs `vite preview` on 4173.
 
 Task 280 added two things. `RETURNING=1` seeds a case left open three
 hours ago, so the visit is a coming back at the trailhead; it then exits 1
-if the welcome-back line ("You were away …") never shows, and does not
-require the instruction (a player with an open case has played before).
+if the welcome-back line ("You were away …") never shows.
 Run 363: greeting 0.0 s, welcome 5.4 s, card down 16.4 s; on the
 pre-change build the welcome never showed. And every `hud.say` after boot
 that replaces a line still inside its hold is logged as a `REPLACED` row

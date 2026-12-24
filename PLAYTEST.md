@@ -17,6 +17,9 @@ on an Android phone. Best first: the top three decide what gets built next.
   low and say whether that fixed it.
 - [ ] **The new staff** (run 427). Held upright, can you read the letters at
   arm's length? Does your thumb cover notes that are still coming?
+- [ ] **The first note** (run 428). Hand the phone to someone new and say
+  nothing. Do they tap within a few seconds? Do they see that each note wants
+  a tap, or do they only tap once and wait?
 - [ ] **Edges.** Is any word or button hidden by the camera hole or the bottom
   of the screen?
 - [ ] **How long** from opening it to the first note you can play?

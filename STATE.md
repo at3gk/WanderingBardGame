@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **427**. Next first-time-player review: run **434**.
+Run counter: **428**. Next first-time-player review: run **434**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
@@ -11,7 +11,7 @@ handoff" mean that log.
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1698 tests; about 1.06 MB of JS.
+  practice, festival, Book Two. 1705 tests; about 1.06 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -20,16 +20,15 @@ handoff" mean that log.
   It has only ever run on an emulator.
 - Weakest things for a newcomer, found by playing run 424 at 390x844:
   1. ~~The staff can't really be read on a phone~~ (fixed in run 427).
-  2. **A newcomer is told, not shown** (M4): 21 words over the trees from 5 s to
-     14 s, and if they do nothing the notes flow past a bard who has stopped.
+  2. ~~A newcomer is told, not shown~~ (fixed in run 428).
   3. **The first fire is too far and too quiet** (M7, M10): 13 minutes of perfect
      play, then a small dim page that took about 14 s to appear.
 
 ## Next
 
-**M4: shown, not told.** The first note waits at the barline until tapped, and
-the 21-word instruction goes. The flat staff leaves room for it to be obvious.
-Core feel has had one run (427), so another area is the better pick anyway.
+**M7: the first fire in one sitting.** It is the last of the three weakest
+things, but onboarding has had one run (428), so M7 may follow once; after that
+pick another area. M6 (interruptions) is the best pick elsewhere.
 
 ## Needs human playtest
 
@@ -92,6 +91,12 @@ Whenever convenient, one minute:
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - Backing parts follow the tune's key. Before run 336 one droned C under C#s.
 
+- The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
+  note being waited for, on opening the game and whenever the bard has stopped.
+  Calling `pose` switches waiting off. A tool that taps by its own clock must
+  tap a waiting note late, or call `stage.wait.cancel()`.
+- Blooms and sparks run on `SongNotes.fxMs`, not the tune clock, which can stop.
+
 **Words**
 - The journal has one waiting slot (`sayAfter`). Lines hold for their reading
   time, so two lines sent together replace each other unless one waits.
@@ -142,6 +147,19 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 428** (2026-12-23, area: onboarding). **M4: shown, not told.** The game
+opens with the first note already at the barline, ringed in gold, and the bard
+standing ready. A tap anywhere plays it and sets him off. The next three notes
+also wait if they need to. When he stops, the next note waits instead of the
+tune running past him. The 21 words are gone; "Tap the note." shows after about
+six seconds to someone who has not tapped. *Why one rule for both:* a child who
+drifts off gets the same picture they learned from. *Seen* at 360x740, 390x844
+and 844x390 (`tools/first-note.mjs`): 30 s untouched missed nothing; random
+taps landed 14-17 notes in 15 s and he kept walking. *Also:* a walk starts 6 m
+in, because the held opening view showed the ground ending behind him. First
+counted tap on the phone profile: 4.8 s, was 6.2-6.6. *Not known:* whether a
+real child understands the ring (PLAYTEST).
+
 **Run 427** (2026-12-23, area: core feel). **M3: a staff you can read on a
 phone.** Upright, the staff now lies flat across the lower third: lines 25 px
 apart at 390 wide (was a bent ribbon 65 px across), letters about 17 px, heads
@@ -182,13 +200,3 @@ fourth forest song (v1.0 adds no songs); art-critique wave 20 and the dawn
 road-brightness question (rendering is finished). The overlapping-notes
 question is answered by the human's direction and went into M3. No game code
 changed, so nothing was replayed.
-
-**Run 424** (2026-12-23, area: setup). Setup step 1: phone app first. CLAUDE.md,
-DESIGN.md's "v1.0 for mobile", and roadmap M1-M20. Played a first visit; the
-three weakest things are listed above.
-
-**Run 423** (2026-12-23, area: art). Parts of a merged mesh each wear their own
-material: crowns are leaves, trunks bark, iron iron.
-
-**Run 422** (2026-12-23, area: art). Shadows meet the feet that cast them; 25%
-fewer draws a frame.

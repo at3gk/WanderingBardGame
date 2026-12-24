@@ -8,8 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M4 | onboarding | **Shown, not told.** The first note waits at the barline, glowing, until tapped; then the tune moves. Replace the 21-word instruction (it sits over the trees for 9 s) with a few words at most. Check with a player who does nothing for 30 s and one who taps at random. |
-| M5 | performance | **First tap within 5 s.** `first-tap.mjs` on the phone profile: 6.2 s and 6.6 s on a first visit (run 424). About 3.4 s of that is boot after the script arrives. Find what can wait until after the first frame. |
+| M5 | performance | **First tap within 5 s, with room to spare.** `first-tap.mjs` on the phone profile: 4.8 s on a first visit (run 428), only just inside. About 2.1 s of that is boot after the script arrives, then 0.6 s to the first frame. Find what can wait until after the first frame. |
 | M6 | mobile | **Interruptions lose nothing.** Save when hidden, not only on `pagehide`; pause the tune and restart it on a clean beat; survive calls, lock, headphones unplugged and being killed. Android back closes what is open, then leaves. |
 | M7 | onboarding | **The first fire in one sitting.** Bring a leg to 5-7 minutes of steady play, keeping the daily road the same for everyone. Check that the busks, meetings and light still have room. |
 | M8 | learning | **The fire asks for one line.** After the page, offer one phrase of the tune just walked on the practice ladder: optional, unmarked, about 30 seconds. Reuse practice; build no new screen. |

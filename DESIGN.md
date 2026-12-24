@@ -694,6 +694,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-23 (run 428) — **the tune waits for the player.** On opening, and
+  whenever the bard has stopped, the next note stands at the barline until it
+  is tapped. Cut: the 21-word instruction, and notes running past a bard who
+  is standing still. The tune still keeps its own time while it is played.
+
 - 2026-12-23 (run 427) — **on a phone held upright the staff leaves the
   world.** It lies flat across the lower third, barline at the left, notes
   arriving from the right. The receding lane stays for wide screens. Given up:

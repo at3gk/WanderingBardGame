@@ -32,6 +32,7 @@ const result = await page.evaluate(
       const makeTap = () =>
         new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true });
       canvas.dispatchEvent(makeTap()); // bring the audio up
+      stage.wait.cancel(); // timing is what is measured: let the tune run
       const done = new Set();
       let taps = 0;
       let perfects = 0;

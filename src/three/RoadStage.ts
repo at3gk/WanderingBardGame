@@ -105,6 +105,7 @@ import { freePlayRowLabel } from '../core/freePlay';
 import { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
 import { settingOffPace } from '../core/settingOff';
+import { TuneWait } from '../core/tuneWait';
 import { dayKey, legRoadKey, legSeed, mulberry32, randRange, subSeed } from '../core/rng';
 import {
   biomeAt,
@@ -252,6 +253,19 @@ const HARES_GONE_M = 30;
  * unhurried and a drum's brisk.
  */
 const BASE_BPM = 92;
+/**
+ * How far in from the end of the ground a walk begins. The camera stands four
+ * metres behind the bard, and the ground starts at 0: from there the bottom of
+ * a tall screen looked off the edge of the world. Not walked, so not counted.
+ */
+const TRAILHEAD_M = 6;
+
+function fromTrailhead(journey: JourneyState): JourneyState {
+  return journey.s < TRAILHEAD_M ? { ...journey, s: TRAILHEAD_M } : journey;
+}
+
+/** How long a note waits before three words are said about it. */
+const HINT_AFTER_MS = 2500;
 
 /**
  * Roughly how long a busk should last, in milliseconds.
@@ -455,7 +469,15 @@ export class RoadStage implements Stage {
   private creditedCoins = 0;
   private creditedDelight = 0;
   private busksToday = 0;
+  /** Has the short hint been needed yet, and is it up right now. */
   private everHinted = false;
+  private hintUp = false;
+  /** The note standing at the barline until it is tapped (core/tuneWait.ts). */
+  private readonly wait = new TuneWait();
+  /** The session's first tune opens with its first note already waiting. */
+  private tuneOpened = false;
+  /** Set by `pose`: a posed stage has nobody to wait for. */
+  private posed = false;
   private readonly metToday: string[] = [];
   /** The air the current meeting lifts (task 307); null when nobody is met. */
   private metAir: Partial<Record<AirField, number>> | null = null;
@@ -608,7 +630,7 @@ export class RoadStage implements Stage {
     this.road = generateRoad(seed, legRoadKey(key, leg));
     bootMark('road');
 
-    this.journey = resumed ?? createJourney(key, this.road.lengthM);
+    this.journey = fromTrailhead(resumed ?? createJourney(key, this.road.lengthM));
     // `waking` is a state with one exit and nothing in it, and a walk
     // reloaded mid-busk should resume on the road rather than in the middle
     // of somebody else's tune — the stop has not been marked visited yet, so
@@ -732,9 +754,7 @@ export class RoadStage implements Stage {
     // sharedness this game wants: a place held in common, with nothing to
     // compare and nobody to be behind. Said at the start of the walk rather
     // than on a resume, because a name that arrives eight hundred metres in
-    // is an interruption, not a greeting. Said *before* the tune is raised
-    // (task 279): the walk's instruction is queued behind whatever line is
-    // up, so the greeting reads first and the instruction follows it.
+    // is an interruption, not a greeting.
     if (
       (this.journey.phase === 'waking' || this.journey.phase === 'walking') &&
       this.journey.s < 50
@@ -743,9 +763,7 @@ export class RoadStage implements Stage {
     }
     // The welcome-back line (retention rec 5) follows whatever is up — the
     // greeting at a trailhead, tonight's camp line at the fire — instead of
-    // being replaced by it in this same frame (task 280). Raised before the
-    // tune, so the walk's instruction finds the slot taken and stands down:
-    // a player with an open case to come back to has played before.
+    // being replaced by it in this same frame (task 280).
     if (welcomeBack) this.hud.sayAfter(welcomeBack, 11);
 
     // A day loaded mid-road opens with its tune already in the air: the
@@ -881,13 +899,17 @@ export class RoadStage implements Stage {
       // the walk passes through — means a full stride, never a penalty.
       const target =
         this.tuneMode === 'walk' && this.performance
-          ? walkPaceFactor(this.performance.meter)
+          ? this.wait.standing
+            ? 0
+            : walkPaceFactor(this.performance.meter)
           : 1;
       this.pace += (target - this.pace) * Math.min(1, dt * 2.5);
       const stopped = this.tuneMode === 'walk' && target === 0 && this.pace < 0.05;
       if (stopped !== this.halted) {
         this.halted = stopped;
         this.bard.setPose(stopped ? 'playing' : 'walking', 0.8);
+        // He has stopped, so the tune does too: the next note waits.
+        if (stopped && !this.wait.beat && !this.posed) this.wait.begin(this.beats, this.tuneNowMs());
       }
       this.settingOffSec += dt;
       const stride = this.pace * settingOffPace(this.settingOffSec);
@@ -935,7 +957,7 @@ export class RoadStage implements Stage {
         this.updateBusk(dt);
       } else if (this.tuneMode === 'walk' && this.walking && this.journey.phase === 'walking') {
         this.tuneSimMs += dt * 1000;
-        this.updateWalkTune();
+        this.updateWalkTune(dt);
       } else if (this.tuneMode === 'rehearsal') {
         this.tuneSimMs += dt * 1000;
         this.updateRehearsal();
@@ -1136,7 +1158,7 @@ export class RoadStage implements Stage {
     if (this.journey.phase !== 'resting' || this.performance) return;
     const next = startNextLeg(this.journey);
     if (next.legIndex === this.journey.legIndex) return;
-    this.journey = next;
+    this.journey = fromTrailhead(next);
 
     this.strikeCamp();
     this.currentStop = null;
@@ -1404,7 +1426,8 @@ export class RoadStage implements Stage {
     if (!performance) return;
     // Judged at the touch, not at dispatch. The pluck below still sounds
     // now: the ear can't be sent back in time, only the judge.
-    const now = this.tuneNowMs() - lagMs;
+    // A note that is standing still has no timing to be late for.
+    const now = this.tuneNowMs() - (this.wait.heldMs > 0 ? 0 : lagMs);
     const beat = pickBeat(performance, this.beats, now);
     // A tap between notes is not charged and not answered. There is no
     // penalty for drumming along, and no sound either — a click with no
@@ -1442,6 +1465,13 @@ export class RoadStage implements Stage {
       return;
     }
 
+    this.wait.played(this.beats, beat.index);
+    // They have it. The hint is not needed again, and comes down if it is up.
+    this.everHinted = true;
+    if (this.hintUp) {
+      this.hintUp = false;
+      this.hud.clearSay();
+    }
     this.notes.strike(beat.index, judgement);
     this.bard.pluck(judgement === 'perfect' ? 1 : 0.75);
     this.sound(beat);
@@ -1542,12 +1572,7 @@ export class RoadStage implements Stage {
     this.notes.setActive(true);
     this.bard.setWarmth(0);
 
-    if (!this.everHinted) {
-      this.everHinted = true;
-      this.hud.say('Tap as each note reaches the barline. Nothing here can be failed.', 9);
-    } else {
-      this.hud.say(song.title, 4);
-    }
+    this.hud.say(song.title, 4);
   }
 
   private updateBusk(dt: number): void {
@@ -1648,9 +1673,24 @@ export class RoadStage implements Stage {
 
   private tuneNowMs(): number {
     if (this.ctx && Number.isFinite(this.tuneAnchorSec)) {
-      return (this.ctx.currentTime - this.tuneAnchorSec) * 1000 - this.heardOffsetMs;
+      return this.wait.clock(
+        (this.ctx.currentTime - this.tuneAnchorSec) * 1000 - this.heardOffsetMs,
+      );
     }
-    return this.tuneSimMs;
+    return this.wait.clock(this.tuneSimMs);
+  }
+
+  /**
+   * Three words, for whoever is still looking at a waiting note once the road
+   * has said its name. The note itself is the instruction; this only repeats
+   * it, and it goes the moment they tap.
+   */
+  private hintIfStuck(): void {
+    if (this.everHinted || this.wait.heldMs < HINT_AFTER_MS) return;
+    if (this.hud.journalHoldLeft > 0 || this.hud.hasWaitingLine) return;
+    this.everHinted = true;
+    this.hintUp = true;
+    this.hud.say('Tap the note.', 3600);
   }
 
   /**
@@ -1729,21 +1769,20 @@ export class RoadStage implements Stage {
       // survives interruptions (a vista, a stop) with a fresh window each
       // time, which is the generous reading of "the next few notes".
       this.hud.say(this.pendingAsk.line, 8);
-    } else if (!this.everHinted) {
-      this.everHinted = true;
-      // `sayAfter`, not `say` (task 279): on a first visit the constructor
-      // raises this tune and then greets the road in the same frame, and a
-      // plain `say` here was replaced before anyone could read it. The
-      // greeting goes first (the shared-road moment); the instruction
-      // follows when its hold ends, and survives any line that lands in
-      // between. A coming back already holds the one waiting slot with its
-      // welcome (task 280); the instruction is for a first visit, so it
-      // yields rather than displace it.
-      if (!this.hud.hasWaitingLine) {
-        this.hud.sayAfter(
-          'Tap as each note reaches the barline — the tune is what keeps the walk going. Nothing here can be failed.',
-          9,
-        );
+    }
+    // The first tune of a visit opens with its first note already at the
+    // barline, waiting, and the bard standing ready: the tap is what starts
+    // both. Later tunes this visit arrive on their own, because the player
+    // is already walking.
+    if (!this.tuneOpened && !this.posed) {
+      this.tuneOpened = true;
+      this.wait.begin(this.beats, 0);
+      if (this.wait.beat) {
+        this.tuneSimMs = this.wait.beat.hitTimeMs;
+        this.anchorToSimClock();
+        this.pace = 0;
+        this.halted = true;
+        this.bard.setPose('playing', 0);
       }
     }
   }
@@ -1753,12 +1792,20 @@ export class RoadStage implements Stage {
    * clock, charge lapsed notes to the meter (and to nothing else), and move
    * the staff along the road with the bard.
    */
-  private updateWalkTune(): void {
+  private updateWalkTune(dt: number): void {
     const performance = this.performance;
     const tune = this.walkTune;
     if (!performance || !tune) return;
 
     const now = this.tuneNowMs();
+    // Held on a waiting note, the clocks are carried along with it, so the
+    // tune goes on from this note whenever the tap comes.
+    if (this.wait.tick(now, dt * 1000)) {
+      this.tuneSimMs = now;
+      this.anchorToSimClock();
+      this.hintIfStuck();
+    }
+    this.notes.setWaiting(this.wait.heldMs > 0 ? (this.wait.beat?.index ?? null) : null);
     // In place, so the judge and the staff keep reading the same array.
     const beatsBefore = this.beats.length;
     extendWalkTune(tune, now);
@@ -1846,6 +1893,12 @@ export class RoadStage implements Stage {
     this.tuneMode = null;
     this.walkTune = null;
     this.beats = [];
+    this.wait.cancel();
+    this.notes.setWaiting(null);
+    if (this.hintUp) {
+      this.hintUp = false;
+      this.hud.clearSay();
+    }
     this.halted = false;
     this.pace = 1;
     this.notes.setActive(false);
@@ -3412,6 +3465,15 @@ export class RoadStage implements Stage {
    * frame a player would see standing there.
    */
   pose(options: { s?: number; dayFraction?: number; phase?: Phase | 'vista'; mood?: CameraMood }): void {
+    // Let the tune run and the bard walk: the shutter has no thumb.
+    this.posed = true;
+    this.wait.cancel();
+    this.notes.setWaiting(null);
+    if (this.halted) {
+      this.halted = false;
+      this.pace = 1;
+      this.bard.setPose('walking', 0);
+    }
     if (options.s !== undefined) {
       this.journey = { ...this.journey, s: Math.max(0, Math.min(this.road.lengthM, options.s)) };
       this.world.update(this.journey.s);
