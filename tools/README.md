@@ -856,6 +856,12 @@ Run 388 (task 305): with `SHOTS=1` the nothing-stood meetings (weather,
 unstaged lines) wait `WAIT_MS` too, so their settled frame is shot.
 Needs `vite preview` on 4173.
 
+## `camp-page.mjs`
+
+Tonight's page on five screens, with a full day behind it: opens promptly, fits,
+keeps off the fire, the bard and the purse, ignores a stray early tap, and its
+button is in the thumb's reach and walks on (run 431). Exits 1 on a failure.
+
 ## `camp-arrival.mjs`
 
 Run 408's check for task 325: the first seconds at camp on both phones.

@@ -1,4 +1,4 @@
-# STATE log, runs 1-426 (archive)
+# STATE log, runs 1-427 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,20 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 427** (2026-12-23, area: core feel). **M3: a staff you can read on a
+phone.** Upright, the staff now lies flat across the lower third: lines 25 px
+apart at 390 wide (was a bent ribbon 65 px across), letters about 17 px, heads
+at least twice as far apart as they need in play (`headgap.mjs` 2.18, was 0.40),
+and notes run left to right in reading order. *Why camera space:* a lane in the
+world has to recede, and receding is what bent the lines and stacked the heads.
+*Decided:* the barline is on the left, so what comes next is on the right as in
+print; the strip under the staff is left for the thumb; heads stay one size
+until they land. `paintOrder` came over from the stranded branch. Landscape is
+unchanged. *Seen:* a minute of play, 360x740, a busk, a tune in three sharps,
+turning the phone. *Known:* his boots stand behind the top of the staff; a note
+is wholly on screen 1560 ms before its beat (was 1800). *Not known:* whether a
+real thumb hides coming notes (PLAYTEST).
 
 **Run 426** (2026-12-23, area: setup). **Setup step 3: an Android app to
 install.** Capacitor wraps the same game; Actions builds a debug APK and opens

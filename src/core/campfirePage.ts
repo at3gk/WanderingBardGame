@@ -20,6 +20,9 @@
 import { IDLE_JOURNAL_KIND } from './idle';
 import { FESTIVAL_LEGS, legsToFestival, type JourneyState, type PeekedJournal } from './journey';
 import { rehearsalInvitation } from './rehearsal';
+import { nextDayKey, legSeed } from './rng';
+import { generateRoad } from './road';
+import { roadName } from './roadName';
 
 export interface CampfirePageLine {
   text: string;
@@ -30,10 +33,21 @@ export interface CampfirePageLine {
 
 export interface CampfirePage {
   title: string;
-  /** The day's last few moments, oldest first. */
+  /** What was played on this road. The purse, just above, says what it earned. */
+  played?: string;
+  /** The moments kept from the day, oldest first. */
   moments: CampfirePageLine[];
   /** The festival, named. Always present — the destination is standing. */
   festival: string;
+  /**
+   * The same distance as a picture, for a child who does not read yet: a
+   * row of fires, the ones sat at lit. Absent once the festival is played.
+   */
+  fires?: { lit: number; total: number };
+  /** Tomorrow's road, by name and country. */
+  tomorrow?: string;
+  /** The line that lets the player go: nothing is lost by stopping. */
+  rest?: string;
   /**
    * The fire's asking — the rehearsal invitation, when a song is carried
    * and this leg's attempt has not been played. Absent otherwise. This is
@@ -53,12 +67,19 @@ export interface CampfirePage {
 }
 
 /**
- * How many moments fit on the page. The end of the day reads best (the
- * journal cap already keeps the newest for the same reason), and a child
- * being read to at a real fire gets a handful of moments, not an
- * inventory.
+ * How many moments the page keeps. Three since run 431 (was six): the page is
+ * read on a phone, beside what was played, the festival and tomorrow's road,
+ * and a page of small print was being skipped. The end of the day reads best,
+ * except that something found is always kept. A short screen shows fewer still
+ * (`Hud.layoutPage`).
  */
-export const PAGE_MOMENTS_MAX = 6;
+export const PAGE_MOMENTS_MAX = 3;
+
+/** The kind an instrument found at the fire is written under. */
+export const UNLOCK_KIND = 'unlock';
+
+/** The most tunes the played line names. The rest were played too, but a list is not a line. */
+export const PAGE_TUNES_MAX = 3;
 
 /** The quiet-day line. A day with no moments still deserves a page. */
 const QUIET_LINE = 'A quiet road, walked the whole way.';
@@ -87,14 +108,14 @@ export const WELCOME_LINE =
 /** The mark a welcome moment carries, so a caller can tell it from a lived one. */
 export const WELCOME_KIND = 'welcome';
 
+/** The walk-on button. The one clear way on, so it says only that. */
+export const WALK_ON_LINE = 'Walk on by moonlight';
+
 /**
- * The walk-on door's line. "Tap here" because the page's other rows fold it
- * away when tapped — this is the one row that does something else, and a
- * child should not have to discover that. "A little further" keeps the
- * offer's size honest: another leg, not another day.
+ * Said beside the button, because a lone button reads as an instruction.
+ * Stopping has to look every bit as finished as walking on.
  */
-export const WALK_ON_LINE =
-  'Or tap here to walk on — the road goes a little further beneath the moon.';
+export const REST_LINE = 'Your walk is kept. Stop here whenever you like.';
 
 /**
  * Small numbers in a storybook voice. Digits past the festival's own span,
@@ -138,6 +159,7 @@ function words(n: number): string {
  *   this line must read true whether that scene ships tomorrow or later.
  */
 export function festivalLine(state: JourneyState): string {
+  if (state.festivals > 0) return 'The Festival is still humming your songs. Every road is yours now.';
   const remaining = legsToFestival(state);
   if (remaining === 0) {
     return 'The road hums with festival talk tonight. The gate cannot be far now.';
@@ -154,6 +176,50 @@ export function festivalLine(state: JourneyState): string {
   return `The Festival of the Long Road: ${words(remaining)} campfires on.`;
 }
 
+function list(items: readonly string[]): string {
+  if (items.length < 2) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** What was played today, by title. Undefined when nothing was. */
+export function playedLine(titles: readonly string[]): string | undefined {
+  const named = list(titles.slice(-PAGE_TUNES_MAX));
+  return named ? `You played ${named}.` : undefined;
+}
+
+const COUNTRY: Readonly<Record<string, string>> = {
+  village: 'village',
+  forest: 'forest',
+  riverside: 'river',
+};
+
+/**
+ * Tomorrow's road, read off its real seed like the skyline behind the fire
+ * (`skyline.ts`), so the promise is kept. Always the next *day's* shared road,
+ * whichever leg tonight is.
+ */
+export function tomorrowLine(todayKey: string): string | undefined {
+  const key = nextDayKey(todayKey);
+  if (key === todayKey) return undefined;
+  const road = generateRoad(legSeed(key, 0), key);
+  const country: string[] = [];
+  for (const band of road.bands) {
+    const word = COUNTRY[band.biomeId];
+    if (word && !country.includes(word)) country.push(word);
+  }
+  const name = roadName(road.seed);
+  return country.length > 0
+    ? `Tomorrow's road is ${name}: ${list(country)}.`
+    : `Tomorrow's road is ${name}.`;
+}
+
+/** The newest `room` entries, except that something found is never the one dropped. */
+function keepMoments<T extends { kind: string }>(entries: readonly T[], room: number): T[] {
+  const kept = new Set(entries.filter((e) => e.kind === UNLOCK_KIND).slice(-room));
+  for (let i = entries.length - 1; i >= 0 && kept.size < room; i--) kept.add(entries[i]);
+  return entries.filter((e) => kept.has(e));
+}
+
 /**
  * Compose tonight's page from the journey as it sits at the fire.
  *
@@ -166,12 +232,14 @@ export function festivalLine(state: JourneyState): string {
  * given the page is headed with it — the page a bard closes is the page of
  * a *place*, and that place is the one everyone else walked today. Passed
  * in rather than derived here for the same boundary reason: this module
- * knows the journey, not which seed built it.
+ * knows the journey, not which seed built it. `tuneTitles` are today's tunes
+ * by title, resolved by the caller like `carriedTitle`.
  */
 export function campfirePage(
   state: JourneyState,
   carriedTitle: string | null = null,
   roadNameText: string | null = null,
+  tuneTitles: readonly string[] = [],
 ): CampfirePage {
   const journal = Array.isArray(state.journal) ? state.journal : [];
 
@@ -185,7 +253,12 @@ export function campfirePage(
   // The welcome takes a moment's room rather than adding one, so the page
   // stays the handful of lines a child gets read at a real fire.
   const room = returned ? PAGE_MOMENTS_MAX - 1 : PAGE_MOMENTS_MAX;
-  const kept = journal.slice(Math.max(0, journal.length - room));
+  // The coming-back line is left out: the welcome above already says it.
+  const kept = keepMoments(
+    journal.filter((entry) => entry && entry.kind !== IDLE_JOURNAL_KIND),
+    room,
+  );
+  const played = playedLine(tuneTitles);
   const lived: CampfirePageLine[] =
     kept.length > 0
       ? kept.map((entry) => ({
@@ -193,7 +266,9 @@ export function campfirePage(
           dayFraction: entry.dayFraction,
           kind: entry.kind,
         }))
-      : [{ text: QUIET_LINE, dayFraction: state.dayFraction, kind: 'note' }];
+      : returned || played
+        ? []
+        : [{ text: QUIET_LINE, dayFraction: state.dayFraction, kind: 'note' }];
 
   // Under the sky the return happened under, which is the dawn one — the
   // fire says hello about the morning, then reads the day it opened.
@@ -202,11 +277,18 @@ export function campfirePage(
     : lived;
 
   const page: CampfirePage = {
-    title: roadNameText ? `${roadNameText} — tonight's page` : "Tonight's page",
+    title: roadNameText ?? "Tonight's page",
+    ...(played ? { played } : {}),
     moments,
     festival: festivalLine(state),
     walkOn: WALK_ON_LINE,
+    rest: REST_LINE,
   };
+  if (state.festivals === 0) {
+    page.fires = { lit: Math.min(FESTIVAL_LEGS, state.campfires), total: FESTIVAL_LEGS };
+  }
+  const tomorrow = tomorrowLine(state.dayKey);
+  if (tomorrow) page.tomorrow = tomorrow;
   if (carriedTitle && !state.rehearsed) {
     page.invitation = rehearsalInvitation(carriedTitle);
   }

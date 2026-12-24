@@ -9,9 +9,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 | # | Area | Task |
 |---|---|---|
 | M5 | performance | **First tap within 5 s, with room to spare.** `first-tap.mjs` on the phone profile: 4.8 s on a first visit (run 428), only just inside. About 2.1 s of that is boot after the script arrives, then 0.6 s to the first frame. Find what can wait until after the first frame. |
-| M8 | learning | **The fire asks for one line.** After the page, offer one phrase of the tune just walked on the practice ladder: optional, unmarked, about 30 seconds. Reuse practice; build no new screen. |
+| M8 | learning | **The fire asks for one line.** After the page, offer one phrase of the tune just walked on the practice ladder: optional, unmarked, about 30 seconds. Reuse practice; build no new screen. It replaces the page's "tap anywhere" line, and must not compete with the walk-on button. |
 | M9 | core feel | **A tap you can feel, and a sound switch.** Light haptic on a hit (none on a miss), honouring the phone's setting. There is no way to silence the game today; add one within thumb reach. |
-| M10 | return | **A fire worth reaching.** The first camp page: played today, festival ahead, tomorrow's road, one clear way on. At 390x844 the page appears 14 s after arrival (measured twice; it waits for the arrival line) as small dim text; make it readable and prompt. |
 | M11 | mobile | **Thumb-sized menus.** Songbook, instruments and practice in portrait: 48 px rows, opened and closed from the lower half, clear of gesture bars. |
 | M12 | performance | **Cool and steady for 20 minutes.** Frame-rate cap, less work while resting or paused, a sensible default tier for mid-range Android. Tune to the human's report from a real phone once there is one. |
 | M13 | learning | **Does a month cover the staff?** Simulate 13 legs of ordinary play: how often each position is met, and when its letter fades. Fix gaps by song order, not new songs. Legs are less than half as long since run 429, so expect slower fading. |

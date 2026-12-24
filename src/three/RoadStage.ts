@@ -99,7 +99,6 @@ import {
 import { applyPlaybackAudioSession, type NavigatorWithAudioSession } from '../audio/audioSession';
 import { BOOK_FACE, Hud, type SongEntry } from '../ui/Hud';
 import { readingHoldSec } from '../ui/readingHold';
-import { campPageDue } from '../ui/campPageTiming';
 import { FreePlayScreen } from '../ui/freePlayScreen';
 import { freePlayRowLabel } from '../core/freePlay';
 import { ImportSongDialog } from '../ui/importSongDialog';
@@ -128,6 +127,7 @@ import {
   loadJourney,
   staysOnRoad,
   noteFestival,
+  noteTune,
   noteRehearsal,
   recordEntry,
   saveJourney,
@@ -194,10 +194,10 @@ import {
   type EncounterDef,
   type MeetingSky,
 } from '../core/encounters';
-import { coinsInWords, describeIdleYield, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
+import { describeIdleYield, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
 import { IS_APP } from '../core/appBuild';
 import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
-import { campfirePage,
+import { campfirePage, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
 import { postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
@@ -324,6 +324,13 @@ interface LayerVoice {
   filter: BiquadFilterNode;
 }
 
+/** The camera takes 1.6 s to settle on the fire; the page opens as it lands. */
+const CAMP_PAGE_WAIT_SEC = 2;
+/** Taps this soon after sitting down were meant for the last notes. */
+const CAMP_TAP_DEAF_SEC = 0.8;
+/** Notes landed in one go before a tune counts as played. */
+const TUNE_PLAYED_HITS = 4;
+
 /** Nothing on screen for tonight's page to keep off (no camp). */
 const NO_POINTS: readonly { x: number; y: number }[] = [];
 
@@ -439,11 +446,10 @@ export class RoadStage implements Stage {
   private festivalPlayed = 0;
   /** Seconds left of the quiet between festival songs (task 282); 0 = none. */
   private festivalBreathSec = 0;
-  /**
-   * Seconds tonight's page has waited behind the camp line (task 291), or
-   * null when no page is waiting to open.
-   */
+  /** Seconds since camp was made while tonight's page is still to open, or null. */
   private campPageWaitSec: number | null = null;
+  /** The song on the staff, for the fire to read back. */
+  private playingId = '';
   private beats: SongBeat[] = [];
   private tuneBpm = BASE_BPM;
   private tuneBeatsPerBar = 4;
@@ -785,9 +791,9 @@ export class RoadStage implements Stage {
       this.sayRoadAside();
     }
     // The welcome-back line (retention rec 5) follows whatever is up — the
-    // greeting at a trailhead, tonight's camp line at the fire — instead of
-    // being replaced by it in this same frame (task 280).
-    if (welcomeBack) this.hud.sayAfter(welcomeBack, 11);
+    // greeting at a trailhead — instead of being replaced by it in this same frame (task 280).
+    // Not at the fire: tonight's page opens with its own welcome.
+    if (welcomeBack && this.journey.phase !== 'resting') this.hud.sayAfter(welcomeBack, 11);
 
     // A day loaded mid-road opens with its tune already in the air: the
     // constructor never goes through `setPhase`, so the walk's tune has to
@@ -1277,6 +1283,15 @@ export class RoadStage implements Stage {
       this.resume();
       return;
     }
+    // Arriving, the thumb is still playing. Its last taps must not start the
+    // rehearsal, or fold a page nobody has seen yet.
+    if (this.journey.phase === 'resting' && !this.performance) {
+      if (this.campPageWaitSec !== null) {
+        if (this.campPageWaitSec > CAMP_TAP_DEAF_SEC) this.openTonightsPage();
+        return;
+      }
+      if (this.hud.isPageArriving) return;
+    }
     // At the fire with the page open and an attempt still standing, the tap
     // is the answer to the fire's asking — the rehearsal begins. On the
     // festival eve the asking stands whether or not a song is pinned:
@@ -1295,7 +1310,7 @@ export class RoadStage implements Stage {
     // page folded away (or a rehearsal finished, which folds it) would put
     // the moonlit road out of reach until a reload relit the fire.
     if (this.journey.phase === 'resting' && !this.performance && !this.hud.isPageOpen) {
-      this.hud.showPage(this.composeTonightsPage());
+      this.openTonightsPage();
       return;
     }
     if (this.performance) this.playNote(lagMs);
@@ -1498,6 +1513,9 @@ export class RoadStage implements Stage {
     }
 
     this.wait.played(this.beats, beat.index);
+    if (performance.hits >= TUNE_PLAYED_HITS && !this.journey.tunes.includes(this.playingId)) {
+      this.journey = noteTune(this.journey, this.playingId);
+    }
     // They have it. The hint is not needed again, and comes down if it is up.
     this.everHinted = true;
     if (this.hintUp) {
@@ -1604,6 +1622,7 @@ export class RoadStage implements Stage {
     this.notes.setActive(true);
     this.bard.setWarmth(0);
 
+    this.playingId = song.id;
     this.hud.say(song.title, 4);
   }
 
@@ -1796,6 +1815,7 @@ export class RoadStage implements Stage {
     this.tuneBpm = BASE_BPM * instrument.tempoFeel;
     this.tuneBeatsPerBar = song.beatsPerBar;
     this.tuneKey = song.key === undefined ? null : songKey(song);
+    this.playingId = song.id;
     this.walkTune = newWalkTune(song, this.tuneBpm);
     this.beats = this.walkTune.beats;
 
@@ -2466,41 +2486,24 @@ export class RoadStage implements Stage {
     const found = this.noteUnlocks();
     for (const instrument of found) {
       this.journey = recordEntry(this.journey, {
-        kind: 'unlock',
-        line: `${instrument.name}. ${instrument.character}`,
+        kind: UNLOCK_KIND,
+        line: `${article(instrument.name)} ${instrument.name} travels with you now. ${instrument.character}`,
       });
     }
     if (found.length > 0) this.refreshCase();
 
-    const coins = Math.floor(this.journey.coins);
-    // The empty-purse line used to read "Nothing in the case tonight", which
-    // was fine until the case could also gain an instrument: "nothing in the
-    // case tonight, and a Reed Flute travels with you" is a sentence
-    // disagreeing with itself. Naming the coins instead costs nothing and
-    // makes both halves true at once.
-    const camp =
-      coins > 0
-        ? `Camp, and ${coinsInWords(coins)} in the case.`
-        : 'Camp, and not a coin earned today, which the fire does not mind.';
-    const tail =
-      found.length > 0 ? describeFound(found) : 'The road will still be there in the morning.';
-    this.hud.say(`${camp} ${tail}`, 14);
-
-    // Tonight's page: the journal, read back at last (v1.0 task 159's first
-    // piece, folded together with v0.9 task 151's bookend). It opens once
-    // the camp line above has been read (task 291), so on a phone two blocks
-    // of text never arrive over the fire in one frame; `update` opens it
-    // when `campPageDue` says so, and a tap at the fire opens it at once.
-    // Composed when it opens, after `noteUnlocks` above, so an instrument
-    // found today is a moment on the page, not just a corner flash.
+    // Everything the evening has to say is on tonight's page. There was a
+    // journal line here too, and the page waited 14 s for it to be read
+    // (run 431): two readings of one day, the useful one second.
+    this.hud.clearSay();
     this.campPageWaitSec = 0;
   }
 
   /**
-   * Open tonight's page once the journal has gone quiet after the camp
-   * line (task 291). Stands down for good if anything else opens the page
-   * first (a tap), if a rehearsal starts, or if the camp is struck — a
-   * page the player folded is never re-opened behind their back.
+   * Open tonight's page once the camera has settled on the fire. Stands down
+   * for good if anything else opens the page first (a tap), if a rehearsal
+   * starts, or if the camp is struck — a page the player folded is never
+   * re-opened behind their back.
    */
   private updateCampPage(dt: number): void {
     if (this.campPageWaitSec === null) return;
@@ -2509,10 +2512,12 @@ export class RoadStage implements Stage {
       return;
     }
     this.campPageWaitSec += dt;
-    if (campPageDue(this.campPageWaitSec, this.hud.journalHoldLeft, this.hud.hasWaitingLine)) {
-      this.campPageWaitSec = null;
-      this.hud.showPage(this.composeTonightsPage());
-    }
+    if (this.campPageWaitSec >= CAMP_PAGE_WAIT_SEC) this.openTonightsPage();
+  }
+
+  private openTonightsPage(): void {
+    this.campPageWaitSec = null;
+    this.hud.showPage(this.composeTonightsPage());
   }
 
   /**
@@ -2526,7 +2531,16 @@ export class RoadStage implements Stage {
     const carried = this.journey.songChoice
       ? songForPass(this.journey.songChoice, biomeAt(this.road, this.journey.s), 0).title
       : null;
-    const page = campfirePage(this.journey, carried, roadName(this.road.seed));
+    const titles = this.journey.tunes.map((id) => {
+      const song = songForPass(id, '', 0);
+      return song.id === id ? song.title : '';
+    });
+    const page = campfirePage(
+      this.journey,
+      carried,
+      roadName(this.road.seed),
+      titles.filter((title) => title !== ''),
+    );
 
     // The night the long way ends, the page is the festival's (task 163,
     // first piece): title, arrival, and an asking that stands for every
@@ -2542,6 +2556,9 @@ export class RoadStage implements Stage {
       page.festival = arrival.festival;
       if (!this.journey.rehearsed) page.invitation = arrival.invitation;
       delete page.walkOn;
+      delete page.rest;
+      delete page.fires;
+      delete page.tomorrow;
     }
     return page;
   }
@@ -3728,35 +3745,8 @@ export class RoadStage implements Stage {
   }
 }
 
-/**
- * The half-sentence the campfire adds when the day turned something up.
- *
- * One line, no fanfare, and phrased so it can be read as a fact about the
- * evening rather than as an award: the instrument is simply travelling with
- * you now. It deliberately does not quote the instrument's `character` — that
- * belongs in the journal entry, where a player who wants to know what a
- * hurdy-gurdy is like can find it, and not in a card the player is reading
- * while looking at a fire.
- *
- * The article is computed rather than written into the names because the six
- * shipped instruments all begin with a consonant and the seventh might not,
- * and "a Ocarina" is the sort of seam that makes a hand-written line stop
- * reading as one.
- */
-function describeFound(found: Instrument[]): string {
-  const names = found.map((instrument) => `${article(instrument.name)} ${instrument.name}`);
-  const list =
-    names.length === 1
-      ? names[0]
-      : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-  const subject = list.charAt(0).toUpperCase() + list.slice(1);
-  return names.length === 1
-    ? `${subject} travels with you from tonight. Take it out whenever you like.`
-    : `${subject} travel with you from tonight. Take them out whenever you like.`;
-}
-
 function article(name: string): string {
-  return /^[aeiou]/i.test(name) ? 'an' : 'a';
+  return /^[aeiou]/i.test(name) ? 'An' : 'A';
 }
 
 function smoothstep(edge0: number, edge1: number, x: number): number {

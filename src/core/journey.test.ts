@@ -26,6 +26,7 @@ import {
   staysOnRoad,
   noteFestival,
   noteRehearsal,
+  noteTune,
   recordEntry,
   saveJourney,
   startNewDay,
@@ -1075,5 +1076,15 @@ describe('the festival ledger', () => {
   it('never counts below zero, however long the road has already been', () => {
     expect(legsToFestival({ campfires: FESTIVAL_LEGS + 40 })).toBe(0);
     expect(festivalReached({ campfires: FESTIVAL_LEGS + 40 })).toBe(true);
+  });
+});
+
+describe('noteTune (run 431: the fire names what was played)', () => {
+  it('keeps each song once, in order, and lets a new road start empty', () => {
+    let j: JourneyState = enterPhase(createJourney(DAY, LENGTH), 'walking');
+    for (const id of ['a', 'b', 'a', '']) j = noteTune(j, id);
+    expect(j.tunes).toEqual(['a', 'b']);
+    expect(startNewDay(j, '2030-01-01').tunes).toEqual([]);
+    expect(startNextLeg(enterPhase(j, 'resting')).tunes).toEqual([]);
   });
 });

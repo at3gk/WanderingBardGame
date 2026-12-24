@@ -1,47 +1,63 @@
-// Does tonight's page leave the fire and the seated bard in view? (task 289)
+// Is tonight's page prompt, whole, and off the fire? (tasks 289-291, M10)
 //
-// Poses a fresh visit 3 m short of the campfire on four viewports (phone
-// portrait, phone landscape, tablet, desktop), waits for the page to settle,
-// projects the fire (0.5 m up) and the seated bard (0.9 m up) to screen and
-// reports whether either point lies inside the page's box. SHOTS=1 also
-// writes camp-<profile>.png (cwd).
+// Walks a visit with a full day behind it (long lines, tunes, coins, an
+// instrument found) the last 3 m to the campfire on five screens, and checks:
+//  - the page opens within 5 s of sitting down (wall time, software drawing);
+//  - it covers neither the fire (0.5 m up) nor the seated bard (0.9 m up);
+//  - it stays off the purse and on the screen;
+//  - the "walk on" button is 48 px or more, in the lower half, on top at its
+//    own centre, and off the fire and the bard;
+//  - a tap the instant the page opens does nothing, and a tap on the button
+//    later walks on (phone portrait only).
+// SHOTS=1 writes camp-<profile>.png (cwd). ONLY=<profile> runs one.
 //
 // Usage: npm run build && npx vite preview &  node tools/camp-page.mjs
-// Exits 1 if the page covers the fire or the bard on any profile.
-// Run 372 (before any fix): the fire sat under the page on phone portrait
-// (fire 170,480 in a 0..203 x 433..764 page) and phone landscape.
-// Run 373 (task 290, tonightsPageBox): all four clear — portrait lifts the
-// page above the fire (0..390 x 220..430), landscape narrows it (0..366).
-// Run 375 (task 291): waits for the page itself, which now opens after the
-// camp line has been read rather than in the camp's own frame.
+// Exits 1 on any failure. Before run 431 the page took 14 s to open.
 import { launch, BASE_URL } from './browser.mjs';
 const SHOTS = process.env.SHOTS === '1';
+const phone = { isMobile: true, hasTouch: true };
 const PROFILES = [
-  ['phone-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],
-  ['phone-landscape', { width: 844, height: 390, isMobile: true, hasTouch: true }],
-  ['tablet', { width: 820, height: 1180, isMobile: true, hasTouch: true }],
+  ['phone-portrait', { width: 390, height: 844, ...phone }],
+  ['phone-small', { width: 360, height: 740, ...phone }],
+  ['phone-landscape', { width: 844, height: 390, ...phone }],
+  ['tablet', { width: 820, height: 1180, ...phone }],
   ['desktop', { width: 1280, height: 720 }],
-];
+].filter(([name]) => !process.env.ONLY || process.env.ONLY === name);
 const browser = await launch();
-let covered = 0;
+let failed = 0;
 for (const [name, { width, height, ...rest }] of PROFILES) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, ...rest });
   const page = await ctx.newPage();
-  page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+  page.on('pageerror', (e) => { failed++; console.log('PAGEERROR', e.message); });
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
   await page.evaluate(() => {
-    const canvas = window.bard.app.renderer.domElement;
-    canvas.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }));
     const s = window.bard.stage;
+    const lines = [
+      ['busk', 'A few passers-by slowed down for the tune, and one of them stayed until the very end of it.'],
+      ['memento', 'Nine hares sat in a circle in the wet grass, and the smallest one left you a clover.'],
+      ['busk', 'The square filled up. Somebody danced, and somebody else pretended that they had not.'],
+      ['encounter', 'A tinker walked a while beside you and told you which bridge to be kind to.'],
+    ];
+    s.journey = {
+      ...s.journey, coins: 31, totalMetres: 1e5, totalCoins: 60, campfires: 2, tunes: ['mary', 'twinkle', 'buns'],
+      journal: lines.map(([kind, line], i) => ({ s: i, dayFraction: 0.3 + i * 0.15, kind, line })),
+    };
     s.pose({ s: s.road.lengthM - 3 });
+    // Timed in the page: a round trip here waits on a software-drawn frame.
+    const wait = setInterval(() => {
+      const now = performance.now();
+      if (s.journey.phase === 'resting') window.__sat ??= now;
+      if (!s.hud.isPageOpen) return;
+      window.__opened = now;
+      s.hud.campDoor.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      s.hud.pageBox.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      window.__earlyTapKept = s.hud.isPageOpen;
+      clearInterval(wait);
+    }, 20);
   });
-  await page.waitForFunction(() => window.bard.stage.journey.phase === 'resting', null, { timeout: 60000 });
-  // Task 291: the page opens once the camp line has been read (~14 s), in game
-  // time. A software-drawn desktop frame takes longer than the game will catch
-  // up on, so the clock on the wall needs far more than that.
-  await page.waitForFunction(() => window.bard.stage.hud.isPageOpen, null, { timeout: 180000 });
-  await page.waitForTimeout(6000); // the page's rows stagger in
+  await page.waitForFunction(() => window.__opened, null, { timeout: 60000, polling: 100 });
+  await page.waitForTimeout(3500); // the camera and the rows settle
   if (SHOTS) await page.screenshot({ path: `camp-${name}.png` });
   const r = await page.evaluate(() => {
     const s = window.bard.stage;
@@ -54,14 +70,31 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     const b = new V(); s.bard.group.getWorldPosition(b); b.y += 0.9;
     const bard = toScreen(b);
     const box = s.hud.pageBox.getBoundingClientRect();
-    const inside = ([x, y]) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
-    return { fire, bard, page: [box.left, box.top, box.right, box.bottom].map(Math.round), fireUnder: inside(fire), bardUnder: inside(bard) };
+    const door = s.hud.campDoor.getBoundingClientRect();
+    const purse = s.hud.coinsBox.getBoundingClientRect();
+    const inside = (o, [x, y]) => x >= o.left && x <= o.right && y >= o.top && y <= o.bottom;
+    const round = (o) => [o.left, o.top, o.right, o.bottom].map(Math.round);
+    const bad = [];
+    const took = (window.__opened - window.__sat) / 1000;
+    if (took > 5) bad.push('slow');
+    if (!window.__earlyTapKept) bad.push('an early tap got through');
+    if (inside(box, fire) || inside(door, fire)) bad.push('covers the fire');
+    if (inside(box, bard) || inside(door, bard)) bad.push('covers the bard');
+    if ((box.top < purse.bottom - 1 && box.right > purse.left) || box.top < 0 || box.left < 0 || box.right > W + 1) bad.push('page does not fit');
+    if (door.height < 48 || door.width < 48 || door.top < H / 2 || door.bottom > H) bad.push('button out of reach');
+    const hit = document.elementFromPoint(door.left + door.width / 2, door.top + door.height / 2);
+    if (!s.hud.campDoor.contains(hit)) bad.push('button is covered');
+    const shown = s.hud.pageMoments.filter((m) => m.style.display !== 'none').length;
+    return { bad, took, shown, fire, bard, page: round(box), door: round(door) };
   });
-  const bad = r.fireUnder || r.bardUnder;
-  if (bad) covered++;
-  console.log(`${bad ? 'COVERED' : 'clear  '} ${name.padEnd(16)} fire=${r.fire} bard=${r.bard} page=${r.page}`);
+  if (name === 'phone-portrait') {
+    await page.touchscreen.tap((r.door[0] + r.door[2]) / 2, (r.door[1] + r.door[3]) / 2);
+    const leg = await page.waitForFunction(() => window.bard.stage.journey.legIndex === 1 && window.bard.stage.journey.phase === 'walking', null, { timeout: 15000 }).catch(() => null);
+    if (!leg) r.bad.push('the button did not walk on');
+  }
+  if (r.bad.length) failed++;
+  console.log(`${r.bad.length ? `FAILED (${r.bad.join(', ')})` : 'ok    '} ${name.padEnd(16)} opened=${r.took.toFixed(1)}s moments=${r.shown} fire=${r.fire} bard=${r.bard} page=${r.page} button=${r.door}`);
   await ctx.close();
 }
 await browser.close();
-console.log(covered ? `${covered} profile(s) with the page over the fire or the bard` : 'page clear of the fire and the bard on every profile');
-process.exit(covered ? 1 : 0);
+process.exit(failed ? 1 : 0);

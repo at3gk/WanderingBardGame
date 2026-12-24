@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **430**. Next first-time-player review: run **434**.
+Run counter: **431**. Next first-time-player review: run **434**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-426 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-427 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1716 tests; about 1.06 MB of JS.
+  practice, festival, Book Two. 1711 tests; about 1.06 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -21,15 +21,14 @@ handoff" mean that log.
 - Weakest things for a newcomer, found by playing run 424 at 390x844:
   1. ~~The staff can't really be read on a phone~~ (fixed in run 427).
   2. ~~A newcomer is told, not shown~~ (fixed in run 428).
-  3. **The first fire is too quiet** (M10): a small dim page, 14 s after sitting
-     down, because it waits for the arrival line to be read. That it was also
-     too far is fixed (run 429).
+  3. ~~The first fire is too quiet and too far~~ (fixed in runs 429 and 431).
 
 ## Next
 
-**M10: a fire worth reaching.** It is the last of run 424's three weakest
-things, and its area (reasons to return) has not had a turn. M5 (first tap
-within 5 s) is the best pick after it.
+**M5: first tap within 5 s**, with room to spare. Performance has not had a turn
+since the mobile direction was set. M8 (the fire asks for one line) is the best
+pick after it: the page now has room for one short offer, and its current
+"tap anywhere" line folds the page first when the tap lands on it.
 
 ## Needs human playtest
 
@@ -116,6 +115,14 @@ Whenever convenient, one minute:
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
 
+**The fire** (run 431)
+- Everything the evening says is on tonight's page; nothing goes in the journal
+  at camp. It opens 2 s after sitting down, or on a tap.
+- Taps meant for the last notes are ignored for 0.8 s, and the page ignores
+  taps for its first 0.9 s. Keep both, or the page folds unseen.
+- A long page hides its older moments, then shrinks its type (`Hud.layoutPage`).
+  Adding a line costs a moment on a 360-wide phone. Run `camp-page.mjs`.
+
 **The road**
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that and its
   stops into minutes; change the length, the stops or `WALK_SPEED` and it
@@ -167,6 +174,19 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 431** (2026-12-23, area: return). **M10: a fire worth reaching.** The page
+opens about 2 s after he sits (was 14 s), in 17 px type (was 13) on one soft
+dark ground. It says what was played, by title; the festival, with a row of
+thirteen fires lit one per night, for a child who can't read the line; and
+tomorrow's road by name and country. "Walk on by moonlight" is now a button at the
+thumb, and beside it: "Your walk is kept. Stop here whenever you like." *Why cut
+the camp line:* it said the day twice and held up the page. *Also:* moments on
+the page went from six to three; an instrument found is always kept; the page
+after the festival no longer says the gate is still ahead. *Checked:* `camp-page.mjs` on five screens
+with a full day behind it, and by eye at 360x740 and 390x844. *Known:* upright,
+the page covers tomorrow's skyline until it is folded; a 360-wide page may have
+no room for moments. *Not known:* whether a child reads the fires as distance.
+
 **Run 430** (2026-12-23, area: mobile). **M6: interruptions lose nothing.**
 Before this, the tune kept running and sounding with the screen off, and the
 walk was only saved if the page closed politely, which a phone never does. Now
@@ -207,17 +227,3 @@ taps landed 14-17 notes in 15 s and he kept walking. *Also:* a walk starts 6 m
 in, because the held opening view showed the ground ending behind him. First
 counted tap on the phone profile: 4.8 s, was 6.2-6.6. *Not known:* whether a
 real child understands the ring (PLAYTEST).
-
-**Run 427** (2026-12-23, area: core feel). **M3: a staff you can read on a
-phone.** Upright, the staff now lies flat across the lower third: lines 25 px
-apart at 390 wide (was a bent ribbon 65 px across), letters about 17 px, heads
-at least twice as far apart as they need in play (`headgap.mjs` 2.18, was 0.40),
-and notes run left to right in reading order. *Why camera space:* a lane in the
-world has to recede, and receding is what bent the lines and stacked the heads.
-*Decided:* the barline is on the left, so what comes next is on the right as in
-print; the strip under the staff is left for the thumb; heads stay one size
-until they land. `paintOrder` came over from the stranded branch. Landscape is
-unchanged. *Seen:* a minute of play, 360x740, a busk, a tune in three sharps,
-turning the phone. *Known:* his boots stand behind the top of the staff; a note
-is wholly on screen 1560 ms before its beat (was 1800). *Not known:* whether a
-real thumb hides coming notes (PLAYTEST).

@@ -30,6 +30,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **The first fire.** Since run 429 it should be 5 to 7 minutes away. How long did
   it take you? Did the walk feel complete, or cut short? Did anyone new stop
   before it?
+- [ ] **The page at the fire** (run 431). Can you read it at arm's length? Ask a
+  child what the row of little fires means. Did anyone press "Walk on" by
+  accident, or feel they had to?
 
 **Busking**
 
