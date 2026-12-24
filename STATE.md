@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **437**. Next first-time-player review: run **444**.
+Run counter: **438**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-434 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-435 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1748 tests; about 1.08 MB of JS.
+  practice, festival, Book Two. 1754 tests; about 1.08 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -26,8 +26,8 @@ handoff" mean that log.
 
 ## Next
 
-**M15: day two.** Run 437 already made the second leg open on a new tune; look at
-the welcome and what repeats. Then M14. M22 is small and can fill a short run.
+**M14: the lute on a phone speaker** (nothing has been done for sound since run
+436). M22 is small and can fill a short run; so is M11's practice staff.
 
 ## Needs human playtest
 
@@ -127,6 +127,16 @@ Whenever convenient, one minute:
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
 
+**Coming back** (run 438)
+- No menu at the door. A sign (`core/roadSign.ts` says what, `ui/roadSign.ts`
+  draws it) names the road and one new thing, over a road that is ready to play.
+  Any tap puts it away *and* plays the waiting note; so does any journal line or
+  menu. Nobody back at the fire gets one: tonight's page has it all.
+- Its one button is the other bookmark, and only if that one has a journey.
+  Whose book it is and the picture quality are the last rows of the songbook.
+- "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
+  this must follow. Run `day-two.mjs`.
+
 **The bottom row** (runs 433, 435)
 - Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). They take
   taps, so the road loses those three spots. Put nothing more in it. The case
@@ -208,6 +218,19 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 438** (2026-12-24, area: reasons to return). **M15: day two.** Coming back met
+a dim road under a menu of four choices and a line that never changed; the road's
+name was said behind it, unread. The first tap only closed it. Now a sign gives
+the road's name, one new thing (a tune never carried through, else the country
+ahead, or that tonight is the festival) and the row of fires, and the first tap
+plays. *Cut:* the title card; the coin line, the same number on every new day;
+"The fire is glad of the company", the same on every page, now one of 11 small
+finds in the case, a different one each day of the week. *Why keep the bookmark
+on the sign:* a child handed the phone must not walk a parent's road by mistake.
+*Found by looking:* sideways, that button sat on the waiting note. *Checked:*
+`day-two.mjs` on four screens; songbook, sound, interruption, first-note, camp-page
+and first-words checks. *Not known:* whether anyone reads the sign before tapping.
+
 **Run 437** (2026-12-24, area: learning). **M13: a month covers the staff.**
 Walked 13 legs in a test for many players. Two faults. The tune rotation began
 again at every launch, so a third of legs opened on the same tune as the last and
@@ -237,16 +260,3 @@ and a third as loud on average; the first setting was nearly twice that.
 *Checked:* `busk-end.mjs` at 360x740, 390x844 and 844x390; busk framing,
 interruption, songbook and first-words checks. *Not known:* whether it sounds
 like clapping on a phone speaker.
-
-**Run 435** (2026-12-24, area: mobile features). **M11: menus for a thumb.** The
-songbook and the instrument case were 13 px italics over the moving road, gone
-after 7 s, and the notes ran on underneath. Both are now a cream page standing on
-the bottom row: 48 px rows, 17 px type, no title cut off at 360 wide, the current
-choice marked, Close and "Turn the page" at the foot. *Why the tune waits:* a page
-that hides the staff must not cost notes. *Why marks, not names, in the corners:*
-a book and a lute are known without reading, and the road got back most of
-its bottom row. *Cut:* the word "Wandering", the self-closing timer, the sky-coloured
-washes. *Also:* a key pressed on a button no longer plays a note as well.
-*Checked:* `songbook.mjs` at 360x740, 390x844 and 844x390; camp, sound,
-interruption, fire-line and walk-on checks. *Not known:* whether a child sees
-that the small book is theirs to open.

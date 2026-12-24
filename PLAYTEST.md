@@ -13,8 +13,8 @@ on the test app**: open https://github.com/at3gk/WanderingBardGame/releases/tag/
 on an Android phone. Best first: the top three decide what gets built next.
 
 - [ ] **Smooth and cool?** Walk for ten minutes. Does it stutter, hitch about
-  twice a second, or get hot? Say which phone. If it stutters, set Quality to
-  low and say whether that fixed it.
+  twice a second, or get hot? Say which phone. If it stutters, set Picture
+  quality to Low (last page of the songbook) and say whether that fixed it.
 - [ ] **The new staff** (run 427). Held upright, can you read the letters at
   arm's length? Does your thumb cover notes that are still coming?
 - [ ] **The first note** (run 428). Hand the phone to someone new and say
@@ -40,6 +40,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **A line from the middle** (run 437, 1 minute). From the second fire on, the
   line may come from the middle of a tune. When it plays back, do they know the
   tune? Is it still fun, or has it become a test?
+- [ ] **The second day** (run 438, 1 minute). Open the game the day after a walk.
+  Do you read the sign before you tap? Is it clear whose road it is, if two of
+  you play? Did you miss the old opening page?
 - [ ] **The book and the lute** (run 435, 1 minute). Does anyone new tap the small
   book, bottom right, without being told? Can they pick a tune and get walking
   again? Do they know what the lute opens? (In the app the lute appears once you

@@ -395,11 +395,10 @@ once a tune is carried). Stated success metric: a new household reaches
 the first campfire in one sitting, sees the festival named, and wants
 tomorrow's road.
 
-**A small title card** (evolving pillar 1, not breaking it): returning
-players get one warm card — "Continue the journey" (default, one tap)
-and "The songbook" (pick a song to learn again). A brand-new player has
-nothing to choose and goes straight to the road; playable-in-5-seconds
-holds either way.
+**A sign at the roadside** (run 438; it replaced a small title card): somebody
+coming back finds the road ready to play and a sign with its name, one new
+thing and the way to the festival. Coming back costs no tap. A brand-new player
+gets the road's name in one line instead.
 
 ## The road home (v0.9 direction, human-set, 2026-07-31)
 
@@ -1689,3 +1688,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   screen, and in the app a light tick on each note hit. No tick on a miss, no
   separate haptics setting (the phone's own is obeyed), and no vibration in a
   browser. NOTHING CUT.
+- 2026-12-24 (run 438) — Coming back opens on the road, not on a menu. CUT: the
+  title card, the coin line on a new day, and the fire's one fixed welcome (a
+  small find in the case instead, a different one each day). MOVED: the second
+  bookmark and the picture quality, to the back of the songbook. The other
+  bookmark is also on the sign when it holds a journey.

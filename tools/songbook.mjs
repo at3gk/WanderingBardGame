@@ -83,12 +83,18 @@ try {
   const b = await road();
   check(b.open, 'it stays open for a slow reader');
   check(b.s - a.s < 0.05 && b.misses === a.misses && b.held > 0, `nothing goes by meanwhile (${(b.s - a.s).toFixed(2)} m, ${b.misses - a.misses} missed)`);
-  await press('Turn the page');
-  const second = await read();
-  readable(second, 'second page');
-  await shot('second');
-  await press('Turn the page');
-  check((await read())[0].text === first[0].text, 'turning again comes back to the first page');
+  let pages = 1;
+  const seen = first.map((r) => r.text);
+  for (await press('Turn the page'); pages < 9; await press('Turn the page')) {
+    const rows = await read();
+    if (rows[0].text === first[0].text) break;
+    pages += 1;
+    readable(rows, `page ${pages}`);
+    await shot(`page-${pages}`);
+    seen.push(...rows.map((r) => r.text));
+  }
+  check(pages > 1 && pages < 9, `turning the page comes round to the first again (${pages} pages)`);
+  check(seen.some((t) => t.startsWith('Picture quality')), 'the picture setting is in there');
 
   await page.touchscreen.tap(VW * 0.5, 6);
   await wait(300);

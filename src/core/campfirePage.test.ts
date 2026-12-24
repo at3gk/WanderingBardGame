@@ -3,7 +3,8 @@ import {
   FESTIVAL_LEGS,
   PAGE_MOMENTS_MAX,
   WELCOME_KIND,
-  WELCOME_LINE,
+  WELCOME_LINES,
+  welcomeLine,
   campfirePage,
   festivalLine,
   fireOffer,
@@ -188,13 +189,13 @@ describe('campfirePage — the welcome back', () => {
   it('opens the page with a welcome when the day began with a coming back', () => {
     const page = campfirePage(returnedToFire(3, ['a fine tune by the bridge']));
     expect(page.moments[0].kind).toBe(WELCOME_KIND);
-    expect(page.moments[0].text).toBe(WELCOME_LINE);
+    expect(page.moments[0].text).toBe(welcomeLine(DAY));
   });
 
   it('says nothing of the sort on an ordinary day', () => {
     const page = campfirePage(atFire(3, ['a fine tune by the bridge']));
     expect(page.moments.some((m) => m.kind === WELCOME_KIND)).toBe(false);
-    expect(page.moments.some((m) => m.text === WELCOME_LINE)).toBe(false);
+    expect(page.moments.some((m) => WELCOME_LINES.includes(m.text))).toBe(false);
   });
 
   it('still welcomes after a full day, when the dawn line has scrolled off the page', () => {
@@ -204,7 +205,7 @@ describe('campfirePage — the welcome back', () => {
     // only ever appear on days too quiet to have one.
     const lines = Array.from({ length: PAGE_MOMENTS_MAX + 4 }, (_, i) => `moment ${i}`);
     const page = campfirePage(returnedToFire(3, lines));
-    expect(page.moments[0].text).toBe(WELCOME_LINE);
+    expect(page.moments[0].text).toBe(welcomeLine(DAY));
     expect(page.moments.some((m) => m.text.startsWith('You were away'))).toBe(false);
   });
 
@@ -225,8 +226,7 @@ describe('campfirePage — the welcome back', () => {
     // list: absence becomes story, never debt. The boot line may still say
     // how long the case stood open (it is describing the case); the fire's
     // hello may not, because a welcome that measures is a ledger.
-    for (const fires of [1, 3, FESTIVAL_LEGS]) {
-      const welcome = campfirePage(returnedToFire(fires, ['a fine tune'])).moments[0].text;
+    for (const welcome of WELCOME_LINES) {
       expect(welcome).not.toMatch(/\d/);
       expect(welcome).not.toMatch(/\bday\b|\bdays\b|\bweek|\bmonth|since|\bago\b|streak/i);
     }
@@ -234,18 +234,21 @@ describe('campfirePage — the welcome back', () => {
 
   it('never reads as debt, guilt, or a verdict', () => {
     const banned =
-      /\bfail|\blose|\blost\b|\bwrong\b|\bmiss(ed|ing)?\b|streak|score|you were gone|finally|at last|owe|catch up|behind/i;
-    expect(WELCOME_LINE).not.toMatch(banned);
+      /\bfail|\blose|\blost\b|\bwrong\b|\bmiss(ed|ing)?\b|streak|score|you were gone|finally|at last|\bowe|catch up|behind/i;
+    for (const line of WELCOME_LINES) expect(line).not.toMatch(banned);
     const page = campfirePage(returnedToFire(4, ['a fine tune']));
     expect(page.title).not.toMatch(banned);
     expect(page.festival).not.toMatch(banned);
   });
 
-  it('is one line, and not the title card’s line said twice', () => {
-    expect(WELCOME_LINE.split('\n')).toHaveLength(1);
-    // Hud.ts's boot card already says this; the fire is a different voice
-    // hours later, so it may share the sentiment and none of the words.
-    expect(WELCOME_LINE).not.toContain('kept your place');
+  it('is short, and never the same on two walks of the same week', () => {
+    for (const line of WELCOME_LINES) expect(line.split(' ').length, line).toBeLessThanOrEqual(12);
+    const start = Date.UTC(2026, 11, 28);
+    const week = Array.from({ length: 7 }, (_, i) =>
+      welcomeLine(new Date(start + i * 86_400_000).toISOString().slice(0, 10)),
+    );
+    expect(new Set(week).size).toBe(7);
+    expect(WELCOME_LINES).toContain(welcomeLine('not a day'));
   });
 });
 

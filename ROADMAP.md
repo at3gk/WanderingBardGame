@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M15 | return | **Day two.** Open the app on a second and a tenth day. The welcome should take one tap and show what is new on this road. Cut anything that repeats. |
 | M14 | art, sound | **The lute on a phone speaker.** Phone speakers drop the low end. Check the mix with the bass removed, and make the player's own note the clearest thing heard. |
 | M11 | mobile | **The practice staff's own buttons.** The songbook and the case are done (run 435). Give practice the same: 48 px, 17 px type, in the lower half, clear of the staff. |
 | M12 | performance | **Cool and steady for 20 minutes.** Frame-rate cap, less work while resting or paused, a sensible default tier for mid-range Android. Tune to the human's report from a real phone once there is one. |

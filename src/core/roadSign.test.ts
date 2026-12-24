@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { wordCount } from '../ui/readingHold';
+import { createJourney, FESTIVAL_LEGS, type JourneyState } from './journey';
+import { biomeAt, generateRoad } from './road';
+import { roadName } from './roadName';
+import { countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newTuneOn, roadSign } from './roadSign';
+import { dailySeed } from './rng';
+import { rotationPass, songForPass } from './songChoice';
+import { SONGS } from './songs';
+
+const START = Date.UTC(2026, 11, 24);
+const roadOf = (day: number) => {
+  const date = new Date(START + day * 86_400_000);
+  return generateRoad(dailySeed(date), date.toISOString().slice(0, 10));
+};
+const bard = (patch: Partial<JourneyState>): JourneyState => ({ ...createJourney('2026-12-24', 640), ...patch });
+const ALL = Object.fromEntries(SONGS.map((s) => [s.id, 3]));
+
+describe('the road sign (M15)', () => {
+  it('promises only a new tune that this road will play', () => {
+    for (let day = 0; day < 40; day++) {
+      const road = roadOf(day);
+      const campfires = 1 + (day % 12);
+      const played: string[] = [];
+      let from = 0;
+      road.stops.forEach((stop, passed) => {
+        played.push(songForPass(null, biomeAt(road, from), rotationPass(campfires, passed)).title);
+        from = stop.s;
+      });
+      expect(newTuneOn(road, campfires, null, {})).toBe(played[0]);
+      const { [SONGS.find((s) => s.title === played[played.length - 1])!.id]: _, ...walks } = ALL;
+      expect(played).toContain(newTuneOn(road, campfires, null, walks));
+      expect(newTuneOn(road, campfires, null, ALL)).toBeNull();
+    }
+  });
+
+  it('names the road, and says one short thing that is true today', () => {
+    for (let day = 0; day < 40; day++) {
+      const road = roadOf(day);
+      for (const walks of [{}, ALL]) {
+        const sign = roadSign(bard({ totalMetres: 900, campfires: 2 }), road, walks, true);
+        expect(sign.name).toBe(roadName(road.seed));
+        expect(wordCount(sign.line), sign.line).toBeLessThanOrEqual(10);
+        if (walks === ALL) for (const word of countryOf(road)) expect(sign.line.toLowerCase()).toContain(word);
+        else expect(sign.tune).toBe(true);
+      }
+    }
+  });
+
+  it('differs between two walks of the same week, even with nothing new to learn', () => {
+    for (let day = 0; day < 40; day++) {
+      const say = (d: number) => {
+        const sign = roadSign(bard({ totalMetres: 900, campfires: 5 }), roadOf(d), ALL, true);
+        return `${sign.name}|${sign.line}`;
+      };
+      expect(say(day)).not.toBe(say(day + 2));
+    }
+  });
+
+  it('knows a walk half done, a fresh page and the last fire', () => {
+    const road = roadOf(0);
+    expect(roadSign(bard({ totalMetres: 300, s: 300 }), road, {}, false).line).toBe(KEPT_LINE);
+    expect(roadSign(bard({}), road, {}, true).line).toBe(FRESH_LINE);
+    const last = bard({ totalMetres: 8000, campfires: FESTIVAL_LEGS - 1 });
+    expect(roadSign(last, road, {}, true).line).toBe(FESTIVAL_TONIGHT_LINE);
+  });
+
+  it('draws the fires from the first one until the festival, and never more than there are', () => {
+    const road = roadOf(0);
+    expect(roadSign(bard({ totalMetres: 300 }), road, {}, true).fires).toBeUndefined();
+    expect(roadSign(bard({ totalMetres: 300, campfires: 4 }), road, {}, true).fires).toEqual({ lit: 4, total: 13 });
+    expect(roadSign(bard({ totalMetres: 300, campfires: 40 }), road, {}, true).fires?.lit).toBe(13);
+    expect(roadSign(bard({ totalMetres: 300, campfires: 14, festivals: 1 }), road, {}, true).fires).toBeUndefined();
+  });
+
+  it('never measures the time away or what was missed', () => {
+    for (const line of [KEPT_LINE, FRESH_LINE, FESTIVAL_TONIGHT_LINE]) {
+      expect(line).not.toMatch(/\d|day|week|away|miss|last|streak|finally/i);
+    }
+  });
+});

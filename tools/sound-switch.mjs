@@ -89,8 +89,8 @@ try {
 
   await open();
   await wait(1200);
-  await shot('title');
-  await flip(); // on, over the title card, as the very first tap
+  await shot('sign');
+  await flip(); // on, under the road sign, as the very first tap
   check((await read()).ctx === 'running', 'turned on by the first tap of a visit');
   await flip(); // and off again
   await open();

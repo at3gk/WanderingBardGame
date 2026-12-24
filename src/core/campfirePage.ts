@@ -22,6 +22,7 @@ import { FESTIVAL_LEGS, legsToFestival, type JourneyState, type PeekedJournal } 
 import { nextDayKey, legSeed } from './rng';
 import { generateRoad } from './road';
 import { roadName } from './roadName';
+import { andList, countryOf } from './roadSign';
 
 export interface CampfirePageLine {
   text: string;
@@ -97,25 +98,35 @@ export const PAGE_TUNES_MAX = 3;
 const QUIET_LINE = 'A quiet road, walked the whole way.';
 
 /**
- * The welcome — tonight's page opening on a day that began with a coming
- * back (retention-design.md, recommendation 5: absence becomes story, not
- * debt).
+ * The welcome: tonight's page opens with what was found in the case, on a day
+ * that began with a coming back (retention-design.md, recommendation 5:
+ * absence becomes story, not debt). One sentence said this every night until
+ * run 438, and for somebody who walks one road a visit that is every page. So
+ * there are a few, a different one each day.
  *
- * The title card already says "The road kept your place." at boot; this is
- * its campfire sibling, said hours later by the fire rather than the road,
- * so it deliberately shares none of that sentence's words. What it says is
- * that the playing carried on without anybody watching and that the company
- * is welcome — which is true, and is the entire emotional content the
- * feature is allowed to have.
- *
- * What it must never do is measure. There is no number here and no input
- * that could become one: the composer knows only *that* the day held a
- * coming-back, never how long the away was. No "you were gone", no
- * "finally", no counting of days kept or missed — the absence cost nothing,
- * so the line owes nothing back.
+ * None may measure. The composer knows only *that* the day held a coming back,
+ * never how long the away was.
  */
-export const WELCOME_LINE =
-  'The fire is glad of the company — there was noodling at the roadside all the while, and the tunes kept warm.';
+export const WELCOME_LINES: readonly string[] = [
+  'Someone left a pressed flower in your case while you were away.',
+  'A child had sorted the coins in your case by size.',
+  'There was a button in your case, shiny side up.',
+  'Somebody left half a biscuit in your case, neatly wrapped.',
+  'A wren had been sitting on the edge of your case.',
+  'Someone tucked a small drawing of you into your case.',
+  'A snail had got as far as the handle of your case.',
+  'Someone hummed your tune going past, and left you a coin.',
+  'There was a very good stick lying beside your case.',
+  'A cat had slept in your case, and left it warm.',
+  'Somebody left a ribbon in your case, the colour of your coat.',
+];
+
+/** The welcome for this day. Counted in days, so no two in a row are the same. */
+export function welcomeLine(dayKey: string): string {
+  const day = Math.floor(Date.parse(dayKey) / 86_400_000);
+  const n = WELCOME_LINES.length;
+  return WELCOME_LINES[Number.isFinite(day) ? ((day % n) + n) % n : 0];
+}
 
 /** The mark a welcome moment carries, so a caller can tell it from a lived one. */
 export const WELCOME_KIND = 'welcome';
@@ -188,22 +199,11 @@ export function festivalLine(state: JourneyState): string {
   return `The Festival of the Long Road: ${words(remaining)} campfires on.`;
 }
 
-function list(items: readonly string[]): string {
-  if (items.length < 2) return items[0] ?? '';
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
-
 /** What was played today, by title. Undefined when nothing was. */
 export function playedLine(titles: readonly string[]): string | undefined {
-  const named = list(titles.slice(-PAGE_TUNES_MAX));
+  const named = andList(titles.slice(-PAGE_TUNES_MAX));
   return named ? `You played ${named}.` : undefined;
 }
-
-const COUNTRY: Readonly<Record<string, string>> = {
-  village: 'village',
-  forest: 'forest',
-  riverside: 'river',
-};
 
 /**
  * Tomorrow's road, read off its real seed like the skyline behind the fire
@@ -214,14 +214,10 @@ export function tomorrowLine(todayKey: string): string | undefined {
   const key = nextDayKey(todayKey);
   if (key === todayKey) return undefined;
   const road = generateRoad(legSeed(key, 0), key);
-  const country: string[] = [];
-  for (const band of road.bands) {
-    const word = COUNTRY[band.biomeId];
-    if (word && !country.includes(word)) country.push(word);
-  }
+  const country = countryOf(road);
   const name = roadName(road.seed);
   return country.length > 0
-    ? `Tomorrow's road is ${name}: ${list(country)}.`
+    ? `Tomorrow's road is ${name}: ${andList(country)}.`
     : `Tomorrow's road is ${name}.`;
 }
 
@@ -282,7 +278,7 @@ export function campfirePage(
   // Under the sky the return happened under, which is the dawn one — the
   // fire says hello about the morning, then reads the day it opened.
   const moments: CampfirePageLine[] = returned
-    ? [{ text: WELCOME_LINE, dayFraction: returned.dayFraction, kind: WELCOME_KIND }, ...lived]
+    ? [{ text: welcomeLine(state.dayKey), dayFraction: returned.dayFraction, kind: WELCOME_KIND }, ...lived]
     : lived;
 
   const page: CampfirePage = {

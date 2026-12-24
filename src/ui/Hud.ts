@@ -22,6 +22,8 @@
  * Nothing in this file computes a coordinate.
  */
 
+import type { RoadSign } from '../core/roadSign';
+import { RoadSignBoard, type SignDoor } from './roadSign';
 import { MEMENTO_KIND } from '../core/encounters';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
@@ -178,7 +180,7 @@ export const BOOK_FACE =
   "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif";
 
 /** Ink. Cream, the game's notation colour, at two strengths. */
-const INK = '#f0e2c6';
+export const INK = '#f0e2c6';
 // 0.72 for two waves of critique; both read the corner labels as
 // low-contrast against bright ground. The wash behind them arrived in the
 // same pass as this lift, so the softness the alpha was buying (labels that
@@ -284,7 +286,7 @@ export class Hud {
 
   /**
    * The sound switch (M9). It hangs on the host rather than in `root`, above
-   * the title card and the practice staff: there is no screen in this game on
+   * the menus and the practice staff: there is no screen in this game on
    * which a parent may not want it quiet.
    */
   private readonly soundBox: HTMLElement;
@@ -318,12 +320,14 @@ export class Hud {
   private freePlayLabel: string = MAKE_A_SONG_LABEL;
   private importMidiCb: (() => void) | null = null;
   private letGoCb: ((id: string) => void) | null = null;
+  private setupDoors: () => readonly SignDoor[] = () => [];
   /** The Your songs row currently asking "let … go?", and when it asked (performance.now ms). */
   private letGoAsk: { id: string; at: number } | null = null;
 
   /** Seconds of brightness left on each piece. */
   private coinsAttention = 0;
   private readonly journal = new JournalSlot();
+  private sign: RoadSignBoard | null = null;
   /** Last sky colour the wash was built from, quantised. See `setTone`. */
   private toneKey = -1;
 
@@ -704,6 +708,11 @@ export class Hud {
     this.letGoCb = handler;
   }
 
+  /** The rows at the very back of the songbook: whose book it is, and the picture. */
+  setSetupDoors(doors: () => readonly SignDoor[]): void {
+    this.setupDoors = doors;
+  }
+
   /** Whether tonight's page is open. The stage re-opens it on a tap at the fire. */
   get isPageOpen(): boolean {
     return this.pageShown;
@@ -895,7 +904,7 @@ export class Hud {
     this.soundBox.style.opacity = on ? '0.55' : '1';
   }
 
-  /** Open the songbook as if its corner had been tapped. For the title card's second door. */
+  /** Open the songbook as if its corner had been tapped. */
   openBook(): void {
     this.openMenu('book');
   }
@@ -911,7 +920,7 @@ export class Hud {
   }
 
   /**
-   * A quiet sheet in the title card's family: a veil, a heading, optional
+   * A quiet sheet: a veil, a heading, optional
    * body lines, and doors. Tap on the veil (outside any door) dismisses.
    * Serves the post-festival choice and Book Two's invitation — the two
    * moments the game asks a question instead of taking a tap.
@@ -1040,181 +1049,27 @@ export class Hud {
   }
 
   /**
-   * The title card (DESIGN.md, "A small title card"): one warm sheet for a
-   * returning player — continue with a tap anywhere, or step into the
-   * songbook. A brand-new player never sees it, and the game is loading
-   * and live underneath it the whole time, so playable-in-five-seconds
-   * holds either way: the card costs exactly one tap.
+   * The sign at the side of the road for somebody coming back (M15). It covers
+   * nothing that is tapped: the next tap plays the waiting note and puts it
+   * away, so coming back costs no tap at all.
    */
-  showTitleCard(
-    onSongbook: () => void,
-    /**
-     * The other bench cushion (task 157): a third, quietest door that
-     * switches bookmarks. Label is the card's business only — the ethics
-     * rule is pages-not-progress, so it never says anything about how far
-     * either bookmark has walked.
-     */
-    bookmarkDoor?: { label: string; open: () => void },
-    /** True when THIS bookmark has never walked — the card greets a fresh page. */
-    fresh = false,
-    /**
-     * The hand-picked quality toggle (task 192 piece 2, mobile-friendly.md
-     * recommendation 6): a device-level door, not a bookmark one, so it
-     * shows every time regardless of `fresh`. One tap cycles Auto → Low →
-     * Medium → High → Auto and reloads — the only way a boot-time tier
-     * decision can actually be re-applied — so a playtest iPad can walk
-     * this door until the picture looks right, with no dev tools.
-     */
-    qualityDoor?: { label: string; cycle: () => void },
-  ): void {
-    const veil = element('div', {
-      position: 'fixed',
-      inset: '0',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: '10px',
-      // The game's own dark plum, deep enough to read as a book cover but
-      // thin enough that the dawn road glows through — the card should
-      // feel like a bookmark lifted, not a menu.
-      background:
-        'radial-gradient(120% 90% at 50% 40%, rgba(26, 22, 33, 0.62) 0%, rgba(26, 22, 33, 0.88) 100%)',
-      pointerEvents: 'auto',
-      cursor: 'pointer',
-      opacity: '0',
-      transition: 'opacity 600ms ease',
-      zIndex: '4',
-      font: `400 17px/1.5 ${BOOK_FACE}`,
-      textAlign: 'center',
-    });
+  showSign(sign: RoadSign, door?: SignDoor): void {
+    this.sign?.putAway();
+    this.sign = new RoadSignBoard(this.root, sign, door);
+    this.sign.layout(this.chrome);
+    // Told now, so the words about it need not be.
+    this.coinsAttention = ATTENTION_SEC * 2;
+    this.applyOpacity();
+  }
 
-    const shadow = '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 14px rgba(20, 14, 18, 0.7)';
-    const rows: HTMLElement[] = [];
+  /** The sign has been read, or something else needs its place. */
+  putSignAway(): void {
+    this.sign?.putAway();
+    this.sign = null;
+  }
 
-    const title = element('div', {
-      fontSize: '34px',
-      letterSpacing: '0.04em',
-      color: INK,
-      textShadow: shadow,
-    });
-    title.textContent = 'The Wandering Bard';
-    rows.push(title);
-
-    const sub = element('div', {
-      fontStyle: 'italic',
-      color: INK_SOFT,
-      textShadow: shadow,
-      marginBottom: '26px',
-    });
-    sub.textContent = fresh ? 'A fresh page on the same bench.' : 'The road kept your place.';
-    rows.push(sub);
-
-    const doorStyle = {
-      fontStyle: 'italic',
-      color: INK,
-      textShadow: shadow,
-      padding: '12px 26px',
-      cursor: 'pointer',
-    } as const;
-
-    const go = element('div', { ...doorStyle, fontSize: '21px' });
-    go.textContent = fresh ? 'Begin the walk' : 'Continue the journey';
-    rows.push(go);
-
-    const book = element('div', { ...doorStyle, fontSize: '16px', color: INK_SOFT });
-    book.textContent = 'The songbook';
-    rows.push(book);
-
-    // The quietest door, last: the other bookmark. It reads a step
-    // smaller and softer than the songbook because it is the door taken
-    // least often — but it must exist HERE, because a fresh second
-    // bookmark has no other surface at all.
-    const bookmark = bookmarkDoor
-      ? element('div', { ...doorStyle, fontSize: '14px', color: INK_SOFT })
-      : null;
-    if (bookmark && bookmarkDoor) {
-      bookmark.textContent = bookmarkDoor.label;
-      rows.push(bookmark);
-    }
-
-    // Quieter still: a picture-quality toggle is a settings knob, not a
-    // door into the world, and reads that way — smallest text on the card.
-    const quality = qualityDoor
-      ? element('div', { ...doorStyle, fontSize: '13px', color: INK_SOFT, opacity: '0.85' })
-      : null;
-    if (quality && qualityDoor) {
-      quality.textContent = qualityDoor.label;
-      rows.push(quality);
-    }
-
-    const dismiss = () => {
-      veil.style.opacity = '0';
-      veil.style.pointerEvents = 'none';
-      window.setTimeout(() => veil.remove(), 700);
-    };
-    // The whole sheet is the default door — one tap, anywhere.
-    veil.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      dismiss();
-    });
-    book.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      dismiss();
-      onSongbook();
-    });
-    if (bookmark && bookmarkDoor) {
-      bookmark.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        // No dismiss: the switch reloads the page, and a veil that
-        // lifted first would flash the wrong bookmark's road.
-        bookmarkDoor.open();
-      });
-    }
-    if (quality && qualityDoor) {
-      quality.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        // No dismiss, same reasoning as the bookmark door: the new tier
-        // only takes hold on the reload cycling triggers.
-        qualityDoor.cycle();
-      });
-    }
-
-    // Keyboard/screen-reader reach (task 195 piece 2b): the same
-    // role="button"/tabIndex/keydown treatment piece 1 gave the two
-    // corners and piece 2a gave the case/book rows, reused as-is —
-    // every door here is interactive for as long as the card exists at
-    // all, so `initiallyOpen` (bindRowActivation's own name for "start
-    // tabbable") is always `true`, unlike a case/book row's stack-tied
-    // state.
-    bindRowActivation(go, true, () => dismiss());
-    bindRowActivation(book, true, () => {
-      dismiss();
-      onSongbook();
-    });
-    if (bookmark && bookmarkDoor) {
-      bindRowActivation(bookmark, true, () => bookmarkDoor.open());
-    }
-    if (quality && qualityDoor) {
-      bindRowActivation(quality, true, () => qualityDoor.cycle());
-    }
-
-    for (const [i, row] of rows.entries()) {
-      row.style.opacity = '0';
-      row.style.transition = 'opacity 800ms ease';
-      row.style.transitionDelay = `${200 + i * 260}ms`;
-      veil.appendChild(row);
-    }
-    this.root.appendChild(veil);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        veil.style.opacity = '1';
-        for (const row of rows) row.style.opacity = '1';
-      }),
-    );
+  get isSignUp(): boolean {
+    return this.sign !== null;
   }
 
   /** Puts away the sheet that is up, if one is. */
@@ -1222,8 +1077,7 @@ export class Hud {
 
   /**
    * Close whatever is open on top, one thing per call; false when nothing is.
-   * The phone's back button (M6). The title card does not count: it is the
-   * front door, and back from there leaves.
+   * The phone's back button (M6). The road sign does not count: it blocks nothing.
    */
   closeTop(): boolean {
     if (this.dismissSheet) this.dismissSheet();
@@ -1347,6 +1201,7 @@ export class Hud {
   }
 
   private showJournalLine(line: string): void {
+    this.putSignAway();
     this.journalLine.textContent = line;
     this.journalBox.style.opacity = '1';
   }
@@ -1449,6 +1304,7 @@ export class Hud {
     // but the one line of prose the game speaks is read at arm's length.
     this.journalLine.style.fontSize = `${Math.round(17 * (this.chrome.compact ? 0.94 : 1))}px`;
     this.menuPage.layout(this.chrome);
+    this.sign?.layout(this.chrome);
     this.layoutPage();
     this.applyOpacity();
   }
@@ -1507,6 +1363,7 @@ export class Hud {
   private openMenu(which: 'case' | 'book'): void {
     if (which === 'book' ? !this.bookPickable() : !this.pickable()) return;
     const already = this.menu !== null;
+    this.putSignAway();
     this.menu = which;
     this.letGoAsk = null;
     this.drawMenu(true);
@@ -1579,13 +1436,15 @@ export class Hud {
       });
       return row;
     };
-    return orderBookRows<HTMLElement>(
+    const rows = orderBookRows<HTMLElement>(
       wander,
       this.songEntries.map((entry) => this.songRow(entry)),
       door(this.freePlayLabel, this.freePlayCb),
       door(IMPORT_SONG_LABEL, this.importMidiCb),
       this.pinnedSongId !== null && this.freePlayLabel === PRACTISE_LABEL,
     );
+    for (const setup of this.setupDoors()) rows.push(door(setup.label, setup.open)!);
+    return rows;
   }
 
   private takeSong(id: string | null): void {
@@ -1813,10 +1672,8 @@ function rowButton(text: string, label: string, act: () => void): HTMLElement {
  * case/book rows are rebuilt from scratch on every `buildCase`/`buildBook`
  * call, always with the box's current open state already decided by then
  * (`setCaseOpen`/`setBookOpen` keep it in sync afterwards, the same way
- * `applyPickable` already does for the corners themselves). A veil door
- * (the title card's `go`/`book`/bookmark/quality rows, piece 2b) has no
- * such stack to track — it exists only while the veil does — so it always
- * passes `true`.
+ * `applyPickable` already does for the corners themselves). A door on
+ * a sheet or a sign exists only while that does, so it always passes `true`.
  */
 export function bindRowActivation(row: HTMLElement, initiallyOpen: boolean, activate: () => void): void {
   row.setAttribute('role', 'button');
@@ -1833,7 +1690,7 @@ export function bindRowActivation(row: HTMLElement, initiallyOpen: boolean, acti
  * the ones already sat at lit, and the festival's flag at the end. Distance
  * only. No fire ever goes out, so there is nothing here to keep up.
  */
-function fireRow(lit: number, total: number): SVGSVGElement {
+export function fireRow(lit: number, total: number): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const step = 18;
   const svg = document.createElementNS(ns, 'svg');
@@ -1860,7 +1717,7 @@ function fireRow(lit: number, total: number): SVGSVGElement {
 }
 
 /** A short staff with a note on it: what the offer is, for someone who can't read the words. */
-function lineGlyph(): SVGSVGElement {
+export function lineGlyph(): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 26 22');

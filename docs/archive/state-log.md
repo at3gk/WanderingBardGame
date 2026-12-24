@@ -1,4 +1,4 @@
-# STATE log, runs 1-434 (archive)
+# STATE log, runs 1-435 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,19 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 435** (2026-12-24, area: mobile features). **M11: menus for a thumb.** The
+songbook and the instrument case were 13 px italics over the moving road, gone
+after 7 s, and the notes ran on underneath. Both are now a cream page standing on
+the bottom row: 48 px rows, 17 px type, no title cut off at 360 wide, the current
+choice marked, Close and "Turn the page" at the foot. *Why the tune waits:* a page
+that hides the staff must not cost notes. *Why marks, not names, in the corners:*
+a book and a lute are known without reading, and the road got back most of
+its bottom row. *Cut:* the word "Wandering", the self-closing timer, the sky-coloured
+washes. *Also:* a key pressed on a button no longer plays a note as well.
+*Checked:* `songbook.mjs` at 360x740, 390x844 and 844x390; camp, sound,
+interruption, fire-line and walk-on checks. *Not known:* whether a child sees
+that the small book is theirs to open.
 
 **Run 434** (2026-12-23, area: learning). **Review, and M8: the fire asks for one
 line.** Beside "Walk on" there is now "Find the tune", with a small staff on it.
