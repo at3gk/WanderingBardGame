@@ -184,8 +184,7 @@ import {
 import {
   ENCOUNTER_HOLD_SEC,
   encounterHoldSec,
-  encounterLine,
-  giftSentence,
+  encounterEntry,
   leavesMemento,
   MEMENTO_KIND,
   resolveAsk,
@@ -208,6 +207,7 @@ import { campfirePage, fireOffer, UNLOCK_KIND,
 import { postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
 import { roadSign } from '../core/roadSign';
+import { giftShown } from '../core/gifts';
 import { askedByName, encounter, readingOf, supportFor } from '../core/scaffold';
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
@@ -315,6 +315,15 @@ const BUSK_THANKS_AFTER_MS = 500;
 const BUSK_THANKS_SEC = 3;
 /** Taps meant for the tune's last notes must not cut the thanks off unseen. */
 const BUSK_THANKS_GUARD_SEC = 0.8;
+
+/**
+ * The same at a meeting or a view, which arrive in the middle of a tune: the
+ * next tap was meant for a note, and used to send the bard past whoever he had
+ * met within half a second, unseen (run 441). Long enough for the camera's turn.
+ */
+const STOP_GUARD_SEC = 1.4;
+/** And with a gift, until the gift has been on show for a moment. */
+const GIFT_GUARD_SEC = 2.4;
 
 /** How long the road holds on a vista or on somebody met, unless tapped. */
 const VISTA_HOLD_SEC = 6;
@@ -466,7 +475,7 @@ export class RoadStage implements Stage {
   private tuneBeatsPerBar = 4;
   private buskEndMs = 0;
   /** Seconds a tap is still taken for a late note (see `finishBusk`). */
-  private thanksGuardSec = 0;
+  private holdGuardSec = 0;
   private hushApplause: (() => void) | null = null;
   /** Simulation-clock fallback for the tune, used before audio exists. */
   private tuneSimMs = 0;
@@ -990,7 +999,7 @@ export class RoadStage implements Stage {
     // background) whenever `placeMeeting` next repositioned it.
     this.updateCreature(dt);
 
-    if (this.thanksGuardSec > 0) this.thanksGuardSec -= dt;
+    if (this.holdGuardSec > 0) this.holdGuardSec -= dt;
     // Not behind an open menu: the walk would start where nobody can see it.
     if (this.holdSec > 0 && !this.hud.isMenuOpen) {
       this.holdSec -= dt;
@@ -1079,6 +1088,7 @@ export class RoadStage implements Stage {
         this.walking = false;
         this.rig.setMood('vista', 1.8);
         this.holdSec = VISTA_HOLD_SEC;
+        this.holdGuardSec = STOP_GUARD_SEC;
         break;
       default:
         this.setPhase('encounter');
@@ -1298,7 +1308,7 @@ export class RoadStage implements Stage {
     // A held moment answers first: while the road is holding on a vista or
     // on somebody met there is no tune running, and the tap means "walk on".
     if (this.holdSec > 0) {
-      if (this.thanksGuardSec <= 0) this.resume();
+      if (this.holdGuardSec <= 0) this.resume();
       return;
     }
     // Arriving, the thumb is still playing. Its last taps must not start the
@@ -1728,7 +1738,7 @@ export class RoadStage implements Stage {
     this.bard.setPose('walking', 0.5);
     this.hud.setCoins(this.journey.coins);
     this.holdSec = readingHoldSec(said, BUSK_THANKS_SEC);
-    this.thanksGuardSec = BUSK_THANKS_GUARD_SEC;
+    this.holdGuardSec = BUSK_THANKS_GUARD_SEC;
     this.hud.say(said, this.holdSec);
     if (this.ctx && this.master) {
       const seed = this.currentStop ? this.currentStop.seed : this.road.seed;
@@ -1751,7 +1761,7 @@ export class RoadStage implements Stage {
     for (const slot of this.listenerSlots) slot.person.setCheer(0);
     this.hushApplause?.();
     this.hushApplause = null;
-    this.thanksGuardSec = 0;
+    this.holdGuardSec = 0;
     this.buskCrowd = null;
     this.listenerSlots.length = 0;
     // The band plays on. The walk picks the tune straight back up, and the
@@ -2455,9 +2465,9 @@ export class RoadStage implements Stage {
       { exclude: this.metToday },
     );
     this.metToday.push(roll.def.id);
-    // Sometimes the traveller names the road — the day is shared and this is
-    // the one place anybody in it says so. See `encounterLine`.
-    const line = encounterLine(stop ? stop.seed : this.road.seed, roll, roadName(this.road.seed));
+    // The full telling is for the fire; it is also the one place anybody names
+    // the road the day is shared on. See `encounterLine`.
+    const line = encounterEntry(stop ? stop.seed : this.road.seed, roll, roadName(this.road.seed));
     this.journey = earn(this.journey, roll.coins, roll.delight);
     // A lovely meeting goes into the journal under its own kind, which is all
     // a memento is: the same line, marked, so tonight's page shows it pressed
@@ -2467,11 +2477,13 @@ export class RoadStage implements Stage {
       line,
     });
     this.hud.setCoins(this.journey.coins);
-    const said = roll.gift ? `${line} ${giftSentence(roll.gift)}` : line;
-    this.hud.say(said, ENCOUNTER_HOLD_SEC + 2);
-    // The stop lasts until the line is read (task 288): resuming clears the
-    // card, so a flat 7 s cut a long line — a gift's especially — short.
-    this.holdSec = encounterHoldSec(readingHoldSec(said, ENCOUNTER_HOLD_SEC));
+    // Here and now: a few words, and the gift as a picture (M22, run 441).
+    const gift = giftShown(roll.gift);
+    const words = gift ? `${roll.def.said} ${gift.name}` : roll.def.said;
+    this.holdSec = encounterHoldSec(readingHoldSec(words, ENCOUNTER_HOLD_SEC));
+    this.holdGuardSec = gift ? GIFT_GUARD_SEC : STOP_GUARD_SEC;
+    this.hud.say(roll.def.said, this.holdSec + 2);
+    if (gift) this.hud.showGift(gift);
     // Some travellers want something (v0.8 item 8). The request shows when
     // the walk resumes and its tune is in the air — see `startWalkingTune`
     // — and settles against that tune's first notes in `updateWalkTune`.

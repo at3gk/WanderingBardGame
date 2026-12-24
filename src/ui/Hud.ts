@@ -25,9 +25,10 @@
 import type { RoadSign } from '../core/roadSign';
 import { RoadSignBoard, type SignDoor } from './roadSign';
 import { MEMENTO_KIND } from '../core/encounters';
+import { giftToldIn, type GiftShown } from '../core/gifts';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
-import type { FireOffer } from '../core/campfirePage';
+import { UNLOCK_KIND, type FireOffer } from '../core/campfirePage';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
 import {
   campDoorBox,
@@ -39,6 +40,7 @@ import {
   tonightsPageBox,
 } from './hudLayout';
 import { menuHeading, MenuPage, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
+import { giftMark } from './giftMark';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
 /**
@@ -47,6 +49,9 @@ import { JournalSlot, type JournalChange } from './journalSlot';
  * page has started keeping score. It leads the line and says only "this one".
  */
 const MEMENTO_MARK = '✽';
+
+/** From the line coming up to the gift being held out. */
+const GIFT_DELAY_MS = 1100;
 
 /** Where the chrome rests when nothing has happened for a while. */
 const IDLE_OPACITY = 0.36;
@@ -266,6 +271,7 @@ export class Hud {
   private menuCb: ((open: boolean) => void) | null = null;
   private readonly journalBox: HTMLDivElement;
   private readonly journalLine: HTMLParagraphElement;
+  private giftBox: HTMLElement | null = null;
   private readonly pageBox: HTMLDivElement;
   /** The one button at the fire, at the foot of the screen (run 431). */
   private readonly campDoor: HTMLDivElement;
@@ -771,6 +777,7 @@ export class Hud {
         fontSize: '0.94em',
         color: pageInk(moment.dayFraction),
       });
+      if (moment.kind === UNLOCK_KIND) row.dataset.kept = 'found';
       // A memento is the same row with a small thing pressed at its edge —
       // the page's own ink, a shade faded, the way a kept flower is. It says
       // nothing about how many there are because there is nothing to count:
@@ -782,7 +789,14 @@ export class Hud {
           fontSize: '0.85em',
           opacity: '0.85',
         });
-        mark.textContent = MEMENTO_MARK;
+        // A gift is its own mark: the picture the road held up.
+        const gift = giftToldIn(moment.text);
+        if (gift) {
+          row.dataset.kept = 'gift';
+          const picture = giftMark(gift.picture, '1.9em');
+          picture.style.verticalAlign = 'middle';
+          mark.replaceChildren(picture);
+        } else mark.textContent = MEMENTO_MARK;
         row.prepend(mark);
       }
       return row;
@@ -1137,9 +1151,16 @@ export class Hud {
       const hide = (row: HTMLElement) => {
         if (!fits()) row.style.display = 'none';
       };
-      this.pageMoments.slice(0, -1).forEach(hide);
+      // Plain moments go first, then a gift with its picture (the one row of
+      // the day a child can read, M22), and what was found goes last.
+      const rank = (row: HTMLElement) => (row.dataset.kept === 'found' ? 2 : row.dataset.kept === 'gift' ? 1 : 0);
+      const inOrder = this.pageMoments.slice().sort((a, b) => rank(a) - rank(b));
+      inOrder.slice(0, -1).forEach(hide);
       if (!fits()) this.pageBox.style.fontSize = '15px';
-      [...this.pageMoments.slice(-1), ...rest].forEach(hide);
+      const last = inOrder.slice(-1);
+      // A gift or a find is worth more tonight than being told, again, that
+      // stopping is safe.
+      (last.some((row) => rank(row) > 0) ? [...rest, ...last] : [...last, ...rest]).forEach(hide);
     }
     this.pageAvoidUsed = this.pageAvoid;
   }
@@ -1190,6 +1211,50 @@ export class Hud {
     this.applyJournal(this.journal.sayAfter(line, holdSec));
   }
 
+  /**
+   * A gift, held up under the line that is on the card: the picture, and its
+   * short name. It belongs to that line and leaves with it.
+   */
+  showGift(gift: GiftShown): void {
+    this.dropGift();
+    const box = element('div', {
+      position: 'absolute',
+      top: '100%',
+      left: '50%',
+      width: '132px',
+      marginLeft: '-66px',
+      padding: '10px 0 12px',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      background: 'radial-gradient(50% 50% at 50% 50%, rgba(44, 30, 30, 0.78) 0%, rgba(44, 30, 30, 0.6) 55%, rgba(44, 30, 30, 0) 100%)',
+      fontStyle: 'italic',
+      fontWeight: '500',
+      fontSize: '15px',
+      lineHeight: '1.3',
+      textAlign: 'center',
+      textShadow: '0 1px 2px rgba(20, 14, 18, 0.85)',
+    });
+    box.append(giftMark(gift.picture, '64px'), document.createTextNode(gift.name));
+    this.journalBox.appendChild(box);
+    this.giftBox = box;
+    // After the camera has turned: first who, then what they gave.
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    box.animate?.(
+      [
+        { opacity: 0, transform: still ? 'none' : 'translateY(-14px) scale(0.6)' },
+        { opacity: 1, transform: still ? 'none' : 'translateY(2px) scale(1.06)', offset: 0.7 },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 520, delay: GIFT_DELAY_MS, easing: 'ease-out', fill: 'backwards' },
+    );
+  }
+
+  private dropGift(): void {
+    this.giftBox?.remove();
+    this.giftBox = null;
+  }
+
   /** Seconds the journal's current line has left (0 when the card is down). */
   get journalHoldLeft(): number {
     return this.journal.holdLeft;
@@ -1202,6 +1267,7 @@ export class Hud {
 
   private showJournalLine(line: string): void {
     this.putSignAway();
+    this.dropGift();
     this.journalLine.textContent = line;
     this.journalBox.style.opacity = '1';
   }

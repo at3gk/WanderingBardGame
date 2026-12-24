@@ -82,7 +82,7 @@ for (const [name, width, height] of SCREENS) {
 
   // Tapped once it has been seen.
   await page.evaluate((s) => window.__end(s), S);
-  await page.waitForFunction(() => window.bard.stage.thanksGuardSec <= 0, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.bard.stage.holdGuardSec <= 0, null, { timeout: 15000 });
   const tapped = await page.evaluate(() => {
     window.__tap();
     return window.bard.stage.journey.phase;

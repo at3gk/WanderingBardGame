@@ -863,6 +863,13 @@ outside 0.08-0.92 of the width. Run 386, before any fix: phone portrait
 leaves every meeting swinging left 0.19 -> 0.00 (0.6 s) before settling
 at ~0.55; tablet portrait dips to 0.21; landscape/desktop hold.
 
+## `meeting-gift.mjs`
+
+A meeting that gives something, on three phone screens (run 441): a tap still in
+rhythm does not walk past it, the gift's picture is in view under the line, the stop
+is short, a later tap walks on, and tonight's page draws the gift. `SEED=n` starts
+the search elsewhere for another gift; `SHOTS=<dir>` for pictures. About 30 s.
+
 ## `meeting-frame.mjs`
 
 Run 379's check for task 297: is whoever the bard meets in the frame?

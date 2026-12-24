@@ -326,4 +326,12 @@ describe('campfirePage — the evening in three things (run 431)', () => {
     expect(line).toMatch(/village|forest|river/);
     expect(campfirePage({ ...atFire(2), legIndex: 3 }).tomorrow).toBe(line);
   });
+
+  it('keeps the thing somebody gave, however much happened after (M22)', () => {
+    let j = createJourney(DAY, LENGTH);
+    const gift = 'A cat decides. You come away with a tuft of grey fur caught on your sleeve.';
+    j = recordEntry(j, { kind: MEMENTO_KIND, line: gift });
+    for (let i = 0; i < 9; i++) j = recordEntry(j, { kind: 'busk', line: `tune ${i}` });
+    expect(campfirePage(j).moments.map((m) => m.text)).toContain(gift);
+  });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BIOMES } from './biome';
-import { READING_CAP_SEC, readingHoldSec } from '../ui/readingHold';
+import { readingHoldSec } from '../ui/readingHold';
 import {
   ANY_BIOME,
   ASK_CHANCE,
@@ -42,6 +42,7 @@ import {
   rollAsk,
   rollEncounter,
 } from './encounters';
+import { giftShown } from './gifts';
 
 const BIOME_IDS = BIOMES.map((b) => b.id);
 const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'wondrous'];
@@ -244,6 +245,7 @@ describe('filtering', () => {
       rarity: 'common',
       name: 'x',
       line: 'x',
+      said: 'x',
       biomes: [ANY_BIOME],
       window: [0.9, 0.1],
     };
@@ -285,11 +287,12 @@ describe('the fallback ladder', () => {
       rarity: 'common',
       name: 'a',
       line: 'a',
+      said: 'x',
       biomes: ['village'],
       window: [0, 0.2],
     },
-    { id: 'b', kind: 'traveller', rarity: 'common', name: 'b', line: 'b', biomes: ['village'], window: [0.8, 1] },
-    { id: 'c', kind: 'creature', rarity: 'common', name: 'c', line: 'c', biomes: ['forest'] },
+    { id: 'b', kind: 'traveller', rarity: 'common', name: 'b', line: 'b', said: 'x', biomes: ['village'], window: [0.8, 1] },
+    { id: 'c', kind: 'creature', rarity: 'common', name: 'c', line: 'c', said: 'x', biomes: ['forest'] },
   ];
 
   it('takes the exact match when there is one', () => {
@@ -343,7 +346,7 @@ describe('the fallback ladder', () => {
     // the input by reference, and a caller that then sorted or pushed to it
     // would corrupt the table for the rest of the session.
     const tiny: EncounterDef[] = [
-      { id: 'z', kind: 'weather', rarity: 'common', name: 'z', line: 'z', biomes: ['village'] },
+      { id: 'z', kind: 'weather', rarity: 'common', name: 'z', line: 'z', said: 'x', biomes: ['village'] },
     ];
     expect(candidatesFor('village', 0.5, 'traveller', tiny)).not.toBe(tiny); // kind rung
     expect(candidatesFor('nowhere', 0.5, 'weather', tiny)).not.toBe(tiny); // biome rung
@@ -976,22 +979,21 @@ describe('encounterHoldSec (task 288)', () => {
   });
 
   it('follows a line that takes longer to read', () => {
-    expect(encounterHoldSec(11.5)).toBe(11.5);
+    expect(encounterHoldSec(6.2)).toBe(6.2);
   });
 
-  it('is capped with the reading hold\'s own cap', () => {
-    expect(ENCOUNTER_HOLD_CAP_SEC).toBe(READING_CAP_SEC);
+  it('is short: a meeting is a look and a few words, whoever it is and whatever they give (M22)', () => {
+    expect(ENCOUNTER_HOLD_CAP_SEC).toBeLessThanOrEqual(7);
     expect(encounterHoldSec(40)).toBe(ENCOUNTER_HOLD_CAP_SEC);
     expect(encounterHoldSec(Infinity)).toBe(ENCOUNTER_HOLD_SEC);
-  });
-
-  it('a short line stops for 7 s; the longest gifted line stops until it is read', () => {
-    const short = 'A heron watches you pass.';
-    expect(encounterHoldSec(readingHoldSec(short, ENCOUNTER_HOLD_SEC))).toBe(ENCOUNTER_HOLD_SEC);
-    const long = Array.from({ length: 48 }, () => 'word').join(' ');
-    const hold = encounterHoldSec(readingHoldSec(long, ENCOUNTER_HOLD_SEC));
-    expect(hold).toBeCloseTo(15.4, 5);
-    expect(hold).toBeGreaterThanOrEqual(readingHoldSec(long, 0));
+    for (const def of ENCOUNTERS) {
+      expect(encounterHoldSec(readingHoldSec(def.said, 0))).toBe(ENCOUNTER_HOLD_SEC);
+      for (const gift of giftsFor(def)) {
+        const words = `${def.said} ${giftShown(gift)?.name}`;
+        // Never cut off before it can be read.
+        expect(encounterHoldSec(readingHoldSec(words, 0))).toBeGreaterThanOrEqual(readingHoldSec(words, 0));
+      }
+    }
   });
 });
 

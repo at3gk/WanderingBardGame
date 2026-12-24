@@ -38,6 +38,16 @@ describe('words on the road', () => {
     }
   });
 
+  it('says a meeting in a glance, in the voice of the full telling (M22)', () => {
+    for (const { id, said, line } of ENCOUNTERS) {
+      expect(wordCount(said), id).toBeLessThanOrEqual(ROAD_LINE_WORDS);
+      expect(wordCount(said), id).toBeLessThan(wordCount(line));
+      expect(said, id).toMatch(/^[A-Z][^!]*\.$/);
+      expect(said, id).not.toMatch(/fail|lose|lost|wrong note|score/i);
+    }
+    expect(new Set(ENCOUNTERS.map((d) => d.said)).size).toBe(ENCOUNTERS.length);
+  });
+
   it('keeps every request, its ending, the welcome and the farewell short', () => {
     const lines = [letGoFarewell('Hush')];
     for (const def of ENCOUNTERS) {

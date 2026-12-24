@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **440**. Next first-time-player review: run **444**.
+Run counter: **441**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-438 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-439 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1779 tests; about 1.08 MB of JS.
+  practice, festival, Book Two. 1783 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -22,8 +22,8 @@ handoff" mean that log.
 
 ## Next
 
-**M22: a meeting without reading**, then M11's practice staff. M12's code is in
-(run 440); what is left of it needs question 1 below.
+**M11: the practice staff's own buttons**, then M16. M12's code is in (run 440);
+what is left of it needs question 1 below.
 
 ## Needs human playtest
 
@@ -128,6 +128,13 @@ Whenever convenient, one minute:
 - A line that can be up while notes move is 12 words at most, and a test says so
   (`roadWords.test.ts`, run 436). The journal keeps the full telling for the
   fire: record the long line, `say` the short one.
+- A meeting (run 441) has two tellings in `encounters.ts`: `said`, 12 words at most,
+  on the road; `line`, whole, at the fire. It stops for 5 to 7 s. A gift is a picture
+  (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and again
+  on tonight's page, read back out of the journal's own words. A new gift needs
+  both, and a test says so. Run `meeting-gift.mjs` (30 s).
+- Taps are ignored for the first moment of any stop (`holdGuardSec`): they were
+  meant for notes. A new kind of stop must set it.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
@@ -171,7 +178,7 @@ Whenever convenient, one minute:
   at camp. It opens 2 s after sitting down, or on a tap.
 - Taps meant for the last notes are ignored for 0.8 s, and the page ignores
   taps for its first 0.9 s. Keep both, or the page folds unseen.
-- A long page hides its older moments, then shrinks its type (`Hud.layoutPage`).
+- A long page hides plain moments, then gifts, then shrinks its type (`Hud.layoutPage`).
   Adding a line costs a moment on a 360-wide phone. Run `camp-page.mjs`.
 
 **The road**
@@ -225,6 +232,16 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 441** (2026-12-24, area: onboarding). **M22: a meeting without reading.** A
+meeting held the bard up to 16 s beside some twenty words. Now 5 to 7 s and 12 words,
+with the full telling kept for the fire. All 36 gifts are drawn. *Found:* a tap still
+in rhythm walked past a meeting or a view at once, so many were never seen: now
+ignored for 1.4 s, or 2.4 s with a gift. *Found:* a gift was never written down; now
+it is, and its picture outlasts plain moments on a small page. *Why drawn flat, not in
+the world:* a pear at that distance is a few pixels. *Checked:* `meeting-gift.mjs`,
+camp page, busk end, all at phone size.
+*Not known:* whether a child knows a gift by its picture; whether 5 s feels short.
+
 **Run 440** (2026-12-24, area: performance). **M12: cool and steady, the code half.**
 The game drew as often as the screen asked: twice the heat on a 120 Hz phone, and
 full speed behind a menu. Now 60 at most and less at rest (see Rendering); the app
@@ -235,16 +252,3 @@ changes under a player. A rest of 20 s earns another try at 60. *Checked:*
 `frame-pace.mjs` at 60, 90 and 120 Hz, first-note, first-tap, interruptions, a turn of
 the phone behind the practice staff. *Not known:* heat or speed on any real phone; the
 chip list is judgement. A 90 Hz browser gets 45 fps with slightly uneven steps.
-
-**Run 439** (2026-12-24, area: art and sound). **M14: the lute on a phone
-speaker.** Rendered the real mix through a small-speaker filter. The hum under the
-tune was 17 dB louder than the lute, 10 dB on a phone: the player's own note was
-the thing you could not hear. Now the lute is 16 dB louder on a phone and 12
-over the band on the walk, 7 at a busk. Middle C was 9 dB under high G there,
-now 7: low notes lean on the harmonics a phone can play. The drum, once lost on
-a phone, can be heard; the six are about as loud as each other; birds and wind
-are up, still 15 dB or more under. A soft limit stops clipping. *Changed on
-purpose:* bells sound where they are written, not an octave down; a beginner's
-notes are 3 dB quieter than a good player's, not 7. *Checked:* `phone-mix.mjs`,
-the live game's own output, sound switch, first note, busk end. *Not known:* how
-any real phone sounds; the filter is a typical one, and nobody has listened.

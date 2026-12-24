@@ -69,7 +69,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] Can you see the deer, owl, cat, hares or heron, clear of trees and grass?
 - [ ] Does the camera's turn toward them feel gentle? When it ends, does the
   bard set off naturally and stay in view?
-- [ ] A long meeting stops you for 10-15 s. Company, or waiting?
+- [ ] **Short meetings** (run 441, 1 minute). A meeting now stops you for 5 to 7 s.
+  Long enough to see who it is? When somebody gives you something, can a child say
+  what it is from the picture alone?
 - [ ] Do mist, rain, snow, seed-fluff, glow-beetles, the first star, the moon
   ring and the green light each look like what the line says, or like a smudge
   on the screen? Name any that don't.

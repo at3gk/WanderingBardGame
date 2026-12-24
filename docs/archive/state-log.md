@@ -1,4 +1,4 @@
-# STATE log, runs 1-438 (archive)
+# STATE log, runs 1-439 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,19 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 439** (2026-12-24, area: art and sound). **M14: the lute on a phone
+speaker.** Rendered the real mix through a small-speaker filter. The hum under the
+tune was 17 dB louder than the lute, 10 dB on a phone: the player's own note was
+the thing you could not hear. Now the lute is 16 dB louder on a phone and 12
+over the band on the walk, 7 at a busk. Middle C was 9 dB under high G there,
+now 7: low notes lean on the harmonics a phone can play. The drum, once lost on
+a phone, can be heard; the six are about as loud as each other; birds and wind
+are up, still 15 dB or more under. A soft limit stops clipping. *Changed on
+purpose:* bells sound where they are written, not an octave down; a beginner's
+notes are 3 dB quieter than a good player's, not 7. *Checked:* `phone-mix.mjs`,
+the live game's own output, sound switch, first note, busk end. *Not known:* how
+any real phone sounds; the filter is a typical one, and nobody has listened.
 
 **Run 438** (2026-12-24, area: reasons to return). **M15: day two.** Coming back met
 a dim road under a menu of four choices and a line that never changed; the road's
