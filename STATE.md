@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **429**. Next first-time-player review: run **434**.
+Run counter: **430**. Next first-time-player review: run **434**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-425 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-426 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1705 tests; about 1.06 MB of JS.
+  practice, festival, Book Two. 1716 tests; about 1.06 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -27,8 +27,9 @@ handoff" mean that log.
 
 ## Next
 
-**M6: interruptions lose nothing.** Onboarding has had two runs (428, 429), so
-it must be another area, and a phone interrupts. M10 is the best pick after it.
+**M10: a fire worth reaching.** It is the last of run 424's three weakest
+things, and its area (reasons to return) has not had a turn. M5 (first tap
+within 5 s) is the best pick after it.
 
 ## Needs human playtest
 
@@ -37,8 +38,8 @@ that change what gets built next:
 1. On a real phone, is the walk smooth, and does it get hot? Which phone?
    (runs 421-422; sets M12)
 2. Do letters fade too fast for a child? (Round 4; sets `SESSION_GAIN_CAP`)
-3. On an iPhone with the ringer off, does the tune still sound, and does sound
-   come back after a call? (M6)
+3. Take a call, lock the phone, pull the headphones out: is it silent while you
+   are away, and does the tune come back when you tap? (run 430)
 
 Answer them on the test app: open the address above on an Android phone.
 
@@ -97,6 +98,16 @@ Whenever convenient, one minute:
   tap a waiting note late, or call `stage.wait.cancel()`.
 - Blooms and sparks run on `SongNotes.fxMs`, not the tune clock, which can stop.
 
+**Interruptions** (run 430, the block of that name in `RoadStage.ts`)
+- One rule for all: `leave` saves and suspends the sound, `comeBack` lets the
+  next note wait. A new mode with a tune must read its time through
+  `tuneNowOrHeld` and call `stopWaiting` when it ends.
+- With no sound the tune runs on the game's clock (`tuneAnchorSec` is NaN), and
+  goes back by itself (`audio/soundWatch.ts`). Never ask `ctx.state` alone.
+- A new full-screen thing must be closable from `RoadStage.back()`.
+- The day turns at midnight **UTC**, tea time in America. `staysOnRoad` keeps a
+  walk left under 4 hours ago on its own road.
+
 **Words**
 - The journal has one waiting slot (`sayAfter`). Lines hold for their reading
   time, so two lines sent together replace each other unless one waits.
@@ -154,6 +165,20 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 430** (2026-12-23, area: mobile). **M6: interruptions lose nothing.**
+Before this, the tune kept running and sounding with the screen off, and the
+walk was only saved if the page closed politely, which a phone never does. Now
+leaving saves and goes silent, and coming back finds the next note waiting, on
+the road, in a busk and at the fire. *Why wait instead of rewinding or counting
+in:* it is the one thing the game has already taught. Headphones out, or a call
+ringing over the game, means silence until a tap (Android; `MainActivity`). Back
+closes what is open, then leaves. *Found on the way:* a walk was thrown away if
+the day turned over (midnight UTC) while the app was closed; fixed. An app left
+open overnight now starts the new day's road. *Checked:* `interrupt.mjs` in a
+browser; the emulator check is pending. *Not known:* any real phone, any iPhone.
+*Known:* a tune being recorded in "Make a song" is still lost if the phone
+kills the app.
+
 **Run 429** (2026-12-23, area: onboarding). **M7: the first fire in one
 sitting.** Roads are 570-720 m (were 1200-1800) with one busk, one view and one
 or two meetings (were about twelve stops). *Why shorter, not faster:* the pace
@@ -193,15 +218,3 @@ unchanged. *Seen:* a minute of play, 360x740, a busk, a tune in three sharps,
 turning the phone. *Known:* his boots stand behind the top of the staff; a note
 is wholly on screen 1560 ms before its beat (was 1800). *Not known:* whether a
 real thumb hides coming notes (PLAYTEST).
-
-**Run 426** (2026-12-23, area: setup). **Setup step 3: an Android app to
-install.** Capacitor wraps the same game; Actions builds a debug APK and opens
-it on an emulator (`tools/android-smoke.mjs`). On the emulator
-the 4.9 MB app opened in aeroplane mode, drew the road, took taps, and kept the
-walk after being killed. *Not proven:* anything on a real phone, and the page
-drawn behind the camera cutout, since the emulator's web view (133) is too old
-to do that and shows a plum band instead (140 and later draw there). *Decided:* no permissions at all, so the
-phone itself guarantees nothing is sent; system bars hidden, so a stray thumb
-does not leave the game; portrait not locked, since tablets must work; a test
-key kept in the repo, so updates keep the walk, signing only the `.debug` app;
-keepsake and postcard rows left out of the app until M16.

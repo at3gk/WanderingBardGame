@@ -23,8 +23,10 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Edges.** Is any word or button hidden by the camera hole or the bottom
   of the screen?
 - [ ] **How long** from opening it to the first note you can play?
-- [ ] **Sound after an interruption.** Take a call or lock the phone, then come
-  back. Does the tune return? On an iPhone, does it play with the ringer off?
+- [ ] **Interruptions** (run 430). In the middle of a tune: lock the phone, take
+  a call, pull the headphones out. Is it silent each time, is the next note
+  waiting when you look again, and does one tap bring the tune back? Does the
+  back button do what you expect? On an iPhone, does it play with the ringer off?
 - [ ] **The first fire.** Since run 429 it should be 5 to 7 minutes away. How long did
   it take you? Did the walk feel complete, or cut short? Did anyone new stop
   before it?

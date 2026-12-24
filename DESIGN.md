@@ -695,6 +695,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-23 (run 430) — **an interruption is a pause, and the next note is
+  the way back.** Leaving saves and silences the game; returning finds the next
+  note waiting. A walk left less than four hours ago is finished on its own
+  road even if the shared day has turned. Rejected: a pause screen, a count-in
+  and a rewind, which are three things to learn where one is already known.
+
 - 2026-12-23 (run 429) — **a leg is five to seven minutes.** Roads went from
   1200-1800 m to 570-720 m, with one busk, one view and one or two meetings
   instead of about a dozen stops. Cut: five of six busks a day. The busk comes

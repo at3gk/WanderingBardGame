@@ -9,7 +9,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 | # | Area | Task |
 |---|---|---|
 | M5 | performance | **First tap within 5 s, with room to spare.** `first-tap.mjs` on the phone profile: 4.8 s on a first visit (run 428), only just inside. About 2.1 s of that is boot after the script arrives, then 0.6 s to the first frame. Find what can wait until after the first frame. |
-| M6 | mobile | **Interruptions lose nothing.** Save when hidden, not only on `pagehide`; pause the tune and restart it on a clean beat; survive calls, lock, headphones unplugged and being killed. Android back closes what is open, then leaves. |
 | M8 | learning | **The fire asks for one line.** After the page, offer one phrase of the tune just walked on the practice ladder: optional, unmarked, about 30 seconds. Reuse practice; build no new screen. |
 | M9 | core feel | **A tap you can feel, and a sound switch.** Light haptic on a hit (none on a miss), honouring the phone's setting. There is no way to silence the game today; add one within thumb reach. |
 | M10 | return | **A fire worth reaching.** The first camp page: played today, festival ahead, tomorrow's road, one clear way on. At 390x844 the page appears 14 s after arrival (measured twice; it waits for the arrival line) as small dim text; make it readable and prompt. |

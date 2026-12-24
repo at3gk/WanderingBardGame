@@ -1,4 +1,4 @@
-# STATE log, runs 1-425 (archive)
+# STATE log, runs 1-426 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,18 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 426** (2026-12-23, area: setup). **Setup step 3: an Android app to
+install.** Capacitor wraps the same game; Actions builds a debug APK and opens
+it on an emulator (`tools/android-smoke.mjs`). On the emulator
+the 4.9 MB app opened in aeroplane mode, drew the road, took taps, and kept the
+walk after being killed. *Not proven:* anything on a real phone, and the page
+drawn behind the camera cutout, since the emulator's web view (133) is too old
+to do that and shows a plum band instead (140 and later draw there). *Decided:* no permissions at all, so the
+phone itself guarantees nothing is sent; system bars hidden, so a stray thumb
+does not leave the game; portrait not locked, since tablets must work; a test
+key kept in the repo, so updates keep the walk, signing only the `.debug` app;
+keepsake and postcard rows left out of the app until M16.
 
 **Run 425** (2026-12-23, area: setup). **Setup step 2: the memory files are
 small again.** STATE.md went from 596 KB to under 10, ROADMAP.md from 685 to
