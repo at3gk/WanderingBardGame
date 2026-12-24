@@ -699,6 +699,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-24 (run 441) — **a meeting is a look, not a paragraph.** 5 to 7 s, 12
+  words at most, and a gift is a picture with a short name, drawn again at the fire. The
+  naming of the road, and the rest of the telling, moved to tonight's page. Amends
+  runs 287-288 (a stop as long as its line, up to 16 s). Every stop now ignores taps
+  for its first moment. Rejected: a gift standing in the world (too small to know
+  on a phone), and a satchel to collect them in (a set with gaps is a hook).
+
 - 2026-12-24 (run 440) — **draw enough, and no more.** 60 frames a second at most, 30
   at the fire, in a menu or on a waiting note, one a second behind the practice
   screens, and a steady 30 for a phone that cannot hold 60. Quality is still

@@ -17,6 +17,7 @@
  * month comes back the same number of campfires from the gate.
  */
 
+import { giftToldIn } from './gifts';
 import { IDLE_JOURNAL_KIND } from './idle';
 import { FESTIVAL_LEGS, legsToFestival, type JourneyState, type PeekedJournal } from './journey';
 import { nextDayKey, legSeed } from './rng';
@@ -221,9 +222,9 @@ export function tomorrowLine(todayKey: string): string | undefined {
     : `Tomorrow's road is ${name}.`;
 }
 
-/** The newest `room` entries, except that something found is never the one dropped. */
-function keepMoments<T extends { kind: string }>(entries: readonly T[], room: number): T[] {
-  const kept = new Set(entries.filter((e) => e.kind === UNLOCK_KIND).slice(-room));
+/** The newest `room` entries, except that something found or given is never the one dropped. */
+function keepMoments<T extends { kind: string; line: string }>(entries: readonly T[], room: number): T[] {
+  const kept = new Set(entries.filter((e) => e.kind === UNLOCK_KIND || giftToldIn(e.line)).slice(-room));
   for (let i = entries.length - 1; i >= 0 && kept.size < room; i--) kept.add(entries[i]);
   return entries.filter((e) => kept.has(e));
 }

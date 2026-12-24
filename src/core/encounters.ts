@@ -37,8 +37,10 @@ export interface EncounterDef {
   kind: EncounterKind;
   rarity: Rarity;
   name: string;
-  /** One line, shown as-is. Under ~120 characters so it fits two lines on a narrow phone. */
+  /** The full telling, read at the fire. Under ~120 characters so it fits two lines on a narrow phone. */
   line: string;
+  /** The same in at most `ROAD_LINE_WORDS` words: what the road says there and then (M22, run 441). */
+  said: string;
   /** Biome ids from `biome.ts`, or `ANY_BIOME` for something that happens everywhere. */
   biomes: string[];
   /** Optional [open, close] as a fraction of the day, 0 = setting out, 1 = campfire. */
@@ -117,6 +119,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'The Pan-Cart Tinker',
     line: 'A tinker whose cart sings with hanging pans, and who slows down so that it sings in time.',
+    said: 'A tinker slows down, so the hanging pans ring in time.',
     biomes: ['village'],
   },
   {
@@ -125,6 +128,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'The Lamplighter',
     line: 'She works down the lane a pole-length at a time and leaves the street warmer behind her.',
+    said: 'She lights the lane, one lamp at a time.',
     biomes: ['village'],
     window: [0.55, 1],
   },
@@ -134,6 +138,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'The Wall Cat',
     line: 'A cat on a garden wall, tail going, deciding whether you are worth getting up for.',
+    said: 'A cat decides whether you are worth getting up for.',
     biomes: ['village'],
   },
   {
@@ -142,6 +147,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'The Late Baker',
     line: 'Flour to the elbows and closing up. He gives away whatever will not keep until morning.',
+    said: 'A baker, closing up, gives away the last of it.',
     biomes: ['village'],
     window: [0.5, 0.95],
   },
@@ -151,6 +157,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'Two Sent To Bed',
     line: 'Two children lean out of an upstairs window until a hand draws them gently back in.',
+    said: 'Two children lean out, and are drawn back to bed.',
     biomes: ['village'],
     window: [0.65, 0.95],
   },
@@ -160,6 +167,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'The Escort',
     line: 'A grey-muzzled dog walks you to the end of his street and no further. That is the job.',
+    said: 'A grey dog walks you to the end of his street.',
     biomes: ['village'],
   },
 
@@ -170,6 +178,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'The Fox Who Was Not Listening',
     line: 'A fox sits down to listen, and pretends when you look that it was only resting there.',
+    said: 'A fox sits down to listen, and pretends it is not.',
     biomes: ['forest'],
   },
   {
@@ -178,6 +187,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'Glow-Beetles',
     line: 'Beetles come up out of the bracken with their small green lights, about one to a bar.',
+    said: 'Beetles come up with green lights, about one to a bar.',
     biomes: ['forest'],
     window: [0.55, 1],
   },
@@ -187,6 +197,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'The Charcoal Burner',
     line: 'He has not spoken aloud in four days and answers you in careful, rusty sentences.',
+    said: 'He has not spoken in four days. He speaks to you.',
     biomes: ['forest'],
   },
   {
@@ -195,6 +206,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'The Deer That Stayed',
     line: 'A deer holds still through the whole verse, then leaves without hurrying, which is rarer.',
+    said: 'A deer holds still through the whole verse.',
     biomes: ['forest'],
   },
   {
@@ -203,6 +215,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'Rain Above, Dry Below',
     line: 'The rain finds the canopy and not you. The whole wood keeps a steady brushed rhythm.',
+    said: 'The rain finds the treetops, and not you.',
     biomes: ['forest'],
   },
   {
@@ -211,6 +224,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'rare',
     name: 'The Answering Owl',
     line: 'An owl gives a phrase back a tone flat, and waits to see what you will do about it.',
+    said: 'An owl gives your phrase back, a tone flat.',
     biomes: ['forest'],
     window: [0.65, 1],
   },
@@ -220,6 +234,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'rare',
     name: 'The Hedge Fiddler',
     line: 'An old fiddler asleep under a hedge with his instrument tuned. He wakes for the second verse.',
+    said: 'An old fiddler wakes under his hedge for the second verse.',
     biomes: ['forest'],
   },
   {
@@ -228,6 +243,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'rare',
     name: "The Nightingale's Argument",
     line: 'A nightingale takes your last phrase and returns it improved, which you may take how you like.',
+    said: 'A nightingale returns your last phrase, improved.',
     biomes: ['forest'],
     window: [0.7, 1],
   },
@@ -239,6 +255,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'The Ferryman Off Duty',
     line: 'The ferry is moored for the night. He sits on the gunwale and keeps time on the hull.',
+    said: 'The ferryman, done for the day, keeps time on the hull.',
     biomes: ['riverside'],
     window: [0.5, 1],
   },
@@ -248,6 +265,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'The Standing Heron',
     line: 'A heron in the shallows, so still that you find yourself playing quietly around it.',
+    said: 'A heron, so still that you play quietly around it.',
     biomes: ['riverside'],
   },
   {
@@ -256,6 +274,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'The Late Washing',
     line: 'Two women wringing linen at the edge, arguing about a tune you have not played yet.',
+    said: 'Two women wring linen, arguing about a tune.',
     biomes: ['riverside'],
   },
   {
@@ -264,6 +283,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'The Otter Who Follows',
     line: 'An otter keeps pace under the surface for a hundred yards, then remembers something else.',
+    said: 'An otter keeps pace under the water for a while.',
     biomes: ['riverside'],
   },
   {
@@ -272,6 +292,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'rare',
     name: 'The Lit Barge',
     line: 'A barge slides past. Somebody aboard finds your key on a whistle and holds it a while.',
+    said: 'A barge slides past. A whistle aboard finds your key.',
     biomes: ['riverside'],
     window: [0.55, 1],
   },
@@ -281,6 +302,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'rare',
     name: "The Kingfisher's One Note",
     line: 'A kingfisher goes downstream like a thrown stone and leaves one blue note behind it.',
+    said: 'A kingfisher goes downstream like a thrown stone.',
     biomes: ['riverside'],
   },
 
@@ -291,6 +313,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'Sun Shower',
     line: 'Rain falls through low sun for the length of a verse and stops as if it had come only to look.',
+    said: 'Rain falls through the sun for one verse.',
     biomes: [ANY_BIOME],
     window: [0.1, 0.65],
   },
@@ -300,6 +323,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'Drifting Seed-Fluff',
     line: 'Seed-fluff crosses the road in a slow tide and takes a great deal of time about it.',
+    said: 'Seed-fluff crosses the road, taking its time.',
     biomes: [ANY_BIOME],
     window: [0.15, 0.75],
   },
@@ -309,6 +333,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'common',
     name: 'The Floating Road',
     line: 'Mist lies at knee height, so the road looks as though it is floating and taking you with it.',
+    said: 'Mist at your knees. The road looks afloat.',
     biomes: [ANY_BIOME],
   },
   {
@@ -317,6 +342,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'Bells, Far Off',
     line: 'Bells from a village you cannot see, three fields away, and not quite in your key.',
+    said: 'Bells, three fields away, and not quite in your key.',
     biomes: [ANY_BIOME],
   },
   {
@@ -325,6 +351,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'First Star',
     line: 'The first star arrives while you are tuning, and you take longer over the tuning than you need.',
+    said: 'The first star arrives while you are tuning.',
     biomes: [ANY_BIOME],
     // Narrowed from 0.6 (task 313): at 0.6-0.75 the sky is plain afternoon
     // blue, and a star arriving into it reads as a mistake, not a first.
@@ -338,6 +365,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'uncommon',
     name: 'Three Pilgrims',
     line: 'Three pilgrims walking in step, too tired to talk, glad of somebody else making the noise.',
+    said: 'Three tired pilgrims, glad of somebody else making the noise.',
     biomes: [ANY_BIOME],
   },
   {
@@ -346,6 +374,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'rare',
     name: 'The Still Hour',
     line: 'The wind stops altogether. For a few minutes the road holds whatever sound you put into it.',
+    said: 'The wind stops. The road holds every sound you make.',
     biomes: [ANY_BIOME],
   },
   {
@@ -354,6 +383,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'rare',
     name: 'Ring Around the Moon',
     line: 'A ring stands around the moon. Road wisdom says weather; tonight it only says look up.',
+    said: 'A ring stands around the moon. Look up.',
     biomes: [ANY_BIOME],
     // Narrowed from 0.75 (task 314): a ring round a day moon does not read,
     // and at 0.75 the sun is still high. From 0.85 the sun is at the ridge
@@ -367,6 +397,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'rare',
     name: 'The Night Post',
     line: 'A rider slows to a walk to hear the chorus out, then goes on faster to make the time back.',
+    said: 'A rider slows to a walk, to hear the chorus out.',
     biomes: [ANY_BIOME],
     window: [0.6, 1],
   },
@@ -376,6 +407,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'wondrous',
     name: "The Hares' Meeting",
     line: 'Nine hares sit in a field in a rough circle. They do not scatter, and they do not explain.',
+    said: 'Nine hares sit in a circle, and do not explain.',
     biomes: ['village', 'forest'],
     window: [0, 0.3],
   },
@@ -385,6 +417,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'wondrous',
     name: 'The Green Light',
     line: 'A green light stands in the north for a while, moving the way slow water moves.',
+    said: 'A green light stands in the north, moving like slow water.',
     biomes: [ANY_BIOME],
     // Narrowed from 0.8 (task 315), as the moon ring was: the curtain is
     // drawn mixed into the sky, and over a gold horizon (0.86, looked at on
@@ -398,6 +431,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'wondrous',
     name: 'Snow Out of Season',
     line: 'Snow falls for one verse in the wrong month, settles on nothing, and is gone by the last bar.',
+    said: 'Snow, for one verse, in the wrong month.',
     biomes: [ANY_BIOME],
   },
   {
@@ -406,6 +440,7 @@ export const ENCOUNTERS: EncounterDef[] = [
     rarity: 'wondrous',
     name: 'The Woman Who Taught Your Teacher',
     line: 'She listens with her eyes shut, corrects exactly one note, and will not stay to be thanked.',
+    said: 'She listens with her eyes shut, and corrects one note.',
     biomes: [ANY_BIOME],
   },
 ];
@@ -534,19 +569,16 @@ export function giftSentence(gift: string | null): string {
 }
 
 /**
- * How long the road stops on somebody met, unless tapped (task 288). The
- * stop used to be a flat 7 s and resuming clears the journal, so a long
- * line — a traveller's words plus a gift — was taken down before it could
- * be read. The stop now follows the line's reading hold: never shorter
- * than `ENCOUNTER_HOLD_SEC`, never longer than `ENCOUNTER_HOLD_CAP_SEC`
- * (the reading hold's own 16 s cap). A longer pause with somebody is the
- * cozy part, not a wait: a tap still walks on at once.
+ * How long the road stops on somebody met, unless tapped. It was up to 16 s
+ * beside a sentence of twenty words (task 288), a long wait for a child who
+ * cannot read it. Since run 441 the line is short, so the stop is too: the
+ * camera's 1.6 s turn, then time to look and to read. A gift is one more thing
+ * to look at, so its short name counts as words and the stop runs a little on.
  */
-export const ENCOUNTER_HOLD_SEC = 7;
-/** Matches `READING_CAP_SEC` in ui/readingHold (a test pins that they agree). */
-export const ENCOUNTER_HOLD_CAP_SEC = 16;
+export const ENCOUNTER_HOLD_SEC = 5;
+export const ENCOUNTER_HOLD_CAP_SEC = 7;
 
-/** The stop's length, given the reading hold of the line said there. A bad hold reads as the usual stop. */
+/** The stop's length, given the reading hold of the words said there. A bad hold reads as the usual stop. */
 export function encounterHoldSec(lineHoldSec: number): number {
   const hold = Number.isFinite(lineHoldSec) && lineHoldSec > 0 ? lineHoldSec : 0;
   return Math.max(ENCOUNTER_HOLD_SEC, Math.min(ENCOUNTER_HOLD_CAP_SEC, hold));
@@ -827,8 +859,8 @@ const ROAD_ASIDES: readonly string[] = [
 ];
 
 /**
- * The line a meeting shows: the encounter's own writing, and sometimes the
- * road named aloud after it.
+ * The full telling of a meeting, for tonight's page: the encounter's own
+ * writing, and sometimes the road named aloud after it.
  *
  * `road` null, empty, or whitespace gives back `roll.def.line` untouched and
  * unwrapped — a caller that has no name for the road (or is a test pinning
@@ -842,6 +874,16 @@ export function encounterLine(seed: number, roll: EncounterRoll, road: string | 
   const rand = mulberry32(subSeed(seed, 'encounter/road'));
   if (!chance(rand, ROAD_ASIDE_CHANCE)) return roll.def.line;
   return `${roll.def.line} ${pick(rand, ROAD_ASIDES).replace('{road}', name)}`;
+}
+
+/**
+ * The meeting as the journal keeps it. A meeting with a gift is told short, so
+ * there is room for the gift: until run 441 the gift was said on the road and
+ * written down nowhere.
+ */
+export function encounterEntry(seed: number, roll: EncounterRoll, road: string | null): string {
+  const gift = giftSentence(roll.gift);
+  return gift === '' ? encounterLine(seed, roll, road) : `${roll.def.said} ${gift}`;
 }
 
 // ---------------------------------------------------------------------------
