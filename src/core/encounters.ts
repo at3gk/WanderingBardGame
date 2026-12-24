@@ -890,6 +890,9 @@ export interface EncounterAsk {
   /** The journal line either way. Both are kind; only one pays. */
   fulfilledLine: string;
   passedLine: string;
+  /** The same two, short enough to read with notes in the air. */
+  fulfilledSaid: string;
+  passedSaid: string;
 }
 
 /**
@@ -899,19 +902,37 @@ export interface EncounterAsk {
  * passes; nothing and nobody fails.
  */
 const ASK_LINES: readonly string[] = [
-  'They ask, before the road takes them, for the next few notes played true, just for them.',
-  'One request, they say: the next stretch of the tune, played with care.',
-  'They stop a moment longer and ask for the next few bars the way they are written.',
+  'They ask for the next few notes, just for them.',
+  'One request, they say: the next few notes, played with care.',
+  'They ask for the next few notes as they are written.',
 ];
 
-const FULFILLED_LINES: readonly string[] = [
-  'You play it true. They stand a moment with their eyes shut, then press a few coins on you.',
-  'It comes out whole. They pay for it the way you pay for bread, and go on humming it.',
+/** `line` is the journal's, read at the fire; `said` is the road's (M21, run 436). */
+interface AskEnding {
+  readonly line: string;
+  readonly said: string;
+}
+
+const FULFILLED_LINES: readonly AskEnding[] = [
+  {
+    line: 'You play it true. They stand a moment with their eyes shut, then press a few coins on you.',
+    said: 'You play it true. They press coins on you.',
+  },
+  {
+    line: 'It comes out whole. They pay for it the way you pay for bread, and go on humming it.',
+    said: 'It comes out whole. They pay, and go on humming.',
+  },
 ];
 
-const PASSED_LINES: readonly string[] = [
-  'The tune wanders a little. They smile, wish you a good road, and walk on; the moment goes with them.',
-  'It comes out a little sideways tonight. They wave anyway and take the rest of the road gently.',
+const PASSED_LINES: readonly AskEnding[] = [
+  {
+    line: 'The tune wanders a little. They smile, wish you a good road, and walk on; the moment goes with them.',
+    said: 'They smile, and wish you a good road.',
+  },
+  {
+    line: 'It comes out a little sideways tonight. They wave anyway and take the rest of the road gently.',
+    said: 'They wave anyway, and walk on.',
+  },
 ];
 
 /**
@@ -930,14 +951,19 @@ export function rollAsk(seed: number, def: EncounterDef): EncounterAsk | null {
 
   const profile = PAYOUTS[def.rarity];
   const value = profile.floor + profile.spread * triangular(rand);
+  const line = pick(rand, ASK_LINES);
+  const fulfilled = pick(rand, FULFILLED_LINES);
+  const passed = pick(rand, PASSED_LINES);
   return {
     notes: ASK_NOTES,
     needed: ASK_NEEDED,
-    line: pick(rand, ASK_LINES),
+    line,
     coins: Math.max(1, Math.round(value * 1.1)),
     delight: Math.max(1, Math.round(value * 0.7)),
-    fulfilledLine: pick(rand, FULFILLED_LINES),
-    passedLine: pick(rand, PASSED_LINES),
+    fulfilledLine: fulfilled.line,
+    passedLine: passed.line,
+    fulfilledSaid: fulfilled.said,
+    passedSaid: passed.said,
   };
 }
 
@@ -948,6 +974,8 @@ export interface AskOutcome {
   delight: number;
   /** The journal line for what happened. */
   line: string;
+  /** What the road says about it, there and then. */
+  said: string;
 }
 
 /**
@@ -966,6 +994,7 @@ export function resolveAsk(ask: EncounterAsk, hits: number): AskOutcome {
     coins: fulfilled ? Math.max(0, ask.coins) : 0,
     delight: fulfilled ? Math.max(0, ask.delight) : 0,
     line: fulfilled ? ask.fulfilledLine : ask.passedLine,
+    said: fulfilled ? ask.fulfilledSaid : ask.passedSaid,
   };
 }
 

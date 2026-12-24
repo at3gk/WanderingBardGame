@@ -297,7 +297,7 @@ export const LET_GO_YES_LABEL = 'yes';
 
 /** What the road says once a tune has gone — a farewell, not a loss. */
 export function letGoFarewell(title: string): string {
-  return `“${title}” has gone on down the road. The shelf has room again.`;
+  return `“${title}” has gone on down the road.`;
 }
 
 /**

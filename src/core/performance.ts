@@ -837,6 +837,30 @@ export function closingLine(summary: PerformanceSummary, crowd: BuskCrowd | null
 }
 
 /**
+ * What the road says when a busk ends (M21, run 436): eight words at most, read
+ * while the listeners clap. `closingLine` is the whole account and goes in the
+ * journal; the two must never disagree about who stayed.
+ */
+export function closingWords(summary: PerformanceSummary, crowd: BuskCrowd | null): string {
+  if (summary.notes === 0) return 'The strings stayed quiet. The road waits well.';
+  if (summary.hits === 0) return 'The tune never found its feet today.';
+  if (summary.crowd === 'none') return 'Mostly for yourself. That counts.';
+  if (summary.crowd === 'passers-by') return 'They go off humming it.';
+  if (crowd && crowd.present < crowd.capacity) return 'The ones who stayed heard all of it.';
+  if (summary.crowd === 'gathering') return 'A few people stopped, and stayed.';
+  if (summary.crowd === 'crowd') return 'A proper little crowd, and coins too.';
+  return 'Everybody stopped to hear you.';
+}
+
+/**
+ * How hard the listeners cheer, 0 to 1. A tune that sounded at all is thanked;
+ * one that never did is simply let go, with nobody pretending.
+ */
+export function thanksFor(summary: PerformanceSummary): number {
+  return summary.hits === 0 ? 0 : 0.5 + 0.5 * clamp01(summary.peakWarmth);
+}
+
+/**
  * Config sanitisers. A window that arrives negative, reversed or non-finite
  * has to degrade into a narrower-but-sane one, never into a state where
  * `judge` throws or returns nonsense: this runs inside a tap handler, and a

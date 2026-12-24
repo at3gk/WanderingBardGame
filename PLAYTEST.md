@@ -51,7 +51,9 @@ on an Android phone. Best first: the top three decide what gets built next.
   reaches the barline?
 - [ ] The crowd stands all on the bard's right. Does it feel like playing to
   people?
-- [ ] "Most of them, anyway" in the closing line: kind, or a correction?
+- [ ] **The thank-you** (run 436). When the tune ends, does it sound like people
+  clapping, or like static? Does a child notice them cheering? Is three seconds
+  right, or a wait?
 
 **Meetings**
 

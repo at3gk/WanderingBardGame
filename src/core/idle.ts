@@ -218,6 +218,14 @@ export function describeIdleYield(y: IdleYield): string {
   return `${away}; ${cased}${flourish}${full}.`;
 }
 
+/** The same, short enough to read with notes in the air (M21, run 436). */
+export function idleWords(y: IdleYield): string {
+  const coins = Math.max(0, Math.floor(finite(y?.coins) ?? 0));
+  if (coins === 0) return 'The case is much as you left it.';
+  const count = spell(coins);
+  return `${count[0].toUpperCase()}${count.slice(1)} ${coins === 1 ? 'coin' : 'coins'} in the case while you were away.`;
+}
+
 /**
  * Writes the open-case record, or clears it when passed null (which is what
  * "the player is here and playing" looks like — an absence that has ended

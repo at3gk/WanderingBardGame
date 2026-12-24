@@ -8,12 +8,12 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M21 | onboarding | **Fewer words on the road.** A busk ends in up to 35 words, over 11 s, while notes are already coming. Say it in about 12, and let the crowd show the rest. Check every line that can appear while notes are moving. |
 | M13 | learning | **Does a month cover the staff?** Simulate 13 legs of ordinary play: how often each position is met, and when its letter fades. Fix gaps by song order, not new songs. Legs are less than half as long since run 429, so expect slower fading. Decide too whether a note found by name at the fire (run 434) should count: it is better evidence of reading than any tap on the walk. |
 | M15 | return | **Day two.** Open the app on a second and a tenth day. The welcome should take one tap and show what is new on this road. Cut anything that repeats. |
 | M14 | art, sound | **The lute on a phone speaker.** Phone speakers drop the low end. Check the mix with the bass removed, and make the player's own note the clearest thing heard. |
 | M11 | mobile | **The practice staff's own buttons.** The songbook and the case are done (run 435). Give practice the same: 48 px, 17 px type, in the lower half, clear of the staff. |
 | M12 | performance | **Cool and steady for 20 minutes.** Frame-rate cap, less work while resting or paused, a sensible default tier for mid-range Android. Tune to the human's report from a real phone once there is one. |
+| M22 | onboarding | **A meeting without reading.** Found in run 436: a meeting still stands the bard still for up to 15 s beside a sentence of about 20 words, plus a gift told only in words. Shorten the pause, say it in 12 words, and show the gift. The full line is already in the journal. |
 | M16 | mobile | **Saves that last.** Android already copies every save to the app's own storage (run 430, `core/appShelf.ts`); give iOS the same `BardShelf` (Safari deletes web saves after 7 days away), and make the keepsake export work through the phone's share sheet. The app hides the keepsake and postcard rows until then (`IS_APP` in RoadStage). |
 | M17 | onboarding | **Playable by everyone.** Large system text, contrast over bright sky, reduced motion, left thumb, screen reader names. |
 | M18 | store | **iOS project.** Add the Capacitor iOS shell and an unsigned simulator build in Actions. Give it a `BardTouch` tick like Android's (run 433). Signing needs an Apple account: Blocked on human. |

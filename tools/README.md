@@ -925,6 +925,13 @@ travel, lane length, head size and barline x. Exits 1 under `MIN_LEAD`
 framing. `ONLY=`, `POSES=`, `PHASES=`, `SHOTS=1`; `BARD_URL=` points it at
 another build for a before/after. Needs `vite preview` on 4173.
 
+## `busk-end.mjs`
+
+Run 436's check of how a busk ends: the staff clears, the listeners stay and
+cheer, a few words are up and then gone before a note moves, an early tap is
+ignored, a later one walks on, and the busk is saved as done. About 12 s a
+screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures.
+
 ## `busk-frame.mjs`
 
 Run 417's check for task 335: is the crowd in the picture when the bard

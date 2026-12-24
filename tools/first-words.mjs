@@ -22,8 +22,8 @@ import { launch, BASE_URL } from './browser.mjs';
 const SECONDS = Number(process.env.SECONDS ?? 30);
 const GREETING = /, (this morning|this afternoon|this evening|by moonlight)\.$/;
 const RETURNING = process.env.RETURNING === '1';
-// describeIdleYield's line always says how long the bard was away.
-const WELCOME = /^You were (away|only gone)/;
+// idleWords (core/idle.ts) always speaks of the case.
+const WELCOME = /^(The case is|.+ in the case while you were away)/;
 
 const browser = await launch();
 let failed = false;

@@ -99,6 +99,7 @@ import {
 import { applyPlaybackAudioSession, type NavigatorWithAudioSession } from '../audio/audioSession';
 import { BOOK_FACE, Hud, type SongEntry } from '../ui/Hud';
 import { readingHoldSec } from '../ui/readingHold';
+import { applausePlan, playApplause } from '../audio/applause';
 import { FreePlayScreen } from '../ui/freePlayScreen';
 import { FireLineScreen } from '../ui/fireLineScreen';
 import { fireLine, lineFoundLine, type LineNote } from '../core/fireLine';
@@ -164,6 +165,8 @@ import {
   applyJudgement,
   createBuskCrowd,
   closingLine,
+  closingWords,
+  thanksFor,
   DEFAULT_PERFORMANCE_CONFIG,
   WALK_PERFORMANCE_CONFIG,
   type BuskCrowd,
@@ -196,7 +199,7 @@ import {
   type EncounterDef,
   type MeetingSky,
 } from '../core/encounters';
-import { describeIdleYield, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
+import { describeIdleYield, idleWords, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
 import { IS_APP } from '../core/appBuild';
 import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
 import { campfirePage, fireOffer, UNLOCK_KIND,
@@ -305,6 +308,12 @@ const MAX_BUSK_PASSES = 3;
 
 /** Quiet beat after the last note before the bard picks the case up. */
 const BUSK_TAIL_MS = 1400;
+/** At a busk the crowd fills the quiet, so it comes sooner (run 436). */
+const BUSK_THANKS_AFTER_MS = 500;
+/** How long the listeners clap before the bard walks on, unless tapped. */
+const BUSK_THANKS_SEC = 3;
+/** Taps meant for the tune's last notes must not cut the thanks off unseen. */
+const BUSK_THANKS_GUARD_SEC = 0.8;
 
 /** How long the road holds on a vista or on somebody met, unless tapped. */
 const VISTA_HOLD_SEC = 6;
@@ -467,6 +476,9 @@ export class RoadStage implements Stage {
   private tuneBpm = BASE_BPM;
   private tuneBeatsPerBar = 4;
   private buskEndMs = 0;
+  /** Seconds a tap is still taken for a late note (see `finishBusk`). */
+  private thanksGuardSec = 0;
+  private hushApplause: (() => void) | null = null;
   /** Simulation-clock fallback for the tune, used before audio exists. */
   private tuneSimMs = 0;
   /**
@@ -814,7 +826,7 @@ export class RoadStage implements Stage {
     // The welcome-back line (retention rec 5) follows whatever is up — the
     // greeting at a trailhead — instead of being replaced by it in this same frame (task 280).
     // Not at the fire: tonight's page opens with its own welcome.
-    if (welcomeBack && this.journey.phase !== 'resting') this.hud.sayAfter(welcomeBack, 11);
+    if (welcomeBack && this.journey.phase !== 'resting') this.hud.sayAfter(welcomeBack, 5);
 
     // A day loaded mid-road opens with its tune already in the air: the
     // constructor never goes through `setPhase`, so the walk's tune has to
@@ -996,7 +1008,9 @@ export class RoadStage implements Stage {
     // background) whenever `placeMeeting` next repositioned it.
     this.updateCreature(dt);
 
-    if (this.holdSec > 0) {
+    if (this.thanksGuardSec > 0) this.thanksGuardSec -= dt;
+    // Not behind an open menu: the walk would start where nobody can see it.
+    if (this.holdSec > 0 && !this.hud.isMenuOpen) {
       this.holdSec -= dt;
       if (this.holdSec <= 0) this.resume();
     }
@@ -1301,7 +1315,7 @@ export class RoadStage implements Stage {
     // A held moment answers first: while the road is holding on a vista or
     // on somebody met there is no tune running, and the tap means "walk on".
     if (this.holdSec > 0) {
-      this.resume();
+      if (this.thanksGuardSec <= 0) this.resume();
       return;
     }
     // Arriving, the thumb is still playing. Its last taps must not start the
@@ -1626,7 +1640,8 @@ export class RoadStage implements Stage {
     this.creditedDelight = 0;
     this.tuneSimMs = 0;
     this.anchorNewTune(0.2);
-    this.buskEndMs = this.beats[this.beats.length - 1].hitTimeMs + lateWindowMs() + BUSK_TAIL_MS;
+    this.buskEndMs =
+      this.beats[this.beats.length - 1].hitTimeMs + lateWindowMs() + BUSK_THANKS_AFTER_MS;
 
     this.tuneNotesPerPass = song.notes.length;
     this.refreshLeads();
@@ -1692,18 +1707,47 @@ export class RoadStage implements Stage {
     if (now > this.buskEndMs) this.finishBusk();
   }
 
-  /** The tune is over. Bank what is left, write the evening down, walk on. */
+  /**
+   * The tune is over. Bank what is left, write the evening down, and let the
+   * people who stopped say thank you before walking on.
+   *
+   * They used to vanish on this frame, and thirty-five words about them came up
+   * over the next notes instead (M21, run 436). Now the staff clears, they
+   * clap, and the line is short enough to be read before a note moves. The
+   * hold is `holdSec`, so a tap walks on, as at a meeting.
+   */
   private finishBusk(): void {
     const performance = this.performance;
     if (!performance) return;
     const summary = performanceSummary(performance);
-    // The crowd's own half-sentence, when it agrees with the summary's:
-    // who drifted, who stayed. Read before `resume` tears the busk down and
-    // the record with it. See `closingLine`.
-    const line = closingLine(summary, this.buskCrowd);
-    this.journey = recordEntry(this.journey, { kind: 'busk', line });
-    this.resume();
-    this.hud.say(line, 9);
+    const said = closingWords(summary, this.buskCrowd);
+    this.journey = recordEntry(this.journey, {
+      kind: 'busk',
+      line: closingLine(summary, this.buskCrowd),
+    });
+    // Done with now: closed during the thanks, the game must not open on the
+    // same busk again.
+    if (this.currentStop) this.journey = visitStop(this.journey, this.currentStop.id);
+
+    const thanks = thanksFor(summary);
+    let clapping = 0;
+    for (const slot of this.listenerSlots) {
+      if (slot.away) continue;
+      clapping++;
+      slot.person.setCheer(thanks);
+    }
+    this.endBuskTune();
+    this.bard.setPose('walking', 0.5);
+    this.hud.setCoins(this.journey.coins);
+    this.holdSec = readingHoldSec(said, BUSK_THANKS_SEC);
+    this.thanksGuardSec = BUSK_THANKS_GUARD_SEC;
+    this.hud.say(said, this.holdSec);
+    if (this.ctx && this.master) {
+      const seed = this.currentStop ? this.currentStop.seed : this.road.seed;
+      const plan = applausePlan(clapping, thanks, seed, this.holdSec);
+      this.hushApplause = playApplause(this.ctx, this.musicBus ?? this.master, plan);
+    }
+    saveJourney(this.journey, true);
   }
 
   /**
@@ -1715,6 +1759,21 @@ export class RoadStage implements Stage {
    * happen.
    */
   private closeBusk(): void {
+    this.endBuskTune();
+    for (const slot of this.listenerSlots) slot.person.setCheer(0);
+    this.hushApplause?.();
+    this.hushApplause = null;
+    this.thanksGuardSec = 0;
+    this.buskCrowd = null;
+    this.listenerSlots.length = 0;
+    // The band plays on. The walk picks the tune straight back up, and the
+    // mode flip trims the busk-only layers on the next bar line — fading
+    // everything here was what made leaving a busk sound like the game
+    // switching off (see audio/mix.ts's bus layout).
+  }
+
+  /** Bank the last fraction of a coin and take the busk's notes away. */
+  private endBuskTune(): void {
     const performance = this.performance;
     if (performance) {
       const owed = performance.coins - this.creditedCoins;
@@ -1724,14 +1783,8 @@ export class RoadStage implements Stage {
     this.tuneMode = null;
     this.beats = [];
     this.stopWaiting();
-    this.buskCrowd = null;
-    this.listenerSlots.length = 0;
     this.notes.setActive(false);
     this.bard.setWarmth(0);
-    // The band plays on. The walk picks the tune straight back up, and the
-    // mode flip trims the busk-only layers on the next bar line — fading
-    // everything here was what made leaving a busk sound like the game
-    // switching off (see audio/mix.ts's bus layout).
   }
 
   /**
@@ -1964,7 +2017,7 @@ export class RoadStage implements Stage {
       this.hud.setCoins(this.journey.coins);
     }
     this.journey = recordEntry(this.journey, { kind: 'encounter', line: outcome.line });
-    this.hud.say(outcome.line, 8);
+    this.hud.say(outcome.said, 5);
     saveJourney(this.journey, true);
   }
 
@@ -2813,7 +2866,7 @@ export class RoadStage implements Stage {
     // a welcome (campfirePage's WELCOME_LINE), and the tag is all it reads.
     this.journey = recordEntry(this.journey, { kind: IDLE_JOURNAL_KIND, line });
     this.hud.setCoins(this.journey.coins);
-    return line;
+    return idleWords(yielded);
   }
 
   /**
@@ -2843,7 +2896,7 @@ export class RoadStage implements Stage {
       // Revoke on a delay, not immediately: Safari resolves the download
       // lazily, and a URL revoked in the same tick can hand it nothing.
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      this.hud.say('The journey is pressed into a keepsake. Keep it with the family things.', 9);
+      this.hud.say('Your journey is pressed into a keepsake. Keep it safe.', 6);
       return;
     }
 
@@ -3304,7 +3357,7 @@ export class RoadStage implements Stage {
     if (this.restoring) return;
     if (awayMs >= WELCOME_AFTER_MS) {
       const welcome = this.collectIdle();
-      if (welcome) this.hud.sayAfter(welcome, 11);
+      if (welcome) this.hud.sayAfter(welcome, 5);
     } else {
       // Playing again: an absence that is over must not pay out later.
       saveIdle(null);
