@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -72,6 +73,11 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // 60 is all the game draws (framePace.ts); a screen left at 90 or 120
+        // spends battery showing pictures twice. Only a wish: the phone decides.
+        WindowManager.LayoutParams window = getWindow().getAttributes();
+        window.preferredRefreshRate = 60f;
+        getWindow().setAttributes(window);
         if (bridge != null) {
             View web = bridge.getWebView();
             bridge.getWebView().addJavascriptInterface(new Shelf(getApplicationContext()), "BardShelf");

@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   detectQuality,
+  hasStruggled,
+  isEntryGpu,
+  noteStruggle,
   loadQualityOverride,
   QUALITY_OVERRIDE_KEY,
   saveQualityOverride,
@@ -98,6 +101,40 @@ describe('tierFor', () => {
     // Absent deviceMemory on a non-Apple engine still reads as 4 — which
     // the `memory <= 4` arm sends to medium, exactly as before this task.
     expect(tierFor({ ...base, userAgent: UA.desktopChrome, coarse: false, maxTouchPoints: 0, cores: 12, memory: null })).toBe('medium');
+  });
+});
+
+describe('a phone the picture is too much for (M12)', () => {
+  const phone = { ...base, userAgent: UA.androidBudget, cores: 8, memory: 4 };
+
+  it('knows the cheapest chips by name, as Android spells them', () => {
+    for (const gpu of [
+      'ANGLE (ARM, Mali-G52 MC2, OpenGL ES 3.2)', 'Mali-T830', 'PowerVR Rogue GE8320',
+      'ANGLE (Qualcomm, Adreno (TM) 610, OpenGL ES 3.2)', 'Adreno (TM) 506',
+    ]) {
+      expect(isEntryGpu(gpu), gpu).toBe(true);
+      expect(tierFor({ ...phone, gpu }), gpu).toBe('low');
+    }
+  });
+
+  it('leaves the middle and the top alone', () => {
+    for (const gpu of [
+      '', 'Apple GPU', 'Mali-G57 MC2', 'Mali-G610 MC6', 'Mali-G715', 'Xclipse 920',
+      'Adreno (TM) 619', 'Adreno (TM) 740', 'Adreno (TM) 540', 'Google SwiftShader',
+    ]) {
+      expect(isEntryGpu(gpu), gpu).toBe(false);
+      expect(tierFor({ ...phone, gpu }), gpu).toBe('medium');
+    }
+  });
+
+  it('starts on low after a walk it could not draw, unless somebody chose', () => {
+    installStorage(memoryStorage());
+    expect(detectQuality(phone).tier).toBe('medium');
+    noteStruggle();
+    expect(hasStruggled()).toBe(true);
+    expect(detectQuality(phone).tier).toBe('low');
+    saveQualityOverride('medium');
+    expect(detectQuality(phone).tier).toBe('medium');
   });
 });
 

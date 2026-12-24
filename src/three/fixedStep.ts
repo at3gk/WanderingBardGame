@@ -27,10 +27,13 @@ export const FIXED_STEP_MS = 1000 / 60;
  */
 export const MAX_CATCHUP_MS = 250;
 
+/** A frame this close to a whole number of steps was meant to be one. */
+const NEAR_STEP_MS = 3;
+
 export interface FixedStepResult {
   /** How many `FIXED_STEP_MS` steps `frame()` should run this callback. */
   steps: number;
-  /** Leftover time below one step, carried into the next callback. */
+  /** Leftover time, carried into the next callback. Up to half a step ahead (negative) when that kept the motion even. */
   accumulatorMs: number;
 }
 
@@ -57,6 +60,17 @@ export function computeFixedSteps(
   maxCatchupMs: number = MAX_CATCHUP_MS,
 ): FixedStepResult {
   let acc = Math.min(accumulatorMs + frameDtMs, maxCatchupMs);
+  // On a 60 Hz screen the remainder sits at a boundary, and a hair of jitter
+  // turned "one step each frame" into none, then two: he slid and stopped
+  // sixty times a second (run 440). Take the number of steps this frame's own
+  // length asks for, as long as the remainder stays near zero. Only for lengths
+  // close to a whole number of steps: at 90 Hz there is no even count to keep.
+  const even = Math.round(frameDtMs / fixedStepMs);
+  const left = acc - even * fixedStepMs;
+  const whole = Math.abs(frameDtMs - even * fixedStepMs) < NEAR_STEP_MS;
+  if (whole && even > 0 && acc < maxCatchupMs && left >= -fixedStepMs / 2 && left < fixedStepMs) {
+    return { steps: even, accumulatorMs: left };
+  }
   let steps = 0;
   while (acc >= fixedStepMs) {
     acc -= fixedStepMs;

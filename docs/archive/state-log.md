@@ -1,4 +1,4 @@
-# STATE log, runs 1-436 (archive)
+# STATE log, runs 1-437 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,21 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 437** (2026-12-24, area: learning). **M13: a month covers the staff.**
+Walked 13 legs in a test for many players. Two faults. The tune rotation began
+again at every launch, so a third of legs opened on the same tune as the last and
+low F was rare. And the fire only asked for openings: low F, A and B were never
+asked for by name, by anyone. Now the rotation is read from fires and stops
+(`rotationPass`), This Old Man comes second in the village, and from the second
+fire the line is any phrase of tonight's tunes, picked for the place found least
+often. A place found by name counts for three taps; needing the dot costs a miss.
+*Measured, steady player, a month:* every place met 40 times at the very least and asked by name in
+over 97% of months. *A beginner* (55% of notes hit) is never asked for low F in one month
+of seven. *Why count the fire:* it is the only
+evidence of reading there is. *Not fixed:* someone who picks one tune
+for the whole month learns that tune's places only. *Checked:* `fire-line.mjs`
+on three screens, songbook. *Not known:* whether anyone can really read after it.
 
 **Run 436** (2026-12-24, area: first minutes). **M21: the crowd says it.** On a
 busk's last note the listeners used to vanish, and up to 35 words about them

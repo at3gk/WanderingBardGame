@@ -34,6 +34,7 @@ import { FigureShadow, snapToTexels, SunShadowClock } from './render/figureShado
 import { NOTATION_LAYER } from './render/notationPass';
 import { POST_BY_TIER } from './render/postSettings';
 import { computeFixedSteps, FIXED_STEP_MS } from './fixedStep';
+import { FramePace, type Looking } from './framePace';
 import { bootMark } from '../core/bootMarks';
 import { settleWithin, type Settled } from '../core/settle';
 
@@ -53,6 +54,8 @@ export interface Stage {
   readonly envDome?: Mesh;
   /** Everything that walks, for the close shadow map (render/figureShadow.ts). */
   readonly figures?: Object3D;
+  /** How much the picture matters just now (framePace.ts). Absent: moving. */
+  readonly looking?: Looking;
   /** Fixed-step simulation. `dt` is always `FIXED_STEP_MS / 1000`. */
   update(dt: number, elapsed: number): void;
   /** Per-frame, post-simulation. Camera smoothing and anything visual-only. */
@@ -99,9 +102,11 @@ export interface CapabilityProbe {
   maxTouchPoints: number;
   /** `'gpu' in navigator` — Safari 17+/recent hardware when true on WebKit. */
   hasWebGPU: boolean;
+  /** The graphics chip's own name, where the browser says (Android does). */
+  gpu?: string;
 }
 
-function readProbe(): CapabilityProbe {
+function readProbe(gl?: WebGLRenderingContext | WebGL2RenderingContext): CapabilityProbe {
   const nav = typeof navigator !== 'undefined' ? navigator : null;
   return {
     dpr: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
@@ -114,7 +119,53 @@ function readProbe(): CapabilityProbe {
     userAgent: nav?.userAgent ?? '',
     maxTouchPoints: nav?.maxTouchPoints ?? 0,
     hasWebGPU: !!nav && 'gpu' in nav,
+    gpu: gl ? gpuName(gl) : '',
   };
+}
+
+function gpuName(gl: WebGLRenderingContext | WebGL2RenderingContext): string {
+  try {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) ?? '') : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Chips in the cheapest Android phones. Many come with eight cores and 4 GB,
+ * so nothing else here tells them from a good phone (run 440). Only ones far
+ * below the middle: a chip that might manage gets the better picture, and
+ * `noteStruggle` corrects it if it does not.
+ */
+export function isEntryGpu(gpu: string): boolean {
+  if (/PowerVR|Mali-T\d|Mali-4\d\d|Mali-G(31|51|52)\b/i.test(gpu)) return true;
+  const adreno = /Adreno\D*(\d{3})\b/i.exec(gpu);
+  // Four digits is a laptop's Adreno; 5xx includes the once-fast 530 and 540.
+  return !!adreno && (Number(adreno[1]) <= 512 || (Number(adreno[1]) >= 600 && Number(adreno[1]) <= 612));
+}
+
+/**
+ * This device was once too slow for the picture `Auto` gave it, measured over
+ * 40 s of walking at under 24 frames a second (framePace.ts). Read at the next
+ * boot and never in the middle of a walk; a tier chosen by hand beats it.
+ */
+export const STRUGGLED_KEY = 'wb.quality.struggled.v1';
+
+export function hasStruggled(): boolean {
+  try {
+    return storage()?.getItem(STRUGGLED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function noteStruggle(): void {
+  try {
+    storage()?.setItem(STRUGGLED_KEY, '1');
+  } catch {
+    // It will be measured again next time.
+  }
 }
 
 /**
@@ -209,7 +260,7 @@ export function tierFor(probe: CapabilityProbe): QualityTier {
   // fallback — an ABSENT deviceMemory on a non-Apple engine reads as 4,
   // exactly as before.
   const memory = probe.memory ?? 4;
-  if (probe.coarse && (probe.cores <= 4 || memory <= 3)) return 'low';
+  if (probe.coarse && (probe.cores <= 4 || memory <= 3 || isEntryGpu(probe.gpu ?? ''))) return 'low';
   if (probe.coarse || probe.cores <= 4 || memory <= 4) return 'medium';
   return 'high';
 }
@@ -219,7 +270,7 @@ export function detectQuality(
   override: QualityTier | null = loadQualityOverride(),
 ): QualitySettings {
   const dpr = probe.dpr;
-  const tier = override ?? tierFor(probe);
+  const tier = override ?? (hasStruggled() ? 'low' : tierFor(probe));
 
   const byTier: Record<QualityTier, QualitySettings> = {
     low: {
@@ -289,12 +340,15 @@ export class App {
     // the accumulator doesn't try to simulate it. Idle progress that
     // *should* accrue while away is credited by the idle system from real
     // timestamps, not by replaying frames.
-    if (!document.hidden) this.clock.getDelta();
+    if (!document.hidden) {
+      this.clock.getDelta();
+      this.pace.interrupted();
+      this.lastTickMs = null;
+    }
   };
 
-  constructor(host: HTMLElement, quality: QualitySettings = detectQuality()) {
+  constructor(host: HTMLElement, chosen?: QualitySettings) {
     this.host = host;
-    this.quality = quality;
 
     this.renderer = new WebGLRenderer({
       // Only the composite's one triangle reaches the canvas; edges are the
@@ -307,6 +361,8 @@ export class App {
       preserveDrawingBuffer: false,
       stencil: false,
     });
+    const quality = chosen ?? detectQuality(readProbe(this.renderer.getContext()));
+    this.quality = quality;
     this.renderer.setPixelRatio(quality.pixelRatio);
     this.renderer.outputColorSpace = SRGBColorSpace;
     // ACES compresses the highlights on the sun-facing bands so a bright
@@ -425,9 +481,21 @@ export class App {
     if (this.running) return;
     this.running = true;
     this.clock.start();
-    const tick = () => {
+    this.pace.interrupted();
+    this.lastTickMs = null;
+    const tick = (nowMs: number) => {
       this.frameHandle = requestAnimationFrame(tick);
-      this.frame();
+      const due = this.pace.due(nowMs, this.stage?.looking ?? 'moving');
+      if (due === 'wait') return;
+      // The screen's own time, not when this callback got its turn: the
+      // second wobbles by milliseconds on a busy phone.
+      const dt = this.lastTickMs === null ? 0 : (nowMs - this.lastTickMs) / 1000;
+      this.lastTickMs = nowMs;
+      this.frame(dt, due === 'draw' || this.redraw);
+      if (this.pace.struggling && !this.struggleNoted) {
+        this.struggleNoted = true;
+        if (this.quality.tier !== 'low' && loadQualityOverride() === null) noteStruggle();
+      }
     };
     this.frameHandle = requestAnimationFrame(tick);
   }
@@ -437,13 +505,18 @@ export class App {
     cancelAnimationFrame(this.frameHandle);
   }
 
-  private frame(): void {
+  readonly pace = new FramePace();
+  private lastTickMs: number | null = null;
+  private struggleNoted = false;
+  /** The canvas was cleared under a covering screen, and must not stay blank. */
+  private redraw = false;
+
+  private frame(frameDt = this.clock.getDelta(), draw = true): void {
     const stage = this.stage;
     if (!stage) return;
 
     const n = this.framesDrawn + 1;
     if (n <= 4) bootMark(`frame${n}-start`);
-    const frameDt = this.clock.getDelta();
     const { steps, accumulatorMs } = computeFixedSteps(this.accumulatorMs, frameDt * 1000);
     this.accumulatorMs = accumulatorMs;
 
@@ -455,6 +528,8 @@ export class App {
 
     this.globals.uTime.value = this.elapsedMs / 1000;
     stage.render?.(this.accumulatorMs / FIXED_STEP_MS, frameDt);
+    if (!draw) return;
+    this.redraw = false;
     this.framesDrawn = n;
     if (n <= 4) bootMark(`frame${n}-prep`);
     this.lightFromSky();
@@ -531,6 +606,7 @@ export class App {
     // shoots at ratio 2, was quietly cropping every frame it took. A whole
     // round of art critique was made against quarter-frames as a result.
     this.renderer.setSize(width, height);
+    this.redraw = true;
     this.finishing.setSize(width, height, this.renderer.getPixelRatio());
     const stage = this.stage;
     if (stage) {

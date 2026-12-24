@@ -738,6 +738,14 @@ bard who has stopped. `SHOTS=1` writes a picture at each step. About 50 s.
 A page driven through `window.bard.stage.pose` never waits: posing means there
 is no player, so the tune runs as it always did for the picture tools.
 
+## `frame-pace.mjs`
+
+M12's check of how often the live game draws. Feeds the real loop pretended 60,
+90 and 120 Hz refreshes with the GPU work off, and counts frames: left alone,
+walking, behind the practice staff, back on the road, at the fire. Exits 1 on a
+wrong rate, or if the walk's steps per frame are uneven at 60 or 120 Hz. Says
+nothing about whether a phone keeps up. About 10 s.
+
 ## `interrupt.mjs`
 
 M6's check that interruptions lose nothing. Leaves and comes back in the middle

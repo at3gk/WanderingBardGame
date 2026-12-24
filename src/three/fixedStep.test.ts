@@ -93,9 +93,33 @@ describe('computeFixedSteps', () => {
     expect(computeFixedSteps(0, 0).steps).toBe(0);
   });
 
-  it('never returns a negative accumulator', () => {
+  it('is never more than half a step ahead of real time', () => {
     for (let ms = 0; ms <= 1000; ms += 3.7) {
-      expect(computeFixedSteps(0, ms).accumulatorMs).toBeGreaterThanOrEqual(0);
+      expect(computeFixedSteps(0, ms).accumulatorMs).toBeGreaterThanOrEqual(-FIXED_STEP_MS / 2);
     }
+  });
+
+  // Run 440: a 60 Hz phone's frames wobble by a fraction of a millisecond, and
+  // the bard moved none, then two steps' worth. Deterministic wobble.
+  it.each([
+    ['60 Hz', 1000 / 60, 1],
+    ['a panel that is really 59.94 Hz', 1000 / 59.94, 1],
+    ['30 a second', 1000 / 30, 2],
+  ])('takes the same number of steps every frame: %s', (_name, gapMs, wanted) => {
+    let accumulatorMs = 0;
+    let uneven = 0;
+    let real = 0;
+    let steps = 0;
+    for (let i = 0; i < 6000; i++) {
+      const dt = gapMs + Math.sin(i * 12.9898) * 0.8;
+      const r = computeFixedSteps(accumulatorMs, dt);
+      accumulatorMs = r.accumulatorMs;
+      real += dt;
+      steps += r.steps;
+      if (r.steps !== wanted) uneven++;
+    }
+    // A panel that is not quite 60 owes a step now and then. Not each frame.
+    expect(uneven).toBeLessThan(15);
+    expect(Math.abs(steps * FIXED_STEP_MS - real)).toBeLessThan(FIXED_STEP_MS * 1.5);
   });
 });

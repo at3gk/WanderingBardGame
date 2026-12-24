@@ -12,7 +12,7 @@ These sat in STATE.md, one per run, and never reached this file. **Answer them
 on the test app**: open https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
 on an Android phone. Best first: the top three decide what gets built next.
 
-- [ ] **Smooth and cool?** Walk for ten minutes. Does it stutter, hitch about
+- [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
 - [ ] **The new staff** (run 427). Held upright, can you read the letters at

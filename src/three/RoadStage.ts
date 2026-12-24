@@ -44,6 +44,7 @@
  */
 
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
+import type { Looking } from './framePace';
 import { loadQualityOverride, saveQualityOverride, type App, type QualityTier, type Stage } from './App';
 import { CameraRig, encounterMood, type CameraMood } from './CameraRig';
 import {
@@ -920,6 +921,18 @@ export class RoadStage implements Stage {
       (x, z) => terrainHeight(this.road, x, z),
       !atCamp,
     );
+  }
+
+  /**
+   * How much the picture matters just now (framePace.ts, M12). Calm is a road
+   * where nothing has to be read off the motion: the fire, an open menu, a note
+   * that waits. Meetings, views and anything with a running tune keep moving.
+   */
+  get looking(): Looking {
+    if (this.freePlayScreen || this.lineScreen) return 'covered';
+    if (this.hud.isMenuOpen) return 'calm';
+    if (this.journey.phase === 'resting') return this.performance ? 'moving' : 'calm';
+    return this.wait.standing && this.halted ? 'calm' : 'moving';
   }
 
   update(dt: number): void {
