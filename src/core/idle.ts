@@ -436,20 +436,6 @@ const ONES = [
 
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 
-/**
- * The coins in the case, said the way the welcome-back says them: "a single
- * coin", "three coins", "thirty-one coins". The camp line used to print
- * digits ("1 coins"); this keeps every line that names the case in one voice.
- * Zero is not handled here: an empty case has its own sentence wherever it is
- * said, so this returns "no coins" only as a safe fallback.
- */
-export function coinsInWords(n: number): string {
-  const coins = Math.max(0, Math.floor(finite(n) ?? 0));
-  if (coins === 0) return 'no coins';
-  if (coins === 1) return 'a single coin';
-  return `${spell(coins)} coins`;
-}
-
 /** Words up to 999, digits above — past a thousand of anything the word form stops being warm and starts being a mouthful. */
 function spell(n: number): string {
   const value = Math.round(finite(n) ?? 0);

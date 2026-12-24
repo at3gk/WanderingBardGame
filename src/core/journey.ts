@@ -92,6 +92,8 @@ export interface JourneyState {
   songChoice: string | null;
   /** Ids of road stops already played or resolved today, in the order they were reached. */
   visited: string[];
+  /** Ids of the songs really played on this road, in order. The fire reads them back (M10). */
+  tunes: string[];
 
   /**
    * Which leg of this calendar day's walking this is. 0 is the shared daily
@@ -161,6 +163,7 @@ export const MAX_JOURNAL_ENTRIES = 80;
 /** Same reasoning, for the two id lists. A day's road has far fewer stops than this. */
 const MAX_VISITED = 256;
 const MAX_UNLOCKED = 64;
+const MAX_TUNES = 32;
 
 export const PHASES: readonly Phase[] = Object.freeze<Phase[]>([
   'waking',
@@ -267,6 +270,7 @@ export function createJourney(dayKey: string, roadLengthM: number): JourneyState
     unlockedInstruments: [DEFAULT_INSTRUMENT_ID],
     songChoice: null,
     visited: [],
+    tunes: [],
     legIndex: 0,
     rehearsed: false,
     totalMetres: 0,
@@ -432,6 +436,7 @@ export function startNextLeg(state: object): JourneyState {
     unlockedInstruments: previous.unlockedInstruments.slice(),
     songChoice: previous.songChoice,
     visited: [],
+    tunes: [],
     legIndex,
     // A new fire, a new asking.
     rehearsed: false,
@@ -495,6 +500,14 @@ export function visitStop(state: object, stopId: string): JourneyState {
   const next = normalize(state);
   if (typeof stopId !== 'string' || stopId === '' || next.visited.includes(stopId)) return next;
   next.visited = next.visited.concat(stopId).slice(-MAX_VISITED);
+  return next;
+}
+
+/** Remember that a song was played on this road, by its id. Once each. */
+export function noteTune(state: object, songId: string): JourneyState {
+  const next = normalize(state);
+  if (typeof songId !== 'string' || songId === '' || next.tunes.includes(songId)) return next;
+  next.tunes = next.tunes.concat(songId).slice(-MAX_TUNES);
   return next;
 }
 
@@ -585,6 +598,7 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
     // across days is the whole mechanism, so a new dawn keeps the choice.
     songChoice: previous.songChoice,
     visited: [],
+    tunes: [],
     // Every dawn is the shared daily road, however far last night's moonlit
     // walking went. The communal first leg is the appointment worth keeping.
     legIndex: 0,
@@ -640,6 +654,8 @@ interface Stored {
   /** Festivals performed, lifetime. Absent in pre-v1.0 saves, which reads as 0. */
   fests?: number;
   visited: string[];
+  /** Absent in saves from before run 431, which reads as none. */
+  tunes?: string[];
   metres: number;
   earned: number;
   encounters: number;
@@ -691,6 +707,7 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
       leg: j.legIndex,
       ...(j.rehearsed ? { rh: 1 as const } : {}),
       visited: j.visited,
+      tunes: j.tunes,
       metres: round(j.totalMetres, 1),
       earned: round(j.totalCoins, 2),
       encounters: Math.round(j.totalEncounters),
@@ -808,6 +825,7 @@ export function loadJourney(dayKey: string, nowMs?: number): JourneyState | null
       legIndex: parsed.leg,
       rehearsed: parsed.rh === 1,
       visited: parsed.visited,
+      tunes: parsed.tunes,
       totalMetres: parsed.metres,
       totalCoins: parsed.earned,
       totalEncounters: parsed.encounters,
@@ -882,6 +900,7 @@ function normalize(input: unknown): JourneyState {
     songChoice:
       typeof raw.songChoice === 'string' && raw.songChoice !== '' ? raw.songChoice : null,
     visited: stringList(raw.visited, MAX_VISITED),
+    tunes: stringList(raw.tunes, MAX_TUNES),
     legIndex: Math.max(0, Math.floor(finiteOr(raw.legIndex, 0))),
     rehearsed: raw.rehearsed === true,
     totalMetres: Math.max(0, finiteOr(raw.totalMetres, 0)),

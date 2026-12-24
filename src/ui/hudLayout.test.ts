@@ -16,6 +16,7 @@ import {
   overlaps,
   songBookBox,
   tonightsPageBox,
+  campDoorBox,
   type HudBox,
   type HudViewport,
 } from './hudLayout';
@@ -407,7 +408,20 @@ describe('tonightsPageBox (task 290: the page keeps off the fire)', () => {
     const chrome = at(390, 844);
     const usual = tonightsPageBox(chrome, 390, 844, 331, []);
     // Fire high and left: no column width, no room above it under the card.
-    expect(tonightsPageBox(chrome, 390, 844, 331, [{ x: 60, y: chrome.journal.top + chrome.journal.height + 40 }])).toEqual(usual);
+    expect(tonightsPageBox(chrome, 390, 844, 331, [{ x: 60, y: chrome.coins.top + chrome.coins.height + 100 }])).toEqual(usual);
     expect(tonightsPageBox(chrome, 390, 844, 331, [{ x: Number.NaN, y: 500 }])).toEqual(usual);
+  });
+});
+
+describe('campDoorBox (run 431: the one way on from the fire)', () => {
+  it('is a full target in the lower half, off both corners, on every screen', () => {
+    for (const { name, viewport } of [...SCREENS, { name: 'small', viewport: { width: 360, height: 740 } }]) {
+      const chrome = hudChrome(viewport);
+      const door = campDoorBox(chrome);
+      expect(isTouchable(door), name).toBe(true);
+      expect(contains(chrome.safe, door), name).toBe(true);
+      expect(door.top, name).toBeGreaterThan(viewport.height / 2);
+      expect(overlaps(door, chrome.instrument) || overlaps(door, chrome.song), name).toBe(false);
+    }
   });
 });

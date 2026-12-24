@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  coinsInWords,
   DEFAULT_IDLE_OPTIONS,
   IDLE_STORAGE_KEY,
   IdleState,
@@ -558,33 +557,5 @@ describe('saveIdle / loadIdle', () => {
     expect(idleYield(loaded as IdleState, T0 + 3 * HOUR).coins).toBe(
       idleYield({ since: T0, instrumentId: 'lute', quality: 0.5 }, T0 + 3 * HOUR).coins
     );
-  });
-});
-
-describe('coinsInWords (task 323: the camp line counts the way the welcome-back does)', () => {
-  it.each([
-    [1, 'a single coin'],
-    [2, 'two coins'],
-    [6, 'six coins'],
-    [7, 'seven coins'],
-    [31, 'thirty-one coins'],
-    [120, 'one hundred and twenty coins'],
-  ])('%i reads "%s"', (n, words) => {
-    expect(coinsInWords(n)).toBe(words);
-  });
-
-  it('never says "1 coins" or any digit below a thousand', () => {
-    for (let n = 1; n <= 999; n++) {
-      const w = coinsInWords(n);
-      expect(w).not.toMatch(/\d/);
-      expect(w.endsWith(n === 1 ? 'coin' : 'coins')).toBe(true);
-    }
-  });
-
-  it('floors fractions and keeps zero, negatives and junk safe', () => {
-    expect(coinsInWords(0)).toBe('no coins');
-    expect(coinsInWords(-3)).toBe('no coins');
-    expect(coinsInWords(Number.NaN)).toBe('no coins');
-    expect(coinsInWords(1.9)).toBe('a single coin');
   });
 });

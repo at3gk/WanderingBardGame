@@ -6,11 +6,15 @@ import {
   WELCOME_LINE,
   campfirePage,
   festivalLine,
+  UNLOCK_KIND,
   otherBookmarkPage,
+  playedLine,
 } from './campfirePage';
 import { MEMENTO_KIND } from './encounters';
 import { IDLE_JOURNAL_KIND } from './idle';
 import { createJourney, enterPhase, recordEntry, type JourneyState } from './journey';
+import { roadName } from './roadName';
+import { legSeed, nextDayKey } from './rng';
 
 const DAY = '2026-07-28';
 const LENGTH = 1500;
@@ -127,8 +131,7 @@ describe('campfirePage', () => {
 
   it('heads the page with the road, when the road has been named', () => {
     const named = campfirePage(atFire(2), null, 'Larchwind Road');
-    expect(named.title).toContain('Larchwind Road');
-    expect(named.title).toContain("tonight's page");
+    expect(named.title).toBe('Larchwind Road');
 
     expect(campfirePage(atFire(2), null, null).title).toBe("Tonight's page");
     expect(campfirePage(atFire(2)).title).toBe("Tonight's page");
@@ -139,11 +142,13 @@ describe('campfirePage', () => {
     // stands whether the rehearsal has been played, whatever leg it is,
     // however far the pilgrimage has come. (The festival eve's page drops
     // it, but that is the caller's edit — the composer always offers.)
-    expect(campfirePage(atFire(1)).walkOn).toContain('walk on');
-    expect(campfirePage({ ...atFire(2), rehearsed: true }).walkOn).toContain('walk on');
-    expect(campfirePage({ ...atFire(4), legIndex: 2 }).walkOn).toContain('moon');
-    // "Tap here", because every other row on the page folds it instead.
-    expect(campfirePage(atFire(3)).walkOn).toMatch(/tap here/i);
+    for (const j of [atFire(1), { ...atFire(2), rehearsed: true }, { ...atFire(4), legIndex: 2 }]) {
+      const page = campfirePage(j);
+      expect(page.walkOn).toMatch(/^walk on/i);
+      // A button's worth of words, and stopping is always said to be fine.
+      expect(page.walkOn!.split(' ').length).toBeLessThanOrEqual(4);
+      expect(page.rest).toContain('Stop here whenever you like');
+    }
   });
 
   it('never uses the vocabulary the journal bans — the page is journal, out loud', () => {
@@ -285,5 +290,38 @@ describe('otherBookmarkPage', () => {
     const page = otherBookmarkPage({ dayKey: 'd', entries: [] });
     expect(page.moments).toHaveLength(1);
     expect(page.moments[0].text.length).toBeGreaterThan(0);
+  });
+});
+
+describe('campfirePage — the evening in three things (run 431)', () => {
+  it('names what was played', () => {
+    const page = campfirePage(atFire(1), null, 'Larchwind Road', ['A', 'B']);
+    expect(page.played).toBe('You played A and B.');
+    // Something was played, so the day was not "a quiet road".
+    expect(page.moments).toEqual([]);
+    expect(playedLine(['A', 'B', 'C', 'D'])).toBe('You played B, C and D.');
+    expect(playedLine([])).toBeUndefined();
+  });
+
+  it('never drops something found, however much came after it', () => {
+    let j = recordEntry(atFire(3), { kind: UNLOCK_KIND, line: 'A Reed Flute travels with you now.' });
+    for (let i = 0; i < 6; i++) j = recordEntry(j, { kind: 'busk', line: `moment ${i}` });
+    const texts = campfirePage(j).moments.map((m) => m.text);
+    expect(texts).toEqual(['A Reed Flute travels with you now.', 'moment 4', 'moment 5']);
+  });
+
+  it('draws the way to the festival, and stops once it has been played', () => {
+    expect(campfirePage(atFire(3)).fires).toEqual({ lit: 3, total: FESTIVAL_LEGS });
+    const after = campfirePage({ ...atFire(FESTIVAL_LEGS + 2), festivals: 1 });
+    expect(after.fires).toBeUndefined();
+    expect(after.festival).not.toMatch(/cannot be far|campfires on/);
+  });
+
+  it("names the road that is really walked tomorrow, whichever leg tonight is", () => {
+    const next = nextDayKey(DAY);
+    const line = campfirePage(atFire(2)).tomorrow;
+    expect(line).toContain(roadName(legSeed(next, 0)));
+    expect(line).toMatch(/village|forest|river/);
+    expect(campfirePage({ ...atFire(2), legIndex: 3 }).tomorrow).toBe(line);
   });
 });

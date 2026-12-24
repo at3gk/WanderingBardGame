@@ -695,6 +695,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-23 (run 431) — **the fire says three things and lets you go.** What
+  you played, how far the festival is (drawn as well as written) and tomorrow's
+  road, then one button to walk on and a line saying that stopping is fine.
+  Cut: the camp line in the journal, three of the page's six moments, and the
+  walk-on door hidden in small print. Rejected: a "good night" button, which
+  would do nothing, and any mark for days missed.
+
 - 2026-12-23 (run 430) — **an interruption is a pause, and the next note is
   the way back.** Leaving saves and silences the game; returning finds the next
   note waiting. A walk left less than four hours ago is finished on its own

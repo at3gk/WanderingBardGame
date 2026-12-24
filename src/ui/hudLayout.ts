@@ -454,6 +454,8 @@ export interface PagePlacement {
   left: number;
   width: number;
   bottom: number;
+  /** Room between the page's foot and the purse row. A longer page has to give up lines. */
+  maxHeight: number;
 }
 
 /** Widest tonight's page gets; past this a line stops scanning. */
@@ -494,13 +496,19 @@ export function tonightsPageBox(
   contentHeight: number,
   avoid: readonly ScreenPoint[],
 ): PagePlacement {
-  const { instrument, safe, gutter, journal } = chrome;
+  const { instrument, safe, coins } = chrome;
   const left = Math.max(0, instrument.left - 22);
   const footY = instrument.top - 10;
+  // The purse row, not the journal card: the card is down while the page is up.
+  const ceiling = coins.top + coins.height;
+  // A column that ends short of the purse may stand beside it.
+  const top = (width: number) => (left + width <= coins.left ? safe.top : ceiling);
+  const usualWidth = Math.min(PAGE_MAX_WIDTH, 0.52 * viewportWidth);
   const usual: PagePlacement = {
     left,
-    width: Math.min(PAGE_MAX_WIDTH, 0.52 * viewportWidth),
+    width: usualWidth,
     bottom: viewportHeight - footY,
+    maxHeight: Math.max(0, footY - top(usualWidth)),
   };
   const points = avoid.filter(
     (p) => Number.isFinite(p.x) && Number.isFinite(p.y) && p.y <= footY,
@@ -515,14 +523,43 @@ export function tonightsPageBox(
   // A narrower column is a taller one, so every point above its foot counts.
   const nearest = Math.min(...points.map((p) => p.x));
   const width = Math.min(usual.width, nearest - PAGE_SIDE_CLEAR - left);
-  if (width >= PAGE_MIN_WIDTH) return { ...usual, width };
+  if (width >= PAGE_MIN_WIDTH) return { ...usual, width, maxHeight: footY - top(width) };
 
-  const ceiling = journal.top + journal.height + gutter;
   const bandFoot = Math.min(...points.map((p) => p.y)) - PAGE_HEAD_CLEAR;
   if (bandFoot - ceiling < PAGE_MIN_BAND) return usual;
   return {
     left,
     width: Math.min(PAGE_MAX_WIDTH, safe.left + safe.width - left),
     bottom: viewportHeight - bandFoot,
+    maxHeight: bandFoot - ceiling,
+  };
+}
+
+/** Height of the campfire's one button. */
+export const CAMP_DOOR_HEIGHT = 52;
+/** Widest it gets, and the narrowest gap it will sit in between the corners. */
+const CAMP_DOOR_WIDTH = 280;
+const CAMP_DOOR_GAP_MIN = 240;
+
+/**
+ * The one way on from the fire: centred at the bottom, in the thumb's reach.
+ * Between the two corners where they leave room for it, above them where they
+ * do not (any phone held upright).
+ */
+export function campDoorBox(chrome: HudChrome): HudBox {
+  const { instrument, song, safe, gutter } = chrome;
+  const gap = song.left - (instrument.left + instrument.width) - gutter * 2;
+  const beside = gap >= CAMP_DOOR_GAP_MIN;
+  const width = Math.min(CAMP_DOOR_WIDTH, beside ? gap : safe.width - gutter * 2);
+  const centre = beside
+    ? (instrument.left + instrument.width + song.left) / 2
+    : safe.left + safe.width / 2;
+  return {
+    left: centre - width / 2,
+    top: beside
+      ? instrument.top + instrument.height - CAMP_DOOR_HEIGHT
+      : instrument.top - gutter - CAMP_DOOR_HEIGHT,
+    width,
+    height: CAMP_DOOR_HEIGHT,
   };
 }

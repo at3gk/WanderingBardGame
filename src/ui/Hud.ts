@@ -29,6 +29,7 @@ import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout
 import {
   bookCapacity,
   bookPage,
+  campDoorBox,
   hudChrome,
   instrumentCaseBox,
   orderBookRows,
@@ -49,6 +50,8 @@ const MEMENTO_MARK = '✽';
 const IDLE_OPACITY = 0.36;
 /** Seconds a change stays bright before easing back down. */
 const ATTENTION_SEC = 3.5;
+/** How long a page that has just opened ignores taps. */
+const PAGE_ARRIVING_MS = 900;
 /** How long a journal line stays up if nobody replaces it. */
 const DEFAULT_HOLD_SEC = 7.5;
 /**
@@ -111,11 +114,19 @@ export interface PageMoment {
 /** Tonight's page, composed by `core/campfirePage.ts`. */
 export interface PageContent {
   title: string;
+  /** What was played today. */
+  played?: string;
   moments: PageMoment[];
   festival: string;
+  /** The way to the festival as a row of fires, for a reader too young for the line. */
+  fires?: { lit: number; total: number };
+  /** Tomorrow's road, named. */
+  tomorrow?: string;
+  /** Said last: stopping here is fine. */
+  rest?: string;
   /** The fire's asking, when a rehearsal is on offer. */
   invitation?: string;
-  /** The moonlit road's door — its own tappable row, unlike every other line. */
+  /** The moonlit road's door: the button at the foot of the screen. */
   walkOn?: string;
 }
 
@@ -164,7 +175,7 @@ const IMPORT_SONG_LABEL = 'Import a song ♪';
  * because the row exists only when a host wired a handler, which is a fact
  * about this HUD's wiring and not about the day the page describes.
  */
-const POSTCARD_ROW_LABEL = "Or press a postcard of today's road, to keep or to send.";
+const POSTCARD_ROW_LABEL = 'Press a postcard, to keep or to send.';
 
 /**
  * The face stack.
@@ -275,7 +286,14 @@ export class Hud {
   private readonly journalBox: HTMLDivElement;
   private readonly journalLine: HTMLParagraphElement;
   private readonly pageBox: HTMLDivElement;
+  /** The one button at the fire, at the foot of the screen (run 431). */
+  private readonly campDoor: HTMLDivElement;
+  /** Moments on the page, oldest first: what goes when the screen is short. */
+  private pageMoments: HTMLElement[] = [];
+  private pageRest: HTMLElement | null = null;
   private pageShown = false;
+  /** When the page went up (performance.now ms). See `isPageArriving`. */
+  private pageShownAt = 0;
   /** Where the fire and the seated bard are on screen (task 290); the page keeps off them. */
   private pageAvoid: readonly ScreenPoint[] = [];
   /** The points the page was last laid out against, so a settling camera relays it only when they really move. */
@@ -582,8 +600,7 @@ export class Hud {
       flexDirection: 'column',
       justifyContent: 'flex-end',
       boxSizing: 'border-box',
-      padding: '18px 22px',
-      background: JOURNAL_WASH,
+      padding: '14px 22px',
       opacity: '0',
       transition: 'opacity 700ms ease',
       pointerEvents: 'none',
@@ -591,7 +608,7 @@ export class Hud {
     });
     this.pageBox.addEventListener('pointerdown', (event) => {
       event.preventDefault();
-      this.hidePage();
+      if (!this.isPageArriving) this.hidePage();
     });
     // Keyboard/screen-reader reach, task 195 piece 2d: the three door rows
     // inside the page (piece 2c) are Tab-reachable now, but there was still
@@ -604,6 +621,37 @@ export class Hud {
       this.hidePage();
     });
     this.root.appendChild(this.pageBox);
+
+    // The way on. A lit button and not another line of prose: it is the only
+    // thing at the fire to press, and it sits where the thumb already is.
+    this.campDoor = element('div', {
+      position: 'absolute',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxSizing: 'border-box',
+      borderRadius: '26px',
+      background: 'rgba(243, 198, 143, 0.94)',
+      boxShadow: '0 2px 14px rgba(20, 14, 18, 0.5)',
+      color: '#2b1c22',
+      fontSize: '18px',
+      fontWeight: '600',
+      opacity: '0',
+      transition: 'opacity 500ms ease',
+      pointerEvents: 'none',
+      cursor: 'pointer',
+    });
+    const takeWalkOn = () => {
+      if (!this.pageShown || this.isPageArriving) return;
+      this.hidePage();
+      this.walkOnCb?.();
+    };
+    this.campDoor.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      takeWalkOn();
+    });
+    bindRowActivation(this.campDoor, false, takeWalkOn);
+    this.root.appendChild(this.campDoor);
 
     host.appendChild(this.root);
 
@@ -769,6 +817,14 @@ export class Hud {
   }
 
   /**
+   * True for the first moment the page is up. A thumb that was still playing
+   * must not fold it, or walk on, before anybody has seen it.
+   */
+  get isPageArriving(): boolean {
+    return this.pageShown && performance.now() - this.pageShownAt < PAGE_ARRIVING_MS;
+  }
+
+  /**
    * Open tonight's page — the campfire's read-back of the day. The rows
    * reveal one by one, the way a page is read aloud, and each moment is
    * inked in the light it happened under. A tap folds it away; `strikeCamp`
@@ -776,28 +832,42 @@ export class Hud {
    */
   showPage(page: PageContent): void {
     this.pageShown = true;
+    this.pageShownAt = performance.now();
     this.pageBox.replaceChildren();
+    // The purse is part of the evening; let it be seen.
+    this.coinsAttention = ATTENTION_SEC * 2;
 
-    const shadow = '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 12px rgba(20, 14, 18, 0.7)';
+    // Behind the words, one soft dark shape. The radial wash the page used to
+    // share with the journal faded to nothing at its ends, which is where the
+    // first and last lines are. Blurred so it still has no edge.
+    this.pageBox.appendChild(
+      element('div', {
+        position: 'absolute',
+        inset: '2px -6px',
+        background: 'rgba(30, 20, 28, 0.74)',
+        filter: 'blur(14px)',
+        pointerEvents: 'none',
+      }),
+    );
+
+    const shadow = '0 1px 2px rgba(20, 14, 18, 0.85)';
     const rows: HTMLElement[] = [];
+    const line = (text: string, style: Style): HTMLElement => {
+      const row = element('div', { position: 'relative', textShadow: shadow, ...style });
+      row.appendChild(document.createTextNode(text));
+      rows.push(row);
+      return row;
+    };
 
-    const title = element('div', {
-      color: INK_SOFT,
-      letterSpacing: '0.14em',
-      textTransform: 'uppercase',
-      fontSize: '0.72em',
-      textShadow: shadow,
-    });
-    title.textContent = page.title;
-    rows.push(title);
+    line(page.title, { fontSize: '1.2em', lineHeight: '1.3', color: INK });
+    if (page.played) line(page.played, { marginTop: '6px', color: INK });
 
-    for (const moment of page.moments) {
-      const row = element('div', {
-        marginTop: '8px',
+    this.pageMoments = page.moments.map((moment) => {
+      const row = line(moment.text, {
+        marginTop: '6px',
         fontStyle: 'italic',
-        lineHeight: '1.45',
+        fontSize: '0.94em',
         color: pageInk(moment.dayFraction),
-        textShadow: shadow,
       });
       // A memento is the same row with a small thing pressed at its edge —
       // the page's own ink, a shade faded, the way a kept flower is. It says
@@ -811,68 +881,27 @@ export class Hud {
           opacity: '0.85',
         });
         mark.textContent = MEMENTO_MARK;
-        row.appendChild(mark);
+        row.prepend(mark);
       }
-      row.appendChild(document.createTextNode(moment.text));
-      rows.push(row);
-    }
+      return row;
+    });
 
     // Empty means the page carries no festival line at all — the other
     // bookmark's page (task 157) reads pages, never their progress.
     if (page.festival) {
-      const festival = element('div', {
-        marginTop: '16px',
-        fontStyle: 'italic',
-        lineHeight: '1.45',
-        color: INK,
-        textShadow: shadow,
-      });
-      festival.textContent = page.festival;
-      rows.push(festival);
+      const festival = line(page.festival, { marginTop: '12px', color: INK });
+      if (page.fires) festival.appendChild(fireRow(page.fires.lit, page.fires.total));
     }
+    if (page.tomorrow) line(page.tomorrow, { marginTop: '8px', color: INK });
+    if (page.invitation) line(page.invitation, { marginTop: '8px', fontStyle: 'italic', color: INK });
+    this.pageRest = null;
+    if (page.rest) this.pageRest = line(page.rest, { marginTop: '8px', fontSize: '0.94em', color: INK_SOFT });
 
-    if (page.invitation) {
-      const invitation = element('div', {
-        marginTop: '12px',
-        fontStyle: 'italic',
-        fontSize: '0.9em',
-        lineHeight: '1.45',
-        color: INK_SOFT,
-        textShadow: shadow,
-      });
-      invitation.textContent = page.invitation;
-      rows.push(invitation);
-    }
-
-    // The one row that is a door rather than a line: tapping it walks on
-    // instead of folding the page, so it stops the fold from hearing the
-    // tap. Vertical padding is the touch target (the text alone would be
-    // under WCAG's 24px); full ink rather than soft, because a door should
-    // read a shade firmer than the prose around it.
-    if (page.walkOn && this.walkOnCb) {
-      const door = element('div', {
-        marginTop: '10px',
-        padding: '12px 0 4px',
-        fontStyle: 'italic',
-        fontSize: '0.9em',
-        lineHeight: '1.45',
-        color: INK,
-        textShadow: shadow,
-        cursor: 'pointer',
-      });
-      door.textContent = page.walkOn;
-      const takeWalkOn = () => {
-        this.hidePage();
-        this.walkOnCb?.();
-      };
-      door.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        takeWalkOn();
-      });
-      bindRowActivation(door, true, takeWalkOn);
-      rows.push(door);
-    }
+    const door = page.walkOn && this.walkOnCb ? page.walkOn : '';
+    this.campDoor.textContent = door;
+    this.campDoor.style.opacity = door ? '1' : '0';
+    this.campDoor.style.pointerEvents = door ? 'auto' : 'none';
+    this.campDoor.tabIndex = door ? 0 : -1;
 
     // The other door, and the only one that leaves the page standing: a
     // postcard is a souvenir of the evening, not a way out of it, and
@@ -881,8 +910,8 @@ export class Hud {
     // than the road on, because it is optional in a way the road is not.
     if (this.postcardCb && page.festival) {
       const press = element('div', {
-        marginTop: '4px',
-        padding: '12px 0 4px',
+        position: 'relative',
+        padding: '12px 0 2px',
         fontStyle: 'italic',
         fontSize: '0.9em',
         lineHeight: '1.45',
@@ -907,8 +936,8 @@ export class Hud {
     // page. Reading it replaces the sheet; folding returns to the fire.
     if (this.otherPageCb && page.festival) {
       const other = element('div', {
-        marginTop: '2px',
-        padding: '12px 0 4px',
+        position: 'relative',
+        padding: '12px 0 2px',
         fontStyle: 'italic',
         fontSize: '0.85em',
         lineHeight: '1.45',
@@ -916,7 +945,7 @@ export class Hud {
         textShadow: shadow,
         cursor: 'pointer',
       });
-      other.textContent = "Or turn to the other bookmark's page";
+      other.textContent = "Turn to the other bookmark's page.";
       const turnToOther = () => this.otherPageCb?.();
       other.addEventListener('pointerdown', (event) => {
         event.preventDefault();
@@ -929,8 +958,8 @@ export class Hud {
 
     for (const [i, row] of rows.entries()) {
       row.style.opacity = '0';
-      row.style.transition = 'opacity 900ms ease';
-      row.style.transitionDelay = `${400 + i * 420}ms`;
+      row.style.transition = 'opacity 500ms ease';
+      row.style.transitionDelay = `${150 + i * 140}ms`;
       this.pageBox.appendChild(row);
     }
 
@@ -1281,6 +1310,9 @@ export class Hud {
     this.pageShown = false;
     this.pageBox.style.opacity = '0';
     this.pageBox.style.pointerEvents = 'none';
+    this.campDoor.style.opacity = '0';
+    this.campDoor.style.pointerEvents = 'none';
+    this.campDoor.tabIndex = -1;
     // The door rows (walkOn/postcard/other-bookmark) were built with
     // `tabIndex` 0 by `bindRowActivation` when the page opened, and nothing
     // removes them from the DOM until the next `showPage` call — without
@@ -1301,13 +1333,31 @@ export class Hud {
   private layoutPage(): void {
     const width = window.innerWidth || 0;
     const height = window.innerHeight || 0;
-    this.pageBox.style.fontSize = `${Math.round(15 * (this.chrome.compact ? 0.88 : 1))}px`;
+    // 17 even on a phone: this is the one thing in the game meant to be read
+    // sitting still, and often aloud.
+    this.pageBox.style.fontSize = `${this.chrome.compact ? 17 : 18}px`;
+    this.pageBox.style.lineHeight = '1.35';
+    place(this.campDoor, campDoorBox(this.chrome));
+    const rest = this.pageRest ? [this.pageRest] : [];
+    for (const row of [...this.pageMoments, ...rest]) row.style.display = '';
     this.pageBox.style.width = `${Math.min(PAGE_MAX_WIDTH, 0.52 * width)}px`;
     const contentHeight = this.pageShown ? this.pageBox.offsetHeight : 0;
     const placed = tonightsPageBox(this.chrome, width, height, contentHeight, this.pageAvoid);
     this.pageBox.style.left = `${placed.left}px`;
     this.pageBox.style.bottom = `${placed.bottom}px`;
     this.pageBox.style.width = `${placed.width}px`;
+    // Too long for this screen: the older moments give way first, then the
+    // type drops a step, then the last moment goes. Never what was played,
+    // the festival or tomorrow's road.
+    if (this.pageShown) {
+      const fits = () => this.pageBox.offsetHeight <= placed.maxHeight;
+      const hide = (row: HTMLElement) => {
+        if (!fits()) row.style.display = 'none';
+      };
+      this.pageMoments.slice(0, -1).forEach(hide);
+      if (!fits()) this.pageBox.style.fontSize = '15px';
+      [...this.pageMoments.slice(-1), ...rest].forEach(hide);
+    }
     this.pageAvoidUsed = this.pageAvoid;
   }
 
@@ -2070,6 +2120,37 @@ export function bindRowActivation(row: HTMLElement, initiallyOpen: boolean, acti
     event.preventDefault();
     activate();
   });
+}
+
+/**
+ * The way to the festival, drawn: a small fire for every night on the road,
+ * the ones already sat at lit, and the festival's flag at the end. Distance
+ * only. No fire ever goes out, so there is nothing here to keep up.
+ */
+function fireRow(lit: number, total: number): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const step = 18;
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${total * step} 22`);
+  svg.setAttribute('aria-hidden', 'true');
+  Object.assign(svg.style, { display: 'block', width: '100%', maxWidth: `${total * step}px`, marginTop: '6px' });
+  for (let i = 0; i < total; i++) {
+    const mark = document.createElementNS(ns, 'path');
+    const x = i * step + step / 2;
+    const last = i === total - 1;
+    mark.setAttribute(
+      'd',
+      last
+        ? `M${x - 5} 20V3l11 4.5l-11 4.5`
+        : `M${x} 4c1 4 5 6 5 10a5 5 0 0 1-10 0c0-3 3-4 5-10z`,
+    );
+    const on = i < lit;
+    mark.setAttribute('fill', on ? '#ffb454' : last ? '#d9a3a0' : 'none');
+    mark.setAttribute('stroke', on ? '#ffd9a0' : last ? '#f0e2c6' : 'rgba(240, 226, 198, 0.6)');
+    mark.setAttribute('stroke-width', '1.3');
+    svg.appendChild(mark);
+  }
+  return svg;
 }
 
 function place(node: HTMLElement, box: HudBox): void {
