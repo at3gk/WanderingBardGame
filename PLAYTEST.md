@@ -20,6 +20,9 @@ on an Android phone. Best first: the top three decide what gets built next.
   off? (run 443)
 - [ ] **The new staff** (runs 427, 444). Held upright, can you read the letters at
   arm's length? In sunlight too? Is the paper too bright on a night road? Does your thumb cover notes that are still coming?
+- [ ] **The view** (run 446). Partway along, the staff goes away and birds go up.
+  Does it feel like a treat or an interruption? Did you keep tapping, and did you
+  notice that your taps play the notes?
 - [ ] **The first note** (run 428). Hand the phone to someone new and say
   nothing. Do they tap within a few seconds? Do they see that each note wants
   a tap, or do they only tap once and wait?

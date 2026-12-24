@@ -21,8 +21,8 @@
  * Tap, or press anything. That is the entire input surface, and it means
  * different things in only three places: while a tune is running — walking,
  * busking, or a fireside rehearsal — it plays the note that has reached the
- * barline; while the road is holding on something — a vista, somebody met
- * at a crossroads — it means "walk on"; and at the fire with nothing left
+ * barline, or at a view simply the next one; while the road is holding on
+ * somebody met it means "walk on"; and at the fire with nothing left
  * to ask, it re-opens tonight's page. Nothing else in the game is
  * clickable except what is on that page, so nothing has to be found.
  *
@@ -59,12 +59,15 @@ import { LAND_KEYS } from './landKey';
 import { fogReachAt } from './fogReach';
 import { skylightSatGate } from './skylightGate';
 import { isPrimaryContact } from './inputGesture';
+import { birdHeight, viewLine, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
+import { birdPath } from './viewStaging';
 import { roadSurfaceHeight, TERRAIN_REACH, WorldStreamer } from './world/WorldStreamer';
 import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
 import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
+import { Flock } from './actors/Flock';
 import { Heron, Kingfisher, Nightingale, Owl } from './actors/Birds';
 import { Hares } from './actors/Hares';
 import { activeBookmark, setActiveBookmark } from '../core/profiles';
@@ -235,7 +238,7 @@ import {
   type AdaptiveMode,
   type AdaptiveState,
 } from '../audio/adaptive';
-import { ambienceBusGain, melodyGain, musicBusGain, type MixInput } from '../audio/mix';
+import { ambienceBusGain, MELODY_GAIN, melodyGain, musicBusGain, type MixInput } from '../audio/mix';
 import { AUDIO_MANIFEST } from '../audio/manifest';
 import { BACKING_LAYER_IDS, MASTER_GAIN, makeBackingVoice, makeOutput, type BackingVoice } from '../audio/output';
 import { semitoneToFrequency } from '../audio/baseLoop';
@@ -318,7 +321,7 @@ const BUSK_THANKS_SEC = 3;
 const BUSK_THANKS_GUARD_SEC = 0.8;
 
 /**
- * The same at a meeting or a view, which arrive in the middle of a tune: the
+ * The same at a meeting, which arrives in the middle of a tune: the
  * next tap was meant for a note, and used to send the bard past whoever he had
  * met within half a second, unseen (run 441). Long enough for the camera's turn.
  */
@@ -326,8 +329,6 @@ const STOP_GUARD_SEC = 1.4;
 /** And with a gift, until the gift has been on show for a moment. */
 const GIFT_GUARD_SEC = 2.4;
 
-/** How long the road holds on a vista or on somebody met, unless tapped. */
-const VISTA_HOLD_SEC = 6;
 
 /** The two people who can keep a journey on one phone (task 157). */
 const BOOKMARK_NAMES = ['The first bookmark', 'The second bookmark'] as const;
@@ -397,6 +398,8 @@ export class RoadStage implements Stage {
   } | null = null;
   private readonly shown: Traveller[] = [];
   private readonly actors = new Group();
+  /** The birds a view sends up. */
+  private readonly flock: Flock;
   readonly figures = this.actors;
   private readonly notes: SongNotes;
   private readonly hud: Hud;
@@ -430,7 +433,9 @@ export class RoadStage implements Stage {
 
   /** The stop the bard is currently stood at, if any. */
   private currentStop: RoadStop | null = null;
-  /** Seconds left on a held moment — a vista, or somebody met. */
+  /** What the bard is playing at a view, while he is at one (core/viewTune.ts). */
+  private viewTune: ViewTune | null = null;
+  /** Seconds left on a held moment — somebody met, or a busk's thanks. */
   private holdSec = 0;
 
   private readonly subject = { position: new Vector3(), heading: 0 };
@@ -734,6 +739,8 @@ export class RoadStage implements Stage {
     // it must not take his yaw, and hiding him for a measurement must leave
     // it standing so the figure/ground harness counts it as surround.
     this.actors.add(this.contact.mesh);
+    this.flock = new Flock(app.globals, VIEW_MAX_NOTES);
+    this.actors.add(this.flock.mesh);
     this.scene.add(this.actors);
 
     this.bard.setInstrument(this.instrument());
@@ -1002,6 +1009,8 @@ export class RoadStage implements Stage {
     // background) whenever `placeMeeting` next repositioned it.
     this.updateCreature(dt);
 
+    this.updateView(dt);
+    this.flock.update(dt);
     if (this.holdGuardSec > 0) this.holdGuardSec -= dt;
     // Not behind an open menu: the walk would start where nobody can see it.
     if (this.holdSec > 0 && !this.hud.isMenuOpen) {
@@ -1082,16 +1091,20 @@ export class RoadStage implements Stage {
         break;
       case 'vista':
         // A vista is a place you look at, not a state the game enters. The
-        // walk simply stops for a moment and the camera hands the frame to
-        // the landscape. The tune rests with it — a bar of silence with a
-        // view — so that the one tap the moment accepts means "walk on"
-        // rather than being spent on a note.
+        // walk stops, the camera hands the frame to the landscape, and the
+        // bard plays the tune's last line to it. It was six silent seconds
+        // until run 446, and looked like the game had stopped.
+        this.viewTune = this.walkTune
+          ? new ViewTune(viewLine(this.walkTune.song), beatIntervalMs(this.tuneBpm))
+          : null;
         this.closeWalkTune();
         this.fadeLayers();
         this.walking = false;
         this.rig.setMood('vista', 1.8);
-        this.holdSec = VISTA_HOLD_SEC;
-        this.holdGuardSec = STOP_GUARD_SEC;
+        this.flock.clear();
+        this.bard.setPose('playing', 0.6);
+        // Nothing to play is nothing to stop for.
+        if (!this.viewTune) this.resume();
         break;
       default:
         this.setPhase('encounter');
@@ -1183,6 +1196,41 @@ export class RoadStage implements Stage {
     }
   }
 
+  /** One frame of a view. It waits behind an open menu, like every other stop. */
+  private updateView(dt: number): void {
+    const view = this.viewTune;
+    if (!view || this.hud.isMenuOpen) return;
+    const note = view.tick(dt * 1000);
+    if (note) this.playViewNote(note);
+    if (view.done) this.resume();
+  }
+
+  /** A note at a view: heard, seen in the hand, and a bird out of the grass. */
+  private playViewNote(note: ViewNote): void {
+    const view = this.viewTune;
+    if (!view) return;
+    this.bard.pluck(1);
+    this.sound(note, MELODY_GAIN);
+    const { from, to } = birdPath(view.played - 1, view.notes.length, birdHeight(view.notes, note.semitone));
+    this.flock.send(this.ahead(from, true), this.ahead(to, false));
+  }
+
+  /** A place given as metres right, up and forward of the bard, in the world. */
+  private ahead(place: { right: number; up: number; forward: number }, onGround: boolean): Vector3 {
+    const { position, heading } = this.subject;
+    const sin = Math.sin(heading);
+    const cos = Math.cos(heading);
+    const x = position.x + sin * place.forward - cos * place.right;
+    const z = position.z + cos * place.forward + sin * place.right;
+    return new Vector3(x, (onGround ? roadSurfaceHeight(this.road, x, z) : position.y) + place.up, z);
+  }
+
+  private leaveView(): void {
+    this.viewTune = null;
+    const { heading } = this.subject;
+    this.flock.leave(new Vector3(Math.sin(heading), 0.35, Math.cos(heading)));
+  }
+
   /** Leave the current stop and start walking again. */
   resume(): void {
     // Leaving a meeting, he sets off rather than striding off: the camera
@@ -1200,6 +1248,8 @@ export class RoadStage implements Stage {
       // pick up again.
       this.walking = true;
       this.holdSec = 0;
+      this.leaveView();
+      this.bard.setPose('walking', 0.8);
       this.rig.setMood('walking', 1.8);
       this.startWalkingTune();
       return;
@@ -1308,8 +1358,17 @@ export class RoadStage implements Stage {
   private tap(lagMs = 0): void {
     this.startAudio();
     this.hud.putSignAway();
-    // A held moment answers first: while the road is holding on a vista or
-    // on somebody met there is no tune running, and the tap means "walk on".
+    // At a view the thumb goes on playing: every tap is the next note.
+    if (this.viewTune) {
+      const note = this.viewTune.tap();
+      if (note) {
+        this.playViewNote(note);
+        touchTick();
+      }
+      return;
+    }
+    // A held moment answers first: while the road is holding on somebody
+    // met there is no tune running, and the tap means "walk on".
     if (this.holdSec > 0) {
       if (this.holdGuardSec <= 0) this.resume();
       return;
@@ -3606,7 +3665,7 @@ export class RoadStage implements Stage {
   }
 
   /** One played note, at the pitch the staff is showing. */
-  private sound(beat: SongBeat): void {
+  private sound(beat: Pick<SongBeat, 'semitone' | 'beats' | 'rest'>, gain?: number): void {
     const ctx = this.ctx;
     const destination = this.musicBus ?? this.master;
     if (!ctx || !destination || beat.rest) return;
@@ -3629,7 +3688,7 @@ export class RoadStage implements Stage {
         // `melodyGain` is what makes a stopped bard noodle quietly in place:
         // 0.15 at an empty meter, 0.22 in full stride, smoothstepped so a
         // jittering meter does not tremolo the tune.
-        { holdSec, gain: melodyGain(mix.mode, mix.drive) },
+        { holdSec, gain: gain ?? melodyGain(mix.mode, mix.drive) },
       );
     } catch {
       // A voice that will not build is one silent note, not a broken busk.
@@ -3762,6 +3821,8 @@ export class RoadStage implements Stage {
   pose(options: { s?: number; dayFraction?: number; phase?: Phase | 'vista'; mood?: CameraMood }): void {
     // Let the tune run and the bard walk: the shutter has no thumb.
     this.posed = true;
+    this.viewTune = null;
+    this.flock.clear();
     this.wait.cancel();
     this.notes.setWaiting(null);
     if (this.halted) {
@@ -3880,6 +3941,7 @@ export class RoadStage implements Stage {
     this.world.dispose();
     this.bard.dispose();
     this.contact.dispose();
+    this.flock.dispose();
     for (const person of this.people) person.dispose();
     this.people.length = 0;
     this.shown.length = 0;

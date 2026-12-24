@@ -1,4 +1,4 @@
-# STATE log, runs 1-443 (archive)
+# STATE log, runs 1-444 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,12 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 444** (2026-12-24, area: learning). **Review, and a staff you can see.** At dawn,
+the first thing anyone sees, dark notes stood on dark road: as low as 1.1 to 1, where 3 is
+the usual floor. Now 3.4 or better at every hour, letters 5 and lines 4. *Decided:* the
+bard's legs show less through the paper. *Found:* M23 and M24. *Not known:* sunlight on a
+real screen.
 
 **Run 443** (2026-12-24, area: onboarding). **M17, first piece: big words.** An
 Android web view enlarges type after the page is laid out, so our boxes never knew. Now

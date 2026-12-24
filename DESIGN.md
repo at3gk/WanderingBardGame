@@ -702,6 +702,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-24 (run 446) — **a view is played, not waited out.** The bard plays the
+  tune's last line to the land and a bird goes up for each note, higher for a higher
+  one; a tap plays the next note. Amends the silent stop, where the one tap meant
+  "walk on". The birds are part of the stop, not a new creature to meet. Rejected:
+  cutting the stop (the leg needs one rest from the staff), a line of words saying
+  what is happening (a child may not read it), and waiting for the tap (that is a
+  stall again for whoever does not know to).
+
 - 2026-12-24 (run 444) — **the phone's staff is a sheet, not a veil.** Its paper is
   nearly solid and keeps its light at night. Amends the half-strength paper of runs
   86-89, which still holds for the lane in the world on wide screens. Rejected:
