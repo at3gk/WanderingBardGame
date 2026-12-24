@@ -204,7 +204,6 @@ import {
   type MeetingSky,
 } from '../core/encounters';
 import { describeIdleYield, idleWords, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
-import { IS_APP } from '../core/appBuild';
 import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
 import { campfirePage, fireOffer, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
@@ -245,6 +244,7 @@ import { BACKING_LAYER_IDS, MASTER_GAIN, makeBackingVoice, makeOutput, type Back
 import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
 import { copyToShelf } from '../core/appShelf';
+import { handOver, phoneFiles, whenFingerLifts } from '../core/phoneFiles';
 import { loadSoundOn, saveSoundOn } from '../core/soundSwitch';
 import { touchTick } from '../core/touchTick';
 import { SoundWatch } from '../audio/soundWatch';
@@ -791,13 +791,7 @@ export class RoadStage implements Stage {
     this.hud.onMenu((open) => this.holdForMenu(open));
     this.hud.onInstrumentChosen((id) => this.takeOut(id));
     this.hud.onSongChosen((id) => this.pinSong(id));
-    // Both of these save a file with a download link, which an app's web view
-    // ignores while the journal says it worked. The app leaves the rows out
-    // until they go through the phone's share sheet (ROADMAP M16).
-    if (!IS_APP) {
-      this.hud.onKeepsake((action) => this.keepsake(action));
-      this.hud.onPostcard(() => this.pressPostcard());
-    }
+    this.hud.onPostcard(() => this.pressPostcard());
     this.hud.onWalkOn(() => this.walkOn());
     this.hud.onOffer((offer) => (offer === 'line' ? this.openLine() : this.startRehearsal()));
     this.hud.setSoundOn(this.soundOn);
@@ -809,6 +803,8 @@ export class RoadStage implements Stage {
       const other: 0 | 1 = activeBookmark() === 1 ? 0 : 1;
       return [
         { label: BOOKMARK_NAMES[other], open: () => this.switchBookmark(other) },
+        { label: 'Save a copy of my walk', open: () => this.keepsake('save') },
+        { label: 'Bring back a saved walk', open: () => this.keepsake('restore') },
         { label: this.qualityLabel(), open: () => this.cycleQuality() },
       ];
     });
@@ -2995,24 +2991,21 @@ export class RoadStage implements Stage {
       this.persist();
       const text = exportKeepsake();
       if (!text) {
-        this.hud.say('The road has nothing to press into a keepsake yet.', 8);
+        this.hud.say('There is no walk to save yet.', 5);
         return;
       }
-      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = KEEPSAKE_FILENAME;
-      anchor.click();
-      // Revoke on a delay, not immediately: Safari resolves the download
-      // lazily, and a URL revoked in the same tick can hand it nothing.
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      this.hud.say('Your journey is pressed into a keepsake. Keep it safe.', 6);
+      void handOver('keep', KEEPSAKE_FILENAME, new Blob([text], { type: 'application/json' })).then(
+        (how) => how === 'downloaded' && this.kept(true),
+        () => this.kept(false),
+      );
       return;
     }
 
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.json,application/json';
+    // A phone greys out files of any other type, and a keepsake that came back
+    // through a message has often lost its own. Ours says what it is inside.
+    if (!phoneFiles()) input.accept = '.json,application/json';
     input.addEventListener('change', () => {
       const file = input.files?.[0];
       if (!file) return;
@@ -3025,28 +3018,34 @@ export class RoadStage implements Stage {
             // memory. Hold every save until the reload re-reads them — see
             // `restoring`'s comment for the overwrite this prevents.
             this.restoring = true;
-            this.hud.say('The keepsake unfolds…', 6);
+            copyToShelf();
+            this.hud.say('Your walk is back.', 6);
             setTimeout(() => location.reload(), 1200);
           } else if (result === 'nothing-inside') {
-            this.hud.say('This keepsake has nothing pressed inside it.', 8);
+            this.hud.say('That saved walk is empty.', 8);
           } else {
-            this.hud.say('This page does not read as a keepsake from this road.', 8);
+            this.hud.say('That file is not a saved walk.', 8);
           }
         })
         .catch(() => {
-          this.hud.say('That file would not open here. The road walks on.', 8);
+          this.hud.say('That file would not open.', 8);
         });
     });
-    input.click();
+    whenFingerLifts(() => input.click());
+  }
+
+  /** The copy of the walk is somewhere safe, or is not. The Android shell calls this. */
+  kept(safe: boolean): void {
+    this.hud.say(safe ? 'Saved. That file brings your walk back on any phone.' : 'The copy could not be saved there.', 6);
   }
 
   /**
    * Press tonight's road into a postcard: the frame as it stands, in a
    * painted border, with the road's name and the tune that was carried.
    *
-   * Nothing leaves the device. There is no upload, no share endpoint and no
-   * link — the card is a PNG in the downloads folder, and what happens to it
-   * afterwards is the player's business and nobody's metric. That is also
+   * The game uploads nothing: no share endpoint and no link. The card is a PNG
+   * in the downloads folder, or in the app one for the phone's share sheet,
+   * and what happens to it afterwards is the player's business and nobody's metric. That is also
    * why the card can say nothing gradable (`core/postcardCard.ts` carries
    * the whole argument, and a test enforces it): the one artefact this game
    * hands to somebody who is not playing it must show presence, never
@@ -3151,15 +3150,10 @@ export class RoadStage implements Stage {
         this.hud.say('The postcard would not take the ink. The road walks on.', 7);
         return;
       }
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = POSTCARD_FILENAME;
-      anchor.click();
-      // Same delay as the keepsake's: Safari resolves a download lazily and
-      // a URL revoked in the same tick can hand it nothing.
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      this.hud.say('The postcard is pressed. Keep it, or send it to somebody.', 8);
+      void handOver('send', POSTCARD_FILENAME, blob).then(
+        (how) => how === 'downloaded' && this.hud.say('The postcard is pressed. Keep it, or send it to somebody.', 8),
+        () => this.hud.say('The postcard would not take the ink. The road walks on.', 7),
+      );
     }, 'image/png');
   }
 

@@ -1033,3 +1033,10 @@ Does a letter fade for playing and stay for drumming? (runs 445, 447) Plays the 
 20 s three times at 360x740: properly, tapping at random, and answering one note in
 three. Compares hits with what the scaffold learned, and checks that reopening the
 game does not start the day's fading again. `SHOTS=dir`. About 80 s.
+
+## `keepsake.mjs`
+
+Can a walk be saved and brought back, and a postcard sent? (run 449) Plays the browser,
+which downloads, then the app, with a stand-in for the shell's `BardFiles`. Reads the
+page for 5.5 s before each file picker, because that is what broke it. `VIEWPORT`,
+`SHOTS=1`. About 70 s. `android-smoke.mjs` does the same through Android's own screens.

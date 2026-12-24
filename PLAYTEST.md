@@ -18,6 +18,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Big words** — in the phone's settings turn Font size to its largest, then
   open the game. Are the songbook and the fire's page bigger, with nothing cut
   off? (run 443)
+- [ ] **A saved walk** (run 449, 2 minutes). Songbook, last page: "Save a copy of my walk".
+  Could you tell where it went? Does "Bring back a saved walk" find it again? Then at the
+  fire press the postcard: does your phone offer the places you would send it?
 - [ ] **The new staff** (runs 427, 444). Held upright, can you read the letters at
   arm's length? In sunlight too? Is the paper too bright on a night road? Does your thumb cover notes that are still coming?
 - [ ] **The view** (run 446). Partway along, the staff goes away and birds go up.

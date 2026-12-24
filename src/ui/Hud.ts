@@ -92,8 +92,6 @@ export interface SongEntry {
   letGo?: true;
 }
 
-/** The songbook's endpaper actions: press the journey into a keepsake file, or unfold one. */
-export type KeepsakeAction = 'save' | 'restore';
 
 /** One moment on tonight's page, with the sky it happened under. */
 export interface PageMoment {
@@ -314,7 +312,6 @@ export class Hud {
   private songEntries: SongEntry[] = [];
   private pinnedSongId: string | null = null;
   private songChosen: ((id: string | null) => void) | null = null;
-  private keepsakeCb: ((action: KeepsakeAction) => void) | null = null;
   private walkOnCb: (() => void) | null = null;
   private postcardCb: (() => void) | null = null;
   private otherPageCb: (() => void) | null = null;
@@ -641,20 +638,8 @@ export class Hud {
   }
 
   /**
-   * Called when the player presses the journey into a keepsake file or
-   * unfolds one back into the game. Registering the handler is also what
-   * makes the endpaper rows appear at all — a book with nobody listening
-   * offers no keepsake, so tests and any host that never wires it see the
-   * songbook exactly as it always was.
-   */
-  onKeepsake(handler: (action: KeepsakeAction) => void): void {
-    this.keepsakeCb = handler;
-    this.applyPickable();
-  }
-
-  /**
    * Called when the player takes the page's walk-on door — the moonlit
-   * road. Same contract as `onKeepsake`: registering the handler is what
+   * road. Registering the handler is what
    * makes the door render at all, so a host that never wires it (tests,
    * the proof sheets) sees the page exactly as it always was.
    */
@@ -841,7 +826,9 @@ export class Hud {
     if (this.postcardCb && page.festival) {
       const press = element('div', {
         position: 'relative',
-        padding: '12px 0 2px',
+        // A thumb tall, without taking more of the page than its words do.
+        padding: '14px 0',
+        margin: '-2px 0 -12px',
         fontStyle: 'italic',
         fontSize: '0.9em',
         lineHeight: '1.45',
@@ -1407,22 +1394,6 @@ export class Hud {
       });
       return row;
     });
-    // The case's lining: pressing the whole journey into a keepsake file and
-    // unfolding one again. The bard's own luggage is where a family keeps the
-    // things it cannot lose.
-    if (this.keepsakeCb) {
-      for (const [action, label] of [
-        ['save', 'Press a keepsake'],
-        ['restore', 'Unfold a keepsake'],
-      ] as const) {
-        const row = menuRow(label, { soft: true });
-        onPress(row, () => {
-          this.closeMenu();
-          this.keepsakeCb?.(action);
-        });
-        rows.push(row);
-      }
-    }
     return rows;
   }
 
@@ -1476,7 +1447,7 @@ export class Hud {
    * a new player gets no mark that leads to a page with one thing on it.
    */
   private pickable(): boolean {
-    if (this.caseEntries.length < 2 && !this.keepsakeCb) return false;
+    if (this.caseEntries.length < 2) return false;
     return this.mode === 'walking' || this.mode === 'resting';
   }
 

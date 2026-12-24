@@ -1,28 +1,41 @@
 package io.github.at3gk.wanderingbard;
 
+import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
+import android.util.Base64;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
 
 /**
- * The web view, plus five things a web page cannot do on Android: hear the
+ * The web view, plus six things a web page cannot do on Android: hear the
  * back button, know that sound should stop (headphones pulled out, a call
- * answered over the game), save at once, tick under the thumb, and learn
- * how big the phone's owner likes their words. The first two only call the game,
+ * answered over the game), save at once, tick under the thumb, learn
+ * how big the phone's owner likes their words, and hand over a file. The first two only call the game,
  * which decides (`bard.back`, `bard.hush` in src/main.ts); the others are
- * explained in src/core/appShelf.ts, touchTick.ts and src/ui/textScale.ts. No permissions are needed.
+ * explained in src/core/appShelf.ts, touchTick.ts,
+ * phoneFiles.ts and src/ui/textScale.ts. No permissions are needed.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -85,6 +98,85 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    /** `window.BardFiles` in the game (src/core/phoneFiles.ts). Called off the main thread. */
+    private class Handover {
+
+        /** Ask where to keep a copy of the walk. The answer goes to `bard.kept`. */
+        @JavascriptInterface
+        public void keep(String name, String base64) {
+            try {
+                // On disk, not in memory: Android may end the app while its save screen is up.
+                Files.write(keptCopy().toPath(), Base64.decode(base64, Base64.DEFAULT));
+            } catch (IOException | RuntimeException error) {
+                kept(false);
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    whereToKeep.launch(name);
+                } catch (ActivityNotFoundException noSaveScreen) {
+                    kept(false);
+                }
+            });
+        }
+
+        /** Open the share sheet. Only the app the player picks may read the file. */
+        @JavascriptInterface
+        public void send(String name, String type, String base64) {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            try {
+                File folder = new File(getCacheDir(), "shared");
+                folder.mkdirs();
+                File file = new File(folder, new File(name).getName());
+                Files.write(file.toPath(), Base64.decode(base64, Base64.DEFAULT));
+                Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", file);
+                send.setType(type);
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.setClipData(ClipData.newRawUri(null, uri)); // the picture at the top of the sheet
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (IOException | RuntimeException error) {
+                return;
+            }
+            runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
+        }
+    }
+
+    private final ActivityResultLauncher<String> whereToKeep = registerForActivityResult(
+        new ActivityResultContracts.CreateDocument("application/json"),
+        this::keepAt
+    );
+
+    private File keptCopy() {
+        return new File(getCacheDir(), "keep.json");
+    }
+
+    /** Off the main thread: the chosen place may be a slow one. Null when they changed their mind. */
+    private void keepAt(Uri place) {
+        if (place == null) return;
+        new Thread(() -> {
+            try (OutputStream out = getContentResolver().openOutputStream(place)) {
+                if (out == null) throw new IOException("nowhere to write");
+                Files.copy(keptCopy().toPath(), out);
+            } catch (IOException | RuntimeException error) {
+                try {
+                    // An empty file there would look like a walk that is safe.
+                    DocumentsContract.deleteDocument(getContentResolver(), place);
+                } catch (IOException | RuntimeException alreadyGone) {
+                    // Nothing left to tidy.
+                }
+                kept(false);
+                return;
+            }
+            kept(true);
+        }).start();
+    }
+
+    private void kept(boolean safe) {
+        runOnUiThread(() -> {
+            if (bridge != null) bridge.getWebView().evaluateJavascript("window.bard && window.bard.kept(" + safe + ")", null);
+        });
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -98,6 +190,7 @@ public class MainActivity extends BridgeActivity {
             View web = bridge.getWebView();
             bridge.getWebView().addJavascriptInterface(new Shelf(getApplicationContext()), "BardShelf");
             bridge.getWebView().addJavascriptInterface(new Touch(web), "BardTouch");
+            bridge.getWebView().addJavascriptInterface(new Handover(), "BardFiles");
             // The game makes room for bigger words itself. Left alone, the web
             // view enlarges them after the page is laid out and they spill.
             bridge.getWebView().getSettings().setTextZoom(100);

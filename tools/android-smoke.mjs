@@ -127,11 +127,13 @@ async function connect(pid) {
       socket.send(JSON.stringify({ id, method, params }));
     });
   await send('Runtime.enable');
-  const run = async (expression) => {
+  /** `touched`: as if from a tap, which is what a file picker asks for. */
+  const run = async (expression, touched = false) => {
     const { result, error } = await send('Runtime.evaluate', {
       expression,
       awaitPromise: true,
       returnByValue: true,
+      userGesture: touched,
     });
     if (error) throw new Error(error.message);
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description);
@@ -329,6 +331,51 @@ await attempt('a call', async () => {
   check(true, 'a call: afterwards a tap goes on');
 });
 shell('cmd connectivity airplane-mode enable');
+
+// --- files (M16): out through Android's own screens and back in -------------
+/** What another app's screen shows, and a tap on the thing that says `words`. */
+const screenText = () => {
+  shell('uiautomator dump /sdcard/ui.xml');
+  return shell('cat /sdcard/ui.xml');
+};
+const tapWords = (words) => until(`"${words}" on the screen`, 30_000, () => {
+  const nodes = screenText().match(/<node [^>]*>/g) ?? [];
+  const node = nodes.find((n) => new RegExp(`(text|content-desc)="${words}"`, 'i').test(n));
+  const [x1, y1, x2, y2] = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number) ?? [];
+  if (x1 === undefined) throw new Error(`it shows ${nodes.flatMap((n) => n.match(/ text="[^"]+"/) ?? []).join('').slice(0, 600)}`);
+  shell(`input tap ${Math.round((x1 + x2) / 2)} ${Math.round((y1 + y2) / 2)}`);
+  return true;
+});
+const inFront = () => shell('dumpsys activity activities | grep -m1 -i topResumedActivity || true');
+
+await attempt('a saved walk', async () => {
+  const file = '/sdcard/Download/wandering-bard-keepsake.json';
+  await app.run(`(() => { const s = bard.stage; s.journey = { ...s.journey, coins: 4321 };
+    const say = s.kept.bind(s); s.kept = (safe) => { window.__kept = safe; say(safe); }; s.keepsake('save'); })()`);
+  await until('the save screen', 30_000, () => /documentsui/i.test(inFront()));
+  await tapWords('save');
+  await until('the game to hear of it', 30_000, async () => (await app.run('window.__kept')) === true);
+  const saved = JSON.parse(shell(`cat ${file}`));
+  check(saved.records?.['wb.journey.v1']?.coins === 4321, 'a saved walk: the file is on the phone, whole');
+
+  await app.run(`(() => { const s = bard.stage; s.journey = { ...s.journey, coins: 1 }; s.persist(); s.keepsake('restore'); })()`, true);
+  await until('the file screen', 30_000, () => /documentsui/i.test(inFront()));
+  await tapWords('wandering-bard-keepsake.*');
+  await until('the walk to come back', 90_000, () =>
+    app.run('performance.now() > 0 && window.bard?.app.renderer.info.render.frame > 2 && bard.stage.journey.coins >= 4321'));
+  check(true, 'a saved walk: choosing the file brings it back');
+});
+if (!front()) shell(`am start -W -n ${ACTIVITY}`);
+
+await attempt('a postcard', async () => {
+  await app.run('bard.stage.pressPostcard()');
+  await until('the share sheet', 30_000, () => /chooser|resolver/i.test(inFront()));
+  await sleep(2000);
+  await shot(app.run, 'android-share.jpg');
+  check(true, 'a postcard: the share sheet opens');
+  key(BACK);
+  await until('the game again', 20_000, front);
+});
 
 await attempt('back', async () => {
   await app.run(`bard.stage.hud.showSheet({ title: 'Back' })`);
