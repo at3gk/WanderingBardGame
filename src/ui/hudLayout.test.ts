@@ -17,6 +17,7 @@ import {
   songBookBox,
   tonightsPageBox,
   campDoorBox,
+  campOfferBox,
   practiceSoundBox,
   type HudBox,
   type HudViewport,
@@ -425,6 +426,25 @@ describe('campDoorBox (run 431: the one way on from the fire)', () => {
       expect(door.top, name).toBeGreaterThan(viewport.height / 2);
       for (const box of [chrome.instrument, chrome.song, chrome.sound]) {
         expect(overlaps(door, box), name).toBe(false);
+      }
+    }
+  });
+});
+
+describe('the fire’s offer beside the way on (run 434)', () => {
+  it('gives both a full target of their own, wide enough for their words', () => {
+    for (const { name, viewport } of [...SCREENS, { name: 'small', viewport: { width: 360, height: 740 } }]) {
+      const chrome = hudChrome(viewport);
+      const pair = [campOfferBox(chrome), campDoorBox(chrome, true)];
+      expect(overlaps(pair[0], pair[1]), name).toBe(false);
+      for (const door of pair) {
+        expect(door.width, name).toBeGreaterThanOrEqual(144);
+        expect(door.height, name).toBeGreaterThanOrEqual(48);
+        expect(contains(chrome.safe, door), name).toBe(true);
+        expect(door.top, name).toBeGreaterThan(viewport.height / 2);
+        for (const box of [chrome.instrument, chrome.song, chrome.sound]) {
+          expect(overlaps(door, box), name).toBe(false);
+        }
       }
     }
   });

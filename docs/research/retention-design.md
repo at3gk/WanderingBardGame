@@ -8,6 +8,10 @@ accounts/payments/analytics, shared daily road, audience includes children
 its source and what kind of source it is; where the primary source was
 unreachable, that is said instead of papered over.
 
+> **Read again in run 434.** Nothing here has been overturned. The fire's one line
+> is its competence finding applied: a true thing the player can now do, offered,
+> never owed, with no count kept.
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

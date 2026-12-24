@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import {
+  LINE_MAX_NOTES,
+  LINE_START,
+  dotShown,
+  fireLine,
+  helpLine,
+  lineFound,
+  lineFoundLine,
+  lineTap,
+} from './fireLine';
+import { BOOK_TWO_SONGS, HOT_CROSS_BUNS, MARY_HAD_A_LITTLE_LAMB, ODE_TO_JOY, SONGS } from './songs';
+import type { Song } from './song';
+
+const mary = fireLine(MARY_HAD_A_LITTLE_LAMB);
+
+describe('fireLine', () => {
+  it('stops where a singer would', () => {
+    expect(mary.map((n) => n.step)).toEqual([2, 1, 0, 1, 2, 2, 2]);
+  });
+
+  it('gives a rest to the note before it, so the line keeps its rhythm', () => {
+    const buns = fireLine(HOT_CROSS_BUNS);
+    expect(buns.map((n) => n.step)).toEqual([2, 1, 0, 2, 1, 0]);
+    expect(buns.map((n) => n.beats)).toEqual([1, 1, 2, 1, 1, 2]);
+  });
+
+  it('cuts a long opening at a bar', () => {
+    expect(fireLine(ODE_TO_JOY)).toHaveLength(8);
+  });
+
+  it('is a short line with something to recall in every song we ship', () => {
+    for (const song of [...SONGS, ...BOOK_TWO_SONGS]) {
+      const line = fireLine(song);
+      expect(line.length, song.title).toBeGreaterThanOrEqual(5);
+      expect(line.length, song.title).toBeLessThanOrEqual(LINE_MAX_NOTES);
+      expect(line.some((n) => n.asked), song.title).toBe(true);
+      expect(line[0].asked, song.title).toBe(false);
+    }
+  });
+
+  it('shows a place first and asks for it after', () => {
+    expect(mary.map((n) => n.asked)).toEqual([false, false, false, true, true, true, true]);
+  });
+
+  it('asks straight away for a place whose letter has faded', () => {
+    const line = fireLine(MARY_HAD_A_LITTLE_LAMB, (step) => step === 2);
+    expect(line.slice(0, 3).map((n) => n.asked)).toEqual([true, false, false]);
+  });
+
+  it('offers nothing when there is no tune to find', () => {
+    const one: Song = { id: 'x', title: 'x', beatsPerBar: 4, notes: [{ semitone: 0, beats: 1 }] };
+    expect(fireLine(one)).toEqual([]);
+    expect(fireLine({ ...one, notes: [] })).toEqual([]);
+  });
+});
+
+describe('finding the line', () => {
+  const at = (index: number) => ({ ...LINE_START, index });
+
+  it('moves on only for the right place', () => {
+    expect(lineTap(LINE_START, 2, mary).index).toBe(1);
+    expect(lineTap(LINE_START, 5, mary).index).toBe(0);
+  });
+
+  it('keeps the dot away when asking, and brings it back on the second stray', () => {
+    let p = at(3);
+    expect(dotShown(p, mary)).toBe(false);
+    p = lineTap(p, 4, mary);
+    expect(dotShown(p, mary)).toBe(false);
+    p = lineTap(p, 5, mary);
+    expect(dotShown(p, mary)).toBe(true);
+    p = lineTap(p, 1, mary);
+    expect(p).toEqual(at(4));
+    expect(dotShown(p, mary)).toBe(false);
+  });
+
+  it('shows at once which one is meant when the name was right an octave off', () => {
+    expect(dotShown(lineTap(at(3), 8, mary), mary)).toBe(true);
+  });
+
+  it('helps when asked', () => {
+    expect(dotShown(helpLine(at(3)), mary)).toBe(true);
+  });
+
+  it('ends, and stays ended', () => {
+    let p = LINE_START;
+    for (const note of mary) p = lineTap(p, note.step, mary);
+    expect(lineFound(p, mary)).toBe(true);
+    expect(dotShown(p, mary)).toBe(false);
+    expect(lineTap(p, 0, mary)).toBe(p);
+  });
+
+  it('is written down without a verdict', () => {
+    expect(lineFoundLine('Ode to Joy')).toContain('Ode to Joy');
+    expect(lineFoundLine('x')).not.toMatch(/fail|lose|lost|wrong|miss|streak|score|perfect|well done/i);
+  });
+});

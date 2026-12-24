@@ -1,34 +1,35 @@
 # STATE
 
-Run counter: **433**. Next first-time-player review: run **434**.
+Run counter: **434**. Next first-time-player review: run **444**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-429 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-431 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1719 tests; about 1.08 MB of JS.
+  practice, festival, Book Two. 1732 tests; about 1.08 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
-- Weakest things for a newcomer, found by playing run 424 at 390x844:
-  1. ~~The staff can't really be read on a phone~~ (fixed in run 427).
-  2. ~~A newcomer is told, not shown~~ (fixed in run 428).
-  3. ~~The first fire is too quiet and too far~~ (fixed in runs 429 and 431).
+- Weakest things for a newcomer, found by playing run 434 at 390x844 and
+  360x740 (run 424's three are all fixed):
+  1. ~~Nothing ever asked them to read~~ (fixed in run 434).
+  2. **The songbook can't be read.** Faint 13 px italics straight over the
+     moving road, long titles cut off, and a corner that says "Wandering". (M11)
+  3. **The busk ends in 35 words**, up for 11 s over a tree while the next notes
+     are already arriving. A child gets nothing from it. (M21)
 
 ## Next
 
-**M8: the fire asks for one line.** The page now has room for one short offer,
-and its current "tap anywhere" line folds the page first when the tap lands on
-it. Run 434 is the first-time-player review, so do that first; M8 is the
-suggested task after it.
+**M11: thumb-sized menus**, starting with the songbook: a solid page behind the
+titles, bigger type, and a corner that looks like a book. Then M21.
 
 ## Needs human playtest
 
@@ -129,7 +130,13 @@ Whenever convenient, one minute:
 - The tick on a hit is `core/touchTick.ts`; the shell provides `BardTouch`. iOS
   needs its own (M18). A browser has none, on purpose.
 
-**The fire** (run 431)
+**The fire** (runs 431, 434)
+- One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
+  first, then by heart when a tune is carried. Only the festival eve still
+  starts on a tap anywhere.
+- The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
+  must not feed the scaffold until M13 decides how. Run `fire-line.mjs`
+  (`ONLY=small`, about 30 s a screen).
 - Everything the evening says is on tonight's page; nothing goes in the journal
   at camp. It opens 2 s after sitting down, or on a tap.
 - Taps meant for the last notes are ignored for 0.8 s, and the page ignores
@@ -188,6 +195,21 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 434** (2026-12-23, area: learning). **Review, and M8: the fire asks for one
+line.** Beside "Walk on" there is now "Find the tune", with a small staff on it.
+It gives the opening of tonight's tune, 5 to 10 notes, on a big still staff. The
+first time a place comes up a gold dot shows it; when it returns only its name
+is given and the player finds it. Two strays, or a tap on the name, bring the
+dot back. Found, the line plays back in its own rhythm and the page returns
+saying so. *Why names without dots:* tapping a dot is not reading; recalling the
+place is. A place whose letter the walk has faded is asked at once. *Why a small
+screen of its own:* the practice one also records, names and switches labels. *Cut:* the
+page's "tap anywhere" line, which folded the page first; "by moonlight" on the
+button, so both fit. *Found by looking:* on two of three phones the page
+had no room to say the line was found; it now replaces "You played...".
+*Checked:* `fire-line.mjs`, `camp-page.mjs`, `interrupt.mjs`. *Not known:* whether
+a five-year-old follows "Where is D?" with nobody beside them.
+
 **Run 433** (2026-12-23, area: core feel). **M9: a tap you can feel, and a sound
 switch.** A small horn sits at the bottom centre, 48 px, on every screen from the
 title card to practice. Off, only the volume goes: notes, walk and ticks carry
@@ -211,31 +233,3 @@ light on medium; fixed. *Also:* `first-tap.mjs` noticed a hit one slow frame lat
 so older figures (4.8 s, and 5.7 s on this machine) read too high. *Tried and
 dropped:* starting the links while the world is built. It cost as much as it
 saved. *Left:* on the web about 1.9 s is the download. *Not known:* any real phone.
-
-**Run 431** (2026-12-23, area: return). **M10: a fire worth reaching.** The page
-opens about 2 s after he sits (was 14 s), in 17 px type (was 13) on one soft
-dark ground. It says what was played, by title; the festival, with a row of
-thirteen fires lit one per night, for a child who can't read the line; and
-tomorrow's road by name and country. "Walk on by moonlight" is now a button at the
-thumb, and beside it: "Your walk is kept. Stop here whenever you like." *Why cut
-the camp line:* it said the day twice and held up the page. *Also:* moments on
-the page went from six to three; an instrument found is always kept; the page
-after the festival no longer says the gate is still ahead. *Checked:* `camp-page.mjs` on five screens
-with a full day behind it, and by eye at 360x740 and 390x844. *Known:* upright,
-the page covers tomorrow's skyline until it is folded; a 360-wide page may have
-no room for moments. *Not known:* whether a child reads the fires as distance.
-
-**Run 430** (2026-12-23, area: mobile). **M6: interruptions lose nothing.**
-Before this, the tune kept running and sounding with the screen off, and the
-walk was only saved if the page closed politely, which a phone never does. Now
-leaving saves and goes silent, and coming back finds the next note waiting, on
-the road, in a busk and at the fire. *Why wait instead of rewinding or counting
-in:* it is the one thing the game has already taught. Headphones out, or a call
-answered over the game, means silence until a tap (Android; `MainActivity`). Back
-closes what is open, then leaves. *Found on the way:* a walk was thrown away if
-the day turned over (midnight UTC) while the app was closed; fixed. An app left
-open overnight now starts the new day's road. *Checked:* `interrupt.mjs` in a
-browser, and on the emulator for real (home, headphones, an answered call, back,
-killed), which found that a kill lost metres and a slow frame lost a note. *Not known:* any real phone, any iPhone.
-*Known:* a tune being recorded in "Make a song" is still lost if the phone
-kills the app.

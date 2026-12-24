@@ -567,22 +567,28 @@ export function practiceSoundBox(chrome: HudChrome): HudBox {
 /** Widest it gets, and the narrowest gap it will sit in between the corners. */
 const CAMP_DOOR_WIDTH = 280;
 const CAMP_DOOR_GAP_MIN = 240;
+/** The same for the two side by side. */
+const CAMP_PAIR_WIDTH = 360;
+const CAMP_PAIR_GAP_MIN = 300;
+const CAMP_PAIR_GAP = 12;
 
 /**
- * The one way on from the fire: centred at the bottom, in the thumb's reach.
+ * The way on from the fire: centred at the bottom, in the thumb's reach.
  * In the bottom row where the sound switch and the songbook leave room for it,
- * above the row where they do not (any phone held upright).
+ * above the row where they do not (any phone held upright). With the fire's
+ * offer beside it (run 434) the two share a wider place, half each.
  */
-export function campDoorBox(chrome: HudChrome): HudBox {
+export function campDoorBox(chrome: HudChrome, offering = false): HudBox {
   const { instrument, sound, song, safe, gutter } = chrome;
   const soundRight = sound.left + sound.width;
   const gap = song.left - soundRight - gutter * 2;
-  const beside = gap >= CAMP_DOOR_GAP_MIN;
-  const width = Math.min(CAMP_DOOR_WIDTH, beside ? gap : safe.width - gutter * 2);
+  const beside = gap >= (offering ? CAMP_PAIR_GAP_MIN : CAMP_DOOR_GAP_MIN);
+  const widest = offering ? CAMP_PAIR_WIDTH : CAMP_DOOR_WIDTH;
+  const width = Math.min(widest, beside ? gap : safe.width - gutter * 2);
   const centre = beside
     ? (soundRight + song.left) / 2
     : safe.left + safe.width / 2;
-  return {
+  const both: HudBox = {
     left: centre - width / 2,
     top: beside
       ? instrument.top + instrument.height - CAMP_DOOR_HEIGHT
@@ -590,4 +596,13 @@ export function campDoorBox(chrome: HudChrome): HudBox {
     width,
     height: CAMP_DOOR_HEIGHT,
   };
+  if (!offering) return both;
+  const half = (width - CAMP_PAIR_GAP) / 2;
+  return { ...both, left: both.left + half + CAMP_PAIR_GAP, width: half };
+}
+
+/** The fire's offer, on the left of the way on and the same size. */
+export function campOfferBox(chrome: HudChrome): HudBox {
+  const door = campDoorBox(chrome, true);
+  return { ...door, left: door.left - CAMP_PAIR_GAP - door.width };
 }

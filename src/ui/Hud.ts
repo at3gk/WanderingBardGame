@@ -25,11 +25,13 @@
 import { MEMENTO_KIND } from '../core/encounters';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
+import type { FireOffer } from '../core/campfirePage';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
 import {
   bookCapacity,
   bookPage,
   campDoorBox,
+  campOfferBox,
   practiceSoundBox,
   hudChrome,
   instrumentCaseBox,
@@ -125,8 +127,10 @@ export interface PageContent {
   tomorrow?: string;
   /** Said last: stopping here is fine. */
   rest?: string;
-  /** The fire's asking, when a rehearsal is on offer. */
+  /** The festival eve's asking. */
   invitation?: string;
+  /** The fire's offer: the button beside the way on. */
+  offer?: FireOffer;
   /** The moonlit road's door: the button at the foot of the screen. */
   walkOn?: string;
 }
@@ -269,6 +273,9 @@ const CORNER_WASH_PURSE = journalWash(34, 22, 24, 78, 34);
 /** The corners' text shadow: the journal's two-layer, not the old single. */
 const CORNER_SHADOW = '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 12px rgba(20, 14, 18, 0.7)';
 
+/** The offer's words, short enough for half a phone's width. */
+const OFFER_LABEL: Readonly<Record<FireOffer, string>> = { line: 'Find the tune', heart: 'Play by heart' };
+
 export type HudMode = 'walking' | 'busking' | 'encounter' | 'resting';
 
 export class Hud {
@@ -289,6 +296,10 @@ export class Hud {
   private readonly pageBox: HTMLDivElement;
   /** The one button at the fire, at the foot of the screen (run 431). */
   private readonly campDoor: HTMLDivElement;
+  /** The fire's offer, beside it (run 434). */
+  private readonly campOffer: HTMLDivElement;
+  private offered: FireOffer | null = null;
+  private offerCb: ((offer: FireOffer) => void) | null = null;
   /** Moments on the page, oldest first: what goes when the screen is short. */
   private pageMoments: HTMLElement[] = [];
   private pageRest: HTMLElement | null = null;
@@ -665,25 +676,33 @@ export class Hud {
     });
     this.root.appendChild(this.pageBox);
 
-    // The way on. A lit button and not another line of prose: it is the only
-    // thing at the fire to press, and it sits where the thumb already is.
-    this.campDoor = element('div', {
-      position: 'absolute',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      boxSizing: 'border-box',
-      borderRadius: '26px',
-      background: 'rgba(243, 198, 143, 0.94)',
-      boxShadow: '0 2px 14px rgba(20, 14, 18, 0.5)',
-      color: '#2b1c22',
-      fontSize: '18px',
-      fontWeight: '600',
-      opacity: '0',
-      transition: 'opacity 500ms ease',
-      pointerEvents: 'none',
-      cursor: 'pointer',
-    });
+    // The way on. A lit button and not another line of prose, where the thumb
+    // already is. Beside it, unlit, the fire's one offer: the same size and
+    // plainly there, but walking on stays the bright one.
+    const door = (): HTMLDivElement =>
+      element('div', {
+        position: 'absolute',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '8px',
+        boxSizing: 'border-box',
+        borderRadius: '26px',
+        boxShadow: '0 2px 14px rgba(20, 14, 18, 0.5)',
+        fontSize: '17px',
+        fontWeight: '600',
+        opacity: '0',
+        transition: 'opacity 500ms ease',
+        pointerEvents: 'none',
+        cursor: 'pointer',
+      });
+    this.campDoor = door();
+    this.campDoor.style.background = 'rgba(243, 198, 143, 0.94)';
+    this.campDoor.style.color = '#2b1c22';
+    this.campOffer = door();
+    this.campOffer.style.background = 'rgba(43, 28, 34, 0.92)';
+    this.campOffer.style.border = '1.5px solid rgba(243, 198, 143, 0.8)';
+    this.campOffer.style.color = INK;
     const takeWalkOn = () => {
       if (!this.pageShown || this.isPageArriving) return;
       this.hidePage();
@@ -694,7 +713,18 @@ export class Hud {
       takeWalkOn();
     });
     bindRowActivation(this.campDoor, false, takeWalkOn);
-    this.root.appendChild(this.campDoor);
+    const takeOffer = () => {
+      if (!this.pageShown || this.isPageArriving || !this.offered) return;
+      const offer = this.offered;
+      this.hidePage();
+      this.offerCb?.(offer);
+    };
+    this.campOffer.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      takeOffer();
+    });
+    bindRowActivation(this.campOffer, false, takeOffer);
+    this.root.append(this.campOffer, this.campDoor);
 
     host.appendChild(this.root);
 
@@ -802,6 +832,16 @@ export class Hud {
    */
   onWalkOn(handler: () => void): void {
     this.walkOnCb = handler;
+  }
+
+  /** Called when the player takes the fire's offer. No handler, no button. */
+  onOffer(handler: (offer: FireOffer) => void): void {
+    this.offerCb = handler;
+  }
+
+  /** The part of the screen clear of notches and gesture bars. */
+  get safeBox(): HudBox {
+    return this.chrome.safe;
   }
 
   /**
@@ -942,9 +982,13 @@ export class Hud {
 
     const door = page.walkOn && this.walkOnCb ? page.walkOn : '';
     this.campDoor.textContent = door;
-    this.campDoor.style.opacity = door ? '1' : '0';
-    this.campDoor.style.pointerEvents = door ? 'auto' : 'none';
-    this.campDoor.tabIndex = door ? 0 : -1;
+    setDoor(this.campDoor, door !== '');
+    this.offered = (this.offerCb && page.offer) || null;
+    if (this.offered) {
+      this.campOffer.replaceChildren(OFFER_LABEL[this.offered]);
+      if (this.offered === 'line') this.campOffer.prepend(lineGlyph());
+    }
+    setDoor(this.campOffer, this.offered !== null);
 
     // The other door, and the only one that leaves the page standing: a
     // postcard is a souvenir of the evening, not a way out of it, and
@@ -1376,9 +1420,8 @@ export class Hud {
     this.pageShown = false;
     this.pageBox.style.opacity = '0';
     this.pageBox.style.pointerEvents = 'none';
-    this.campDoor.style.opacity = '0';
-    this.campDoor.style.pointerEvents = 'none';
-    this.campDoor.tabIndex = -1;
+    setDoor(this.campDoor, false);
+    setDoor(this.campOffer, false);
     // The door rows (walkOn/postcard/other-bookmark) were built with
     // `tabIndex` 0 by `bindRowActivation` when the page opened, and nothing
     // removes them from the DOM until the next `showPage` call — without
@@ -1403,7 +1446,8 @@ export class Hud {
     // sitting still, and often aloud.
     this.pageBox.style.fontSize = `${this.chrome.compact ? 17 : 18}px`;
     this.pageBox.style.lineHeight = '1.35';
-    place(this.campDoor, campDoorBox(this.chrome));
+    place(this.campDoor, campDoorBox(this.chrome, this.offered !== null));
+    place(this.campOffer, campOfferBox(this.chrome));
     const rest = this.pageRest ? [this.pageRest] : [];
     for (const row of [...this.pageMoments, ...rest]) row.style.display = '';
     this.pageBox.style.width = `${Math.min(PAGE_MAX_WIDTH, 0.52 * width)}px`;
@@ -2250,6 +2294,30 @@ function fireRow(lit: number, total: number): SVGSVGElement {
     svg.appendChild(mark);
   }
   return svg;
+}
+
+/** A short staff with a note on it: what the offer is, for someone who can't read the words. */
+function lineGlyph(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 26 22');
+  svg.setAttribute('aria-hidden', 'true');
+  Object.assign(svg.style, { width: '26px', height: '22px', flex: 'none' });
+  const lines = document.createElementNS(ns, 'path');
+  lines.setAttribute('d', 'M0 3h26M0 7h26M0 11h26M0 15h26M0 19h26');
+  lines.setAttribute('stroke', 'rgba(240, 226, 198, 0.7)');
+  const head = document.createElementNS(ns, 'ellipse');
+  for (const [name, value] of Object.entries({ cx: 13, cy: 11, rx: 5, ry: 3.6, fill: '#e8b85a' })) {
+    head.setAttribute(name, String(value));
+  }
+  svg.append(lines, head);
+  return svg;
+}
+
+function setDoor(node: HTMLElement, open: boolean): void {
+  node.style.opacity = open ? '1' : '0';
+  node.style.pointerEvents = open ? 'auto' : 'none';
+  node.tabIndex = open ? 0 : -1;
 }
 
 function place(node: HTMLElement, box: HudBox): void {

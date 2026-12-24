@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rehearsalInvitation, rehearsalLine } from './rehearsal';
+import { rehearsalLine } from './rehearsal';
 
 const BANNED = /\bfail|\blose|\blost\b|\bwrong\b|\bmiss(ed)?\b|streak|score|\btry again\b|\bbetter luck\b/i;
 
@@ -28,20 +28,10 @@ describe('rehearsalLine', () => {
     for (let hits = 0; hits <= 14; hits++) {
       expect(rehearsalLine('London Bridge', hits, 14)).not.toMatch(BANNED);
     }
-    expect(rehearsalInvitation('London Bridge')).not.toMatch(BANNED);
   });
 
   it('survives nonsense counts without arithmetic accidents', () => {
     expect(() => rehearsalLine('x', Number.NaN, 0)).not.toThrow();
     expect(rehearsalLine('x', 5, 0)).toContain('whole');
-  });
-});
-
-describe('rehearsalInvitation', () => {
-  it('asks in the fire’s voice and names the song', () => {
-    const line = rehearsalInvitation('Hot Cross Buns');
-    expect(line).toContain('Hot Cross Buns');
-    expect(line).toContain('from memory');
-    expect(line).toContain('tap');
   });
 });
