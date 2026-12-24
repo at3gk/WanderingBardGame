@@ -257,5 +257,4 @@ with a second line, taller fire buttons, three-line journal. *Decided:* tonight'
 drops lines before it shrinks type. *Found:* Save, Cancel and OK on "Import a song" were
 bare words; now 48 px. *Checked:* 12 screens at 360x740 and 844x390 at 150%, and
 ordinary size as before. *Not known:* the setting on a real phone. The letters inside
-the walk's notes do not grow. *Left in M17:* contrast at noon, reduced motion, left
-thumb, screen reader.
+the walk's notes do not grow.
