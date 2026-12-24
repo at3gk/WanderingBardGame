@@ -11,10 +11,10 @@ import {
   PAGE_SIDE_CLEAR,
   contains,
   hudChrome,
-  instrumentCaseBox,
   isTouchable,
+  menuPageLayout,
+  MENU_ROW,
   overlaps,
-  songBookBox,
   tonightsPageBox,
   campDoorBox,
   campOfferBox,
@@ -224,71 +224,6 @@ describe('hudChrome', () => {
     }
   });
 
-  it('opens the case out of the instrument corner, with fair rows', () => {
-    // Five is the most the case can ever hold: six instruments, less the one
-    // already in the bard's hands.
-    for (const { name, viewport } of SCREENS) {
-      const chrome = hudChrome(viewport);
-      const box = instrumentCaseBox(chrome, 5);
-      expect(contains(chrome.safe, box), `case on ${name}`).toBe(true);
-      expect(box.left, `case left on ${name}`).toBe(chrome.instrument.left);
-      expect(box.top + box.height, `case foot on ${name}`).toBeCloseTo(chrome.instrument.top, 6);
-      // Every row a thumb's width and a thumb's height, on every screen the
-      // game is meant to be played on. Whole rows, and at least two of them —
-      // a phone in landscape only has room for four of the five and scrolls
-      // the rest, which is fine; showing one and a fraction would not be.
-      expect(box.height % chrome.instrument.height, `whole rows on ${name}`).toBeCloseTo(0, 6);
-      expect(chrome.instrument.height, `row on ${name}`).toBeGreaterThanOrEqual(HUD_TOUCH_TARGET);
-      expect(box.height / chrome.instrument.height, `rows on ${name}`).toBeGreaterThanOrEqual(2);
-      expect(box.width, `case width on ${name}`).toBeGreaterThanOrEqual(HUD_TOUCH_TARGET);
-      expect(overlaps(box, chrome.journal), `case and card on ${name}`).toBe(false);
-      expect(overlaps(box, chrome.coins), `case and purse on ${name}`).toBe(false);
-    }
-  });
-
-  it('opens the songbook out of the song corner, exactly as the case opens', () => {
-    // Twelve rows is the most the book can ask for: eleven songs plus the
-    // wander row. Screens without the room show fewer, whole rows only.
-    for (const { name, viewport } of SCREENS) {
-      const chrome = hudChrome(viewport);
-      const box = songBookBox(chrome, 12);
-      expect(contains(chrome.safe, box), `book on ${name}`).toBe(true);
-      expect(box.left, `book left on ${name}`).toBe(chrome.song.left);
-      expect(box.top + box.height, `book foot on ${name}`).toBeCloseTo(chrome.song.top, 6);
-      expect(box.height % chrome.song.height, `whole rows on ${name}`).toBeCloseTo(0, 6);
-      expect(box.height / chrome.song.height, `rows on ${name}`).toBeGreaterThanOrEqual(2);
-      expect(overlaps(box, chrome.journal), `book and card on ${name}`).toBe(false);
-    }
-  });
-
-  it('gives the book no height at all when there is nothing to choose', () => {
-    const chrome = hudChrome({ width: 1600, height: 900 });
-    for (const count of [0, -3, Number.NaN]) {
-      const box = songBookBox(chrome, count);
-      expect(box.height, String(count)).toBe(0);
-      expect(box.top, String(count)).toBe(chrome.song.top);
-    }
-  });
-
-  it('gives the case no height at all when there is nothing to take out', () => {
-    const chrome = hudChrome({ width: 1600, height: 900 });
-    for (const count of [0, -3, Number.NaN]) {
-      const box = instrumentCaseBox(chrome, count);
-      expect(box.height, String(count)).toBe(0);
-      expect(box.top, String(count)).toBe(chrome.instrument.top);
-    }
-  });
-
-  it('clamps the case to the room above rather than running off the screen', () => {
-    // A phone in landscape with a long case is the case that bites: five
-    // rows is 220px in a frame 390 tall. It must still start inside the
-    // safe rectangle, however many rows are asked for.
-    const chrome = hudChrome({ width: 844, height: 390 });
-    const box = instrumentCaseBox(chrome, 40);
-    expect(contains(chrome.safe, box)).toBe(true);
-    expect(box.top).toBeGreaterThanOrEqual(chrome.safe.top + chrome.gutter - 0.001);
-  });
-
   it('never asks for a touch target taller than the screen', () => {
     // A 40px-tall window is not a real device, but a browser mid-rotation
     // reports one for a frame, and chrome taller than its own safe area
@@ -304,7 +239,7 @@ describe('hudChrome', () => {
 // The paged songbook (task 165)
 // ---------------------------------------------------------------------------
 
-import { bookCapacity, bookPage, orderBookRows } from './hudLayout';
+import { bookPage, orderBookRows } from './hudLayout';
 
 describe('bookPage', () => {
   const rows = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
@@ -314,16 +249,10 @@ describe('bookPage', () => {
     expect(bookPage(rows, 20, 3)).toEqual({ shown: rows, pages: 1 });
   });
 
-  it('reserves the last slot for the turn row when it must page', () => {
-    const { shown, pages } = bookPage(rows, 4, 0);
-    expect(shown).toEqual(['a', 'b', 'c']);
-    expect(pages).toBe(3);
-  });
-
-  it('wraps the page index, so turning past the end returns to the start', () => {
-    expect(bookPage(rows, 4, 1).shown).toEqual(['d', 'e', 'f']);
-    expect(bookPage(rows, 4, 2).shown).toEqual(['g']);
-    expect(bookPage(rows, 4, 3).shown).toEqual(['a', 'b', 'c']);
+  it('turns through whole pages, and past the end comes back to the start', () => {
+    expect(bookPage(rows, 3, 0)).toEqual({ shown: ['a', 'b', 'c'], pages: 3 });
+    expect(bookPage(rows, 3, 2).shown).toEqual(['g']);
+    expect(bookPage(rows, 3, 3).shown).toEqual(['a', 'b', 'c']);
   });
 
   it('shows every row across a full cycle of pages, even at capacity one', () => {
@@ -334,14 +263,44 @@ describe('bookPage', () => {
       expect(seen).toEqual(rows);
     }
   });
+});
 
-  it('agrees with songBookBox about capacity on the smallest landscape phone', () => {
-    const chrome = hudChrome({ width: 844, height: 390 });
-    const cap = bookCapacity(chrome);
-    expect(cap).toBeGreaterThanOrEqual(2);
-    // The box sized for a full page never exceeds the room the capacity claims.
-    const page = bookPage(Array.from({ length: 14 }, (_, i) => i), cap, 0);
-    expect(page.shown.length + 1).toBeLessThanOrEqual(cap);
+describe('menuPageLayout (M11: a page to read, not a column over the road)', () => {
+  const screens = [...SCREENS, { name: 'small', viewport: { width: 360, height: 740 } }];
+
+  it('fits, stands clear of the bottom row, and keeps its buttons under the thumb', () => {
+    for (const { name, viewport } of screens) {
+      const chrome = hudChrome(viewport);
+      for (const side of ['left', 'right'] as const) {
+        for (const count of [1, 3, 15, 40]) {
+          const at = menuPageLayout(chrome, count, side);
+          const what = `${name}, ${count} ${side}`;
+          expect(contains(chrome.safe, at.box), what).toBe(true);
+          for (const box of [chrome.instrument, chrome.sound, chrome.song]) {
+            expect(overlaps(at.box, box), what).toBe(false);
+          }
+          const footTop = at.box.top + at.box.height - at.foot;
+          expect(footTop, what).toBeGreaterThan(viewport.height / 2);
+          expect(at.foot, what).toBeGreaterThanOrEqual(48);
+          // What is laid out is what there is room for.
+          expect(at.head + at.rows * MENU_ROW + at.foot, what).toBeLessThanOrEqual(at.box.height);
+        }
+      }
+    }
+  });
+
+  it('holds the whole first book in two pages on every phone', () => {
+    // Twelve songs, the road's own choice and two doors.
+    for (const { name, viewport } of screens) {
+      const at = menuPageLayout(hudChrome(viewport), 15, 'right');
+      expect(at.rows * at.columns, name).toBeGreaterThanOrEqual(8);
+    }
+  });
+
+  it('is only as tall as what is on it', () => {
+    const chrome = hudChrome({ width: 390, height: 844 });
+    expect(menuPageLayout(chrome, 2, 'left').rows).toBe(2);
+    expect(menuPageLayout(chrome, Number.NaN, 'left').rows).toBe(1);
   });
 });
 
@@ -356,7 +315,6 @@ describe('orderBookRows (task 239)', () => {
   it('practising a pinned tune: the door sits right under wander, on page one', () => {
     const rows = orderBookRows('wander', songs, 'practise', 'import', true);
     expect(rows).toEqual(['wander', 'practise', 'a', 'b', 'c', 'import']);
-    expect(bookPage(rows, 3, 0).shown).toEqual(['wander', 'practise']);
   });
   it('never invents a door that is not wired, nor moves it without a wander row', () => {
     expect(orderBookRows('wander', songs, null, null, true)).toEqual(['wander', 'a', 'b', 'c']);
@@ -468,8 +426,8 @@ describe('the sound switch (run 433)', () => {
       expect(contains(safe, sound), name).toBe(true);
       expect(sound.top, name).toBeGreaterThan(viewport.height / 2);
       expect(overlaps(sound, instrument) || overlaps(sound, song), name).toBe(false);
-      // Room for "Wayfarer's Lute" and its catch at phone type.
-      expect(Math.min(instrument.width, song.width), name).toBeGreaterThanOrEqual(130);
+      // The two marks either side are a whole thumb each as well.
+      expect(Math.min(instrument.width, song.width, instrument.height, song.height), name).toBeGreaterThanOrEqual(48);
     }
   });
 });

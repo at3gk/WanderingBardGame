@@ -756,6 +756,14 @@ remembered, works over the title card, in practice and in a busk, is 48 px with
 nothing over it, and stays off the practice staff. `VIEWPORT=390x844`, `SHOTS=1`
 as usual. Exits 1 on a failure. About 45 s.
 
+## `songbook.mjs`
+
+M11's check of the songbook and the instrument case. Every row is 48 px, in 17 px
+type and not cut off; the page stays up, and nothing goes by behind it; a tap on
+the road, the corner and Close each put it away; a tune taken there opens with
+its first note waiting; letting a tune go still asks first. `VIEWPORT=390x844`,
+`SHOTS=1` as usual. Exits 1 on a failure. About 40 s.
+
 ## `first-words.mjs`
 
 What the road says on a first visit. Fresh context, 390×844 touch viewport,

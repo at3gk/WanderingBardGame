@@ -57,14 +57,14 @@ anywhere else on the row (or just close the book) to keep it. Book One
 and Book Two pages have no ×.
 
 **Practice a tune by reading it:** pin a song in the songbook, then open
-*Practise this tune ♪* — it sits right under *Wander the songbook* at the
+*Practise this tune ♪* — it sits right under *Any tune, as we go* at the
 top of the first page (while you're wandering, the same door reads *Make a
 song ♪* and sits at the end of the book). The ladder now carries that tune — a gold dot sits on the
 line or space of its next note. Tap there and the note is written in,
 left to right like sheet music, and the dot moves on to the next spot; a
 wrong note just sounds, nothing is lost. When a line fills, a fresh line
 starts. At the end a soft chime plays and the dot goes back to the first
-note on a clean line. (Choose *Wander the songbook* for plain
+note on a clean line. (Choose *Any tune, as we go* for plain
 free play; pressing ● to record hides the dot until you stop.)
 
 **Play it by heart:** while practising, tap *play by heart* in the

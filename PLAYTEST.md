@@ -37,6 +37,10 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Find the tune** (run 434, 1 minute). At the fire, press "Find the tune" and
   hand the phone to a child. When the dot goes and it asks "Where is D?", do they
   look for the place, guess, or stop? Did they want to do it again?
+- [ ] **The book and the lute** (run 435, 1 minute). Does anyone new tap the small
+  book, bottom right, without being told? Can they pick a tune and get walking
+  again? Do they know what the lute opens? (In the app the lute appears once you
+  own a second instrument.)
 - [ ] **The page at the fire** (run 431). Can you read it at arm's length? Ask a
   child what the row of little fires means. Did anyone press "Walk on" by
   accident, or feel they had to?
@@ -74,7 +78,7 @@ on an Android phone. Best first: the top three decide what gets built next.
   as you know them?
 - [ ] Does the low B under middle C's short line look right, and is it easy to
   tap in practice?
-- [ ] Do long titles in the songbook end in "…" with the key still showing?
+- [ ] Can you read every title and its key in the songbook?
 
 ---
 

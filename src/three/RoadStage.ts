@@ -635,7 +635,9 @@ export class RoadStage implements Stage {
     // and a shortcut still works, because a game that eats those is a game
     // somebody cannot get out of.
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    // A button that was pressed with a key has had its answer.
     if (event.key === 'Tab') return;
+    if (event.defaultPrevented && event.key !== 'Escape') return;
     if (event.key === 'Escape') {
       // An open screen that handled its own Escape has already closed.
       if (!event.defaultPrevented) this.back();
@@ -761,6 +763,7 @@ export class RoadStage implements Stage {
     this.hud = new Hud(this.hudHost);
     this.hud.setCoins(this.journey.coins);
     this.hud.setInstrument(this.instrument().name);
+    this.hud.onMenu((open) => this.holdForMenu(open));
     this.hud.onInstrumentChosen((id) => this.takeOut(id));
     this.hud.onSongChosen((id) => this.pinSong(id));
     // Both of these save a file with a download link, which an app's web view
@@ -951,7 +954,7 @@ export class RoadStage implements Stage {
       // the walk passes through — means a full stride, never a penalty.
       const target =
         this.tuneMode === 'walk' && this.performance
-          ? this.wait.standing
+          ? this.wait.standing || this.hud.isMenuOpen
             ? 0
             : walkPaceFactor(this.performance.meter)
           : 1;
@@ -1777,7 +1780,7 @@ export class RoadStage implements Stage {
    */
   private hintIfStuck(): void {
     if (this.everHinted || this.wait.heldMs < HINT_AFTER_MS) return;
-    if (this.hud.journalHoldLeft > 0 || this.hud.hasWaitingLine) return;
+    if (this.hud.isMenuOpen || this.hud.journalHoldLeft > 0 || this.hud.hasWaitingLine) return;
     this.everHinted = true;
     this.hintUp = true;
     this.hud.say('Tap the note.', 3600);
@@ -2657,6 +2660,8 @@ export class RoadStage implements Stage {
     saveJourney(this.journey, true);
     if (this.tuneMode === 'walk') {
       this.closeWalkTune();
+      // A tune chosen from a page opens as the first one did: its first note waits.
+      this.tuneOpened = false;
       this.startWalkingTune();
     }
   }
@@ -2678,6 +2683,8 @@ export class RoadStage implements Stage {
     saveJourney(this.journey, true);
     if (this.tuneMode === 'walk') {
       this.closeWalkTune();
+      // A tune chosen from a page opens as the first one did: its first note waits.
+      this.tuneOpened = false;
       this.startWalkingTune();
     }
   }
@@ -3329,6 +3336,16 @@ export class RoadStage implements Stage {
     }
     if (performance && !this.posed) {
       this.wait.pickUp(this.beats, performance.noteIndex);
+    }
+  }
+
+  /**
+   * Somebody is reading the songbook or the case (M11). The bard stands and the
+   * next note waits, so choosing a tune costs nothing; the sound plays on.
+   */
+  private holdForMenu(open: boolean): void {
+    if (open && this.performance && !this.posed) {
+      this.wait.pickUp(this.beats, this.performance.noteIndex);
     }
   }
 

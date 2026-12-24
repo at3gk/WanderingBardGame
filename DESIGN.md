@@ -698,6 +698,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-24 (run 435) — **a page to choose from, held up while the road waits.**
+  The songbook and the instrument case open on one solid page, and the tune holds
+  its next note until the page is put away. The bottom corners are a lute and a
+  book, not words. This ends the older rule that this game has no panels: words
+  over a moving road could not be read. Cut: the corner labels and the timer that
+  shut the list. Rejected: scrolling (a turned page is a tap) and pausing the
+  music.
+
 - 2026-12-23 (run 434) — **the fire asks for one line.** The opening of
   tonight's tune, on a big staff: each place is shown once, then asked for by
   name. This is the first time a new player is asked to read, not only to tap.
