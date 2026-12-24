@@ -17,7 +17,7 @@ import com.getcapacitor.BridgeActivity;
  * The web view, plus three things a web page cannot do on Android: hear the
  * back button, know that sound should stop (headphones pulled out, a call
  * answered over the game), and save at once. The first two only call the game,
- * which decides (`bard.back` and `bard.hush` in src/main.ts); the third is
+ * which decides (`bard.back`, `bard.hush` in src/main.ts); the third is
  * explained in src/core/appShelf.ts. No permissions are needed.
  */
 public class MainActivity extends BridgeActivity {
@@ -77,6 +77,13 @@ public class MainActivity extends BridgeActivity {
             };
             getSystemService(AudioManager.class).addOnModeChangedListener(getMainExecutor(), calls);
         }
+    }
+
+    /** The web view hears that it is hidden seconds later on a slow phone. Save now. */
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (bridge != null) bridge.getWebView().evaluateJavascript("window.bard && window.bard.save()", null);
     }
 
     @Override

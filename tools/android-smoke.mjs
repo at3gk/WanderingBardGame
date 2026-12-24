@@ -308,7 +308,10 @@ await attempt('back', async () => {
   check(shell(`pidof ${PKG} || true`) !== '', 'back: with nothing open, leaves without ending the walk');
 });
 
-// Swiped away: the web view has had two seconds since it was hidden.
+// Swiped away two seconds after the game was gone from the screen.
+const leaving = Date.now();
+await until('the game to be hidden', 20_000, async () => (await state()).hidden);
+console.log(`hidden ${Date.now() - leaving} ms after leaving`);
 await sleep(2000);
 const left = await state();
 app.close();

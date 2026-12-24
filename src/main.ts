@@ -71,7 +71,8 @@ try {
     pose: (options: { s?: number; dayFraction?: number; phase?: Phase | 'vista' }) =>
       stage.pose(options),
     describe: () => stage.describe(),
-    // The Android shell's two calls (MainActivity.java).
+    // The Android shell's calls (MainActivity.java).
+    save: () => stage.persist(),
     back: () => stage.back(),
     hush: () => stage.hush(),
   };

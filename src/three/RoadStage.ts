@@ -3099,7 +3099,8 @@ export class RoadStage implements Stage {
     location.reload();
   }
 
-  private persist(): void {
+  /** Write everything down now. */
+  persist(): void {
     if (this.restoring) return;
     saveScaffold(this.scaffold, true);
     saveJourney(this.journey, true);
