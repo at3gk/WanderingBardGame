@@ -613,6 +613,9 @@ wire, bundle arrival, boot (main.ts done), first frame and first hit, and
 exits 1 if any first visit is over 5 s. Needs `vite preview` on 4173.
 Headless SwiftShader: load and boot cost only, never frame rate.
 
+The `links` column counts shader programs linked before that first hit, and the
+tool fails over a budget (run 432). `TIER=medium` picks a quality tier.
+
 `MARKS=1 node tools/first-tap.mjs` also prints the game's own boot marks
 (task 261, `src/core/bootMarks.ts`): `main`, `app`, each step of
 RoadStage's constructor (`road`, `skyline`, `world-build`, `bard`,

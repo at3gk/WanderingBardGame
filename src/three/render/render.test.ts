@@ -53,13 +53,37 @@ describe('meshes merged from several materials', () => {
     for (let i = 0; i < id.length; i += 3) expect(id[i] === id[i + 1] && id[i] === id[i + 2]).toBe(true);
   });
 
-  it('hands the shader the whole table, own surface first', () => {
+  it('hands the shader the whole table in matterId order', () => {
     const m = createPainterlyMaterial(createPainterlyGlobals(), { surface: 'stone', matterAttribute: true });
     const defines = m.defines as Record<string, string | number>;
     const rows = String(defines.MATTER_LIGHT).match(/vec4\([^)]*\)/g) ?? [];
-    expect(rows).toHaveLength(Number(defines.MATTER_ROWS));
-    expect(rows[0]).toBe(rows[matterId('stone')]);
+    expect(rows).toHaveLength(SURFACE_NAMES.length);
+    expect(Number(defines.MATTER_ROWS)).toBe(rows.length);
+    expect(rows[matterId('stone') - 1]).toContain(SURFACES.stone.roughness.toFixed(4));
     m.dispose();
+  });
+});
+
+describe('shader programs (run 432)', () => {
+  it('is one program for every ordinary surface, however its geometry is made', () => {
+    const globals = createPainterlyGlobals();
+    const own: SurfaceName[] = ['water'];
+    const keys = new Set<string>();
+    for (const surface of (Object.keys(SURFACES) as SurfaceName[]).filter((s) => !own.includes(s))) {
+      for (const on of [false, true]) {
+        const m = createPainterlyMaterial(globals, {
+          surface, flatShading: on, vertexColors: on, swayAttribute: on, matterAttribute: on,
+        });
+        keys.add(JSON.stringify(m.defines));
+        m.dispose();
+      }
+    }
+    expect(keys.size).toBe(1);
+  });
+
+  it('refuses options a separate program would silently ignore', () => {
+    const globals = createPainterlyGlobals();
+    expect(() => createPainterlyMaterial(globals, { surface: 'water', flatShading: true })).toThrow();
   });
 });
 

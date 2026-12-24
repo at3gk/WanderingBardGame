@@ -2123,7 +2123,7 @@ export class WorldStreamer {
        * **Flat shading off, and this is the fix the other two were waiting
        * for.**
        *
-       * `PAINTERLY_FLAT_SHADING` derives the normal from the screen-space
+       * `flatShading` derives the normal from the screen-space
        * derivative of the world position — `cross(dFdx(P), dFdy(P))`. That is
        * exact for a surface that covers several pixels and it is *noise* for
        * one that does not: a blade of grass is two or three centimetres wide,
@@ -3359,7 +3359,10 @@ export class WorldStreamer {
     geometry.setIndex(indices);
     geometry.computeBoundingSphere();
 
-    const mesh = new Mesh(geometry, this.waterMaterial);
+    // One instance, so that rivers and puddles are one shader program.
+    const mesh = new InstancedMesh(geometry, this.waterMaterial, 1);
+    mesh.setMatrixAt(0, new Matrix4());
+    mesh.setColorAt(0, new Color(1, 1, 1));
     mesh.name = `river-${index}`;
     mesh.castShadow = false;
     mesh.receiveShadow = this.castShadows;

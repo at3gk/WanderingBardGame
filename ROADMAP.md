@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M5 | performance | **First tap within 5 s, with room to spare.** `first-tap.mjs` on the phone profile: 4.8 s on a first visit (run 428), only just inside. About 2.1 s of that is boot after the script arrives, then 0.6 s to the first frame. Find what can wait until after the first frame. |
 | M8 | learning | **The fire asks for one line.** After the page, offer one phrase of the tune just walked on the practice ladder: optional, unmarked, about 30 seconds. Reuse practice; build no new screen. It replaces the page's "tap anywhere" line, and must not compete with the walk-on button. |
 | M9 | core feel | **A tap you can feel, and a sound switch.** Light haptic on a hit (none on a miss), honouring the phone's setting. There is no way to silence the game today; add one within thumb reach. |
 | M11 | mobile | **Thumb-sized menus.** Songbook, instruments and practice in portrait: 48 px rows, opened and closed from the lower half, clear of gesture bars. |

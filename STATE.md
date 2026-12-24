@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **431**. Next first-time-player review: run **434**.
+Run counter: **432**. Next first-time-player review: run **434**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-427 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-428 is there;
 search it, don't read it through. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1711 tests; about 1.06 MB of JS.
+  practice, festival, Book Two. 1713 tests; about 1.06 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -25,10 +25,9 @@ handoff" mean that log.
 
 ## Next
 
-**M5: first tap within 5 s**, with room to spare. Performance has not had a turn
-since the mobile direction was set. M8 (the fire asks for one line) is the best
-pick after it: the page now has room for one short offer, and its current
-"tap anywhere" line folds the page first when the tap lands on it.
+**M8: the fire asks for one line.** The page now has room for one short offer,
+and its current "tap anywhere" line folds the page first when the tap lands on
+it. M9 (haptic and a sound switch) is as good a pick. Then run 434's review.
 
 ## Needs human playtest
 
@@ -57,6 +56,9 @@ Whenever convenient, one minute:
 **Rendering**
 - A new part in a merged mesh needs `made('<surface>', ...)`, or it wears the
   material's own surface (run 423).
+- Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432).
+  A new per-material difference is a uniform, never a define: a program costs a
+  phone tens of ms, as a slower start or a hitch. `first-tap.mjs` has a budget.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - `uSunDirection` is slightly short of unit length while the sky eases;
@@ -174,6 +176,18 @@ Whenever convenient, one minute:
 
 ## Recent runs
 
+**Run 432** (2026-12-23, area: performance). **M5: first tap within 5 s, with
+room.** Phone profile, first visit: about 4.1 s, was 4.4 s; from the app's own
+files, 2.1 s, was 2.3 s. The second frame is on screen 20% sooner on low, 24% on
+medium. *How:* ten near-identical shader programs became one, so there are fewer
+to link before the first note (16, was 19) and fewer hitches as new things walk
+into view (27 in a day, was 37). The picture is the same to the pixel in seven
+places on both tiers. The staff's shaders were also being warmed up for the wrong
+light on medium; fixed. *Also:* `first-tap.mjs` noticed a hit one slow frame late,
+so older figures (4.8 s, and 5.7 s on this machine) read too high. *Tried and
+dropped:* starting the links while the world is built. It cost as much as it
+saved. *Left:* on the web about 1.9 s is the download. *Not known:* any real phone.
+
 **Run 431** (2026-12-23, area: return). **M10: a fire worth reaching.** The page
 opens about 2 s after he sits (was 14 s), in 17 px type (was 13) on one soft
 dark ground. It says what was played, by title; the festival, with a row of
@@ -214,16 +228,3 @@ unlock thresholds scaled to match; a save further along than its road now ends
 opens at the camp. *Known:* a month now holds less than half the notes it did,
 so M13 matters more. *Not known:* whether it feels complete or cut short
 (PLAYTEST).
-
-**Run 428** (2026-12-23, area: onboarding). **M4: shown, not told.** The game
-opens with the first note already at the barline, ringed in gold, and the bard
-standing ready. A tap anywhere plays it and sets him off. The next three notes
-also wait if they need to. When he stops, the next note waits instead of the
-tune running past him. The 21 words are gone; "Tap the note." shows after about
-six seconds to someone who has not tapped. *Why one rule for both:* a child who
-drifts off gets the same picture they learned from. *Seen* at 360x740, 390x844
-and 844x390 (`tools/first-note.mjs`): 30 s untouched missed nothing; random
-taps landed 14-17 notes in 15 s and he kept walking. *Also:* a walk starts 6 m
-in, because the held opening view showed the ground ending behind him. First
-counted tap on the phone profile: 4.8 s, was 6.2-6.6. *Not known:* whether a
-real child understands the ring (PLAYTEST).

@@ -1,4 +1,4 @@
-# STATE log, runs 1-427 (archive)
+# STATE log, runs 1-428 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,19 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 428** (2026-12-23, area: onboarding). **M4: shown, not told.** The game
+opens with the first note already at the barline, ringed in gold, and the bard
+standing ready. A tap anywhere plays it and sets him off. The next three notes
+also wait if they need to. When he stops, the next note waits instead of the
+tune running past him. The 21 words are gone; "Tap the note." shows after about
+six seconds to someone who has not tapped. *Why one rule for both:* a child who
+drifts off gets the same picture they learned from. *Seen* at 360x740, 390x844
+and 844x390 (`tools/first-note.mjs`): 30 s untouched missed nothing; random
+taps landed 14-17 notes in 15 s and he kept walking. *Also:* a walk starts 6 m
+in, because the held opening view showed the ground ending behind him. First
+counted tap on the phone profile: 4.8 s, was 6.2-6.6. *Not known:* whether a
+real child understands the ring (PLAYTEST).
 
 **Run 427** (2026-12-23, area: core feel). **M3: a staff you can read on a
 phone.** Upright, the staff now lies flat across the lower third: lines 25 px
