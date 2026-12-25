@@ -2,7 +2,7 @@
 
 Run counter: **460**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks). When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-459 are there;
+Under 15 KB (a test checks). Older runs, newest first: `docs/archive/state-log.md`;
 search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
@@ -13,7 +13,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  It has only ever run on an emulator.
+  It has only ever run on an emulator. Look at its picture in the log, not only the ticks.
 - There is an iPhone app (run 452), run only on a simulator. A phone needs it signed.
 
 ## Next
@@ -57,7 +57,7 @@ Later, not yet:
 - `Auto` starts on Low for the cheapest chips by name, and at the next opening
   after 40 s under 24 fps (`wb.quality.struggled.v1`). A reused
   browser profile may come back on Low.
-- `App.renderFrame` draws a still with no history. Tools rely on that.
+- `App.renderFrame` draws a still with no history.
 
 **Camera and staff**
 - One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -242,6 +242,6 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 460** (2026-12-25, area: performance). **M32: the old lane is out.** `SongNotes.ts` lost 1,400
-lines, and with them its rules in the crowd, camera, tests and tools. The staff's pixels are
-unchanged on five screens. JS is 3.5 KB smaller zipped. Kept: the tall crowd table.
+**Run 460** (2026-12-25, area: performance). **The Android app draws the bard, trees and grass.** They
+had never all been there (trees since 426, bard since 432): the driver drew nothing for a shader whose slot 0
+was not the position. `positionFirst` in `App.ts` pins it. **M32** too: the old lane is out, 1,400 lines.
