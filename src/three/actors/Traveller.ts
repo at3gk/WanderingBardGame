@@ -34,7 +34,7 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D, type ShaderMaterial } from 'three';
 import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
 import type { SurfaceName } from '../render/surfaces';
-import { boxPart, faceMarkGeometry } from './Bard';
+import { boxPart, faceMarkGeometry, smileGeometry } from './Bard';
 
 /** Move a colour's value without moving its hue. */
 function scaleHex(hex: number, k: number): number {
@@ -47,6 +47,8 @@ function scaleHex(hex: number, k: number): number {
  * face gets more than the clothes: it is what says somebody is there.
  */
 const FACE_FILL = 1.3;
+/** Where the seated elder's head joins her neck, metres up. */
+const ELDER_NECK_Y = 0.67;
 const PERSON_FILL = 0.8;
 
 export type TravellerKind = 'walker' | 'elder' | 'child' | 'pedlar';
@@ -306,15 +308,14 @@ export class Traveller {
 
   private readonly body = new Group();
   private readonly headPivot = new Group();
+  private readonly mouth: Mesh;
   private readonly materials: ShaderMaterial[] = [];
 
   /**
    * Where the constructor left the body's forward tilt and the head's height,
    * so run 132's listening posture can be added *on top of* a kind's built-in
    * pose rather than overwriting it. Only the elder has a non-zero lean (she
-   * is built hunched at 0.12), and only the standing kinds have a headPivot
-   * lifted off the floor — the elder's head parts carry their own absolute
-   * heights, so her pivot sits at zero and a bob still works from there.
+   * is built hunched at 0.12).
    */
   private baseLeanX = 0;
   private baseHeadY = 0;
@@ -423,7 +424,6 @@ export class Traveller {
       const torso = add(boxPart(0.24, 0.44, 0.22, 1.55, 1.5), cloth, 0, 0.6, 0.02);
       torso.rotation.x = Math.PI;
       const lap = add(boxPart(0.4, 0.14, 0.4, 0.86), under, 0, 0.16, 0.09);
-      const neck = add(boxPart(0.11, 0.09, 0.11, 1), skin, 0, 0.6, 0.02);
       // Hooded, and only the face shows. Left bare, the head was a skin-
       // coloured box as wide as the shoulders with white hair on top, and at
       // three metres from the busking camera that is not an old woman — it is
@@ -431,6 +431,8 @@ export class Traveller {
       // keeps the top of the silhouette in cloth and lets the face be the one
       // small light note it should be.
       const hooded = !look.head;
+      // The hood takes the neck too: bare, it read as a second chin (run 473).
+      const neck = add(boxPart(0.11, 0.09, 0.11, 1), hooded ? crown : skin, 0, 0.6, 0.02);
       const head = add(boxPart(0.185, 0.19, 0.18, 0.86), hooded ? crown : skin, 0, 0.67, 0.01);
       /**
        * The face is the elder's ONE light note, and it was not reading.
@@ -459,7 +461,7 @@ export class Traveller {
       const eyes = [-1, 1].map((side) =>
         add(faceMarkGeometry(0.028, 0.019, 0.014), gaze, side * 0.024, 0.786, 0.127),
       );
-      const mouth = add(faceMarkGeometry(0.032, 0.011, 0.012), gaze, 0, 0.751, 0.126);
+      const mouth = (this.mouth = add(smileGeometry(0.054, 0.01, 0.011, 0.012), gaze, 0, 0.75, 0.126));
       this.headPivot.add(head, face, mouth, ...eyes);
       mouth.name = 'mouth';
       for (const eye of eyes) eye.name = 'eye';
@@ -470,7 +472,7 @@ export class Traveller {
         );
       }
       if (look.beard !== undefined) {
-        this.headPivot.add(add(boxPart(0.1, 0.12, 0.07, 1.25), solid(look.beard, 0.4), 0, 0.635, 0.1));
+        this.headPivot.add(add(boxPart(0.1, 0.12, 0.07, 1.25), solid(look.beard, 0.4), 0, 0.62, 0.1));
       }
       // The staff. Everything else about this figure is horizontal — a low
       // wide triangle is the whole idea — and a shape made only of horizontals
@@ -525,6 +527,12 @@ export class Traveller {
           handDrop: 0.036,
         });
       }
+      // Everything above is placed from the ground; her head turns at the neck. Turned
+      // about the ground, looking up at the bard slid it 15 cm off her shoulders (run 473).
+      for (const part of this.headPivot.children) part.position.y -= ELDER_NECK_Y;
+      this.headPivot.position.y = ELDER_NECK_Y;
+      neck.name = 'neck';
+      head.name = 'head';
       this.body.add(stone, torso, lap, neck, ...hands, this.headPivot);
       if (load !== 'none') this.body.add(staff);
       // Leaning forward toward whatever she is listening to.
@@ -726,14 +734,15 @@ export class Traveller {
       // A mouth, on the same argument the bard's got one: two dots and a beak
       // reads as a face at a glance and as a mask on inspection, and the busk
       // audience is the one set of figures a player has time to inspect. The
-      // same lozenge, laid on its side and kept narrower than the eye span.
-      const mouth = add(
-        faceMarkGeometry(headSize * 0.19, headSize * 0.055, headSize * 0.04),
+      // same dark, turned up at the ends and as wide as the eyes are apart:
+      // short and straight it read as a frown (run 473).
+      const mouth = (this.mouth = add(
+        smileGeometry(headSize * 0.42, headSize * 0.06, headSize * 0.09, headSize * 0.04),
         gaze,
         0,
-        headSize * 0.3,
+        headSize * 0.28,
         headSize * 0.462,
-      );
+      ));
       this.headPivot.position.y = shoulder + 0.06 * tall;
       this.headPivot.add(head, nose, mouth, ...eyes);
       mouth.name = 'mouth';
@@ -926,6 +935,8 @@ export class Traveller {
   }
 
   private liftArms(up: number, wave: number): void {
+    // The smile widens as the arms go up, and comes back with them.
+    this.mouth.scale.set(1 + up * 0.2, 1 + up * 0.7, 1);
     // Palms apart between claps, together on one.
     const palms = 0.035 + 0.15 * (1 - this.beatShown);
     for (const free of this.freeArms) {
