@@ -17,19 +17,33 @@
  * month comes back the same number of campfires from the gate.
  */
 
-import { giftToldIn } from './gifts';
+import { giftToldIn, type GiftPicture } from './gifts';
 import { IDLE_JOURNAL_KIND } from './idle';
+import { INSTRUMENTS } from './instruments';
+import { MEMENTO_KIND } from './encounters';
 import { FESTIVAL_LEGS, legsToFestival, type JourneyState, type PeekedJournal } from './journey';
 import { nextDayKey, legSeed } from './rng';
 import { generateRoad } from './road';
 import { roadName } from './roadName';
-import { andList, countryOf } from './roadSign';
+import { andList, countryOf, type Country } from './roadSign';
 
 export interface CampfirePageLine {
   text: string;
   /** The sky the moment happened under, so the page can tint it. */
   dayFraction: number;
   kind: string;
+  /** The gift it tells of, to be drawn. The words are then only its name. */
+  gift?: GiftPicture;
+  /** The instrument found, by id, to be drawn. */
+  instrument?: string;
+  /** More about it, for a screen with room: the first thing a short one drops. */
+  more?: string;
+}
+
+/** Tomorrow's road: its name, and its lands in the order they are walked. */
+export interface TomorrowRoad {
+  text: string;
+  country: Country[];
 }
 
 /**
@@ -61,8 +75,8 @@ export interface CampfirePage {
    * row of fires, the ones sat at lit. Absent once the festival is played.
    */
   fires?: { lit: number; total: number };
-  /** Tomorrow's road, by name and country. */
-  tomorrow?: string;
+  /** Tomorrow's road, by name, with its country to be drawn. */
+  tomorrow?: TomorrowRoad;
   /** The line that lets the player go: nothing is lost by stopping. */
   rest?: string;
   /** The festival eve's asking, set by the caller. An ordinary fire asks with `offer`. */
@@ -88,6 +102,13 @@ export interface CampfirePage {
  * (`Hud.layoutPage`).
  */
 export const PAGE_MOMENTS_MAX = 3;
+
+/**
+ * How many of those may be a story in words. One since run 456: the page leads
+ * with pictures, for a child who does not read yet, and one line is what a
+ * parent will read aloud.
+ */
+export const PAGE_STORIES_MAX = 1;
 
 /** The kind an instrument found at the fire is written under. */
 export const UNLOCK_KIND = 'unlock';
@@ -169,15 +190,18 @@ function words(n: number): string {
   return n >= 0 && n < SMALL_WORDS.length ? SMALL_WORDS[n] : String(n);
 }
 
+function capital(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /**
  * The festival, named for tonight.
  *
  * Three registers, one per stage of the pilgrimage:
- * - The first fire a bard ever sits at is the naming — the fuller
- *   sentence, because DESIGN's first-campfire promise is that the
- *   destination is *revealed* here, not recited.
- * - Every later fire keeps the count warm in one line. Distance, not
- *   time: "campfires on", never "days left".
+ * - The first fire a bard ever sits at is the naming, in full. The row of
+ *   fires under the title does the revealing (run 456); this says its name.
+ * - Every later fire keeps the count warm in one short line. Distance, not
+ *   time: "more fires", never "days left".
  * - At the gate the line goes anticipatory and stays general — the
  *   arrival itself belongs to the festival scene (ROADMAP task 163), and
  *   this line must read true whether that scene ships tomorrow or later.
@@ -189,15 +213,12 @@ export function festivalLine(state: JourneyState): string {
     return 'The road hums with festival talk tonight. The gate cannot be far now.';
   }
   if (state.campfires <= 1) {
-    return (
-      'And the fire has news: down this road, ' +
-      `${words(remaining)} more campfires on, waits the Festival of the Long Road.`
-    );
+    return `${capital(words(remaining))} fires to the Festival of the Long Road.`;
   }
   if (remaining === 1) {
-    return 'The Festival of the Long Road is one campfire on.';
+    return 'One more fire to the Festival.';
   }
-  return `The Festival of the Long Road: ${words(remaining)} campfires on.`;
+  return `${capital(words(remaining))} more fires to the Festival.`;
 }
 
 /** What was played today, by title. Undefined when nothing was. */
@@ -211,22 +232,37 @@ export function playedLine(titles: readonly string[]): string | undefined {
  * (`skyline.ts`), so the promise is kept. Always the next *day's* shared road,
  * whichever leg tonight is.
  */
-export function tomorrowLine(todayKey: string): string | undefined {
+export function tomorrowRoad(todayKey: string): TomorrowRoad | undefined {
   const key = nextDayKey(todayKey);
   if (key === todayKey) return undefined;
   const road = generateRoad(legSeed(key, 0), key);
-  const country = countryOf(road);
-  const name = roadName(road.seed);
-  return country.length > 0
-    ? `Tomorrow's road is ${name}: ${andList(country)}.`
-    : `Tomorrow's road is ${name}.`;
+  return { text: `Tomorrow: ${roadName(road.seed)}`, country: countryOf(road) };
 }
 
-/** The newest `room` entries, except that something found or given is never the one dropped. */
-function keepMoments<T extends { kind: string; line: string }>(entries: readonly T[], room: number): T[] {
+/**
+ * What was found or given today, newest `room` of it, and with any room left one
+ * story: a meeting if there was one, because its full telling is written for the
+ * fire, and a busk's line has already been read on the road.
+ */
+function keepMoments<T extends { kind: string; line: string }>(entries: readonly T[], room: number, storyRoom: number): T[] {
   const kept = new Set(entries.filter((e) => e.kind === UNLOCK_KIND || giftToldIn(e.line)).slice(-room));
-  for (let i = entries.length - 1; i >= 0 && kept.size < room; i--) kept.add(entries[i]);
+  const left = Math.min(storyRoom, room - kept.size);
+  const rank = (e: T) => (e.kind === MEMENTO_KIND ? 2 : e.kind === 'encounter' ? 1 : 0);
+  const stories = entries.filter((e) => !kept.has(e)).reverse();
+  stories.sort((a, b) => rank(b) - rank(a));
+  for (const story of stories.slice(0, Math.max(0, left))) kept.add(story);
   return entries.filter((e) => kept.has(e));
+}
+
+/** A journal entry as the page sets it. A gift is its picture and its name; the rest keep their words. */
+function pageLine(entry: { line: string; dayFraction: number; kind: string }): CampfirePageLine {
+  const { line, dayFraction, kind } = entry;
+  const gift = giftToldIn(line);
+  if (gift) return { text: capital(gift.name), dayFraction, kind, gift: gift.picture };
+  const found = kind === UNLOCK_KIND ? INSTRUMENTS.find((i) => line.includes(i.name)) : undefined;
+  if (!found) return { text: line, dayFraction, kind };
+  const text = line.replace(found.character, '').trim();
+  return { text, dayFraction, kind, instrument: found.id, more: found.character };
 }
 
 /**
@@ -256,22 +292,19 @@ export function campfirePage(
   // makes it impossible for a day count to leak into the welcome.
   const returned = journal.find((entry) => entry && entry.kind === IDLE_JOURNAL_KIND);
 
-  // The welcome takes a moment's room rather than adding one, so the page
-  // stays the handful of lines a child gets read at a real fire.
+  // The welcome takes a moment's room rather than adding one, and is that
+  // night's story, so the page stays what a child gets read at a real fire.
   const room = returned ? PAGE_MOMENTS_MAX - 1 : PAGE_MOMENTS_MAX;
   // The coming-back line is left out: the welcome above already says it.
   const kept = keepMoments(
     journal.filter((entry) => entry && entry.kind !== IDLE_JOURNAL_KIND),
     room,
+    returned ? 0 : PAGE_STORIES_MAX,
   );
   const played = playedLine(tuneTitles);
   const lived: CampfirePageLine[] =
     kept.length > 0
-      ? kept.map((entry) => ({
-          text: entry.line,
-          dayFraction: entry.dayFraction,
-          kind: entry.kind,
-        }))
+      ? kept.map(pageLine)
       : returned || played
         ? []
         : [{ text: QUIET_LINE, dayFraction: state.dayFraction, kind: 'note' }];
@@ -293,7 +326,7 @@ export function campfirePage(
   if (state.festivals === 0) {
     page.fires = { lit: Math.min(FESTIVAL_LEGS, state.campfires), total: FESTIVAL_LEGS };
   }
-  const tomorrow = tomorrowLine(state.dayKey);
+  const tomorrow = tomorrowRoad(state.dayKey);
   if (tomorrow) page.tomorrow = tomorrow;
   if (offer) page.offer = offer;
   return page;
@@ -316,11 +349,7 @@ export function otherBookmarkPage(
   const kept = peeked.entries.slice(Math.max(0, peeked.entries.length - PAGE_MOMENTS_MAX));
   const moments: CampfirePageLine[] =
     kept.length > 0
-      ? kept.map((entry) => ({
-          text: entry.line,
-          dayFraction: entry.dayFraction,
-          kind: entry.kind,
-        }))
+      ? kept.map(pageLine)
       : [{ text: QUIET_LINE, dayFraction: 0.5, kind: 'note' }];
   return {
     title: roadNameText

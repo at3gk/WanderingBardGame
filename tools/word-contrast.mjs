@@ -106,6 +106,7 @@ for (const day of HOURS) {
       const { stage } = window.bard;
       stage.pose({ s, dayFraction: day, phase: 'walking' });
       stage.walking = false; // a bard who walks sets the hour back to the road's own
+      stage.hud.setCoins(12); // an empty purse is not shown (run 456)
       stage.hud.clearSay();
       if (sign) stage.hud.showSign({ name: 'The Long Willow Road', line: 'New today: Lightly Row', tune: true, fires: { lit: 3, total: 13 } });
       else stage.hud.say('A hedgehog crosses the road, and stops to hear you play.', 30);

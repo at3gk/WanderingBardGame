@@ -29,7 +29,9 @@ export const KEPT_LINE = 'The road kept your place.';
 export const FRESH_LINE = 'Tap the note to begin.';
 export const FESTIVAL_TONIGHT_LINE = "Tonight's fire is the festival.";
 
-const COUNTRY: Readonly<Record<string, string>> = {
+export type Country = 'village' | 'forest' | 'river';
+
+const COUNTRY: Readonly<Record<string, Country>> = {
   village: 'village',
   forest: 'forest',
   riverside: 'river',
@@ -41,8 +43,8 @@ export function andList(items: readonly string[]): string {
 }
 
 /** The kinds of country a road goes through, in the order it does. */
-export function countryOf(road: DailyRoad): string[] {
-  const country: string[] = [];
+export function countryOf(road: DailyRoad): Country[] {
+  const country: Country[] = [];
   for (const band of road.bands) {
     const word = COUNTRY[band.biomeId];
     if (word && !country.includes(word)) country.push(word);

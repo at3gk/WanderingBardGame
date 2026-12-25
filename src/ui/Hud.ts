@@ -27,10 +27,10 @@ import { TEXT_SCALE, type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { RoadSignBoard, type SignDoor } from './roadSign';
 import { MEMENTO_KIND } from '../core/encounters';
-import { giftToldIn, type GiftShown } from '../core/gifts';
+import type { GiftPicture, GiftShown } from '../core/gifts';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
-import { UNLOCK_KIND, type FireOffer } from '../core/campfirePage';
+import type { FireOffer, TomorrowRoad } from '../core/campfirePage';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
 import {
   campDoorBox,
@@ -43,6 +43,7 @@ import {
 } from './hudLayout';
 import { menuHeading, MenuPage, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
 import { giftMark } from './giftMark';
+import { instrumentMark, landMarks, postcardMark } from './pageMarks';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
 /**
@@ -108,6 +109,11 @@ export interface PageMoment {
    * name one; only `MEMENTO_KIND` changes how a row is set.
    */
   kind?: string;
+  /** The gift this row is about, or the instrument found: drawn beside it. */
+  gift?: GiftPicture;
+  instrument?: string;
+  /** More about it, where there is room. */
+  more?: string;
 }
 
 /** Tonight's page, composed by `core/campfirePage.ts`. */
@@ -119,8 +125,8 @@ export interface PageContent {
   festival: string;
   /** The way to the festival as a row of fires, for a reader too young for the line. */
   fires?: { lit: number; total: number };
-  /** Tomorrow's road, named. */
-  tomorrow?: string;
+  /** Tomorrow's road, named, with its lands to be drawn. */
+  tomorrow?: TomorrowRoad;
   /** Said last: stopping here is fine. */
   rest?: string;
   /** The festival eve's asking. */
@@ -169,14 +175,13 @@ const CASE_HEADING = 'Which instrument shall we play?';
 const IMPORT_SONG_LABEL = 'Import a song ♪';
 
 /**
- * The page's second door: press today's road into a small painted card.
- * "To keep or to send" is the whole offer — a postcard is for a shelf as
- * often as for anyone else, and naming both keeps the row from reading as
- * a nudge to share. Worded here rather than arriving in `PageContent`
+ * The page's second door: press today's road into a small painted card. It
+ * says "make", never "share": a postcard is for a shelf as often as for
+ * anyone else. Worded here rather than arriving in `PageContent`
  * because the row exists only when a host wired a handler, which is a fact
  * about this HUD's wiring and not about the day the page describes.
  */
-const POSTCARD_ROW_LABEL = 'Press a postcard, to keep or to send.';
+const POSTCARD_ROW_LABEL = 'Make a postcard';
 
 /**
  * The face stack.
@@ -317,6 +322,8 @@ export class Hud {
 
   /** Seconds of brightness left on each piece. */
   private coinsAttention = 0;
+  /** The fires already lit when the page was last open, so tonight's catches only once. */
+  private firesSeen = 0;
   private readonly journal = new JournalSlot();
   private sign: RoadSignBoard | null = null;
   /** Last sky colour the wash was built from, quantised. See `setTone`. */
@@ -385,6 +392,7 @@ export class Hud {
     this.coinsBox.appendChild(this.coinsTag);
     this.coinsBox.setAttribute('role', 'img');
     this.coinsBox.setAttribute('aria-label', '0 coins');
+    this.coinsBox.setAttribute('aria-hidden', 'true');
     this.root.appendChild(this.coinsBox);
 
     // --- the case and the songbook ------------------------------------------
@@ -598,6 +606,7 @@ export class Hud {
     this.coins = whole;
     this.coinsValue.textContent = String(whole);
     this.coinsBox.setAttribute('aria-label', whole === 1 ? '1 coin' : `${whole} coins`);
+    this.coinsBox.setAttribute('aria-hidden', String(whole === 0));
     this.coinsAttention = ATTENTION_SEC;
   }
 
@@ -771,17 +780,49 @@ export class Hud {
       return row;
     };
 
-    line(page.title, { fontSize: '1.2em', lineHeight: '1.3', color: INK });
-    if (page.played) line(page.played, { marginTop: '6px', color: INK });
+    /** A row led by its picture. The words are only what the picture is called. */
+    const drawn = (picture: Element, text: string, style: Style): HTMLElement => {
+      const row = line('', { display: 'flex', alignItems: 'center', gap: '0.6em', lineHeight: '1.25', ...style });
+      const words = element('span', { minWidth: '0' });
+      words.textContent = text;
+      row.replaceChildren(picture, words);
+      return row;
+    };
 
-    this.pageMoments = page.moments.map((moment) => {
+    line(page.title, { fontSize: '1.2em', lineHeight: '1.3', color: INK });
+    // First, and as wide as the page: how far it is to the festival is the one
+    // thing here that a child asks about (run 456). Empty means no festival line
+    // at all: the other bookmark's page (task 157) reads pages, never progress.
+    if (page.festival) {
+      if (page.fires) {
+        const { lit, total } = page.fires;
+        const row = line('', { marginTop: '4px' });
+        row.replaceChildren(fireRow(lit, total, { wide: true, catching: lit > this.firesSeen }));
+        this.firesSeen = lit;
+      }
+      line(page.festival, { marginTop: page.fires ? '2px' : '6px', color: INK });
+    }
+    if (page.played) drawn(lineGlyph(), page.played, { marginTop: '10px', color: INK });
+
+    this.pageMoments = page.moments.flatMap((moment) => {
+      const picture = moment.gift
+        ? giftMark(moment.gift, '2.3em')
+        : moment.instrument
+          ? instrumentMark(moment.instrument, '2.8em')
+          : null;
+      if (picture) {
+        const row = drawn(picture, moment.text, { marginTop: '6px', color: pageInk(moment.dayFraction) });
+        row.dataset.kept = moment.gift ? 'gift' : 'found';
+        if (!moment.more) return row;
+        const color = pageInk(moment.dayFraction);
+        return [row, line(moment.more, { marginTop: '4px', fontStyle: 'italic', fontSize: '0.94em', color })];
+      }
       const row = line(moment.text, {
         marginTop: '6px',
         fontStyle: 'italic',
         fontSize: '0.94em',
         color: pageInk(moment.dayFraction),
       });
-      if (moment.kind === UNLOCK_KIND) row.dataset.kept = 'found';
       // A memento is the same row with a small thing pressed at its edge —
       // the page's own ink, a shade faded, the way a kept flower is. It says
       // nothing about how many there are because there is nothing to count:
@@ -793,26 +834,16 @@ export class Hud {
           fontSize: '0.85em',
           opacity: '0.85',
         });
-        // A gift is its own mark: the picture the road held up.
-        const gift = giftToldIn(moment.text);
-        if (gift) {
-          row.dataset.kept = 'gift';
-          const picture = giftMark(gift.picture, '1.9em');
-          picture.style.verticalAlign = 'middle';
-          mark.replaceChildren(picture);
-        } else mark.textContent = MEMENTO_MARK;
+        mark.textContent = MEMENTO_MARK;
         row.prepend(mark);
       }
       return row;
     });
 
-    // Empty means the page carries no festival line at all — the other
-    // bookmark's page (task 157) reads pages, never their progress.
-    if (page.festival) {
-      const festival = line(page.festival, { marginTop: '12px', color: INK });
-      if (page.fires) festival.appendChild(fireRow(page.fires.lit, page.fires.total));
+    if (page.tomorrow) {
+      const { text, country } = page.tomorrow;
+      drawn(landMarks(country, '2em'), text, { marginTop: '8px', color: INK });
     }
-    if (page.tomorrow) line(page.tomorrow, { marginTop: '8px', color: INK });
     if (page.invitation) line(page.invitation, { marginTop: '8px', fontStyle: 'italic', color: INK });
     this.pageRest = null;
     if (page.rest) this.pageRest = line(page.rest, { marginTop: '8px', fontSize: '0.94em', color: INK_SOFT });
@@ -835,17 +866,17 @@ export class Hud {
     if (this.postcardCb && page.festival) {
       const press = element('div', {
         position: 'relative',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '0.6em',
         // A thumb tall, without taking more of the page than its words do.
-        padding: '14px 0',
+        minHeight: '48px',
         margin: '-2px 0 -12px',
-        fontStyle: 'italic',
-        fontSize: '0.9em',
-        lineHeight: '1.45',
         color: INK_SOFT,
         textShadow: shadow,
         cursor: 'pointer',
       });
-      press.textContent = POSTCARD_ROW_LABEL;
+      press.append(postcardMark('2em'), POSTCARD_ROW_LABEL);
       const pressPostcard = () => this.postcardCb?.();
       press.addEventListener('pointerdown', (event) => {
         event.preventDefault();
@@ -1147,36 +1178,50 @@ export class Hud {
     place(this.campDoor, campDoorBox(this.chrome, this.offered !== null));
     place(this.campOffer, campOfferBox(this.chrome));
     const rest = this.pageRest ? [this.pageRest] : [];
-    for (const row of [...this.pageMoments, ...rest]) row.style.display = '';
+    for (const row of [...this.pageMoments, ...rest]) row.style.display = row.dataset.kept ? 'flex' : '';
+    for (const tucked of this.pageBox.querySelectorAll('[data-tucked]')) tucked.remove();
     this.pageBox.style.width = `${Math.min(PAGE_MAX_WIDTH, 0.52 * width)}px`;
     const contentHeight = this.pageShown ? this.pageBox.offsetHeight : 0;
     const placed = tonightsPageBox(this.chrome, width, height, contentHeight, this.pageAvoid);
     this.pageBox.style.left = `${placed.left}px`;
     this.pageBox.style.bottom = `${placed.bottom}px`;
     this.pageBox.style.width = `${placed.width}px`;
-    // Too long for this screen: the older moments give way first, then the
-    // type drops a step, then the last moment goes. Never what was played,
-    // the festival or tomorrow's road.
+    // Too long for this screen: words give way before pictures (run 456). The
+    // stories go first, then being told again that stopping is safe, then the
+    // type drops a step, then gifts, then what was found. Never what was
+    // played, the festival or tomorrow's road.
     if (this.pageShown) {
       const fits = () => this.pageBox.offsetHeight <= placed.maxHeight;
       const hide = (row: HTMLElement) => {
         if (!fits()) row.style.display = 'none';
       };
-      // Plain moments go first, then a gift with its picture (the one row of
-      // the day a child can read, M22), and what was found goes last.
-      const rank = (row: HTMLElement) => (row.dataset.kept === 'found' ? 2 : row.dataset.kept === 'gift' ? 1 : 0);
-      const inOrder = this.pageMoments.slice().sort((a, b) => rank(a) - rank(b));
-      inOrder.slice(0, -1).forEach(hide);
+      const kept = (what?: string) => this.pageMoments.filter((row) => row.dataset.kept === what);
+      const pictures = [...kept('gift'), ...kept('found')];
+      const stories = kept();
+      stories.forEach(hide);
+      if (pictures.length > 0) rest.forEach(hide);
       // Somebody who asked for big words gets fewer of them, not smaller ones.
-      if (TEXT_SCALE > 1) [...rest, ...inOrder.slice(-1)].forEach(hide);
-      // Big type comes down only as far as it must.
-      for (let px = Math.max(15, Math.ceil(17 * TEXT_SCALE) - 2); px >= 15 && !fits(); px--) {
-        this.pageBox.style.fontSize = `${px}px`;
+      if (TEXT_SCALE > 1) rest.forEach(hide);
+      // Big type comes down only as far as it must, and for a picture's sake no
+      // lower than the size everybody else reads.
+      const shrink = (from: number, to: number) => {
+        for (let px = from; px >= to && !fits(); px--) this.pageBox.style.fontSize = `${px}px`;
+      };
+      shrink(Math.max(15, Math.ceil(17 * TEXT_SCALE) - 2), TEXT_SCALE > 1 ? 17 : 15);
+      rest.forEach(hide);
+      // A gift and a find on one night: the gift gives up its name, not its
+      // picture, which moves in beside what was found.
+      const [beside] = kept('found');
+      for (const row of beside ? kept('gift') : []) {
+        if (fits()) break;
+        row.style.display = 'none';
+        const picture = row.querySelector('svg')?.cloneNode(true) as SVGElement | undefined;
+        if (!picture) continue;
+        picture.dataset.tucked = '';
+        beside.append(picture);
       }
-      const last = inOrder.slice(-1);
-      // A gift or a find is worth more tonight than being told, again, that
-      // stopping is safe.
-      (last.some((row) => rank(row) > 0) ? [...rest, ...last] : [...last, ...rest]).forEach(hide);
+      shrink(16, 15);
+      pictures.forEach(hide);
     }
     this.pageAvoidUsed = this.pageAvoid;
   }
@@ -1571,7 +1616,9 @@ export class Hud {
     // vanish: a player checking their takings mid-tune should not have to
     // wonder whether the game has stopped keeping count.
     const floor = this.mode === 'busking' ? BUSK_OPACITY : IDLE_OPACITY;
-    this.coinsBox.style.opacity = String(this.coinsAttention > 0 ? 1 : floor);
+    // Nothing in it is nothing to show: a nought on an empty road is a question
+    // (run 456). It comes up with the day's first coin.
+    this.coinsBox.style.opacity = this.coins === 0 ? '0' : String(this.coinsAttention > 0 ? 1 : floor);
     // A mark that opens nothing just now is not drawn at all.
     this.instrumentBox.style.opacity = !this.pickable() ? '0' : this.menu === 'case' ? '1' : String(MARK_OPACITY);
     this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' ? '1' : String(MARK_OPACITY);
@@ -1744,34 +1791,70 @@ export function bindRowActivation(row: HTMLElement, initiallyOpen: boolean, acti
   });
 }
 
+/** How long tonight's fire waits before it catches: the page has opened and been looked at. */
+const CATCH_DELAY_MS = 900;
+
 /**
  * The way to the festival, drawn: a small fire for every night on the road,
- * the ones already sat at lit, and the festival's flag at the end. Distance
+ * the ones already sat at lit, and the festival's tent at the end. Distance
  * only. No fire ever goes out, so there is nothing here to keep up.
+ *
+ * `wide` fills the page. `catching` lights the newest fire in front of you,
+ * which is how somebody who can't read learns that a fire is a night.
  */
-export function fireRow(lit: number, total: number): SVGSVGElement {
+export function fireRow(lit: number, total: number, { wide = false, catching = false } = {}): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const step = 18;
+  const tent = 34;
+  const width = (total - 1) * step + tent;
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${total * step} 22`);
+  svg.setAttribute('viewBox', `0 0 ${width} 26`);
   svg.setAttribute('aria-hidden', 'true');
-  Object.assign(svg.style, { display: 'block', width: '100%', maxWidth: `${total * step}px`, marginTop: '6px' });
-  for (let i = 0; i < total; i++) {
+  Object.assign(svg.style, {
+    display: 'block',
+    width: '100%',
+    maxWidth: `${width * (wide ? 1.5 : 1)}px`,
+    marginTop: '6px',
+    overflow: 'visible',
+  });
+  const ink = (d: string, fill: string, stroke: string, strokeWidth = 1.3): SVGPathElement => {
     const mark = document.createElementNS(ns, 'path');
-    const x = i * step + step / 2;
-    const last = i === total - 1;
-    mark.setAttribute(
-      'd',
-      last
-        ? `M${x - 5} 20V3l11 4.5l-11 4.5`
-        : `M${x} 4c1 4 5 6 5 10a5 5 0 0 1-10 0c0-3 3-4 5-10z`,
-    );
-    const on = i < lit;
-    mark.setAttribute('fill', on ? '#ffb454' : last ? '#d9a3a0' : 'none');
-    mark.setAttribute('stroke', on ? '#ffd9a0' : last ? '#f0e2c6' : 'rgba(240, 226, 198, 0.6)');
-    mark.setAttribute('stroke-width', '1.3');
+    for (const [name, value] of Object.entries({ d, fill, stroke, 'stroke-width': strokeWidth, 'stroke-linejoin': 'round' })) {
+      mark.setAttribute(name, String(value));
+    }
     svg.appendChild(mark);
+    return mark;
+  };
+  for (let i = 0; i < total - 1; i++) {
+    const x = i * step + step / 2;
+    const flame = `M${x} 7c1 4 5 6 5 10a5 5 0 0 1-10 0c0-3 3-4 5-10z`;
+    const tonight = catching && i === lit - 1;
+    if (i >= lit || tonight) ink(flame, 'none', 'rgba(240, 226, 198, 0.6)');
+    if (i >= lit) continue;
+    const fire = ink(flame, '#ffb454', '#ffd9a0');
+    if (!tonight) continue;
+    // It grows from its foot, a little too far, and settles.
+    fire.style.transformBox = 'fill-box';
+    fire.style.transformOrigin = '50% 100%';
+    const still = wantsCalm();
+    const size = (scale: number) => (still ? 'none' : `scale(${scale})`);
+    fire.animate?.(
+      [
+        { opacity: 0, transform: size(0.2) },
+        { opacity: 1, transform: size(1.7), offset: 0.45 },
+        { opacity: 1, transform: size(0.95), offset: 0.75 },
+        { opacity: 1, transform: size(1) },
+      ],
+      { duration: 1100, delay: CATCH_DELAY_MS, easing: 'ease-out', fill: 'backwards' },
+    );
   }
+  // The tent: striped, a pennant on its pole, and a light on inside.
+  const x = width - tent / 2;
+  const edge = '#f0e2c6';
+  ink(`M${x} 7V0l7 2.4l-7 2.4`, '#ffb454', edge, 1);
+  ink(`M${x} 6C${x - 3} 11 ${x - 9} 13 ${x - 14} 14L${x - 12} 24H${x + 12}L${x + 14} 14C${x + 9} 13 ${x + 3} 11 ${x} 6Z`, '#c4574a', edge, 1.1);
+  ink(`M${x} 7C${x - 1} 11 ${x - 4} 13 ${x - 7} 14.5L${x - 6} 23.5H${x + 6}L${x + 7} 14.5C${x + 4} 13 ${x + 1} 11 ${x} 7Z`, '#f3dcae', 'none');
+  ink(`M${x} 13L${x - 3.4} 24H${x + 3.4}Z`, '#ffb454', '#8a4a3c', 0.8);
   return svg;
 }
 

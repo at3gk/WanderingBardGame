@@ -14,6 +14,8 @@ import {
 } from './campfirePage';
 import { MEMENTO_KIND } from './encounters';
 import { IDLE_JOURNAL_KIND } from './idle';
+import { INSTRUMENTS } from './instruments';
+import { INSTRUMENT_PICTURES } from '../ui/pageMarks';
 import { createJourney, enterPhase, recordEntry, type JourneyState } from './journey';
 import { roadName } from './roadName';
 import { legSeed, nextDayKey } from './rng';
@@ -60,20 +62,17 @@ describe('festivalLine', () => {
   it('names the festival in full at the first fire a bard ever sits at', () => {
     const line = festivalLine(atFire(1));
     expect(line).toContain('Festival of the Long Road');
-    expect(line).toContain('news');
     // First fire: one leg walked, the rest still to come, said in words.
-    expect(line).toContain('twelve');
+    expect(line).toMatch(/^Twelve fires/);
   });
 
   it('keeps the count warm in one line at later fires', () => {
     const line = festivalLine(atFire(5));
-    expect(line).toContain('Festival of the Long Road');
-    expect(line).not.toContain('news');
-    expect(line).toContain('campfires on');
+    expect(line).toBe('Eight more fires to the Festival.');
   });
 
-  it('says one campfire on, singular, at the second-to-last fire', () => {
-    expect(festivalLine(atFire(FESTIVAL_LEGS - 1))).toContain('one campfire on');
+  it('says one more fire, singular, at the second-to-last fire', () => {
+    expect(festivalLine(atFire(FESTIVAL_LEGS - 1))).toContain('One more fire to');
   });
 
   it('goes anticipatory at the gate without promising a scene', () => {
@@ -92,12 +91,11 @@ describe('festivalLine', () => {
 });
 
 describe('campfirePage', () => {
-  it('reads the day back, oldest first, capped to the page', () => {
+  it('tells one story of the day, however many there were', () => {
     const lines = Array.from({ length: PAGE_MOMENTS_MAX + 4 }, (_, i) => `moment ${i}`);
     const page = campfirePage(atFire(3, lines));
-    expect(page.moments).toHaveLength(PAGE_MOMENTS_MAX);
-    expect(page.moments[0].text).toBe('moment 4');
-    expect(page.moments[page.moments.length - 1].text).toBe(`moment ${PAGE_MOMENTS_MAX + 3}`);
+    // One story in words, the newest. The rest of the page is drawn (run 456).
+    expect(page.moments.map((m) => m.text)).toEqual([`moment ${PAGE_MOMENTS_MAX + 3}`]);
   });
 
   it('gives a quiet day a page too', () => {
@@ -177,7 +175,10 @@ describe('mementos on the page', () => {
     j = recordEntry(j, { kind: 'busk', line: 'a square, and a hat that filled' });
     j = recordEntry(j, { kind: MEMENTO_KIND, line: 'nine hares sat in a circle' });
     const kinds = campfirePage(j).moments.map((m) => m.kind);
-    expect(kinds).toEqual(['busk', MEMENTO_KIND]);
+    expect(kinds).toEqual([MEMENTO_KIND]);
+    // And it is the story told, whatever came after it.
+    j = recordEntry(j, { kind: 'busk', line: 'another square' });
+    expect(campfirePage(j).moments.map((m) => m.kind)).toEqual([MEMENTO_KIND]);
   });
 
   it('gives the quiet day no mark at all', () => {
@@ -211,8 +212,8 @@ describe('campfirePage — the welcome back', () => {
 
   it('takes a moment’s room rather than making the page longer', () => {
     const lines = Array.from({ length: PAGE_MOMENTS_MAX + 4 }, (_, i) => `moment ${i}`);
-    expect(campfirePage(returnedToFire(3, lines)).moments).toHaveLength(PAGE_MOMENTS_MAX);
-    expect(campfirePage(atFire(3, lines)).moments).toHaveLength(PAGE_MOMENTS_MAX);
+    expect(campfirePage(returnedToFire(3, lines)).moments).toHaveLength(1);
+    expect(campfirePage(atFire(3, lines)).moments).toHaveLength(1);
   });
 
   it('carries the sky the return happened under', () => {
@@ -309,22 +310,27 @@ describe('campfirePage — the evening in three things (run 431)', () => {
     let j = recordEntry(atFire(3), { kind: UNLOCK_KIND, line: 'A Reed Flute travels with you now.' });
     for (let i = 0; i < 6; i++) j = recordEntry(j, { kind: 'busk', line: `moment ${i}` });
     const texts = campfirePage(j).moments.map((m) => m.text);
-    expect(texts).toEqual(['A Reed Flute travels with you now.', 'moment 4', 'moment 5']);
+    expect(texts).toEqual(['A Reed Flute travels with you now.', 'moment 5']);
+    expect(campfirePage(j).moments[0].instrument).toBe('reed-flute');
+    // The rest of what is said of it is apart, so a short screen can drop only that.
+    const { name, character } = INSTRUMENTS[1];
+    const told = recordEntry(atFire(3), { kind: UNLOCK_KIND, line: `A ${name} travels with you now. ${character}` });
+    expect(campfirePage(told).moments[0]).toMatchObject({ text: `A ${name} travels with you now.`, more: character });
   });
 
   it('draws the way to the festival, and stops once it has been played', () => {
     expect(campfirePage(atFire(3)).fires).toEqual({ lit: 3, total: FESTIVAL_LEGS });
     const after = campfirePage({ ...atFire(FESTIVAL_LEGS + 2), festivals: 1 });
     expect(after.fires).toBeUndefined();
-    expect(after.festival).not.toMatch(/cannot be far|campfires on/);
+    expect(after.festival).not.toMatch(/cannot be far|more fires/);
   });
 
   it("names the road that is really walked tomorrow, whichever leg tonight is", () => {
     const next = nextDayKey(DAY);
     const line = campfirePage(atFire(2)).tomorrow;
-    expect(line).toContain(roadName(legSeed(next, 0)));
-    expect(line).toMatch(/village|forest|river/);
-    expect(campfirePage({ ...atFire(2), legIndex: 3 }).tomorrow).toBe(line);
+    expect(line?.text).toContain(roadName(legSeed(next, 0)));
+    expect(line?.country.length).toBeGreaterThan(0);
+    expect(campfirePage({ ...atFire(2), legIndex: 3 }).tomorrow).toEqual(line);
   });
 
   it('keeps the thing somebody gave, however much happened after (M22)', () => {
@@ -332,6 +338,17 @@ describe('campfirePage — the evening in three things (run 431)', () => {
     const gift = 'A cat decides. You come away with a tuft of grey fur caught on your sleeve.';
     j = recordEntry(j, { kind: MEMENTO_KIND, line: gift });
     for (let i = 0; i < 9; i++) j = recordEntry(j, { kind: 'busk', line: `tune ${i}` });
-    expect(campfirePage(j).moments.map((m) => m.text)).toContain(gift);
+    // As its picture and its name: the sentence was told on the road.
+    expect(campfirePage(j).moments[0]).toMatchObject({ text: 'A tuft of fur', gift: 'greyFur' });
+  });
+
+  it('has a drawing for every instrument that can be found (M29)', () => {
+    for (const { id } of INSTRUMENTS) expect(INSTRUMENT_PICTURES[id], id).toBeDefined();
+  });
+
+  it('asks nobody to read much: a first fire is under 35 words (M29)', () => {
+    const page = campfirePage(atFire(1), 'line', 'Larchwind Way', ['Mary Had a Little Lamb']);
+    const said = [page.title, page.played, page.festival, page.tomorrow?.text, page.rest].join(' ');
+    expect(said.split(/\s+/).length).toBeLessThan(35);
   });
 });

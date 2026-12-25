@@ -911,7 +911,8 @@ Needs `vite preview` on 4173.
 
 Tonight's page on five screens, with a full day behind it: opens promptly, fits,
 keeps off the fire, the bard and the purse, ignores a stray early tap, and its
-button is in the thumb's reach and walks on (run 431). Exits 1 on a failure.
+button is in the thumb's reach and walks on (run 431). Its pictures are in view, and
+an empty purse is not (run 456). Exits 1 on a failure.
 
 ## `fire-line.mjs`
 

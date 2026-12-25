@@ -1,15 +1,15 @@
 # STATE
 
-Run counter: **455**. Next first-time-player review: run **464**.
+Run counter: **456**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks): what is true now and the last run or two. When it
-fills up, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-454 are there;
+Under 15 KB (a test checks): what is true now. When it fills up, move the
+oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-455 are there;
 search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1901 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1903 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -19,7 +19,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Next
 
-Run 456: M29, the first fire and the purse (onboarding). Then store. M12 needs question 1 below.
+Run 457: M19, the store pictures. Then M27 or M30. M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -34,10 +34,10 @@ PLAYTEST.md has every open question (Round 8). These change what gets built next
 ## Blocked on human
 
 Later, not yet:
-- A Google Play developer account, an Apple one, a contact email, the price, and submit.
+- Google Play and Apple developer accounts, a contact email, the price, and submit.
   Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
 
-- Whenever convenient: close two old pull requests, #446 and #409.
+- Any time: close two old pull requests, #446 and #409.
 
 ## Know before touching
 
@@ -60,8 +60,8 @@ Later, not yet:
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs` (10 s).
 - `Auto` starts on Low for the cheapest chips by name, and at the next opening
-  after 40 s under 24 fps (`wb.quality.struggled.v1`). Slow tools can set that
-  too: a reused browser profile may come back on Low.
+  after 40 s under 24 fps (`wb.quality.struggled.v1`). A reused
+  browser profile may come back on Low.
 - `App.renderFrame` draws a still with no history. Tools rely on that.
 
 **Camera and staff**
@@ -85,7 +85,6 @@ Later, not yet:
 - The clef (run 455) is one drawing, `core/clef.ts`, used by all three staves. On the flat
   staff `clefSpanM` keeps it left of the key and of notes gone by, and moves the barline
   right to fit.
-- The staff grows up from its foot (`laneLiftM`), so low notes clear the lute.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late. `presses:` in
@@ -137,10 +136,9 @@ Later, not yet:
   (`roadWords.test.ts`, run 436). The journal keeps the full telling for the
   fire: record the long line, `say` the short one.
 - A meeting (run 441) has two tellings in `encounters.ts`: `said`, 12 words at most,
-  on the road; `line`, whole, at the fire. It stops for 5 to 7 s. A gift is a picture
-  (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and again
-  on tonight's page, read back out of the journal's own words. A new gift needs
-  both, and a test says so. Run `meeting-gift.mjs` (30 s).
+  on the road; `line`, for the fire. It stops for 5 to 7 s. A gift is a picture
+  (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
+  tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
@@ -173,6 +171,7 @@ Later, not yet:
   this must follow. Run `day-two.mjs`.
 
 **The bottom row** (runs 433, 435)
+- The purse, top right, is not drawn while it holds nothing (run 456).
 - Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). They take
   taps, so the road loses those three spots. Put nothing more in it. The case
   is not drawn while it would hold one thing (a new player).
@@ -198,12 +197,13 @@ Later, not yet:
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs`
   (`ONLY=small`, about 30 s a screen).
-- Everything the evening says is on tonight's page; nothing goes in the journal
-  at camp. It opens 2 s after sitting down, or on a tap.
+- The evening speaks only on tonight's page, 2 s after sitting down or on a tap.
 - Taps meant for the last notes are ignored for 0.8 s, and the page ignores
   taps for its first 0.9 s. Keep both, or the page folds unseen.
-- A long page hides plain moments, then gifts, then shrinks its type (`Hud.layoutPage`).
-  Adding a line costs a moment on a 360-wide phone. Run `camp-page.mjs`.
+- The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
+  Too long, it drops the story, the rest line, type size, then a gift's name, and a picture
+  last (`Hud.layoutPage`). A row there is `flex`: never reset its `display` to ''.
+  Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 
 **The road**
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that and its
@@ -240,15 +240,16 @@ Later, not yet:
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
 - To play it: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`,
   `VIEWPORT=390x844`). Then look at the pictures.
-- Pin the day and check several (`DAYS=6`). One day's road is not the road.
+- Pin the day and check several (`DAYS=6`).
 - Headless Chromium draws in software: trust draw and triangle counts, not
-  frame times, and never run two browser checks at once. Unit tests and the
-  build can run alongside each other.
+  frame times, and never run two browser checks at once.
 - A pull request must be up to date with main to merge. Auto-merge is set by a
   workflow; confirm the merge and the deploy.
 
 ## Recent runs
 
-**Run 455** (2026-12-25, area: learning). **M28: a treble clef** on all three staves. A note is still seen 1.56 s ahead.
-*Not done:* the sideways and desktop lane (M30). **Also:** a phone stalled for over a second
-could still count one touch twice (iPhone check, runs 454-455). Fixed.
+**Run 456** (2026-12-25, area: onboarding). **M29: a first fire a child can read.** Tonight's
+page leads with drawings: a row of fires ending in the festival's tent, with tonight's catching
+light; the gift or instrument; tomorrow's lands. A first fire was 45 words and is under 35. No
+purse until the first coin. **Also:** fixed three stale
+checks (`day-two`, `big-text`, `word-contrast`).

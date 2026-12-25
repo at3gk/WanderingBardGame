@@ -705,6 +705,16 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 456) — **the fire is told in pictures, and words are their captions.** The
+  page was six sentences for a player who may not read. Now the road to the festival is the
+  first and widest thing on it, tonight's fire catches while you watch, and the end is a lit
+  tent, not a flag. Gifts, finds and tomorrow's lands are drawn. One story at most stays in
+  words, for a parent to read out, and it is the first to go on a small screen. A gift's full
+  sentence is no longer on the page: its picture and name are. The purse is not shown at
+  nought, on any day, because an empty counter asks a question nobody needs. Rejected:
+  a page with no words (the parent is reading too) and a sound for the fire catching (the
+  evening is quiet there).
+
 - 2026-12-25 (run 455) — **every staff on a phone has its clef.** Printed music always starts
   with one, and it is what makes the second line G; a child who learned here would have met
   their first clef on somebody's piano. Drawn by us, at engraved size on the walk. It is

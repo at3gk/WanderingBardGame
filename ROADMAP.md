@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M29 | onboarding | **The first fire for a child who can't read, and no empty purse.** Tonight's page says six lines in words. Lead with pictures already in the game (the road's flames, gifts, tomorrow's land) and cut the words to what a parent wants. Hide the purse until the first coin lands in it. |
 | M19 | store | **Store kit: the pictures.** App icon, splash (both phones), Play's feature graphic, and screenshots from the real game. Sizes are in `docs/store/forms.md`; the words were done in run 453. |
 | M27 | store | **Privacy, in the app.** Apple wants the policy easy to find inside the app, and a link out is not allowed for children. Show `public/privacy.html`'s words at the end of the songbook. |
 | M20 | store | **Release candidate.** Release builds ready to sign, for both phones, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |
