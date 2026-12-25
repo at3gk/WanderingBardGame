@@ -4,6 +4,7 @@ import gradle from '../android/app/build.gradle?raw';
 import xcode from '../ios/App/App.xcodeproj/project.pbxproj?raw';
 import iosShell from '../ios/App/App/BardViewController.swift?raw';
 import androidShell from '../android/app/src/main/java/io/github/at3gk/wanderingbard/MainActivity.java?raw';
+import sendIphone from '../.github/workflows/ios-release.yml?raw';
 import plist from '../ios/App/App/Info.plist?raw';
 import manifest from '../android/app/src/main/AndroidManifest.xml?raw';
 
@@ -32,6 +33,11 @@ describe('a release', () => {
   it('is never signed with the test key, which anyone can read', () => {
     const release = gradle.slice(gradle.indexOf('        release {'));
     expect(release).not.toContain('signingConfig');
+  });
+
+  it('goes to Apple only when the human presses the button', () => {
+    const when = sendIphone.match(/^on:\n((?: .*\n)+)/m)![1]!;
+    expect(when.trim()).toBe('workflow_dispatch:');
   });
 });
 

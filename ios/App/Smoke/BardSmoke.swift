@@ -86,24 +86,37 @@ final class BardSmoke: XCTestCase {
     /// and must never bring back an older one than the page has.
     func testShelf() throws {
         try open()
-        _ = try ask("(() => { const s = bard.stage; s.journey = { ...s.journey, coins: 4321 }; s.persist(); localStorage.clear(); s.restoring = true; setTimeout(() => location.reload(), 300); })()")
-        Thread.sleep(forTimeInterval: 2)
-        try ready()
+        try reload(after: "s.journey = { ...s.journey, coins: 4321 }; s.persist(); localStorage.clear(); s.restoring = true;")
         XCTAssertGreaterThanOrEqual(try coins(), 4321, "a cleared page gets its walk back, the newest one")
-        _ = try ask("(() => { const s = bard.stage; s.journey = { ...s.journey, coins: 9000 }; s.persist(); setTimeout(() => location.reload(), 300); })()")
-        Thread.sleep(forTimeInterval: 2)
-        try ready()
-        XCTAssertGreaterThanOrEqual(try coins(), 9000, "an ordinary reload keeps the newest walk")
+        // The save and the reload in one breath, as at a new day. More than once: it is a
+        // race between the page's last message and the next page's start.
+        for round in 1...4 {
+            let purse = 9000 * round
+            try reload(after: "s.journey = { ...s.journey, coins: \(purse) }; s.persist();")
+            XCTAssertGreaterThanOrEqual(try coins(), purse, "reload \(round) keeps the newest walk")
+        }
         app.terminate()
         try open()
-        XCTAssertGreaterThanOrEqual(try coins(), 9000, "and so does opening the app again")
+        XCTAssertGreaterThanOrEqual(try coins(), 36000, "and so does opening the app again")
+    }
+
+    /// Does something to the stage `s`, reloads at once, and waits for the new page. The
+    /// old one still answers until then, and says it is ready: once, on a slow Mac, two
+    /// seconds were not enough and the test went on talking to it.
+    private func reload(after doing: String) throws {
+        _ = try ask("(() => { window.__old = true; setTimeout(() => { const s = bard.stage; \(doing) location.reload(); }, 300); })()")
+        let asked = Date()
+        try until("a new page", 60) { try ask("window.__old === undefined") as? Bool == true }
+        print("reload: a new page after \(String(format: "%.1f", Date().timeIntervalSince(asked))) s")
+        try ready()
     }
 
     func testFiles() throws {
         try open()
         _ = try ask("(() => { const s = bard.stage; const say = s.kept.bind(s); s.kept = (safe) => { window.__kept = safe; say(safe); }; s.persist(); s.keepsake('save'); })()")
         let save = app.buttons["Save"].firstMatch
-        XCTAssertTrue(save.waitForExistence(timeout: 30), "a saved walk: iOS asks where to put it")
+        // Its first opening on a new simulator can show "Browse" for over half a minute.
+        XCTAssertTrue(save.waitForExistence(timeout: 120), "a saved walk: iOS asks where to put it")
         try picture("ios-keep")
         if save.exists {
             save.tap()

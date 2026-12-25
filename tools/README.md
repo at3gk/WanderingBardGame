@@ -988,6 +988,13 @@ as closed to debuggers. That works on an emulator only.
 
 Makes the human's key for Google Play uploads. Steps: `docs/store/release.md`.
 
+## `ios-archive.sh`, `ios-send.sh`
+
+Run 463, on a Mac only. The first builds the unsigned archive a shop upload starts from and
+fails if anything in it is wrong (app id, build number, iOS SDK, icon, game, the tests' way
+in); `ios.yml` runs it on every pull request. The second signs that and uploads it, and is
+run only by `ios-release.yml`, which only the human starts. Steps: `docs/store/release.md`.
+
 ## The iPhone app
 
 Not a script here: `ios/App/Smoke/BardSmoke.swift`, run by `ios.yml` on a simulator (run
