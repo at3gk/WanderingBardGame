@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 469: M39 (people are dark shapes against the sun, more so now they are seen from far off), then M37. M12 waits for a phone.
+Run 469: M39 (more so now people are seen from far off), then M37. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -82,8 +82,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   tap a waiting note late, or call `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. After a meeting or view the camera goes first. Run `staff-return.mjs` (45 s).
-- Blooms and sparks run on `SongNotes.fxMs`, not the tune clock, which can stop.
-
+- Blooms and sparks run on `SongNotes.fxMs`: the tune clock can stop.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts`
