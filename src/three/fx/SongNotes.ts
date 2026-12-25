@@ -137,12 +137,14 @@
  *   place this arrangement is strictly better than running the shared
  *   material.
  *
- * **On a phone held upright it is not in the world at all** (run 427). Every
- * argument above is about a wide frame. In a tall one the receding lane came
- * out 65 px wide with bent rules and heads on top of each other, over a
- * bottom third of bare road. There the staff is laid flat to the glass
- * instead, level and wide under the bard, with the barline on the left and
- * the notes coming from the right, the way music is read. See `flatStaff`.
+ * **Four, what is drawn today: not in the world at all** (run 427 on a phone
+ * held upright, run 458 everywhere). In a tall frame the receding lane came
+ * out 65 px wide with bent rules and heads on top of each other. In a wide one
+ * it was no better, only less noticed: 62 px of run on a phone held sideways,
+ * 116 on a desktop. The staff is laid flat to the glass
+ * instead, level under the bard, with the barline on the left and the notes
+ * coming from the right, the way music is read. See `flatStaff`. The lane's
+ * code only runs before a camera is known; ROADMAP M32 takes it out.
  *
  * Nothing here flashes and nothing shakes. A hit blooms and scatters in the
  * instrument's colour along its own `noteMotion`; a miss softens toward paper
@@ -173,6 +175,7 @@ import {
 } from 'three';
 import { TRAVEL_TIME_MS, scrollProgress } from '../../core/beats';
 import { CLEF_BOX, CLEF_HEIGHT, CLEF_STEP, CLEF_WIDTH, paintClef } from '../../core/clef';
+import { isWideFrame } from '../../core/frameShape';
 import type { Instrument } from '../../core/instruments';
 import {
   FLAT_SIGNATURE_STEPS,
@@ -1060,7 +1063,8 @@ const MOTION_INDEX: Record<Instrument['noteMotion'], number> = {
 };
 
 /**
- * The flat staff: what a tall frame gets instead of the lane in the world.
+ * The flat staff: what every screen gets instead of the lane in the world. Tall
+ * frames since run 427, wide ones since run 458.
  *
  * It lives in the camera's own space, so it is level and still whatever the
  * camera does. It stands at the depth where one `STEP_M` covers the wanted
@@ -1075,8 +1079,28 @@ const MOTION_INDEX: Record<Instrument['noteMotion'], number> = {
  * - The barline sits a quarter of the way in, or as far as the clef and a key
  *   signature need on its left (run 455): 29 per cent of a phone's width with
  *   the clef alone, 37 with one sharp, 44 with three.
+ *
+ * **On a wide frame** (a phone on its side, a tablet, a desktop) the same staff
+ * lies along the foot, between the marks in the corners: there is no height to
+ * lay it above them. It is a piece of paper with two ends, so a note does not
+ * have the whole width to cross: over 844 px in one flight it would go at three
+ * times the pace it has on the phone held upright.
+ *
+ * - A step is 2.25 per cent of the height, 8.8 px on a 390-high phone: lines 17.5
+ *   apart, a letter about 12 px. A squarer frame is held by its width instead,
+ *   so the paper stays clear of the marks.
+ * - The middle line sits 79 per cent down. Middle C still clears the bottom edge
+ *   and the paper's top is at the bard's knees.
  */
-const FLAT_ASPECT_MAX = 0.9;
+const WIDE_STEP_OF_HEIGHT = 0.0225;
+const WIDE_STEP_OF_WIDTH = 0.0132;
+const WIDE_MIDDLE_DOWN = 0.79;
+/** The run from the paper's right end to the barline: 385 px on that phone. */
+const WIDE_ARC_M = 3.6;
+/** `LINE_HALF_STEPS` here: the steps are smaller, and a rule needs the same pixels to stay dark. */
+const WIDE_LINE_HALF_STEPS = 0.088;
+/** Paper left of the clef, so its near fade is over before the ink begins. */
+const WIDE_CLEF_MARGIN_M = 0.12;
 const FLAT_STEP_OF_WIDTH = 0.032;
 const FLAT_STEP_OF_HEIGHT = 0.0158;
 const FLAT_MIDDLE_DOWN = 0.765;
@@ -2179,6 +2203,7 @@ export class SongNotes {
       this.flat ? FLAT_FAR_FADE_START : FAR_FADE_START,
       this.flat ? FLAT_NEAR_FADE_SHARE : NEAR_FADE_SHARE,
       this.flat ? FLAT_PAPER_ALPHA : PAPER_ALPHA,
+      this.flat?.lineHalf,
     );
     this.rows = layout.rows;
     this.cols = layout.cols;
@@ -2735,8 +2760,8 @@ export function ribbonLayout(
   farFadeStart: number = FAR_FADE_START,
   nearFadeShare: number = NEAR_FADE_SHARE,
   paperAlpha: number = PAPER_ALPHA,
+  inkHalf: number = LINE_HALF_STEPS,
 ): RibbonLayout {
-  const inkHalf = LINE_HALF_STEPS;
   const soft = INK_SOFT_STEPS;
 
   // --- rows, in steps from the middle line ---
@@ -2928,28 +2953,47 @@ export interface FlatStaff {
   barX: number;
   /** The middle line, up from the frame's centre. */
   middleY: number;
-  /** From the barline to where a note is born, just past the right edge. */
+  /** From the barline to where a note is born: just past the right edge, or the paper's right end. */
   arcM: number;
-  /** From the barline to the left edge, where the paper ends. */
+  /** From the barline to the paper's left end. */
   tailM: number;
   /** One diatonic step, as a share of the frame's height. */
   stepShare: number;
+  /** Half a rule's thickness, in steps. */
+  lineHalf: number;
 }
 
-/** The flat staff for a frame, or null when the frame is wide enough for the lane. */
+/** The flat staff for a frame, or null when the frame has no shape yet. */
 export function flatStaff(aspect: number, fovDeg: number, marks = 0): FlatStaff | null {
-  if (!(aspect > 0) || aspect > FLAT_ASPECT_MAX) return null;
-  const stepShare = Math.min(FLAT_STEP_OF_WIDTH * aspect, FLAT_STEP_OF_HEIGHT);
+  if (!(aspect > 0)) return null;
+  const wide = isWideFrame(aspect);
+  const stepShare = wide
+    ? Math.min(WIDE_STEP_OF_WIDTH * aspect, WIDE_STEP_OF_HEIGHT)
+    : Math.min(FLAT_STEP_OF_WIDTH * aspect, FLAT_STEP_OF_HEIGHT);
   const height = STEP_M / stepShare;
   const width = height * aspect;
+  const depth = height / (2 * Math.tan((fovDeg * Math.PI) / 360));
+  if (wide) {
+    const tailM = WIDE_CLEF_MARGIN_M - clefSpanM(marks).left;
+    return {
+      depth,
+      barX: (tailM - WIDE_ARC_M) / 2,
+      middleY: (0.5 - WIDE_MIDDLE_DOWN) * height,
+      arcM: WIDE_ARC_M,
+      tailM,
+      stepShare,
+      lineHalf: WIDE_LINE_HALF_STEPS,
+    };
+  }
   const bar = Math.max(FLAT_BAR_ACROSS, (CLEF_GAP_M - clefSpanM(marks).left) / width);
   return {
-    depth: height / (2 * Math.tan((fovDeg * Math.PI) / 360)),
+    depth,
     barX: (bar - 0.5) * width,
     middleY: (0.5 - FLAT_MIDDLE_DOWN) * height,
     arcM: (1 - bar) * width + FLAT_BORN_PAST_M,
     tailM: bar * width,
     stepShare,
+    lineHalf: LINE_HALF_STEPS,
   };
 }
 

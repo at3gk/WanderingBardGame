@@ -10,7 +10,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 |---|---|---|
 | M27 | store | **Privacy, in the app.** Apple wants the policy easy to find inside the app, and a link out is not allowed for children. Show `public/privacy.html`'s words at the end of the songbook. |
 | M20 | store | **Release candidate.** Release builds ready to sign, for both phones, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |
-| M30 | tap feel | **A staff you can read sideways.** On a phone held sideways the walk's staff is a stamp far up the road (`note-lead.mjs`: 61 px of run, 0.40 of its lane) while the upright one fills the width. Try the flat staff there too, along the foot. That also gives it the clef, which only the flat staff has (run 455). Then draw `docs/store/pictures/play-wide` and the banner again (`store-shots.mjs`). |
+| M32 | performance | **Take out the old lane.** Since run 458 no screen draws the staff that stood in the world, but its path, fan, fit and fade code still ships in `SongNotes.ts`, with the camera and crowd rules made for it (`tightestLaneEnd`, `BUSK_LISTENER_SLOTS_TALL`, parts of `buskFrame.test.ts`, `note-clear.mjs`). Remove what nothing uses, and look at every shot before and after. |
 | M31 | tablets | **Pages a child can read on a tablet.** On an iPad the songbook, tonight's page and the fire's staff are phone-sized in a corner of a big screen (`docs/store/pictures/ipad` 5, 6 and 8). Size them to the screen, then draw that set again. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 

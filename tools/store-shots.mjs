@@ -200,7 +200,7 @@ for (const [set, size] of Object.entries(SETS)) {
 if (!process.env.SET || process.env.SET === 'feature') {
   mkdirSync(OUT, { recursive: true });
   const page = await open('2026-12-25', [1024, 500, 1]);
-  await page.evaluate(() => { window.t.pose({ s: 522 }); window.t.play(3); window.bard.stage.notes.group.visible = false; });
+  await page.evaluate(() => { window.t.pose({ s: 522 }); window.t.play(3); });
   await settle(page);
   await page.evaluate((mark) => {
     for (const el of document.querySelectorAll('#game > *:not(canvas)')) el.style.display = 'none';

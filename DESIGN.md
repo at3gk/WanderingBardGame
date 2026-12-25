@@ -705,6 +705,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 458) — **one staff on every screen.** CUT: the lane that ran up the road on
+  wide screens. Held sideways, a phone gave it 62 px of run with bent lines; a desktop gave it
+  116. It was a handsome idea that could not be read, and reading is the point. The flat staff
+  now lies along the foot there, as a sheet with two ends, because a note crossing the whole
+  width would go three times as fast as on the phone held upright. The switch gives up the
+  bottom middle for it. Rejected: the staff above the corner marks (it covers the bard) and
+  keeping the lane for desktops only (two staves to look after, and the worse one on the demo).
+
 - 2026-12-25 (run 457) — **the mark is the bard's hat, with a note for its feather.** The old
   one, a ring and a dot, said nothing about a bard or music and looked like a record button.
   The hat is what you follow down the road, and a cream note on red still reads at 29 px. One

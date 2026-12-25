@@ -1015,7 +1015,7 @@ pictures. About 45 s. A walking bard resets the hour, so it stands him still.
 Can the staff be read at every hour? (run 444) Contrast of coming notes against their
 paper, letters against their heads and lines against the paper, off the real frame, at
 six hours and three places. Fails under 3, 4.5 and 3 to 1. `VIEWPORT`, `HOURS`, `POSES`,
-`SHOTS=1`. About 60 s. Upright screens only.
+`SHOTS=1`. About 60 s. Any screen since run 458: `VIEWPORT=844x390` is a phone on its side.
 
 ## `big-text.mjs`
 

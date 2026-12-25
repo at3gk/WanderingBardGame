@@ -1,14 +1,14 @@
 # STATE
 
-Run counter: **457**. Next first-time-player review: run **464**.
+Run counter: **458**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks): what is true now. When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-456 are there;
+Under 15 KB (a test checks): what is true now. When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-457 are there;
 search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1905 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1907 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -18,7 +18,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Next
 
-Run 458: M30, the sideways staff (rotate away from store; then M27). M12 needs question 1 below.
+Run 459: M27, privacy in the app; then M32. M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -43,9 +43,8 @@ Later, not yet:
 **Rendering**
 - A new part in a merged mesh needs `made('<surface>', ...)`, or it wears the
   material's own surface (run 423).
-- Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432).
-  A new per-material difference is a uniform, never a define: a program costs a
-  phone tens of ms, as a slower start or a hitch. `first-tap.mjs` has a budget.
+- Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
+  difference is a uniform, never a define: a program costs a phone tens of ms. `first-tap.mjs` has a budget.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - `uSunDirection` is slightly short of unit length while the sky eases;
@@ -64,23 +63,22 @@ Later, not yet:
 - `App.renderFrame` draws a still with no history. Tools rely on that.
 
 **Camera and staff**
-- Two staves (run 427). A frame narrower than 0.9 of its height gets the
-  **flat staff** (`flatStaff` in `SongNotes.ts`): camera space, level, barline
-  at the left, notes from the right, always drawn over the world. Wider frames
-  keep the lane in the world, and the camera and lane notes below are about
-  that one. Tools must pass lane points through `notes.laneToWorld`.
+- One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
+  level, barline at the left, notes from the right, always drawn over the world. Two layouts,
+  and `core/frameShape.ts` says which: edge to edge under the bard, or on a frame wider than
+  1.2 a sheet along the foot between the corner marks. Tools must pass lane points through
+  `notes.laneToWorld`. The lane in the world never draws; its code is dead (M32).
 - Portrait is a different shot, not a narrower one. A mood without its own
   `tall` entry in `CameraRig.ts` has its `side` halved, which has broken the
   camp, meetings and the busk in turn.
-- Where the camera looks decides whether notes can be seen coming. After any camera
-  change run `note-lead.mjs`, `note-clear.mjs` and `busk-frame.mjs`.
-- On a phone the walk and the busk aim lower (`tallAim`, run 454), so the bard and the
+- After any camera change run `note-lead.mjs` and `busk-frame.mjs`.
+- The walk and the busk aim low (`WITH_STAFF_AIM_M`, runs 454 and 458), so the bard and the
   instrument in his hands stand clear of the staff. After a change to either shot, the
   playing carry or `Bard.update` run `walk-plays.mjs` (40 s).
 - A note's drawn position is also the timing cue. Any sideways nudge to part
   two notes must be gone well before the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
-  change to staff, note or sky colours run `staff-contrast.mjs` (60 s).
+  change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 - The clef (run 455) is one drawing, `core/clef.ts`, used by all three staves. On the flat
   staff `clefSpanM` keeps it left of the key and of notes gone by, and moves the barline
   right to fit.
@@ -170,7 +168,8 @@ Later, not yet:
 **The bottom row** (runs 433, 435)
 - The purse, top right, is not drawn while it holds nothing (run 456).
 - Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). They take
-  taps, so the road loses those three spots. Put nothing more in it. The case
+  taps, so the road loses those three spots. Put nothing more in it. On a wide screen the switch is
+  in the left corner under the case, as the staff has the middle (run 458). The case
   is not drawn while it would hold one thing (a new player).
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
@@ -246,7 +245,7 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 457** (2026-12-25, area: store). **M19: the store pictures.** A new mark, the bard's hat
-with a note for a feather (`tools/mark.mjs`), on every icon and both opening screens. 27
-screenshots and Play's banner from the real game are in `docs/store/pictures`. Not seen: the
-new icon and opening screens on any phone.
+**Run 458** (2026-12-25, area: tap feel). **M30: a staff you can read sideways.** Every screen now
+has the flat staff. On a wide one it lies along the foot with its clef: 385 px of run on a phone
+held sideways (was 62), 711 on a desktop (was 116), lines 17.5 px apart. The sound switch moved to
+the left corner there and the case stands on it. Banner and wide store pictures redrawn with it. *Not done:* the old lane's code is still there, unused (M32).

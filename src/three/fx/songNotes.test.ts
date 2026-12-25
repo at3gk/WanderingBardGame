@@ -22,6 +22,7 @@
  * screenshot nobody takes.
  */
 import { describe, expect, it } from 'vitest';
+import { hudChrome } from '../../ui/hudLayout';
 import { Color } from 'three';
 import {
   FLOOR_WARMTH,
@@ -683,12 +684,6 @@ describe('the flat staff on a phone held upright (run 427)', () => {
     [820, 1180],
   ] as const;
 
-  it('is for tall frames only', () => {
-    expect(flatStaff(844 / 390, 50)).toBeNull();
-    expect(flatStaff(1024 / 768, 50)).toBeNull();
-    for (const [w, h] of PHONES) expect(flatStaff(w / h, 60)).not.toBeNull();
-  });
-
   it('keeps staff lines at least 10 px apart, whatever the lens', () => {
     for (const [w, h] of PHONES) {
       for (const fov of [40, 60, 75]) {
@@ -786,5 +781,69 @@ describe('the flat staff on a phone held upright (run 427)', () => {
       { state: 'travelling', hitTimeMs: 600 },
     ] as const;
     expect([...order].sort(paintOrder).map((n) => n.hitTimeMs)).toEqual([0, 600, 300]);
+  });
+});
+
+describe('the flat staff on a wide screen (run 458, M30)', () => {
+  /** Phones on their side with their notches, a tablet, a folding phone's edge, desktops. */
+  const WIDE = [
+    [740, 360, 40],
+    [844, 390, 59],
+    [667, 375, 0],
+    [915, 412, 40],
+    [568, 320, 0],
+    [1024, 768, 0],
+    [1180, 820, 0],
+    [1280, 720, 0],
+    [1920, 1080, 0],
+  ] as const;
+
+  /** The staff in CSS pixels. */
+  const onScreen = (w: number, h: number, marks: number) => {
+    const f = flatStaff(w / h, 50, marks)!;
+    const px = (f.stepShare * h) / 0.082;
+    const x = (m: number) => w / 2 + m * px;
+    return { f, px, step: f.stepShare * h, left: x(f.barX - f.tailM), right: x(f.barX + f.arcM), middle: h / 2 - f.middleY * px };
+  };
+
+  it('stands between the marks in the corners, notch or none, in any key', () => {
+    for (const [w, h, side] of WIDE) {
+      const chrome = hudChrome({ width: w, height: h, insets: { left: side, right: side, bottom: side ? 21 : 0 } });
+      for (const marks of [0, 1, 2, 3, 4]) {
+        const at = onScreen(w, h, marks);
+        for (const box of [chrome.sound, chrome.instrument]) {
+          expect(at.left, `${w}x${h}, ${marks} marks`).toBeGreaterThanOrEqual(box.left + box.width);
+        }
+        expect(at.right, `${w}x${h}, ${marks} marks`).toBeLessThanOrEqual(chrome.song.left);
+      }
+    }
+  });
+
+  it('keeps lines 14 px apart or more, and every note of both books on the screen', () => {
+    for (const [w, h] of WIDE) {
+      const at = onScreen(w, h, 0);
+      expect(at.step * 2, `${w}x${h}`).toBeGreaterThanOrEqual(14);
+      for (const song of [...SONGS, ...BOOK_TWO_SONGS]) {
+        const key = songKey(song);
+        for (const note of song.notes) {
+          if (note.semitone === null || note.semitone === undefined) continue;
+          const step = key ? spellInKey(note.semitone, key).step : staffStepAt(note.semitone);
+          if (step === null) continue;
+          const y = at.middle - (step - 6) * at.step;
+          expect(y - at.step).toBeGreaterThan(h / 2);
+          expect(y + at.step).toBeLessThan(h - 6);
+        }
+      }
+    }
+  });
+
+  it('never lets two heads touch, even in the fastest bar', () => {
+    let shortest = Infinity;
+    for (const song of [...SONGS, ...BOOK_TWO_SONGS]) {
+      for (const note of song.notes) shortest = Math.min(shortest, note.beats);
+    }
+    const gapMs = shortest * beatIntervalMs(BASE_BPM * Math.max(...INSTRUMENTS.map((i) => i.tempoFeel)));
+    const headM = headHalfSteps() * 0.082 * 2 * (28 / 21) * flatEnvelope(1).scale;
+    expect((flatStaff(844 / 390, 50)!.arcM * gapMs) / TRAVEL_TIME_MS).toBeGreaterThan(headM);
   });
 });

@@ -1,4 +1,4 @@
-# STATE log, runs 1-456 (archive)
+# STATE log, runs 1-457 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,11 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 457** (2026-12-25, area: store). **M19: the store pictures.** A new mark, the bard's hat
+with a note for a feather (`tools/mark.mjs`), on every icon and both opening screens. 27
+screenshots and Play's banner from the real game are in `docs/store/pictures`. Not seen: the
+new icon and opening screens on any phone.
 
 **Run 456** (2026-12-25, area: onboarding). **M29: a first fire a child can read.** Tonight's
 page leads with drawings: a row of fires ending in the festival's tent, with tonight's catching
