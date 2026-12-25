@@ -60,14 +60,13 @@ export class TuneWait {
    * Wait again after an interruption, for the first note not yet settled,
    * however late the clock says it is: on a slow phone the last frame drawn
    * can be well behind the clock, and that note was still theirs to play. If a
-   * note was being waited for, it still is.
+   * note was being waited for, it still is, unless one before it could still be
+   * tapped: that one would go by on the way back.
    */
   pickUp(beats: readonly WaitableBeat[], settledBefore: number): void {
-    if (this.target) return;
-    this.begin(
-      beats.filter((b) => b.index >= settledBefore),
-      Number.NEGATIVE_INFINITY,
-    );
+    const open = beats.filter((b) => !b.rest && b.index >= settledBefore);
+    if (this.target && !(open.length > 0 && open[0].index < this.target.index)) return;
+    this.begin(open, Number.NEGATIVE_INFINITY);
   }
 
   cancel(): void {

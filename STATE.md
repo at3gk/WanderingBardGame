@@ -6,7 +6,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live, start to finish. 1963 tests; about 1.13 MB of JS.
+- The web game is live, start to finish. 1964 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, like the release app.
@@ -226,5 +226,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 473** (2026-12-25, area: art). **People look glad** (M41). Mouths turn up, wider on a
-cheer. Seated people's heads slid off their necks when looking up: fixed.
+**Run 473** (2026-12-25, area: art). **People look glad** (M41). Mouths turn up. Seated heads
+stay on necks. Leaving no longer costs the note just past (`pickUp`).
