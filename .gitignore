@@ -15,3 +15,7 @@ dist-app
 # them and they stay out of the commit rather than being noticed three
 # commits later.
 tools/_*.mjs
+
+# A shop upload key (tools/upload-key.sh) must never be committed.
+*.p12
+*.p12.txt

@@ -1,24 +1,21 @@
 # STATE
 
-Run counter: **461**. Next first-time-player review: run **464**.
+Run counter: **462**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks). Older runs, newest first: `docs/archive/state-log.md`;
-search it ("STATE.md's run-N handoff" in code means that log).
+Under 15 KB (a test checks). Older runs: search `docs/archive/state-log.md`
+("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
-- The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1898 tests; about 1.13 MB of JS.
-- Rendering is finished, never measured on a real phone.
-- There is an Android test app (run 426). Every push to main that changes more
-  than notes rebuilds it at one address:
+- The web game is live and plays start to finish. 1900 tests; about 1.13 MB of JS.
+- The Android test app is rebuilt by every push to main that changes more than notes:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only ever run on an emulator. Look at the picture in its log, not only the ticks.
+  Only ever run on an emulator, as is the release app. Look at the pictures too.
 - There is an iPhone app (run 452), run only on a simulator. A phone needs it signed.
 
 ## Next
 
-Run 462: M20, the release candidate.
+Run 463: M33, unless a phone report has come in. Not store again after that. Then the review.
 
 ## Needs human playtest
 
@@ -32,9 +29,8 @@ PLAYTEST.md has every open question (Round 8). These change what gets built next
 
 ## Blocked on human
 
-Later, not yet:
-- Google Play and Apple developer accounts, a contact email, the price, and submit.
-  Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
+`docs/store/release.md` is the list, in order: play it on a phone, hand it to a child, a
+Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
 - Close old pull requests #446 and #409.
 
 ## Know before touching
@@ -46,7 +42,6 @@ Later, not yet:
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms. `first-tap.mjs` has a budget.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
-- `uSunDirection` is not quite unit length: normalise it before measuring angles.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - If a phone struggles, lower `renderScale` and `detailReachM` in
   `POST_BY_TIER` first. Never change quality in the middle of a session.
@@ -55,9 +50,7 @@ Later, not yet:
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs` (10 s).
 - `Auto` starts on Low for the cheapest chips by name, and at the next opening
-  after 40 s under 24 fps (`wb.quality.struggled.v1`). A reused
-  browser profile may come back on Low.
-- `App.renderFrame` draws a still with no history.
+  after 40 s under 24 fps (`wb.quality.struggled.v1`).
 
 **Camera and staff**
 - One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -67,8 +60,7 @@ Later, not yet:
   the frame each frame; the paper is rebuilt only when its shape changes. Tools must pass its
   points through `notes.laneToWorld`.
 - Portrait is a different shot, not a narrower one. A mood without its own
-  `tall` entry in `CameraRig.ts` has its `side` halved, which has broken the
-  camp, meetings and the busk in turn.
+  `tall` entry in `CameraRig.ts` has its `side` halved, which has broken three shots.
 - After any camera change run `note-lead.mjs` and `busk-frame.mjs`.
 - The walk and the busk aim low (`WITH_STAFF_AIM_M`, runs 454 and 458), so the bard and the
   instrument in his hands stand clear of the staff. After a change to either shot, the
@@ -88,7 +80,6 @@ Later, not yet:
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
-- Backing parts follow the tune's key.
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
   Calling `pose` switches waiting off. A tool that taps by its own clock must
@@ -142,7 +133,7 @@ Later, not yet:
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
-- Seeded days are shared: a new random draw in a day's sequence moves everyone's meetings.
+- Seeded days are shared: a new random draw moves everyone's meetings.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
@@ -216,32 +207,34 @@ Later, not yet:
   store pictures again (`store-shots.mjs`, a set at a time).
 - Two builds: `npm run build` (web, `dist`) and `npm run build:app` (phone,
   `dist-app`, relative paths, no service worker). `IS_APP` tells them apart.
-- The Capacitor CLI needs Node 24: `npm i node@24` in a scratch folder, its bin first on
-  PATH. The apps are built and run only in Actions (`android.yml`, `ios.yml`); the job
+- The Capacitor CLI needs Node 24. The apps are built and run only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). Neither is a required check, so open app
   changes as a draft PR and mark it ready when both are green.
-- The two shells are twins (`MainActivity.java`, `BardViewController.swift`): a new part goes
-  in both, and a test says so. A page on iOS can't wait for the app's answer, so what it
+- The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written into it before it starts (`offer`). Checks: `ios/App/Smoke`.
+- The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 is
+  written in `build.gradle` and the Xcode project, and a test says they match.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
 
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and be public domain.
 
-## Working in this container
+## In this container
 
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
-- To play it: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look.
-- Pin the day and check several (`DAYS=6`).
+- To play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look. Check several days (`DAYS=6`).
 - Headless Chromium draws in software: trust draw counts, not frame times. One browser
-  check at a time.
+  check at a time. `first-tap.mjs` read 5.1 to 5.7 s in run 462 on a slow container, as did
+  run 432's build: compare with an old build before chasing it.
 - A pull request must be up to date with main. A workflow sets auto-merge; confirm it and
   the deploy.
 
 ## Recent runs
 
-**Run 461** (2026-12-25, area: tablets). **M31: pages sized to a tablet.** Everything made of words
-fills a big screen.
+**Run 462** (2026-12-25, area: store). **M20: a release build for Google Play.** Actions now makes the
+shrunk app a shop would get, plays that very build on an emulator beside the test app, and signs
+Play's bundle once the human adds an upload key. `docs/store/release.md` has the evidence for each
+line of "Done means" and the human's list in order. *Not known:* whether Play accepts it.

@@ -78,7 +78,7 @@ const walk = (page, coins) =>
 try {
   const web = await open(false);
   await walk(web, 77);
-  check((await web.locator('[aria-label^="Instrument case"]').getAttribute('aria-disabled')) === 'true',
+  check((await web.locator('[aria-label^="Instrument case"]').getAttribute('aria-hidden')) === 'true',
     'a new player is shown no instrument case');
   await openBook(web);
   const downloading = web.waitForEvent('download', { timeout: 15000 }).catch(() => null);
