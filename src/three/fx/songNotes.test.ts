@@ -28,6 +28,8 @@ import {
   PAINTERLY_CONSTANTS,
   cellFor,
   flatEnvelope,
+  FLAT_BORN_PAST_M,
+  clefSpanM,
   flatStaff,
   glyphEnvelope,
   ledgerOffsetsForCell,
@@ -600,6 +602,7 @@ describe('the light floor is paid in the units it is quoted in', () => {
 // Book Two: the signature on the paper (task 165)
 // ---------------------------------------------------------------------------
 
+import { CLEF_WIDTH } from '../../core/clef';
 import { signatureGlyphs } from './SongNotes';
 import { majorKey } from '../../core/notation';
 
@@ -726,8 +729,8 @@ describe('the flat staff on a phone held upright (run 427)', () => {
     const gapMs = shortest * beatIntervalMs(BASE_BPM * fastest);
     const headM = headHalfSteps() * 0.082 * 2 * (28 / 21) * flatEnvelope(1).scale;
     for (const [w, h] of PHONES) {
-      for (const keyed of [false, true]) {
-        const f = flatStaff(w / h, 60, keyed)!;
+      for (const marks of [0, 1, 2, 3, 4]) {
+        const f = flatStaff(w / h, 60, marks)!;
         expect((f.arcM * gapMs) / TRAVEL_TIME_MS).toBeGreaterThan(headM);
       }
     }
@@ -739,8 +742,34 @@ describe('the flat staff on a phone held upright (run 427)', () => {
       expect(signatureArcM(i, 4, true)).toBeGreaterThan(signatureArcM(i - 1, 4, true));
       expect(signatureArcM(i, 4, false)).toBeLessThan(signatureArcM(i - 1, 4, false));
     }
-    const f = flatStaff(390 / 844, 60, true)!;
+    const f = flatStaff(390 / 844, 60, 4)!;
     expect(-signatureArcM(0, 4, true)).toBeLessThan(f.tailM);
+  });
+
+  it('has room at the left for a whole clef, clear of the key and of notes gone by (M28)', () => {
+    for (const [w, h] of PHONES) {
+      for (const marks of [0, 1, 2, 3, 4]) {
+        const f = flatStaff(w / h, 60, marks)!;
+        const clef = clefSpanM(marks);
+        expect(clef.left).toBeGreaterThan(-f.tailM);
+        // Seven spaces tall means 2.3 wide: engraved size, never squeezed.
+        expect(clef.right - clef.left).toBeCloseTo(CLEF_WIDTH * 2 * 0.082, 5);
+        // A mark of the key is 0.13 m across.
+        if (marks) expect(clef.right).toBeLessThan(signatureArcM(0, marks, true) - 0.065);
+        // The last a gone-by note is seen: how far it has drifted, and half its head.
+        expect(Math.max(clef.right, marks ? signatureArcM(marks - 1, marks, true) + 0.065 : -9)).toBeLessThan(-0.3);
+      }
+    }
+  });
+
+  it('still shows a note a second and a half before its beat, with a clef and three flats (M28)', () => {
+    for (const [w, h] of PHONES) {
+      for (const marks of [0, 1, 2, 3]) {
+        const f = flatStaff(w / h, 60, marks)!;
+        const toEdge = f.arcM - FLAT_BORN_PAST_M - headHalfSteps() * 0.082 * (28 / 21);
+        expect((toEdge / f.arcM) * TRAVEL_TIME_MS).toBeGreaterThan(1500);
+      }
+    }
   });
 
   it('draws a head at its engraved size until it lands', () => {

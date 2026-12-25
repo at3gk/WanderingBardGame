@@ -1,4 +1,4 @@
-# STATE log, runs 1-453 (archive)
+# STATE log, runs 1-454 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,13 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 454** (2026-12-25, area: tap feel). **The review, and a bard who plays.** The
+weakest three for a new player: (1) he walked with the lute on his back and his arms swinging
+while they played the tune; (2) the staff has no clef, anywhere (M28); (3) the fire's page
+is six lines of words, and a purse reads 0 from the first second (M29). *Done:* the first.
+A note brings the lute round and moves his hand once; about 6 s of nobody playing puts it away.
+*Found by looking:* on a phone it was behind the staff, so the camera aims lower.
 
 **Run 453** (2026-12-25, areas: tap feel, then store). **One touch could count as two** since
 run 451: if the phone stalled a second after a tap, the finger's own late click passed for a

@@ -86,9 +86,12 @@ import type { ScaffoldState } from '../core/scaffold';
 import { touchTick } from '../core/touchTick';
 import { PRACTICE_BUTTON, PRACTICE_GAP, practiceLayout, type HudBox, type HudChrome, type PracticeLayout } from './hudLayout';
 import { onPress } from './menuPage';
+import { CLEF_ROOM, clefMark } from './clefMark';
 
 const INK = '#f0e2c6';
 const STAFF_LINE_COLOR = 'rgba(240, 226, 198, 0.5)';
+/** The clef: the lines' tone, but solid, since its stroke crosses itself. */
+const CLEF_COLOR = '#94877a';
 const LEDGER_COLOR = 'rgba(240, 226, 198, 0.65)';
 /** Solid: at 95% the walk's own staff and letters showed through behind this one (run 442). */
 const BACKDROP = '#1c1419';
@@ -387,9 +390,9 @@ export class FreePlayScreen {
     return this.at.staffWidth;
   }
 
-  /** The written line, leaving the staff's left end to a keyed tune's signature (task 237). */
+  /** The written line, leaving the staff's left end to the clef and a keyed tune's signature (task 237). */
   private currentLine() {
-    const reserve = practiceSignature(this.practiceKeySig).width;
+    const reserve = CLEF_ROOM + practiceSignature(this.practiceKeySig).width;
     return practiceLine(this.practiceIndex, this.practiceSteps, this.ladderWidth(), undefined, reserve);
   }
 
@@ -401,7 +404,7 @@ export class FreePlayScreen {
    */
   private renderSignature(): void {
     const sig = practiceSignature(this.practiceKeySig);
-    const left = -this.ladderWidth() / 2;
+    const left = CLEF_ROOM - this.ladderWidth() / 2;
     for (const mark of sig.marks) {
       const glyph = element('div', {
         position: 'absolute',
@@ -492,6 +495,7 @@ export class FreePlayScreen {
     for (const step of STAFF_LINE_STEPS) {
       this.staffLayer.appendChild(this.ledgerMark(step, width, STAFF_LINE_COLOR));
     }
+    this.staffLayer.appendChild(clefMark(this.staff, width, CLEF_COLOR));
     // The short lines above and below the staff, so the outer places have
     // somewhere to aim. Practising, they belong to the column being written
     // (`renderPip`): one left in the middle of the page read as a stray.
