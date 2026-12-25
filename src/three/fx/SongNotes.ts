@@ -82,6 +82,7 @@ import {
 import type { Judgement } from '../../core/performance';
 import { currentLabelStyle } from '../../core/scaffoldStorage';
 import type { SongBeat } from '../../core/song';
+import { staffPresence } from '../../core/staffReturn';
 import {
   createPainterlyGlobals,
   createPainterlyMaterial,
@@ -635,6 +636,13 @@ export class SongNotes {
   private printedHigh = LINE_STEPS[LINE_STEPS.length - 1];
 
   /**
+   * How present the staff is, 0..1: one uniform object shared by the paper,
+   * the clef and the notes, so they come back as one thing (core/staffReturn.ts).
+   */
+  private readonly presence = { value: 1 };
+  private arriving = false;
+
+  /**
    * The lighting the world is running.
    *
    * Starts as a private daylight block and is repointed at the scene's shared
@@ -749,6 +757,7 @@ export class SongNotes {
         uTierDepth: { value: this.painterly.FG_TIER_DEPTH },
         uTierNear: { value: this.painterly.FG_TIER_NEAR_M },
         uTierFar: { value: this.painterly.FG_TIER_FAR_M },
+        uShown: this.presence,
       },
       vertexShader: RIBBON_VERTEX,
       fragmentShader: RIBBON_FRAGMENT,
@@ -808,6 +817,7 @@ export class SongNotes {
         uTierDepth: { value: this.painterly.FG_TIER_DEPTH },
         uTierNear: { value: this.painterly.FG_TIER_NEAR_M },
         uTierFar: { value: this.painterly.FG_TIER_FAR_M },
+        uShown: this.presence,
       },
       vertexShader: GLYPH_VERTEX,
       fragmentShader: GLYPH_FRAGMENT,
@@ -1046,9 +1056,14 @@ export class SongNotes {
     this.waitingSinceMs = this.fxMs;
   }
 
-  /** Show or hide the whole apparatus. Hidden costs a few draw calls, not thirty. */
-  setActive(active: boolean): void {
+  /**
+   * Show or hide the whole apparatus. Hidden costs a few draw calls, not thirty.
+   * `arriving`, it comes softly, just ahead of the first note; if not, at once.
+   */
+  setActive(active: boolean, arriving = false): void {
     this.group.visible = active;
+    this.arriving = arriving;
+    this.presence.value = arriving ? 0 : 1;
     if (!active) this.live.clear();
     // A busk can begin before any of the world's chunks have been built, so
     // the search for the shared lighting is retried at the start of each one
@@ -1081,6 +1096,11 @@ export class SongNotes {
     this.fxMs += clamp(wall - this.lastWallMs, 0, 100);
     this.lastWallMs = wall;
     if (!this.group.visible) return;
+
+    if (this.arriving) {
+      this.presence.value = staffPresence(nowMs, this.beats);
+      this.arriving = this.presence.value < 1;
+    }
 
     // Settle the head fade toward its target: rising (help returning)
     // covers the whole range in ~0.3s, falling (ink withdrawing) in ~2s.
@@ -2249,6 +2269,7 @@ vec3 staffLight(float depth) {
 const RIBBON_VERTEX = /* glsl */ `
 attribute vec3 aColor;
 attribute float aAlpha;
+uniform float uShown;
 
 varying vec3 vColor;
 varying float vAlpha;
@@ -2257,7 +2278,7 @@ varying vec3 vWorld;
 
 void main() {
   vColor = aColor;
-  vAlpha = aAlpha;
+  vAlpha = aAlpha * uShown;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
   vDepth = length(world.xyz);
@@ -2301,6 +2322,7 @@ attribute vec3 aPos;
 attribute vec2 aCell;
 attribute float aScale;
 attribute float aAlpha;
+uniform float uShown;
 attribute float aPale;
 attribute float aLetter;
 
@@ -2316,7 +2338,7 @@ varying float vLetter;
 void main() {
   vQuad = position.xy;
   vCell = aCell;
-  vAlpha = aAlpha;
+  vAlpha = aAlpha * uShown;
   vPale = aPale;
   vLetter = aLetter;
   vec4 view = vec4(aPos, 1.0);

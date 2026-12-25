@@ -705,6 +705,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 466) — **a tune that starts by itself lets you see its first note coming.** It
+  used to begin half a second before that note was due, after every stop, so the first thing a
+  child met on walking on was a miss. The camera now climbs back first, the staff arrives after
+  it, and the note crosses the whole paper. It costs about three quiet seconds a stop.
+  Rejected: making that note wait at the barline, as on opening the game. It would stop the
+  bard dead just as he sets off.
+
 - 2026-12-25 (run 465) — **the first meeting of a journey is somebody you can see.** Weather is
   lovely to a player who reads; to a new one it is the bard stopping for no reason, and it was
   half of all first meetings. One meeting in a lifetime leaves the shared day, and only when the day's

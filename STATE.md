@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **465**. Next first-time-player review: run **474**.
+Run counter: **466**. Next first-time-player review: run **474**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1903 tests; about 1.13 MB of JS.
+- The web game is live and plays start to finish. 1909 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, as is the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 466: M35 (not first minutes: 464 and 465 were). Then M38. M12 waits for a phone.
+Run 467: M38, then M36. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -42,8 +42,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- If a phone struggles, lower `renderScale` and `detailReachM` in
-  `POST_BY_TIER` first. Never change quality in the middle of a session.
+- If a phone struggles, lower `renderScale` and `detailReachM` (`POST_BY_TIER`) first, never
+  mid-session.
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -82,6 +82,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   note being waited for, on opening the game and whenever the bard has stopped.
   Calling `pose` switches waiting off. A tool that taps by its own clock must
   tap a waiting note late, or call `stage.wait.cancel()`.
+- A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
+  the first note crosses the whole paper. After a meeting or view the camera goes first. Run `staff-return.mjs` (45 s).
 - Blooms and sparks run on `SongNotes.fxMs`, not the tune clock, which can stop.
 
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
@@ -147,8 +149,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Coming back** (run 438)
 - No menu at the door. A sign (`core/roadSign.ts` says what, `ui/roadSign.ts`
   draws it) names the road and one new thing, over a road that is ready to play.
-  Any tap puts it away *and* plays the waiting note; so does any journal line or
-  menu. Nobody back at the fire gets one.
+  Any tap puts it away *and* plays the waiting note. Nobody back at the fire gets one.
 - Its one button is the other bookmark, and only if that one has a journey.
   Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
@@ -159,7 +160,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - The purse, top right, is not drawn while empty (run 456).
 - Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). They take
-  taps, so the road loses those three spots. Put nothing more in it. On a wide screen the switch is
+  taps. Put nothing more in it. On a wide screen the switch is
   in the left corner under the case, as the staff has the middle (run 458). The case
   is not drawn while it would hold one thing (a new player).
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
@@ -184,7 +185,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs`
   (`ONLY=small`, about 30 s a screen).
-- The evening speaks only on tonight's page, 2 s after sitting down or on a tap.
 - Taps meant for the last notes are ignored for 0.8 s, and the page ignores
   taps for its first 0.9 s. Keep both, or the page folds unseen.
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
@@ -234,6 +234,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 465** (2026-12-25, area: first minutes). **Somebody to meet on a first walk** (M34).
-Half were weather, so a child saw nobody. *Done:* the first is always a person or animal. Animals were tiny and late into frame,
-so they stand nearer. *Left:* M38.
+**Run 466** (2026-12-25, area: tap feel). **He stays in sight when the tune comes back** (M35).
+The first note after a stop was also due 0.5 s after the staff appeared: unplayable.
+*Done:* the camera first, then the staff, then a note that crosses all of it.
