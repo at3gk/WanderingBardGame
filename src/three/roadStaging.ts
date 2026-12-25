@@ -253,6 +253,16 @@ export function animalRadius(wideRadius: number, tallness: number): number {
 }
 
 /**
+ * Where a company of `count` stands, given the bearing drawn for one. Two or
+ * three abreast are up to 1.4 m wide and reach away from the bard, so at the far
+ * end of the band the last of them left a phone's frame (run 467): they keep to
+ * the near end.
+ */
+export function companyBearing(bearing: number, count: number): number {
+  return count > 1 ? Math.max(bearing, MEETING_BEARING[1] - 0.1) : bearing;
+}
+
+/**
  * How far one step of the sight-line search moves a met creature (task 302).
  *
  * Run 383's occlusion measure found 5 of 38 meetings hidden — a deer behind

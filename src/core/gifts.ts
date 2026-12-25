@@ -35,7 +35,7 @@ const SHOWN: Readonly<Record<string, GiftShown>> = {
   'a buckle mended while you played': { picture: 'buckle', name: 'a mended buckle' },
   'a stub of candle, still soft from the lamp': { picture: 'candle', name: 'a stub of candle' },
   'a bun too lopsided to sell': { picture: 'bun', name: 'a lopsided bun' },
-  'a paper bird let fall from the sill': { picture: 'paperBird', name: 'a paper bird' },
+  'a paper bird folded while you played': { picture: 'paperBird', name: 'a paper bird' },
   'a stick of charcoal for marking the miles': { picture: 'charcoal', name: 'a stick of charcoal' },
   'a clothes-peg, for no reason anyone will give': { picture: 'peg', name: 'a clothes-peg' },
   'an apple thrown from the deck and caught': { picture: 'apple', name: 'an apple' },

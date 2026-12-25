@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { Box3, Mesh, Vector3 } from 'three';
+import { MEETING_CAST, type CastPart } from '../../core/meetingCast';
+import { createPainterlyGlobals } from '../painterly';
+import { Cat, CAT_WALL_M } from './SmallCreatures';
+import { LOOKS, buildPart } from './meetingLooks';
+
+const parts = Object.keys(LOOKS) as CastPart[];
+const built = (part: CastPart) => {
+  const p = buildPart(createPainterlyGlobals(), part, 7);
+  p.update(0);
+  p.group.updateMatrixWorld(true);
+  return p;
+};
+
+describe('the people met on the road (M38)', () => {
+  for (const part of parts) {
+    it(`${part}: whole, on the ground, a person's height, and still small enough to stand in the shot`, () => {
+      const p = built(part);
+      const box = new Box3().setFromObject(p.group);
+      const size = box.getSize(new Vector3());
+      for (const v of [...box.min.toArray(), ...box.max.toArray()]) expect(Number.isFinite(v)).toBe(true);
+      expect(Math.abs(box.min.y)).toBeLessThan(0.08);
+      expect(size.y).toBeGreaterThan(0.7);
+      expect(size.y).toBeLessThan(2);
+      expect(size.x).toBeLessThan(1.9);
+      p.dispose();
+    });
+  }
+
+  it('dresses no two of them alike', () => {
+    const cloth = parts.map((p) => `${LOOKS[p].kind}/${LOOKS[p].look.palette?.cloth ?? 'own'}`);
+    expect(new Set(cloth).size).toBe(parts.length);
+  });
+
+  it('gives every woman stood up a skirt and a scarf, and no man a scarf', () => {
+    for (const part of ['lamplighter', 'washer', 'otherWasher', 'pilgrimWoman'] as const) {
+      expect(LOOKS[part].look.skirt && LOOKS[part].look.head === 'scarf').toBe(true);
+    }
+    for (const part of ['tinker', 'baker', 'burner', 'bargeman', 'pilgrim', 'post'] as const) {
+      expect(LOOKS[part].look.head).not.toBe('scarf');
+    }
+  });
+
+  it('keeps the biggest company cheap to draw', () => {
+    for (const cast of Object.values(MEETING_CAST)) {
+      let meshes = 0;
+      for (const { part } of cast) built(part).group.traverse((o) => void (o instanceof Mesh && meshes++));
+      expect(meshes).toBeLessThanOrEqual(75);
+    }
+  });
+
+  it('swings the pans, and nothing on anybody else flies apart', () => {
+    for (const part of parts) {
+      const p = built(part);
+      for (let i = 0; i < 300; i++) p.update(0.1);
+      p.group.updateMatrixWorld(true);
+      const size = new Box3().setFromObject(p.group).getSize(new Vector3());
+      expect(size.y).toBeLessThan(2.1);
+    }
+  });
+});
+
+describe('the wall cat', () => {
+  it('sits up on its wall, clear of the grass', () => {
+    const cat = new Cat(createPainterlyGlobals(), 3);
+    const box = new Box3().setFromObject(cat.group);
+    expect(box.min.y).toBeCloseTo(0);
+    expect(box.max.y).toBeGreaterThan(CAT_WALL_M + 0.4);
+    expect(CAT_WALL_M).toBeGreaterThanOrEqual(0.5);
+  });
+});

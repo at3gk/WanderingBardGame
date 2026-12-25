@@ -1,4 +1,4 @@
-# STATE log, runs 1-465 (archive)
+# STATE log, runs 1-466 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,10 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 466** (2026-12-25, area: tap feel). **He stays in sight when the tune comes back** (M35).
+The first note after a stop was also due 0.5 s after the staff appeared: unplayable.
+*Done:* the camera first, then the staff, then a note that crosses all of it.
 
 **Run 465** (2026-12-25, area: first minutes). **Somebody to meet on a first walk** (M34).
 Half were weather, so a child saw nobody. *Done:* the first is always a person or animal. Animals were tiny and late into frame,

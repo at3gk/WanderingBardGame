@@ -875,6 +875,13 @@ rhythm does not walk past it, the gift's picture is in view under the line, the 
 is short, a later tap walks on, and tonight's page draws the gift. `SEED=n` starts
 the search elsewhere for another gift; `SHOTS=<dir>` for pictures. About 30 s.
 
+## `who-is-met.mjs`
+
+Everybody the bard can meet, stood in the settled shot (M38, run 467). Fails if
+anybody is out of the frame. `SHOTS=dir` keeps `met-<id>.png`; look at them, as
+only eyes can say a tinker is a tinker. `ONLY=id,id`, `VIEWPORT=844x390`, `DAY=0.8`.
+About 25 s; two at once is fine.
+
 ## `meeting-frame.mjs`
 
 Run 379's check for task 297: is whoever the bard meets in the frame?

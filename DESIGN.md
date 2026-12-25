@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 467) — **who you meet is who the words say.** The walker was drawn by chance,
+  so "He speaks to you" stood a woman and three pilgrims were one. Each meeting has its own
+  people now, each with one large thing that says who they are. Three lines were rewritten
+  to what the road can show: the children come down to the gate, the bargeman is ashore, the
+  night post is on foot. Rejected: building a house, a barge and a horse for one line each.
+
 - 2026-12-25 (run 466) — **a tune that starts by itself lets you see its first note coming.** It
   used to begin half a second before that note was due, after every stop, so the first thing a
   child met on walking on was a miss. The camera now climbs back first, the staff arrives after

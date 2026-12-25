@@ -156,8 +156,10 @@ export const ENCOUNTERS: EncounterDef[] = [
     kind: 'traveller',
     rarity: 'uncommon',
     name: 'Two Sent To Bed',
-    line: 'Two children lean out of an upstairs window until a hand draws them gently back in.',
-    said: 'Two children lean out, and are drawn back to bed.',
+    // They leaned out of an upstairs window until run 467: no house stands at a
+    // meeting, so nobody ever saw one. The gate is where they can be stood.
+    line: 'Two children who were sent to bed an hour ago have come down to the gate to hear the end.',
+    said: 'Two children, sent to bed, have come down to listen.',
     biomes: ['village'],
     window: [0.65, 0.95],
   },
@@ -290,9 +292,10 @@ export const ENCOUNTERS: EncounterDef[] = [
     id: 'barge-family',
     kind: 'traveller',
     rarity: 'rare',
-    name: 'The Lit Barge',
-    line: 'A barge slides past. Somebody aboard finds your key on a whistle and holds it a while.',
-    said: 'A barge slides past. A whistle aboard finds your key.',
+    name: 'The Bargeman\'s Whistle',
+    // Was a barge sliding past, on a river that is behind the shot (run 467).
+    line: 'A bargeman, ashore while his kettle boils, finds your key on a whistle and holds it a while.',
+    said: 'A bargeman finds your key on his whistle.',
     biomes: ['riverside'],
     window: [0.55, 1],
   },
@@ -396,8 +399,9 @@ export const ENCOUNTERS: EncounterDef[] = [
     kind: 'traveller',
     rarity: 'rare',
     name: 'The Night Post',
-    line: 'A rider slows to a walk to hear the chorus out, then goes on faster to make the time back.',
-    said: 'A rider slows to a walk, to hear the chorus out.',
+    // On foot since run 467: there is no horse to stand.
+    line: 'The night post stops to hear the chorus out, then goes on at a run to make the time back.',
+    said: 'The night post stops, to hear the chorus out.',
     biomes: [ANY_BIOME],
     window: [0.6, 1],
   },
@@ -466,7 +470,7 @@ export const GIFTS: Record<EncounterKind, readonly string[]> = {
     'a buckle mended while you played',
     'a stub of candle, still soft from the lamp',
     'a bun too lopsided to sell',
-    'a paper bird let fall from the sill',
+    'a paper bird folded while you played',
     'a stick of charcoal for marking the miles',
     'a clothes-peg, for no reason anyone will give',
     'an apple thrown from the deck and caught',
@@ -513,7 +517,7 @@ export const ENCOUNTER_GIFTS: Readonly<Record<string, readonly string[]>> = {
   'pan-cart-tinker': ['a buckle mended while you played', 'a spare string, oiled and coiled', 'a bent coin from a country that no longer exists'],
   lamplighter: ['a stub of candle, still soft from the lamp', 'directions to a better inn than the one you were headed for', 'a name to ask for in the next town'],
   'late-baker': ['a heel of bread wrapped in cloth', 'a bun too lopsided to sell'],
-  'upstairs-window': ['a paper bird let fall from the sill'],
+  'upstairs-window': ['a paper bird folded while you played'],
   'charcoal-burner': ['a stick of charcoal for marking the miles', 'directions to a better inn than the one you were headed for'],
   'hedge-fiddler': ['a spare string, oiled and coiled', 'a name to ask for in the next town'],
   'ferryman-off-duty': ['a bent coin from a country that no longer exists', 'directions to a better inn than the one you were headed for'],
@@ -1131,7 +1135,7 @@ function tailDraw(rand: Rand): number {
  * lens: "06 says a deer held still through the whole verse — there is no
  * deer in the frame"). The staging now follows the writing:
  *
- * - a traveller encounter stands a person, exactly as before;
+ * - a traveller encounter stands its own people (`meetingCast.ts`);
  * - a creature encounter stands its OWN figure where one exists (nine
  *   so far, `CREATURE_FIGURES`), and deliberately nothing where one does
  *   not — an unstaged line is honest, a mis-staged one is a
@@ -1175,26 +1179,12 @@ export function meetingFigureFor(def: EncounterDef): MeetingFigure {
 }
 
 /**
- * Meetings whose picture is not what the words say: a barge, a horse, a window
- * or two or three people, where the stage stands one walker; and the cat, which
- * at phone size is a stone in the verge (M38).
- */
-const NOT_SEEN_AS_SAID: readonly string[] = [
-  'upstairs-window',
-  'late-washing',
-  'barge-family',
-  'three-pilgrims',
-  'night-post',
-  'wall-cat',
-];
-
-/**
- * Whether this meeting is somebody a new player can see, and see to be who the
- * words say. Half of all first meetings were weather until run 465: the bard
+ * Whether this meeting is somebody a new player can see. Who a traveller is comes
+ * from `meetingCast.ts`, so whoever stands there is who the words say (M38). Half of all first meetings were weather until run 465: the bard
  * stopped, and a player who cannot read the line saw nobody and no reason.
  */
 export function keepsCompany(def: EncounterDef): boolean {
-  return meetingFigureFor(def) !== null && !NOT_SEEN_AS_SAID.includes(def.id);
+  return meetingFigureFor(def) !== null;
 }
 
 /**

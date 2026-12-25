@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **466**. Next first-time-player review: run **474**.
+Run counter: **467**. Next first-time-player review: run **474**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1909 tests; about 1.13 MB of JS.
+- The web game is live and plays start to finish. 1951 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, as is the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 467: M38, then M36. M12 waits for a phone.
+Run 468: M36, then M37. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -116,8 +116,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   purse, the bottom marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1` for the sign).
 - The journal has one waiting slot (`sayAfter`). Lines hold for their reading
   time, so two lines sent together replace each other unless one waits.
-- A line that can be up while notes move is 12 words at most, and a test says so
-  (`roadWords.test.ts`, run 436). The journal keeps the full telling for the
+- A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
 - A meeting (run 441) has two tellings in `encounters.ts`: `said`, 12 words at most,
   on the road; `line`, for the fire. It stops for 5 to 7 s. A gift is a picture
@@ -125,7 +124,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
   is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
-  Run `first-meeting.mjs` (45 s), `meeting-frame.mjs`.
+  Run `first-meeting.mjs` (45 s).
+- Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
+  look: `actors/meetingLooks.ts`. After either changes run `who-is-met.mjs` (25 s) and look.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
@@ -159,8 +160,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Lay out
   by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - The purse, top right, is not drawn while empty (run 456).
-- Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). They take
-  taps. Put nothing more in it. On a wide screen the switch is
+- Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). Add none. On a wide screen the switch is
   in the left corner under the case, as the staff has the middle (run 458). The case
   is not drawn while it would hold one thing (a new player).
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
@@ -234,6 +234,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 466** (2026-12-25, area: tap feel). **He stays in sight when the tune comes back** (M35).
-The first note after a stop was also due 0.5 s after the staff appeared: unplayable.
-*Done:* the camera first, then the staff, then a note that crosses all of it.
+**Run 467** (2026-12-25, area: art and sound). **Who you meet is who the words say** (M38).
+A cast for each of 12 meetings, a wall for the cat, three lines rewritten to fit.

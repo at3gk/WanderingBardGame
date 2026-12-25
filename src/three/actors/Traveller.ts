@@ -52,7 +52,7 @@ export const TRAVELLER_KINDS: readonly TravellerKind[] = [
   'pedlar',
 ];
 
-interface TravellerPalette {
+export interface TravellerPalette {
   /** The main garment. The largest area on the figure and the one that reads. */
   cloth: number;
   /** Legs, or a skirt. Always darker than `cloth` so the figure has a base. */
@@ -170,7 +170,7 @@ const PALETTES: Record<TravellerKind, TravellerPalette> = {
  * critique reported these as "armless cones". Built hanging, the rotation
  * means what it says and `aimLimb` can solve it.
  */
-function hangingLimb(width: number, length: number, depth: number, taper: number): BufferGeometry {
+export function hangingLimb(width: number, length: number, depth: number, taper: number): BufferGeometry {
   const geometry = boxPart(width, length, depth, taper, taper);
   const position = geometry.attributes.position as BufferAttribute;
   for (let i = 0; i < position.count; i++) position.setY(i, -position.getY(i));
@@ -237,7 +237,7 @@ interface FreeArm {
 }
 
 /** A flat-ish low-poly disc, for cart wheels. Eight sides is plenty at this size. */
-function wheelGeometry(radius: number, thickness: number): BufferGeometry {
+export function wheelGeometry(radius: number, thickness: number): BufferGeometry {
   const sides = 8;
   const verts: number[] = [];
   const half = thickness / 2;
@@ -257,6 +257,39 @@ function wheelGeometry(radius: number, thickness: number): BufferGeometry {
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(verts), 3));
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/** What a look's own props are built with. */
+export interface PropKit {
+  readonly palette: TravellerPalette;
+  /** Everything that leans and breathes with the figure. */
+  readonly body: Group;
+  /** The head; its origin is the chin of a standing figure, the ground of a seated one. */
+  readonly head: Group;
+  solid(color: number, surface?: SurfaceName, glow?: number): ShaderMaterial;
+  add(parent: Group, geometry: BufferGeometry, material: ShaderMaterial, x: number, y: number, z: number): Mesh;
+}
+
+type Point = readonly [number, number, number];
+
+/**
+ * How somebody met differs from the figure of that kind who comes to a busk
+ * (M38, run 467): their colours, their hat, and what they carry. A busk's
+ * crowd passes none, and is exactly who it was.
+ */
+export interface TravellerLook {
+  readonly palette?: Partial<TravellerPalette>;
+  /** A long skirt or robe over the legs. Standing figures only. */
+  readonly skirt?: boolean;
+  /** `scarf` is a cloth tied over the hair, `cap` a hat with no brim. An elder with none keeps her hood. */
+  readonly head?: 'hat' | 'scarf' | 'cap';
+  readonly beard?: number;
+  /** What of the kind's own load to keep. `staff` is the walker's staff without his pack. */
+  readonly load?: 'own' | 'staff' | 'none';
+  readonly leftHand?: Point;
+  readonly rightHand?: Point;
+  /** Builds the rest. What it returns, if anything, is called every frame with the time. */
+  readonly props?: (kit: PropKit) => ((t: number) => void) | void;
 }
 
 export class Traveller {
@@ -290,17 +323,21 @@ export class Traveller {
   /** The hands that are free to go up. The walker keeps one on his staff. */
   private readonly freeArms: FreeArm[] = [];
 
-  constructor(globals: PainterlyGlobals, kind: TravellerKind, seed = 0) {
+  private propsUpdate: ((t: number) => void) | null = null;
+
+  constructor(globals: PainterlyGlobals, kind: TravellerKind, seed = 0, look: TravellerLook = {}) {
     this.kind = kind;
     this.phase = (seed % 97) * 0.647;
     this.group.name = `traveller-${kind}`;
 
-    const palette = PALETTES[kind];
+    const palette: TravellerPalette = { ...PALETTES[kind], ...look.palette };
+    const load = look.load ?? 'own';
     const solid = (
       color: number,
       rim = 0.4,
       shadowDepth = 0.55,
       surface: SurfaceName = 'cloth',
+      glow = 0,
     ) => {
       const material = createPainterlyMaterial(globals, {
         surface,
@@ -314,6 +351,8 @@ export class Traveller {
         flatShading: true,
         swayAttribute: false,
         sway: 0,
+        emissive: color,
+        emissiveStrength: glow,
         // The same lifted shadow floor the bard's head uses. These figures
         // are small in frame and a crushed-black one is a hole, not a person.
         shadowDepth,
@@ -379,7 +418,8 @@ export class Traveller {
       // a pale lump, and the brightest thing on its side of the frame. A hood
       // keeps the top of the silhouette in cloth and lets the face be the one
       // small light note it should be.
-      const head = add(boxPart(0.185, 0.19, 0.18, 0.86), crown, 0, 0.67, 0.01);
+      const hooded = !look.head;
+      const head = add(boxPart(0.185, 0.19, 0.18, 0.86), hooded ? crown : skin, 0, 0.67, 0.01);
       /**
        * The face is the elder's ONE light note, and it was not reading.
        *
@@ -409,6 +449,15 @@ export class Traveller {
       );
       const mouth = add(faceMarkGeometry(0.032, 0.011, 0.012), gaze, 0, 0.751, 0.126);
       this.headPivot.add(head, face, mouth, ...eyes);
+      if (!hooded) {
+        this.headPivot.add(
+          add(boxPart(0.2, 0.1, 0.2, 0.8), crown, 0, 0.83, 0),
+          add(boxPart(0.36, 0.022, 0.33, 1), crown, 0, 0.825, 0.01),
+        );
+      }
+      if (look.beard !== undefined) {
+        this.headPivot.add(add(boxPart(0.1, 0.12, 0.07, 1.25), solid(look.beard, 0.4), 0, 0.635, 0.1));
+      }
       // The staff. Everything else about this figure is horizontal — a low
       // wide triangle is the whole idea — and a shape made only of horizontals
       // has nothing that reads at distance except its width, which is the one
@@ -462,7 +511,8 @@ export class Traveller {
           handDrop: 0.036,
         });
       }
-      this.body.add(stone, torso, lap, neck, staff, ...hands, this.headPivot);
+      this.body.add(stone, torso, lap, neck, ...hands, this.headPivot);
+      if (load !== 'none') this.body.add(staff);
       // Leaning forward toward whatever she is listening to.
       this.body.rotation.x = 0.12;
     } else {
@@ -484,6 +534,11 @@ export class Traveller {
         add(legGeo, under, -0.088 * tall, 0, 0),
         add(legGeo, under, 0.088 * tall, 0, 0),
       );
+      if (look.skirt) {
+        // Wide at the hem and in at the waist: with a scarf, the outline that
+        // says a woman at forty pixels, where a face says nothing.
+        this.body.add(add(boxPart(0.42 * tall, hip * 0.98, 0.36 * tall, 0.52), under, 0, 0.05 * tall, 0));
+      }
       // Narrow at the waist and broad at the shoulders, and narrower at the
       // waist than the legs are wide. That last part is the point: it puts a
       // notch in the outline at the hip, which is the only thing that tells
@@ -534,7 +589,7 @@ export class Traveller {
         const hand = add(handGeo, skin, at[0], at[1] - 0.039 * tall, at[2]);
         hand.castShadow = false;
         this.body.add(arm, hand);
-        if (kind === 'walker' && side === 1) return;
+        if (kind === 'walker' && side === 1 && load !== 'none') return;
         this.freeArms.push({
           arm,
           hand,
@@ -551,7 +606,7 @@ export class Traveller {
       // the rest. See each kind's own note for what it is holding.
       let leftTarget: readonly [number, number, number] = [-0.34 * tall, shoulder - 0.5, 0.06];
       let rightTarget: readonly [number, number, number] = [0.34 * tall, shoulder - 0.5, 0.06];
-      if (kind === 'walker') {
+      if (kind === 'walker' && load !== 'none') {
         // Halfway up the staff, which leans in at 0.16 rad off vertical from
         // a foot at x 0.33 — so at hip height it has come in to x 0.25. The
         // hand meets it there rather than the staff being a post he happens
@@ -571,6 +626,8 @@ export class Traveller {
         // without rebuilding the cart.
         rightTarget = [-0.045, shoulder + 0.2, 0.13];
       }
+      leftTarget = look.leftHand ?? leftTarget;
+      rightTarget = look.rightHand ?? rightTarget;
       reach(-1, leftTarget);
       reach(1, rightTarget);
 
@@ -665,10 +722,26 @@ export class Traveller {
         headSize * 0.462,
       );
       this.headPivot.position.y = shoulder + 0.06 * tall;
-      this.headPivot.add(head, hair, brim, nose, mouth, ...eyes);
+      this.headPivot.add(head, nose, mouth, ...eyes);
+      if (look.head === 'scarf') {
+        // Over the top, down both cheeks and tied behind: cloth all round the face.
+        const scarf = add(boxPart(headSize * 1.16, headSize * 0.42, headSize * 1.1, 0.8), crown, 0, headSize * 0.8, -0.012);
+        const back = add(boxPart(headSize * 1.2, headSize * 1.05, headSize * 0.62, 0.96), crown, 0, -headSize * 0.12, -headSize * 0.24);
+        const tail = add(boxPart(headSize * 0.5, headSize * 0.7, headSize * 0.16, 0.6), crown, 0, -headSize * 0.55, -headSize * 0.58);
+        this.headPivot.add(scarf, back, tail);
+      } else if (look.head === 'cap') {
+        this.headPivot.add(add(boxPart(headSize * 1.1, headSize * 0.5, headSize * 1.04, 1.22), crown, 0, headSize * 0.84, -0.008));
+      } else {
+        this.headPivot.add(hair, brim);
+      }
+      if (look.beard !== undefined) {
+        this.headPivot.add(
+          add(boxPart(headSize * 0.62, headSize * 0.5, headSize * 0.34, 1.35), solid(look.beard, 0.4), 0, -headSize * 0.24, headSize * 0.34),
+        );
+      }
       this.body.add(this.headPivot);
 
-      if (kind === 'walker') {
+      if (kind === 'walker' && load === 'own') {
         // A tall pack, and a bedroll lashed across the top of it that stands
         // clear above the head.
         //
@@ -685,7 +758,9 @@ export class Traveller {
         const roll = add(boxPart(0.36, 0.13, 0.15, 1), under, 0, hip + 0.72, -0.12);
         roll.rotation.z = 0.13;
         this.body.add(pack, roll);
+      }
 
+      if (kind === 'walker' && load !== 'none') {
         // A walking staff, and the point of it is that it is on ONE side.
         //
         // Measured before it existed: reduced to twenty pixels the walker is
@@ -713,7 +788,7 @@ export class Traveller {
         // The hand that goes out to meet it is solved above, in `reach`.
       }
 
-      if (kind === 'child') {
+      if (kind === 'child' && load === 'own') {
         // A satchel slung across, hanging well outside the body box, and the
         // strap that explains it. This is the only part of the child that
         // leaves the silhouette, and it is deliberately too big for the
@@ -734,7 +809,7 @@ export class Traveller {
         this.body.add(satchel, strap);
       }
 
-      if (kind === 'pedlar') {
+      if (kind === 'pedlar' && load === 'own') {
         // The cart is the silhouette. It sits beside and slightly behind, so
         // the figure keeps its own outline and the two together read as a
         // wider, busier shape than anything else on the road.
@@ -779,6 +854,19 @@ export class Traveller {
         this.body.add(cart);
       }
     }
+
+    this.propsUpdate =
+      look.props?.({
+        palette,
+        body: this.body,
+        head: this.headPivot,
+        solid: (color, surface = 'cloth', glow = 0) => solid(color, 0.4, 0.6, surface, glow),
+        add: (parent, geometry, material, x, y, z) => {
+          const mesh = add(geometry, material, x, y, z);
+          parent.add(mesh);
+          return mesh;
+        },
+      }) ?? null;
 
     this.group.add(this.body);
     this.baseLeanX = this.body.rotation.x;
@@ -848,6 +936,7 @@ export class Traveller {
     this.elapsed += dt;
     const t = this.elapsed + this.phase;
     const breathe = Math.sin(t * 1.1);
+    this.propsUpdate?.(t);
     this.body.position.y = breathe * 0.008;
     if (this.cheerTarget > 0) {
       // Ease in, each at their own moment, so a crowd is not a chorus line.
