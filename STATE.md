@@ -12,17 +12,15 @@ handoff" mean that log.
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
   practice, festival, Book Two. 1880 tests; about 1.11 MB of JS.
-- The rendering pipeline is finished (runs 421-423) and has never been
-  measured on a real phone.
+- The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
-- Played as a newcomer in run 444; its three faults are fixed.
 
 ## Next
 
-M18 (store): the iOS shell. Not onboarding again. The rest of M12 needs question 1 below.
+M18 (the iOS shell). The rest of M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -155,10 +153,9 @@ Whenever convenient:
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
 
-- **Less motion and screen readers** (run 451). `core/calm.ts` is the phone's own wish; a new
-  camera move goes through `setMood`, which cuts when it is on. A thing to press needs a role
-  and a name, `aria-hidden` while faded out, and only a `pointerdown`: `ui/helperTap.ts`
-  turns a screen reader's click into one. Run `calm.mjs` (45 s).
+- Less motion (run 451): a camera move goes through `setMood`, which cuts when
+  `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
+  faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
 - Every font size goes through `type(px)` in `ui/textScale.ts` (run 443): the phone's
   own setting, 1 to 1.5. The shell turns the web view's zoom off and passes the
   number (`BardText`; iOS needs its own, M18). A box that holds words must grow by
@@ -231,8 +228,7 @@ Whenever convenient:
   Open app changes as a draft PR and mark it ready when that job is green.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
-- The emulator check reconnects by itself if the debugger drops. "The app died" or
-  "started again" is real.
+- In the emulator check, "the app died" or "started again" is real.
 
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and must be public domain.
@@ -250,15 +246,14 @@ Whenever convenient:
 - Headless Chromium draws in software: trust draw and triangle counts, not
   frame times, and never run two browser checks at once. Unit tests and the
   build can run alongside each other.
-- When a check fails, suspect the check first. If `tsc` fails, preview keeps
-  serving the old `dist`.
+- If `tsc` fails, preview keeps serving the old `dist`.
 - A pull request must be up to date with main to merge. Auto-merge is set by a
   workflow; confirm the merge and the deploy.
 
 ## Recent runs
 
-**Run 451** (2026-12-25, area: first minutes, second in a row). **M17 done: less motion,
-and names.** With "remove animations" on, the camera cuts to each stop where it used to
-swing (112 degrees at the camp). A screen reader can name and press the road, the marks, the
-pages and the buttons. *Decided:* no mirrored layout for a left thumb (DESIGN changelog).
+**Run 451** (2026-12-25, area: first minutes, second in a row). **M17 done.** With "remove
+animations" on, the camera cuts to each stop; it used to swing (112 degrees at camp). A
+screen reader can name and press all but the practice staves' lines and spaces.
+*Decided:* no mirrored layout for a left thumb (DESIGN changelog).
 *Not known:* TalkBack or VoiceOver in a real hand.
