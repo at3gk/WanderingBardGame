@@ -929,21 +929,13 @@ fire -1.67 then in by the next frame. `SHOTS=1` writes
 `arrival-<profile>-<ms>.png`, `DUMP=1` prints the first 30 frames.
 Needs `vite preview` on 4173.
 
-## `note-clear.mjs`
-
-Is a note at the barline ever drawn over the bard? Puts a full-size head on
-each staff step at the barline and measures it, in the live camera, against
-every visible triangle of the bard while he plays. Exits 1 if any head
-overlaps him. For the walk, use `PHASES=walking POSES=60`. Run it after any
-change to the busk camera, the lane or his playing pose (run 420).
-
 ## `note-lead.mjs`
 
 Run 419's check on the core mechanic: how long before its beat can a note be
 seen? Poses busking and walking on phone portrait and landscape, tablet
 portrait and desktop, walks a note's flight through the live camera and
 prints the lead (ms a whole head is in frame before the barline), the screen
-travel, lane length, head size and barline x. Exits 1 under `MIN_LEAD`
+travel, head size and barline x. Exits 1 under `MIN_LEAD`
 (1500 ms; a full flight is 1800). Run it after any change to a camera
 framing. `ONLY=`, `POSES=`, `PHASES=`, `SHOTS=1`; `BARD_URL=` points it at
 another build for a before/after. Needs `vite preview` on 4173.

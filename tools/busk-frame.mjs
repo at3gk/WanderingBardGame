@@ -5,19 +5,14 @@
 // This poses a busk at each of POSES' stops on every viewport, waits
 // SETTLE_MS, and projects through the live camera: the bard's chest, each
 // listener's chest (only those the crowd model has standing), and the
-// staff ribbon's screen box (every vertex of the notes group, as
-// staging-probe.mjs does). Reported per pose and viewport, x in 0..1 of the
+// staff's screen box (its paper, as staging-probe.mjs does). Reported per pose and viewport, x in 0..1 of the
 // width. Fails (exit 1) when, on any viewport:
 //   - a listener's chest is outside 0.05..0.95 of the width or behind the
 //     camera;
 //   - a listener stands within BARD_HALF of the bard's chest (one figure
 //     hiding another).
 // STRICT=1 also fails when a listener's or the bard's chest sits inside the
-// ribbon's box (x and y): task 337's target, met run 418. Run 417's tall
-// busk framing (task 335) passed the default but left the near-road listener
-// (slot 1, bearing -0.2) behind the ribbon on tall screens; run 418 stands a
-// tall screen's crowd on `BUSK_LISTENER_SLOTS_TALL`, all on the bard's open
-// side. Only listeners the crowd model has standing are measured,
+// staff's box (x and y). Only listeners the crowd model has standing are measured,
 // two at a busk's start; `buskFrame.test.ts` covers all four slots.
 // SHOTS=1 writes busk-<pose>-<profile>.png. Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
@@ -53,13 +48,13 @@ function probe() {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     g.updateMatrixWorld(true);
     g.traverse((o) => {
-      if (!o.isMesh || !o.visible) return;
+      if (o !== stage.notes.ribbon) return; // the paper is the staff's box
       const p = o.geometry.attributes.position;
       if (!p) return;
       const step = Math.max(1, Math.floor(p.count / 300));
       for (let i = 0; i < p.count; i += step) {
         const v = new V3(p.getX(i), p.getY(i), p.getZ(i));
-        o.localToWorld(v);
+        stage.notes.laneToWorld(o.localToWorld(v));
         v.project(camera);
         if (v.z > 1) continue;
         const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2;

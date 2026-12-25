@@ -60,7 +60,7 @@ import {
 } from 'three';
 import { buildLutData, LUT_SIZE } from './finishingGrade';
 import type { PainterlyGlobals } from './painterly';
-import { NOTATION_LAYER, notationUniforms } from './render/notationPass';
+import { NOTATION_LAYER } from './render/notationPass';
 import { isCameraCut, JITTER_PHASES, jitterAt, shutterFraction, type PostSettings } from './render/postSettings';
 import {
   BLOOM_DOWN_FRAGMENT,
@@ -469,10 +469,6 @@ export class FinishingPass {
     this.draw(renderer, this.passes.motion, this.resolved);
 
     // --- notation, sharp
-    notationUniforms.uSceneDepth.value = target.depthTexture;
-    notationUniforms.uSceneDepthRow.value.copy(this.depthRow);
-    notationUniforms.uNotationSize.value.set(this.resolved!.width, this.resolved!.height);
-    notationUniforms.uNotationOver.value = 1;
     const mask = camera.layers.mask;
     const autoClear = renderer.autoClear;
     const shadows = renderer.shadowMap.autoUpdate;
@@ -485,7 +481,6 @@ export class FinishingPass {
     camera.layers.enable(NOTATION_LAYER);
     renderer.autoClear = autoClear;
     renderer.shadowMap.autoUpdate = shadows;
-    notationUniforms.uNotationOver.value = 0;
 
     // --- shafts
     const lit = this.drawShafts(renderer, camera, up);

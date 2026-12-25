@@ -55,11 +55,12 @@ describe('meshes merged from several materials', () => {
 
   it('hands the shader the whole table in matterId order', () => {
     const m = createPainterlyMaterial(createPainterlyGlobals(), { surface: 'stone', matterAttribute: true });
-    const defines = m.defines as Record<string, string | number>;
-    const rows = String(defines.MATTER_LIGHT).match(/vec4\([^)]*\)/g) ?? [];
-    expect(rows).toHaveLength(SURFACE_NAMES.length);
-    expect(Number(defines.MATTER_ROWS)).toBe(rows.length);
-    expect(rows[matterId('stone') - 1]).toContain(SURFACES.stone.roughness.toFixed(4));
+    const lookup = String(m.defines.MATTER_LOOKUP);
+    const rows = [...lookup.matchAll(/matterId == (\d+)\) \{ vMatter = (vec4\([^)]*\))/g)];
+    expect(rows.map((row) => Number(row[1]))).toEqual(SURFACE_NAMES.map((name) => matterId(name)));
+    expect(rows[matterId('stone') - 1][2]).toContain(SURFACES.stone.roughness.toFixed(4));
+    // Android's emulator silently draws nothing for a shader with a constant array (run 460).
+    expect(m.vertexShader + m.fragmentShader + lookup).not.toMatch(/\b(float|int|vec[234])\s*\[\w*\]\s*\(/);
     m.dispose();
   });
 });

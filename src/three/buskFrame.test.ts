@@ -8,15 +8,12 @@
  *
  * These drive the real rig into the busk on each tall viewport and project
  * every listener slot, at every corner of its jitter, on roads running every
- * way. The staff ribbon is not drawn here (it comes from a live tune), but
- * on a tall screen it fills the frame left of the bard at chest height, so
- * the tall table standing every listener right of him is what keeps them
- * clear of it (task 337); `busk-frame.mjs STRICT=1` checks it live.
+ * way. The staff lies along the foot of the frame, under everybody's boots;
+ * `busk-frame.mjs STRICT=1` checks that live.
  */
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { CameraRig, tallFrame } from './CameraRig';
-import { tightestLaneEnd } from './fx/SongNotes';
 import {
   BUSK_LISTENER_SLOTS,
   BUSK_LISTENER_SLOTS_TALL,
@@ -45,14 +42,7 @@ function busk(w: number, h: number, heading: number) {
     const v = new Vector3(Math.sin(a) * spot.radius, 0.85, Math.cos(a) * spot.radius).project(cam);
     return { x: (v.x + 1) / 2, behind: v.z > 1 };
   };
-  /** Where a note is born, on the tightest lane a tall screen can draw. */
-  const end = tightestLaneEnd();
-  const birth = new Vector3(
-    Math.sin(heading) * end.ahead + Math.cos(heading) * end.left,
-    end.up,
-    Math.cos(heading) * end.ahead - Math.sin(heading) * end.left,
-  ).project(cam);
-  return { birthX: (birth.x + 1) / 2, bard: at({ bearing: 0, radius: 0 }), at, slots: buskListenerSlots(rig.screenTallness), jitter: buskSlotJitter(rig.screenTallness) };
+  return { bard: at({ bearing: 0, radius: 0 }), at, slots: buskListenerSlots(rig.screenTallness), jitter: buskSlotJitter(rig.screenTallness) };
 }
 
 function corners(spot: StagedSpot): StagedSpot[] {
@@ -88,22 +78,10 @@ describe('the busk frame on a tall screen', () => {
     });
   }
 
-  it('every note is in the picture for its whole flight', () => {
-    // The player's whole warning is the time a note is on screen before the
-    // barline. Run 417 framed the crowd and pushed the lane's far end to
-    // x -0.09, so notes were born off the left edge (task 336, run 419).
-    for (const [w, h] of TALL_VIEWPORTS) {
-      for (const heading of HEADINGS) {
-        expect(busk(w, h, heading).birthX, `${w}x${h} heading ${heading}`).toBeGreaterThan(0.1);
-      }
-    }
-  });
-
-  it('on a tall screen every listener stands on the bard\'s open side, clear of the ribbon', () => {
-    // The ribbon fills the portrait frame left of him at chest height
-    // (run 417, 390x844: x -0.07..0.39, bard at 0.46), and slot 1 of the
-    // wide table stood inside it at x 0.13 (run 417). Every tall slot, at
-    // every jitter corner, stands right of the bard by more than the clearance.
+  it('on a tall screen every listener stands on the bard\'s open side', () => {
+    // The upright busk is shot from most of the way behind him, so ahead and
+    // to his right is where faces turn to the player. Every tall slot, at
+    // every jitter corner, stands right of him by more than the clearance.
     for (const [w, h] of TALL_VIEWPORTS) {
       for (const heading of HEADINGS) {
         const f = busk(w, h, heading);
@@ -142,7 +120,7 @@ describe('the busk frame on a tall screen', () => {
 
   it('on a wide screen the first two listeners stand one either side of the bard', () => {
     // The wide table's own rule (roadStaging): a two-listener busk is one
-    // either side of him. Landscape has room left of the ribbon for it.
+    // either side of him. Landscape has the room for it.
     for (const heading of HEADINGS) {
       const f = busk(1600, 900, heading);
       const a = f.at(BUSK_LISTENER_SLOTS[0]).x - f.bard.x;

@@ -44,7 +44,6 @@ function probe() {
   const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   const at = (arr, p) => arr.sort((a, b) => a - b)[Math.floor(p * (arr.length - 1))];
   const px = (v) => { v.project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; };
-  if (!n.flat) return { error: 'this frame has no flat staff' };
   cam.updateMatrixWorld(true);
   const full = grab();
   n.glyphs.visible = false; const bare = grab(); n.glyphs.visible = true;
@@ -52,9 +51,9 @@ function probe() {
   const out = { head: Infinity, letter: Infinity, rule: Infinity, notes: 0 };
   const cell = n.glyphMaterial.uniforms.uSize.value;
   const pos = n.aPos.array, scale = n.aScale.array, alpha = n.aAlpha.array, letter = n.aLetter.array, pale = n.aPale.array;
-  const barX = px(new V3(n.pathX[0], n.middleY, n.pathZ[0]).applyMatrix4(cam.matrixWorld));
+  const barX = px(new V3(n.flat.barX - n.flat.tailM, n.flat.middleY, -n.flat.depth).applyMatrix4(cam.matrixWorld));
   // Where the paper is at full strength. A wide screen's ends before the edge (run 458).
-  const last = px(new V3(n.flat.barX + n.flat.arcM * 0.85, n.middleY, -n.flat.depth).applyMatrix4(cam.matrixWorld))[0];
+  const last = px(new V3(n.flat.barX + n.flat.arcM * 0.85, n.flat.middleY, -n.flat.depth).applyMatrix4(cam.matrixWorld))[0];
   const reach = Math.min(W * 0.88, last);
   for (let i = 0; i < alpha.length; i++) {
     if (alpha[i] < 0.05) continue;
@@ -74,10 +73,10 @@ function probe() {
     if (letter[i] > 0.95) out.letter = Math.min(out.letter, ratio(at(a, 0.97), head));
   }
   // Rules: dark lines found down columns of the bare staff, between the outer two.
-  const stepM = 0.082 * n.notationScale; // STEP_M in SongNotes.ts
+  const stepM = 0.082; // STEP_M in SongNotes.ts
   const ys = [];
   for (const step of [2, 4, 6, 8, 10]) {
-    const v = new V3(n.pathX[3], n.middleY + (step - 6) * stepM, n.pathZ[3]);
+    const v = new V3(n.flat.barX, n.flat.middleY + (step - 6) * stepM, -n.flat.depth);
     ys.push(px(v.applyMatrix4(cam.matrixWorld))[1]);
   }
   const gap = (ys[0] - ys[4]) / 4, rules = [];
@@ -102,7 +101,6 @@ for (const day of HOURS) {
     }, [s, day]);
     await page.waitForTimeout(1500);
     const r = await page.evaluate(probe);
-    if (r.error) throw new Error(r.error);
     notes += r.notes;
     for (const k in worst) worst[k] = Math.min(worst[k], r[k]);
     if (process.env.SHOTS === '1' && s === POSES[0]) await page.screenshot({ path: `staff-${day}.png` });
