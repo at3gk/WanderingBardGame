@@ -11,8 +11,7 @@ archive=${1:?the archive}
 umask 077
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-mkdir "$work/keys"
-key="$work/keys/AuthKey_$KEY_ID.p8"
+key="$work/AuthKey_$KEY_ID.p8"
 printf '%s\n' "$KEY" > "$key"
 plutil -create xml1 "$work/options.plist"
 plutil -insert method -string app-store-connect "$work/options.plist"
@@ -23,6 +22,6 @@ plutil -insert manageAppVersionAndBuildNumber -bool false "$work/options.plist"
 xcodebuild -exportArchive -archivePath "$archive" -exportPath "$work/out" \
   -exportOptionsPlist "$work/options.plist" -allowProvisioningUpdates \
   -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
-API_PRIVATE_KEYS_DIR="$work/keys" xcrun altool --upload-app --type ios --file "$work/out/App.ipa" \
-  --apiKey "$KEY_ID" --apiIssuer "$ISSUER"
+xcrun altool --upload-app -f "$work"/out/*.ipa \
+  --api-key "$KEY_ID" --api-issuer "$ISSUER" --p8-file-path "$key"
 echo "Sent. App Store Connect shows it under TestFlight in about 15 minutes."
