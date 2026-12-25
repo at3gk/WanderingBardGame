@@ -59,13 +59,18 @@ jobs:
           xcodebuild test-without-building -project App.xcodeproj -scheme App -destination "id=$PHONE" \
             -derivedDataPath build -only-testing:Smoke/BardSmoke/testLessMotion | grep -vE '^    t = '
           exit "${PIPESTATUS[0]}"
-      - name: Build what a phone would get, unsigned
+      - name: Build what the App Store would get, unsigned
         if: success() || failure()
-        working-directory: ios/App
+        run: sh tools/ios-archive.sh 1.1 "$RUNNER_TEMP/bard.xcarchive"
+      - name: TEMPORARY what do Apple's tools say with no account
+        if: success() || failure()
         run: |
-          xcodebuild build -project App.xcodeproj -target App -configuration Release -sdk iphoneos \
-            CODE_SIGNING_ALLOWED=NO -quiet SYMROOT="$PWD/build/phone"
-          du -sh build/phone/Release-iphoneos/App.app
+          cd "$RUNNER_TEMP"
+          printf '<plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>export</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>ABCDE12345</string><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>' > o.plist
+          xcodebuild -exportArchive -archivePath bard.xcarchive -exportPath out -exportOptionsPlist o.plist || true
+          plutil -create xml1 t.plist && plutil -insert a -bool false t.plist && plutil -insert m -string x t.plist && cat t.plist
+          xcodebuild -help | sed -n '/exportOptionsPlist:/,$p' | head -150
+          xcrun altool --help 2>&1 | head -150
       - name: Pictures, small, for a log reader
         if: always()
         run: |
