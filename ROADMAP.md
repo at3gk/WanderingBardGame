@@ -8,9 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M18 | store | **iOS project.** Add the Capacitor iOS shell and an unsigned simulator build in Actions. Give it what Android's shell has: `BardShelf` (run 430; Safari deletes web saves after 7 days away), `BardFiles` (run 449, the share sheet does both), a `BardTouch` tick and `BardText` size. Check that Reduce Motion reaches `core/calm.ts` and that VoiceOver presses the road (run 451). Signing needs an Apple account: Blocked on human. |
-| M19 | store | **Store kit.** App icon, splash, screenshots from the real game, listing text, privacy page, data-safety and families-policy answers. Look up the current rules when doing it. |
-| M20 | store | **Release candidate.** Release build ready to sign, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |
+| M19 | store | **Store kit.** App icon, splash (Android and iOS), screenshots from the real game, listing text, privacy page, data-safety and families-policy answers. Look up the current rules when doing it. |
+| M20 | store | **Release candidate.** Release builds ready to sign, for both phones, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 454) is a first-time-player review that reorders this
