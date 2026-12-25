@@ -883,10 +883,13 @@ export class Traveller {
     this.attention = Math.min(1, Math.max(0, attention));
   }
 
-  /** Arms up and a hop, 0 to 1. Zero puts them straight back to listening. */
-  setCheer(cheer: number): void {
+  /**
+   * Arms up and a hop, 0 to 1. Zero puts them straight back to listening, or
+   * lets them down over half a second when `gently`, for somebody in view.
+   */
+  setCheer(cheer: number, gently = false): void {
     this.cheerTarget = Math.min(1, Math.max(0, cheer));
-    if (this.cheerTarget === 0 && this.cheerShown > 0) {
+    if (this.cheerTarget === 0 && this.cheerShown > 0 && !gently) {
       this.cheerShown = 0;
       this.liftArms(0, 0);
     }
@@ -938,7 +941,8 @@ export class Traveller {
     const breathe = Math.sin(t * 1.1);
     this.propsUpdate?.(t);
     this.body.position.y = breathe * 0.008;
-    if (this.cheerTarget > 0) {
+    if (this.cheerTarget === 0 && this.cheerShown > 0 && this.cheerShown < 0.02) this.setCheer(0);
+    if (this.cheerTarget > 0 || this.cheerShown > 0) {
       // Ease in, each at their own moment, so a crowd is not a chorus line.
       this.cheerShown += (this.cheerTarget - this.cheerShown) * Math.min(1, dt * (5 + (this.phase % 3)));
       this.liftArms(this.cheerShown, Math.sin(t * 11) * 0.09);

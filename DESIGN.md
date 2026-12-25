@@ -711,6 +711,9 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   to what the road can show: the children come down to the gate, the bargeman is ashore, the
   night post is on foot. Rejected: building a house, a barge and a horse for one line each.
 
+- 2026-12-25 (run 468) — **a busk is a place, not an event.** Its first listener stands on the road from
+  130 m off and calls the bard over, and the crowd stays to wave him off. Far off they are drawn up to
+  1.6 times life size, because a wave 30 px tall cannot be seen. CUT: people appearing and vanishing at a busk.
 - 2026-12-25 (run 466) — **a tune that starts by itself lets you see its first note coming.** It
   used to begin half a second before that note was due, after every stop, so the first thing a
   child met on walking on was a miss. The camera now climbs back first, the staff arrives after

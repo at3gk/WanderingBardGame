@@ -327,3 +327,49 @@ export function clearestSpot(
   }
   return best;
 }
+
+/**
+ * The person already waiting at a busk is stood there from this far off, so that
+ * they walk into view with the road and are never seen to appear (M36, run 468).
+ */
+export const WAITING_SEEN_M = 130;
+
+/** They call him over between these distances, in metres still to walk. */
+const HAIL_FROM_M = 64;
+const HAIL_TO_M = 9;
+/** One wave, and then one rest as long: about two and a half seconds each. */
+const HAIL_BOUT_M = 5.5;
+
+/** How high the waiting person's hands are, with `toGo` metres left to walk. */
+export function hailing(toGo: number): number {
+  if (toGo > HAIL_FROM_M || toGo < HAIL_TO_M) return 0;
+  return Math.floor((HAIL_FROM_M - toGo) / HAIL_BOUT_M) % 2 === 0 ? 1 : 0;
+}
+
+/**
+ * How much bigger than life they are drawn with `toGo` metres left. A person
+ * 45 m off is 30 px tall on a phone, and a wave at that size is nothing. Life
+ * size well before he is near enough to compare them with himself.
+ */
+export function farFigureScale(toGo: number): number {
+  const t = Math.max(0, Math.min(1, (toGo - 10) / 35));
+  return 1 + 0.6 * t * t * (3 - 2 * t);
+}
+
+/** How long a crowd goes on waving after the bard sets off. */
+export const FAREWELL_SEC = 4;
+/** They are taken off the road once he is this far past, behind the camera. */
+export const FAREWELL_GONE_M = 7;
+/** Nobody stands nearer to the middle of the road than this while he walks by. */
+const WALK_PAST_M = 1.25;
+const STEP_ASIDE_MPS = 0.7;
+
+/**
+ * Where across the road somebody stands as the bard leaves, one frame on.
+ * `right` is metres to his right. Whoever is in his way steps back to the verge.
+ */
+export function stepAside(right: number, dt: number): number {
+  const side = right < 0 ? -1 : 1;
+  const off = Math.abs(right);
+  return off >= WALK_PAST_M ? right : side * Math.min(WALK_PAST_M, off + STEP_ASIDE_MPS * dt);
+}

@@ -97,6 +97,12 @@ import {
   BUSK_FACING_OFFSET,
   buskListenerSlots,
   buskSlotJitter,
+  FAREWELL_GONE_M,
+  FAREWELL_SEC,
+  farFigureScale,
+  hailing,
+  stepAside,
+  WAITING_SEEN_M,
   DOG_ESCORT_DISTANCE_M,
   animalRadius,
   MEETING_BEARING,
@@ -571,6 +577,13 @@ export class RoadStage implements Stage {
     /** Still up the road, and not drawn. */
     away: boolean;
   }> = [];
+  /** Whoever is stood at the busk ahead, seen from down the road (run 468). */
+  private waiting: { person: Traveller; stopId: string; tall: boolean } | null = null;
+  /** A busk's crowd after the busk: they stay, and wave him off. */
+  private readonly farewell: Traveller[] = [];
+  private farewellSec = 0;
+  /** How warmly the last busk was thanked. Nobody waves at a tune that never sounded. */
+  private thanks = 0;
   /**
    * A traveller's request, carried from the encounter into the walk that
    * follows and settled against its first notes. Deliberately not
@@ -1028,6 +1041,8 @@ export class RoadStage implements Stage {
     // (or a different species' stale ghost staying visible in the
     // background) whenever `placeMeeting` next repositioned it.
     this.updateCreature(dt);
+    this.updateWaiting(dt);
+    this.updateFarewell(dt);
 
     this.updateView(dt);
     this.flock.update(dt);
@@ -1165,10 +1180,15 @@ export class RoadStage implements Stage {
     // tearing a busk down banks the last fraction of a coin into the journey
     // and committing afterwards would throw that write away.
     this.journey = next;
+    const crowd =
+      previous === 'busking' && phase === 'walking'
+        ? this.listenerSlots.filter((slot) => !slot.away).map((slot) => slot.person)
+        : [];
     if (previous === 'busking') this.closeBusk();
     if (previous === 'walking') this.closeWalkTune();
     if (previous === 'resting') this.strikeCamp();
     this.disperse();
+    this.waveOff(crowd);
 
     this.rig.setMood(PHASE_TO_MOOD[phase], 1.6);
     this.walking = phase === 'walking';
@@ -1760,6 +1780,7 @@ export class RoadStage implements Stage {
     }
 
     this.performance = createPerformance();
+    this.thanks = 0;
     this.tuneMode = 'busk';
     this.walkTune = null;
     this.creditedCoins = 0;
@@ -1844,7 +1865,7 @@ export class RoadStage implements Stage {
     // same busk again.
     if (this.currentStop) this.journey = visitStop(this.journey, this.currentStop.id);
 
-    const thanks = thanksFor(summary);
+    const thanks = (this.thanks = thanksFor(summary));
     let clapping = 0;
     for (const slot of this.listenerSlots) {
       if (slot.away) continue;
@@ -1875,7 +1896,7 @@ export class RoadStage implements Stage {
    */
   private closeBusk(): void {
     this.endBuskTune();
-    for (const slot of this.listenerSlots) slot.person.setCheer(0);
+    for (const slot of this.listenerSlots) slot.person.setCheer(0, true);
     this.hushApplause?.();
     this.hushApplause = null;
     this.holdGuardSec = 0;
@@ -2211,6 +2232,119 @@ export class RoadStage implements Stage {
   private disperse(): void {
     for (const person of this.shown) person.group.visible = false;
     this.shown.length = 0;
+    this.waveOff([]);
+    this.sendWaitingHome();
+  }
+
+  private sendWaitingHome(): void {
+    if (!this.waiting) return;
+    const { group } = this.waiting.person;
+    group.visible = false;
+    group.scale.setScalar(1);
+    this.waiting = null;
+  }
+
+  /**
+   * Who listens at a busk, in the order the crowd model counts, and where each
+   * of them stands. All of it from the stop's own seed.
+   */
+  private buskCompany(seed: number): Array<{ person: Traveller; bearing: number; radius: number }> {
+    const rand = mulberry32(subSeed(seed, 'busk/listeners'));
+    const order = this.people.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    // The elder is sitting on a stone, so he was here first: he cannot walk up.
+    const seated = (i: number): number => (this.people[i].kind === 'elder' ? 0 : 1);
+    // A tall screen stands the whole crowd on his right (task 337).
+    const slots = buskListenerSlots(this.rig.screenTallness);
+    const jitter = buskSlotJitter(this.rig.screenTallness);
+    const count = Math.min(
+      slots.length,
+      Math.min(this.people.length, 2 + Math.floor(rand() * 3)),
+    );
+    const who = order.slice(0, count).sort((a, b) => seated(a) - seated(b));
+    return who.map((i, at) => ({
+      person: this.people[i],
+      bearing: slots[at].bearing + randRange(rand, -jitter.bearing, jitter.bearing),
+      radius: slots[at].radius + randRange(rand, -jitter.radius, jitter.radius),
+    }));
+  }
+
+  /**
+   * The first of a busk's crowd, stood where the busk will find them while the
+   * bard is still walking there, calling him over. The place is worked out from
+   * where he will stop, so nothing moves when he does.
+   */
+  private updateWaiting(dt: number): void {
+    if (this.journey.phase !== 'walking') return;
+    const stop = nextStop(this.road, this.journey.s + ARRIVE_RADIUS, 'busk');
+    const at = stop && !this.journey.visited.includes(stop.id) ? stop.s - ARRIVE_RADIUS : Infinity;
+    const toGo = at - this.journey.s;
+    if (!stop || toGo > WAITING_SEEN_M) {
+      this.sendWaitingHome();
+      return;
+    }
+    const tall = buskListenerSlots(this.rig.screenTallness) === buskListenerSlots(1);
+    if (this.waiting?.stopId !== stop.id || this.waiting.tall !== tall) {
+      this.sendWaitingHome();
+      const { person, bearing, radius } = this.buskCompany(stop.seed)[0];
+      const { x, heading } = sampleRoad(this.road, at);
+      const px = x + Math.sin(heading + bearing) * radius;
+      const pz = at + Math.cos(heading + bearing) * radius;
+      person.group.position.set(px, roadSurfaceHeight(this.road, px, pz), pz);
+      person.setHeading(heading + bearing + Math.PI);
+      person.setAttention(1);
+      person.group.visible = true;
+      this.waiting = { person, stopId: stop.id, tall };
+    }
+    this.waiting.person.group.scale.setScalar(farFigureScale(toGo));
+    this.waiting.person.setCheer(hailing(toGo), true);
+    this.waiting.person.update(dt);
+  }
+
+  /** Leave these people stood where they are, waving. An empty list sends everybody home. */
+  private waveOff(crowd: readonly Traveller[]): void {
+    for (const person of this.farewell) {
+      person.group.visible = false;
+      person.setCheer(0);
+    }
+    this.farewell.length = 0;
+    for (const person of crowd) {
+      person.group.visible = true;
+      person.setCheer(this.thanks);
+      this.farewell.push(person);
+    }
+    this.farewellSec = FAREWELL_SEC;
+  }
+
+  /** They turn to watch him go by, and are gone once they are behind the camera. */
+  private updateFarewell(dt: number): void {
+    if (this.farewell.length === 0) return;
+    this.farewellSec -= dt;
+    const { position, heading } = this.subject;
+    const sin = Math.sin(heading);
+    const cos = Math.cos(heading);
+    let near = false;
+    for (const person of this.farewell) {
+      const at = person.group.position;
+      const dx = at.x - position.x;
+      const dz = at.z - position.z;
+      const forward = dx * sin + dz * cos;
+      const right = -dx * cos + dz * sin;
+      if (forward > -FAREWELL_GONE_M) near = true;
+      const moved = stepAside(right, dt) - right;
+      if (moved !== 0) {
+        at.x -= cos * moved;
+        at.z += sin * moved;
+        at.y = roadSurfaceHeight(this.road, at.x, at.z);
+      }
+      person.setHeading(Math.atan2(-dx, -dz));
+      if (this.farewellSec <= 0) person.setCheer(0, true);
+      person.update(dt);
+    }
+    if (!near) this.waveOff([]);
   }
 
   /**
@@ -2232,41 +2366,19 @@ export class RoadStage implements Stage {
    * standing in the same place would be the one thing in the day that did.
    */
   private gatherListeners(): void {
-    const rand = mulberry32(
-      subSeed(this.currentStop ? this.currentStop.seed : this.road.seed, 'busk/listeners'),
-    );
-    const order = this.people.map((_, i) => i);
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-    // The elder is sitting on a stone, so he was here first: he cannot walk up.
-    const seated = (i: number): number => (this.people[i].kind === 'elder' ? 0 : 1);
-    // A tall screen stands the whole crowd on his right (task 337).
-    const slots = buskListenerSlots(this.rig.screenTallness);
-    const jitter = buskSlotJitter(this.rig.screenTallness);
-    const count = Math.min(
-      slots.length,
-      Math.min(this.people.length, 2 + Math.floor(rand() * 3)),
-    );
-    const who = order.slice(0, count).sort((a, b) => seated(a) - seated(b));
+    const company = this.buskCompany(this.currentStop ? this.currentStop.seed : this.road.seed);
     this.listenerSlots.length = 0;
-    for (let i = 0; i < count; i++) {
-      const slot = slots[i];
-      const bearing =
-        slot.bearing + randRange(rand, -jitter.bearing, jitter.bearing);
-      const radius =
-        slot.radius + randRange(rand, -jitter.radius, jitter.radius);
-      this.stand(this.people[who[i]], bearing, radius, 1);
+    for (const { person, bearing, radius } of company) {
+      this.stand(person, bearing, radius, 1);
       this.listenerSlots.push({
-        person: this.people[who[i]],
+        person,
         angle: this.subject.heading + bearing,
         radius,
         shownRadius: radius,
         away: false,
       });
     }
-    this.buskCrowd = createBuskCrowd(count);
+    this.buskCrowd = createBuskCrowd(company.length);
     // Everybody but the first is still up the road, and comes as he plays.
     this.listenerSlots.forEach((slot, i) => {
       slot.away = i >= (this.buskCrowd?.present ?? 0);

@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **467**. Next first-time-player review: run **474**.
+Run counter: **468**. Next first-time-player review: run **474**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1951 tests; about 1.13 MB of JS.
+- The web game is live and plays start to finish. 1953 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, as is the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 468: M36, then M37. M12 waits for a phone.
+Run 469: M39 (people are dark shapes against the sun, more so now they are seen from far off), then M37. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -42,8 +42,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- If a phone struggles, lower `renderScale` and `detailReachM` (`POST_BY_TIER`) first, never
-  mid-session.
+- If a phone struggles, lower `renderScale` and `detailReachM` (`POST_BY_TIER`) first.
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -60,10 +59,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Portrait is a different shot. A mood without its own `tall` entry in `CameraRig.ts`
   has its `side` halved, which has broken three shots.
 - After any camera change run `note-lead.mjs` and `busk-frame.mjs`.
-- The walk and the busk aim low (`WITH_STAFF_AIM_M`, runs 454 and 458), so the bard and the
-  instrument in his hands stand clear of the staff. After a change to either shot, the
-  playing carry or `Bard.update` run `walk-plays.mjs` (40 s).
-- A note's drawn position is also the timing cue: never nudge one near the barline.
+- The walk and the busk aim low (`WITH_STAFF_AIM_M`), so the bard's hands stand clear of the
+  staff. After a change to either shot or `Bard.update` run `walk-plays.mjs` (40 s).
+- A note's position is the timing cue: never nudge one near the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 - The clef (run 455) is one drawing, `core/clef.ts`, used by all three staves. On the flat
@@ -135,6 +133,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs` (60 s).
 - A busk's crowd only grows (`tickBuskCrowd`, run 464), by notes played. Run `busk-gathers.mjs` (45 s).
+- The first listener stands at the busk from 130 m off and waves (`updateWaiting`, run 468), drawn larger far away
+  (`farFigureScale`). Afterwards the crowd waves him off (`waveOff`). Run `busk-ahead.mjs` (40 s).
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
@@ -168,13 +168,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
   opens with its first note waiting. Anything new to choose goes on that page.
   Run `songbook.mjs`.
-- The switch hangs on the host above every screen, and moves to the left edge
-  over the practice staff (`practiceSoundBox`), whose lowest note is under it.
-- The practice staff's buttons (run 442) are placed by `practiceLayout`, which tests
-  hold to 48 px, the lower half and clear of every place. Three beside "Back" is
-  what a 360 px row holds. Its backdrop is solid. Run `practice.mjs` (35 s).
-- The tick on a hit is `core/touchTick.ts`; the shell provides `BardTouch`.
-  A browser has none.
+- The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
+- The practice buttons are placed by `practiceLayout`, held by tests. Three beside
+  "Back" is what a 360 px row holds. Run `practice.mjs` (35 s).
+- The tick on a hit is `core/touchTick.ts`; a browser has none.
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
@@ -219,7 +216,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
-- Song melodies need a public domain source, checked note by note.
+- Song melodies need a checked public domain source.
 
 ## In this container
 
@@ -234,5 +231,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 467** (2026-12-25, area: art and sound). **Who you meet is who the words say** (M38).
-A cast for each of 12 meetings, a wall for the cat, three lines rewritten to fit.
+**Run 468** (2026-12-25, area: first minutes). **You see the busk coming** (M36). The first listener waits
+on the road and waves; they used to appear as he stopped. *Also:* the crowd, which vanished, waves him off.
