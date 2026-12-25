@@ -1,14 +1,14 @@
 # STATE
 
-Run counter: **458**. Next first-time-player review: run **464**.
+Run counter: **459**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks). When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-457 are there;
+Under 15 KB (a test checks). When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-458 are there;
 search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1907 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1910 tests; about 1.14 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -18,7 +18,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Next
 
-Run 459: M27, privacy in the app; then M32. M12 needs question 1 below.
+Run 460: M32, take out the old lane; then M31. M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -157,7 +157,7 @@ Later, not yet:
   Any tap puts it away *and* plays the waiting note; so does any journal line or
   menu. Nobody back at the fire gets one.
 - Its one button is the other bookmark, and only if that one has a journey.
-  Whose book it is, the saved copy and the picture quality end the songbook.
+  Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
 
@@ -241,7 +241,6 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 458** (2026-12-25, area: tap feel). **M30: a staff you can read sideways.** Every screen now
-has the flat staff. On a wide one it lies along the foot with its clef: 385 px of run on a phone
-held sideways (was 62), 711 on a desktop (was 116), lines 17.5 px apart. The sound switch moved to
-the left corner there and the case stands on it. Banner and wide store pictures redrawn with it.
+**Run 459** (2026-12-25, area: store). **M27: privacy, in the app.** The songbook's last row
+opens the policy on the same page: scrolled by a thumb or "Read on", and Back returns to the row.
+One copy of the words, `public/privacy.html`, read by `core/privacyWords.ts`; no link can be followed.

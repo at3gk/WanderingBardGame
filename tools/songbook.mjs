@@ -96,7 +96,45 @@ try {
   check(pages > 1 && pages < 9, `turning the page comes round to the first again (${pages} pages)`);
   check(seen.some((t) => t.startsWith('Picture quality')), 'the picture setting is in there');
 
-  await page.touchscreen.tap(VW * 0.5, 6);
+  // The privacy words (M27): the last row of the book, read here and nowhere else.
+  check(seen.filter((t) => !/^(Close|Turn the page)/.test(t)).at(-1) === 'Privacy', 'Privacy is the last thing in the book');
+  for (let n = 1; n < pages; n++) await press('Turn the page');
+  await press('Privacy');
+  await shot('privacy');
+  const words = () => page.evaluate(() => {
+    const at = document.querySelector('[role="dialog"] h2')?.parentElement;
+    return at && { top: at.scrollTop, end: at.scrollTop + at.clientHeight >= at.scrollHeight - 2, wide: at.scrollWidth > at.clientWidth + 1,
+      size: parseFloat(getComputedStyle(at).fontSize), text: at.textContent, links: at.querySelectorAll('a').length };
+  });
+  const top = await words();
+  check(top?.text.includes('collects nothing') && !top.wide && top.size >= 17 && top.links === 0, 'the privacy words are there, 17 px, inside the page, with no way out of the app');
+  readable(await read(), 'under them');
+  const cdp = await context.newCDPSession(page);
+  const finger = (type, up) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: VW / 2, y: VH / 2 - up }] });
+  await finger('touchStart', 0);
+  for (let up = 15; up <= 120; up += 15) {
+    await finger('touchMove', up);
+    await wait(30);
+  }
+  await finger('touchEnd');
+  await wait(500);
+  const pulled = await words();
+  check(pulled.top > 60, `a thumb pulls them along (${pulled.top.toFixed(0)} px)`);
+  let turns = 0;
+  for (; turns < 20 && !(await words()).end; turns++) {
+    await press('Read on');
+    await wait(700);
+  }
+  check((await words()).end && !(await read()).some((r) => r.text.includes('Read on')), `"Read on" reaches the end and goes (${turns} presses)`);
+  await shot('privacy-end');
+  await press('Back');
+  check((await read())?.some((r) => r.text === 'Privacy') && !(await words()), 'Back turns to the page it was on');
+  await press('Privacy');
+  await page.evaluate(() => window.bard.stage.back());
+  check((await road()).open && !(await words()), "the phone's back button does the same");
+
+  // Well clear of the page: a browser gives a tap at its edge to the nearest thing on it.
+  await page.touchscreen.tap(...(VW > VH ? [VW - 22, VH * 0.4] : [VW * 0.5, 6]));
   await wait(300);
   const c = await road();
   check(!c.open && c.hits === b.hits, 'a tap on the road puts it away and plays nothing');

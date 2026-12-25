@@ -1,5 +1,7 @@
 import { TEXT_SCALE, type } from './textScale';
 import { bindRowActivation, BOOK_FACE } from './Hud';
+import { wantsCalm } from '../core/calm';
+import type { Passage } from '../core/privacyWords';
 import { bookPage, menuPageLayout, type HudChrome } from './hudLayout';
 
 /**
@@ -25,7 +27,12 @@ export interface MenuContent {
   heading: string;
   side: MenuSide;
   rows: readonly HTMLElement[];
+  /** Words to read instead of rows to choose from (M27), and the way back to the rows. */
+  reading?: { words: HTMLElement; back: () => void };
 }
+
+/** Enough rows to be given the tallest page the screen has. */
+const READING_ROWS = 99;
 
 export class MenuPage {
   private readonly scrim: HTMLDivElement;
@@ -34,6 +41,7 @@ export class MenuPage {
   private readonly list: HTMLDivElement;
   private readonly foot: HTMLDivElement;
   private readonly turn: HTMLDivElement;
+  private readonly leave: HTMLDivElement;
   private content: MenuContent | null = null;
   private index = 0;
 
@@ -83,11 +91,14 @@ export class MenuPage {
       return node;
     };
     this.turn = button('Turn the page  ›', () => {
+      const reading = this.content?.reading;
+      if (reading) return this.readOn(reading.words);
       this.index += 1;
       this.draw();
     });
     this.turn.style.whiteSpace = 'pre';
-    this.foot.append(button('Close', onClose), this.turn);
+    this.leave = button('Close', () => (this.content?.reading?.back ?? onClose)());
+    this.foot.append(this.leave, this.turn);
     this.page.append(this.head, this.list, this.foot);
     parent.append(this.scrim, this.page);
     this.hide();
@@ -126,7 +137,7 @@ export class MenuPage {
 
   layout(chrome: HudChrome): void {
     if (!this.content) return;
-    const at = menuPageLayout(chrome, this.content.rows.length, this.content.side);
+    const at = menuPageLayout(chrome, this.content.reading ? READING_ROWS : this.content.rows.length, this.content.side);
     this.perPage = at.rows * at.columns;
     Object.assign(this.page.style, {
       left: `${at.box.left}px`,
@@ -142,11 +153,42 @@ export class MenuPage {
     this.draw();
   }
 
+  private words: HTMLElement | null = null;
+
+  /** One screenful on, less a line, so the eye has something to find its place by. */
+  private readOn(words: HTMLElement): void {
+    const line = parseFloat(getComputedStyle(words).lineHeight) || 24;
+    words.scrollBy({ top: Math.max(line, words.clientHeight - line * 1.5), behavior: wantsCalm() ? 'auto' : 'smooth' });
+  }
+
+  /** "Read on" goes when there is nothing further to read. */
+  private markEnd(words: HTMLElement): void {
+    const more = words.scrollTop + words.clientHeight < words.scrollHeight - 2;
+    if (!more && this.turn === document.activeElement) words.focus({ preventScroll: true });
+    this.turn.style.display = more ? 'flex' : 'none';
+  }
+
   private draw(): void {
     if (!this.content) return;
-    const { rows, heading } = this.content;
+    const { rows, heading, reading } = this.content;
     this.page.setAttribute('aria-label', heading);
     this.head.textContent = heading;
+    this.leave.textContent = reading ? 'Back' : 'Close';
+    this.turn.textContent = reading ? 'Read on  ›' : 'Turn the page  ›';
+    this.list.style.display = reading ? 'none' : 'grid';
+    if (this.words !== reading?.words) {
+      this.words?.remove();
+      this.words = reading?.words ?? null;
+      if (reading) {
+        this.list.after(reading.words);
+        reading.words.scrollTop = 0;
+        reading.words.onscroll = () => this.markEnd(reading.words);
+      }
+    }
+    if (reading) {
+      this.markEnd(reading.words);
+      return;
+    }
     const { shown, pages } = bookPage(rows, this.perPage, this.index);
     this.list.replaceChildren(...shown);
     this.turn.style.display = pages > 1 ? 'flex' : 'none';
@@ -187,6 +229,34 @@ export function menuWords(text: string): HTMLSpanElement {
   if (TEXT_SCALE > 1) Object.assign(span.style, { whiteSpace: 'normal', display: '-webkit-box', webkitBoxOrient: 'vertical', webkitLineClamp: '2' });
   span.textContent = text;
   return span;
+}
+
+/** Passages to read, scrolled by a thumb. Put it on a page as `reading`. */
+export function menuReading(passages: readonly Passage[]): HTMLDivElement {
+  const words = box({
+    flex: '1 1 auto',
+    minHeight: '0',
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+    touchAction: 'pan-y',
+    overflowWrap: 'anywhere',
+    padding: '0 6px',
+    lineHeight: '1.45',
+  });
+  words.tabIndex = 0;
+  for (const { kind, text } of passages) {
+    // The page's own heading already says what this is.
+    if (kind === 'title') continue;
+    const node = document.createElement(kind === 'heading' ? 'h2' : 'p');
+    const heading = kind === 'heading';
+    Object.assign(node.style, { font: 'inherit', fontWeight: heading ? '700' : '500', margin: heading ? '18px 0 4px' : '0 0 10px' });
+    node.textContent = text;
+    words.append(node);
+  }
+  words.addEventListener('keydown', (event) => {
+    if (event.key === ' ') event.stopPropagation();
+  });
+  return words;
 }
 
 /** A shelf's name. Not a choice, so it does not look like one. */
