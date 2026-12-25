@@ -129,6 +129,9 @@ export function tallFrame(
  */
 const ON_SCREEN: TallFraming = Object.freeze({ side: 1, lookYaw: 1, distance: 0 });
 
+/** `tallAim` for the shots with the staff across them. Seen, not derived. */
+const WITH_STAFF_AIM_M = -0.3;
+
 interface MoodFraming {
   /** Metres behind the subject, along its heading. */
   distance: number;
@@ -161,6 +164,14 @@ interface MoodFraming {
    * the crowd at once (task 335) — see `tallFrame`.
    */
   tall?: TallFraming;
+  /**
+   * Metres added to `lookHeight` at full tallness. Negative tips the view down,
+   * which carries the bard up the picture. The phone's staff is a sheet across
+   * his waist, and the lute in his hands was behind it (run 454): the two shots
+   * that have both use this. Separate from `tall`, so a framing can keep the
+   * general rule for its side.
+   */
+  tallAim?: number;
   fov: number;
   /** Seconds for the position to close most of the gap to its goal. */
   positionSmoothing: number;
@@ -280,6 +291,7 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     // riding above him.
     height: 1.85,
     lookHeight: 0.95,
+    tallAim: WITH_STAFF_AIM_M,
     lead: 2.4,
     // Was 2.4. `WorldStreamer.LANDMARK_VIEW_BIAS` is measured from this
     // number and this framing — it is the one the player is in while a
@@ -307,6 +319,7 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     distance: 3.9,
     height: 1.9,
     lookHeight: 1.1,
+    tallAim: WITH_STAFF_AIM_M,
     lead: 1.6,
     side: 2.7,
     lookYaw: 0,
@@ -927,7 +940,7 @@ export class CameraRig {
     const aim = subject.heading + onScreen.lookYaw;
     out.set(
       subject.position.x + Math.sin(aim) * framing.lead,
-      subject.position.y + framing.lookHeight,
+      subject.position.y + this.lookHeightOf(framing),
       subject.position.z + Math.cos(aim) * framing.lead,
     );
     return this.goalFov(framing.fov);
@@ -956,10 +969,21 @@ export class CameraRig {
     return blendFraming(this.onScreen(this.fromFraming), this.onScreen(to), t);
   }
 
+  /** The height looked at, on this screen. See `tallAim`. */
+  private lookHeightOf(framing: MoodFraming): number {
+    return framing.lookHeight + (framing.tallAim ?? 0) * MathUtils.clamp(this.tallness, 0, 1);
+  }
+
   /** A framing resolved for this screen's aspect. See `tallFrame`. */
   private onScreen(framing: MoodFraming): MoodFraming {
     if (framing.tall === ON_SCREEN) return framing;
-    return { ...framing, ...tallFrame(framing, this.sideNarrow, this.tallness), tall: ON_SCREEN };
+    return {
+      ...framing,
+      ...tallFrame(framing, this.sideNarrow, this.tallness),
+      lookHeight: this.lookHeightOf(framing),
+      tallAim: 0,
+      tall: ON_SCREEN,
+    };
   }
 
   /**
@@ -1039,7 +1063,7 @@ export class CameraRig {
     const aim = subject.heading + onScreen.lookYaw;
     this.scratchTarget.set(
       subject.position.x + Math.sin(aim) * framing.lead,
-      subject.position.y + framing.lookHeight,
+      subject.position.y + this.lookHeightOf(framing),
       subject.position.z + Math.cos(aim) * framing.lead,
     );
 

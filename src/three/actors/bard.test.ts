@@ -17,8 +17,10 @@
  */
 import { Box3, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { Bard, INSTRUMENT_SHAPES, SITTING_SEAT_HEIGHT_M, instrumentGeometry, instrumentShape } from './Bard';
+import { Bard, HANDS_HOLD_SEC, INSTRUMENT_SHAPES, SITTING_SEAT_HEIGHT_M, instrumentGeometry, instrumentShape } from './Bard';
 import { INSTRUMENTS, instrumentById } from '../../core/instruments';
+import { BOOK_TWO_SONGS, SONGS } from '../../core/songs';
+import { startWalkTune } from '../../core/walk';
 import { createPainterlyGlobals } from '../painterly';
 
 /** A bard, settled into a pose, with every matrix up to date. */
@@ -43,6 +45,9 @@ function part(bard: Bard, name: string): Object3D {
 function worldPoint(object: Object3D, local: Vector3): Vector3 {
   return local.clone().applyMatrix4(object.matrixWorld);
 }
+
+/** `BASE_BPM` in RoadStage.ts. */
+const BASE_BPM = 92;
 
 const ORIGIN = new Vector3(0, 0, 0);
 
@@ -278,7 +283,7 @@ describe('the playing bard', () => {
    * hand, so the arm did not move at all and every busking postcard showed a
    * musician not playing.
    *
-   * So: run a whole strum cycle and measure how far the hand actually goes.
+   * So: play two notes, a stroke each way, and measure how far the hand actually goes.
    * The bard is 1.4 m tall and reads about 380 px in the busking frame, so a
    * centimetre is roughly two and a half pixels; eight centimetres of travel
    * is a stroke you can see in a still.
@@ -287,16 +292,30 @@ describe('the playing bard', () => {
     const bard = seated('playing');
     const low = new Vector3(Infinity, Infinity, Infinity);
     const high = new Vector3(-Infinity, -Infinity, -Infinity);
-    // One full period of the triangle: `strumCycle = elapsed * 2.1`.
-    const steps = 40;
-    for (let i = 0; i < steps; i++) {
-      bard.update(1 / 2.1 / steps, 0);
+    // A kick on the arm rides on top of the stroke, so let each one die away:
+    // what is measured is the hand crossing the strings.
+    for (let i = 0; i < 120; i++) {
+      if (i % 60 === 0) bard.pluck(1);
+      bard.update(1 / 60, 0);
+      if (i % 60 < 30) continue;
       bard.object.updateMatrixWorld(true);
       const hand = worldPoint(part(bard, 'rightArm'), new Vector3(0, -0.43, 0));
       low.min(hand);
       high.max(hand);
     }
     expect(high.distanceTo(low)).toBeGreaterThan(0.08);
+  });
+
+  it('keeps the hand still while nobody plays', () => {
+    const bard = seated('playing');
+    const hand = () => {
+      bard.object.updateMatrixWorld(true);
+      return worldPoint(part(bard, 'rightArm'), new Vector3(0, -0.43, 0));
+    };
+    const before = hand();
+    for (let i = 0; i < 30; i++) bard.update(1 / 60, 0);
+    // The body still breathes; the hand does not stroke.
+    expect(hand().distanceTo(before)).toBeLessThan(0.02);
   });
 
   it('keeps the pegbox below the brim of his hat', () => {
@@ -329,10 +348,12 @@ describe('the playing bard', () => {
     const bard = seated('playing');
     const pivot = part(bard, 'instrumentPivot');
     let worst = 0;
-    // A whole strum cycle: the band is walked by a triangle wave, and the
-    // failure this replaces was at one end of that walk rather than at both.
-    for (let step = 0; step < 24; step++) {
-      bard.update(1 / 2.1 / 24, 0);
+    // Before a note, and where a stroke each way comes to rest: the failure this
+    // replaces was at one end of the stroke rather than at both.
+    for (let step = 0; step < 180; step++) {
+      if (step === 60 || step === 120) bard.pluck(1);
+      bard.update(1 / 60, 0);
+      if (step % 60 < 30) continue;
       bard.object.updateMatrixWorld(true);
       const hand = worldPoint(part(bard, 'rightArm'), new Vector3(0, -0.43, 0));
       let best = Infinity;
@@ -354,6 +375,65 @@ describe('the playing bard', () => {
  * and both were true for the whole life of the file — invisible until the
  * winding fix made near walls draw.
  */
+/**
+ * Walking and playing (run 454). Most of the game is the walk, and until then he
+ * strolled through every note of it with the lute on his back and his arms
+ * swinging. Now a note brings it round, and only nobody playing puts it away.
+ */
+describe('the bard plays while he walks', () => {
+  const STEP = 1 / 60;
+  const lute = (bard: Bard) => part(bard, 'instrumentPivot').position.z;
+  const walk = (bard: Bard, seconds: number) => {
+    for (let t = 0; t < seconds; t += STEP) bard.update(STEP, 1.4 * STEP);
+  };
+
+  it('brings the instrument round on the first note, and keeps his legs walking', () => {
+    const bard = seated('walking');
+    walk(bard, 1);
+    expect(lute(bard)).toBeLessThan(-0.3);
+    bard.pluck(1);
+    walk(bard, 0.4);
+    expect(lute(bard)).toBeGreaterThan(0.2);
+    const leg = part(bard, 'leftLeg').rotation;
+    let most = 0;
+    for (let i = 0; i < 60; i++) {
+      walk(bard, STEP);
+      most = Math.max(most, Math.abs(leg.x));
+    }
+    expect(most).toBeGreaterThan(0.5);
+  });
+
+  it('puts it on his back again when nobody plays', () => {
+    const bard = seated('walking');
+    bard.pluck(1);
+    walk(bard, HANDS_HOLD_SEC + 1.2);
+    expect(lute(bard)).toBeLessThan(-0.3);
+  });
+
+  it('does not dip toward his back as he sets off from the first note', () => {
+    const bard = seated('playing');
+    walk(bard, 1);
+    bard.pluck(1);
+    bard.setPose('walking', 0.8);
+    for (let i = 0; i < 60; i++) {
+      walk(bard, STEP);
+      expect(lute(bard)).toBeGreaterThan(0.2);
+    }
+  });
+
+  it('never puts it away between two notes of a tune, nor over the turn of a pass', () => {
+    const slowest = BASE_BPM * Math.min(...INSTRUMENTS.map((i) => i.tempoFeel));
+    for (const song of [...SONGS, ...BOOK_TWO_SONGS]) {
+      const tune = startWalkTune(song, slowest);
+      const notes = tune.beats.filter((b) => !b.rest).map((b) => b.hitTimeMs);
+      notes.push(notes[0] + tune.passLengthMs);
+      for (let i = 1; i < notes.length; i++) {
+        expect((notes[i] - notes[i - 1]) / 1000, song.id).toBeLessThan(HANDS_HOLD_SEC);
+      }
+    }
+  });
+});
+
 describe('the arm is joined to the shoulder', () => {
   /** The torso mesh's own half-extent in x and z at a height, in torso space. */
   function torsoHalfAt(bard: Bard, y: number): { x: number; z: number } {
@@ -860,6 +940,7 @@ describe('the flute is played at the lips', () => {
   it('keeps both hands on the pipe through a whole cycle, left above right', () => {
     const bard = fluting();
     for (let step = 0; step < 24; step++) {
+      if (step % 8 === 0) bard.pluck(0.75);
       bard.update(1 / 2.1 / 24, 0);
       bard.object.updateMatrixWorld(true);
       const left = onPipe(bard, 'leftArm');

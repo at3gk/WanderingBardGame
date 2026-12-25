@@ -1,4 +1,4 @@
-# STATE log, runs 1-452 (archive)
+# STATE log, runs 1-453 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,11 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 453** (2026-12-25, areas: tap feel, then store). **One touch could count as two** since
+run 451: if the phone stalled a second after a tap, the finger's own late click passed for a
+screen reader's. Likely why run 451 never reached the download page. **M19, the words:** `docs/store/` and a privacy page on the web
+demo. *Decided:* questions go to the public issues page; no email is published.
 
 **Run 452** (2026-12-25, area: store). **M18: an iPhone app.** Same game, same four shell parts
 as Android, built unsigned in Actions and played on a simulator, which is also the first

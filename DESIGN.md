@@ -705,6 +705,15 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 454) — **the bard plays what you play, walking too.** Each note brings the
+  instrument round to his hands and makes one stroke across the strings; left alone for about
+  six seconds he puts it on his back and strolls. Until now it was on his back for the whole
+  walk, and at a busk his hand strummed on a clock whether anyone played or not. The point of
+  the first minute is hearing that it was you; now it can be seen. On a phone the walking and
+  busking shots aim 0.3 m lower, so he stands above the staff instead of behind it: less sky,
+  the same road. Rejected: a thinner staff paper (it must be readable at every hour) and a
+  brighter mark on the staff for each hit (the staff already answers; the person did not).
+
 - 2026-12-25 (run 451) — **less motion means a camera that cuts.** Somebody who has turned
   off animations on their phone gets no drift, no sway and no swing: each new framing is one
   cut. It used to turn 112 degrees round the bard at every camp. The walk, the notes and the
