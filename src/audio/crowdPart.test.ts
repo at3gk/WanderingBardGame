@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { expandSong, songDurationMs } from '../core/song';
 import { SONGS } from '../core/songs';
-import { crowdBeats, crowdParts, joinsAt, soundsOn } from './crowdPart';
+import { nextBarAt } from './adaptive';
+import { crowdBeats, crowdParts, firstBarMs, joinsAt, soundsOn } from './crowdPart';
 
 describe('crowdParts', () => {
   const free = { handsFree: true, child: false };
@@ -63,4 +64,14 @@ it('people come in on a bar, and not at all when none is left', () => {
   expect(at).toBeGreaterThan(1000);
   expect(beats.find((b) => b.atMs === at)?.inBar).toBe(0);
   expect(joinsAt(beats, 1e9)).toBe(Infinity);
+});
+
+it('the backing comes in on the same bars as the people, pass after pass (run 472)', () => {
+  for (const song of SONGS) {
+    const barSec = (60 / 92) * song.beatsPerBar;
+    for (const beat of crowdBeats(song, 92, 3).filter((b) => b.inBar === 0)) {
+      const justBefore = beat.atMs / 1000 - 0.05;
+      expect(nextBarAt(justBefore, firstBarMs(song, 92) / 1000, barSec), song.id).toBeCloseTo(beat.atMs / 1000, 6);
+    }
+  }
 });

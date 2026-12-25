@@ -49,6 +49,14 @@ export interface CrowdBeat {
   readonly strong: boolean;
 }
 
+/**
+ * When a tune's bars begin, on its own clock: the first note is one beat in, and
+ * any pickup comes before the bar. The backing comes in on these (run 472).
+ */
+export function firstBarMs(song: Song, bpm: number): number {
+  return beatIntervalMs(bpm) * (1 + (song.pickupBeats ?? 0));
+}
+
 /** Every beat of a tune played `passes` times, on the same clock as `expandSong`. */
 export function crowdBeats(song: Song, bpm: number, passes: number): CrowdBeat[] {
   const interval = beatIntervalMs(bpm);

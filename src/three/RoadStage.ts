@@ -122,6 +122,7 @@ import {
   CROWD_AHEAD_SEC,
   type CrowdBeat,
   crowdBeats,
+  firstBarMs,
   type CrowdPart,
   crowdParts,
   hum,
@@ -517,6 +518,8 @@ export class RoadStage implements Stage {
   private beats: SongBeat[] = [];
   private tuneBpm = BASE_BPM;
   private tuneBeatsPerBar = 4;
+  /** When its first bar begins, on its own clock. */
+  private tuneFirstBarMs = 0;
   private buskEndMs = 0;
   /** Seconds a tap is still taken for a late note (see `finishBusk`). */
   private holdGuardSec = 0;
@@ -1545,6 +1548,7 @@ export class RoadStage implements Stage {
 
     this.tuneBpm = BASE_BPM * instrument.tempoFeel;
     this.tuneBeatsPerBar = song.beatsPerBar;
+    this.tuneFirstBarMs = firstBarMs(song, this.tuneBpm);
     this.tuneKey = song.key === undefined ? null : songKey(song);
     this.beats = expandSong(song, this.tuneBpm);
     this.performance = createPerformance();
@@ -1784,6 +1788,7 @@ export class RoadStage implements Stage {
     // other way about: the tune is the tune, and a bell plays it slowly.
     this.tuneBpm = BASE_BPM * instrument.tempoFeel;
     this.tuneBeatsPerBar = song.beatsPerBar;
+    this.tuneFirstBarMs = firstBarMs(song, this.tuneBpm);
     this.tuneKey = song.key === undefined ? null : songKey(song);
 
     const passLength = songDurationMs(song, this.tuneBpm);
@@ -2095,6 +2100,7 @@ export class RoadStage implements Stage {
 
     this.tuneBpm = BASE_BPM * instrument.tempoFeel;
     this.tuneBeatsPerBar = song.beatsPerBar;
+    this.tuneFirstBarMs = firstBarMs(song, this.tuneBpm);
     this.tuneKey = song.key === undefined ? null : songKey(song);
     this.playingId = song.id;
     this.walkTune = newWalkTune(song, this.tuneBpm);
@@ -3907,7 +3913,7 @@ export class RoadStage implements Stage {
       dayFraction: mix.dayFraction,
       nowSec: ctx.currentTime,
       barSec,
-      barAnchorSec: this.tuneAnchorSec,
+      barAnchorSec: this.tuneAnchorSec + this.tuneFirstBarMs / 1000,
     });
     this.adaptive = update.state;
 
