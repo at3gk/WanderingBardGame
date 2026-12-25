@@ -249,6 +249,29 @@ check(touches === 6, `six taps on the glass reach the game as six (${touches})`)
 console.log(`before: ${await app.run('bard.describe()')}`);
 const picture = await shot(app.run, 'android-walk.jpg');
 
+// Is everybody in the picture? (run 460) From run 432 to run 459 this app drew a
+// road with no bard, and before that no trees, and every check here passed. So
+// each is hidden for one still, and the picture has to change without it.
+const seen = await app.run(`(() => {
+  const { app, stage } = bard, el = app.renderer.domElement, gl = app.renderer.getContext();
+  const c = document.createElement('canvas'); c.width = 195; c.height = 433;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const still = () => { app.renderFrame(stage.scene, stage.camera); g.drawImage(el, 0, 0, 195, 433); return g.getImageData(0, 0, 195, 433).data; };
+  const without = (parts) => { const was = still(); parts.forEach((o) => (o.visible = false)); const now = still();
+    parts.forEach((o) => (o.visible = true)); let n = 0;
+    for (let i = 0; i < was.length; i += 4) if (Math.abs(was[i] - now[i]) + Math.abs(was[i + 1] - now[i + 1]) + Math.abs(was[i + 2] - now[i + 2]) > 24) n++;
+    return n; };
+  const planted = []; stage.scene.traverse((o) => { if (o.isInstancedMesh && o.visible) planted.push(o); });
+  const slot0 = app.renderer.info.programs.map((p) => {
+    const n = gl.getProgramParameter(p.program, gl.ACTIVE_ATTRIBUTES) ?? 0;
+    for (let i = 0; i < n; i++) { const { name } = gl.getActiveAttrib(p.program, i); if (gl.getAttribLocation(p.program, name) === 0) return name; }
+    return 'nothing'; });
+  return { bard: without([stage.bard.group]), planted: without(planted), meshes: planted.length, slot0: slot0.join(' '), glError: gl.getError() };
+})()`);
+console.log(JSON.stringify(seen));
+check(seen.bard > 200, `the bard is in the picture (${seen.bard} of 84435 points change without him)`);
+check(seen.planted > 200, `so are the trees and grass (${seen.planted} points)`);
+
 // --- interruptions (M6): each one for real, not faked in the page ----------
 const HOME = 3;
 const BACK = 4;
