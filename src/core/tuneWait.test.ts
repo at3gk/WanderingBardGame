@@ -104,4 +104,15 @@ describe('pickUp, after an interruption', () => {
     wait.pickUp(beats, 2);
     expect(wait.beat?.index).toBe(0);
   });
+
+  it('steps back to a note just gone past, when it was already waiting for the one after', () => {
+    // The bard stopped 40 ms after note 1, which could still be tapped: he waits for
+    // note 2. Leaving now must not let note 1 go by on the way back (run 473).
+    const wait = new TuneWait();
+    wait.begin(beats, 540);
+    expect(wait.beat?.index).toBe(2);
+    wait.pickUp(beats, 1);
+    expect(wait.beat?.index).toBe(1);
+    expect(wait.clock(5000)).toBe(500);
+  });
 });
