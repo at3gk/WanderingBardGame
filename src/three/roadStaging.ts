@@ -26,17 +26,14 @@
  * **negative**. So:
  *
  * - a listener at a **positive** bearing (the camera's own side) projects to
- *   the **left** of the frame, which is where the staff ribbon lives, and
+ *   the **left** of the frame, and
  * - a listener at a **negative** bearing projects to the **right**, into the
  *   half of the frame that has nothing in it.
  *
  * That is the whole of what was wrong before. The old slot list ran
  * `[-0.62, 0.72, -1.15, 1.25]` with the comment "left of the road first: that
  * is the side of the frame the camera's own offset leaves empty" — the
- * reasoning was right and the sign was not. Measured through the live camera
- * at 1600x900, the busking staff ribbon occupies x 0.128..0.406 and y
- * 0.341..0.691 of the frame, and the two positive slots put listeners at
- * x 0.16 and x 0.10 — inside it, with staff lines drawn across their faces.
+ * reasoning was right and the sign was not.
  *
  * The second failure is quieter and cost a whole listener: the bard himself
  * sits at x 0.60, and the projection is compressed enough that **every**
@@ -50,8 +47,6 @@
  * measured projection rather than by feel, so that every slot is
  *
  * - inside the frame with a margin,
- * - clear of the staff ribbon's screen share (the worst corner of the worst
- *   slot lands at x 0.47 and the ribbon ends at 0.406),
  * - clear of the bard's own column (x 0.57..0.64), and
  * - at a *different distance* from its neighbours, so the group has depth
  *   instead of being a chorus line.
@@ -82,9 +77,8 @@ export interface StagedSpot {
  * The screen positions in the table are the figure's feet, measured through
  * the live busking camera at 1600x900 with the rig posed and settled and the
  * jitter below applied — the numbers a shipped frame actually produced, not
- * the ones the centres would produce. The bard's own feet land at x 0.60 and
- * the staff ribbon ends at 0.406, which are the two things every row has to
- * clear.
+ * the ones the centres would produce. The bard's own feet land at x 0.60, which
+ * every row has to clear. The staff lies along the foot, under all of them.
  *
  * | # | bearing | radius | feet x | feet y | reads as                    |
  * | - | ------- | ------ | ------ | ------ | --------------------------- |
@@ -108,15 +102,12 @@ export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
 /**
  * The same four listeners on a screen held upright (tasks 337 and 336).
  *
- * On a tall screen the staff ribbon fills the frame left of the bard at chest
- * height, and no distance lifts a listener out of that band. The only open
- * ground is his right, so the whole crowd stands there. "One either side" is
- * the wide frame's rule; the portrait frame's left half belongs to the notes
- * the player is reading.
+ * The upright busk is shot from most of the way behind the bard, so "one either
+ * side" would put one of two listeners out at the frame's left edge. The whole
+ * crowd stands ahead of him and to his right instead.
  *
- * The portrait busk camera looks up the lane from most of the way behind him
- * (`CameraRig`, `busking.tall`), so these stand ahead of him rather than out
- * to his side, which also turns their faces to the player. The first two are
+ * Ahead of him rather than out to his side also turns their faces to the
+ * player (`CameraRig`, `busking.tall`). The first two are
  * side by side in front; the later two are a second and third rank, seen
  * between and over them. Live x on 390x844: 0.70, 0.91, 0.84, 0.79 (bard
  * 0.53). `buskFrame.test.ts` sweeps both tall viewports, eight road headings
@@ -134,7 +125,7 @@ export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
  * wider, 1 on a phone held upright), which table the busk stands its crowd
  * on. Chosen once, when the crowd gathers; a phone turned mid-busk keeps the
  * crowd where it stood. The threshold sits between a 4:3 tablet held sideways
- * (0.36, where the wide frame still has room left of the ribbon) and one held
+ * (0.36, where the wide frame still has room left of the bard) and one held
  * upright (0.88). Both tables are the same length, so a crowd's size never
  * depends on the device.
  */
@@ -151,7 +142,7 @@ export function buskListenerSlots(tallness: number): readonly StagedSpot[] {
  * radius drawn independently over a 1.8 m range, which meant a slot's screen
  * position varied by more than the gap between two slots — an arrangement
  * that is only true on average is not an arrangement. At these amounts the
- * worst corner of every slot is still clear of the ribbon, of the bard's
+ * worst corner of every slot is still clear of the bard's
  * column and of the frame edge; see `roadStaging.test.ts`, which sweeps them.
  */
 export const BUSK_SLOT_JITTER = { bearing: 0.07, radius: 0.25 } as const;
@@ -159,8 +150,8 @@ export const BUSK_SLOT_JITTER = { bearing: 0.07, radius: 0.25 } as const;
 /**
  * Half that on a tall screen, where the crowd shares the third of the frame
  * right of the bard and the full wander stands one listener in another. The
- * other way to part them is to turn the camera further into the crowd, which
- * costs the notes a quarter or more of their travel on screen (run 419).
+ * other way to part them is to turn the camera further into the crowd, and
+ * away from the bard.
  */
 export const BUSK_SLOT_JITTER_TALL = { bearing: 0.035, radius: 0.125 } as const;
 export function buskSlotJitter(tallness: number): { bearing: number; radius: number } {

@@ -1,15 +1,15 @@
 # STATE
 
-Run counter: **459**. Next first-time-player review: run **464**.
+Run counter: **460**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks). When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-458 are there;
+Under 15 KB (a test checks). When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-459 are there;
 search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1910 tests; about 1.14 MB of JS.
-- The rendering pipeline is finished and never measured on a real phone.
+  practice, festival, Book Two. 1893 tests; about 1.13 MB of JS.
+- The rendering pipeline is finished, never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
@@ -18,7 +18,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Next
 
-Run 460: M32, take out the old lane; then M31. M12 needs question 1 below.
+Run 461: M31, pages a child can read on a tablet; then M20. M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -35,7 +35,7 @@ PLAYTEST.md has every open question (Round 8). These change what gets built next
 Later, not yet:
 - Google Play and Apple developer accounts, a contact email, the price, and submit.
   Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
-- Any time: close two old pull requests, #446 and #409.
+- Any time: close old pull requests #446 and #409.
 
 ## Know before touching
 
@@ -63,8 +63,9 @@ Later, not yet:
 - One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
   level, barline at the left, notes from the right, always drawn over the world. Two layouts,
   and `core/frameShape.ts` says which: edge to edge under the bard, or on a frame wider than
-  1.2 a sheet along the foot between the corner marks. Tools must pass lane points through
-  `notes.laneToWorld`. The lane in the world never draws; its code is dead (M32).
+  1.2 a sheet along the foot between the corner marks. `placeStaff` stands it on
+  the frame each frame; the paper is rebuilt only when its shape changes. Tools must pass its
+  points through `notes.laneToWorld`.
 - Portrait is a different shot, not a narrower one. A mood without its own
   `tall` entry in `CameraRig.ts` has its `side` halved, which has broken the
   camp, meetings and the busk in turn.
@@ -241,6 +242,6 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 459** (2026-12-25, area: store). **M27: privacy, in the app.** The songbook's last row
-opens the policy on the same page: scrolled by a thumb or "Read on", and Back returns to the row.
-One copy of the words, `public/privacy.html`, read by `core/privacyWords.ts`; no link can be followed.
+**Run 460** (2026-12-25, area: performance). **M32: the old lane is out.** `SongNotes.ts` lost 1,400
+lines, and with them its rules in the crowd, camera, tests and tools. The staff's pixels are
+unchanged on five screens. JS is 3.5 KB smaller zipped. Kept: the tall crowd table.

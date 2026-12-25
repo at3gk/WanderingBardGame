@@ -7,12 +7,9 @@
  * So this drives the real `CameraRig` into the real mood, settles it, and
  * projects each staged figure through the real projection matrix.
  *
- * The two screen constants below are measurements off the live game, taken
+ * The screen constant below is a measurement off the live game, taken
  * with `tools/staging-probe.mjs` at the poses `tools/postcard.mjs` shoots
- * (`05-golden-busk`, s = 940, and `06-dusk-encounter`, s = 1120). Nothing in
- * this file can measure the staff ribbon itself — it is drawn from a live
- * tune's schedule — so its screen box is pinned here as data, and the probe
- * is what re-measures it if the notation ever moves.
+ * (`05-golden-busk`, s = 940, and `06-dusk-encounter`, s = 1120).
  */
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
@@ -31,12 +28,6 @@ import {
 
 /** The shot every busk framing decision in this project has been judged on. */
 const VIEWPORT = { width: 1600, height: 900 };
-
-/**
- * The staff ribbon's share of the busking frame, measured through the live
- * camera. Anything landing inside this has notation drawn across it.
- */
-const STAFF_BOX = { x0: 0.128, x1: 0.406, y0: 0.341, y1: 0.691 };
 
 /** Half the width of the bard's own column in the frame, measured. */
 const BARD_COLUMN_HALF = 0.055;
@@ -109,22 +100,6 @@ describe('the busk crowd, through the busking camera', () => {
           expect(chest.x).toBeLessThan(0.95);
           expect(head.y).toBeGreaterThan(0.05);
           expect(feet.y).toBeLessThan(0.95);
-        }
-      }
-    }
-  });
-
-  it('keeps every listener clear of the staff ribbon', () => {
-    // Stated as "right of the ribbon" rather than "outside its box": the
-    // ribbon runs up the road into the distance, so a figure level with it
-    // vertically is the normal case and the horizontal clearance is the only
-    // one worth having.
-    for (const heading of HEADINGS) {
-      const camera = settled('busking', heading);
-      for (const slot of BUSK_LISTENER_SLOTS) {
-        for (const spot of corners(slot)) {
-          const chest = screen(camera, heading, spot, 0.85);
-          expect(chest.x).toBeGreaterThan(STAFF_BOX.x1 + 0.02);
         }
       }
     }

@@ -1,155 +1,46 @@
 /**
- * The staff as a **lane in the world**: a ribbon of parchment floating over
- * the road ahead, carrying real notation toward a barline at the bard.
+ * The staff: a sheet of paper laid flat to the glass, with the notes coming
+ * from the right toward a barline on the left, the way music is read.
  *
- * This is the picture the whole game is for, so it is worth saying exactly
- * what it is, what it refuses to be, and — because this file has changed
- * shape twice — what was tried before and why the third answer is different
- * from the first.
+ * It lives in the camera's own space, so it is level and still whatever the
+ * camera does, and it is always drawn over the world. `flatStaff` says where
+ * it lies on a frame; everything else here is placed against its answer.
  *
- * --- the three shapes, and what each one got wrong ----------------------
- *
- * **One: five ribbons laid down the road.** The staff ran from the bard to a
- * vanishing point and the notes came at you. The instinct was right and the
- * drawing was wrong: five near-parallel lines converging over a landscape are
- * not read as a stave, they are read as **cable**. The eye has a very old
- * rule that says parallel lines shrinking toward a vanishing point are a long
- * thing going away, and no amount of tinting or fading talks it out of that —
- * a fainter wire is still a wire. The lines had nothing *between* them. They
- * were five wires in clear air, and clear air is what made them wires.
- *
- * **Two: a limewashed plank on two legs at the roadside.** Standing the stave
- * up face-on fixed the cabling and bought a great deal besides — the ink
- * became a surface with light on it, the world could pass in front of it, and
- * pitch became exactly readable. What it cost was the arrival. Notes crossed
- * the frame sideways, the plank had to be as wide as the run, and a board
- * wide enough to hold a bar of quavers is a **billboard**: measured on the
- * shipped build it took 29 per cent of the width and 33 per cent of the
- * height of every walking frame, parked just left of the point the road runs
- * to. Six successive critiques called it the composition's biggest problem
- * and the file's own answer each time was that the arithmetic would not let
- * it be smaller. The arithmetic was right. The shape was wrong.
- *
- * **Three, this one: a lane.** The staff runs *away up the road* again, and
- * the notes come at you again — but it is a **ribbon**, not five wires.
- * Between the rules there is paper: a translucent parchment veil that carries
- * them. That single difference is what shape one was missing. A surface
- * receding into the distance is read as a surface receding into the distance;
- * it is only the *lines on their own* that turn into cable. And because the
- * ribbon is a veil rather than a plank, the land reads through it, the road's
- * vanishing point is never occluded, and its far end can simply dissolve into
- * the air instead of converging to a point.
- *
- * --- what holds it up ---------------------------------------------------
- *
- * - **Pitch stays vertical and unforeshortened.** The ribbon is a *vertical*
- *   surface: its cross-section is the staff and distance along it is time. A
- *   receding vertical plane compresses along its length and not across its
- *   height, so the five rules stay five rules at their true spacing and a
- *   note head is on the line it is on. The one axis a child reads is the one
- *   axis perspective does not touch.
- * - **The letters do not foreshorten either, because they are billboards.**
- *   This is the fact that makes the whole shape viable and it took a while to
- *   see: the glyphs face the camera whatever the ribbon does, so the ribbon
- *   may lie at any angle it likes without the notation becoming a smear.
- *   Only *size* costs anything at distance, and size is a number this file
- *   can choose.
- * - **It fans away from the road, not along it.** A ribbon exactly parallel
- *   to the road would be seen edge-on from a camera standing on the road. It
- *   leaves the barline at about forty degrees off the road and straightens as
- *   it goes, so the near stretch — the stretch a player is actually reading —
- *   is turned toward the eye, and the far stretch lies down along the
- *   perspective and reads as depth. Its own vanishing point is well to the
- *   left of the road's, which is what keeps the road running clear past it.
- * - **Both ends dissolve, and so do the top and bottom.** There is no
- *   silhouette anywhere on this object: the paper's opacity falls to nothing
- *   at the far end, just past the barline at the near end, and over a couple
- *   of steps above and below whatever the tune is actually using. A thing
- *   with no hard edge cannot read as signage — and the dissolve has to be
- *   genuinely gradual, because a short one is a dark *band*, and a dark band
- *   parallel to the staff is a sixth rule (see `PAPER_FADE_STEPS` for the
- *   round that proved it). It also means the board's old margin problem — a
- *   fixed reserve of blank plank sized for the highest and lowest notes in
- *   the whole songbook — is gone: the paper is only *there* where the tune on
- *   the road right now needs it. See `paperEdges`.
- * - **The ink is more opaque than the paper.** A veil at forty per cent that
- *   ruled its staff at forty per cent would lose the staff over a bright sky,
- *   which is exactly how shape zero (a translucent card) died. Ink on tracing
- *   paper is not translucent: the rules and the barline carry their own, much
- *   higher opacity, so the pitch scaffold holds against anything behind it
- *   while the paper stays a veil.
- * - **The ink is geometry, not a texture.** Each rule and the barline are
- *   their own narrow bands of dark vertex colour with a shoulder either side,
- *   so they are exactly crisp at any range — the transition is a gradient in
- *   world units rather than in texels. And they are dead straight: rows of a
- *   ruled surface at constant world height. The plank's rules used to acquire
- *   a hand-drawn waver at high pixel ratios, which read as damage; that was
- *   never geometry, it was the painterly material's band-edge noise flipping
- *   across a face with one normal, and this surface does not run that
- *   material.
+ * Four shapes came before it, all of them standing in the world: wires down
+ * the road, a plank at the roadside, a ribbon running up the road, and that
+ * ribbon on wide screens only. Each made the player read a staff in
+ * perspective, and on a phone the lines came out bent and the heads on top of
+ * each other (runs 427 and 458). The last of that code went in run 460; git has it.
  *
  * The notation is real and stays real. A glyph sits at its **true staff
  * step** (`core/notation.ts` owns that mapping and this file does not
  * second-guess it), wears its own stem direction by the engraving rule, gets
  * a ledger line when it needs one, and carries its letter name in the head.
- * That predates all three shapes and outranks anything decorative here: if a
- * choice would make a note prettier and wrong, the note stays right.
+ * If a choice would make a note prettier and wrong, the note stays right.
  *
- * How the notes draw, and why:
+ * How it draws, and why:
  *
+ * - **The ink is geometry, not a texture.** Each rule and the barline are
+ *   their own narrow bands of dark vertex colour with a shoulder either side,
+ *   so they are crisp at any size.
  * - **One glyph atlas, generated on a canvas at construction.** Seven letters
- *   times stem-up/stem-down times with/without a ledger, plus a rest. No font
- *   file is fetched — the bundle budget is 5 MB for the whole game and a
- *   webfont for twenty-nine glyphs is a poor way to spend any of it — so the
- *   letters are drawn with whatever serif the device has.
+ *   times stem-up/stem-down times with/without a ledger, plus a rest and the
+ *   accidentals. No font file is fetched.
  * - **Two channels, not two textures.** The glyph body is drawn into alpha
- *   and the letter into green, so one sample gives both a coverage mask and a
- *   letter mask. The body is tinted by the instrument and the letter is
- *   cream, which is the one colour DESIGN.md reserves for notation.
- * - **Instanced quads billboarded in view space,** the same trick
- *   `fx/Particles.ts` uses. A dozen notes could be a dozen sprites, but the
- *   burst that follows a hit is a hundred and something, and having one
- *   mechanism for both means one thing to get right.
- * - **The imminent note is the boldest thing on the ribbon.** A note is born
- *   small and faint at the far end, is fully readable for the whole of its
- *   last 1500 ms, and swells to full ink and its largest size exactly at the
- *   barline — see `glyphEnvelope`. The wave-2 critique found the opposite
- *   shipped: mid-flight notes at full strength while the one to tap NOW was
- *   already dissolving, because the fade toward "gone by" started at the hit
- *   moment itself. Urgency must run the same direction as time.
- * - **Lit by the ribbon they are printed on.** Neither the ribbon nor the
- *   glyphs can run `painterly.ts`'s material — the glyphs need an atlas it
- *   has no sampler for, and the ribbon needs per-vertex opacity it has no
- *   attribute for — so the world's own lighting model is evaluated on the CPU
+ *   and the letter into green. The body is tinted by the instrument and the
+ *   letter is cream, which is the one colour DESIGN.md reserves for notation.
+ * - **The imminent note is the boldest thing on the staff.** See `flatEnvelope`.
+ * - **Lit by the world.** Neither the paper nor the glyphs can run
+ *   `painterly.ts`'s material, so its lighting model is evaluated on the CPU
  *   from the scene's shared uniforms, with the shader's own constants read
- *   out of the shader source rather than copied (see `painterlyConstant`),
- *   and handed to both. That keeps a note head at a fixed ratio below the
- *   paper it sits on, which is what holds it legible from noon to dusk
- *   without anyone tuning a second set of colours. What is given up against
- *   the plank, honestly: the world's per-fragment grain, its fresnel rim and
- *   its distance fog. At the five to eleven metres this lane occupies the fog
- *   is arithmetically nothing, a veil has no silhouette for a rim to find,
- *   and the paper carries its own tooth. What is *kept* is everything that
- *   moves with the day — sun colour, sky, bounce, exposure — plus the
- *   foreground value tier, which is now evaluated **per fragment at each
- *   point's own depth** rather than once for the whole object. A lane six
- *   metres long spans enough depth for that to matter, and it is the one
- *   place this arrangement is strictly better than running the shared
- *   material.
- *
- * **Four, what is drawn today: not in the world at all** (run 427 on a phone
- * held upright, run 458 everywhere). In a tall frame the receding lane came
- * out 65 px wide with bent rules and heads on top of each other. In a wide one
- * it was no better, only less noticed: 62 px of run on a phone held sideways,
- * 116 on a desktop. The staff is laid flat to the glass
- * instead, level under the bard, with the barline on the left and the notes
- * coming from the right, the way music is read. See `flatStaff`. The lane's
- * code only runs before a camera is known; ROADMAP M32 takes it out.
+ *   out of the shader source (see `painterlyConstant`), and handed to both.
+ *   A head keeps a fixed ratio to its paper, which holds it legible from noon
+ *   to dusk without a second set of colours.
  *
  * Nothing here flashes and nothing shakes. A hit blooms and scatters in the
  * instrument's colour along its own `noteMotion`; a miss softens toward paper
  * and fades. There is no red anywhere in this file, and there is not going to
- * be — missing a note in this game costs a little warmth and nothing else,
+ * be: missing a note in this game costs a little warmth and nothing else,
  * and the visuals are not allowed to say otherwise.
  */
 
@@ -159,7 +50,6 @@ import {
   BufferGeometry,
   CanvasTexture,
   Color,
-  DoubleSide,
   DynamicDrawUsage,
   Group,
   InstancedBufferAttribute,
@@ -169,7 +59,6 @@ import {
   Object3D,
   PerspectiveCamera,
   ShaderMaterial,
-  Vector2,
   Vector3,
   type IUniform,
 } from 'three';
@@ -198,28 +87,16 @@ import {
   createPainterlyMaterial,
   type PainterlyGlobals,
 } from '../painterly';
-import { NOTATION_CHUNK, NOTATION_LAYER, notationUniforms } from '../render/notationPass';
+import { NOTATION_LAYER } from '../render/notationPass';
 
 /** What `currentLabelStyle()` answers — named here so the glyph code below reads. */
 type LabelStyle = ReturnType<typeof currentLabelStyle>;
 
 /**
  * One diatonic step, in metres. Two steps make a staff space, so the printed
- * staff (E4 to F5) is eight steps — just under a metre.
- *
- * Down from the plank's 0.12, and the reason is the shape rather than taste.
- * A receding lane compresses along its length and not across its height, so
- * the ribbon's screen *width* is a fraction of its arc while its height is the
- * whole staff — and at 0.12 that came out as a wedge taller than it was long,
- * which is a panel, not a lane. Measured on the desktop walking frame: 296 px
- * of staff over 224 px of visible run. Bringing the staff down turns that the
- * right way up.
- *
- * The floor on it is set by the letter rather than by the lines: below about
- * 0.07 the letter inside a note head stops being legible on a phone, and the
- * letter is the scaffold the pedagogy rests on. This is not that floor and it
- * is not allowed to become it — see `NOTATION_REFERENCE_PX`, which is what
- * holds a letter legible on a small screen instead of this constant.
+ * staff (E4 to F5) is eight steps. `flatStaff` picks the depth at which a step
+ * covers the wanted share of the screen, so this is only the unit the rest of
+ * the file is sized in.
  */
 const STEP_M = 0.082;
 
@@ -230,291 +107,8 @@ const LINE_STEPS = [2, 4, 6, 8, 10];
 const MIDDLE_STEP = 6;
 
 /**
- * Height of the middle line above the road, in metres.
- *
- * The lane floats: it is not standing on anything, so this is a clearance as
- * much as a composition choice (the base height is taken as the *highest*
- * road point the lane spans, see `samplePath`, so a lane crossing a crest
- * floats over the crest rather than through it).
- *
- * It is also just under the busking camera's own eye line, which is what
- * makes the lane read as receding *away and slightly down* toward the horizon
- * rather than as a banner hung overhead.
- *
- * 1.05 to 1.17, and the reason is the wave-3 panel's sixth line — the one
- * that came back at the BOTTOM after the top boundary was fixed. Pixel-scan
- * plus ablation settled its identity: the ribbon's geometry carries exactly
- * five ink bands (hide the ribbon and the stroke is still there, same row,
- * same darkness — it is the road's dark wheel-rut), but at 1.05 the paper's
- * translucent bottom margin reached down far enough that the rut showed
- * *through* it. A dark stroke wrapped in pale ruled paper IS a rule, whatever
- * drew it. Raising the lane 12 cm lifts the margin's frame clear of the rut
- * band, so the rut reads as road below the staff rather than as a line on
- * it. `songNotes.test.ts` pins the bottom edge's clearance over the road so
- * nobody trades this back for composition.
- */
-const LANE_LIFT_M = 1.17;
-
-/**
- * Where the barline stands, in metres along the road ahead of the bard.
- *
- * Small and positive. Zero would put the hit moment exactly on the bard's own
- * body and a note would arrive *inside* him; much more than this and "when it
- * reaches the bard" stops being true. Six tenths of a metre puts the arriving
- * note at his leading shoulder.
- */
-const LANE_NEAR_M = 0.6;
-
-/**
- * How far ahead the far end of the lane sits, measured along the road from
- * the barline.
- *
- * This and `SIDE_*` below are the shape of the lane, and they were chosen
- * against one number that is easy to get wrong: **how fast a note crosses the
- * screen as it arrives**. The plank ran 1.83 m of screen-parallel travel in
- * `TRAVEL_TIME_MS`, which at its depth was about 11 per cent of the frame's
- * width per second — sedate, and part of why the board felt like a chart. A
- * lane long enough to read as real distance travels much further in the same
- * time, and *all* of that speed lands on the screen if the lane is turned
- * face-on. A first sizing at 7.5 m of arc leaving the barline at 55 degrees
- * came out at 51 per cent of the frame per second, which is a note flicking
- * past rather than arriving.
- *
- * So the lane is sized from the arrival backwards: 6.63 m of arc over 1800 ms,
- * leaving the barline at 29.9 degrees off the road, which puts the
- * screen-parallel speed at the barline at about 25 per cent of the frame per
- * second — twice the plank's, which the arrival wants, and slow enough to aim
- * at.
- *
- * It is scaled down on a narrow screen as well, and that is not a refinement:
- * see `LENGTH_SHARE_MIN`.
- */
-const LANE_LENGTH_M = 6.4;
-
-/**
- * How far the lane sits to the road's left, at the barline and at the far
- * end, in metres.
- *
- * Left, and not by taste: the bard stands right of centre in every framing
- * this game uses, so the left of the frame is where the road runs away and
- * there is least going on. The near offset has to clear the bard's own
- * silhouette (he is about 0.45 m across at the shoulder) with room for a note
- * head; the far offset is what turns the lane away from the road's vanishing
- * point, and it is the number that stops this being a strip stuck over the
- * road's own perspective.
- */
-const SIDE_NEAR_M = 1.5;
-const SIDE_FAR_M = 2.95;
-
-/**
- * How the sideways offset grows along the lane.
- *
- * `1 - (1 - t)^SIDE_EASE_Q` blended with a little straight `t`. The blend is
- * what sets the two angles that matter: the exponent gives the barline its
- * turn toward the camera (steep slope at t=0, so the lane leaves sideways and
- * a note visibly *crosses* the barline rather than merely growing), and the
- * linear term keeps the far end from flattening to exactly road-parallel,
- * where it would be edge-on and invisible.
- */
-const SIDE_EASE_Q = 3.2;
-const SIDE_EASE_LINEAR = 0.3;
-
-/**
- * How much of the sideways fan a screen actually gets, against its aspect.
- *
- * The fan is what makes the lane readable, and it is also what pushes the far
- * end toward the left edge of the frame. A wide screen has room for it; a
- * phone held upright does not — measured, the full fan puts the far end
- * roughly 4.8 m to the left of the road at a depth where a portrait frame is
- * only 4.7 m wide, so the last third of the lane would be off the picture.
- *
- * On a tall frame the lane instead runs nearly straight up the road, which is
- * the right answer for that shape twice over: there is no width to spend, and
- * the middle of a portrait frame is the dead zone every critique of this game
- * has named. A lane going away up it is exactly what that space wants.
- *
- * The near offset keeps most of its own value at every aspect — it is not
- * composition, it is clearance from the bard — so the two ends are scaled
- * separately.
- */
-const FAN_ASPECT_LO = 0.75;
-const FAN_ASPECT_HI = 1.72;
-const FAN_MIN = 0.34;
-const FAN_MAX = 1.06;
-/** How much of the fan the *near* offset gives up on a narrow screen. */
-const NEAR_FAN_FLOOR = 0.4;
-
-/**
- * How much of the lane's sideways *spread* survives a narrow screen — which
- * is a different question from how far out it starts, and conflating the two
- * cost a round.
- *
- * The first version scaled both ends by the same fan, and on a portrait phone
- * that was very nearly fatal: the near offset kept most of its value through
- * `NEAR_FAN_FLOOR` while the far one was scaled to a third, so the two ends
- * ended up within ten centimetres of each other and the lane came out at
- * three and a half degrees off the road. Three and a half degrees, from a
- * camera standing on the road, is edge-on. Measured, it drew 5.6 per cent of
- * the frame wide — on screen, and useless.
- *
- * The spread is what the angle is made of, so it gets its own floor and a
- * generous one. Whether it *fits* is not this constant's problem: `fitShare`
- * projects the result and closes it if it does not.
- */
-const SPREAD_FLOOR = 0.45;
-
-/**
- * How much clear frame the lane keeps between itself and the left edge, in
- * normalised device coordinates — so 0.22 is eleven per cent of the frame's
- * width.
- *
- * The fan above is an *open-loop* answer to a narrow screen: it knows the
- * aspect ratio and guesses how much sideways room that buys. It is not enough
- * on its own, and this project has now paid for that. `CameraRig` owns where
- * the camera stands and how wide it opens, and it moves — during this very
- * piece of work the rig gained a new sideways floor on portrait and the lane
- * went off the left edge of the frame with it. Two constants that had to
- * agree, in two files, with no arithmetic between them, which is the single
- * commonest bug in this codebase's history.
- *
- * So the fan is *closed-loop* as well: the lane's own two ends are projected
- * through whatever camera is actually drawing this frame, and if either has
- * run past this margin the whole fan is scaled back until it has not. That
- * makes the lane correct on a camera nobody has built yet, which is the only
- * kind of correct worth having here. See `fitShare`.
- *
- * The margin is sized on the note, not on the paper: a head at the barline is
- * about nine per cent of a portrait frame's width, so half of one is four and
- * a half, and the rest is the room a letter needs not to sit against a bezel.
- */
-const LANE_EDGE_MARGIN = 0.22;
-
-/**
- * How much of the lane's length a screen gets, against its aspect.
- *
- * The fan and the fit check between them keep the lane inside the frame, but
- * there is a shape of screen they cannot both satisfy: a phone held upright.
- * Measured on 390x844, the road point seven metres ahead already projects
- * within a few per cent of the left edge — the frame is that narrow — so
- * there is no fan at all that puts a lane out there on the picture, and the
- * fit check answers the only way it can, by closing the fan until the lane is
- * lying along the road and edge-on. It came back 5.6 per cent of the frame
- * wide: on screen, and useless.
- *
- * The right answer, which `FIT_FLOOR`'s own comment names, is a shorter lane
- * rather than a flatter one. A short lane reaches less far ahead, so its far
- * end has not yet swung out toward the edge, and the fan survives. It also
- * suits the screen: a portrait frame has no width to spend on distance.
- */
-const LENGTH_SHARE_MIN = 0.62;
-
-/**
- * The closed-loop visible-length governor, and why the open-loop share above
- * stopped being enough.
- *
- * `LENGTH_SHARE_MIN` knows the aspect ratio and nothing else. The wave-3
- * panel photographed what it cannot see: on 390x844 the ROAD ITSELF curves
- * out of the frame a few metres ahead, so the lane following it was born
- * against the bezel — closing the fan cannot fix a road that has left the
- * picture. And on the walking framings the road bends the other way, so the
- * lane's far stretch FOLDED BACK over itself on screen: measured, two notes
- * a full flight apart sat thirty pixels from each other, which is the
- * "adjacent notes blob" and the "far third is illegible" complaint in one
- * mechanism. Both are properties of this frame's camera against this frame's
- * road, so the answer has to be closed-loop, like `fitShare`.
- *
- * Each frame the projected path is walked outward from the barline and the
- * lane keeps only the stretch that is worth drawing: it stops where a
- * glyph-padded point would cross `LANE_EDGE_MARGIN`, where the screen
- * direction reverses (the fold), or where a metre of arc is worth fewer than
- * `VISIBLE_PX_PER_M` pixels — the compression at which notes stack into a
- * blob and nothing out there can be read anyway. Shrink is a step per frame;
- * growth waits `GROW_HOLD_FRAMES` of comfortable clearance, because a lane
- * that breathes while a child reads it is worse than a short one.
- *
- * The hard floor is the notation's own: at 0.4 of the full length the
- * songbook's tightest pair of heads still clears by the margin
- * `narrowGapAtWhichHeadsTouchMs` pins. The floor may not go below what that
- * test can prove.
- *
- * The loop's two speeds are asymmetric on purpose. A violation is cut a step
- * a frame, because a note against the bezel is a live fault; growth waits
- * `GROW_HOLD_FRAMES` of legality per step, and legality is asked of a
- * one-step EXTENSION of the path rather than of the current end — on some
- * framings the projection flattens so much toward the far end that a comfort
- * band read off the end itself either never clears (the lane stays trapped
- * wherever the camera's settling swing cut it, measured on the busk framing)
- * or clears everywhere (the lane saws). The extension is held to the cut
- * thresholds plus `GROW_MARGIN_NDC` of clearance, which leaves a thin stable
- * band between "grow" and "cut" for the equilibrium to rest in.
- */
-const LENGTH_SHARE_HARD_MIN = 0.4;
-const VISIBLE_PX_PER_M = 8;
-const GROW_HOLD_FRAMES = 6;
-const GROW_MARGIN_NDC = 0.004;
-
-/**
- * The screen width the notation's world size was chosen against, in CSS
- * pixels, and how much bigger it is allowed to be drawn on a smaller one.
- *
- * The lane lives in world metres, so a note's size on screen is its metres
- * over the frame's metres times the frame's pixels — and that last term is
- * the one nothing else in this file can see. Two screens with the same aspect
- * and the same field of view draw the same note at 44 px and at 19 px, and
- * only one of those is a legible letter. The plank this replaced had the same
- * problem and answered it with a floor on its own scale; this is that floor,
- * stated in the units the problem is actually in.
- *
- * The exponent is what keeps it from overcorrecting. A straight ratio would
- * draw the notation more than four times world size on a portrait phone,
- * which is a staff that fills the picture; at 0.6 a phone gets about a half
- * again, which is the difference between a nine-pixel letter and a fourteen.
- * The viewport is read off the renderer at draw time — see `onBeforeRender` —
- * rather than from `window`, because a canvas is not the window and this file
- * has no business knowing about one.
- */
-const NOTATION_REFERENCE_PX = 1600;
-const NOTATION_SCALE_MAX = 1.3;
-const NOTATION_SCALE_FALLOFF = 0.6;
-
-/**
- * The most the fit check is allowed to close the fan.
- *
- * A floor rather than nothing, because the failure it prevents is worse than
- * the one it allows: a fan scaled to near zero is a lane lying exactly along
- * the road, which from a camera standing on the road is exactly edge-on, and
- * an edge-on staff is no staff at all. If a screen is ever narrow enough that
- * this floor still puts the lane off the edge, the right answer is a shorter
- * lane, not a flatter one.
- */
-const FIT_FLOOR = 0.3;
-
-/**
- * How far the paper runs *past* the barline, toward the camera, in metres of
- * arc.
- *
- * A note that has gone by drifts to `PAST_DRIFT_M` and comes to rest carrying
- * a head half `HEAD_RX` of a cell wide — 0.147 m through `glyphWorldSize` —
- * so its outer edge reaches 0.397 m. The paper reaches 0.46 and then fades,
- * which is what keeps a gone-by note *on* the staff it belongs to. A critique
- * once measured this exact thing falling off the plank's left edge and had to
- * retract it; the margin is small enough that the next person to shorten this
- * would ship the fault for real.
- */
-const TAIL_M = 0.46;
-
-/**
- * How far a note drifts past the barline before it comes to rest.
- *
- * It has to be a small number and there has to be a number at all. The first
- * version simply kept the note travelling at its own speed once the beat had
- * gone, which is what a scrolling 2D chart does and which was catastrophic
- * when the run pointed at the camera: within half a second the glyph had
- * passed the bard, then the camera, and a missed note filled the screen. That
- * failure is the reason a lane needs this more than a face-on board did — the
- * tangent at the barline still carries a component straight at the eye — and
- * it is why the drift is a bounded exponential toward a stop rather than a
- * velocity.
+ * How far a note drifts past the barline before it comes to rest. A bounded
+ * drift rather than a speed: a gone-by note must stop short of the clef.
  */
 const PAST_DRIFT_M = 0.25;
 
@@ -545,60 +139,12 @@ const RING_M = 0.95;
 const RING_PERIOD_SEC = 1.5;
 
 /**
- * The approach envelope: how a travelling note's ink and size run over its
- * flight. See `glyphEnvelope`, which is the only consumer, and the test that
- * pins its shape.
- *
- * This is the third shape of this envelope, and the second was rewritten on
- * a measurement rather than a taste (task 184, `tools/headgap.mjs`). The
- * second shape saturated scale to full at a sixth of the flight and rode a
- * 0.74 cruise ink from there — "full readable presence for the last 1500 ms",
- * the portrait critique's demand, taken literally in NOMINAL units. But the
- * eye reads PROJECTED units, and the lane's perspective compresses the far
- * arc to a fraction of its nominal spacing: full-size, fully-lit heads
- * carried through that compression measured as geometrically overlapping
- * pairs on every viewport (worst ratio 0.34 of the separation two heads
- * need), which five wave-7 frames called "fused brown blobs". The old
- * promise was never delivered anyway — a nominal 0.95 scale at the far end
- * projects far too small to read a letter in — so the ink it spent there
- * bought nothing but fusion. Same lesson as the laneSpan claim it fell with:
- * measure the space the eye is in.
- *
- * The honest shape: **a note grows for its whole approach.** Scale climbs
- * continuously from `SPAWN_SCALE` to full across the flight
- * (`SCALE_GROWTH_END`), so nominal growth runs *with* projection growth
- * instead of finishing before projection has started magnifying — the far
- * lane carries small heads through the compressed stretch, and a head is
- * full-size only where projection can show it. Ink arrives over
- * `INK_BORN_SHARE` of the flight and cruises at `CRUISE_INK`, low enough
- * that two notes a close musical interval apart sit on visibly different
- * rungs of the ink ramp — the nearer of two equal marks is bigger and
- * bolder, always, which is also what keeps a newcomer from ghosting its
- * same-pitch neighbour (the wave-2 duplicate).
- *
- * What is deliberately kept from the second shape: the urgency ramp. From
- * `URGENCY_START` to `URGENCY_END` of the flight the ink climbs to full and
- * the glyph swells a seventh past its grown size, so the note at the barline
- * is unmistakably the highest-contrast, largest mark on the ribbon at the
- * moment it asks to be tapped — urgency runs the same direction as time, and
- * the wave-2 inversion (imminent note dissolving while mid-flight notes ride
- * at full strength) stays answered: mid-flight notes now ride *lower* than
- * before, never higher.
- *
- * The readability contract this leaves, tiered the way the eye meets it: at
- * 1000 ms out a note is legible and climbing (ink past half, scale past 0.7
- * nominal — which projection is by then magnifying); at 600 ms out it is
- * plainly readable (ink past 0.7, scale past 0.85); through the
- * scaffold's answer window (the 350 ms letter reveal, `core/scaffold.ts`) it
- * is at near-full presence. The test pins those tiers instead of the old
- * nominal-space blanket.
+ * The end of a note's flight, as shares of it: between these two the ink
+ * climbs to full and the glyph swells to `ARRIVAL_SWELL`, so the note at the
+ * barline is always the boldest mark on the staff. See `flatEnvelope`.
  */
-const INK_BORN_SHARE = 0.35;
-const SCALE_GROWTH_END = 0.95;
 const URGENCY_START = 0.45;
 const URGENCY_END = 0.95;
-const CRUISE_INK = 0.55;
-const SPAWN_SCALE = 0.5;
 const ARRIVAL_SWELL = 1.14;
 
 /** Instances reserved for glyphs. A bar of eighths at this travel time needs ten. */
@@ -607,14 +153,8 @@ const MAX_GLYPHS = 28;
 // --- Book Two: the key signature on the paper (task 165) -------------------
 //
 // A keyed song's staff carries its signature the way a printed line does:
-// the accidentals at their fixed staff positions, horizontally staggered in
-// the order they enter the key. On this ribbon the signature sits PAST the
-// barline, on the player's side — past where a gone-by note comes to rest
-// (PAST_DRIFT_M + a head's half-width reaches ~0.40 m) — because that end of
-// the paper is where the eye lives, and the far end, where a written line's
-// signature would be, is at the ribbon's vanishing distance. The paper's
-// tail extends to carry it (SIGNATURE_TAIL_M replaces TAIL_M while a key is
-// set), so the signature stands on paper, not on air.
+// the accidentals at their fixed staff positions, staggered in the order they
+// enter the key, between the clef and the place a gone-by note comes to rest.
 
 /** The most accidentals a supported signature carries (±4 — see notation.ts). */
 const SIGNATURE_MAX = 4;
@@ -623,12 +163,6 @@ const TOTAL_GLYPHS = MAX_GLYPHS + SIGNATURE_MAX;
 const SHARP_CELL = 29;
 const FLAT_CELL = 30;
 const NATURAL_CELL = 31;
-/** Arc of the signature's first mark, metres past the barline (negative = player side). */
-const SIGNATURE_ARC_M = -0.66;
-/** Horizontal stagger between the signature's marks, in metres of arc. */
-const SIGNATURE_STAGGER_M = 0.11;
-/** Paper tail while a signature is on the page. */
-const SIGNATURE_TAIL_M = 1.14;
 const SIGNATURE_SCALE = 0.72;
 
 /**
@@ -648,7 +182,7 @@ export function signatureGlyphs(key: KeySignature | null): Array<{ cell: number;
  * the letters.
  *
  * It is the lightest albedo in this file and it is still only an albedo —
- * what it actually renders at is whatever the sky is giving the lane that
+ * what it actually renders at is whatever the sky is giving the staff that
  * hour. Nothing else in this file is allowed near it: `PAPER` below is
  * deliberately a duller, greyer, cooler thing than cream, because the paper
  * is furniture and DESIGN.md's rule is that furniture may not borrow the
@@ -740,7 +274,7 @@ const BAR_HALF_STEPS = 0.17;
  * one thing a shoulder is for: a hard edge on a near-horizontal line at this
  * range aliases into a dotted line, and a dotted staff line is worse than a
  * soft one. Written in steps rather than in metres so it keeps its proportion
- * to the rule at every distance the lane is read from.
+ * to the rule.
  */
 const INK_SOFT_STEPS = 0.05;
 
@@ -776,33 +310,11 @@ const INK_SOFT_STEPS = 0.05;
 const PAPER = 0xdcdcd6;
 
 /**
- * Opacity of the paper and of the ink (these are plain alphas — the shader
- * writes `vec4(color, vAlpha)` — and the old comment here claimed the
- * inverse, which is how the next paragraph's fault survived three waves).
- *
- * Paper 0.78 → 0.62 (run 86). At 0.78 the "veil" was three-quarters opaque:
- * a grey-white surface, two staff-heights tall with its designed margins,
- * standing over a dark dawn road — and wave 10 read it under three lenses
- * as "a broad translucent white-grey slab with no edge, no caster... a
- * shader artifact, not a shape" (01/02/10). The slab is the paper's own
- * saliency, not its geometry: the extent is the margin system doing its
- * anti-signage job, so the honest knob is opacity. 0.62 keeps the veil's
- * surface-not-cable purpose (the rules still visibly ride ON something)
- * while the world genuinely reads through it. The rules, barline and note
- * heads keep their own near-opaque ink — legibility of the things a child
- * reads is not spent here.
- *
- * 0.62 → 0.50 (run 89). Wave 11, same rubric: the band came back fainter
- * but still top of the silhouette faults ("a broad milky translucent band
- * top-to-bottom", six frames) — the near stretch of the lane subtends
- * half a frame by construction, because it is the reading surface, so
- * what extent cannot give, opacity must. Half is this file's own header
- * language ("a veil at forty per cent") finally honoured within rounding;
- * the geometry, margins, fades and every ink alpha stay untouched, and
- * the sixth-line counterfeit pin only gets safer as the paper's own
- * gradient shallows with its alpha.
+ * Opacity of the paper and of the ink. The staff is what is being read, so its
+ * paper is nearly solid (run 444): at half strength dark heads stood on dark
+ * road, 1.1 to 1 at night. A floor at every hour: `tools/staff-contrast.mjs`.
  */
-const PAPER_ALPHA = 0.5;
+const PAPER_ALPHA = 0.8;
 const INK_ALPHA = 0.9;
 
 /**
@@ -876,7 +388,7 @@ const PAPER_FADE_STEPS = 2.1;
  * and hills, where nothing has ink of its own and a long gradient is free.
  * The bottom dissolves toward the road, and the road carries genuine dark
  * strokes — ruts, edge shadow — that show through any translucent paper laid
- * over them and read as rules when they do (see `LANE_LIFT_M`). So the
+ * over them and read as rules when they do. So the
  * bottom margin is as short as the no-counterfeit pin allows: at 1.85 steps
  * the steepest alpha gradient is 0.63 per step against the 0.65 the test
  * holds, and the paper gives up ~2 cm of reach toward the road that it had
@@ -884,37 +396,13 @@ const PAPER_FADE_STEPS = 2.1;
  */
 const PAPER_FADE_BOTTOM_STEPS = 1.85;
 
-/**
- * Where along the lane the paper starts to dissolve, as a share of the arc,
- * and how far past the barline the near end takes to go.
- *
- * The far fade is the term that answers "five converging lines are cable".
- * The ribbon never reaches its own vanishing point: it is gone before it gets
- * there. It also answers the composition brief directly — the road's
- * vanishing point cannot be occluded by something that is no longer being
- * drawn when it gets near it.
- *
- * It sat at 0.5 for a round and that was too greedy, for a reason the ninth
- * critique photographed: the notes are now readable for the whole of their
- * last 1500 ms (`glyphEnvelope`), which begins at 83 per cent of the arc —
- * and at 0.5 the paper out there was down to a fifth. A readable note on
- * paper that has already dissolved is a glyph hanging in mid-air, and a row
- * of them at the far end was read as lollipops floating over the fence. At
- * 0.68 a note entering its readable life stands on paper still above half
- * strength, while the last third of the lane still dissolves before the
- * road's vanishing point.
- *
- * The scaffold arithmetic still holds, with more room than before: the
- * letter reveal bands in `core/scaffold.ts` run 350 to 1800 ms before the
- * hit, and `songNotes.test.ts` pins full-strength paper past the second band
- * and half-strength past the third, against `SUPPORT_LEAD_MS` rather than
- * against numbers written here.
- */
-const FAR_FADE_START = 0.68;
-const NEAR_FADE_SHARE = 0.88;
+/** Where along the run the paper starts to dissolve: nothing recedes, so almost at its end. */
+const FAR_FADE_START = 0.88;
+/** The same on the left, where the clef has to stand on whole lines, as a share of the tail. */
+const NEAR_FADE_SHARE = 0.08;
 
 /**
- * The value the lane's own light is not allowed to fall below, as relative
+ * The value the staff's own light is not allowed to fall below, as relative
  * luminance.
  *
  * This is the one concession in the file and it is worth stating exactly what
@@ -932,7 +420,7 @@ const NEAR_FADE_SHARE = 0.88;
  * light, the contrast between a note's letter and its own head fell to 1.16,
  * with the letter sitting *below* the frame's median value: the pitch letters
  * were gone, and DESIGN's pedagogy section is not a thing that can be traded
- * for a nicer picture. So the light on the lane is given a floor, and the
+ * for a nicer picture. So the light on the staff is given a floor, and the
  * shortfall is made up in the colour of lamplight.
  *
  * --- 0.17 to 0.30, and the arithmetic that forced it -------------------
@@ -962,7 +450,7 @@ const NEAR_FADE_SHARE = 0.88;
  * the desktop frame is — AAA is 4.5:1, and this file is written against a
  * 5.5:1 hold, which is most of the way to the arithmetic ceiling.
  *
- * The plank shipped this at 0.30. The lane carries it at 0.34, and that is a
+ * The plank shipped this at 0.30. The staff carries it at 0.34, and that is a
  * measurement rather than a nudge. With the shell frozen, one note left in
  * flight and the frame differenced against the same frame with the glyphs
  * hidden — so the pixels measured are provably the note's — the letter-to-head
@@ -980,7 +468,7 @@ const NEAR_FADE_SHARE = 0.88;
  * two single pixels the original number was read off. Compare them with each
  * other, not with the historical figures.
  *
- * The paper does not pay for it: see `PAPER_FLOOR_SHARE`.
+ * The paper is lit the same way, so a head keeps its ratio to it (run 444).
  */
 const LIGHT_FLOOR = 0.34;
 
@@ -1002,58 +490,10 @@ const LIGHT_FLOOR = 0.34;
 export const FLOOR_WARMTH = 0xffd6a2;
 
 /**
- * How much of the floor the paper itself takes, against the notes taking all
- * of it.
- *
- * The first version gave both the same lift and the paper went pale: a
- * warm-white panel standing in a sunset, its hue no longer following the
- * sky's and its ruled lines washed halfway out, which is a good part of the
- * fault this whole file is answering. The notes are what has to stay
- * readable; the paper is what has to belong.
- *
- * Measured on the plank this replaced, and the reason the split exists at
- * all: with the notes on a 0.30 floor and the paper on a 0.14 share, the
- * paper's rendered relative luminance moved by two sRGB levels — invisible —
- * while the pitch letter's contrast against its own head went 4.08 to 5.93.
+ * How much of the sun the staff takes: a face turned to the reader stands
+ * half to the light at every hour, through `painterly.ts`'s three bands.
  */
-const PAPER_FLOOR_SHARE = 0.14;
-
-/**
- * How far in front of the paper the notes ride, in metres.
- *
- * Enough to clear the surface without depth-fighting it, and small enough
- * that the parallax between a note head and the line it sits on stays under a
- * pixel at the range the lane is read from. It matters more here than it did
- * on a face-on plank: the paper is turned away from the eye, so a note lifted
- * along the surface normal would slide *along* its own staff line. This is a
- * lift straight toward the camera in view space instead, which cannot.
- */
-const GLYPH_FRONT_M = 0.05;
-
-/**
- * How much of the perspective shrink the glyphs are allowed to give back.
- *
- * Down from 0.24, and the reason is the pitch axis rather than taste. The
- * staff compresses honestly with distance — a line-gap at the far end is a
- * third the pixels it is at the barline — but a glyph given back a share of
- * its shrink does not, so the ratio of head to gap grew with distance: 0.92
- * gaps at the barline, 1.1 and more at the far end (measured on the wave-2
- * phone frame). A head noticeably taller than a staff space cannot be seen
- * to sit IN a space or ON a line, which is how a whole critique wave read
- * top-of-staff notes as riding above the fence at "roughly the same height"
- * — vertical-position-equals-pitch, contradicted by the one object that
- * exists to teach it. The anchors were never wrong; the balloons were too
- * big for the fence behind them.
- *
- * At 0.10 a far head stays within four per cent of one staff space, which is
- * engraving-correct at every depth the lane spans. What the far letters lose
- * in size the approach envelope pays back in attention: a note is not asked
- * to be fully read until its last 1500 ms (`glyphEnvelope`), by which point
- * it has most of its perspective size back. A full compensation was tried
- * long ago and is wrong the other way — notes then arrive without appearing
- * to approach at all, and the lane stops reading as depth.
- */
-const GLYPH_DEPTH_MAKEUP = 0.1;
+const SUN_ON_STAFF = smoothstep(0.37, 0.55, 0.5) * 0.42;
 
 const MOTION_INDEX: Record<Instrument['noteMotion'], number> = {
   drift: 0,
@@ -1063,11 +503,9 @@ const MOTION_INDEX: Record<Instrument['noteMotion'], number> = {
 };
 
 /**
- * The flat staff: what every screen gets instead of the lane in the world. Tall
- * frames since run 427, wide ones since run 458.
+ * Where the staff lies on a tall frame and on a wide one.
  *
- * It lives in the camera's own space, so it is level and still whatever the
- * camera does. It stands at the depth where one `STEP_M` covers the wanted
+ * It stands at the depth where one `STEP_M` covers the wanted
  * share of the frame, which keeps every other size in this file (heads, ink,
  * sparks, drift) meaning what it already means.
  *
@@ -1115,35 +553,13 @@ const FLAT_SIGNATURE_STAGGER_M = 0.085;
 const FLAT_SIGNATURE_HALF_M = 0.067;
 /**
  * The clef (M28), at its engraved size: it has to curl round the G line and
- * reach past both ends of the staff, or it names nothing. Only the flat staff
- * has it. The lane in the world runs the other way past its barline.
+ * reach past both ends of the staff, or it names nothing.
  */
 const CLEF_SPACE_M = STEP_M * 2;
 const CLEF_GAP_M = 0.04;
 /** The staff steps its paper must reach at least, or the clef's ends are ink on the road. */
 const CLEF_PAPER_LOW = 0.6;
 const CLEF_PAPER_HIGH = 10.8;
-/** Nothing recedes here, so the paper holds its strength almost to the edge. */
-const FLAT_FAR_FADE_START = 0.88;
-/** The same on the left, where the clef has to stand on whole lines. */
-const FLAT_NEAR_FADE_SHARE = 0.08;
-/**
- * The flat staff's own paper (run 444). `PAPER_ALPHA` and `PAPER_FLOOR_SHARE`
- * were tuned for the lane that stands in the world, where a strong paper is a
- * slab across the view. On an upright phone they left dark heads on dark road:
- * a coming note stood at 1.1 (night) to 2.6 (noon) to 1 against its paper, and
- * the first thing a new player sees is a dawn. Here the staff is what is being read, so
- * its paper is nearly solid and lit as the notes are. A floor at every hour:
- * `tools/staff-contrast.mjs`.
- */
-const FLAT_PAPER_ALPHA = 0.8;
-const FLAT_PAPER_FLOOR_SHARE = 1;
-
-/** How many points the lane's path is sampled at. */
-const PATH_SAMPLES = 30;
-/** How far past the barline, as a share of `LANE_LENGTH_M`, the path is sampled. */
-const PATH_TAIL_T = 0.16;
-
 /** A note the player can currently see. */
 interface LiveNote {
   index: number;
@@ -1164,18 +580,11 @@ interface LiveNote {
 }
 
 export interface SongNotesOptions {
-  /**
-   * Where the road is, `ahead` metres in front of the bard: how the lane
-   * runs along the road rather than along a heading that points off it on
-   * a bend. The caller knows the road and the bard's place on it.
-   */
-  road: RoadSampler;
+  /** The camera the staff is laid flat to. */
+  camera: PerspectiveCamera;
   /** Burst budget multiplier, from the app's quality tier. */
   particleDensity?: number;
 }
-
-/** Where the road is, `ahead` metres in front of the bard. */
-export type RoadSampler = (ahead: number, out: Vector3) => void;
 
 export class SongNotes {
   readonly group = new Group();
@@ -1221,11 +630,6 @@ export class SongNotes {
   private readonly ribbon: Mesh;
   private readonly ribbonMaterial: ShaderMaterial;
   private ribbonGeometry = new BufferGeometry();
-  /** Arc coordinates of the ribbon's columns, in metres from the barline. */
-  private cols: number[] = [];
-  /** Heights of the ribbon's rows, in diatonic steps from the middle line. */
-  private rows: number[] = [];
-  private ribbonPos = new Float32Array(0);
   /** The printed extent the current geometry was built for, in steps. */
   private printedLow = LINE_STEPS[0];
   private printedHigh = LINE_STEPS[LINE_STEPS.length - 1];
@@ -1271,49 +675,11 @@ export class SongNotes {
   /** `live` in the order it is drawn, bottom first. See `paintOrder`. */
   private readonly painted: LiveNote[] = [];
 
-  private readonly road: RoadSampler;
-
-  // --- the sampled path --------------------------------------------------
-  //
-  // One polyline per frame, in world space, from a little past the barline
-  // out to the far end. Everything on the lane — every ribbon vertex, every
-  // note — is placed by arc length along it, so the paper and the notation
-  // cannot disagree about where the lane is.
-  private readonly pathX = new Float32Array(PATH_SAMPLES);
-  private readonly pathZ = new Float32Array(PATH_SAMPLES);
-  private readonly pathLeftX = new Float32Array(PATH_SAMPLES);
-  private readonly pathLeftZ = new Float32Array(PATH_SAMPLES);
-  private readonly pathArc = new Float32Array(PATH_SAMPLES);
-  /**
-   * How long the lane is this frame, and the arc that goes with it.
-   *
-   * Both move with the aspect ratio — see `lengthShare` — so they are fields
-   * rather than constants, and the ribbon is rebuilt when they change enough
-   * to matter. Everything on the lane is placed against `laneArcM`: the
-   * paper's columns, its fades, and where a note is at a given moment of its
-   * flight. Two of those three measured against different numbers is a note
-   * sliding off the end of its own staff.
-   */
-  private laneLengthM = LANE_LENGTH_M;
-  private laneArcM = arcForLength(LANE_LENGTH_M);
-  /** The quantised length share the current geometry was built for. */
-  private builtLengthStep = 20;
-  /** Frames the visible-length governor has judged the far end comfortable. */
-  private growHold = 0;
-  /**
-   * How much bigger the notation is drawn than its world size, to hold a
-   * letter legible on a small screen. See `NOTATION_REFERENCE_PX`.
-   */
-  private notationScale = 1;
-  private viewportPx = NOTATION_REFERENCE_PX;
-  /** The flat staff this frame uses, or null for the lane in the world. */
-  private flat: FlatStaff | null = null;
-  /** Height of the middle line. One value: the staff has to be level. */
-  private middleY = LANE_LIFT_M;
+  private readonly camera: PerspectiveCamera;
+  /** Where the staff lies on this frame. */
+  private flat: FlatStaff;
 
   private readonly scratch = new Vector3();
-  private readonly scratchB = new Vector3();
-  private readonly sizeScratch = new Vector2();
   private readonly lightScratch = new Color();
   private readonly worldScratch = new Color();
   /**
@@ -1343,19 +709,11 @@ export class SongNotes {
     ...PAINTERLY_CONSTANTS,
   };
 
-  /**
-   * Last camera this drew for, kept so the lane can be fanned to suit it.
-   * It is one frame stale — `update` runs before the render that would
-   * refresh it — which is invisible at the speeds these cameras move and much
-   * cheaper than threading a camera through the whole stage.
-   */
-  private camera: PerspectiveCamera | null = null;
-  /** 1 while positions are in the camera's space (`flat`). All three materials share it. */
-  private readonly uFlat: IUniform<number> = { value: 0 };
   private lightSought = false;
 
   constructor(options: SongNotesOptions) {
-    this.road = options.road;
+    this.camera = options.camera;
+    this.flat = flatStaff(this.camera.aspect, this.camera.fov) ?? flatStaff(1, this.camera.fov)!;
     const density = clamp(options.particleDensity ?? 1, 0.25, 1);
     this.sparksPerHit = Math.max(4, Math.round(10 * density));
 
@@ -1380,7 +738,6 @@ export class SongNotes {
     // --- the ribbon -----------------------------------------------------
     this.ribbonMaterial = new ShaderMaterial({
       uniforms: {
-        ...notationUniforms,
         // The world's own light, exposed, with neither the foreground tier
         // nor the floor applied — both of those are per-fragment and live in
         // the shader. Starts neutral so a first frame drawn before the
@@ -1388,45 +745,29 @@ export class SongNotes {
         uWorldLight: { value: new Color(1, 1, 1) },
         uFloorColor: { value: this.floorColor.clone() },
         uFloor: { value: LIGHT_FLOOR },
-        uFloorShare: { value: PAPER_FLOOR_SHARE },
         uSunHeight: { value: 1 },
         uTierDepth: { value: this.painterly.FG_TIER_DEPTH },
         uTierNear: { value: this.painterly.FG_TIER_NEAR_M },
         uTierFar: { value: this.painterly.FG_TIER_FAR_M },
-        uFlat: this.uFlat,
       },
       vertexShader: RIBBON_VERTEX,
       fragmentShader: RIBBON_FRAGMENT,
       transparent: true,
-      // A veil writes no depth: it has to blend with whatever is behind it,
-      // and two of its own faces can overlap on a bend. It still *tests*
-      // depth, so a tuft of grass between the camera and the lane passes in
-      // front of it, which is most of the difference between a thing that is
-      // present and a thing that is composited.
+      // On the glass: nothing in the world may cover the staff being read.
       depthWrite: false,
-      side: DoubleSide,
+      depthTest: false,
     });
     this.ribbon = new Mesh(this.ribbonGeometry, this.ribbonMaterial);
     this.ribbon.frustumCulled = false;
     this.ribbon.renderOrder = 10;
-    this.ribbon.name = 'song-lane';
+    this.ribbon.name = 'song-paper';
     this.ribbon.layers.set(NOTATION_LAYER);
     // The ribbon is the first thing in this group to draw, which makes its
-    // hook the cheapest place to pick up the two things the apparatus needs
-    // from outside and is not handed: the scene's shared lighting, and the
-    // camera the lane is fanned for.
-    this.ribbon.onBeforeRender = (renderer, scene, camera) => {
-      if (!this.lightSought) {
-        this.lightSought = true;
-        this.adoptWorldLight(scene);
-      }
-      if ((camera as PerspectiveCamera).isPerspectiveCamera) {
-        this.camera = camera as PerspectiveCamera;
-      }
-      // The one thing about this frame that no camera carries: how many
-      // pixels wide it is. See NOTATION_REFERENCE_PX.
-      const size = renderer.getSize(this.sizeScratch);
-      if (size.x > 0) this.viewportPx = size.x;
+    // hook the cheapest place to pick up the scene's shared lighting.
+    this.ribbon.onBeforeRender = (_renderer, scene) => {
+      if (this.lightSought) return;
+      this.lightSought = true;
+      this.adoptWorldLight(scene);
     };
     this.group.add(this.ribbon);
     this.buildRibbon();
@@ -1451,7 +792,6 @@ export class SongNotes {
 
     this.glyphMaterial = new ShaderMaterial({
       uniforms: {
-        ...notationUniforms,
         uAtlas: { value: this.atlas },
         uCellSize: { value: [1 / ATLAS_COLS, 1 / ATLAS_ROWS] },
         uColor: { value: new Color(0xc98a4b).multiplyScalar(HEAD_INK) },
@@ -1468,29 +808,25 @@ export class SongNotes {
         uTierDepth: { value: this.painterly.FG_TIER_DEPTH },
         uTierNear: { value: this.painterly.FG_TIER_NEAR_M },
         uTierFar: { value: this.painterly.FG_TIER_FAR_M },
-        uFlat: this.uFlat,
-        uFront: { value: GLYPH_FRONT_M },
-        uNearDepth: { value: 6 },
-        uMakeup: { value: GLYPH_DEPTH_MAKEUP },
       },
       vertexShader: GLYPH_VERTEX,
       fragmentShader: GLYPH_FRAGMENT,
       transparent: true,
       depthWrite: false,
+      depthTest: false,
     });
     // --- the ring round a waiting note ----------------------------------
     this.ringGeometry.setAttribute('position', quadPositions());
     this.ringMaterial = new ShaderMaterial({
       uniforms: {
-        ...notationUniforms,
         uTime: { value: 0 },
         uSize: { value: RING_M },
-        uFlat: this.uFlat,
       },
       vertexShader: RING_VERTEX,
       fragmentShader: RING_FRAGMENT,
       transparent: true,
       depthWrite: false,
+      depthTest: false,
     });
     this.ring = new Mesh(this.ringGeometry, this.ringMaterial);
     this.ring.frustumCulled = false;
@@ -1534,7 +870,6 @@ export class SongNotes {
     this.clefGeometry.setAttribute('aLetter', corners(1, 0));
     this.clef = new Mesh(this.clefGeometry, this.clefMaterial);
     this.clef.frustumCulled = false;
-    this.clef.visible = false;
     // Over the paper, under the ring and the notes.
     this.clef.renderOrder = 10.3;
     this.clef.name = 'song-clef';
@@ -1573,17 +908,16 @@ export class SongNotes {
 
     this.sparkMaterial = new ShaderMaterial({
       uniforms: {
-        ...notationUniforms,
         uNow: { value: 0 },
         uColor: { value: new Color(0xc98a4b) },
         uAccent: { value: new Color(0xf2c98a) },
         uMotion: { value: 2 },
-        uFlat: this.uFlat,
       },
       vertexShader: SPARK_VERTEX,
       fragmentShader: SPARK_FRAGMENT,
       transparent: true,
       depthWrite: false,
+      depthTest: false,
       blending: AdditiveBlending,
     });
     this.sparks = new Mesh(this.sparkGeometry, this.sparkMaterial);
@@ -1619,33 +953,22 @@ export class SongNotes {
     this.headTarget = Math.min(1, Math.max(0, Number.isFinite(target) ? target : 1));
   }
 
-  /** The camera this will be drawn for, so the first frame is already laid out for it. */
-  setCamera(camera: PerspectiveCamera): void {
-    this.camera = camera;
-  }
-
-  /**
-   * A point from this object's own space to the world's. They are the same
-   * space except on the flat staff. The headless checks measure through it.
-   */
+  /** A point on the staff to the world's space, where the headless checks measure. */
   laneToWorld(point: Vector3): Vector3 {
-    return this.flat && this.camera ? point.applyMatrix4(this.camera.matrixWorld) : point;
+    return point.applyMatrix4(this.camera.matrixWorld);
   }
 
   /**
    * The key whose signature the paper carries (task 165). Call before
    * `setBeats` for a keyed song; null (or C) takes the signature down and
-   * restores Book One's contract whole. The paper's tail is rebuilt when
-   * the signature's presence changes, because the signature stands on an
-   * extended tail — see SIGNATURE_TAIL_M.
+   * restores Book One's contract whole. The barline moves to make room for
+   * the marks: see `flatStaff`.
    */
   setKey(key: KeySignature | null): void {
     const fifths = key && Number.isFinite(key.fifths) ? Math.trunc(key.fifths) : 0;
     const next = fifths === 0 ? null : { fifths };
-    const changed = (this.key?.fifths ?? 0) !== fifths;
     this.key = next;
     this.signature = signatureGlyphs(next);
-    if (changed) this.buildRibbon();
   }
 
   /**
@@ -1768,8 +1091,7 @@ export class SongNotes {
         ? Math.min(this.headTarget, this.headFade + move)
         : Math.max(this.headTarget, this.headFade - move);
 
-    this.samplePath();
-    this.writeRibbon();
+    this.placeStaff();
     this.placeClef();
     this.harvest(nowMs);
     this.writeGlyphs(nowMs);
@@ -1792,395 +1114,33 @@ export class SongNotes {
     this.atlas.dispose();
   }
 
-  // --- the lane ----------------------------------------------------------
+  // --- the staff ---------------------------------------------------------
 
   /**
-   * Lay the lane out along the road for this frame.
-   *
-   * The path is sampled in *road* distance and then pushed sideways, which is
-   * what makes it follow a bend without anything here knowing what a bend is.
-   * The sideways push is the shape of the lane; see `SIDE_NEAR_M`.
-   *
-   * The whole staff sits at one height. That is not laziness about the
-   * terrain — it is the notation rule. A ribbon that followed the road's
-   * undulation would bend its own five rules, and a bent staff is a staff
-   * whose pitch axis lies. So the height is taken from the *highest* road
-   * point the lane spans, which is the choice that cannot put the paper
-   * underground: over a crest the lane floats a little higher than it needs
-   * to, which nobody can see, and over a dip it floats a lot higher than the
-   * dip, which is what a floating thing does.
+   * Lay the staff on this frame. The paper is only rebuilt when its shape
+   * changes (a turned phone, a new key); a lens that moves just moves it.
    */
-  private samplePath(): void {
-    this.chooseShape();
-    if (this.flat) {
-      const { barX, middleY, depth } = this.flat;
-      this.middleY = middleY;
-      for (let i = 0; i < PATH_SAMPLES; i++) {
-        this.pathArc[i] = this.laneArcM * pathT(i);
-        this.pathX[i] = barX + this.pathArc[i];
-        this.pathZ[i] = -depth;
-      }
-      return;
-    }
-    this.fitScreen();
-    const fan = this.fanShare();
-    const nearSide = SIDE_NEAR_M * (NEAR_FAN_FLOOR + (1 - NEAR_FAN_FLOOR) * fan);
-    const farSide =
-      nearSide + (SIDE_FAR_M - SIDE_NEAR_M) * (SPREAD_FLOOR + (1 - SPREAD_FLOOR) * fan);
-
-    // First pass: the road itself, and the highest point of it.
-    let baseY = -Infinity;
-    for (let i = 0; i < PATH_SAMPLES; i++) {
-      const t = pathT(i);
-      this.pointAt(LANE_NEAR_M + this.laneLengthM * t, this.scratch);
-      this.pathX[i] = this.scratch.x;
-      this.pathZ[i] = this.scratch.z;
-      if (this.scratch.y > baseY) baseY = this.scratch.y;
-    }
-    this.middleY = baseY + laneLiftM(this.notationScale);
-
-    // Second pass: the road's local left at each point, from its neighbours
-    // rather than from a fresh sample — one road evaluation per point instead
-    // of three. It has to be its own pass: taken in the same loop as the
-    // offsetting below, half the differences would be between a point already
-    // pushed sideways and one not yet pushed, which bends the lane.
-    for (let i = 0; i < PATH_SAMPLES; i++) {
-      const a = Math.max(0, i - 1);
-      const b = Math.min(PATH_SAMPLES - 1, i + 1);
-      const fx = this.pathX[b] - this.pathX[a];
-      const fz = this.pathZ[b] - this.pathZ[a];
-      const len = Math.hypot(fx, fz) || 1;
-      // right = forward x up, for a right-handed world with +Y up; the lane
-      // takes the other side.
-      this.pathLeftX[i] = fz / len;
-      this.pathLeftZ[i] = -fx / len;
-    }
-
-    // Third pass: push each point out to the lane's own side of the road, and
-    // measure the arc as we go. The fan is closed against the frame's own
-    // edge first — see `fitShare`.
-    //
-    // The ease runs over the FULL lane's parameter, so a shortened lane is a
-    // TRUNCATION of the full lane's shape — the near stretch, cut — rather
-    // than the whole fan squeezed into less road. The squeeze was the bug
-    // that made the visible-length governor chase its own tail: the fold it
-    // cut at reappeared, in miniature, on every shorter lane it built,
-    // because the shape was self-similar. A truncated lane keeps its near
-    // geometry identical at every length, so a cut at the fold stays a cut
-    // at the fold.
-    const shape = this.laneLengthM / LANE_LENGTH_M;
-    const fit = this.fitShare(
-      nearSide,
-      nearSide + (farSide - nearSide) * sideEase(shape),
-    );
-    let prevX = 0;
-    let prevZ = 0;
-    for (let i = 0; i < PATH_SAMPLES; i++) {
-      const side = (nearSide + (farSide - nearSide) * sideEase(pathT(i) * shape)) * fit;
-      const x = this.pathX[i] + this.pathLeftX[i] * side;
-      const z = this.pathZ[i] + this.pathLeftZ[i] * side;
-      this.pathX[i] = x;
-      this.pathZ[i] = z;
-      this.pathArc[i] = i === 0 ? 0 : this.pathArc[i - 1] + Math.hypot(x - prevX, z - prevZ);
-      prevX = x;
-      prevZ = z;
-    }
-
-    // Arc is measured from the barline, which is where t = 0 — a little way
-    // in from the start, because the path is carried past the barline to give
-    // a gone-by note somewhere to rest.
-    const zero = arcAtT(this.pathArc, 0);
-    for (let i = 0; i < PATH_SAMPLES; i++) this.pathArc[i] -= zero;
-  }
-
-  /**
-   * Flat staff or lane in the world, by the shape of the frame. Turning the
-   * phone switches live; sparks still in the air are put out, because their
-   * positions belong to the space they were born in.
-   */
-  private chooseShape(): void {
-    const camera = this.camera;
+  private placeStaff(): void {
     const was = this.flat;
-    this.flat = camera ? flatStaff(camera.aspect, camera.fov, this.signature.length) : null;
-    if (this.flat) {
-      if (was && Math.abs(was.arcM - this.flat.arcM) < 1e-4 && was.tailM === this.flat.tailM) return;
-      this.laneArcM = this.flat.arcM;
-      this.notationScale = 1;
-      this.glyphMaterial.uniforms.uSize.value = glyphWorldSize();
-    } else {
-      if (!was) return;
-      this.laneArcM = arcForLength(this.laneLengthM);
-    }
-    if (!was !== !this.flat) {
-      const flat = this.flat !== null;
-      this.uFlat.value = flat ? 1 : 0;
-      // Nothing in the world may cover the staff the player is reading.
-      for (const m of [this.ribbonMaterial, this.glyphMaterial, this.sparkMaterial, this.ringMaterial]) m.depthTest = !flat;
-      this.ribbonMaterial.uniforms.uFloorShare.value = flat ? FLAT_PAPER_FLOOR_SHARE : PAPER_FLOOR_SHARE;
-      this.glyphMaterial.uniforms.uMakeup.value = flat ? 0 : GLYPH_DEPTH_MAKEUP;
-      this.glyphMaterial.uniforms.uFront.value = flat ? 0 : GLYPH_FRONT_M;
-      this.sparkBirth.array.fill(-1000);
-      this.sparkBirth.needsUpdate = true;
-    }
-    this.buildRibbon();
-  }
-
-  /**
-   * How much of the sideways fan this screen gets. See `FAN_ASPECT_LO`.
-   *
-   * Without a camera yet — the first frame, before `onBeforeRender` has
-   * handed one over — the answer is the desktop one, which is the safe way to
-   * be wrong: a lane laid out for a wider screen than it is on is merely
-   * further left than it wants to be for one frame.
-   */
-  private fanShare(): number {
-    const aspect = this.camera ? this.camera.aspect : 1.778;
-    return FAN_MIN + (FAN_MAX - FAN_MIN) * smoothstep(FAN_ASPECT_LO, FAN_ASPECT_HI, aspect);
-  }
-
-  /**
-   * Fit the lane to the screen it is being drawn on: how long it is, and how
-   * large the notation on it is drawn.
-   *
-   * Both answers come from things the world does not know about — the frame's
-   * aspect and its pixel count — so they are worked out once a frame here
-   * rather than baked into the constants. The length change rebuilds the
-   * ribbon, which is why it is quantised: the columns and the fades are laid
-   * out in metres of arc, so a length that drifted continuously would rebuild
-   * the geometry on every frame of a rotating phone. Twentieths are finer than
-   * anyone can see and coarse enough that the rebuild happens on a resize and
-   * not otherwise.
-   */
-  private fitScreen(): void {
-    this.notationScale = clamp(
-      Math.pow(NOTATION_REFERENCE_PX / Math.max(this.viewportPx, 1), NOTATION_SCALE_FALLOFF),
-      1,
-      NOTATION_SCALE_MAX,
-    );
-    this.glyphMaterial.uniforms.uSize.value = glyphWorldSize() * this.notationScale;
-
-    const aspectShare = LENGTH_SHARE_MIN + (1 - LENGTH_SHARE_MIN) * this.fanShare();
-    const aspectStep = Math.round(clamp(aspectShare, LENGTH_SHARE_MIN, 1) * 20);
-    const floorStep = Math.round(LENGTH_SHARE_HARD_MIN * 20);
-
-    // The closed loop: how much of last frame's path was actually worth
-    // drawing. Shrink one step per frame toward its answer; grow one step
-    // only after it has reported the far end comfortable for a while. The
-    // aspect share is an immediate upper bound either way. See
-    // LENGTH_SHARE_HARD_MIN for why all of this exists.
-    const seen = this.visibleStep();
-    let target = this.builtLengthStep;
-    if (seen.step < this.builtLengthStep) {
-      target = this.builtLengthStep - 1;
-      this.growHold = 0;
-    } else if (this.builtLengthStep < aspectStep && seen.comfortable) {
-      this.growHold++;
-      if (this.growHold > GROW_HOLD_FRAMES) {
-        target = this.builtLengthStep + 1;
-        this.growHold = 0;
-      }
-    } else {
-      this.growHold = 0;
-    }
-    target = clamp(Math.min(target, aspectStep), floorStep, 20);
-
-    if (target !== this.builtLengthStep) {
-      this.builtLengthStep = target;
-      this.laneLengthM = LANE_LENGTH_M * (target / 20);
-      this.laneArcM = arcForLength(this.laneLengthM);
+    const now = flatStaff(this.camera.aspect, this.camera.fov, this.signature.length) ?? was;
+    this.flat = now;
+    this.ribbon.position.set(now.barX, now.middleY, -now.depth);
+    if (Math.abs(was.arcM - now.arcM) > 1e-4 || was.tailM !== now.tailM || was.lineHalf !== now.lineHalf) {
       this.buildRibbon();
     }
   }
 
-  /**
-   * Walk last frame's projected path from the barline outward and answer how
-   * much of the lane is readable on this camera, as a quantised length step.
-   *
-   * Three stop conditions, each a photographed failure (see
-   * LENGTH_SHARE_HARD_MIN): a glyph-padded point past the frame margin, the
-   * screen direction reversing — the far stretch folding over itself on a
-   * road bend — and arc so compressed a metre buys almost no pixels.
-   * `comfortable` is the growth gate: the walk reached the current far end
-   * with all three conditions clear by a wide margin, so a longer lane is
-   * worth trying.
-   *
-   * The path is one frame stale, exactly like `this.camera`, and for the
-   * same reason: `update` runs before the render that would refresh both.
-   */
-  private visibleStep(): { step: number; comfortable: boolean } {
-    const camera = this.camera;
-    if (!camera) return { step: this.builtLengthStep, comfortable: false };
-    const zeroIndex = Math.round(((PATH_SAMPLES - 1) * PATH_TAIL_T) / (1 + PATH_TAIL_T));
-    const margin = -1 + LANE_EDGE_MARGIN;
-    const pad = (glyphWorldSize() * this.notationScale) / 2;
-    const pxX = this.viewportPx / 2;
-    const pxY = pxX / Math.max(camera.aspect, 0.1);
-    const project = (wx: number, wz: number) =>
-      this.scratchB.set(wx, this.middleY, wz).project(camera);
-    /** Is the padded point at sample geometry (x, z, left) on the picture? */
-    const paddedX = (x: number, z: number, lx: number, lz: number) =>
-      project(x + lx * pad, z + lz * pad).x;
-    // A segment is judged against the direction the lane LEFT the barline
-    // in, not only against its neighbour: the wave-3 walking frames folded
-    // back through a slow hairpin whose successive segments never disagreed
-    // by ninety degrees while the far end quietly returned over the near
-    // stretch. Heading back relative to the whole run is the fold, however
-    // gradually it is entered.
-    let baseX = 0;
-    let baseY = 0;
-    let hasBase = false;
-
-    let prevX = 0;
-    let prevY = 0;
-    let stopArc = this.pathArc[PATH_SAMPLES - 1];
-    let broke = false;
-    for (let i = zeroIndex; i < PATH_SAMPLES; i++) {
-      const ndc = project(this.pathX[i], this.pathZ[i]);
-      const sx = ndc.x * pxX;
-      const sy = ndc.y * pxY;
-      // The margin has to fit the notation, not the centreline — same rule
-      // as fitShare, and every sample carries notes, so every sample is
-      // padded.
-      if (paddedX(this.pathX[i], this.pathZ[i], this.pathLeftX[i], this.pathLeftZ[i]) < margin) {
-        stopArc = this.pathArc[Math.max(zeroIndex, i - 1)];
-        broke = true;
-        break;
-      }
-      if (i > zeroIndex) {
-        const dx = sx - prevX;
-        const dy = sy - prevY;
-        const dArc = this.pathArc[i] - this.pathArc[i - 1];
-        const px = Math.hypot(dx, dy);
-        if (this.pathArc[i] > 1 && dArc > 1e-4) {
-          if (px / dArc < VISIBLE_PX_PER_M || (hasBase && dx * baseX + dy * baseY < 0)) {
-            stopArc = this.pathArc[i - 1];
-            broke = true;
-            break;
-          }
-        }
-        if (!hasBase && px > 0.5) {
-          baseX = dx;
-          baseY = dy;
-          hasBase = true;
-        }
-      }
-      prevX = sx;
-      prevY = sy;
-    }
-
-    // Whether one more step of lane would also be legal — the growth gate.
-    // Asked of an extrapolated point rather than of the current end's own
-    // clearances, because on some framings the far end sits a hair inside
-    // whatever limit stopped it at EVERY length (the projection flattens out
-    // there), and a comfort band read off the current end just traps the
-    // lane at wherever the camera's settling swing happened to cut it.
-    let comfortable = false;
-    if (!broke) {
-      const last = PATH_SAMPLES - 1;
-      const ex = this.pathX[last] - this.pathX[last - 1];
-      const ez = this.pathZ[last] - this.pathZ[last - 1];
-      const elen = Math.hypot(ex, ez) || 1;
-      const extM = (LANE_LENGTH_M / 20) * 1.05;
-      const nx = this.pathX[last] + (ex / elen) * extM;
-      const nz = this.pathZ[last] + (ez / elen) * extM;
-      const endNdc = project(this.pathX[last], this.pathZ[last]);
-      const endX = endNdc.x * pxX;
-      const endY = endNdc.y * pxY;
-      const extNdc = project(nx, nz);
-      const dx = extNdc.x * pxX - endX;
-      const dy = extNdc.y * pxY - endY;
-      comfortable =
-        paddedX(nx, nz, this.pathLeftX[last], this.pathLeftZ[last]) >= margin + GROW_MARGIN_NDC &&
-        Math.hypot(dx, dy) / extM >= VISIBLE_PX_PER_M &&
-        (!hasBase || dx * baseX + dy * baseY >= 0);
-    }
-
-    const lengthAtStop = this.laneLengthM * clamp(stopArc / this.laneArcM, 0, 1);
-    // The epsilon keeps a clean walk from flooring 13.0-minus-rounding down
-    // to 12 and shrinking a lane that measured exactly fine.
-    return {
-      step: Math.max(1, Math.floor((lengthAtStop / LANE_LENGTH_M) * 20 + 1e-6)),
-      comfortable,
-    };
-  }
-
-  /**
-   * How much of the wanted fan actually fits in this frame.
-   *
-   * Called with the road samples still in `pathX`/`pathZ` and the left
-   * vectors already worked out, which is the one moment both are available.
-   * It projects the lane's two ends through the live camera and, if either
-   * has crossed `LANE_EDGE_MARGIN`, hands back the fraction that puts it back
-   * inside. The sideways offset is very nearly linear in the projected x at a
-   * fixed depth, so one probe per end is enough to solve it — and the answer
-   * is applied to the *whole* fan rather than to the offending end alone,
-   * because bending one end and not the other is how a lane gets a kink in
-   * it. See `LANE_EDGE_MARGIN` for why this is closed-loop at all.
-   */
-  private fitShare(nearSide: number, farSide: number): number {
-    const camera = this.camera;
-    if (!camera) return 1;
-    const zeroIndex = Math.round(((PATH_SAMPLES - 1) * PATH_TAIL_T) / (1 + PATH_TAIL_T));
-    // The guard has to fit the *notation*, not the lane's centreline: a note
-    // at the lane's end carries half a billboarded glyph past it, and the
-    // wave-2 portrait frame caught exactly that half-glyph clipped off the
-    // screen edge while the centreline sat obediently inside the margin. So
-    // each probe is pushed out by half a glyph at the notation's current
-    // scale before it is projected.
-    const pad = (glyphWorldSize() * this.notationScale) / 2;
-    let share = 1;
-    for (const [i, side] of [
-      [zeroIndex, nearSide + pad],
-      [PATH_SAMPLES - 1, farSide + pad],
-    ] as const) {
-      const base = this.projectedX(camera, this.pathX[i], this.pathZ[i]);
-      const out = this.projectedX(
-        camera,
-        this.pathX[i] + this.pathLeftX[i] * side,
-        this.pathZ[i] + this.pathLeftZ[i] * side,
-      );
-      const travel = out - base;
-      // Only the leftward journey can run off the edge this is guarding.
-      if (travel > -1e-4) continue;
-      const allowed = -1 + LANE_EDGE_MARGIN - base;
-      if (travel < allowed) share = Math.min(share, allowed / travel);
-    }
-    return clamp(share, FIT_FLOOR, 1);
-  }
-
-  /** A ground-plane point's x in normalised device coordinates, at lane height. */
-  private projectedX(camera: PerspectiveCamera, x: number, z: number): number {
-    return this.scratchB.set(x, this.middleY, z).project(camera).x;
-  }
-
-  /**
-   * A world point at a given arc distance from the barline.
-   *
-   * Interpolated along the polyline `samplePath` laid down, and extrapolated
-   * off either end along the end segment — which the tail needs, because a
-   * gone-by note drifts past the last sample the path carries.
-   */
+  /** The point on the middle line `arc` metres before the barline, in the camera's space. */
   private pointOnLane(arc: number, out: Vector3): void {
-    const n = PATH_SAMPLES;
-    let i = 0;
-    while (i < n - 2 && this.pathArc[i + 1] < arc) i++;
-    const a0 = this.pathArc[i];
-    const a1 = this.pathArc[i + 1];
-    const t = a1 - a0 > 1e-6 ? (arc - a0) / (a1 - a0) : 0;
-    out.set(
-      this.pathX[i] + (this.pathX[i + 1] - this.pathX[i]) * t,
-      this.middleY,
-      this.pathZ[i] + (this.pathZ[i + 1] - this.pathZ[i]) * t,
-    );
+    out.set(this.flat.barX + arc, this.flat.middleY, -this.flat.depth);
   }
 
   /**
    * Rebuild the ribbon's rows, columns, colours and opacities.
    *
-   * Called once at construction and again whenever the tune's printed extent
-   * changes, which is at most once per song. Positions are *not* set here —
-   * they are rewritten every frame by `writeRibbon`, because the lane follows
-   * a road that is moving underneath it.
+   * Called once at construction and again when the tune's printed extent or
+   * the frame's shape changes. Positions are in metres from the barline and
+   * the middle line; `placeStaff` stands the whole mesh on the frame.
    *
    * The face is an irregular grid rather than an even one, and that is the
    * whole idea. A row exists only where the drawing changes value: either
@@ -2196,33 +1156,30 @@ export class SongNotes {
     // to assert the staff draws exactly five rules. This method only turns
     // that layout into buffers.
     const layout = ribbonLayout(
-      this.flat ? Math.min(this.printedLow, CLEF_PAPER_LOW) : this.printedLow,
-      this.flat ? Math.max(this.printedHigh, CLEF_PAPER_HIGH) : this.printedHigh,
-      this.laneArcM,
-      this.flat ? this.flat.tailM : this.signature.length > 0 ? SIGNATURE_TAIL_M : TAIL_M,
-      this.flat ? FLAT_FAR_FADE_START : FAR_FADE_START,
-      this.flat ? FLAT_NEAR_FADE_SHARE : NEAR_FADE_SHARE,
-      this.flat ? FLAT_PAPER_ALPHA : PAPER_ALPHA,
-      this.flat?.lineHalf,
+      Math.min(this.printedLow, CLEF_PAPER_LOW),
+      Math.max(this.printedHigh, CLEF_PAPER_HIGH),
+      this.flat.arcM,
+      this.flat.tailM,
+      this.flat.lineHalf,
     );
-    this.rows = layout.rows;
-    this.cols = layout.cols;
-
-    const rowCount = this.rows.length;
-    const colCount = this.cols.length;
+    const { rows, cols } = layout;
+    const rowCount = rows.length;
+    const colCount = cols.length;
     const count = rowCount * colCount;
-    this.ribbonPos = new Float32Array(count * 3);
+    const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const alphas = new Float32Array(count);
     const indices: number[] = [];
 
     const paper = new Color(PAPER);
     for (let r = 0; r < rowCount; r++) {
-      const y = this.rows[r];
+      const y = rows[r];
       for (let c = 0; c < colCount; c++) {
-        const a = this.cols[c];
+        const a = cols[c];
         const ink = layout.ink(r, c);
         const i = r * colCount + c;
+        positions[i * 3] = a;
+        positions[i * 3 + 1] = y * STEP_M;
         // A slow, shallow value drift along the ribbon so the paper is not a
         // dead flat field. It multiplies the paper, and the ink multiplies
         // that in turn, so a rule keeps exactly its ratio to the paper it is
@@ -2244,9 +1201,7 @@ export class SongNotes {
 
     this.ribbonGeometry.dispose();
     this.ribbonGeometry = new BufferGeometry();
-    const position = new BufferAttribute(this.ribbonPos, 3);
-    position.setUsage(DynamicDrawUsage);
-    this.ribbonGeometry.setAttribute('position', position);
+    this.ribbonGeometry.setAttribute('position', new BufferAttribute(positions, 3));
     this.ribbonGeometry.setAttribute('aColor', new BufferAttribute(colors, 3));
     this.ribbonGeometry.setAttribute('aAlpha', new BufferAttribute(alphas, 1));
     this.ribbonGeometry.setIndex(indices);
@@ -2254,35 +1209,17 @@ export class SongNotes {
     this.ribbon.geometry = this.ribbonGeometry;
   }
 
-  /** Push this frame's path into the ribbon's vertices. */
-  private writeRibbon(): void {
-    const rowCount = this.rows.length;
-    const colCount = this.cols.length;
-    for (let c = 0; c < colCount; c++) {
-      this.pointOnLane(this.cols[c], this.scratchB);
-      for (let r = 0; r < rowCount; r++) {
-        const i = (r * colCount + c) * 3;
-        this.ribbonPos[i] = this.scratchB.x;
-        this.ribbonPos[i + 1] = this.middleY + this.rows[r] * STEP_M * this.notationScale;
-        this.ribbonPos[i + 2] = this.scratchB.z;
-      }
-    }
-    this.ribbonGeometry.getAttribute('position').needsUpdate = true;
-  }
-
   /** Stand the clef at the left of the flat staff, its curl round the G line. */
   private placeClef(): void {
-    this.clef.visible = this.flat !== null;
-    if (!this.flat) return;
     const x = this.flat.barX + clefSpanM(this.signature.length).left - CLEF_BOX.left * CLEF_SPACE_M;
-    const y = this.middleY + (CLEF_STEP - MIDDLE_STEP) * STEP_M + CLEF_MIDDLE_SPACES * CLEF_SPACE_M;
+    const y = this.flat.middleY + (CLEF_STEP - MIDDLE_STEP) * STEP_M + CLEF_MIDDLE_SPACES * CLEF_SPACE_M;
     if (this.clefPos.getX(0) === Math.fround(x) && this.clefPos.getY(0) === Math.fround(y)) return;
     for (let i = 0; i < 6; i++) this.clefPos.setXYZ(i, x, y, -this.flat.depth);
     this.clefPos.needsUpdate = true;
   }
 
   /**
-   * Work out the light the lane is standing in, and give it to both shaders.
+   * Work out the light the staff is standing in, and give it to both shaders.
    *
    * The world's diffuse term is evaluated here on the CPU, from the scene's
    * shared uniforms, with the constants read out of the painterly shader
@@ -2291,18 +1228,12 @@ export class SongNotes {
    * it is printed on, so a head that reads at noon reads at dusk without a
    * second set of colours being tuned to make it.
    *
-   * What is *not* done here, deliberately: the foreground value tier and the
-   * light floor. Both are per-fragment now — a lane six metres long spans
-   * enough depth for the tier to differ noticeably end to end, and the floor
-   * has to be worked out after the tier or the two sides of the board come
-   * apart. See the shaders.
+   * The foreground value tier and the light floor are left to the shaders,
+   * which share one `staffLight`.
    */
   private updateLight(): void {
     const g = this.globals;
-    // The lane is vertical, so its normal's Y is zero and the shader's
-    // sky-versus-bounce mix lands exactly halfway. Written out rather than
-    // folded to a constant because the shader's version reads this way and
-    // the two have to stay checkable against each other by eye.
+    // The staff stands upright, so the shader's sky-versus-bounce mix lands halfway.
     const skyFacing = 0.5;
     const ambient = this.lightScratch
       .copy(g.uGroundBounce.value)
@@ -2310,49 +1241,16 @@ export class SongNotes {
       .lerp(g.uHorizonColor.value, 0.35)
       .multiplyScalar(this.painterly.AMBIENT_STRENGTH);
 
-    // The face's own bearing, taken at the barline — the stretch a player is
-    // reading. The far end lies at a different angle to the sun, and giving
-    // the whole ribbon one bearing is the same simplification the plank made
-    // and is worth far less argument than it looks: this term is essentially
-    // never firing, because a surface stood on edge is not lit by the sun at
-    // any hour. See `LIGHT_FLOOR`.
-    const fx = this.pathX[1] - this.pathX[0];
-    const fz = this.pathZ[1] - this.pathZ[0];
-    const flen = Math.hypot(fx, fz) || 1;
-    const faceX = fz / flen;
-    const faceZ = -fx / flen;
-
-    const sun = g.uSunDirection.value;
-    // The flat staff faces the reader, not the sun, and is lit the same
-    // whichever way the road turns.
-    const ndl = this.flat ? 0 : faceX * sun.x + faceZ * sun.z;
-    const lit = ndl * 0.5 + 0.5;
-    const soft = 0.09;
-    const sunAmount =
-      smoothstep(0.46 - soft, 0.46 + soft, lit) * 0.42 +
-      smoothstep(0.62 - soft, 0.62 + soft, lit) * 0.38 +
-      smoothstep(0.86 - soft * 0.7, 0.86 + soft * 0.7, lit) * 0.2;
-
     const world = this.worldScratch
       .copy(g.uSunColor.value)
-      .multiplyScalar(sunAmount * this.painterly.SUN_STRENGTH)
+      .multiplyScalar(SUN_ON_STAFF * this.painterly.SUN_STRENGTH)
       .add(ambient)
       .multiplyScalar(g.uExposure.value);
 
-    const sunHeight = smoothstep(-0.05, 0.32, sun.y);
+    const sunHeight = smoothstep(-0.05, 0.32, g.uSunDirection.value.y);
     for (const material of [this.ribbonMaterial, this.glyphMaterial]) {
       (material.uniforms.uWorldLight.value as Color).copy(world);
       material.uniforms.uSunHeight.value = sunHeight;
-    }
-
-    // Where a note at the barline stands, so the glyphs' depth make-up has
-    // something to be measured against. See `GLYPH_DEPTH_MAKEUP`.
-    if (this.camera && !this.flat) {
-      this.pointOnLane(0, this.scratchB);
-      this.glyphMaterial.uniforms.uNearDepth.value = Math.max(
-        1,
-        this.camera.position.distanceTo(this.scratchB),
-      );
     }
   }
 
@@ -2396,10 +1294,10 @@ export class SongNotes {
     // one mark on the paper that is true for every note at once. Fixed on
     // the paper's tail, staggered in entry order like a printed signature.
     for (const [order, mark] of this.signature.entries()) {
-      this.pointOnLane(signatureArcM(order, this.signature.length, this.flat !== null), this.scratchB);
-      pos[i * 3] = this.scratchB.x;
-      pos[i * 3 + 1] = this.middleY + (mark.step - MIDDLE_STEP) * STEP_M * this.notationScale;
-      pos[i * 3 + 2] = this.scratchB.z;
+      this.pointOnLane(signatureArcM(order, this.signature.length), this.scratch);
+      pos[i * 3] = this.scratch.x;
+      pos[i * 3 + 1] = this.flat.middleY + (mark.step - MIDDLE_STEP) * STEP_M;
+      pos[i * 3 + 2] = this.scratch.z;
       cell[i * 2] = (mark.cell % ATLAS_COLS) / ATLAS_COLS;
       cell[i * 2 + 1] = 1 - (Math.floor(mark.cell / ATLAS_COLS) + 1) / ATLAS_ROWS;
       scale[i] = SIGNATURE_SCALE;
@@ -2418,14 +1316,11 @@ export class SongNotes {
 
       const progress = scrollProgress(note, nowMs, TRAVEL_TIME_MS);
       const step = note.step ?? MIDDLE_STEP;
-      this.pointOnLane(this.arcAt(progress), this.scratchB);
+      this.pointOnLane(this.arcAt(progress), this.scratch);
 
-      let y = this.middleY + (step - MIDDLE_STEP) * STEP_M * this.notationScale;
+      let y = this.flat.middleY + (step - MIDDLE_STEP) * STEP_M;
 
-      // Born small and dim, readable through the runway, boldest at the
-      // barline. The envelope is a pure function so the test can pin its
-      // shape — see `glyphEnvelope` for why each piece exists.
-      const env = this.flat ? flatEnvelope(progress) : glyphEnvelope(progress);
+      const env = flatEnvelope(progress);
       let a = env.alpha;
       let scaleMul = env.scale;
       let paleness = 0;
@@ -2456,7 +1351,7 @@ export class SongNotes {
         // staff that is asking for something.
         scaleMul *= 1 + 0.07 * Math.sin((t * Math.PI * 2) / RING_PERIOD_SEC);
         this.ring.visible = true;
-        this.ring.position.set(this.scratchB.x, y, this.scratchB.z);
+        this.ring.position.set(this.scratch.x, y, this.scratch.z);
         this.ringMaterial.uniforms.uTime.value = t;
       }
 
@@ -2481,9 +1376,9 @@ export class SongNotes {
       // never fades.
       if (note.state === 'travelling') a *= this.headFade;
 
-      pos[i * 3] = this.scratchB.x;
+      pos[i * 3] = this.scratch.x;
       pos[i * 3 + 1] = y;
-      pos[i * 3 + 2] = this.scratchB.z;
+      pos[i * 3 + 2] = this.scratch.z;
       cell[i * 2] = col / ATLAS_COLS;
       // Row 0 of the canvas is the *top*, and texture V runs the other way.
       cell[i * 2 + 1] = 1 - (row + 1) / ATLAS_ROWS;
@@ -2509,28 +1404,19 @@ export class SongNotes {
     this.aLetter.needsUpdate = true;
   }
 
-  /**
-   * Where a note sits along the lane, in metres of arc from the barline.
-   *
-   * Against the *nominal* arc rather than the one this frame's path happens
-   * to measure. The two differ by whatever the road's own bend adds, which is
-   * centimetres — but the paper's columns and its fades are laid out against
-   * the nominal figure once, at build time, and a note measured against a
-   * second number would drift off the end of its own staff on a curve. One
-   * number, used by both.
-   */
+  /** Where a note is, in metres from the barline: before it, then a short drift past. */
   private arcAt(progress: number): number {
-    if (progress <= 1) return this.laneArcM * (1 - progress);
+    if (progress <= 1) return this.flat.arcM * (1 - progress);
     return -PAST_DRIFT_M * (1 - Math.exp(-(progress - 1) * 4));
   }
 
   private burst(note: LiveNote, judgement: Judgement): void {
     const step = note.step ?? MIDDLE_STEP;
     const progress = scrollProgress(note, this.nowMs, TRAVEL_TIME_MS);
-    this.pointOnLane(this.arcAt(progress), this.scratchB);
-    const x = this.scratchB.x;
-    const y = this.middleY + (step - MIDDLE_STEP) * STEP_M * this.notationScale;
-    const z = this.scratchB.z;
+    this.pointOnLane(this.arcAt(progress), this.scratch);
+    const x = this.scratch.x;
+    const y = this.flat.middleY + (step - MIDDLE_STEP) * STEP_M;
+    const z = this.scratch.z;
 
     // A dead-centre note is worth a bigger bloom than one caught in the
     // tail. This is the only place in the game that grades anything, and it
@@ -2586,12 +1472,12 @@ export class SongNotes {
   /**
    * Take the scene's own lighting, by reference.
    *
-   * The lane has to be lit by the same sky as everything else — one lighting
+   * The staff has to be lit by the same sky as everything else — one lighting
    * model, no exceptions — and a copy would be a second one, wrong by a whole
    * time of day within a minute of walking. `createPainterlyMaterial` marks
    * every surface it builds and hands them all the *same* uniform objects, so
    * finding any one of them and rebinding to what it is already reading puts
-   * the lane on the world's clock for the cost of one traversal per busk.
+   * the staff on the world's clock for the cost of one traversal per busk.
    *
    * It is done by search rather than by being handed the globals because the
    * alternative is a constructor parameter threaded through the stage for one
@@ -2621,71 +1507,11 @@ export class SongNotes {
       if (uniform) shared[key] = uniform;
     }
   }
-
-  /** World point `ahead` metres along the road from the bard. */
-  private pointAt(ahead: number, out: Vector3): void {
-    this.road(ahead, out);
-  }
 }
 
 // ---------------------------------------------------------------------------
-// The lane's arithmetic
+// The staff's arithmetic
 // ---------------------------------------------------------------------------
-
-/**
- * The arc length of a lane `lengthM` metres long, over dead flat, dead
- * straight road: the distance a note actually travels.
- *
- * It has to be measured rather than assumed, because the lane is a curve and
- * its chord is not its length. Everything on the lane is placed against the
- * answer — the ribbon's columns, the paper's fades, and where a note is at a
- * given moment of its flight — and the one thing that must not happen is two
- * of those three being measured against different numbers, which is why the
- * lane's length is quantised before it gets here rather than after.
- */
-export function arcForLength(lengthM: number): number {
-  const spread = SIDE_FAR_M - SIDE_NEAR_M;
-  // A short lane is a truncation of the full lane's shape, not a rescale of
-  // it — see the note in `samplePath` — so the ease runs over the share of
-  // the full length this lane reaches.
-  const shape = lengthM / LANE_LENGTH_M;
-  let arc = 0;
-  let px = 0;
-  let pz = 0;
-  const steps = 240;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const x = SIDE_NEAR_M + spread * sideEase(t * shape);
-    const z = lengthM * t;
-    if (i > 0) arc += Math.hypot(x - px, z - pz);
-    px = x;
-    pz = z;
-  }
-  return arc;
-}
-
-/** The path's parameter at sample `i`, running from the tail to the far end. */
-function pathT(i: number): number {
-  return -PATH_TAIL_T + (1 + PATH_TAIL_T) * (i / (PATH_SAMPLES - 1));
-}
-
-/** Cumulative arc at a given path parameter, by interpolation. */
-function arcAtT(arc: Float32Array, t: number): number {
-  const raw = ((t + PATH_TAIL_T) / (1 + PATH_TAIL_T)) * (PATH_SAMPLES - 1);
-  const i = clamp(Math.floor(raw), 0, PATH_SAMPLES - 2);
-  return arc[i] + (arc[i + 1] - arc[i]) * (raw - i);
-}
-
-/**
- * How far along its sideways journey the lane is at path parameter `t`.
- *
- * Extrapolates cleanly below zero, which the tail needs: the paper reaches
- * past the barline toward the camera, and it has to keep curving the same way
- * when it gets there rather than kinking.
- */
-export function sideEase(t: number): number {
-  return (1 - SIDE_EASE_LINEAR) * (1 - Math.pow(1 - t, SIDE_EASE_Q)) + SIDE_EASE_LINEAR * t;
-}
 
 /**
  * The steps the paper is drawn at full strength between, for a tune that
@@ -2753,13 +1579,9 @@ export interface RibbonLayout {
 export function ribbonLayout(
   printedLow: number,
   printedHigh: number,
-  laneArcM: number,
-  // The paper's tail past the barline. TAIL_M ordinarily; a keyed song's
-  // paper extends to carry its signature (SIGNATURE_TAIL_M) — task 165.
-  tailM: number = TAIL_M,
-  farFadeStart: number = FAR_FADE_START,
-  nearFadeShare: number = NEAR_FADE_SHARE,
-  paperAlpha: number = PAPER_ALPHA,
+  arcM: number,
+  /** The paper left of the barline, for the clef and the key. */
+  tailM: number,
   inkHalf: number = LINE_HALF_STEPS,
 ): RibbonLayout {
   const soft = INK_SOFT_STEPS;
@@ -2802,12 +1624,12 @@ export function ribbonLayout(
   const start = barHalf + softM;
   for (let i = 1; i <= forwardCols; i++) {
     const t = i / forwardCols;
-    colSet.add(start + (laneArcM - start) * (0.35 * t + 0.65 * t * t));
+    colSet.add(start + (arcM - start) * (0.35 * t + 0.65 * t * t));
   }
   // A couple more through the tail, for the near dissolve.
   colSet.add(-tailM * 0.62);
   colSet.add(-tailM * 0.3);
-  if (nearFadeShare < 0.38) colSet.add(-tailM * (1 - nearFadeShare));
+  colSet.add(-tailM * (1 - NEAR_FADE_SHARE));
   const cols = [...colSet].sort((a, b) => a - b);
 
   // Slack on the band tests, because the rows and columns are *placed* at
@@ -2826,8 +1648,8 @@ export function ribbonLayout(
   };
   /** How present the paper is at an arc distance from the barline. */
   const fadeU = (arc: number): number => {
-    const near = smoothstep(-tailM, -tailM * (1 - nearFadeShare), arc);
-    const far = 1 - smoothstep(laneArcM * farFadeStart, laneArcM, arc);
+    const near = smoothstep(-tailM, -tailM * (1 - NEAR_FADE_SHARE), arc);
+    const far = 1 - smoothstep(arcM * FAR_FADE_START, arcM, arc);
     return near * far;
   };
   const ink = (r: number, c: number): boolean => {
@@ -2841,7 +1663,7 @@ export function ribbonLayout(
     rows,
     cols,
     ink,
-    alpha: (r, c) => (ink(r, c) ? INK_ALPHA : paperAlpha) * fadeV(rows[r]) * fadeU(cols[c]),
+    alpha: (r, c) => (ink(r, c) ? INK_ALPHA : PAPER_ALPHA) * fadeV(rows[r]) * fadeU(cols[c]),
   };
 }
 
@@ -2855,81 +1677,10 @@ export function headHalfSteps(): number {
 }
 
 /**
- * Height of the staff's middle line above the road, at the scale the screen
- * is drawing the notation.
- *
- * A small screen draws the staff up to `NOTATION_SCALE_MAX` larger, and grown
- * about its middle line it grew *down* as much as up: on a phone held upright
- * middle C and D arrived on top of the bard's lute (15 px in, run 420,
- * `tools/note-clear.mjs`). So the staff grows from its foot instead. The
- * foot is the paper's bottom edge under middle C, the songbook's lowest
- * note, and it stays at the height a wide screen gives it. Nothing moves
- * sideways, so a note's time and travel on screen are untouched.
- */
-export function laneLiftM(notationScale: number): number {
-  const foot = paperEdges(0, 0).low - PAPER_FADE_BOTTOM_STEPS;
-  return LANE_LIFT_M + (MIDDLE_STEP - foot) * STEP_M * (notationScale - 1);
-}
-
-/**
- * How far above the road the paper's bottom edge floats, in metres, for a
- * tune whose lowest pitch sits at `lowestStep` — at the notation scale the
- * screen is drawing (phones draw the staff up to `NOTATION_SCALE_MAX`
- * larger, growing up from its foot; see `laneLiftM`).
- *
- * Exported for the test that pins the wave-3 bottom "sixth line" closed: the
- * stroke the panel counted was never the ribbon's — it was the road's dark
- * wheel-rut showing through the translucent bottom margin, and a dark stroke
- * framed by ruled paper reads as a rule. The paper therefore may not reach
- * near enough to the road to wrap the road's own ink. See `LANE_LIFT_M`.
- */
-export function paperBottomClearanceM(lowestStep: number, notationScale = 1): number {
-  const low = paperEdges(lowestStep, lowestStep).low;
-  return laneLiftM(notationScale) + (low - PAPER_FADE_BOTTOM_STEPS - MIDDLE_STEP) * STEP_M * notationScale;
-}
-
-/**
- * A travelling note's ink and size over its flight, `progress` running 0 at
- * spawn to 1 at the barline (and past it, where the envelope holds).
- *
- * Three pieces — see the block over the constants for the full argument and
- * the task-184 measurement that reshaped it:
- *
- * - **Ink birth** (`INK_BORN_SHARE`, `CRUISE_INK`): alpha climbs from
- *   nothing over the first third of the flight and cruises low, so two
- *   notes a close musical interval apart sit on visibly different rungs of
- *   the ramp — depth-ordered, not fused — and a newcomer cannot ghost its
- *   same-pitch neighbour.
- * - **Growth** (`SPAWN_SCALE..SCALE_GROWTH_END`): scale climbs continuously
- *   across the whole flight, running with projection instead of finishing
- *   before it, so the compressed far lane carries small heads.
- * - **Urgency** (`URGENCY_START..END`, `ARRIVAL_SWELL`): ink climbs to full
- *   and the glyph swells a seventh over the last stretch, so the note AT the
- *   barline is unmistakably the most legible mark on the ribbon. The
- *   shipped inverse — imminent note dissolving, mid-flight notes at full
- *   strength — is the one reading a rhythm game cannot afford.
- *
- * Pure and exported so the test can pin the contract: readable through the
- * final approach, boldest exactly at the barline, monotone on the way in.
- */
-export function glyphEnvelope(progress: number): { alpha: number; scale: number } {
-  const p = Math.min(progress, 1);
-  const born = smoothstep(0, INK_BORN_SHARE, p);
-  const grown = smoothstep(0, SCALE_GROWTH_END, p);
-  const urgency = smoothstep(URGENCY_START, URGENCY_END, p);
-  return {
-    alpha: born * (CRUISE_INK + (1 - CRUISE_INK) * urgency),
-    scale: (SPAWN_SCALE + (1 - SPAWN_SCALE) * grown) * (1 + (ARRIVAL_SWELL - 1) * urgency),
-  };
-}
-
-/**
  * Where a signature's mark stands, in metres of arc from the barline. The
- * first mark is always the leftmost, as printed: past the barline the lane in
- * the world runs right on the screen, and the flat staff runs left.
+ * first mark is the leftmost, as printed.
  */
-export function signatureArcM(order: number, count: number, flat: boolean): number {
-  if (!flat) return SIGNATURE_ARC_M - order * SIGNATURE_STAGGER_M;
+export function signatureArcM(order: number, count: number): number {
   return FLAT_SIGNATURE_ARC_M - (count - 1 - order) * FLAT_SIGNATURE_STAGGER_M;
 }
 
@@ -2940,7 +1691,7 @@ export function signatureArcM(order: number, count: number, flat: boolean): numb
 export function clefSpanM(marks: number): { left: number; right: number } {
   const right =
     marks > 0
-      ? signatureArcM(0, marks, true) - FLAT_SIGNATURE_HALF_M - CLEF_GAP_M
+      ? signatureArcM(0, marks) - FLAT_SIGNATURE_HALF_M - CLEF_GAP_M
       : -FLAT_GONE_BY_M;
   return { left: right - CLEF_WIDTH * CLEF_SPACE_M, right };
 }
@@ -2998,9 +1749,10 @@ export function flatStaff(aspect: number, fovDeg: number, marks = 0): FlatStaff 
 }
 
 /**
- * `glyphEnvelope` for the flat staff. No perspective shrinks a far note here,
- * so it is drawn at its engraved size all the way and only swells as it
- * lands: a head that changed size would not sit in its space.
+ * A travelling note's ink and size over its flight, `progress` running 0 at
+ * birth to 1 at the barline, and holding past it. It is drawn at its engraved
+ * size all the way and only swells as it lands: a head that changed size would
+ * not sit in its space.
  */
 export function flatEnvelope(progress: number): { alpha: number; scale: number } {
   const p = Math.min(progress, 1);
@@ -3026,100 +1778,6 @@ export function paintOrder(
   return waiting || b.hitTimeMs - a.hitTimeMs;
 }
 
-/**
- * The far end of the lane as tightly as this file can ever draw it on a tall
- * screen: length at `LENGTH_SHARE_HARD_MIN`, fan at `FAN_MIN`, closed to
- * `FIT_FLOOR`. Metres left of the road, ahead of the bard and up from it.
- *
- * Both closed loops stop here, so a camera that has this point off the frame
- * has notes off the frame, and nothing in the lane can win them back. Run
- * 417's portrait busk was such a camera: a note was seen 1040 ms before its
- * beat instead of the full flight (run 419, `tools/note-lead.mjs`).
- */
-export function tightestLaneEnd(): { left: number; ahead: number; up: number } {
-  const near = SIDE_NEAR_M * (NEAR_FAN_FLOOR + (1 - NEAR_FAN_FLOOR) * FAN_MIN);
-  const spread = (SIDE_FAR_M - SIDE_NEAR_M) * (SPREAD_FLOOR + (1 - SPREAD_FLOOR) * FAN_MIN);
-  return {
-    left: (near + spread * sideEase(LENGTH_SHARE_HARD_MIN)) * FIT_FLOOR,
-    ahead: LANE_NEAR_M + LANE_LENGTH_M * LENGTH_SHARE_HARD_MIN,
-    up: laneLiftM(NOTATION_SCALE_MAX),
-  };
-}
-
-/**
- * What sets the lane's shape, in the terms that set it.
- *
- * Exported only so a test can pin it. Every critique of the shape this
- * replaced asked for it to be *narrower*, and the reasons it could not be
- * were arithmetic about notation that no screenshot shows. The lane inherits
- * the same arithmetic and three of the same traps:
- *
- * - `gapAtWhichHeadsTouchMs` is the note-to-note spacing, *in milliseconds of
- *   song*, at which two heads print on top of each other. Shortening the lane
- *   raises it, and the songbook's own tightest pair has to stay above it.
- * - `driftedNoteReach` is how far past the barline a gone-by note's outer
- *   edge gets. The tail has to reach further, or a note ends up hanging off
- *   the paper.
- * - `nearSideM` and `farSideM` are what keep the lane off the road. Both are
- *   positive, and that is a contract other files rely on: the lane lives
- *   entirely on the road's left, so anything placed on the road's right — the
- *   bard included — is never behind it.
- * - `nearAngleDeg` and `farAngleDeg` are how far the lane is turned off the
- *   road at each end. The first is what makes an arriving note *cross* the
- *   barline instead of merely growing; the second is what stops the far end
- *   being exactly road-parallel, which from a camera standing on the road is
- *   exactly edge-on, which is how the very first version of this idea failed.
- */
-export function laneSpan(): {
-  arcM: number;
-  tailM: number;
-  driftedNoteReach: number;
-  headWidth: number;
-  gapAtWhichHeadsTouchMs: number;
-  narrowGapAtWhichHeadsTouchMs: number;
-  nearSideM: number;
-  farSideM: number;
-  nearAheadM: number;
-  farAheadM: number;
-  nearAngleDeg: number;
-  farAngleDeg: number;
-  paperFullShare: number;
-  paperHalfShare: number;
-} {
-  const headWidth = ((HEAD_RX * 2) / ATLAS_CELL_PX) * glyphWorldSize();
-  const arc = arcForLength(LANE_LENGTH_M);
-  // The worst case any screen can produce: the shortest lane the visible-
-  // length governor's hard floor allows — shorter than the aspect fan's own
-  // minimum, because the governor may cut past it on a road that curves out
-  // of frame — carrying notation drawn as large as the pixel floor allows.
-  // Both push the same way — heads closer together on a shorter run — so this
-  // is the pair of numbers the songbook's tightest bar has to survive, and it
-  // is not the pair any screenshot is ever taken at.
-  const narrowArc = arcForLength(LANE_LENGTH_M * LENGTH_SHARE_HARD_MIN);
-  const narrowHead = headWidth * NOTATION_SCALE_MAX;
-  const spread = (SIDE_FAR_M - SIDE_NEAR_M) / LANE_LENGTH_M;
-  const d = 1e-5;
-  const slope = (t: number, back: boolean) =>
-    spread * (back ? (sideEase(t) - sideEase(t - d)) / d : (sideEase(t + d) - sideEase(t)) / d);
-  const deg = (s: number) => (Math.atan(s) * 180) / Math.PI;
-  return {
-    arcM: arc,
-    tailM: TAIL_M,
-    driftedNoteReach: PAST_DRIFT_M + headWidth / 2,
-    headWidth,
-    gapAtWhichHeadsTouchMs: (TRAVEL_TIME_MS * headWidth) / arc,
-    narrowGapAtWhichHeadsTouchMs: (TRAVEL_TIME_MS * narrowHead) / narrowArc,
-    nearSideM: SIDE_NEAR_M * NEAR_FAN_FLOOR,
-    farSideM: SIDE_FAR_M * FAN_MIN,
-    nearAheadM: LANE_NEAR_M,
-    farAheadM: LANE_NEAR_M + LANE_LENGTH_M,
-    nearAngleDeg: deg(slope(0, false)),
-    farAngleDeg: deg(slope(1, true)),
-    paperFullShare: FAR_FADE_START,
-    paperHalfShare: (FAR_FADE_START + 1) / 2,
-  };
-}
-
 // ---------------------------------------------------------------------------
 // The lighting model, read rather than copied
 // ---------------------------------------------------------------------------
@@ -3127,7 +1785,7 @@ export function laneSpan(): {
 /**
  * Read a `#define`d constant out of the painterly fragment shader.
  *
- * The lighting model this lane's notes are lit by lives in `painterly.ts` as a
+ * The lighting model this staff's notes are lit by lives in `painterly.ts` as a
  * handful of `#define`s, and this file has to evaluate the same model because
  * neither a billboarded glyph nor a per-vertex-alpha veil can run that
  * material. For most of this project's life the numbers were *copied* here,
@@ -3163,7 +1821,7 @@ export function painterlyConstant(source: string, name: string, fallback: number
 }
 
 /**
- * The names and fallbacks of every painterly constant the lane's own lighting
+ * The names and fallbacks of every painterly constant the staff's own lighting
  * has to agree with. Exported so the test can walk them.
  */
 export const PAINTERLY_CONSTANTS = {
@@ -3565,23 +2223,10 @@ function clamp(value: number, min: number, max: number): number {
 // ---------------------------------------------------------------------------
 
 /**
- * The light both surfaces share, as GLSL.
- *
- * One string included by both shaders rather than two copies, for the reason
- * `painterlyConstant` exists: the two halves of this object have to be lit by
- * the same arithmetic, and the only way to guarantee that is for there to be
- * one of it. `uWorldLight` arrives already exposed and *without* the
- * foreground tier or the floor, because both of those depend on where the
- * fragment is:
- *
- * - the tier is `painterly.ts`'s short-range darkening, full at the camera's
- *   feet and gone by forty-five metres. The lane spans five to eleven metres,
- *   which is squarely inside it and enough depth for the two ends to differ.
- * - the floor is worked out *after* the tier, which is what keeps the paper
- *   and the notes consistent rather than merely both darker. The tier makes
- *   the world's contribution smaller, the floor sees a smaller world and pays
- *   a larger lift, and the notes end up in the same place while the paper —
- *   which takes only `uFloorShare` of the lift — moves with the world.
+ * The light the paper and the notes share, as GLSL: one string in both
+ * shaders, so a head keeps its ratio to the paper it is printed on.
+ * `uWorldLight` arrives exposed. The tier is `painterly.ts`'s darkening close
+ * to the camera, and the floor is worked out after it.
  */
 const LIGHT_CHUNK = /* glsl */ `
 uniform vec3 uWorldLight;
@@ -3592,23 +2237,16 @@ uniform float uTierDepth;
 uniform float uTierNear;
 uniform float uTierFar;
 
-vec3 laneLight(float depth, float floorShare) {
+vec3 staffLight(float depth) {
   float nearness = 1.0 - smoothstep(uTierNear, uTierFar, depth);
   vec3 lit = uWorldLight * (1.0 - uTierDepth * nearness * uSunHeight);
   float lum = dot(lit, vec3(0.2126, 0.7152, 0.0722));
   float lift = max(0.0, uFloor - lum);
-  return lit + uFloorColor * lift * floorShare;
+  return lit + uFloorColor * lift;
 }
 `;
 
-/** The flat staff is on the glass: nothing in the world stands before it. */
-const VISIBLE_CHUNK = /* glsl */ `
-uniform float uFlat;
-float staffVisible() { return uFlat > 0.5 ? 1.0 : notationVisible(); }
-`;
-
 const RIBBON_VERTEX = /* glsl */ `
-uniform float uFlat;
 attribute vec3 aColor;
 attribute float aAlpha;
 
@@ -3622,23 +2260,18 @@ void main() {
   vAlpha = aAlpha;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
-  vec4 view = uFlat > 0.5 ? world : viewMatrix * world;
-  vDepth = length(view.xyz);
-  gl_Position = projectionMatrix * view;
+  vDepth = length(world.xyz);
+  gl_Position = projectionMatrix * world;
 }
 `;
 
 const RIBBON_FRAGMENT = /* glsl */ `
-uniform float uFloorShare;
-
 varying vec3 vColor;
 varying float vAlpha;
 varying float vDepth;
 varying vec3 vWorld;
 
 ${LIGHT_CHUNK}
-${NOTATION_CHUNK}
-${VISIBLE_CHUNK}
 
 void main() {
   if (vAlpha < 0.004) discard;
@@ -3651,8 +2284,8 @@ void main() {
   float toothB = fract(sin(dot(floor(p * 2.7), vec3(39.346, 11.135, 83.155))) * 24634.6345);
   float paper = 1.0 - 0.07 * (tooth * 0.6 + toothB * 0.4);
 
-  vec3 color = vColor * paper * laneLight(vDepth, uFloorShare);
-  gl_FragColor = vec4(color, vAlpha * staffVisible());
+  vec3 color = vColor * paper * staffLight(vDepth);
+  gl_FragColor = vec4(color, vAlpha);
 
   // The two chunks every other surface in this game ends with. Without them
   // this shader would be writing a linear-space colour straight into a
@@ -3672,10 +2305,6 @@ attribute float aPale;
 attribute float aLetter;
 
 uniform float uSize;
-uniform float uFront;
-uniform float uNearDepth;
-uniform float uMakeup;
-uniform float uFlat;
 
 varying vec2 vQuad;
 varying vec2 vCell;
@@ -3690,27 +2319,10 @@ void main() {
   vAlpha = aAlpha;
   vPale = aPale;
   vLetter = aLetter;
-  vec4 view = uFlat > 0.5 ? vec4(aPos, 1.0) : viewMatrix * vec4(aPos, 1.0);
+  vec4 view = vec4(aPos, 1.0);
   vDepth = length(view.xyz);
 
-  // Billboarded in view space from the view matrix's own basis, the same way
-  // the particle fields do it: a lookAt per glyph would cost a matrix per
-  // note for a result the eye cannot tell apart. It is also what keeps the
-  // notation readable on a surface that is turned away from the eye — the
-  // ribbon foreshortens, the letters do not.
-  //
-  // The note is then lifted straight toward the camera, off the paper. Doing
-  // it here rather than by offsetting the world position is what makes the
-  // lift the same for every note whichever way the lane is turned, and it
-  // moves the glyph in depth without moving it on the glass — which matters
-  // more here than it did on a face-on plank, since a lift along the paper's
-  // own normal would slide a note along its staff line.
-  //
-  // A share of the perspective shrink is given back so a note at the far end
-  // still carries a legible letter. See GLYPH_DEPTH_MAKEUP.
-  float makeup = mix(1.0, max(vDepth, 0.001) / uNearDepth, uMakeup);
-  view.xy += position.xy * uSize * aScale * makeup;
-  view.z += uFront;
+  view.xy += position.xy * uSize * aScale;
   gl_Position = projectionMatrix * view;
 }
 `;
@@ -3731,8 +2343,6 @@ varying float vDepth;
 varying float vLetter;
 
 ${LIGHT_CHUNK}
-${NOTATION_CHUNK}
-${VISIBLE_CHUNK}
 
 void main() {
   if (vAlpha < 0.004) discard;
@@ -3754,10 +2364,7 @@ void main() {
   // for, 1 is the letter as it always was. The head's coverage never
   // changes — the prompt fades, never the answer.
   vec3 color = mix(body, letter, clamp(t.g, 0.0, 1.0) * clamp(vLetter, 0.0, 1.0));
-  // The note takes the light falling on the paper it is printed on — the
-  // whole floor, not the paper's share of it, because the pitch letter is
-  // what has to stay readable and the paper is what has to belong.
-  gl_FragColor = vec4(color * laneLight(vDepth, 1.0), cover * vAlpha * staffVisible());
+  gl_FragColor = vec4(color * staffLight(vDepth), cover * vAlpha);
 
   // The two chunks the rest of the world's surfaces end with, and the reason
   // a note could not be lit before they were here.
@@ -3777,20 +2384,16 @@ void main() {
 
 const RING_VERTEX = /* glsl */ `
 uniform float uSize;
-uniform float uFlat;
 varying vec2 vQuad;
 void main() {
   vQuad = position.xy;
   vec4 view = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-  if (uFlat < 0.5) view = viewMatrix * view;
   view.xy += position.xy * uSize;
   gl_Position = projectionMatrix * view;
 }
 `;
 
 const RING_FRAGMENT = /* glsl */ `
-${NOTATION_CHUNK}
-${VISIBLE_CHUNK}
 uniform float uTime;
 varying vec2 vQuad;
 
@@ -3806,7 +2409,7 @@ void main() {
   // A steady glow behind the head, and two rings half a breath apart.
   float glow = smoothstep(0.62, 0.12, d) * 0.6;
   float a = max(glow, max(ringAt(d, fract(cycle)), ringAt(d, fract(cycle + 0.5))));
-  a *= smoothstep(0.0, 0.25, uTime) * staffVisible();
+  a *= smoothstep(0.0, 0.25, uTime);
   if (a < 0.004) discard;
   gl_FragColor = vec4(1.0, 0.62, 0.12, a);
   #include <tonemapping_fragment>
@@ -3824,7 +2427,6 @@ attribute float aKind;
 
 uniform float uNow;
 uniform float uMotion;
-uniform float uFlat;
 
 varying vec2 vQuad;
 varying float vAlpha;
@@ -3868,15 +2470,12 @@ void main() {
   }
 
   vec4 view = vec4(aOrigin + offset, 1.0);
-  if (uFlat < 0.5) view = viewMatrix * view;
   view.xy += position.xy * size;
   gl_Position = projectionMatrix * view;
 }
 `;
 
 const SPARK_FRAGMENT = /* glsl */ `
-${NOTATION_CHUNK}
-${VISIBLE_CHUNK}
 uniform vec3 uColor;
 uniform vec3 uAccent;
 
@@ -3890,6 +2489,6 @@ void main() {
   float halo = smoothstep(1.0, 0.2, d);
   float a = (core * core * 0.7 + halo * 0.3) * vAlpha;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(mix(uColor, uAccent, vTint), a * staffVisible());
+  gl_FragColor = vec4(mix(uColor, uAccent, vTint), a);
 }
 `;

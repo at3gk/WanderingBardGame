@@ -1,5 +1,5 @@
 /**
- * The things about the song lane that cannot be judged from a frame.
+ * The things about the staff that cannot be judged from a frame.
  *
  * Most properties of this object — whether it sits well in the light, whether
  * it dominates the composition, whether the ink reads — are questions a
@@ -12,9 +12,8 @@
  *   arrives. A clipped pitch is the mechanic failing.
  * - the notation's own spacing is set by the fastest bar the songbook can
  *   ask for on the hurrying-est instrument, and nobody poses that bar.
- * - the lane's shape has to keep it off the road and turned enough toward the
- *   eye to be read, at every aspect ratio, and the frame that would show a
- *   violation is the frame nobody shoots.
+ * - where it lies has to work at every aspect ratio, and the frame that would
+ *   show a violation is the frame nobody shoots.
  *
  * They are written against the songbook and against `core/scaffold.ts` rather
  * than against hardcoded numbers, so adding a tune that reaches higher — or
@@ -32,17 +31,12 @@ import {
   FLAT_BORN_PAST_M,
   clefSpanM,
   flatStaff,
-  glyphEnvelope,
   ledgerOffsetsForCell,
   headHalfSteps,
-  laneLiftM,
-  laneSpan,
   painterlyConstant,
-  paperBottomClearanceM,
   paintOrder,
   paperEdges,
   ribbonLayout,
-  sideEase,
   signatureArcM,
   unitLuminance,
 } from './SongNotes';
@@ -57,7 +51,7 @@ import { SUPPORT_LEAD_MS } from '../../core/scaffold';
 /**
  * The tempo the tune runs at, which lives in `RoadStage.ts` as `BASE_BPM` and
  * is not exported. Restated here rather than imported because this file is
- * about the *lane*, and reaching into the stage for one number would couple
+ * about the *staff*, and reaching into the stage for one number would couple
  * the notation's geometry to the scene that happens to drive it. If the tune
  * is ever re-pitched, this is the line that has to follow it — and the
  * assertions below carry enough margin to say so loudly rather than quietly.
@@ -131,134 +125,23 @@ describe('the paper is sized to the tune, and never smaller than the tune', () =
 });
 
 /**
- * The lane's length, which is the number every critique of the shape before
- * this one actually asked to change.
- */
-describe('the lane is as short as the notation lets it be', () => {
-  it('reaches past where a gone-by note comes to rest', () => {
-    // A critic once measured the drifted-past note falling off the old
-    // plank's edge and retracted it. It does not fall off — but the margin is
-    // small, so anything taken off the tail ships the fault for real.
-    const span = laneSpan();
-    expect(span.tailM).toBeGreaterThanOrEqual(span.driftedNoteReach);
-  });
-
-  it('keeps the tightest pair of note heads the songbook can ask for apart', () => {
-    // The tightest pair the game can draw: the shortest note in the book, at
-    // the tempo of the instrument that hurries the most.
-    let shortestBeats = Infinity;
-    for (const song of SONGS) {
-      for (const note of song.notes) shortestBeats = Math.min(shortestBeats, note.beats);
-    }
-    const fastest = Math.max(...INSTRUMENTS.map((i) => i.tempoFeel));
-    const tightestGapMs = shortestBeats * beatIntervalMs(BASE_BPM * fastest);
-
-    // Below this gap two heads print on top of each other. Two note heads
-    // overlapping is not notation, and the child is being asked to read the
-    // pitch off exactly those heads.
-    const span = laneSpan();
-    expect(span.gapAtWhichHeadsTouchMs).toBeLessThan(tightestGapMs);
-    // And with enough daylight left that they read as two marks rather than
-    // as a smear: a fifth of a head between them at the worst case. This is
-    // the assertion that fails if someone shortens the lane, which is what
-    // every composition critique of this object has asked for.
-    expect(span.gapAtWhichHeadsTouchMs * 1.2).toBeLessThan(tightestGapMs);
-    // And again for the screen that squeezes it hardest: a phone held upright
-    // gets the shortest lane the aspect fan allows *and* the largest notation
-    // the pixel floor allows, which are the two things that push heads
-    // together. Nobody screenshots that bar on that device.
-    expect(span.narrowGapAtWhichHeadsTouchMs * 1.2).toBeLessThan(tightestGapMs);
-  });
-});
-
-/**
- * The lane's shape: where it runs, and how far it is turned toward the eye.
- *
- * Two failures live here and neither is visible in a frame that happens to be
- * posed well. A lane that drifts back onto the road puts notation across the
- * one thing the composition is built around; a lane that straightens out to
- * road-parallel is seen exactly edge-on from a camera standing on the road,
- * and disappears.
- */
-describe('the lane stays off the road and turned toward the eye', () => {
-  it('runs entirely on the road\'s left, at every aspect ratio', () => {
-    // Both figures are the worst case across the aspect fan. Other files rely
-    // on this: the lane lives on one side of the road, so anything placed on
-    // the other side — the bard included — is never behind it.
-    const span = laneSpan();
-    expect(span.nearSideM).toBeGreaterThan(0);
-    expect(span.farSideM).toBeGreaterThan(0);
-  });
-
-  it('clears the bard at the barline even on the narrowest screen', () => {
-    // The barline stands where the arriving note has to be readable, which
-    // means it cannot be behind the person playing it. Half a bard across the
-    // shoulders is about 0.23 m; half a note head is the rest.
-    const span = laneSpan();
-    expect(span.nearSideM).toBeGreaterThan(0.23 + span.headWidth / 2);
-  });
-
-  it('leaves the barline at a real angle to the road, and never straightens to parallel', () => {
-    // The angle at the barline is what makes a note *cross* the hit line
-    // rather than merely grow on the way in; the angle at the far end is what
-    // keeps the ribbon from being edge-on, which is how the very first
-    // version of this idea failed.
-    const span = laneSpan();
-    expect(span.nearAngleDeg).toBeGreaterThan(16);
-    expect(span.nearAngleDeg).toBeLessThan(45);
-    expect(span.farAngleDeg).toBeGreaterThan(3);
-    // And the near end is always the turned-toward-you end. A lane that
-    // straightened at the barline and fanned in the distance would put its
-    // readable stretch where nobody is reading.
-    expect(span.nearAngleDeg).toBeGreaterThan(span.farAngleDeg * 2);
-  });
-
-  it('fans out monotonically — a lane that doubled back would fold its own staff', () => {
-    let previous = -Infinity;
-    for (let i = 0; i <= 40; i++) {
-      const value = sideEase(i / 40);
-      expect(value).toBeGreaterThan(previous);
-      previous = value;
-    }
-    expect(sideEase(0)).toBeCloseTo(0, 9);
-    expect(sideEase(1)).toBeCloseTo(1, 9);
-  });
-});
-
-/**
- * The one place the lane's geometry touches the learning model.
- *
  * `scaffold.ts` reveals a note's letter somewhere between 350 ms and the whole
- * 1800 ms flight before the hit, depending on how much support that staff
- * position has earned. The letter itself rides on the note head, which is a
- * billboard and is drawn for the whole flight — but the letter is read
- * *against the staff*, and the staff is on paper that dissolves toward the far
- * end. If the paper faded early enough, the top support bands would quietly
- * stop meaning anything.
+ * 1800 ms flight before the hit. The letter is read *against the staff*, so the
+ * paper has to be whole for as long as a letter can be waited for.
  */
 describe('the paper is present for as much of the flight as the scaffold promises', () => {
-  it('carries full-strength staff through the second support band', () => {
-    const fullMs = laneSpan().paperFullShare * TRAVEL_TIME_MS;
-    expect(fullMs).toBeGreaterThanOrEqual(SUPPORT_LEAD_MS[1]);
-  });
-
-  it('carries at least half-strength staff through the third', () => {
-    // The paper does not stop where it stops being at full strength — it
-    // dissolves over the rest of the lane, and a rule at half opacity is
-    // still a rule you can read a note's position off. Half strength is
-    // where that stops being obviously true, so that is the point the
-    // longer support bands are measured against.
-    const halfMs = laneSpan().paperHalfShare * TRAVEL_TIME_MS;
-    expect(halfMs).toBeGreaterThanOrEqual(SUPPORT_LEAD_MS[2]);
-  });
-
-  it('carries it well past the reveal floor, which is the one that must never be missed', () => {
-    // The floor exists so a child always sees the answer in the same glance
-    // as the tap. Paper that had gone by then would answer the question into
-    // thin air.
-    const fullMs = laneSpan().paperFullShare * TRAVEL_TIME_MS;
-    expect(fullMs).toBeGreaterThan(SUPPORT_LEAD_MS[0] * 2);
-  });
+  for (const aspect of [390 / 844, 844 / 390]) {
+    it(`at full strength through the longest lead short of the whole flight, ${aspect > 1 ? 'wide' : 'tall'}`, () => {
+      const f = flatStaff(aspect, 60)!;
+      const layout = ribbonLayout(0, 12, f.arcM, f.tailM, f.lineHalf);
+      const middle = layout.rows.findIndex((y, r) => Math.abs(y) < 0.1 && layout.ink(r, 0));
+      const whole = Math.max(...layout.cols.map((_, c) => layout.alpha(middle, c)));
+      const leadM = (SUPPORT_LEAD_MS[3] / TRAVEL_TIME_MS) * f.arcM;
+      const read = layout.cols.map((arc, c) => ({ arc, c })).filter(({ arc }) => arc >= 0 && arc <= leadM);
+      expect(read.length).toBeGreaterThan(5);
+      for (const { c } of read) expect(layout.alpha(middle, c)).toBeCloseTo(whole, 6);
+    });
+  }
 });
 
 /**
@@ -279,21 +162,14 @@ describe('the paper is present for as much of the flight as the scaffold promise
  *   enough to counterfeit a rule (for a G5 tune it sat almost exactly one
  *   staff space above the top line). The slope test keeps any fade from
  *   ever being that steep again.
- * - At the BOTTOM, the wave-3 panel counted six while every test here
- *   passed — because the stroke was never the ribbon's. Ablation proved it:
- *   hide the ribbon and the stroke stays, same row, same darkness. It is
- *   the road's dark wheel-rut, WRAPPED by the translucent bottom margin,
- *   and a dark stroke framed by ruled paper reads as a rule whoever drew
- *   it. No walk of this geometry can see that composite — what it CAN see
- *   is the reach that made it possible, so the clearance test at the end
- *   pins the paper's bottom edge clear of the road and the strokes the road
- *   carries.
+ * - At the BOTTOM it was the road's dark wheel-rut showing through a paper
+ *   that stood in the world. The staff is on the glass now, nearly solid.
  */
 describe('the ribbon prints exactly five staff lines', () => {
   /** B4, the middle line — rows are measured in steps from it. */
   const MIDDLE = 6;
   const LINE_STEPS = [2, 4, 6, 8, 10];
-  const arcM = laneSpan().arcM;
+  const { arcM, tailM, lineHalf } = flatStaff(390 / 844, 60)!;
 
   const cases: Array<[string, { low: number; high: number }]> = [
     ['the bare staff', paperEdges(Infinity, -Infinity)],
@@ -334,7 +210,7 @@ describe('the ribbon prints exactly five staff lines', () => {
       // on a printed line — or the barline, one band spanning the staff
       // and stopping at its outer lines. There is no third shape a column
       // is allowed to have.
-      const layout = ribbonLayout(edges.low, edges.high, arcM);
+      const layout = ribbonLayout(edges.low, edges.high, arcM, tailM, lineHalf);
       for (let c = 0; c < layout.cols.length; c++) {
         const bands = inkBands(layout, c);
         if (bands.length === 1) {
@@ -360,7 +236,7 @@ describe('the ribbon prints exactly five staff lines', () => {
       // the eye reads as dissolve, never as mark. Checked at every column,
       // both margins: the bottom fade is shorter than the top's and has to
       // clear the same pin.
-      const layout = ribbonLayout(edges.low, edges.high, arcM);
+      const layout = ribbonLayout(edges.low, edges.high, arcM, tailM, lineHalf);
       for (let c = 0; c < layout.cols.length; c++) {
         for (let r = 0; r + 1 < layout.rows.length; r++) {
           if (layout.ink(r, c) || layout.ink(r + 1, c)) continue;
@@ -378,7 +254,7 @@ describe('the ribbon prints exactly five staff lines', () => {
       // and a mark parallel to the staff is a line. Above the top rule the
       // paper may only ever get thinner going up; below the bottom rule,
       // only thinner going down.
-      const layout = ribbonLayout(edges.low, edges.high, arcM);
+      const layout = ribbonLayout(edges.low, edges.high, arcM, tailM, lineHalf);
       const c = colNear(layout.cols, arcM * 0.3);
       const topRule = LINE_STEPS[4] - MIDDLE;
       const bottomRule = LINE_STEPS[0] - MIDDLE;
@@ -392,123 +268,23 @@ describe('the ribbon prints exactly five staff lines', () => {
       }
     });
   }
-
-  it('keeps the paper\'s bottom edge clear of the road, at every notation scale', () => {
-    // The wave-3 "sixth line at the bottom" was the road's own dark
-    // wheel-rut showing through the translucent bottom margin — the ribbon's
-    // geometry was clean both times it was put on the witness stand, and no
-    // walk of it can see a composite of paper over world. What the geometry
-    // CAN promise is reach: the paper's lowest dissolving row stays high
-    // enough above the road that the road's ink is never wrapped in ruled
-    // paper. Measured on the wave-3 frames, the rut band the panel counted
-    // sat in the screen band the margin vacates at 0.40 m of clearance.
-    const { lowest } = songbookRange();
-    // Desktop draws the notation at scale 1; the pin is against the frames
-    // the panel actually photographs.
-    expect(paperBottomClearanceM(lowest, 1)).toBeGreaterThanOrEqual(0.4);
-    // A phone's enlarged staff grows up from its foot (task 338), so it
-    // keeps the same clearance rather than reaching further down.
-    expect(paperBottomClearanceM(lowest, 1.3)).toBeGreaterThanOrEqual(0.4);
-  });
-
-  it('grows a small screen\'s staff up from its foot, never down onto the bard', () => {
-    // Grown about its middle line, the phone's staff brought middle C and D
-    // down onto the lute at the barline (15 px in, run 420). Measured live
-    // by `tools/note-clear.mjs`; this is the arithmetic behind it.
-    for (const scale of [1.1, 1.2, 1.3]) {
-      expect(paperBottomClearanceM(0, scale)).toBeCloseTo(paperBottomClearanceM(0, 1), 10);
-      expect(laneLiftM(scale)).toBeGreaterThan(laneLiftM(1));
-    }
-  });
 });
 
-/**
- * The approach envelope: the note at the barline is the boldest thing on the
- * ribbon, and a note is readable for the whole of its final approach.
- *
- * The wave-2 critique found the inverse shipped — the note to tap NOW was
- * the least legible mark on the lane, half-dissolved at the hit moment,
- * while mid-flight notes rode at full strength — and separately that a note
- * fading in at full size next to its same-pitch predecessor read as a ghost
- * duplicate. These pin the envelope that answers both.
- *
- * The old blanket pin here — full nominal presence (alpha 0.7, scale 0.95)
- * for the entire last 1500 ms — was re-derived by task 184's headgap
- * measurement: it held the envelope saturated through the lane's
- * perspective-compressed far stretch, where a nominal 0.95 projects too
- * small to read anyway, and full-size fully-lit heads there measured as
- * geometrically fused pairs on every viewport. Nominal-space blanket
- * claims measure the wrong space (the same failure the laneSpan spacing
- * claim died of). The contract is now tiered the way the eye actually
- * meets an approaching note: legible-and-climbing at 1000 ms out, plainly
- * readable at 600 ms, near-full through the scaffold's 350 ms answer
- * window (`SUPPORT_LEAD_MS`'s floor — the reveal must land on a strong
- * head). Each tier stated against TRAVEL_TIME_MS so a re-timed flight
- * moves the pins with it.
- */
-describe('the imminent note is the most legible thing on the ribbon', () => {
-  const atLeadMs = (ms: number) => 1 - ms / TRAVEL_TIME_MS;
-
-  it('arrives at full ink and its largest size exactly at the barline', () => {
-    const atBar = glyphEnvelope(1);
-    expect(atBar.alpha).toBeCloseTo(1, 6);
-    const cruise = glyphEnvelope(0.5);
-    expect(atBar.alpha).toBeGreaterThan(cruise.alpha);
-    expect(atBar.scale).toBeGreaterThan(cruise.scale);
-  });
-
-  it('is legible and climbing from 1000 ms out', () => {
-    for (let p = atLeadMs(1000); p <= 1.0001; p += 0.01) {
-      const env = glyphEnvelope(p);
-      expect(env.alpha).toBeGreaterThanOrEqual(0.55);
-      expect(env.scale).toBeGreaterThanOrEqual(0.7);
-    }
-  });
-
-  it('is plainly readable from 600 ms out', () => {
-    for (let p = atLeadMs(600); p <= 1.0001; p += 0.01) {
-      const env = glyphEnvelope(p);
-      expect(env.alpha).toBeGreaterThanOrEqual(0.7);
-      expect(env.scale).toBeGreaterThanOrEqual(0.85);
-    }
-  });
-
-  it('is at near-full presence through the scaffold answer window', () => {
-    for (let p = atLeadMs(350); p <= 1.0001; p += 0.01) {
-      const env = glyphEnvelope(p);
-      expect(env.alpha).toBeGreaterThanOrEqual(0.85);
-      expect(env.scale).toBeGreaterThanOrEqual(0.95);
-    }
-  });
-
-  it('never carries a full-size head through the far half, where projection compresses', () => {
-    // The task-184 lever: nominal growth must still be under way while the
-    // projection is compressing, or full-size heads fuse in the far lane.
-    expect(glyphEnvelope(0.5).scale).toBeLessThanOrEqual(0.8);
-    expect(glyphEnvelope(0.25).alpha).toBeLessThanOrEqual(0.45);
-  });
-
-  it('only ever grows on the way in — urgency runs the same direction as time', () => {
-    let prev = glyphEnvelope(0);
+describe('the imminent note is the boldest thing on the staff', () => {
+  it('only ever grows on the way in, and is full at the barline', () => {
+    let prev = flatEnvelope(0);
     for (let p = 0.01; p <= 1.0001; p += 0.01) {
-      const env = glyphEnvelope(p);
+      const env = flatEnvelope(p);
       expect(env.alpha).toBeGreaterThanOrEqual(prev.alpha - 1e-9);
       expect(env.scale).toBeGreaterThanOrEqual(prev.scale - 1e-9);
       prev = env;
     }
-  });
-
-  it('is born small and dim, so a newcomer cannot ghost its neighbour', () => {
-    const born = glyphEnvelope(0.03);
-    expect(born.alpha).toBeLessThan(0.25);
-    expect(born.scale).toBeLessThan(0.8);
+    expect(flatEnvelope(1).alpha).toBeCloseTo(1, 6);
+    expect(flatEnvelope(1).scale).toBeGreaterThan(flatEnvelope(0.5).scale);
   });
 
   it('holds its arrival strength past the barline rather than snapping back', () => {
-    const past = glyphEnvelope(1.2);
-    const atBar = glyphEnvelope(1);
-    expect(past.alpha).toBeCloseTo(atBar.alpha, 9);
-    expect(past.scale).toBeCloseTo(atBar.scale, 9);
+    expect(flatEnvelope(1.2)).toEqual(flatEnvelope(1));
   });
 });
 
@@ -529,7 +305,7 @@ describe('the imminent note is the most legible thing on the ribbon', () => {
  * They are read out of the shader source now rather than copied. These tests
  * are what makes that safe.
  */
-describe('the lane reads its lighting model rather than copying it', () => {
+describe('the staff reads its lighting model rather than copying it', () => {
   const source = createPainterlyMaterial(createPainterlyGlobals(), {
     vertexColors: true,
   }).fragmentShader;
@@ -734,11 +510,10 @@ describe('the flat staff on a phone held upright (run 427)', () => {
   it('prints a signature in order from the left, on the paper', () => {
     // Left on the flat staff is further before the barline.
     for (let i = 1; i < 4; i++) {
-      expect(signatureArcM(i, 4, true)).toBeGreaterThan(signatureArcM(i - 1, 4, true));
-      expect(signatureArcM(i, 4, false)).toBeLessThan(signatureArcM(i - 1, 4, false));
+      expect(signatureArcM(i, 4)).toBeGreaterThan(signatureArcM(i - 1, 4));
     }
     const f = flatStaff(390 / 844, 60, 4)!;
-    expect(-signatureArcM(0, 4, true)).toBeLessThan(f.tailM);
+    expect(-signatureArcM(0, 4)).toBeLessThan(f.tailM);
   });
 
   it('has room at the left for a whole clef, clear of the key and of notes gone by (M28)', () => {
@@ -750,9 +525,9 @@ describe('the flat staff on a phone held upright (run 427)', () => {
         // Seven spaces tall means 2.3 wide: engraved size, never squeezed.
         expect(clef.right - clef.left).toBeCloseTo(CLEF_WIDTH * 2 * 0.082, 5);
         // A mark of the key is 0.13 m across.
-        if (marks) expect(clef.right).toBeLessThan(signatureArcM(0, marks, true) - 0.065);
+        if (marks) expect(clef.right).toBeLessThan(signatureArcM(0, marks) - 0.065);
         // The last a gone-by note is seen: how far it has drifted, and half its head.
-        expect(Math.max(clef.right, marks ? signatureArcM(marks - 1, marks, true) + 0.065 : -9)).toBeLessThan(-0.3);
+        expect(Math.max(clef.right, marks ? signatureArcM(marks - 1, marks) + 0.065 : -9)).toBeLessThan(-0.3);
       }
     }
   });

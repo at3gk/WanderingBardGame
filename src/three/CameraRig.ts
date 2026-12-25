@@ -322,19 +322,12 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     positionSmoothing: 0.75,
     targetSmoothing: 1.0,
     drift: 0.11,
-    // Small: the staff is a *readable object* in this framing and the
-    // listeners are arranged around a camera that is assumed to be where
+    // Small: the listeners are arranged around a camera that is assumed to be where
     // `side` puts it. Two degrees is all the life this shot needs.
     sway: 0.035,
-    // On a tall screen the busk is its own shot (task 335): three things have
-    // to share a portrait lens, the notes left of the bard, the bard, and the
-    // crowd right of him. The general rule stood close and lost the crowd off
-    // the right edge. Run 417 swung out and turned the look 0.8 rad into the
-    // crowd, which held them and pushed the staff off the *left* edge: a note
-    // was in view 1040 ms before its beat, not the full 1800, at half the
-    // size (`tools/note-lead.mjs`, run 419). The notes are the game, so this
-    // shot is swept from them: most of the way behind him, looking up the
-    // lane, with the crowd stood ahead of him to fit
+    // On a tall screen the busk is its own shot (task 335): the crowd fell
+    // off the right edge under the general rule. So it is shot from most of the
+    // way behind him, with the crowd stood ahead of him to fit
     // (`BUSK_LISTENER_SLOTS_TALL`). Closer or less turned draws everything
     // bigger but leaves no room for two listeners side by side.
     tall: { side: 0.6, lookYaw: 1, distance: 2, turn: -0.2 },
