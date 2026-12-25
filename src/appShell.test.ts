@@ -22,6 +22,19 @@ describe('the Android shell', () => {
   });
 });
 
+describe('a release', () => {
+  it('has the same version number on both phones', () => {
+    const version = gradle.match(/versionName "([\d.]+)"/)![1];
+    const apple = [...xcode.matchAll(/MARKETING_VERSION = ([\d.]+);/g)].map((m) => m[1]);
+    expect(new Set(apple)).toEqual(new Set([version]));
+  });
+
+  it('is never signed with the test key, which anyone can read', () => {
+    const release = gradle.slice(gradle.indexOf('        release {'));
+    expect(release).not.toContain('signingConfig');
+  });
+});
+
 describe('the iPhone shell', () => {
   it('has the same app id', () => {
     const ids = [...xcode.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([\w.]+);/g)].map((m) => m[1]);

@@ -5,6 +5,8 @@
 //
 //     node tools/android-smoke.mjs path/to/app-debug.apk
 //
+// A file with "release" in its name is checked as the shop's build (emulator only).
+//
 // Aeroplane mode goes on before the first launch, because the app has to work
 // offline from the start. The page is read through the debug build's WebView
 // devtools socket, so this checks the installed app and not a browser copy.
@@ -18,7 +20,11 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
 const APK = process.argv[2];
-const PKG = 'io.github.at3gk.wanderingbard.debug';
+// The release build (run 462) is the same app without the ".debug", and is as closed as
+// it will be on a phone: its page can be read here only because an emulator's own
+// Android is a developer build, where every web view may be debugged.
+const RELEASE = /release/.test(APK ?? '');
+const PKG = `io.github.at3gk.wanderingbard${RELEASE ? '' : '.debug'}`;
 const ACTIVITY = `${PKG}/io.github.at3gk.wanderingbard.MainActivity`;
 const PORT = 9333;
 const SAVE_KEY = 'wb.journey.v1';
@@ -183,6 +189,8 @@ async function shot(run, file) {
 adb('install', '-r', APK);
 const dump = shell(`dumpsys package ${PKG}`);
 check(!dump.includes('android.permission.INTERNET'), 'the app does not ask for the internet');
+console.log(dump.match(/versionCode=.*|versionName=.*/g)?.join(' '));
+check(/\bDEBUGGABLE\b/.test(dump) !== RELEASE, RELEASE ? 'the release build is closed to debuggers' : 'this is the test build');
 shell('settings put secure immersive_mode_confirmations confirmed');
 shell('cmd connectivity airplane-mode enable');
 
