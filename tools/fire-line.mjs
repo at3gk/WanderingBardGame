@@ -20,6 +20,8 @@ const PROFILES = [
   ['small', 360, 740],
   ['portrait', 390, 844],
   ['landscape', 844, 390],
+  ['tablet', 1032, 1376],
+  ['tablet-wide', 1180, 820],
 ].filter(([name]) => !process.env.ONLY || process.env.ONLY === name);
 const browser = await launch();
 let failed = 0;
@@ -42,7 +44,9 @@ for (const [name, width, height] of PROFILES) {
   const state = () =>
     page.evaluate(() => {
       const s = window.bard.stage.lineScreen;
-      return s && { ...s.progress, dot: s.dot.style.display !== 'none', disc: s.disc.textContent, hint: s.hint.textContent, steps: s.opts.line.map((l) => l.step), staff: s.staff };
+      // A tablet's pages are drawn larger (ui/bigScreen.ts): places in the glass's pixels.
+      const k = s && s.root.getBoundingClientRect().height / s.root.clientHeight;
+      return s && { ...s.progress, dot: s.dot.style.display !== 'none', disc: s.disc.textContent, hint: s.hint.textContent, steps: s.opts.line.map((l) => l.step), staff: { bottomY: s.staff.bottomY * k, stepGap: s.staff.stepGap * k } };
     });
   const stepY = (st, step) => st.staff.bottomY - (step + 1) * st.staff.stepGap;
   const tapStep = async (step) => page.touchscreen.tap(width / 2, stepY(await state(), step));
@@ -77,7 +81,7 @@ for (const [name, width, height] of PROFILES) {
     for (let i = 0; i < 14; i++) {
       const y = y0 - i * gap;
       for (const x of [-0.42, -0.2, 0, 0.2, 0.42]) {
-        const px = innerWidth / 2 + x * s.staffWidth();
+        const px = innerWidth / 2 + x * s.staffWidth() * (s.root.getBoundingClientRect().width / s.root.clientWidth);
         const hit = document.elementFromPoint(px, y);
         if (!hit || s.leave.contains(hit) || s.disc.contains(hit) || window.bard.stage.hud.soundBox.contains(hit) || y > innerHeight) out.push(i - 1);
       }

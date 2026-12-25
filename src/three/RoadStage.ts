@@ -43,6 +43,7 @@
  * staff and the judge follow the ear rather than running ahead of it.
  */
 
+import { pageHost, pageViewport } from '../ui/bigScreen';
 import { listenForHelperTaps } from '../ui/helperTap';
 import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
@@ -786,7 +787,7 @@ export class RoadStage implements Stage {
     this.syncSubject();
     bootMark('world-stream');
 
-    this.hudHost = options.hudHost ?? document.body;
+    this.hudHost = pageHost(options.hudHost ?? document.body);
     this.hud = new Hud(this.hudHost);
     this.hud.setCoins(this.journey.coins);
     this.hud.setInstrument(this.instrument().name);
@@ -885,8 +886,7 @@ export class RoadStage implements Stage {
       return;
     }
     const cam = this.rig.camera;
-    const width = window.innerWidth || 0;
-    const height = window.innerHeight || 0;
+    const { width, height } = pageViewport();
     const toScreen = (v: Vector3) => {
       v.project(cam);
       return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height };
