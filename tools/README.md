@@ -977,6 +977,12 @@ screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures.
 Is the first listener in sight 100, 50 and 20 m before a busk, still there when the bard arrives, and does the
 crowd stay when he leaves (M36, run 468)? `DAYS=2`, `FROM=n`, `SHOTS=dir`. About 40 s.
 
+## `band-bars.mjs`
+
+Does the backing come in on the tune's own bars? A tune in four, one in three
+with a pickup, and a busk. `OLD=1` puts the old arithmetic back and must fail.
+About 10 s.
+
 ## `busk-gathers.mjs`
 
 Plays a share of a busk's notes (`SHARE`, default 0.35, a beginner) and checks that one person is

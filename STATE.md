@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **471**. Next first-time-player review: run **474**.
+Run counter: **472**. Next first-time-player review: run **474**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live, start to finish. 1960 tests; about 1.13 MB of JS.
+- The web game is live, start to finish. 1961 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, like the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 472: M41, but not a third run on art and sound. M12 waits for a phone.
+Run 473: M41, then the review at 474. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -64,7 +64,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's position is the timing cue: never nudge one near the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
-- The clef is one drawing, `core/clef.ts`, for all three staves.
+- One clef for all staves: `core/clef.ts`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late.
@@ -132,6 +132,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk's crowd only grows (`tickBuskCrowd`, run 464), by notes played.
 - What each listener adds is `audio/crowdPart.ts` (run 471): stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
+- A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot, or giving
   a traveller something to carry, run `busk-faces.mjs` (40 s): it counts hidden faces in every order.
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Then the crowd waves him off (`waveOff`). Run `busk-ahead.mjs`.
@@ -225,5 +226,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 471** (2026-12-25, area: art and sound). **Hear them join** (M37). Whoever comes to a busk adds a stamp,
-a clap or a hum, and is seen doing it. Their faces look cross up close: M41.
+**Run 472** (2026-12-25, area: tap feel). **The band comes in on the bar** (M42). Its layers
+entered a beat early. A tap that hits nothing gets no answer: M43.

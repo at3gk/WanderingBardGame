@@ -1,4 +1,4 @@
-# STATE log, runs 1-470 (archive)
+# STATE log, runs 1-471 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 471** (2026-12-25, area: art and sound). **Hear them join** (M37). Whoever comes to a busk adds a stamp,
+a clap or a hum, and is seen doing it. Their faces look cross up close: M41.
 
 **Run 470** (2026-12-25, area: first minutes). **A crowd you can count** (M40). Two each side of the bard, and
 the pedlar's arm off his own face. Store busk pictures redrawn.
