@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M40 | first minutes | **A crowd you can count.** At a busk the four listeners stand in one clump: the pedlar's arm covers his face and the child is behind the elder's staff (store picture 2, now that faces can be seen). Spread them so each face is clear of the others at 360x740, and nobody stands behind the bard or the staff. Run `busk-frame.mjs`, `busk-gathers.mjs` and `busk-ahead.mjs`. |
 | M37 | art and sound | **Hear them join.** Each person who comes over to a busk is only seen. Let each add a small sound on the beat, a clap or a hum, under the tune and through `master`. Run `phone-mix.mjs`. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 

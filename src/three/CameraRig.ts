@@ -327,9 +327,9 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     sway: 0.035,
     // On a tall screen the busk is its own shot (task 335): the crowd fell
     // off the right edge under the general rule. So it is shot from most of the
-    // way behind him, with the crowd stood ahead of him to fit
-    // (`BUSK_LISTENER_SLOTS_TALL`). Closer or less turned draws everything
-    // bigger but leaves no room for two listeners side by side.
+    // way behind him, with the crowd stood ahead of him, two each
+    // side (`BUSK_LISTENER_SLOTS_TALL`). Closer draws everything bigger but
+    // leaves no room for two side by side.
     tall: { side: 0.6, lookYaw: 1, distance: 2, turn: -0.2 },
   },
   // In on the fire, low, wide-ish. This is the one moment the game asks you

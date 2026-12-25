@@ -2257,7 +2257,6 @@ export class RoadStage implements Stage {
     }
     // The elder is sitting on a stone, so he was here first: he cannot walk up.
     const seated = (i: number): number => (this.people[i].kind === 'elder' ? 0 : 1);
-    // A tall screen stands the whole crowd on his right (task 337).
     const slots = buskListenerSlots(this.rig.screenTallness);
     const jitter = buskSlotJitter(this.rig.screenTallness);
     const count = Math.min(

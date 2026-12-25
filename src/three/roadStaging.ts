@@ -85,39 +85,38 @@ export interface StagedSpot {
  * | 0 |  -0.95  |  3.40  |  0.70  |  0.64  | nearest, right of the bard  |
  * | 1 |  -0.20  |  3.30  |  0.48  |  0.62  | in front of him, frame left |
  * | 2 |  -1.35  |  2.90  |  0.82  |  0.70  | downstage, largest in frame |
- * | 3 |  -1.05  |  4.60  |  0.77  |  0.60  | a second rank, further off  |
+ * | 3 |   0.25  |  3.70  |  0.34  |  0.59  | far left, a step further off |
  *
- * Slot 3 sits between 0 and 2 horizontally on purpose. It is a metre and a
- * half further back, so it reads as somebody standing *behind* the front two
- * rather than beside them — which is what turns four figures into a small
- * crowd instead of four figures.
+ * Slot 3 stood between 0 and 2, a metre and a half behind them, until run 470:
+ * in some orders its face was behind their packs and staffs. It balances the
+ * other side of the bard now. `tools/busk-faces.mjs` counts hidden faces.
  */
 export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
   { bearing: -0.95, radius: 3.4 },
   { bearing: -0.2, radius: 3.3 },
   { bearing: -1.35, radius: 2.9 },
-  { bearing: -1.05, radius: 4.6 },
+  { bearing: 0.25, radius: 3.7 },
 ];
 
 /**
  * The same four listeners on a screen held upright (tasks 337 and 336).
  *
- * The upright busk is shot from most of the way behind the bard, so "one either
- * side" would put one of two listeners out at the frame's left edge. The whole
- * crowd stands ahead of him and to his right instead.
+ * Two each side of the bard, and a different distance off. Until run 470 all
+ * four stood to his right, in a third of the frame, with the left half empty,
+ * and one face in eight was behind somebody's hat, cart or staff. Now none is, in
+ * any order of who stands where (`tools/busk-faces.mjs`).
  *
- * Ahead of him rather than out to his side also turns their faces to the
- * player (`CameraRig`, `busking.tall`). The first two are
- * side by side in front; the later two are a second and third rank, seen
- * between and over them. Live x on 390x844: 0.70, 0.91, 0.84, 0.79 (bard
- * 0.53). `buskFrame.test.ts` sweeps both tall viewports, eight road headings
- * and every jitter corner.
+ * All are ahead of him, so their faces are turned to the player. Slots 1
+ * and 3 are close to the middle of the road: `stepAside` clears them. Slot 1 is
+ * the nearer of the two because the pedlar's cart, in slot 3, hid a child there.
+ * `buskFrame.test.ts` sweeps both tall viewports, eight road headings and every
+ * jitter corner.
  */
 export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
-  { bearing: -0.54, radius: 2.5 },
-  { bearing: -0.81, radius: 2.5 },
-  { bearing: -0.56, radius: 4.1 },
-  { bearing: -0.48, radius: 5.4 },
+  { bearing: -0.52, radius: 2.5 },
+  { bearing: 0.04, radius: 2.6 },
+  { bearing: -0.66, radius: 3.6 },
+  { bearing: 0.28, radius: 2.9 },
 ];
 
 /**
@@ -148,10 +147,8 @@ export function buskListenerSlots(tallness: number): readonly StagedSpot[] {
 export const BUSK_SLOT_JITTER = { bearing: 0.07, radius: 0.25 } as const;
 
 /**
- * Half that on a tall screen, where the crowd shares the third of the frame
- * right of the bard and the full wander stands one listener in another. The
- * other way to part them is to turn the camera further into the crowd, and
- * away from the bard.
+ * Half that on a tall screen, where two people share the third of the frame
+ * either side of the bard and the full wander stands one in another.
  */
 export const BUSK_SLOT_JITTER_TALL = { bearing: 0.035, radius: 0.125 } as const;
 export function buskSlotJitter(tallness: number): { bearing: number; radius: number } {
@@ -362,7 +359,7 @@ export const FAREWELL_SEC = 4;
 export const FAREWELL_GONE_M = 7;
 /** Nobody stands nearer to the middle of the road than this while he walks by. */
 const WALK_PAST_M = 1.25;
-const STEP_ASIDE_MPS = 0.7;
+const STEP_ASIDE_MPS = 0.9;
 
 /**
  * Where across the road somebody stands as the bard leaves, one frame on.

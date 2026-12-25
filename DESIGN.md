@@ -1877,3 +1877,5 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   another comes over for every five notes played. It used to open full and thin out while
   the player warmed up, which emptied the road on every beginner. Playing well still pays
   more and thickens the band. CUT: listeners leaving and coming back, and the lines about it.
+- 2026-12-25 (run 470) — A busk's listeners stand two each side of the bard, so every face
+  can be seen. CUT: the rule that on a phone the whole crowd stands to his right.

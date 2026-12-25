@@ -1,20 +1,20 @@
 # STATE
 
-Run counter: **469**. Next first-time-player review: run **474**.
+Run counter: **470**. Next first-time-player review: run **474**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1954 tests; about 1.13 MB of JS.
+- The web game is live, start to finish. 1953 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only ever run on an emulator, as is the release app.
+  Only ever run on an emulator, like the release app.
 - The iPhone app (run 452) has only run on a simulator.
 
 ## Next
 
-Run 470: M40, then M37. M12 waits for a phone.
+Run 471: M37, then find what is weakest: only M12 is left, and it waits for a phone.
 
 ## Needs human playtest
 
@@ -64,14 +64,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's position is the timing cue: never nudge one near the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
-- The clef (run 455) is one drawing, `core/clef.ts`, used by all three staves. On the flat
-  staff `clefSpanM` keeps it left of the key and of notes gone by, and moves the barline
-  right to fit.
+- The clef is one drawing, `core/clef.ts`, for all three staves; `clefSpanM` keeps it clear of
+  the key and of notes gone by.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late.
-- Every note played calls `Bard.pluck`: one stroke, and it keeps the instrument in his
-  hands on the walk for `HANDS_HOLD_SEC`.
+- Every note played calls `Bard.pluck`, which keeps the instrument in his hands (`HANDS_HOLD_SEC`).
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -96,7 +94,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
 
 **Interruptions** (run 430, the block of that name in `RoadStage.ts`)
-- One rule for all: `leave` saves and suspends the sound, `comeBack` lets the
+- `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
 - With no sound the tune runs on the game's clock (`tuneAnchorSec` is NaN), and
@@ -133,12 +131,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs` (60 s).
 - A busk's crowd only grows (`tickBuskCrowd`, run 464), by notes played. Run `busk-gathers.mjs` (45 s).
+- A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot, or giving
+  a traveller something to carry, run `busk-faces.mjs` (40 s): it counts hidden faces in every order.
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, run 468), drawn larger far away
   (`farFigureScale`). Afterwards the crowd waves him off (`waveOff`). Run `busk-ahead.mjs` (40 s).
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
-- A new random draw moves everyone's meetings: seeded days are shared.
+- A new random draw moves everyone's shared days.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
@@ -159,7 +159,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row** (runs 433, 435)
 - Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Lay out
   by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- The purse, top right, is not drawn while empty (run 456).
 - Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). Add none. On a wide screen the switch is
   in the left corner under the case, as the staff has the middle (run 458). The case
   is not drawn while it would hold one thing (a new player).
@@ -223,7 +222,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
-- Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look. Check several days (`DAYS=6`).
+- Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`, `DAYS=6`), then look.
 - Headless Chromium draws in software: trust draw counts, not frame times. One browser
   check at a time.
 - A pull request must be up to date with main. A workflow sets auto-merge; confirm it and
@@ -231,5 +230,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 469** (2026-12-25, area: art and sound). **Faces you can see against the sun** (M39). People met and
-the bard get light on the side the camera sees; his red cloak had been navy in the shade.
+**Run 470** (2026-12-25, area: first minutes). **A crowd you can count** (M40). Two each side of the bard, and
+the pedlar's arm off his own face. Store busk pictures redrawn.

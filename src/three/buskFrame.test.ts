@@ -78,31 +78,21 @@ describe('the busk frame on a tall screen', () => {
     });
   }
 
-  it('on a tall screen every listener stands on the bard\'s open side', () => {
-    // The upright busk is shot from most of the way behind him, so ahead and
-    // to his right is where faces turn to the player. Every tall slot, at
-    // every jitter corner, stands right of him by more than the clearance.
+  it('two stand each side of him, and all four are clear of each other (M40)', () => {
+    // Slots 0 and 2 to his right, 1 and 3 to his left. At every jitter corner the
+    // two on a side stay further apart than a head is wide (0.05 on a phone).
     for (const [w, h] of TALL_VIEWPORTS) {
       for (const heading of HEADINGS) {
         const f = busk(w, h, heading);
-        f.slots.forEach((slot, i) => {
-          for (const spot of corners(slot)) {
-            expect(f.at(spot).x - f.bard.x, `${w}x${h} heading ${heading} slot ${i}`).toBeGreaterThan(0.08);
-          }
-        });
-      }
-    }
-  });
-
-  it('the first two listeners, the ones every busk has, never stand in one another', () => {
-    for (const [w, h] of TALL_VIEWPORTS) {
-      for (const heading of HEADINGS) {
-        const f = busk(w, h, heading);
-        for (const a of corners(f.slots[0])) {
-          for (const b of corners(f.slots[1])) {
-            expect(Math.abs(f.at(a).x - f.at(b).x), `${w}x${h} heading ${heading}`).toBeGreaterThan(0.07);
-          }
-        }
+        const xs = f.slots.map((slot) => corners(slot).map((spot) => f.at(spot).x));
+        const where = `${w}x${h} heading ${heading}`;
+        for (const side of [xs[0], xs[2]]) expect(Math.min(...side), where).toBeGreaterThan(f.bard.x + 0.05);
+        for (const side of [xs[1], xs[3]]) expect(Math.max(...side), where).toBeLessThan(f.bard.x - 0.05);
+        expect(Math.min(...xs[2]) - Math.max(...xs[0]), where).toBeGreaterThan(0);
+        expect(Math.min(...xs[1]) - Math.max(...xs[3]), where).toBeGreaterThan(0);
+        const mid = f.slots.map((slot) => f.at(slot).x);
+        expect(mid[2] - mid[0], where).toBeGreaterThan(0.1);
+        expect(mid[1] - mid[3], where).toBeGreaterThan(0.08);
       }
     }
   });

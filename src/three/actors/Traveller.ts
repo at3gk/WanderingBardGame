@@ -580,7 +580,7 @@ export class Traveller {
        *
        * And each kind gets one gesture, aimed at a real point on a real prop
        * rather than dialled: the walker leans a hand on his staff, the child
-       * has one hand up, the pedlar shades his eyes to watch. A person who
+       * has one hand up, the pedlar rests one on his load. A person who
        * has *stopped and turned to something* is what a listener looks like,
        * and none of these figures had a single line of that.
        */
@@ -630,11 +630,10 @@ export class Traveller {
         // a child points.
         rightTarget = [0.42 * tall, shoulder + 0.42, 0.3 * tall];
       } else if (kind === 'pedlar') {
-        // A hand up at the brow, watching. He is the one kind whose hands
-        // are otherwise busy — and the barrow's grip is half a metre past
-        // the end of his reach anyway, so a hand *on* it was never available
-        // without rebuilding the cart.
-        rightTarget = [-0.045, shoulder + 0.2, 0.13];
+        // A hand on the load, as a man stands who has stopped pushing it. It was up
+        // at his brow until run 470, which put his own sleeve across his
+        // mouth for whoever he was facing. The grip itself is out of his reach.
+        rightTarget = [0.44, 0.66, -0.06];
       }
       leftTarget = look.leftHand ?? leftTarget;
       rightTarget = look.rightHand ?? rightTarget;
