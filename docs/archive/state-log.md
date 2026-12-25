@@ -1,4 +1,4 @@
-# STATE log, runs 1-466 (archive)
+# STATE log, runs 1-467 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 467** (2026-12-25, area: art and sound). **Who you meet is who the words say** (M38).
+A cast for each of 12 meetings, a wall for the cat, three lines rewritten to fit.
 
 **Run 466** (2026-12-25, area: tap feel). **He stays in sight when the tune comes back** (M35).
 The first note after a stop was also due 0.5 s after the staff appeared: unplayable.

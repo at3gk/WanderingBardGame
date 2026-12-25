@@ -729,7 +729,7 @@ export function closingWords(summary: PerformanceSummary, crowd: BuskCrowd | nul
   if (summary.hits === 0) return 'The tune never found its feet today.';
   if (crowd?.present === 1) return 'Somebody stopped to hear you.';
   if (summary.crowd === 'none' && !crowd?.present) return 'Mostly for yourself. That counts.';
-  if (summary.crowd === 'none' || summary.crowd === 'passers-by') return 'They go off humming it.';
+  if (summary.crowd === 'none' || summary.crowd === 'passers-by') return 'They are humming it already.';
   if (summary.crowd === 'gathering') return 'A few people stopped, and stayed.';
   if (summary.crowd === 'crowd') return 'A proper little crowd, and coins too.';
   return 'Everybody stopped to hear you.';

@@ -17,14 +17,19 @@ import { CameraRig, type CameraMood } from './CameraRig';
 import {
   BUSK_FACING_OFFSET,
   BUSK_LISTENER_SLOTS,
+  BUSK_LISTENER_SLOTS_TALL,
   BUSK_SLOT_JITTER,
   DOG_ESCORT_DISTANCE_M,
+  farFigureScale,
+  hailing,
   MEETING_BEARING,
   MEETING_RADIUS,
   nextDogTrailRadius,
+  stepAside,
   withinBand,
   type StagedSpot,
 } from './roadStaging';
+import { WALK_SPEED } from '../core/walk';
 
 /** The shot every busk framing decision in this project has been judged on. */
 const VIEWPORT = { width: 1600, height: 900 };
@@ -247,5 +252,33 @@ describe('the escort dog, walking beside before he falls behind', () => {
     // "To the end of his street" is a walk. A handful of metres would be
     // indistinguishable from the standing depart every other creature does.
     expect(DOG_ESCORT_DISTANCE_M).toBeGreaterThan(20);
+  });
+});
+
+describe('the busk seen from down the road (M36)', () => {
+  it('calls him over from far off and is still, and life size, by the time he is there', () => {
+    const metres = Array.from({ length: 130 }, (_, i) => 129.5 - i);
+    expect(metres.filter((m) => m > 40 && hailing(m) > 0).length).toBeGreaterThan(5);
+    for (const m of metres.filter((m) => m < 9)) {
+      expect(hailing(m)).toBe(0);
+      expect(farFigureScale(m)).toBe(1);
+    }
+    // It never grows as he comes closer.
+    for (let i = 1; i < metres.length; i++) {
+      expect(farFigureScale(metres[i])).toBeLessThanOrEqual(farFigureScale(metres[i - 1]));
+    }
+  });
+
+  it('gets everybody out of his way before he walks past them', () => {
+    for (const table of [BUSK_LISTENER_SLOTS, BUSK_LISTENER_SLOTS_TALL]) {
+      for (const { bearing, radius } of table) {
+        let right = -Math.sin(bearing) * radius;
+        const side = Math.sign(right);
+        // At a full stride from the first frame, which is faster than he sets off.
+        const seconds = (Math.cos(bearing) * radius) / WALK_SPEED;
+        for (let t = 0; t < seconds; t += 1 / 60) right = stepAside(right, 1 / 60);
+        expect(right * side).toBeGreaterThan(1.1);
+      }
+    }
   });
 });

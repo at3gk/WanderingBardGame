@@ -971,6 +971,11 @@ cheer, a few words are up and then gone before a note moves, an early tap is
 ignored, a later one walks on, and the busk is saved as done. About 12 s a
 screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures.
 
+## `busk-ahead.mjs`
+
+Is the first listener in sight 100, 50 and 20 m before a busk, still there when the bard arrives, and does the
+crowd stay when he leaves (M36, run 468)? `DAYS=2`, `FROM=n`, `SHOTS=dir`. About 40 s.
+
 ## `busk-gathers.mjs`
 
 Plays a share of a busk's notes (`SHARE`, default 0.35, a beginner) and checks that one person is
