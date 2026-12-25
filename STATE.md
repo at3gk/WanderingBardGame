@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **452**. Next first-time-player review: run **454**.
+Run counter: **453**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-451 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-452 is there;
 search it. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1883 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1888 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -21,7 +21,7 @@ handoff" mean that log.
 
 ## Next
 
-M19 (the store kit), Android first. The rest of M12 needs question 1 below.
+Run 454 is the first-time review. After it not store again: 452 and 453 were. M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -37,8 +37,9 @@ that change what gets built next:
 ## Blocked on human
 
 Later, not yet:
-- A Google Play developer account, the price, and pressing submit. (M19-M20)
-- An Apple developer account: without one the iPhone app can't go on any phone.
+- A Google Play developer account, an Apple one, a contact email, the price, and submit.
+  Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
+- Without an Apple account the iPhone app can't go on any phone.
 
 Whenever convenient:
 - Close two leftover pull requests, #446 and #409: done or no longer wanted.
@@ -250,8 +251,8 @@ Whenever convenient:
 
 ## Recent runs
 
-**Run 452** (2026-12-25, area: store). **M18: an iPhone app.** Same game, same four shell parts
-as Android, built unsigned in Actions and played on a simulator, which is also the first
-time the game is checked in Safari's engine. *Decided:* plain plum launch screen until M19;
-sound plays with the ringer off, as on the web (`audioSession.ts`).
-*Not known:* everything a simulator can't say: speed, sound, the tick, a call, VoiceOver.
+**Run 453** (2026-12-25, areas: tap feel, then store). **One touch could count as two** since
+run 451: if the phone stalled a second after a tap, the finger's own late click passed for a
+screen reader's. Most likely also why the Android check failed on main and run 451 never
+reached the download page. **M19, the words:** `docs/store/` and a privacy page on the web
+demo. *Decided:* questions go to the public issues page; no email is published.

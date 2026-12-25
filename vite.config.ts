@@ -41,6 +41,8 @@ function precacheWorker(): Plugin {
       const shell = [
         '',
         'index.html',
+        // Unlisted, the navigation fallback below would answer it with the game.
+        'privacy.html',
         'manifest.webmanifest',
         'icons/icon-192.png',
         'icons/icon-512.png',

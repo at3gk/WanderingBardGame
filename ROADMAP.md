@@ -8,7 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M19 | store | **Store kit.** App icon, splash (Android and iOS), screenshots from the real game, listing text, privacy page, data-safety and families-policy answers. Look up the current rules when doing it. |
+| M19 | store | **Store kit: the pictures.** App icon, splash (both phones), Play's feature graphic, and screenshots from the real game. Sizes are in `docs/store/forms.md`; the words were done in run 453. |
+| M27 | store | **Privacy, in the app.** Apple wants the policy easy to find inside the app, and a link out is not allowed for children. Show `public/privacy.html`'s words at the end of the songbook. |
 | M20 | store | **Release candidate.** Release builds ready to sign, for both phones, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 

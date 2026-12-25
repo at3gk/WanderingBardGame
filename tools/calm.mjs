@@ -7,7 +7,8 @@
 //    the usual camera too, so the number has something to stand beside.
 // 2. A screen reader. Presses things with a bare click, as TalkBack does where
 //    no pointer event comes with it: the road plays a note, the book opens, a
-//    row answers, the switch flips. A finger still plays one note, not two.
+//    row answers, the switch flips. A finger still plays one note, not two, even when the
+//    phone stalls for a second after it.
 //    Everything that can be pressed has a name.
 //
 // SHOTS=dir writes one picture a stop, 0.3 s after arriving. About 60 s; ONLY=calm or ONLY=reader runs half.
@@ -108,6 +109,16 @@ check(presses.taps === 2 && presses.hits >= 1, `two clicks on the road are two t
 await page.touchscreen.tap(195, 600);
 await page.waitForTimeout(300);
 check((await page.evaluate(() => window.presses)) === 3, 'a finger is one tap, not two');
+// A phone that stalls just after the touch hands the finger's own click over late (run 453).
+await page.evaluate(() => {
+  window.addEventListener('pointerup', () => {
+    const end = performance.now() + 1500;
+    while (performance.now() < end);
+  }, { once: true });
+});
+await page.touchscreen.tap(195, 600);
+await page.waitForTimeout(2500);
+check((await page.evaluate(() => window.presses)) === 4, 'a finger on a stalled phone is still one tap');
 await page.waitForTimeout(1100);
 const pressed = await page.evaluate(() => {
   const { hud } = window.bard.stage;
