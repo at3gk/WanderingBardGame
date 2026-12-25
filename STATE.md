@@ -10,7 +10,7 @@ handoff" mean that log.
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1898 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1901 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -90,6 +90,8 @@ Whenever convenient:
 - The staff grows up from its foot (`laneLiftM`), so low notes clear the lute.
 
 **Timing and audio**
+- One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late. The
+  iPhone check prints every press (`presses:` in its log).
 - Every note played calls `Bard.pluck`: one stroke, and it keeps the instrument in his
   hands on the walk for `HANDS_HOLD_SEC`.
 - Taps are judged where the finger landed and against what the ear hears
@@ -250,7 +252,6 @@ Whenever convenient:
 ## Recent runs
 
 **Run 455** (2026-12-25, area: learning). **M28: a treble clef**, on the walk's staff, the
-fire's and the practice one, curled round the G line. The barline moved from 25 to 29 per
-cent across on a phone (37 to 44 with a key signature); a note is still seen 1.56 s ahead.
-*Decided:* stretched tall on the finger staves; no words explain it. *Not done:* the
-sideways and desktop lane (M30).
+fire's and the practice one. A note is still seen 1.56 s ahead.
+*Not done:* the sideways and desktop lane (M30). **Also:** a phone stalled for over a second
+could still count one touch twice (iPhone check, runs 454-455). Fixed.
