@@ -9,7 +9,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
   practice, festival, Book Two. 1898 tests; about 1.13 MB of JS.
-- The rendering pipeline is finished, never measured on a real phone.
+- Rendering is finished, never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
@@ -18,7 +18,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Next
 
-Run 462: M20, the release candidate. First, the iPhone check: last green at run 458, as GitHub had no Mac free since.
+Run 462: M20, the release candidate. The iPhone check was last green at run 458: GitHub had no Mac free since.
 
 ## Needs human playtest
 
@@ -163,7 +163,7 @@ Later, not yet:
 
 **The bottom row** (runs 433, 435)
 - Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Lay out
-  with `pageViewport()`; divide a finger's or a measured px by `pageScale()`; what takes taps says `pointerEvents: 'auto'`.
+  by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - The purse, top right, is not drawn while empty (run 456).
 - Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). They take
   taps, so the road loses those three spots. Put nothing more in it. On a wide screen the switch is
@@ -243,5 +243,5 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 461** (2026-12-25, area: tablets). **M31: pages sized to a tablet.** Songbook, tonight's page, practice, the fire's
-line and the corner marks fill a big screen (`ui/bigScreen.ts`). Sideways phones keep gift pictures at the fire.
+**Run 461** (2026-12-25, area: tablets). **M31: pages sized to a tablet.** Everything made of words
+fills a big screen.
