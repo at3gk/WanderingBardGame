@@ -1049,6 +1049,12 @@ view on four days across three screens, half only watching and half tapping: eve
 note must sound with a bird, inside the frame, and the walk go on by itself.
 `NIGHT=1`, `DAYLIST=`, `VIEWPORT=`, `OUT=dir`. About 50 s.
 
+## `staff-return.mjs`
+
+Can the bard be seen, and the first note read, as the staff comes back after a
+meeting, a view and a busk (run 466)? Three screens, about 45 s. `VIEWPORT=`
+narrows it, `LOG=1` prints samples, `SHOTS=<dir>` writes pictures.
+
 ## `walk-plays.mjs`
 
 Is the bard seen playing while the player plays? (run 454) Taps the first tune in time,

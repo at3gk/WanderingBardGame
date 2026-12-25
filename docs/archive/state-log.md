@@ -1,4 +1,4 @@
-# STATE log, runs 1-464 (archive)
+# STATE log, runs 1-465 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,10 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 465** (2026-12-25, area: first minutes). **Somebody to meet on a first walk** (M34).
+Half were weather, so a child saw nobody. *Done:* the first is always a person or animal. Animals were tiny and late into frame,
+so they stand nearer. *Left:* M38.
 
 **Run 464** (2026-12-25, area: first minutes). **The review, and a busk that fills up.** The weakest
 three: (1) a busk opened on its whole crowd and lost it to anyone still learning; (2) half of all first meetings are weather (M34);
