@@ -47,10 +47,8 @@ Later, not yet:
   difference is a uniform, never a define: a program costs a phone tens of ms. `first-tap.mjs` has a budget.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
-- `uSunDirection` is slightly short of unit length while the sky eases;
-  normalise it before measuring angles.
-- The staff, notes and sparks sit on `NOTATION_LAYER` and are drawn after the
-  temporal and blur passes, so they stay sharp. Keep them there.
+- `uSunDirection` is not quite unit length: normalise it before measuring angles.
+- The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - If a phone struggles, lower `renderScale` and `detailReachM` in
   `POST_BY_TIER` first. Never change quality in the middle of a session.
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
@@ -75,8 +73,7 @@ Later, not yet:
 - The walk and the busk aim low (`WITH_STAFF_AIM_M`, runs 454 and 458), so the bard and the
   instrument in his hands stand clear of the staff. After a change to either shot, the
   playing carry or `Bard.update` run `walk-plays.mjs` (40 s).
-- A note's drawn position is also the timing cue. Any sideways nudge to part
-  two notes must be gone well before the barline.
+- A note's drawn position is also the timing cue: never nudge one near the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 - The clef (run 455) is one drawing, `core/clef.ts`, used by all three staves. On the flat
@@ -248,4 +245,4 @@ Later, not yet:
 **Run 458** (2026-12-25, area: tap feel). **M30: a staff you can read sideways.** Every screen now
 has the flat staff. On a wide one it lies along the foot with its clef: 385 px of run on a phone
 held sideways (was 62), 711 on a desktop (was 116), lines 17.5 px apart. The sound switch moved to
-the left corner there and the case stands on it. Banner and wide store pictures redrawn with it. *Not done:* the old lane's code is still there, unused (M32).
+the left corner there and the case stands on it. Banner and wide store pictures redrawn with it.
