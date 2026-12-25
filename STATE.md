@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **468**. Next first-time-player review: run **474**.
+Run counter: **469**. Next first-time-player review: run **474**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1953 tests; about 1.13 MB of JS.
+- The web game is live and plays start to finish. 1954 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, as is the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 469: M39 (more so now people are seen from far off), then M37. M12 waits for a phone.
+Run 470: M40, then M37. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -69,8 +69,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   right to fit.
 
 **Timing and audio**
-- One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late. `presses:` in
-  the iPhone log lists them.
+- One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late.
 - Every note played calls `Bard.pluck`: one stroke, and it keeps the instrument in his
   hands on the walk for `HANDS_HOLD_SEC`.
 - Taps are judged where the finger landed and against what the ear hears
@@ -123,7 +122,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs` (45 s).
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. After either changes run `who-is-met.mjs` (25 s) and look.
+  look: `actors/meetingLooks.ts`. After either changes run `who-is-met.mjs` (40 s) and look.
+- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it, or
+  an hour's light, run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
@@ -224,11 +225,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look. Check several days (`DAYS=6`).
 - Headless Chromium draws in software: trust draw counts, not frame times. One browser
-  check at a time. `first-tap.mjs` can read 5.7 s here: compare with an old build first.
+  check at a time.
 - A pull request must be up to date with main. A workflow sets auto-merge; confirm it and
   the deploy.
 
 ## Recent runs
 
-**Run 468** (2026-12-25, area: first minutes). **You see the busk coming** (M36). The first listener waits
-on the road and waves; they used to appear as he stopped. *Also:* the crowd, which vanished, waves him off.
+**Run 469** (2026-12-25, area: art and sound). **Faces you can see against the sun** (M39). People met and
+the bard get light on the side the camera sees; his red cloak had been navy in the shade.

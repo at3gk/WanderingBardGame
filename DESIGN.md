@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 469) — **the camera's side of a person is never black.** It stands behind the bard and
+  people face him, so all afternoon it saw only shade: a cheek against its eyes was 1.1 to 1.5 to 1, and is
+  now 1.7 or better at every hour. The bard has the same light, a little less, because once they had it he was the
+  darkest thing in his own picture. Rejected: turning people to the sun (they would look away from him), and
+  paler clothes (tried in run 467; shade ate them too).
+
 - 2026-12-25 (run 467) — **who you meet is who the words say.** The walker was drawn by chance,
   so "He speaks to you" stood a woman and three pilgrims were one. Each meeting has its own
   people now, each with one large thing that says who they are. Three lines were rewritten

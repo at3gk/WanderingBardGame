@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Box3, Mesh, Vector3 } from 'three';
+import { Box3, Mesh, Vector3, type ShaderMaterial } from 'three';
 import { MEETING_CAST, type CastPart } from '../../core/meetingCast';
 import { createPainterlyGlobals } from '../painterly';
 import { Cat, CAT_WALL_M } from './SmallCreatures';
@@ -27,6 +27,27 @@ describe('the people met on the road (M38)', () => {
       p.dispose();
     });
   }
+
+  it('puts light on the side the camera sees, most on the face (M39)', () => {
+    for (const part of parts) {
+      const p = built(part);
+      let face = 0;
+      let least = Infinity;
+      let eyes = 0;
+      p.group.traverse((o) => {
+        if (!(o instanceof Mesh)) return;
+        const fill = (o.material as ShaderMaterial).uniforms.uFill.value as number;
+        face = Math.max(face, fill);
+        least = Math.min(least, fill);
+        if (o.name === 'eye' || o.name === 'mouth') eyes++;
+      });
+      expect(least).toBeGreaterThan(0);
+      expect(face).toBeGreaterThan(least);
+      // What `who-is-met.mjs` finds a face by.
+      expect(eyes).toBe(3);
+      p.dispose();
+    }
+  });
 
   it('dresses no two of them alike', () => {
     const cloth = parts.map((p) => `${LOOKS[p].kind}/${LOOKS[p].look.palette?.cloth ?? 'own'}`);

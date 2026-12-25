@@ -1,4 +1,4 @@
-# STATE log, runs 1-467 (archive)
+# STATE log, runs 1-468 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 468** (2026-12-25, area: first minutes). **You see the busk coming** (M36). The first listener waits
+on the road and waves; they used to appear as he stopped. *Also:* the crowd, which vanished, waves him off.
 
 **Run 467** (2026-12-25, area: art and sound). **Who you meet is who the words say** (M38).
 A cast for each of 12 meetings, a wall for the cat, three lines rewritten to fit.
