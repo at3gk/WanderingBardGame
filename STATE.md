@@ -90,8 +90,8 @@ Whenever convenient:
 - The staff grows up from its foot (`laneLiftM`), so low notes clear the lute.
 
 **Timing and audio**
-- One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late. The
-  iPhone check prints every press (`presses:` in its log).
+- One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late. `presses:` in
+  the iPhone log lists them.
 - Every note played calls `Bard.pluck`: one stroke, and it keeps the instrument in his
   hands on the walk for `HANDS_HOLD_SEC`.
 - Taps are judged where the finger landed and against what the ear hears
@@ -251,7 +251,6 @@ Whenever convenient:
 
 ## Recent runs
 
-**Run 455** (2026-12-25, area: learning). **M28: a treble clef**, on the walk's staff, the
-fire's and the practice one. A note is still seen 1.56 s ahead.
+**Run 455** (2026-12-25, area: learning). **M28: a treble clef** on all three staves. A note is still seen 1.56 s ahead.
 *Not done:* the sideways and desktop lane (M30). **Also:** a phone stalled for over a second
 could still count one touch twice (iPhone check, runs 454-455). Fixed.
