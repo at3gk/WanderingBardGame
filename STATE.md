@@ -202,8 +202,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, draw the
   store pictures again (`store-shots.mjs`, a set at a time).
-- Two builds: `npm run build` (web, `dist`) and `npm run build:app` (phone,
-  `dist-app`, relative paths, no service worker). `IS_APP` tells them apart.
+- Two builds: `npm run build` (web, `dist`) and `build:app` (phone, `dist-app`, no service worker). `IS_APP` tells them apart.
 - The Capacitor CLI needs Node 24. The apps are built and run only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). Neither is a required check, so open app
   changes as a draft PR and mark it ready when both are green.
@@ -222,8 +221,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`, `DAYS=6`), then look.
 - Headless Chromium draws in software: trust draw counts, not frame times. One check at a time.
-- A pull request must be up to date with main. A workflow sets auto-merge; confirm it and
-  the deploy.
+- A PR must be up to date with main. A workflow sets auto-merge; confirm it and the deploy.
 
 ## Recent runs
 
