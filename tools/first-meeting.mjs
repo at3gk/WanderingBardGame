@@ -49,20 +49,20 @@ try {
     await page.waitForFunction(() => window.bard.stage.holdSec < 2.6, null, { timeout: 60000 });
     const r = await page.evaluate(() => {
       const st = window.bard.stage;
-      const group = st.creatureDrift ? st.creatures.get(st.creatureDrift.figure).group : st.shown.at(-1)?.group;
+      const groups = st.creatureDrift ? [st.creatures.get(st.creatureDrift.figure).group] : st.shown.map((p) => p.group);
       const at = (g) => {
         const v = g.position.clone();
         v.y += 0.4;
         v.project(st.camera);
         return [(v.x + 1) / 2, (1 - v.y) / 2, v.z > 1];
       };
-      return { met: st.journey.totalEncounters, who: group && at(group), bard: at(st.bard.group) };
+      return { met: st.journey.totalEncounters, who: groups.map(at), bard: at(st.bard.group) };
     });
     const inFrame = (p) => p && !p[2] && p[0] > 0.04 && p[0] < 0.96 && p[1] > 0 && p[1] < 1;
-    const ok = r.met === 1 && inFrame(r.who) && inFrame(r.bard);
+    const ok = r.met === 1 && r.who.length > 0 && r.who.every(inFrame) && inFrame(r.bard);
     if (!ok) failed = true;
     console.log(
-      `${ok ? "ok  " : "FAIL"} ${new Date(ms).toISOString().slice(5, 10)} at ${r.who?.slice(0, 2).map((v) => v.toFixed(2)) ?? "nobody"} "${said}"`,
+      `${ok ? "ok  " : "FAIL"} ${new Date(ms).toISOString().slice(5, 10)} at ${r.who.map((w) => w.slice(0, 2).map((v) => v.toFixed(2))).join(" ") || "nobody"} "${said}"`,
     );
     if (SHOTS && !seen.has(said)) {
       seen.add(said);

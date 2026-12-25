@@ -69,6 +69,8 @@ import { roadSurfaceHeight, TERRAIN_REACH, WorldStreamer } from './world/WorldSt
 import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
 import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
+import { buildPart } from './actors/meetingLooks';
+import { castFor, type CastPart } from '../core/meetingCast';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
 import { Flock } from './actors/Flock';
@@ -98,6 +100,7 @@ import {
   DOG_ESCORT_DISTANCE_M,
   animalRadius,
   MEETING_BEARING,
+  companyBearing,
   MEETING_RADIUS,
   clearestSpot,
   nextDogTrailRadius,
@@ -392,6 +395,8 @@ export class RoadStage implements Stage {
    * frame budget where a hitch would actually be heard.
    */
   private readonly people: Traveller[] = [];
+  /** The people of the meetings, by who they are; each built the first time they are met on a road. */
+  private readonly met = new Map<CastPart, Traveller>();
   /**
    * The staged creatures (task 186), built lazily the first time each is
    * met — most walks meet none, and unused quadrupeds are not worth their
@@ -1340,6 +1345,7 @@ export class RoadStage implements Stage {
       person.dispose();
     }
     this.people.length = 0;
+    this.disposeMet();
     this.buildPeople();
 
     // Tomorrow's promise keeps from the new road's end — same profile (the
@@ -2167,7 +2173,7 @@ export class RoadStage implements Stage {
    * Stand somebody on the ground near the bard.
    *
    * `bearing` is measured from the bard's own forward direction and `radius`
-   * in metres, so a caller describes an arrangement the way you would
+   * in metres (`side` to their own left of that, for people met together), so a caller describes an arrangement the way you would
    * describe it out loud — "one at four metres, half a turn to the left" —
    * rather than in world coordinates that stop meaning anything the moment
    * the road bends.
@@ -2179,10 +2185,10 @@ export class RoadStage implements Stage {
    * Measured against the drawn terrain ribbon's own triangles at the busking
    * pose, every staged figure sits within a millimetre of the surface.
    */
-  private stand(person: Traveller, bearing: number, radius: number, attention: number): void {
+  private stand(person: Traveller, bearing: number, radius: number, attention: number, side = 0): void {
     const angle = this.subject.heading + bearing;
-    const x = this.subject.position.x + Math.sin(angle) * radius;
-    const z = this.subject.position.z + Math.cos(angle) * radius;
+    const x = this.subject.position.x + Math.sin(angle) * radius - Math.cos(angle) * side;
+    const z = this.subject.position.z + Math.cos(angle) * radius + Math.sin(angle) * side;
     // The drawn surface, not the landform: a listener who stops in a wheel
     // rut stands in it rather than on the flat road that used to be there.
     person.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
@@ -2191,6 +2197,14 @@ export class RoadStage implements Stage {
     person.setAttention(attention);
     person.group.visible = true;
     this.shown.push(person);
+  }
+
+  private disposeMet(): void {
+    for (const person of this.met.values()) {
+      this.actors.remove(person.group);
+      person.dispose();
+    }
+    this.met.clear();
   }
 
   /** Everybody goes on their way. Called on every phase change. */
@@ -2397,8 +2411,21 @@ export class RoadStage implements Stage {
       this.creatureDrift = null;
     }
     if (figure === 'person') {
-      const person = this.people[Math.floor(rand() * this.people.length)];
-      this.stand(person, bearing, withinBand(MEETING_RADIUS, rand()), 1);
+      // Who it is comes from the words, not from this draw (M38). It is still
+      // taken, so everybody goes on standing where they always stood.
+      rand();
+      const radius = withinBand(MEETING_RADIUS, rand());
+      const cast = castFor(met.id);
+      bearing = companyBearing(bearing, cast.length);
+      cast.forEach(({ part, side }, i) => {
+        let person = this.met.get(part);
+        if (!person) {
+          person = buildPart(this.app.globals, part, this.road.seed + i * 17);
+          this.met.set(part, person);
+          this.actors.add(person.group);
+        }
+        this.stand(person, bearing, radius, 1, side);
+      });
     } else if (figure) {
       let creature = this.creatures.get(figure);
       if (!creature) {
@@ -2499,8 +2526,8 @@ export class RoadStage implements Stage {
     creature.update(dt);
     if (!this.creatureDrift.departing) return;
     // The hares "do not scatter": the circle stays sat where it was and the
-    // bard walks away from it. Hidden once well behind, past reading size.
-    if (this.creatureDrift.figure === 'hares') {
+    // bard walks away from it. The cat did not get up, and his wall cannot. Hidden once well behind, past reading size.
+    if (this.creatureDrift.figure === 'hares' || this.creatureDrift.figure === 'cat') {
       const p = creature.group.position;
       const dx = p.x - this.subject.position.x;
       const dz = p.z - this.subject.position.z;
@@ -3995,6 +4022,7 @@ export class RoadStage implements Stage {
     this.flock.dispose();
     for (const person of this.people) person.dispose();
     this.people.length = 0;
+    this.disposeMet();
     this.shown.length = 0;
     this.sky.dispose();
   }
