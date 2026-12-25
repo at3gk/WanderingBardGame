@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 465) — **the first meeting of a journey is somebody you can see.** Weather is
+  lovely to a player who reads; to a new one it is the bard stopping for no reason, and it was
+  half of all first meetings. One meeting in a lifetime leaves the shared day, and only when the day's
+  own is not a body. On an upright phone every animal stands about a third nearer, all journey long.
+  Rejected: a faster camera turn, which brings them in sooner but whips the road round.
+
 - 2026-12-25 (run 463) — **the iPhone app reaches TestFlight by one button, pressed by the human.**
   Apple holds the certificate, so no Mac is needed and there is none to lose. Rejected: sending
   every merge there, as Android's test app is; an upload to somebody's Apple account is theirs to

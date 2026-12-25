@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **464**. Next first-time-player review: run **474**.
+Run counter: **465**. Next first-time-player review: run **474**.
 
 Under 15 KB (tested). Older runs ("STATE.md's run-N handoff"): search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1896 tests; about 1.13 MB of JS.
+- The web game is live and plays start to finish. 1903 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes more than notes:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, as is the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs ("STATE.md's run-N handoff"): search `docs/arch
 
 ## Next
 
-Run 465: M34, somebody to meet on a first walk. Then M35. M12 waits for a phone.
+Run 466: M35 (not first minutes: 464 and 465 were). Then M38. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -122,6 +122,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   on the road; `line`, for the fire. It stops for 5 to 7 s. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
+- The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
+  is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`). After a change run `first-meeting.mjs` (45 s), `meeting-frame.mjs`.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
@@ -234,7 +236,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 464** (2026-12-25, area: first minutes). **The review, and a busk that fills up.** The weakest
-three: (1) a busk opened on its whole crowd and lost it to anyone still learning; (2) half of all first meetings are weather (M34);
-(3) he is hidden by the staff just after a stop (M35). *Done:* (1). One person waits, another
-comes every five notes played, nobody leaves.
+**Run 465** (2026-12-25, area: first minutes). **Somebody to meet on a first walk** (M34). Half of all first
+meetings were weather: he stopped, and a child saw nobody. *Done:* the first is always a person or animal
+in plain sight. Animals were tiny, and off a phone's edge for 2 s of a 5 s stop: they stand nearer. *Left:* M38.

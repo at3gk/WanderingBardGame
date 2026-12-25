@@ -243,14 +243,25 @@ export function nextDogTrailRadius(
 }
 
 /**
+ * How far off an animal stands on this screen, given the distance it keeps on a
+ * wide one. On a phone held upright it comes about a third nearer (run 465): a
+ * fox six metres off was 45 px tall there, and the camera's turn did not reach
+ * it until 2 s into a 5 s stop. Never nearer than a person stands.
+ */
+export function animalRadius(wideRadius: number, tallness: number): number {
+  return Math.max(MEETING_RADIUS[0], wideRadius * (1 - 0.35 * tallness));
+}
+
+/**
  * How far one step of the sight-line search moves a met creature (task 302).
  *
  * Run 383's occlusion measure found 5 of 38 meetings hidden — a deer behind
  * a broadleaf tree, an owl behind the wayside cairn, a cat in a grass tuft:
  * in the frame, and not seen. The placement now tries a short list of spots
  * near the one it drew and stands the creature at the first the camera can
- * see. A bearing step turns it toward the road ahead (toward bearing 0, the
- * side of the frame the encounter camera already looks into); a radius step
+ * see. A bearing step turns it toward the far half of `MEETING_BEARING`, so it
+ * stays where every screen's frame was tested: until run 465 it always turned
+ * toward the road, which on a phone held upright is behind the bard. A radius step
  * brings it closer, which shortens the sight line past whatever stood in it.
  */
 export const SIGHT_STEP = { bearing: 0.15, radius: 0.9 } as const;
@@ -260,15 +271,16 @@ export const SIGHT_MIN_RADIUS = 2.6;
 /**
  * The spots to try, in order: the drawn spot first, so a clear meeting is
  * exactly the meeting it always was, then a bearing step and a pull-in, each
- * alone and together, then a second bearing step. Never past the road's
- * centre line (bearing keeps its sign) and never inside `SIGHT_MIN_RADIUS`.
+ * alone and together, then a second bearing step. Never out of the band
+ * and never inside `SIGHT_MIN_RADIUS`.
  */
 export function sightCandidates(spot: StagedSpot): StagedSpot[] {
-  const toward = spot.bearing < 0 ? 1 : -1;
-  const turn = (k: number): number => {
-    const b = spot.bearing + toward * SIGHT_STEP.bearing * k;
-    return Math.sign(b) === Math.sign(spot.bearing) ? b : spot.bearing;
-  };
+  const side = spot.bearing < 0 ? -1 : 1;
+  const [far, close] = [-MEETING_BEARING[0], -MEETING_BEARING[1]];
+  const off = Math.abs(spot.bearing);
+  const outward = off < (far + close) / 2 ? 1 : -1;
+  const turn = (k: number): number =>
+    side * Math.max(close, Math.min(far, off + outward * SIGHT_STEP.bearing * k));
   const near = Math.max(SIGHT_MIN_RADIUS, Math.min(spot.radius, spot.radius - SIGHT_STEP.radius));
   const out: StagedSpot[] = [];
   const add = (bearing: number, radius: number): void => {

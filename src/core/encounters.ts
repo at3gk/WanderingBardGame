@@ -684,6 +684,12 @@ export interface RollOptions {
   luck?: number;
   /** Restrict to one kind. The campfire scene asks for weather; a village square asks for travellers. */
   kind?: EncounterKind;
+  /**
+   * The first meeting of a journey (M34, run 465): somebody has to be standing
+   * there. The shared day's own roll is kept whenever it `keepsCompany`, and is
+   * drawn again from those that do when it does not.
+   */
+  company?: boolean;
 }
 
 /** Whether `dayFraction` falls inside a definition's window. Windows given backwards are read as wrapping past the campfire. */
@@ -757,12 +763,20 @@ export function rollEncounter(
   const luck = clampLuck(opts.luck);
   const seen = opts.exclude && opts.exclude.length > 0 ? new Set(opts.exclude) : null;
 
-  const def = weightedPick(rand, candidates, (d) => {
+  const weightOf = (d: EncounterDef): number => {
     let weight = RARITY_WEIGHT[d.rarity];
     if (d.rarity === 'rare' || d.rarity === 'wondrous') weight *= luck;
     if (seen && seen.has(d.id)) weight *= 0.08;
     return weight;
-  });
+  };
+  let def = weightedPick(rand, candidates, weightOf);
+  if (opts.company && !keepsCompany(def)) {
+    // On a stream of its own, so everything drawn after this is undisturbed.
+    const company = candidates.filter(keepsCompany);
+    if (company.length > 0) {
+      def = weightedPick(mulberry32(subSeed(seed, 'encounter/company')), company, weightOf);
+    }
+  }
 
   const variant = randInt(rand, 0, VARIANT_COUNT - 1);
 
@@ -1158,6 +1172,29 @@ export function meetingFigureFor(def: EncounterDef): MeetingFigure {
   if (def.kind === 'traveller') return 'person';
   if (def.kind === 'creature') return CREATURE_FIGURES[def.id] ?? null;
   return null;
+}
+
+/**
+ * Meetings whose picture is not what the words say: a barge, a horse, a window
+ * or two or three people, where the stage stands one walker; and the cat, which
+ * at phone size is a stone in the verge (M38).
+ */
+const NOT_SEEN_AS_SAID: readonly string[] = [
+  'upstairs-window',
+  'late-washing',
+  'barge-family',
+  'three-pilgrims',
+  'night-post',
+  'wall-cat',
+];
+
+/**
+ * Whether this meeting is somebody a new player can see, and see to be who the
+ * words say. Half of all first meetings were weather until run 465: the bard
+ * stopped, and a player who cannot read the line saw nobody and no reason.
+ */
+export function keepsCompany(def: EncounterDef): boolean {
+  return meetingFigureFor(def) !== null && !NOT_SEEN_AS_SAID.includes(def.id);
 }
 
 /**
