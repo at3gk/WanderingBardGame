@@ -1,4 +1,4 @@
-# STATE log, runs 1-449 (archive)
+# STATE log, runs 1-450 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,12 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 450** (2026-12-24, area: first minutes). **M17: words you can see at noon.** By day
+the road's words stood at 2.3 to 1 against the sky (4.5 is the floor) and the purse at 1.3
+(3 is). Now one soft shade fits the words, darker under a brighter sky; the worst hour
+gives 7.3 for words, 4.5 purse, 3.8 marks. *Decided:* the purse rests at 0.85, not 0.36: a
+number nobody can read is only a smudge. *Not known:* real sunlight (PLAYTEST, Round 8).
 
 **Run 449** (2026-12-24, area: mobile). **M16: a walk that outlives the phone.** The app
 hid "save a copy" and the postcard, since download links do nothing in it. Now the copy goes

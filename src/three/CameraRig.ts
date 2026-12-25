@@ -840,6 +840,13 @@ export class CameraRig {
   private posed = false;
 
   /**
+   * For somebody who asked their phone for less motion (`core/calm.ts`): the
+   * camera follows the bard and does nothing else. No drift, no sway, and a new
+   * framing is a cut instead of a swing.
+   */
+  calm = false;
+
+  /**
    * Extra height added when the ground under the camera would otherwise
    * clip through it. Damped separately so cresting a hill lifts the camera
    * smoothly rather than popping it.
@@ -885,6 +892,7 @@ export class CameraRig {
     this.mood = mood;
     this.moodBlend = 0;
     this.moodBlendRate = 1 / Math.max(0.0001, seconds);
+    if (this.calm) this.cut();
   }
 
   /**
@@ -979,7 +987,8 @@ export class CameraRig {
     // the same damping as a real bend and can never outrun it. Two periods,
     // 88 s and 33 s, neither a multiple of the other or of the drift's, so
     // the combined figure never repeats and no beat frequency appears.
-    const sway = this.posed
+    const still = this.posed || this.calm;
+    const sway = still
       ? 0
       : (Math.sin(this.elapsed * 0.071) * 0.7 + Math.sin(this.elapsed * 0.19 + 2.1) * 0.3) *
         framing.sway;
@@ -1036,7 +1045,7 @@ export class CameraRig {
 
     // Idle drift. Two incommensurable frequencies so it never visibly
     // repeats; scaled by the framing so the close shots breathe more.
-    const drift = this.posed ? 0 : framing.drift;
+    const drift = still ? 0 : framing.drift;
     const driftX = Math.sin(this.elapsed * 0.23) * Math.cos(this.elapsed * 0.11);
     const driftY = Math.sin(this.elapsed * 0.31 + 1.7);
     this.scratchGoal.x += driftX * drift;

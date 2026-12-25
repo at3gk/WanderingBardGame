@@ -43,6 +43,8 @@
  * staff and the judge follow the ear rather than running ahead of it.
  */
 
+import { listenForHelperTaps } from '../ui/helperTap';
+import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import type { Looking } from './framePace';
 import { loadQualityOverride, saveQualityOverride, type App, type QualityTier, type Stage } from './App';
@@ -854,7 +856,11 @@ export class RoadStage implements Stage {
     if (this.journey.phase === 'walking') this.startWalkingTune();
     bootMark('hud-tune');
 
-    app.renderer.domElement.addEventListener('pointerdown', this.onPointerDown);
+    const road = app.renderer.domElement;
+    road.setAttribute('role', 'button');
+    road.setAttribute('aria-label', 'The road. Tap in time to play the tune.');
+    road.addEventListener('pointerdown', this.onPointerDown);
+    listenForHelperTaps(options.hudHost ?? document.body);
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('pagehide', this.onPageHide);
     document.addEventListener('visibilitychange', this.onVisibility);
@@ -3836,6 +3842,7 @@ export class RoadStage implements Stage {
     this.app.globals.uWindStrength.value =
       0.7 + Math.sin(t * 0.11) * 0.25 + Math.sin(t * 0.037 + 2.1) * 0.18;
 
+    this.rig.calm = wantsCalm();
     this.rig.update(this.subject, frameDt, (x, z) => terrainHeight(this.road, x, z));
     this.app.aimSunAt(this.subject.position);
     this.sky.mesh.position.copy(this.rig.camera.position);

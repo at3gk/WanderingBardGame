@@ -22,6 +22,7 @@
  * Nothing in this file computes a coordinate.
  */
 
+import { wantsCalm } from '../core/calm';
 import { TEXT_SCALE, type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { RoadSignBoard, type SignDoor } from './roadSign';
@@ -382,6 +383,8 @@ export class Hud {
     this.coinsValue.textContent = '0';
     this.coinsTag.appendChild(this.coinsValue);
     this.coinsBox.appendChild(this.coinsTag);
+    this.coinsBox.setAttribute('role', 'img');
+    this.coinsBox.setAttribute('aria-label', '0 coins');
     this.root.appendChild(this.coinsBox);
 
     // --- the case and the songbook ------------------------------------------
@@ -479,6 +482,8 @@ export class Hud {
       // does the work when the line falls over a bright sky.
       textShadow: '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 14px rgba(20, 14, 18, 0.7)',
     });
+    // Read aloud as it is written, for somebody who has their phone read to them.
+    this.journalLine.setAttribute('role', 'status');
     this.journalBox.appendChild(this.journalLine);
     this.root.appendChild(this.journalBox);
 
@@ -503,6 +508,10 @@ export class Hud {
       pointerEvents: 'none',
       cursor: 'pointer',
     });
+    this.pageBox.setAttribute('role', 'region');
+    this.pageBox.setAttribute('aria-label', "Tonight's page");
+    this.pageBox.setAttribute('aria-live', 'polite');
+    this.pageBox.setAttribute('aria-hidden', 'true');
     this.pageBox.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       if (!this.isPageArriving) this.hidePage();
@@ -570,6 +579,8 @@ export class Hud {
       takeOffer();
     });
     bindRowActivation(this.campOffer, false, takeOffer);
+    setDoor(this.campDoor, false);
+    setDoor(this.campOffer, false);
     this.root.append(this.campOffer, this.campDoor);
 
     host.appendChild(this.root);
@@ -586,6 +597,7 @@ export class Hud {
     if (whole === this.coins) return;
     this.coins = whole;
     this.coinsValue.textContent = String(whole);
+    this.coinsBox.setAttribute('aria-label', whole === 1 ? '1 coin' : `${whole} coins`);
     this.coinsAttention = ATTENTION_SEC;
   }
 
@@ -733,6 +745,7 @@ export class Hud {
     this.pageShown = true;
     this.pageShownAt = performance.now();
     this.pageBox.replaceChildren();
+    this.pageBox.setAttribute('aria-hidden', 'false');
     // The purse is part of the evening; let it be seen.
     this.coinsAttention = ATTENTION_SEC * 2;
 
@@ -990,7 +1003,11 @@ export class Hud {
         dismiss();
       }
     });
-    if (!hasDoors) {
+    if (hasDoors) {
+      veil.setAttribute('role', 'dialog');
+      veil.setAttribute('aria-modal', 'true');
+      veil.setAttribute('aria-label', options.title);
+    } else {
       veil.setAttribute('role', 'button');
       veil.tabIndex = 0;
       veil.setAttribute('aria-label', `${options.title}. Press Enter to continue.`);
@@ -1100,6 +1117,7 @@ export class Hud {
     this.pageShown = false;
     this.pageBox.style.opacity = '0';
     this.pageBox.style.pointerEvents = 'none';
+    this.pageBox.setAttribute('aria-hidden', 'true');
     setDoor(this.campDoor, false);
     setDoor(this.campOffer, false);
     // The door rows (walkOn/postcard/other-bookmark) were built with
@@ -1237,7 +1255,7 @@ export class Hud {
     this.journalBox.appendChild(box);
     this.giftBox = box;
     // After the camera has turned: first who, then what they gave.
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const still = wantsCalm();
     box.animate?.(
       [
         { opacity: 0, transform: still ? 'none' : 'translateY(-14px) scale(0.6)' },
@@ -1452,7 +1470,8 @@ export class Hud {
       node.style.pointerEvents = live ? 'auto' : 'none';
       node.style.cursor = live ? 'pointer' : 'default';
       node.tabIndex = live ? 0 : -1;
-      node.setAttribute('aria-disabled', String(!live));
+      // Faded out, it is not there for anybody.
+      node.setAttribute('aria-hidden', String(!live));
     }
     this.applyOpacity();
   }
@@ -1778,6 +1797,7 @@ function setDoor(node: HTMLElement, open: boolean): void {
   node.style.opacity = open ? '1' : '0';
   node.style.pointerEvents = open ? 'auto' : 'none';
   node.tabIndex = open ? 0 : -1;
+  node.setAttribute('aria-hidden', String(!open));
 }
 
 function place(node: HTMLElement, box: HudBox): void {

@@ -1,28 +1,26 @@
 # STATE
 
-Run counter: **450**. Next first-time-player review: run **454**.
+Run counter: **451**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-449 is there;
-Search it. Code comments that say "STATE.md's run-N
+the top of `docs/archive/state-log.md`. Everything from runs 1-450 is there;
+search it. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1876 tests; about 1.11 MB of JS.
-- The rendering pipeline is finished (runs 421-423) and has never been
-  measured on a real phone.
+  practice, festival, Book Two. 1880 tests; about 1.11 MB of JS.
+- The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
-- Played as a newcomer in run 444; its three faults are fixed.
 
 ## Next
 
-M17 (onboarding), then M18 (store). The rest of M12 needs question 1 below.
+M18 (the iOS shell). The rest of M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -155,6 +153,9 @@ Whenever convenient:
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
 
+- Less motion (run 451): a camera move goes through `setMood`, which cuts when
+  `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
+  faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
 - Every font size goes through `type(px)` in `ui/textScale.ts` (run 443): the phone's
   own setting, 1 to 1.5. The shell turns the web view's zoom off and passes the
   number (`BardText`; iOS needs its own, M18). A box that holds words must grow by
@@ -227,8 +228,7 @@ Whenever convenient:
   Open app changes as a draft PR and mark it ready when that job is green.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
-- The emulator check reconnects by itself if the debugger drops. "The app died" or
-  "started again" is real.
+- In the emulator check, "the app died" or "started again" is real.
 
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and must be public domain.
@@ -246,15 +246,14 @@ Whenever convenient:
 - Headless Chromium draws in software: trust draw and triangle counts, not
   frame times, and never run two browser checks at once. Unit tests and the
   build can run alongside each other.
-- When a check fails, suspect the check first. If `tsc` fails, preview keeps
-  serving the old `dist`.
+- If `tsc` fails, preview keeps serving the old `dist`.
 - A pull request must be up to date with main to merge. Auto-merge is set by a
   workflow; confirm the merge and the deploy.
 
 ## Recent runs
 
-**Run 450** (2026-12-24, area: first minutes). **M17: words you can see at noon.** By day
-the road's words stood at 2.3 to 1 against the sky (4.5 is the floor) and the purse at 1.3
-(3 is). Now one soft shade fits the words, darker under a brighter sky; the worst hour
-gives 7.3 for words, 4.5 purse, 3.8 marks. *Decided:* the purse rests at 0.85, not 0.36: a
-number nobody can read is only a smudge. *Not known:* real sunlight (PLAYTEST, Round 8).
+**Run 451** (2026-12-25, area: first minutes, second in a row). **M17 done.** With "remove
+animations" on, the camera cuts to each stop; it used to swing (112 degrees at camp). A
+screen reader can name and press all but the practice staves' lines and spaces.
+*Decided:* no mirrored layout for a left thumb (DESIGN changelog).
+*Not known:* TalkBack or VoiceOver in a real hand.

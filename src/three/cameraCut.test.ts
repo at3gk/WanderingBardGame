@@ -88,3 +88,38 @@ describe('CameraRig snap', () => {
     expect(rig.camera.position.distanceTo(first)).toBeLessThan(0.3);
   });
 });
+
+describe('CameraRig.calm', () => {
+  const at = { position: new Vector3(0, 0, 0), heading: 0.4 };
+
+  it('holds still on a still subject, where the usual camera breathes', () => {
+    const travelled = (calm: boolean) => {
+      const rig = new CameraRig(390 / 844);
+      rig.calm = calm;
+      rig.update(at, 1 / 60, null);
+      const from = rig.camera.position.clone();
+      let far = 0;
+      for (let t = 0; t < 20; t += 1 / 30) {
+        rig.update(at, 1 / 30, null);
+        far = Math.max(far, rig.camera.position.distanceTo(from));
+      }
+      return far;
+    };
+    expect(travelled(false)).toBeGreaterThan(0.05);
+    expect(travelled(true)).toBeLessThan(1e-6);
+  });
+
+  it('goes to a new framing in one frame and stays there', () => {
+    for (const mood of ['encounter', 'busking', 'vista', 'resting'] as const) {
+      const rig = new CameraRig(390 / 844);
+      rig.calm = true;
+      settle(rig, at, 1);
+      rig.setMood(mood, 1.6);
+      rig.update(at, 1 / 60, null);
+      const first = rig.camera.position.clone();
+      expect(first.distanceTo(rig.settledPosition(mood, at, new Vector3()))).toBeLessThan(0.01);
+      settle(rig, at, 3);
+      expect(rig.camera.position.distanceTo(first)).toBeLessThan(0.01);
+    }
+  });
+});
