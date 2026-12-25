@@ -999,6 +999,14 @@ app is killed. `node tools/android-smoke.mjs <apk>` with `adb` on the path
 the log. `COLD_STARTS=6` repeats the first launch on a wiped app; a lost
 connection reports whether the app died and what the phone logged. Says nothing about speed, heat, sound or feel.
 
+## `calm.mjs`
+
+Less motion, and a screen reader (run 451). Adds up how far the camera turns on arriving at
+a busk, a meeting, a view and the camp: with the phone's "remove animations" on it may only
+cut, never swing. Then presses the road, the book and the sound switch with bare clicks, and
+fails if anything that can be pressed has no name. `ONLY=calm` or `ONLY=reader` runs half,
+`SHOTS=dir`, `TREE=1` prints what a screen reader is told. About 45 s.
+
 ## `word-contrast.mjs`
 
 Can the journal's words, the purse and the bottom marks be seen against the world at six

@@ -705,6 +705,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 451) — **less motion means a camera that cuts.** Somebody who has turned
+  off animations on their phone gets no drift, no sway and no swing: each new framing is one
+  cut. It used to turn 112 degrees round the bard at every camp. The walk, the notes and the
+  birds stay: they are the game. No switch of our own; the phone already has one. Rejected: a
+  fade to dark between framings (it would hide the staff as a busk's first notes arrive).
+  Screen readers can now name and press everything but the lines and spaces of the two
+  practice staves. *Left thumb:* no mirrored layout. The road takes a tap anywhere and every
+  button is in the bottom rows, one phone's width across.
 - 2026-12-24 (run 450) — **the road's words stand on a shade that fits them.** One soft
   dark shape in the sky's own colour, no wider than the words, darker as the sky gets
   brighter. Amends the wide faint smudge of runs 117-127 and the purse that faded to a

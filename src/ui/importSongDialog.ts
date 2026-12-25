@@ -171,6 +171,7 @@ export class ImportSongDialog {
     input.type = 'text';
     input.maxLength = 30;
     input.placeholder = 'My song';
+    input.setAttribute('aria-label', 'Name your imported song');
     Object.assign(input.style, {
       width: '100%',
       boxSizing: 'border-box',

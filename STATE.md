@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **450**. Next first-time-player review: run **454**.
+Run counter: **451**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-449 is there;
-Search it. Code comments that say "STATE.md's run-N
+the top of `docs/archive/state-log.md`. Everything from runs 1-450 is there;
+search it. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1876 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1880 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished (runs 421-423) and has never been
   measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
@@ -22,7 +22,7 @@ handoff" mean that log.
 
 ## Next
 
-M17 (onboarding), then M18 (store). The rest of M12 needs question 1 below.
+M18 (store): the iOS shell. Not onboarding again. The rest of M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -155,6 +155,10 @@ Whenever convenient:
 - Seeded days are shared: add no random draw to a day's sequence, or
   everyone's meetings move.
 
+- **Less motion and screen readers** (run 451). `core/calm.ts` is the phone's own wish; a new
+  camera move goes through `setMood`, which cuts when it is on. A thing to press needs a role
+  and a name, `aria-hidden` while faded out, and only a `pointerdown`: `ui/helperTap.ts`
+  turns a screen reader's click into one. Run `calm.mjs` (45 s).
 - Every font size goes through `type(px)` in `ui/textScale.ts` (run 443): the phone's
   own setting, 1 to 1.5. The shell turns the web view's zoom off and passes the
   number (`BardText`; iOS needs its own, M18). A box that holds words must grow by
@@ -253,8 +257,8 @@ Whenever convenient:
 
 ## Recent runs
 
-**Run 450** (2026-12-24, area: first minutes). **M17: words you can see at noon.** By day
-the road's words stood at 2.3 to 1 against the sky (4.5 is the floor) and the purse at 1.3
-(3 is). Now one soft shade fits the words, darker under a brighter sky; the worst hour
-gives 7.3 for words, 4.5 purse, 3.8 marks. *Decided:* the purse rests at 0.85, not 0.36: a
-number nobody can read is only a smudge. *Not known:* real sunlight (PLAYTEST, Round 8).
+**Run 451** (2026-12-25, area: first minutes, second in a row). **M17 done: less motion,
+and names.** With "remove animations" on, the camera cuts to each stop where it used to
+swing (112 degrees at the camp). A screen reader can name and press the road, the marks, the
+pages and the buttons. *Decided:* no mirrored layout for a left thumb (DESIGN changelog).
+*Not known:* TalkBack or VoiceOver in a real hand.

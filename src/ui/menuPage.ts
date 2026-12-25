@@ -64,6 +64,7 @@ export class MenuPage {
       touchAction: 'none',
     });
     this.page.setAttribute('role', 'dialog');
+    this.page.setAttribute('aria-modal', 'true');
     this.head = box({ alignItems: 'center', color: PAGE_INK_SOFT, padding: '0 6px', flex: '0 0 auto' });
     this.list = box({ display: 'grid', gridAutoFlow: 'column', columnGap: '18px', flex: '1 1 auto' });
     this.foot = box({ display: 'flex', justifyContent: 'space-between', flex: '0 0 auto' });

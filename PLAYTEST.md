@@ -23,6 +23,11 @@ on an Android phone. Best first: the top three decide what gets built next.
   fire press the postcard: does your phone offer the places you would send it?
 - [ ] **Words in the sun** (run 450, 1 minute). Outdoors, or by a bright window: can you read
   the words in the sky and the number of coins? Is the dark shade behind them too heavy?
+- [ ] **Less motion** (run 451, 1 minute). Only if swinging cameras bother someone at home:
+  turn on "Remove animations" in the phone's accessibility settings. The view now jumps at a
+  stop instead of turning. Better, or just abrupt?
+- [ ] **Left hand** (run 451, 1 minute). Play a verse with the left thumb. Does it cover the
+  notes, and can it reach the songbook, bottom right?
 - [ ] **The new staff** (runs 427, 444). Held upright, can you read the letters at
   arm's length? In sunlight too? Is the paper too bright on a night road? Does your thumb cover notes that are still coming?
 - [ ] **The view** (run 446). Partway along, the staff goes away and birds go up.

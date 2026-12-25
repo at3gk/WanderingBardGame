@@ -195,6 +195,10 @@ export class FreePlayScreen {
       pointerEvents: 'none',
     });
     this.hint.textContent = DEFAULT_HINT;
+    this.hint.setAttribute('aria-live', 'polite');
+    this.root.setAttribute('role', 'dialog');
+    this.root.setAttribute('aria-modal', 'true');
+    this.root.setAttribute('aria-label', 'Practice staff');
     this.root.appendChild(this.hint);
 
     this.backButton = button('Back', () => this.back());
@@ -286,6 +290,7 @@ export class FreePlayScreen {
     this.nameInput.type = 'text';
     this.nameInput.maxLength = 30;
     this.nameInput.placeholder = UNNAMED;
+    this.nameInput.setAttribute('aria-label', 'Name your song');
     Object.assign(this.nameInput.style, {
       width: '100%',
       boxSizing: 'border-box',

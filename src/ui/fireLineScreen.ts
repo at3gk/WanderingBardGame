@@ -13,6 +13,7 @@
  * the game plays it back in its own rhythm and goes back to the fire.
  */
 
+import { wantsCalm } from '../core/calm';
 import { TEXT_SCALE, type } from './textScale';
 import {
   FREE_PLAY_HIGH_STEP,
@@ -107,6 +108,9 @@ export class FireLineScreen {
       userSelect: 'none',
       WebkitUserSelect: 'none',
     });
+    this.root.setAttribute('role', 'dialog');
+    this.root.setAttribute('aria-modal', 'true');
+    this.root.setAttribute('aria-label', `Find the tune: ${opts.song.title}`);
     this.staffLayer = box({ inset: '0', pointerEvents: 'none' });
     this.heads = box({ inset: '0', pointerEvents: 'none' });
     this.dot = box({
@@ -124,7 +128,7 @@ export class FireLineScreen {
       border: `3px solid ${GOLD}`,
     });
     this.dot.appendChild(ring);
-    ring.animate?.(
+    if (!wantsCalm()) ring.animate?.(
       [
         { transform: 'scale(0.8)', opacity: 0.9 },
         { transform: 'scale(1.25)', opacity: 0.15 },

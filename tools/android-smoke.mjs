@@ -415,6 +415,24 @@ app = await launch();
 const again = await state();
 console.log(`after:  ${await app.run('bard.describe()')} (left at ${left.s}, saved ${left.saved})`);
 check(left.s > 0 && Math.abs(again.s - left.s) < 0.2, 'being killed two seconds after leaving loses nothing');
+
+// --- somebody who needs less motion, or the screen read out (M17) ----------
+await attempt('less motion', async () => {
+  shell('settings put global animator_duration_scale 0');
+  await until('the camera to be told', 20_000, () => app.run('bard.stage.rig.calm === true'));
+  check(true, 'less motion: "remove animations" reaches the camera, with the game open');
+});
+await attempt('a screen reader', async () => {
+  // What Android itself hands to TalkBack. The web view only starts building
+  // its half once somebody asks, so the first look can come back empty.
+  const seen = await until('the names', 60_000, () => {
+    const said = shell('uiautomator dump /sdcard/seen.xml && cat /sdcard/seen.xml');
+    return said.includes('Songbook') && said;
+  });
+  const names = ['The road. Tap in time', 'Sound', 'Songbook'];
+  const missing = names.filter((name) => !seen.includes(name));
+  check(missing.length === 0, `a screen reader is told the road, the sound switch and the book ${missing.join(', ')}`);
+});
 app.close();
 
 console.log(`SHOT-BEGIN\n${picture.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
