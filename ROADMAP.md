@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M20 | store | **Release candidate.** Release builds ready to sign, for both phones, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
+| M33 | store | **The iPhone's signed build.** The other half of M20: an archive that `ios.yml` signs and uploads to TestFlight only when the human runs it, with their Apple key in the repository's secrets, plus the steps in `docs/store/release.md`. Can't be tried without an account; say so there. |
 
 Every tenth run (next: 464) is a first-time-player review that reorders this
 table. It is not a task in it.

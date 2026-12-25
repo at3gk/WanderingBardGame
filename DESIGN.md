@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 462) — **the shop's build is the one that gets played.** Shrinking an app can
+  quietly break the parts the game reaches by name (saves, the tick, files), and until now only
+  the unshrunk test app was ever run. Gradle holds no release key, so an unsigned build is all
+  anybody can make by accident. Rejected: a key made for the human in Actions. A key whose only
+  copy is in a log is no key.
+
 - 2026-12-25 (run 461) — **a tablet gets the phone's pages, drawn larger.** Past a 600 px short
   side, everything made of words is scaled to the screen: 1.24 on the smallest iPad, 1.72 on the
   biggest. Rejected: a tablet layout for each page, which is five more layouts to keep right.
