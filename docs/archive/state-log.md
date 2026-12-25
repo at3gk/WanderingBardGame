@@ -1,4 +1,4 @@
-# STATE log, runs 1-463 (archive)
+# STATE log, runs 1-464 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,11 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 464** (2026-12-25, area: first minutes). **The review, and a busk that fills up.** The weakest
+three: (1) a busk opened on its whole crowd and lost it to anyone still learning; (2) half of all first meetings are weather (M34);
+(3) he is hidden by the staff just after a stop (M35). *Done:* (1). One person waits, another
+comes every five notes played, nobody leaves.
 
 **Run 463** (2026-12-25, area: store). **M33: the iPhone's signed upload, one button.**
 Every pull request builds the upload's archive and checks inside it.

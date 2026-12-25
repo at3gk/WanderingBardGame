@@ -1,28 +1,27 @@
 # STATE
 
-Run counter: **464**. Next first-time-player review: run **474**.
+Run counter: **465**. Next first-time-player review: run **474**.
 
-Under 15 KB (tested). Older runs ("STATE.md's run-N handoff"): search `docs/archive/state-log.md`.
+Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1896 tests; about 1.13 MB of JS.
-- The Android test app is rebuilt by every push to main that changes more than notes:
+- The web game is live and plays start to finish. 1903 tests; about 1.13 MB of JS.
+- The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, as is the release app.
 - The iPhone app (run 452) has only run on a simulator.
 
 ## Next
 
-Run 465: M34, somebody to meet on a first walk. Then M35. M12 waits for a phone.
+Run 466: M35 (not first minutes: 464 and 465 were). Then M38. M12 waits for a phone.
 
 ## Needs human playtest
 
 PLAYTEST.md has every open question (Round 8). These change what gets built next:
-1. On a real phone, is the walk smooth, and does it get hot? Which phone?
-   (runs 421-422, 440; the last of M12)
-2. Do letters fade too fast for a child? Slower since run 447; a simulation chose
-   the pace, no child has. (Round 4; sets `FIRST_SITTING_CAP`)
+1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
+2. Do letters fade too fast for a child? A simulation chose the pace,
+   no child has. (`FIRST_SITTING_CAP`)
 3. Take a call, lock the phone, pull the headphones out: is it silent while you
    are away, and does the tune come back when you tap? (run 430)
 
@@ -58,8 +57,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   1.2 a sheet along the foot between the corner marks. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Tools must pass its
   points through `notes.laneToWorld`.
-- Portrait is a different shot, not a narrower one. A mood without its own
-  `tall` entry in `CameraRig.ts` has its `side` halved, which has broken three shots.
+- Portrait is a different shot. A mood without its own `tall` entry in `CameraRig.ts`
+  has its `side` halved, which has broken three shots.
 - After any camera change run `note-lead.mjs` and `busk-frame.mjs`.
 - The walk and the busk aim low (`WITH_STAFF_AIM_M`, runs 454 and 458), so the bard and the
   instrument in his hands stand clear of the staff. After a change to either shot, the
@@ -122,6 +121,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   on the road; `line`, for the fire. It stops for 5 to 7 s. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
+- The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
+  is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
+  Run `first-meeting.mjs` (45 s), `meeting-frame.mjs`.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
@@ -217,8 +219,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
-
-**Settled**
 - Song melodies need a public domain source, checked note by note.
 
 ## In this container
@@ -234,7 +234,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 464** (2026-12-25, area: first minutes). **The review, and a busk that fills up.** The weakest
-three: (1) a busk opened on its whole crowd and lost it to anyone still learning; (2) half of all first meetings are weather (M34);
-(3) he is hidden by the staff just after a stop (M35). *Done:* (1). One person waits, another
-comes every five notes played, nobody leaves.
+**Run 465** (2026-12-25, area: first minutes). **Somebody to meet on a first walk** (M34).
+Half were weather, so a child saw nobody. *Done:* the first is always a person or animal. Animals were tiny and late into frame,
+so they stand nearer. *Left:* M38.

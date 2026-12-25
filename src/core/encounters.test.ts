@@ -34,6 +34,7 @@ import {
   VARIANT_COUNT,
   ROAD_ASIDE_CHANCE,
   candidatesFor,
+  keepsCompany,
   encounterLine,
   leavesMemento,
   matchesBiome,
@@ -43,6 +44,9 @@ import {
   rollEncounter,
 } from './encounters';
 import { giftShown } from './gifts';
+import { dayFractionAt } from './journey';
+import { biomeAt, generateRoad } from './road';
+import { dailySeed } from './rng';
 
 const BIOME_IDS = BIOMES.map((b) => b.id);
 const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'wondrous'];
@@ -1066,5 +1070,48 @@ describe('meetingAir (task 307)', () => {
     expect(withMeetingAir({ ...base, fluff: 0.85 }, { fluff: 0.5 }).fluff).toBe(0.85);
     expect(withMeetingAir(base, { fluff: 1 })).not.toBe(base);
     expect(base.fluff).toBe(0);
+  });
+});
+
+describe('the first meeting of a journey (M34)', () => {
+  const FIRST = Array.from({ length: 730 }, (_, i) => {
+    const road = generateRoad(dailySeed(new Date(Date.UTC(2026, 11, 25) + i * 86_400_000)), 'day');
+    const stop = road.stops.find((s) => s.kind === 'encounter' || s.kind === 'crossroads')!;
+    return [stop.seed, biomeAt(road, stop.s), dayFractionAt(stop.s, road.lengthM)] as const;
+  });
+
+  it('is somebody who can be seen, every day for two years', () => {
+    for (const at of FIRST) expect(keepsCompany(rollEncounter(...at, { company: true }).def)).toBe(true);
+  });
+
+  it("is the shared day's own meeting whenever that is somebody", () => {
+    let kept = 0;
+    for (const at of FIRST) {
+      const shared = rollEncounter(...at);
+      if (!keepsCompany(shared.def)) continue;
+      kept++;
+      expect(rollEncounter(...at, { company: true })).toEqual(shared);
+    }
+    expect(kept).toBeGreaterThan(200);
+  });
+
+  it('keeps its biome and hour, and is many different ones', () => {
+    const met = new Set<string>();
+    for (const [seed, biome, hour] of FIRST) {
+      const { def } = rollEncounter(seed, biome, hour, { company: true });
+      expect(matchesBiome(def, biome) && matchesWindow(def, hour)).toBe(true);
+      met.add(def.id);
+    }
+    expect(met.size).toBeGreaterThanOrEqual(10);
+  });
+
+  it('never leaves a biome with nobody to meet, at any hour', () => {
+    for (const biome of BIOME_IDS) {
+      for (let h = 0; h <= 1; h += 0.05) expect(candidatesFor(biome, h).some(keepsCompany)).toBe(true);
+    }
+  });
+
+  it('still answers where there is nobody to be had', () => {
+    expect(ENCOUNTERS).toContain(rollEncounter(3, 'nowhere-at-all', 0.2, { company: true, kind: 'weather' }).def);
   });
 });

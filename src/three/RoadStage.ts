@@ -96,6 +96,7 @@ import {
   buskListenerSlots,
   buskSlotJitter,
   DOG_ESCORT_DISTANCE_M,
+  animalRadius,
   MEETING_BEARING,
   MEETING_RADIUS,
   clearestSpot,
@@ -2435,7 +2436,7 @@ export class RoadStage implements Stage {
       // (1.1 m in radius) is centred in the fox's band, so its near side
       // sits at the cat's distance: half-metre animals in verge grass are
       // lost behind the tufts much further out (landscape phone, run 403).
-      const radius =
+      const wideRadius =
         figure === 'hares'
           ? 4.5 + rand()
           : figure === 'deer'
@@ -2445,6 +2446,9 @@ export class RoadStage implements Stage {
             : figure === 'fox' || figure === 'owl' || figure === 'heron'
               ? 5 + rand() * 2
               : 3.5 + rand() * 1.5;
+      // The hares are a ring of nine: any nearer and the bard stands in it.
+      const radius =
+        figure === 'hares' ? wideRadius : animalRadius(wideRadius, this.rig.screenTallness);
       // Stood where the camera can see it (task 302): the drawn spot if
       // nothing is in the way, else the nearest clear one — see
       // `sightCandidates`. The drawn spot is tried first, so a meeting that
@@ -2565,7 +2569,8 @@ export class RoadStage implements Stage {
       stop ? stop.seed : this.road.seed,
       biomeAt(this.road, this.journey.s),
       this.journey.dayFraction,
-      { exclude: this.metToday },
+      // Counted on the way in, so 1 is the first of the whole journey.
+      { exclude: this.metToday, company: this.journey.totalEncounters <= 1 },
     );
     this.metToday.push(roll.def.id);
     // The full telling is for the fire; it is also the one place anybody names

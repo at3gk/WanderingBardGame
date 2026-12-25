@@ -861,6 +861,13 @@ outside 0.08-0.92 of the width. Run 386, before any fix: phone portrait
 leaves every meeting swinging left 0.19 -> 0.00 (0.6 s) before settling
 at ~0.55; tablet portrait dips to 0.21; landscape/desktop hold.
 
+## `first-meeting.mjs`
+
+The first meeting of a new journey at 360x740 (M34, run 465), on `DAYS=8` days
+from today (`FROM=n` starts later). Fails if nobody is stood there, or if they or
+the bard are out of the frame half way through the stop. `SHOTS=dir` keeps a picture
+of each different one. About 6 s a day.
+
 ## `meeting-gift.mjs`
 
 A meeting that gives something, on three phone screens (run 441): a tap still in
