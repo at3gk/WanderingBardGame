@@ -1,17 +1,16 @@
 # STATE
 
-Run counter: **454**. Next first-time-player review: run **464**.
+Run counter: **455**. Next first-time-player review: run **464**.
 
-Keep this file under 15 KB (a test checks). It holds what is true now and the
-last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Runs 1-453 are there;
+Under 15 KB (a test checks): what is true now and the last run or two. When it
+fills up, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-454 are there;
 search it. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1893 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1898 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -21,12 +20,11 @@ handoff" mean that log.
 
 ## Next
 
-Run 455: M28, the clef (learning). Then M29, then store. M12 needs question 1 below.
+Run 456: M29, the first fire and the purse (onboarding). Then store. M12 needs question 1 below.
 
 ## Needs human playtest
 
-PLAYTEST.md has every open question; Round 8 is the current one. The
-that change what gets built next:
+PLAYTEST.md has every open question (Round 8). These change what gets built next:
 1. On a real phone, is the walk smooth, and does it get hot? Which phone?
    (runs 421-422, 440; the last of M12)
 2. Do letters fade too fast for a child? Slower since run 447; a simulation chose
@@ -86,6 +84,9 @@ Whenever convenient:
   two notes must be gone well before the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s).
+- The clef (run 455) is one drawing, `core/clef.ts`, used by all three staves. On the flat
+  staff `clefSpanM` keeps it left of the key and of notes gone by, and moves the barline
+  right to fit.
 - The staff grows up from its foot (`laneLiftM`), so low notes clear the lute.
 
 **Timing and audio**
@@ -248,9 +249,8 @@ Whenever convenient:
 
 ## Recent runs
 
-**Run 454** (2026-12-25, area: tap feel). **The review, and a bard who plays.** The
-weakest three for a new player: (1) he walked with the lute on his back and his arms swinging
-while they played the tune; (2) the staff has no clef, anywhere (M28); (3) the fire's page
-is six lines of words, and a purse reads 0 from the first second (M29). *Done:* the first.
-A note brings the lute round and moves his hand once; about 6 s of nobody playing puts it away.
-*Found by looking:* on a phone it was behind the staff, so the camera aims lower.
+**Run 455** (2026-12-25, area: learning). **M28: a treble clef**, on the walk's staff, the
+fire's and the practice one, curled round the G line. The barline moved from 25 to 29 per
+cent across on a phone (37 to 44 with a key signature); a note is still seen 1.56 s ahead.
+*Decided:* stretched tall on the finger staves; no words explain it. *Not done:* the
+sideways and desktop lane (M30).

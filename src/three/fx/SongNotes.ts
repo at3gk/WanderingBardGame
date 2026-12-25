@@ -172,6 +172,7 @@ import {
   type IUniform,
 } from 'three';
 import { TRAVEL_TIME_MS, scrollProgress } from '../../core/beats';
+import { CLEF_BOX, CLEF_HEIGHT, CLEF_STEP, CLEF_WIDTH, paintClef } from '../../core/clef';
 import type { Instrument } from '../../core/instruments';
 import {
   FLAT_SIGNATURE_STEPS,
@@ -1071,23 +1072,37 @@ const MOTION_INDEX: Record<Instrument['noteMotion'], number> = {
  *   held by its height instead, or the staff would climb the bard.
  * - The middle line sits 76.5 per cent down: under the bard's boots, above
  *   the corner buttons, with a strip below it for the thumb.
- * - The barline sits a quarter of the way in. A key signature needs the room
- *   on its left, so a keyed tune moves it to 38 per cent.
+ * - The barline sits a quarter of the way in, or as far as the clef and a key
+ *   signature need on its left (run 455): 29 per cent of a phone's width with
+ *   the clef alone, 37 with one sharp, 44 with three.
  */
 const FLAT_ASPECT_MAX = 0.9;
 const FLAT_STEP_OF_WIDTH = 0.032;
 const FLAT_STEP_OF_HEIGHT = 0.0158;
 const FLAT_MIDDLE_DOWN = 0.765;
 const FLAT_BAR_ACROSS = 0.25;
-const FLAT_BAR_ACROSS_KEYED = 0.38;
 /** How far past the right edge a note is born, so it slides in rather than pops. */
-const FLAT_BORN_PAST_M = 0.16;
-/** The signature's last mark: clear of a gone-by note, and room for four in all. */
-const FLAT_SIGNATURE_ARC_M = -0.54;
+export const FLAT_BORN_PAST_M = 0.13;
+/** How far left of the barline a note has gone by the time it is out: its drift, half its head and its swell. */
+const FLAT_GONE_BY_M = 0.31;
+/** The signature's last mark, clear of that, and half a mark's width. */
+const FLAT_SIGNATURE_ARC_M = -0.4;
+const FLAT_SIGNATURE_STAGGER_M = 0.085;
+const FLAT_SIGNATURE_HALF_M = 0.067;
+/**
+ * The clef (M28), at its engraved size: it has to curl round the G line and
+ * reach past both ends of the staff, or it names nothing. Only the flat staff
+ * has it. The lane in the world runs the other way past its barline.
+ */
+const CLEF_SPACE_M = STEP_M * 2;
+const CLEF_GAP_M = 0.04;
+/** The staff steps its paper must reach at least, or the clef's ends are ink on the road. */
+const CLEF_PAPER_LOW = 0.6;
+const CLEF_PAPER_HIGH = 10.8;
 /** Nothing recedes here, so the paper holds its strength almost to the edge. */
 const FLAT_FAR_FADE_START = 0.88;
-/** The same on the left, where a key signature has to stand on whole lines. */
-const FLAT_NEAR_FADE_SHARE = 0.2;
+/** The same on the left, where the clef has to stand on whole lines. */
+const FLAT_NEAR_FADE_SHARE = 0.08;
 /**
  * The flat staff's own paper (run 444). `PAPER_ALPHA` and `PAPER_FLOOR_SHARE`
  * were tuned for the lane that stands in the world, where a strong paper is a
@@ -1143,6 +1158,11 @@ export class SongNotes {
 
   private readonly glyphs: Mesh;
   private readonly glyphMaterial: ShaderMaterial;
+  private readonly clef: Mesh;
+  private readonly clefGeometry = new BufferGeometry();
+  private readonly clefMaterial: ShaderMaterial;
+  private readonly clefAtlas: CanvasTexture;
+  private readonly clefPos: BufferAttribute;
   private readonly glyphGeometry: InstancedBufferGeometry;
   private readonly aPos: InstancedBufferAttribute;
   private readonly aCell: InstancedBufferAttribute;
@@ -1457,6 +1477,46 @@ export class SongNotes {
     this.ring.layers.set(NOTATION_LAYER);
     this.group.add(this.ring);
 
+    // --- the clef --------------------------------------------------------
+    // The notes' own program and uniforms (one lighting model, and no new
+    // program to compile), with its own picture and the rules' ink.
+    this.clefAtlas = buildClefTexture();
+    const [inkR, inkG, inkB] = RULE_INK;
+    const clefInk = new Color(PAPER);
+    clefInk.setRGB(clefInk.r * inkR, clefInk.g * inkG, clefInk.b * inkB);
+    this.clefMaterial = new ShaderMaterial({
+      uniforms: {
+        ...this.glyphMaterial.uniforms,
+        uAtlas: { value: this.clefAtlas },
+        uCellSize: { value: [1, 1] },
+        uColor: { value: clefInk },
+        uSize: { value: CLEF_CELL_SPACES * CLEF_SPACE_M },
+      },
+      vertexShader: GLYPH_VERTEX,
+      fragmentShader: GLYPH_FRAGMENT,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+    });
+    this.clefGeometry.setAttribute('position', quadPositions());
+    const corners = (size: number, value: number) =>
+      new BufferAttribute(new Float32Array(6 * size).fill(value), size);
+    this.clefPos = corners(3, 0);
+    this.clefGeometry.setAttribute('aPos', this.clefPos);
+    this.clefGeometry.setAttribute('aCell', corners(2, 0));
+    this.clefGeometry.setAttribute('aScale', corners(1, 1));
+    this.clefGeometry.setAttribute('aAlpha', corners(1, INK_ALPHA));
+    this.clefGeometry.setAttribute('aPale', corners(1, 0));
+    this.clefGeometry.setAttribute('aLetter', corners(1, 0));
+    this.clef = new Mesh(this.clefGeometry, this.clefMaterial);
+    this.clef.frustumCulled = false;
+    this.clef.visible = false;
+    // Over the paper, under the ring and the notes.
+    this.clef.renderOrder = 10.3;
+    this.clef.name = 'song-clef';
+    this.clef.layers.set(NOTATION_LAYER);
+    this.group.add(this.clef);
+
     this.glyphs = new Mesh(this.glyphGeometry, this.glyphMaterial);
     this.glyphs.frustumCulled = false;
     this.glyphs.renderOrder = 11;
@@ -1686,6 +1746,7 @@ export class SongNotes {
 
     this.samplePath();
     this.writeRibbon();
+    this.placeClef();
     this.harvest(nowMs);
     this.writeGlyphs(nowMs);
     this.updateLight();
@@ -1696,6 +1757,9 @@ export class SongNotes {
     this.glyphGeometry.dispose();
     this.glyphMaterial.dispose();
     this.sparkGeometry.dispose();
+    this.clefGeometry.dispose();
+    this.clefMaterial.dispose();
+    this.clefAtlas.dispose();
     this.ringGeometry.dispose();
     this.ringMaterial.dispose();
     this.sparkMaterial.dispose();
@@ -1813,7 +1877,7 @@ export class SongNotes {
   private chooseShape(): void {
     const camera = this.camera;
     const was = this.flat;
-    this.flat = camera ? flatStaff(camera.aspect, camera.fov, this.signature.length > 0) : null;
+    this.flat = camera ? flatStaff(camera.aspect, camera.fov, this.signature.length) : null;
     if (this.flat) {
       if (was && Math.abs(was.arcM - this.flat.arcM) < 1e-4 && was.tailM === this.flat.tailM) return;
       this.laneArcM = this.flat.arcM;
@@ -2108,8 +2172,8 @@ export class SongNotes {
     // to assert the staff draws exactly five rules. This method only turns
     // that layout into buffers.
     const layout = ribbonLayout(
-      this.printedLow,
-      this.printedHigh,
+      this.flat ? Math.min(this.printedLow, CLEF_PAPER_LOW) : this.printedLow,
+      this.flat ? Math.max(this.printedHigh, CLEF_PAPER_HIGH) : this.printedHigh,
       this.laneArcM,
       this.flat ? this.flat.tailM : this.signature.length > 0 ? SIGNATURE_TAIL_M : TAIL_M,
       this.flat ? FLAT_FAR_FADE_START : FAR_FADE_START,
@@ -2179,6 +2243,17 @@ export class SongNotes {
       }
     }
     this.ribbonGeometry.getAttribute('position').needsUpdate = true;
+  }
+
+  /** Stand the clef at the left of the flat staff, its curl round the G line. */
+  private placeClef(): void {
+    this.clef.visible = this.flat !== null;
+    if (!this.flat) return;
+    const x = this.flat.barX + clefSpanM(this.signature.length).left - CLEF_BOX.left * CLEF_SPACE_M;
+    const y = this.middleY + (CLEF_STEP - MIDDLE_STEP) * STEP_M + CLEF_MIDDLE_SPACES * CLEF_SPACE_M;
+    if (this.clefPos.getX(0) === Math.fround(x) && this.clefPos.getY(0) === Math.fround(y)) return;
+    for (let i = 0; i < 6; i++) this.clefPos.setXYZ(i, x, y, -this.flat.depth);
+    this.clefPos.needsUpdate = true;
   }
 
   /**
@@ -2830,7 +2905,19 @@ export function glyphEnvelope(progress: number): { alpha: number; scale: number 
  */
 export function signatureArcM(order: number, count: number, flat: boolean): number {
   if (!flat) return SIGNATURE_ARC_M - order * SIGNATURE_STAGGER_M;
-  return FLAT_SIGNATURE_ARC_M - (count - 1 - order) * SIGNATURE_STAGGER_M;
+  return FLAT_SIGNATURE_ARC_M - (count - 1 - order) * FLAT_SIGNATURE_STAGGER_M;
+}
+
+/**
+ * The clef's edges on the flat staff, in metres of arc from the barline, left
+ * of everything else: the notes that have gone by, then the key's `marks`.
+ */
+export function clefSpanM(marks: number): { left: number; right: number } {
+  const right =
+    marks > 0
+      ? signatureArcM(0, marks, true) - FLAT_SIGNATURE_HALF_M - CLEF_GAP_M
+      : -FLAT_GONE_BY_M;
+  return { left: right - CLEF_WIDTH * CLEF_SPACE_M, right };
 }
 
 /** Where the flat staff lies, in the camera's own space, in metres. */
@@ -2850,12 +2937,12 @@ export interface FlatStaff {
 }
 
 /** The flat staff for a frame, or null when the frame is wide enough for the lane. */
-export function flatStaff(aspect: number, fovDeg: number, keyed = false): FlatStaff | null {
+export function flatStaff(aspect: number, fovDeg: number, marks = 0): FlatStaff | null {
   if (!(aspect > 0) || aspect > FLAT_ASPECT_MAX) return null;
   const stepShare = Math.min(FLAT_STEP_OF_WIDTH * aspect, FLAT_STEP_OF_HEIGHT);
   const height = STEP_M / stepShare;
   const width = height * aspect;
-  const bar = keyed ? FLAT_BAR_ACROSS_KEYED : FLAT_BAR_ACROSS;
+  const bar = Math.max(FLAT_BAR_ACROSS, (CLEF_GAP_M - clefSpanM(marks).left) / width);
   return {
     depth: height / (2 * Math.tan((fovDeg * Math.PI) / 360)),
     barX: (bar - 0.5) * width,
@@ -3117,6 +3204,28 @@ function buildGlyphAtlas(style: LabelStyle): CanvasTexture {
   texture.magFilter = LinearFilter;
   texture.generateMipmaps = false;
   return texture;
+}
+
+/** The clef's square picture, in staff spaces a side: its height and a little air. */
+const CLEF_CELL_SPACES = CLEF_HEIGHT + 0.4;
+/** The middle of the clef, up from its G line. */
+const CLEF_MIDDLE_SPACES = (CLEF_BOX.top + CLEF_BOX.bottom) / 2;
+const CLEF_CELL_PX = 512;
+
+/**
+ * The clef has a picture of its own: it is seven spaces tall, and a note's
+ * cell blown up to that is a blur. One mark a picture has no neighbour to
+ * bleed into, so this one can have mipmaps.
+ */
+function buildClefTexture(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = CLEF_CELL_PX;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('no 2d context for the clef');
+  ctx.fillStyle = ctx.strokeStyle = 'rgb(255,0,0)';
+  const space = CLEF_CELL_PX / CLEF_CELL_SPACES;
+  paintClef(ctx, CLEF_CELL_PX / 2, CLEF_CELL_PX / 2 + CLEF_MIDDLE_SPACES * space, space);
+  return new CanvasTexture(canvas);
 }
 
 /**

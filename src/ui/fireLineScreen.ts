@@ -47,12 +47,15 @@ import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
 import { AUDIO_MANIFEST } from '../audio/manifest';
 import { BOOK_FACE, bindRowActivation } from './Hud';
+import { CLEF_ROOM, clefMark } from './clefMark';
 import type { HudBox } from './hudLayout';
 
 const INK = '#f0e2c6';
 const GOLD = '#e8b85a';
 const DARK = '#2b1c22';
 const LINE_COLOR = 'rgba(240, 226, 198, 0.62)';
+/** The clef: the lines' tone, but solid, since its stroke crosses itself. */
+const CLEF_COLOR = '#94877a';
 const DISC = 60;
 const BUTTON = 52;
 /** Shorter than this and the disc stands beside the staff, not above it. */
@@ -244,7 +247,7 @@ export class FireLineScreen {
 
   /** Where the line's nth note is written, from the staff's centre. The whole line fits, whatever its length. */
   private noteX(index: number): number {
-    const reserve = practiceSignature(this.key).width;
+    const reserve = CLEF_ROOM + practiceSignature(this.key).width;
     const room = this.staffWidth() - reserve;
     return reserve - this.staffWidth() / 2 + (room * (index + 0.5)) / this.opts.line.length;
   }
@@ -253,9 +256,10 @@ export class FireLineScreen {
     const width = this.staffWidth();
     this.staffLayer.replaceChildren(
       ...STAFF_LINE_STEPS.map((step) => this.rule(step, 0, width)),
+      clefMark(this.staff, width, CLEF_COLOR),
     );
     for (const mark of practiceSignature(this.key).marks) {
-      const glyph = this.at(mark.step, mark.x - width / 2, {
+      const glyph = this.at(mark.step, CLEF_ROOM + mark.x - width / 2, {
         fontSize: `${SIGNATURE_MARK_SPACING * 2}px`,
         lineHeight: '1',
         // A flat's bowl, not its stem, is what sits on the line or space.

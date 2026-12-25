@@ -705,6 +705,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 455) — **every staff on a phone has its clef.** Printed music always starts
+  with one, and it is what makes the second line G; a child who learned here would have met
+  their first clef on somebody's piano. Drawn by us, at engraved size on the walk. It is
+  never explained: it stands where it always stands, curled round G. Closes the old "blocked
+  on placement" note, which was about the lane in the world. Rejected: a small clef in a
+  corner (it would name no line) and a true-shaped one on the finger staves (a third of the
+  page).
+
 - 2026-12-25 (run 454) — **the bard plays what you play, walking too.** Each note brings the
   instrument round to his hands and makes one stroke across the strings; left alone for about
   six seconds he puts it on his back and strolls. Until now it was on his back for the whole
