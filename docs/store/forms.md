@@ -46,10 +46,21 @@ reported to be exempt.
 
 ## Pictures
 
-- Icon: 512x512 PNG for Play, 1024x1024 with no transparency for Apple.
-- Feature graphic (Play): 1024x500, JPEG or 24-bit PNG with no transparency.
-- Phone screenshots: 1080x1920, two at least and eight at most. Games are reported
-  to need three landscape ones at 1920x1080 to be featured.
+All in `docs/store/pictures/`, drawn from the real game by `tools/store-shots.mjs`
+(run 457). Upload each folder in the order of its numbers. No captions: nothing to
+translate, and nothing the game does not show.
+
+| Where | File | Size |
+|---|---|---|
+| Play icon | `play-icon-512.png` | 512x512 |
+| Play feature graphic | `feature-graphic.jpg` | 1024x500 |
+| Play phone screenshots | `play/`, all eight | 1080x1920 (two to eight allowed) |
+| Play landscape ones | `play-wide/`, three | 1920x1080. Games are reported to need three to be featured. |
+| App Store, 6.9 inch iPhone | `iphone/`, all eight | 1320x2868. Apple shrinks these for smaller phones. |
+| App Store, 13 inch iPad | `ipad/`, all eight | 2064x2752. Needed because the app runs on iPads. |
+
+Apple's own icon (1024x1024, no transparency) travels inside the app. After a change
+to how the game looks, draw them again.
 
 ## Only the human can
 

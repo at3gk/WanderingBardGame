@@ -14,4 +14,5 @@ App/App/config.xml
 
 # Written by tools/make-icons.mjs, and the link by npx cap sync ios
 App/App/Assets.xcassets/AppIcon.appiconset/*.png
+App/App/Assets.xcassets/Splash.imageset/*.png
 App/CapApp-SPM/symlinks

@@ -705,6 +705,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 457) — **the mark is the bard's hat, with a note for its feather.** The old
+  one, a ring and a dot, said nothing about a bard or music and looked like a record button.
+  The hat is what you follow down the road, and a cream note on red still reads at 29 px. One
+  drawing makes every icon and both opening screens. Store screenshots are the game as it is.
+  Rejected: captions over them (they would need translating, and the staff with its letters
+  says it) and a night scene (nearly black at the size a shopper sees).
+
 - 2026-12-25 (run 456) — **the fire is told in pictures, and words are their captions.** The
   page was six sentences for a player who may not read. Now the road to the festival is the
   first and widest thing on it, tonight's fire catches while you watch, and the end is a lit
