@@ -4,8 +4,7 @@ Run counter: **455**. Next first-time-player review: run **464**.
 
 Under 15 KB (a test checks): what is true now and the last run or two. When it
 fills up, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-454 are there;
-search it. Code comments that say "STATE.md's run-N
-handoff" mean that log.
+search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
@@ -38,8 +37,7 @@ Later, not yet:
 - A Google Play developer account, an Apple one, a contact email, the price, and submit.
   Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
 
-Whenever convenient:
-- Close two old pull requests: #446, #409.
+- Whenever convenient: close two old pull requests, #446 and #409.
 
 ## Know before touching
 
