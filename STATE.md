@@ -1,21 +1,22 @@
 # STATE
 
-Run counter: **462**. Next first-time-player review: run **464**.
+Run counter: **463**. Next first-time-player review: run **464**.
 
 Under 15 KB (a test checks). Older runs: search `docs/archive/state-log.md`
 ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1900 tests; about 1.13 MB of JS.
+- The web game is live and plays start to finish. 1901 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes more than notes:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only ever run on an emulator, as is the release app. Look at the pictures too.
-- There is an iPhone app (run 452), run only on a simulator. A phone needs it signed.
+  Only ever run on an emulator, as is the release app.
+- The iPhone app (run 452) has only run on a simulator.
 
 ## Next
 
-Run 463: M33, unless a phone report has come in. Not store again after that. Then the review.
+Run 464: the first-time-player review, which refills ROADMAP.md: only M12 is left there, and it waits
+for a phone. Not store.
 
 ## Needs human playtest
 
@@ -31,7 +32,8 @@ PLAYTEST.md has every open question (Round 8). These change what gets built next
 
 `docs/store/release.md` is the list, in order: play it on a phone, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
-- Close old pull requests #446 and #409.
+- iPhone, later: the same file, "The iPhone" (Apple account, four secrets, one button).
+- Close old pull requests #446, #409.
 
 ## Know before touching
 
@@ -49,8 +51,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs` (10 s).
-- `Auto` starts on Low for the cheapest chips by name, and at the next opening
-  after 40 s under 24 fps (`wb.quality.struggled.v1`).
+- `Auto` starts on Low for the cheapest chips, and at the next opening after 40 s under 24 fps.
 
 **Camera and staff**
 - One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -171,7 +172,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   hold to 48 px, the lower half and clear of every place. Three beside "Back" is
   what a 360 px row holds. Its backdrop is solid. Run `practice.mjs` (35 s).
 - The tick on a hit is `core/touchTick.ts`; the shell provides `BardTouch`.
-  A browser has none, on purpose.
+  A browser has none.
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
@@ -214,6 +215,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   asks for is written into it before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 is
   written in `build.gradle` and the Xcode project, and a test says they match.
+- `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
 
@@ -227,14 +229,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
 - To play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look. Check several days (`DAYS=6`).
 - Headless Chromium draws in software: trust draw counts, not frame times. One browser
-  check at a time. `first-tap.mjs` read 5.1 to 5.7 s in run 462 on a slow container, as did
-  run 432's build: compare with an old build before chasing it.
+  check at a time. `first-tap.mjs` can read 5.7 s here: compare with an old build first.
 - A pull request must be up to date with main. A workflow sets auto-merge; confirm it and
   the deploy.
 
 ## Recent runs
 
-**Run 462** (2026-12-25, area: store). **M20: a release build for Google Play.** Actions now makes the
-shrunk app a shop would get, plays that very build on an emulator beside the test app, and signs
-Play's bundle once the human adds an upload key. `docs/store/release.md` has the evidence for each
-line of "Done means" and the human's list in order. *Not known:* whether Play accepts it.
+**Run 463** (2026-12-25, area: store). **M33: the iPhone's signed upload, one button for the human.**
+Every pull request now builds the archive an App Store upload starts from and checks inside it.
+"Send iPhone app to TestFlight" signs and sends it once four secrets exist, and names any missing.
+*Not known:* whether Apple takes it.

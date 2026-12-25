@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 463) — **the iPhone app reaches TestFlight by one button, pressed by the human.**
+  Apple holds the certificate, so no Mac is needed and there is none to lose. Rejected: sending
+  every merge there, as Android's test app is; an upload to somebody's Apple account is theirs to
+  start.
+
 - 2026-12-25 (run 462) — **the shop's build is the one that gets played.** Shrinking an app can
   quietly break the parts the game reaches by name (saves, the tick, files), and until now only
   the unshrunk test app was ever run. Gradle holds no release key, so an unsigned build is all

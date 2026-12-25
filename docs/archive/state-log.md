@@ -1,4 +1,4 @@
-# STATE log, runs 1-461 (archive)
+# STATE log, runs 1-462 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,11 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 462** (2026-12-25, area: store). **M20: a release build for Google Play.** Actions now makes the
+shrunk app a shop would get, plays that very build on an emulator beside the test app, and signs
+Play's bundle once the human adds an upload key. `docs/store/release.md` has the evidence for each
+line of "Done means" and the human's list in order. *Not known:* whether Play accepts it.
 
 **Run 461** (2026-12-25, area: tablets). **M31: pages sized to a tablet.** Everything made of words
 fills a big screen.
