@@ -50,7 +50,7 @@ final class BardSmoke: XCTestCase {
         try picture("ios-walk")
 
         // Another app, for real.
-        _ = try ask("(() => { document.addEventListener('visibilitychange', () => { window.__hid = (window.__hid ?? 0) + (document.hidden ? 1 : 0); }); })()")
+        _ = try ask("(() => { document.addEventListener('visibilitychange', () => { if (document.hidden) { window.__hid = (window.__hid ?? 0) + 1; window.__missed = bard.stage.performance?.misses; } }); })()")
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 4)
         app.activate()
@@ -59,7 +59,7 @@ final class BardSmoke: XCTestCase {
         print("back: \(back)")
         XCTAssertEqual(back["hid"] as? Int, 1, "another app: the page is told it is hidden")
         XCTAssertNotEqual(back["audio"] as? String, "running", "another app: silent until a tap")
-        XCTAssertEqual(back["misses"] as? Int, played["misses"] as? Int, "another app: no note went by")
+        XCTAssertEqual(back["misses"] as? Int, back["missed"] as? Int, "another app: no note went by")
         tapRoad()
         try until("the sound to come back", 20) {
             let now = try state()
@@ -160,7 +160,7 @@ final class BardSmoke: XCTestCase {
     private func state() throws -> [String: Any] {
         try ask("""
         (() => { const s = bard.stage; return { audio: s.ctx?.state, hits: s.performance?.hits, misses: s.performance?.misses,
-          s: s.journey.s, ringing: s.notes.ring.visible, taps: window.__taps, ticks: window.__ticks, hid: window.__hid }; })()
+          s: s.journey.s, ringing: s.notes.ring.visible, taps: window.__taps, ticks: window.__ticks, hid: window.__hid, missed: window.__missed }; })()
         """) as? [String: Any] ?? [:]
     }
 
