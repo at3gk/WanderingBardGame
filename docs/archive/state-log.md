@@ -1,4 +1,4 @@
-# STATE log, runs 1-462 (archive)
+# STATE log, runs 1-463 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,12 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 463** (2026-12-25, area: store). **M33: the iPhone's signed upload, one button.**
+Every pull request builds the upload's archive and checks inside it.
+"Send iPhone app to TestFlight" signs and sends it once four secrets exist, and names any missing.
+*Not known:* whether Apple takes it. Also: a stale
+app copy no longer replaces a newer walk (`appShelf.ts`).
 
 **Run 462** (2026-12-25, area: store). **M20: a release build for Google Play.** Actions now makes the
 shrunk app a shop would get, plays that very build on an emulator beside the test app, and signs

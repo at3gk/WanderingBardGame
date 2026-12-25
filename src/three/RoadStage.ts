@@ -313,6 +313,9 @@ const HINT_AFTER_MS = 2500;
  * and no button worth adding.
  */
 const MIN_BUSK_MS = 30_000;
+/** How far up the road a listener is when the tune first reaches them, and how briskly they come. */
+const LISTENER_COMES_FROM_M = 7;
+const LISTENER_WALK_SPEED = 1.8;
 /** A letter the walk has faded this far is asked for at the fire without being shown first. */
 const LINE_KNOWN_SUPPORT = 1;
 /** However short the tune, and however long. */
@@ -546,8 +549,8 @@ export class RoadStage implements Stage {
   /**
    * The busk's crowd as individuals (core/performance's `BuskCrowd`), and
    * where each of them is standing. `listenerSlots` is ordered the way the
-   * model counts: index 0 is the first to have stopped and the last who
-   * would ever leave, so the model's `present` is always a prefix of it.
+   * model counts: index 0 is the first to have stopped, so the
+   * model's `present` is always a prefix of it.
    */
   private buskCrowd: BuskCrowd | null = null;
   private readonly listenerSlots: Array<{
@@ -556,8 +559,9 @@ export class RoadStage implements Stage {
     angle: number;
     /** Where they listen from. */
     radius: number;
-    /** Where they are drawn right now — eases out when leaving, in when returning. */
+    /** Where they are drawn right now: comes in to `radius` as they walk up. */
     shownRadius: number;
+    /** Still up the road, and not drawn. */
     away: boolean;
   }> = [];
   /**
@@ -1043,6 +1047,9 @@ export class RoadStage implements Stage {
         this.tuneSimMs += dt * 1000;
         this.updateRehearsal(dt);
       }
+    } else if (this.listenerSlots.length > 0) {
+      // The tune is over; anybody still on the way gets there for the clapping.
+      this.updateListeners(dt);
     }
 
     this.updateAudio();
@@ -1781,21 +1788,11 @@ export class RoadStage implements Stage {
     const result = tickPerformance(performance, now, this.beats, this.judgingConfig());
     this.notesWentBy(result.missed);
 
-    // The crowd as individuals: sustained low warmth loses the marginal
-    // listener, warmth recovered brings them back. The model owns the when;
-    // this scene only walks the figures (see `updateListeners`). After a
-    // departure the model's `present` is the index of the one now leaving,
-    // and after a return it is one past the one coming back.
-    if (this.buskCrowd) {
-      const drift = tickBuskCrowd(this.buskCrowd, performance.warmth, now);
-      if (drift.departed) {
-        const slot = this.listenerSlots[this.buskCrowd.present];
-        if (slot) slot.away = true;
-      }
-      if (drift.returned) {
-        const slot = this.listenerSlots[this.buskCrowd.present - 1];
-        if (slot) slot.away = false;
-      }
+    // Somebody comes over every few notes played, and nobody goes (run 464).
+    // The model says when; this scene only walks the figure in.
+    if (this.buskCrowd && tickBuskCrowd(this.buskCrowd, performance.hits)) {
+      const slot = this.listenerSlots[this.buskCrowd.present - 1];
+      if (slot) slot.away = false;
     }
     this.updateListeners(dt);
 
@@ -2205,9 +2202,8 @@ export class RoadStage implements Stage {
    * real camera by a test. All this does is deal the shuffled figures into it
    * and hand the crowd model the count.
    *
-   * The one thing worth restating here: the slots are ordered the way the
-   * crowd model counts, so slot 0 is the listener who stopped first and would
-   * be the last to leave, and the arc **grows outward** as warmth adds people
+   * The slots are ordered the way the crowd model counts: slot 0 is whoever
+   * has stopped already, and the arc **grows outward** as others come over,
    * rather than being rearranged. A two-listener busk is one either side of
    * the bard and still reads as an audience.
    *
@@ -2225,6 +2221,8 @@ export class RoadStage implements Stage {
       const j = Math.floor(rand() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
+    // The elder is sitting on a stone, so he was here first: he cannot walk up.
+    const seated = (i: number): number => (this.people[i].kind === 'elder' ? 0 : 1);
     // A tall screen stands the whole crowd on his right (task 337).
     const slots = buskListenerSlots(this.rig.screenTallness);
     const jitter = buskSlotJitter(this.rig.screenTallness);
@@ -2232,6 +2230,7 @@ export class RoadStage implements Stage {
       slots.length,
       Math.min(this.people.length, 2 + Math.floor(rand() * 3)),
     );
+    const who = order.slice(0, count).sort((a, b) => seated(a) - seated(b));
     this.listenerSlots.length = 0;
     for (let i = 0; i < count; i++) {
       const slot = slots[i];
@@ -2239,9 +2238,9 @@ export class RoadStage implements Stage {
         slot.bearing + randRange(rand, -jitter.bearing, jitter.bearing);
       const radius =
         slot.radius + randRange(rand, -jitter.radius, jitter.radius);
-      this.stand(this.people[order[i]], bearing, radius, 1);
+      this.stand(this.people[who[i]], bearing, radius, 1);
       this.listenerSlots.push({
-        person: this.people[order[i]],
+        person: this.people[who[i]],
         angle: this.subject.heading + bearing,
         radius,
         shownRadius: radius,
@@ -2249,6 +2248,12 @@ export class RoadStage implements Stage {
       });
     }
     this.buskCrowd = createBuskCrowd(count);
+    // Everybody but the first is still up the road, and comes as he plays.
+    this.listenerSlots.forEach((slot, i) => {
+      slot.away = i >= (this.buskCrowd?.present ?? 0);
+      if (slot.away) slot.shownRadius = slot.radius + LISTENER_COMES_FROM_M;
+    });
+    this.updateListeners(0);
     // Angled into the group rather than square down the road. Small on
     // purpose — see `BUSK_FACING_OFFSET`, where the arithmetic that says a
     // bigger turn would cost the lute is written down.
@@ -2256,36 +2261,23 @@ export class RoadStage implements Stage {
   }
 
   /**
-   * Walk the listeners to wherever the crowd model says they should be.
-   *
-   * A departing listener turns and strolls off up their own bearing at an
-   * unhurried pace — somewhere to be, not offence taken — and disappears a
-   * few metres out; a returning one strolls back in and turns to listen.
-   * Nothing here flashes, hurries, or reddens: the whole consequence is a
-   * person quietly deciding, which is the honest size of it.
+   * Walk the people who have been drawn in to their places. They come down
+   * their own bearing, facing the bard, and stop. Somebody still up the road
+   * is not drawn.
    */
   private updateListeners(dt: number): void {
-    /** How far out a leaver walks before they are simply gone. */
-    const DRIFT_OUT_M = 7;
-    /** A stroll. The bard can watch them go and win them back. */
-    const DRIFT_SPEED = 1.1;
     for (const slot of this.listenerSlots) {
-      const target = slot.away ? slot.radius + DRIFT_OUT_M : slot.radius;
-      const gap = target - slot.shownRadius;
-      if (gap !== 0) {
-        const step = Math.min(Math.abs(gap), DRIFT_SPEED * dt);
-        slot.shownRadius += Math.sign(gap) * step;
-      }
-      const gone = slot.away && slot.shownRadius >= slot.radius + DRIFT_OUT_M - 0.05;
-      slot.person.group.visible = !gone;
-      if (gone) continue;
+      slot.person.group.visible = !slot.away;
+      if (slot.away) continue;
+      const left = slot.shownRadius - slot.radius;
+      slot.shownRadius -= Math.min(left, LISTENER_WALK_SPEED * dt);
+      // Steps, so that he walks up and does not slide.
+      const steps = left > 0.02 ? Math.abs(Math.sin(left * 4.2)) * 0.06 : 0;
       const x = this.subject.position.x + Math.sin(slot.angle) * slot.shownRadius;
       const z = this.subject.position.z + Math.cos(slot.angle) * slot.shownRadius;
-      slot.person.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
-      // Leaving, they face out along their own bearing; listening (or on
-      // the way back), they face the bard, which is back down it.
-      slot.person.setHeading(slot.away ? slot.angle : slot.angle + Math.PI);
-      slot.person.setAttention(slot.away ? 0 : 1);
+      slot.person.group.position.set(x, roadSurfaceHeight(this.road, x, z) + steps, z);
+      slot.person.setHeading(slot.angle + Math.PI);
+      slot.person.setAttention(1);
     }
   }
 
@@ -2480,9 +2472,8 @@ export class RoadStage implements Stage {
   }
 
   /**
-   * The staged creature's stillness, and its unhurried leaving. Mirrors
-   * the listener drift: a slow walk out along its own bearing, gone a few
-   * metres later.
+   * The staged creature's stillness, and its unhurried leaving: a slow
+   * walk out along its own bearing, gone a few metres later.
    *
    * The escort dog is the one exception (task 186 piece 3): his own line
    * is a walk ("to the end of his street"), so he keeps pace at the
@@ -3910,6 +3901,13 @@ export class RoadStage implements Stage {
     // clock to the second bar puts a full staff of notes on screen without
     // touching anything a player would experience differently.
     if (options.phase === 'busking' && this.performance) {
+      // Everybody who would have come has come.
+      if (this.buskCrowd) this.buskCrowd.present = this.buskCrowd.capacity;
+      for (const slot of this.listenerSlots) {
+        slot.away = false;
+        slot.shownRadius = slot.radius;
+      }
+      this.updateListeners(0);
       this.tuneSimMs = beatIntervalMs(this.tuneBpm) * 3;
       this.anchorToSimClock();
       this.notes.update(this.tuneNowMs());
