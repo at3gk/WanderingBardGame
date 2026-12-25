@@ -201,6 +201,10 @@ for (let i = 1; i < coldStarts; i++) {
 }
 
 let app = await launch();
+if (process.env.DIAG) {
+  await (await import('./android-diag.mjs')).diagnose(app.run);
+  process.exit(1);
+}
 const page = await app.run(`(async () => ({
   url: location.href,
   webview: navigator.userAgent.match(/Chrome\\/(\\d+)/)?.[1],
