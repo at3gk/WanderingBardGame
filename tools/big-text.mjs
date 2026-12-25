@@ -40,6 +40,8 @@ const faults = () => {
       for (const other of document.querySelectorAll('[role="button"]')) {
         const o = other.getBoundingClientRect();
         const lit = getComputedStyle(other);
+        // The road is a button for a screen reader (run 451), under all the words.
+        if (other.getAttribute('aria-label')?.startsWith('The road.')) continue;
         if (other.contains(node) || other.closest('[role="dialog"]') || node.parentElement.closest('[role="dialog"]') || lit.pointerEvents === 'none' || Number(lit.opacity) < 0.1) continue;
         if (Math.min(r.right, o.right) - Math.max(r.left, o.left) > 2 && Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top) > 5) {
           under.push({ text, by: other.textContent || other.getAttribute('aria-label'), button: other, in: node.parentElement });

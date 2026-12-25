@@ -9,7 +9,7 @@
 import type { GiftPicture } from '../core/gifts';
 
 /** Path data, fill, and optionally its own edge colour and width. */
-type Stroke = readonly [d: string, fill: string, edge?: string, width?: number];
+export type Stroke = readonly [d: string, fill: string, edge?: string, width?: number];
 
 const EDGE = '#f6e9cf';
 const NONE = 'none';
@@ -165,12 +165,17 @@ const PICTURES: Readonly<Record<GiftPicture, readonly Stroke[]>> = {
 };
 
 export function giftMark(picture: GiftPicture, size: string): SVGSVGElement {
+  return inked(PICTURES[picture], size);
+}
+
+/** One drawing in this hand: strokes laid on a box, at a CSS size. */
+export function inked(strokes: readonly Stroke[], width: string, height = width, viewBox = '0 0 48 48'): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 48 48');
+  svg.setAttribute('viewBox', viewBox);
   svg.setAttribute('aria-hidden', 'true');
-  Object.assign(svg.style, { width: size, height: size, flex: 'none', pointerEvents: 'none' });
-  for (const [d, fill, edge, width] of PICTURES[picture]) {
+  Object.assign(svg.style, { width, height, flex: 'none', pointerEvents: 'none' });
+  for (const [d, fill, edge, width] of strokes) {
     const path = document.createElementNS(ns, 'path');
     for (const [name, value] of Object.entries({
       d,

@@ -69,7 +69,7 @@ try {
       const read = () => page.evaluate(() => {
         const s = window.bard.stage;
         const rect = (n) => { const r = n.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
-        const sign = document.querySelector('[role=status]');
+        const sign = s.hud.sign?.box ?? null;
         const words = sign && [...sign.children].slice(1);
         const door = sign?.querySelector('[role=button]');
         return {

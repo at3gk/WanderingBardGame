@@ -1,8 +1,11 @@
 // Is tonight's page prompt, whole, and off the fire? (tasks 289-291, M10)
 //
-// Walks a visit with a full day behind it (long lines, tunes, coins, an
+// Walks a visit with a full day behind it (long lines, tunes, coins, a gift, one
 // instrument found) the last 3 m to the campfire on five screens, and checks:
 //  - the page opens within 5 s of sitting down (wall time, software drawing);
+//  - pictures lead it (run 456): the row of fires, the gift, the instrument
+//    found and tomorrow's lands are all in view, drawn 24 px or taller;
+//  - the purse is not shown before the first coin, and is after it;
 //  - it covers neither the fire (0.5 m up) nor the seated bard (0.9 m up);
 //  - it stays off the purse and on the screen;
 //  - the "walk on" button is 48 px or more, in the lower half, on top at its
@@ -31,18 +34,21 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
   page.on('pageerror', (e) => { failed++; console.log('PAGEERROR', e.message); });
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  const emptyPurse = await page.evaluate(() => getComputedStyle(window.bard.stage.hud.coinsBox).opacity);
   await page.evaluate(() => {
     const s = window.bard.stage;
     const lines = [
       ['busk', 'A few passers-by slowed down for the tune, and one of them stayed until the very end of it.'],
-      ['memento', 'Nine hares sat in a circle in the wet grass, and the smallest one left you a clover.'],
+      ['memento', 'A cat decides. You come away with a tuft of grey fur caught on your sleeve.'],
       ['busk', 'The square filled up. Somebody danced, and somebody else pretended that they had not.'],
       ['encounter', 'A tinker walked a while beside you and told you which bridge to be kind to.'],
     ];
     s.journey = {
-      ...s.journey, coins: 31, totalMetres: 1e5, totalCoins: 60, campfires: 2, tunes: ['mary', 'twinkle', 'buns'],
+      ...s.journey, coins: 31, totalMetres: 1e5, totalCoins: 60, campfires: 2, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: ['mary', 'twinkle', 'buns'],
       journal: lines.map(([kind, line], i) => ({ s: i, dayFraction: 0.3 + i * 0.15, kind, line })),
     };
+    s.hud.setCoins(31);
     s.pose({ s: s.road.lengthM - 3 });
     // Timed in the page: a round trip here waits on a software-drawn frame.
     setInterval(() => {
@@ -89,9 +95,18 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     if (door.height < 48 || door.width < 48 || door.top < H / 2 || door.bottom > H) bad.push('button out of reach');
     const hit = document.elementFromPoint(door.left + door.width / 2, door.top + door.height / 2);
     if (!s.hud.campDoor.contains(hit)) bad.push('button is covered');
+    // A drawing is in view if it is drawn, tall enough, and inside the page.
+    const seen = (sel) => [...s.hud.pageBox.querySelectorAll(sel)].filter((g) => {
+      const o = g.getBoundingClientRect();
+      return o.height >= 24 && o.top >= box.top && o.bottom <= box.bottom && o.right <= box.right;
+    }).length;
+    const drawn = [seen('svg[viewBox$=" 26"]'), seen('[data-kept] svg'), seen('[role="img"] svg')];
+    if (drawn[0] !== 1 || drawn[1] < 2 || drawn[2] < 1) bad.push(`pictures missing ${drawn}`);
+    if (getComputedStyle(s.hud.coinsBox).opacity === '0') bad.push('no purse');
     const shown = s.hud.pageMoments.filter((m) => m.style.display !== 'none').length;
     return { bad, took, shown, fire, bard, page: round(box), door: round(door) };
   });
+  if (emptyPurse !== '0') r.bad.push('an empty purse is shown');
   if (name === 'phone-portrait') {
     await page.touchscreen.tap((r.door[0] + r.door[2]) / 2, (r.door[1] + r.door[3]) / 2);
     const leg = await page.waitForFunction(() => window.bard.stage.journey.legIndex === 1 && window.bard.stage.journey.phase === 'walking', null, { timeout: 15000 }).catch(() => null);
