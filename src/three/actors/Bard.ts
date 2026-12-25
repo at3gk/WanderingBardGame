@@ -47,6 +47,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Group,
+  MathUtils,
   Mesh,
   Object3D,
   Vector3,
@@ -56,6 +57,24 @@ import { createFoliageMaterial, createPainterlyMaterial, type PainterlyGlobals }
 import type { SurfaceName } from '../render/surfaces';
 import { bakeVertexAO } from '../world/geometry';
 import type { Instrument } from '../../core/instruments';
+
+/**
+ * How long the instrument stays in his hands after a note, walking. Longer than
+ * any gap between two notes of a walking tune (a test asks the songs), so it only
+ * goes on his back when nobody is playing.
+ */
+export const HANDS_HOLD_SEC = 5.5;
+/** Seconds to bring it round, and to put it away again. Up fast: it answers a tap. */
+const HANDS_UP_SEC = 0.35;
+const HANDS_DOWN_SEC = 0.9;
+/**
+ * How far the shoulders turn while he plays walking, radians. The walking camera
+ * is straight behind him, and the neck of the lute was hidden by his own back.
+ * His head gives back most of it, so he still looks where he is going.
+ */
+const STROLL_TURN = 0.5;
+/** How fast the strumming hand crosses the strings, per second. */
+const STROKE_RATE = 16;
 
 /** How the bard is currently behaving. Drives which pose blend is active. */
 export type BardPose = 'idle' | 'walking' | 'playing' | 'sitting';
@@ -1497,6 +1516,12 @@ export class Bard {
 
   /** Rises briefly on each note played, and decays. Drives the strum. */
   private strum = 0;
+  /** Where the strumming hand is on the strings, -1..1, and where it is going. */
+  private stroke = 0;
+  private strokeTarget = 0;
+  /** 0..1: the instrument is in his hands while he walks (run 454). */
+  private hands = 0;
+  private handsHoldSec = 0;
   /** 0..1 crowd warmth; makes the playing bigger and the stance more open. */
   private warmth = 0;
 
@@ -2220,12 +2245,19 @@ export class Bard {
    */
   settlePose(): void {
     this.poseBlend = 1;
+    this.hands = this.handsHoldSec > 0 ? 1 : 0;
   }
 
   private poseBlendRate = 1;
 
-  /** Called when a note is played, so the strum can kick. */
+  /**
+   * Called when a note is played: one stroke of the hand for each. Walking, it
+   * also keeps the instrument in his hands, so the walk looks played by the one
+   * who is playing it.
+   */
   pluck(strength = 1): void {
+    this.strokeTarget = this.strokeTarget > 0 ? -1 : 1;
+    this.handsHoldSec = HANDS_HOLD_SEC;
     this.strum = Math.min(1.4, this.strum + strength);
   }
 
@@ -2254,7 +2286,14 @@ export class Bard {
     this.stride += distanceDelta * (Math.PI / 0.72);
 
     const walkAmount = this.blendWeight('walking') * Math.min(1, this.smoothedSpeed / 1.4);
-    const playAmount = this.blendWeight('playing');
+    // Standing to play, the hands are already on it, so the first step after a
+    // tap must not dip toward his back and return.
+    this.handsHoldSec = Math.max(0, this.handsHoldSec - dt);
+    const held = this.pose === 'playing' || this.handsHoldSec > 0;
+    this.hands = MathUtils.clamp(this.hands + (held ? dt / HANDS_UP_SEC : -dt / HANDS_DOWN_SEC), 0, 1);
+    this.stroke += (this.strokeTarget - this.stroke) * Math.min(1, dt * STROKE_RATE);
+    const strolling = this.blendWeight('walking') * MathUtils.smoothstep(this.hands, 0, 1);
+    const playAmount = this.blendWeight('playing') + strolling;
     const sitAmount = this.blendWeight('sitting');
     const idleAmount = Math.max(0, 1 - walkAmount - playAmount - sitAmount);
 
@@ -2355,7 +2394,7 @@ export class Bard {
      * read — and splits the turn 26 degrees of waist to 64 of neck rather
      * than putting 88 degrees through the neck alone.
      */
-    this.torso.rotation.y = walkTwist + sitAmount * 0.46;
+    this.torso.rotation.y = walkTwist + sitAmount * 0.46 + strolling * STROLL_TURN;
     // Seated, the lean has to pay back the pelvis first: the hips rocked
     // back by SIT_PELVIS and the torso rides on them, so the number here is
     // that debt plus the lean toward the fire that is actually wanted.
@@ -2417,7 +2456,7 @@ export class Bard {
     // The counter-rotation is taken against the *walk's* twist only. Folding
     // the seated twist into it would have the head quietly undo two thirds of
     // the turn the line above exists to make.
-    this.headPivot.rotation.y = -walkTwist * 0.66 + sitAmount * 1.12;
+    this.headPivot.rotation.y = -walkTwist * 0.66 + sitAmount * 1.12 - strolling * STROLL_TURN * 0.7;
     this.headPivot.rotation.x =
       -this.torso.rotation.x * 0.5 +
       Math.sin(bobPhase + 0.6) * 0.02 * walkAmount +
@@ -2513,11 +2552,10 @@ export class Bard {
     // on them — which is what a strumming arm does and the only version of
     // it this rig can express honestly.
     //
-    // And the wave is a triangle, not a sine. A sine spends most of its
-    // period near the two ends of the stroke, so a frame shot at a random
-    // instant catches the arm parked at the top or the bottom; a triangle is
-    // uniform over the sweep, which is the property that actually matters
-    // when the thing being judged is a photograph.
+    // And the hand crosses the strings once for each note played, down and then
+    // up. Until run 454 it ran on a clock, so he strummed on through notes nobody
+    // played and through the wait for the first one: the player could not see
+    // that the playing was theirs.
     //
     // **The seated bard does not strum, and that is a hard property of this
     // rig rather than a choice — recorded here so the next wave does not
@@ -2539,8 +2577,7 @@ export class Bard {
     // grip. What that hand needed was not a new pose but to be *visible*: the
     // seated twist above roughly doubles the lute's own pixels, and the hand
     // material's rim went up by half for the same reason the lute's did.
-    const strumCycle = this.elapsed * 2.1;
-    const stroke = Math.abs((strumCycle - Math.floor(strumCycle)) * 2 - 1) * 2 - 1;
+    const stroke = this.stroke;
     // A flute is not strummed: the shoulder stays put so the hands, solved
     // onto the pipe below, stay on the finger holes instead of sliding along.
     const flute = this.shape === 'flute';
@@ -2720,7 +2757,7 @@ export class Bard {
     if (playAmount > 0 && fluteHands) {
       this.gripLine(this.rightArm, FLUTE_LOWER_GRIP_MIN, FLUTE_LOWER_GRIP_MAX, playAmount, false, 0.03);
     } else if (playAmount > 0) {
-      // The strum grip is a moving target rather than a range: the triangle
+      // The strum grip is a moving target rather than a range: the stroke
       // above walks it from the bridge end of the soundboard to the rose and
       // back, and the pair of bounds is kept an inch wide so the solve still
       // lands the hand on the line rather than snapping to an end.

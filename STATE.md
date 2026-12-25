@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **453**. Next first-time-player review: run **454**.
+Run counter: **454**. Next first-time-player review: run **464**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-452 is there;
+the top of `docs/archive/state-log.md`. Runs 1-453 are there;
 search it. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1888 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1893 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -21,11 +21,11 @@ handoff" mean that log.
 
 ## Next
 
-Run 454 is the first-time review. After it not store again: 452 and 453 were. M12 needs question 1 below.
+Run 455: M28, the clef (learning). Then M29, then store. M12 needs question 1 below.
 
 ## Needs human playtest
 
-PLAYTEST.md has every open question; Round 8 is the current one. The three
+PLAYTEST.md has every open question; Round 8 is the current one. The
 that change what gets built next:
 1. On a real phone, is the walk smooth, and does it get hot? Which phone?
    (runs 421-422, 440; the last of M12)
@@ -41,7 +41,7 @@ Later, not yet:
   Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
 
 Whenever convenient:
-- Close two leftover pull requests, #446 and #409: done or no longer wanted.
+- Close two old pull requests: #446, #409.
 
 ## Know before touching
 
@@ -77,11 +77,11 @@ Whenever convenient:
 - Portrait is a different shot, not a narrower one. A mood without its own
   `tall` entry in `CameraRig.ts` has its `side` halved, which has broken the
   camp, meetings and the busk in turn.
-- Where the camera looks decides whether notes can be seen coming. Turning
-  toward a crowd once cut the warning from 1800 to 1040 ms. After any camera
+- Where the camera looks decides whether notes can be seen coming. After any camera
   change run `note-lead.mjs`, `note-clear.mjs` and `busk-frame.mjs`.
-- When the bard is moved in one frame, call `CameraRig.carry(step)`; when the
-  place changes, `cut()`.
+- On a phone the walk and the busk aim lower (`tallAim`, run 454), so the bard and the
+  instrument in his hands stand clear of the staff. After a change to either shot, the
+  playing carry or `Bard.update` run `walk-plays.mjs` (40 s).
 - A note's drawn position is also the timing cue. Any sideways nudge to part
   two notes must be gone well before the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
@@ -89,6 +89,8 @@ Whenever convenient:
 - The staff grows up from its foot (`laneLiftM`), so low notes clear the lute.
 
 **Timing and audio**
+- Every note played calls `Bard.pluck`: one stroke, and it keeps the instrument in his
+  hands on the walk for `HANDS_HOLD_SEC`.
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -105,7 +107,6 @@ Whenever convenient:
 - Loudness is measured, not reasoned (run 439): `mix.ts` and `adaptive.ts`
   compare like with like, `audio/output.ts` sets what is heard, each voice has a
   `level`. After any change to a sound run `phone-mix.mjs` (25 s, no build).
-  Browser checks: listen over 0.5 s or more, or slow frames hide every attack.
 
 **Learning** (run 445)
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
@@ -207,7 +208,6 @@ Whenever convenient:
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that and its
   stops into minutes; change the length, the stops or `WALK_SPEED` and it
   answers. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
-- `frame-quality.mjs` is pinned to 2026-10-09: river, forest, village.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away unless it is on the home
@@ -231,8 +231,6 @@ Whenever convenient:
 
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and must be public domain.
-- Water in a riverside meeting can't be seen from the meeting shot
-  (`CREATURE_UNSHOWN` says why).
 
 ## Working in this container
 
@@ -250,7 +248,9 @@ Whenever convenient:
 
 ## Recent runs
 
-**Run 453** (2026-12-25, areas: tap feel, then store). **One touch could count as two** since
-run 451: if the phone stalled a second after a tap, the finger's own late click passed for a
-screen reader's. Likely why run 451 never reached the download page. **M19, the words:** `docs/store/` and a privacy page on the web
-demo. *Decided:* questions go to the public issues page; no email is published.
+**Run 454** (2026-12-25, area: tap feel). **The review, and a bard who plays.** The
+weakest three for a new player: (1) he walked with the lute on his back and his arms swinging
+while they played the tune; (2) the staff has no clef, anywhere (M28); (3) the fire's page
+is six lines of words, and a purse reads 0 from the first second (M29). *Done:* the first.
+A note brings the lute round and moves his hand once; about 6 s of nobody playing puts it away.
+*Found by looking:* on a phone it was behind the staff, so the camera aims lower.

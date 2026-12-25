@@ -15,6 +15,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **Is it you playing?** (run 454, 1 minute). The bard now plays the lute as he walks,
+  one stroke for each note you hit, and puts it on his back if you stop. Did you notice
+  without being told? Ask a child who is making the music.
 - [ ] **Big words** — in the phone's settings turn Font size to its largest, then
   open the game. Are the songbook and the fire's page bigger, with nothing cut
   off? (run 443)
