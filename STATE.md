@@ -39,7 +39,6 @@ that change what gets built next:
 Later, not yet:
 - A Google Play developer account, an Apple one, a contact email, the price, and submit.
   Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
-- Without an Apple account the iPhone app can't go on any phone.
 
 Whenever convenient:
 - Close two leftover pull requests, #446 and #409: done or no longer wanted.
@@ -253,6 +252,5 @@ Whenever convenient:
 
 **Run 453** (2026-12-25, areas: tap feel, then store). **One touch could count as two** since
 run 451: if the phone stalled a second after a tap, the finger's own late click passed for a
-screen reader's. Most likely also why the Android check failed on main and run 451 never
-reached the download page. **M19, the words:** `docs/store/` and a privacy page on the web
+screen reader's. Likely why run 451 never reached the download page. **M19, the words:** `docs/store/` and a privacy page on the web
 demo. *Decided:* questions go to the public issues page; no email is published.
