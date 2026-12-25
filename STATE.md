@@ -64,7 +64,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's position is the timing cue: never nudge one near the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
-- One clef for all staves: `core/clef.ts`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late.
@@ -169,8 +168,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   opens with its first note waiting. Anything new to choose goes on that page.
   Run `songbook.mjs`.
 - The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
-- The practice buttons are placed by `practiceLayout`, held by tests. Three beside
-  "Back" is what a 360 px row holds. Run `practice.mjs` (35 s).
+- The practice buttons are placed by `practiceLayout`, held by tests. Run `practice.mjs` (35 s).
 - The tick on a hit is `core/touchTick.ts`; a browser has none.
 
 **The fire** (runs 431, 434)
@@ -180,8 +178,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line (run 437).
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
-  Run `fire-line.mjs`
-  (`ONLY=small`, about 30 s a screen).
+  Run `fire-line.mjs` (`ONLY=small`).
 - Taps meant for the last notes are ignored for 0.8 s, and the page ignores
   taps for its first 0.9 s. Keep both, or the page folds unseen.
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
