@@ -308,23 +308,6 @@ export function detectQuality(
   return byTier[tier];
 }
 
-/**
- * Give every program its vertex position in attribute slot 0 (run 460).
- *
- * Some Android drivers draw nothing at all, and report no error, when slot 0
- * belongs to an attribute the mesh does not carry or that steps per instance.
- * Left to itself the driver picks: Chrome on a desktop picks the position, and
- * the Android app got `aMatter`, so for 28 runs its road had no bard and no
- * trees. Here rather than on each material, so shadows and passes are covered.
- */
-export function positionFirst(gl: Pick<WebGLRenderingContext, 'linkProgram' | 'bindAttribLocation'>): void {
-  const link = gl.linkProgram.bind(gl);
-  gl.linkProgram = (program) => {
-    gl.bindAttribLocation(program, 0, 'position');
-    link(program);
-  };
-}
-
 export class App {
   readonly renderer: WebGLRenderer;
   readonly globals: PainterlyGlobals;
@@ -378,7 +361,6 @@ export class App {
       preserveDrawingBuffer: false,
       stencil: false,
     });
-    positionFirst(this.renderer.getContext());
     const quality = chosen ?? detectQuality(readProbe(this.renderer.getContext()));
     this.quality = quality;
     this.renderer.setPixelRatio(quality.pixelRatio);

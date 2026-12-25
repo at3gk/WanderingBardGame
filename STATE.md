@@ -43,7 +43,7 @@ Later, not yet:
 - A new part in a merged mesh needs `made('<surface>', ...)`, or it wears the
   material's own surface (run 423).
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
-  difference is a uniform, never a define: a program costs a phone tens of ms. `first-tap.mjs` has a budget.
+  difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms. `first-tap.mjs` has a budget.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - `uSunDirection` is not quite unit length: normalise it before measuring angles.
@@ -242,6 +242,6 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 460** (2026-12-25, area: performance). **The Android app draws the bard, trees and grass.** They
-had never all been there (trees since 426, bard since 432): the driver drew nothing for a shader whose slot 0
-was not the position. `positionFirst` in `App.ts` pins it. **M32** too: the old lane is out, 1,400 lines.
+**Run 460** (2026-12-25, area: performance). **The Android app draws the bard, trees and grass.** It had never
+drawn the plants, nor the bard since run 432: its driver silently draws nothing for a shader holding a constant
+array. The surface table is branches now. **M32** too: the old lane is out, 1,400 lines.
