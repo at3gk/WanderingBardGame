@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **470**. Next first-time-player review: run **474**.
+Run counter: **471**. Next first-time-player review: run **474**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live, start to finish. 1953 tests; about 1.13 MB of JS.
+- The web game is live, start to finish. 1960 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, like the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 471: M37, then find what is weakest: only M12 is left, and it waits for a phone.
+Run 472: M41, but not a third run on art and sound. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -47,7 +47,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs` (10 s).
-- `Auto` starts on Low for the cheapest chips, and next time after 40 s under 24 fps.
+- `Auto` starts on Low for the cheapest chips, or after 40 s under 24 fps last time.
 
 **Camera and staff**
 - One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -64,8 +64,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's position is the timing cue: never nudge one near the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
-- The clef is one drawing, `core/clef.ts`, for all three staves; `clefSpanM` keeps it clear of
-  the key and of notes gone by.
+- The clef is one drawing, `core/clef.ts`, for all three staves.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late.
@@ -130,11 +129,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs` (50 s).
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs` (60 s).
-- A busk's crowd only grows (`tickBuskCrowd`, run 464), by notes played. Run `busk-gathers.mjs` (45 s).
+- A busk's crowd only grows (`tickBuskCrowd`, run 464), by notes played.
+- What each listener adds is `audio/crowdPart.ts` (run 471): stamps and claps go by the tune's beats, hums only by
+  notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot, or giving
   a traveller something to carry, run `busk-faces.mjs` (40 s): it counts hidden faces in every order.
-- The first listener stands at the busk from 130 m off and waves (`updateWaiting`, run 468), drawn larger far away
-  (`farFigureScale`). Afterwards the crowd waves him off (`waveOff`). Run `busk-ahead.mjs` (40 s).
+- The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Then the crowd waves him off (`waveOff`). Run `busk-ahead.mjs`.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
@@ -194,8 +194,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   answers. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
 
 **Saves**
-- Safari deletes a site's saves after 7 days away unless it is on the home
-  screen. The iPhone app has its own shelf.
+- Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
 - A file goes out through `core/phoneFiles.ts` (run 449), never a download link. A new
   save key belongs in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
   Run `keepsake.mjs` (70 s).
@@ -213,8 +212,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 is
   written in `build.gradle` and the Xcode project, and a test says they match.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
-- Never change `android/app/debug.keystore` or the app id: phones would refuse
-  the update and lose the walk.
+- Never change `android/app/debug.keystore` or the app id: phones would refuse the update.
 - Song melodies need a checked public domain source.
 
 ## In this container
@@ -223,12 +221,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`, `DAYS=6`), then look.
-- Headless Chromium draws in software: trust draw counts, not frame times. One browser
-  check at a time.
+- Headless Chromium draws in software: trust draw counts, not frame times. One check at a time.
 - A pull request must be up to date with main. A workflow sets auto-merge; confirm it and
   the deploy.
 
 ## Recent runs
 
-**Run 470** (2026-12-25, area: first minutes). **A crowd you can count** (M40). Two each side of the bard, and
-the pedlar's arm off his own face. Store busk pictures redrawn.
+**Run 471** (2026-12-25, area: art and sound). **Hear them join** (M37). Whoever comes to a busk adds a stamp,
+a clap or a hum, and is seen doing it. Their faces look cross up close: M41.

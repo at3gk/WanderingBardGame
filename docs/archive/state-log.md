@@ -1,4 +1,4 @@
-# STATE log, runs 1-469 (archive)
+# STATE log, runs 1-470 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 470** (2026-12-25, area: first minutes). **A crowd you can count** (M40). Two each side of the bard, and
+the pedlar's arm off his own face. Store busk pictures redrawn.
 
 **Run 469** (2026-12-25, area: art and sound). **Faces you can see against the sun** (M39). People met and
 the bard get light on the side the camera sees; his red cloak had been navy in the shade.

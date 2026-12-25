@@ -19,7 +19,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   and ask a child who it is. Do they say the tinker sells pans? Is the cat a cat?
 - [ ] **People at the busk** (run 464, 2 minutes). About 100 s in, he stops to play for one person,
   and more walk over as notes are played. Does a child notice them coming? Do they think their
-  playing did it?
+  playing did it? Since run 471 each one adds a stamp, a clap or a hum, on the
+  phone's own speaker: can you hear them, and is the tune still the clearest thing?
 - [ ] **The fire, without reading** (run 456, 2 minutes). At the campfire, ask a child who can't
   read what the row of little fires is, and what happens tomorrow. Did they see tonight's
   fire catch light?
