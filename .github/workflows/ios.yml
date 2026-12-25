@@ -1,0 +1,84 @@
+name: iOS app
+
+# Builds the iPhone app, unsigned, and plays it for a moment on a simulator.
+# It is also the only check that runs the game in Safari's engine. Nothing to
+# download: a phone only takes an app signed with an Apple account.
+# Not a required check; read its result before calling a change to the app done.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**.md', 'android/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      SIGNING: CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # the Capacitor CLI refuses anything older
+          cache: npm
+      - run: npm ci
+      - run: npm run build:app
+      - run: npx cap sync ios
+      - name: Start a simulator
+        run: |
+          xcodebuild -version
+          id=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone [0-9]+$"))] | last | .udid')
+          xcrun simctl list devices available | grep "$id"
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$id" -b
+      - name: Build for the simulator
+        working-directory: ios/App
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project App.xcodeproj -scheme App -destination "id=$PHONE" \
+            -derivedDataPath build $SIGNING -quiet
+      - name: Play it
+        working-directory: ios/App
+        run: |
+          xcodebuild test-without-building -project App.xcodeproj -scheme App -destination "id=$PHONE" \
+            -derivedDataPath build -skip-testing:Smoke/BardSmoke/testLessMotion | grep -vE '^    t = '
+          exit "${PIPESTATUS[0]}"
+      - name: Play it with Reduce Motion on
+        if: success() || failure()
+        working-directory: ios/App
+        run: |
+          xcrun simctl spawn "$PHONE" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
+          xcodebuild test-without-building -project App.xcodeproj -scheme App -destination "id=$PHONE" \
+            -derivedDataPath build -only-testing:Smoke/BardSmoke/testLessMotion | grep -vE '^    t = '
+          exit "${PIPESTATUS[0]}"
+      - name: Build what a phone would get, unsigned
+        if: success() || failure()
+        working-directory: ios/App
+        run: |
+          xcodebuild build -project App.xcodeproj -target App -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO -quiet SYMROOT="$PWD/build/phone"
+          du -sh build/phone/Release-iphoneos/App.app
+      - name: Pictures, small, for a log reader
+        if: always()
+        run: |
+          for shot in /tmp/bard-smoke/*.png; do
+            small="${shot%.png}.jpg"
+            sips -s format jpeg -s formatOptions 60 --resampleWidth 390 "$shot" --out "$small" > /dev/null
+            echo "SHOT-BEGIN $(basename "$small")"
+            base64 -b 4000 -i "$small"
+            echo SHOT-END
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-screenshots
+          path: /tmp/bard-smoke/*.jpg
+          if-no-files-found: ignore

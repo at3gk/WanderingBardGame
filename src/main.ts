@@ -59,7 +59,7 @@ try {
   });
 
   /**
-   * The handle the headless checks and the Android shell use — the only global
+   * The handle the headless checks and the phone apps use — the only global
    * the game defines. `pose` in particular is what lets
    * `tools/postcard.mjs` stand the bard somewhere specific at a specific
    * hour and photograph it: a critic reviewing the art cannot play, so the
@@ -71,7 +71,7 @@ try {
     pose: (options: { s?: number; dayFraction?: number; phase?: Phase | 'vista' }) =>
       stage.pose(options),
     describe: () => stage.describe(),
-    // The Android shell's calls (MainActivity.java).
+    // The phone apps' calls (MainActivity.java, BardViewController.swift).
     save: () => stage.persist(),
     back: () => stage.back(),
     hush: () => stage.hush(),

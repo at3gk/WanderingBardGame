@@ -3009,9 +3009,10 @@ export class RoadStage implements Stage {
 
     const input = document.createElement('input');
     input.type = 'file';
-    // A phone greys out files of any other type, and a keepsake that came back
+    // Android greys out files of any other type, and a keepsake that came back
     // through a message has often lost its own. Ours says what it is inside.
-    if (!phoneFiles()) input.accept = '.json,application/json';
+    const phone = phoneFiles();
+    if (!phone || phone.picksByType) input.accept = '.json,application/json';
     input.addEventListener('change', () => {
       const file = input.files?.[0];
       if (!file) return;
@@ -3040,7 +3041,7 @@ export class RoadStage implements Stage {
     whenFingerLifts(() => input.click());
   }
 
-  /** The copy of the walk is somewhere safe, or is not. The Android shell calls this. */
+  /** The copy of the walk is somewhere safe, or is not. The phone app's shell calls this. */
   kept(safe: boolean): void {
     this.hud.say(safe ? 'Saved. That file brings your walk back on any phone.' : 'The copy could not be saved there.', 6);
   }
@@ -3489,7 +3490,7 @@ export class RoadStage implements Stage {
     if (!this.hushed) this.wakeSound();
   }
 
-  /** Go silent until the next touch. The Android shell calls this. */
+  /** Go silent until the next touch. The phone app's shell calls this. */
   hush(): void {
     this.hushed = true;
     this.pauseTune();

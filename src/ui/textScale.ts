@@ -4,10 +4,10 @@
  * A phone's "font size" setting reaches a web view by blowing up every font
  * after the page has been laid out, so words ran out of the buttons and boxes
  * measured for them. The shell now turns that off and says the number here
- * (`BardText`, MainActivity.java), and the layout is told it too
+ * (`BardText`, MainActivity.java, BardViewController.swift), and the layout is told it too
  * (`HudChrome.text`). In a browser the root font size is the same wish.
  *
- * Read once: Android starts the page again when the setting changes.
+ * Read once: the app starts the page again when the setting changes.
  */
 
 /** Past this a sentence no longer fits over a 360 px road. */

@@ -2,7 +2,7 @@
  * Handing a file to the player: a copy of their walk, or a postcard.
  *
  * A browser downloads it. A phone app's web view ignores download links, so
- * its shell (`MainActivity.java`) offers `BardFiles` instead: `keep` asks the
+ * its shell (`MainActivity.java`, `BardViewController.swift`) offers `BardFiles` instead: `keep` asks the
  * phone's own save screen where the file should go, and `send` opens the share
  * sheet. Neither needs a permission, and nothing leaves the phone unless the
  * player chooses where to. The shell reports back only for `keep`, through
@@ -10,6 +10,11 @@
  */
 
 export interface PhoneFiles {
+  /**
+   * The phone's file screen knows a saved walk by its name (iOS). Without a type
+   * to look for, an iPhone offers the camera and the photo library as well.
+   */
+  picksByType?: boolean;
   keep(name: string, base64: string): void;
   send(name: string, type: string, base64: string): void;
 }

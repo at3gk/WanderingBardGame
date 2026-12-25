@@ -21,7 +21,7 @@
 // Usage: node tools/make-icons.mjs
 
 import { deflateSync } from 'node:zlib';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -53,6 +53,10 @@ const SIZES = [
   { file: 'icon-192.png', px: 192 },
   { file: 'apple-touch-icon.png', px: 180 },
 ];
+// The iPhone app's one icon. The App Store refuses one with an alpha channel,
+// even a fully opaque one.
+const IOS_DIR = join(OUT_DIR, '..', '..', 'ios', 'App', 'App', 'Assets.xcassets', 'AppIcon.appiconset');
+if (existsSync(IOS_DIR)) SIZES.push({ file: 'AppIcon-512@2x.png', px: 1024, dir: IOS_DIR, alpha: false });
 
 // Subsamples per pixel per axis. The mark is two big flat circles, so their
 // edges are the only detail in the image and aliasing there is the only
@@ -145,21 +149,25 @@ function chunk(type, data) {
  * smooth arcs, so a smarter filter would buy a few hundred bytes on files
  * that are already tiny, at the cost of code that can be subtly wrong.
  */
-function encodePng(rgba, width, height) {
+function encodePng(rgba, width, height, alpha = true) {
+  const channels = alpha ? 4 : 3;
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
   ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // colour type: RGBA
+  ihdr[9] = alpha ? 6 : 2; // colour type: RGBA or RGB
   ihdr[10] = 0; // compression: DEFLATE
   ihdr[11] = 0; // filter method: adaptive (per-scanline byte below)
   ihdr[12] = 0; // interlace: none
 
-  const stride = width * 4;
+  const stride = width * channels;
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) {
     raw[y * (stride + 1)] = 0;
-    rgba.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+    for (let x = 0; x < width; x++) {
+      const from = (y * width + x) * 4;
+      rgba.copy(raw, y * (stride + 1) + 1 + x * channels, from, from + channels);
+    }
   }
 
   return Buffer.concat([
@@ -173,9 +181,9 @@ function encodePng(rgba, width, height) {
 mkdirSync(OUT_DIR, { recursive: true });
 
 let failed = false;
-for (const { file, px } of SIZES) {
-  const path = join(OUT_DIR, file);
-  const png = encodePng(render(px), px, px);
+for (const { file, px, dir = OUT_DIR, alpha } of SIZES) {
+  const path = join(dir, file);
+  const png = encodePng(render(px), px, px, alpha);
   writeFileSync(path, png);
 
   // Read it back rather than trusting the buffer we just wrote: this is the
