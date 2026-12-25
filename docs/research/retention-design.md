@@ -15,6 +15,11 @@ unreachable, that is said instead of papered over.
 > **Read again in run 444** (recommendations and rejected list). Nothing overturned.
 > What playing showed weak now is the first leg, not a missing reason to return.
 
+> **Read again in run 464.** One thing in the game broke its own competence finding: a busk's
+> crowd left while a beginner played. Measured, a player landing 35% of the notes lost 2.9
+> listeners of 4. A consequence a beginner always meets is a grade, however softly it is
+> drawn. It now only gathers.
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

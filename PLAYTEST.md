@@ -15,6 +15,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **People at the busk** (run 464, 2 minutes). About 100 s in, he stops to play for one person,
+  and more walk over as notes are played. Does a child notice them coming? Do they think their
+  playing did it?
 - [ ] **The fire, without reading** (run 456, 2 minutes). At the campfire, ask a child who can't
   read what the row of little fires is, and what happens tomorrow. Did they see tonight's
   fire catch light?

@@ -1,13 +1,12 @@
 # STATE
 
-Run counter: **463**. Next first-time-player review: run **464**.
+Run counter: **464**. Next first-time-player review: run **474**.
 
-Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`
-("STATE.md's run-N handoff" in code means that log).
+Under 15 KB (tested). Older runs ("STATE.md's run-N handoff"): search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1904 tests; about 1.13 MB of JS.
+- The web game is live and plays start to finish. 1896 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes more than notes:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, as is the release app.
@@ -15,8 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`
 
 ## Next
 
-Run 464: the first-time-player review, which refills ROADMAP.md: only M12 is left there, and it waits
-for a phone. Not store.
+Run 465: M34, somebody to meet on a first walk. Then M35. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -51,7 +49,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs` (10 s).
-- `Auto` starts on Low for the cheapest chips, and at the next opening after 40 s under 24 fps.
+- `Auto` starts on Low for the cheapest chips, and next time after 40 s under 24 fps.
 
 **Camera and staff**
 - One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -95,10 +93,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Learning** (run 445)
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
-  eight taps on nothing. Never show or hint at this. Run `who-learns.mjs` (80 s).
+  eight taps on nothing. Never show this. Run `who-learns.mjs` (80 s).
 - A note that goes by takes back one of today's steps (`passedBy`, run 447), only while
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
-  the app closes. After any change `monthOfWalking.test.ts` says which leg letters go on.
+  the app closes. `monthOfWalking.test.ts` says which leg letters go on.
 
 **Interruptions** (run 430, the block of that name in `RoadStage.ts`)
 - One rule for all: `leave` saves and suspends the sound, `comeBack` lets the
@@ -131,6 +129,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs` (50 s).
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs` (60 s).
+- A busk's crowd only grows (`tickBuskCrowd`, run 464), by notes played. Run `busk-gathers.mjs` (45 s).
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
@@ -220,7 +219,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the update and lose the walk.
 
 **Settled**
-- Song melodies need a source to check note by note, and be public domain.
+- Song melodies need a public domain source, checked note by note.
 
 ## In this container
 
@@ -235,8 +234,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 463** (2026-12-25, area: store). **M33: the iPhone's signed upload, one button.**
-Every pull request builds the upload's archive and checks inside it.
-"Send iPhone app to TestFlight" signs and sends it once four secrets exist, and names any missing.
-*Not known:* whether Apple takes it. Also: a stale
-app copy no longer replaces a newer walk (`appShelf.ts`).
+**Run 464** (2026-12-25, area: first minutes). **The review, and a busk that fills up.** The weakest
+three: (1) a busk opened on its whole crowd and lost it to anyone still learning; (2) half of all first meetings are weather (M34);
+(3) he is hidden by the staff just after a stop (M35). *Done:* (1). One person waits, another
+comes every five notes played, nobody leaves.

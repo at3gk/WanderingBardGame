@@ -320,8 +320,8 @@ Three more, set later the same day watching the build:
    something is anticipation, not surprise.
 8. **Stakes, not failure.** The human floated *"perhaps the ability to
    fail."* Resolved as: *moments* can be failed — a side quest can be
-   missed, a crowd can drift away from a poorly-kept busk, an opportunity
-   can pass — but the walk itself never fails and nothing is ever taken
+   missed, an opportunity can pass, a busk nobody plays draws nobody (since
+   run 464 a crowd only ever gathers; it used to drift away) — but the walk itself never fails and nothing is ever taken
    away. This keeps real consequence (what you play determines what the
    road gives you) without reintroducing the anxiety the pedagogy section
    forbids: a child can lose a chance, never progress.
@@ -1845,3 +1845,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   nothing about a line that was not played, and shows no count. NOTHING CUT.
 - 2026-12-25 (run 453) — The store listing says "designed to teach", never "teaches",
   and a test holds it to that. The privacy policy is a page of the web demo. NOTHING CUT.
+- 2026-12-25 (run 464) — A busk's crowd gathers and never leaves: one person waits, and
+  another comes over for every five notes played. It used to open full and thin out while
+  the player warmed up, which emptied the road on every beginner. Playing well still pays
+  more and thickens the band. CUT: listeners leaving and coming back, and the lines about it.

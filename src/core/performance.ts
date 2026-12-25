@@ -649,6 +649,10 @@ function summaryLine(hits: number, misses: number, peakWarmth: number, bestStrea
   return opening;
 }
 
+const FOR_YOURSELF_LINE = 'Mostly for yourself, and for a dog who sat down to hear it out. That counts.';
+const ONE_STOPPED_LINE = 'Somebody put their bags down to listen, and that is an audience.';
+const FEW_STOPPED_LINE = 'A few people came over to see what the music was, and stayed for it.';
+
 function openingLine(peakWarmth: number): string {
   switch (crowdFor(peakWarmth)) {
     case 'square':
@@ -660,193 +664,72 @@ function openingLine(peakWarmth: number): string {
     case 'passers-by':
       return 'Two travellers listened to the middle of it and went on humming the rest.';
     default:
-      return 'Mostly for yourself, and for a dog who sat down to hear it out. That counts.';
+      return FOR_YOURSELF_LINE;
   }
 }
 
 // ---------------------------------------------------------------------------
-// The crowd as individuals (v0.8 item 8 — stakes, not failure)
+// The crowd as individuals (run 464: they gather, and nobody leaves)
 // ---------------------------------------------------------------------------
 //
-// `crowdFor` describes warmth as a category; this section describes it as
-// *people*, so that a poorly-kept busk has a consequence you can watch: one
-// listener at a time deciding the tune is not holding them, turning, and
-// strolling off. The rules, in DESIGN.md's words: a crowd can drift away,
-// the busk itself never fails, and nothing is ever taken — a departed
-// listener costs only what they would have added, because coins already
-// scale with warmth and a drifting crowd is a cooling one.
+// Until run 464 a busk opened on its whole crowd and warmth decided who walked
+// off. Warmth starts at nothing, so everybody was on their way out from the
+// first note: somebody playing a third of the notes lost three listeners of
+// four, every time. That is a child's first busk, and it is people leaving.
 //
-// The model is deliberately small. Each gathered listener has a keep
-// threshold on warmth — the first who stopped is the easiest to keep, the
-// last to join the quickest to leave — and only the *marginal* listener is
-// ever in question, so departures come one at a time with a fresh grace
-// period each, never as a rout. Departures are recoverable: warmth climbing
-// back past the returning listener's threshold (plus a margin, so the edge
-// cannot flicker) brings them back after a shorter grace. And the first
-// listener never leaves at all: however the tune goes, somebody hears it
-// out, which is the same floor of kindness as the summary's dog.
+// So it runs the other way. One person has stopped when the case opens, and
+// the rest come up the road as notes are played. Playing better still pays and
+// still thickens the band, through warmth. It just never costs anybody.
 
-/** Sustained low warmth this long is what loses the marginal listener. About twelve beats at walking tempo. */
-export const CROWD_DRIFT_GRACE_MS = 8000;
-/** Warmth held above the return line this long brings one back. Shorter than leaving: returning is easy. */
-export const CROWD_RETURN_GRACE_MS = 2500;
-/** Hysteresis on the return line, so warmth sitting exactly on a threshold cannot churn a listener. */
-export const CROWD_RETURN_MARGIN = 0.08;
-/** Top of the threshold ladder, as warmth. Kept under the 'crowd' step so a full house is holdable, not a knife edge. */
-const CROWD_KEEP_SPAN = 0.5;
+/** Notes played for each person who comes over. A child landing one in three fills the road. */
+export const NOTES_PER_LISTENER = 5;
 
 export interface BuskCrowd {
-  /** How many gathered when the case opened. Never changes during the busk. */
+  /** How many will have stopped if the tune is played. Never changes during the busk. */
   capacity: number;
-  /** How many are still listening, [1, capacity] once gathered. */
+  /** How many have stopped so far, [1, capacity] when there is anybody at all. Only ever grows. */
   present: number;
-  /** When warmth first failed the marginal listener's threshold, or -1 while they are content. */
-  strainedSinceMs: number;
-  /** When warmth first cleared the returning listener's line, or -1 while nobody is on their way back. */
-  easedSinceMs: number;
-  /** Total who drifted off, for the closing line. A listener who leaves twice counts twice. */
-  departures: number;
-  /** Total who came back. */
-  returns: number;
 }
 
-/**
- * The warmth the `n`-th listener (1-based) needs to stay.
- *
- * A ladder from zero: the first listener asks nothing (they chose to stop
- * and they will hear it out), and each later one asks a little more. For a
- * crowd of four that is 0, 0.125, 0.25 and 0.375 — a handful of decent
- * notes keeps everyone, and only sustained silence or fumbling walks the
- * ladder down.
- */
-export function crowdKeepThreshold(n: number, capacity: number): number {
-  const size = Math.max(1, Math.floor(finiteOr(capacity, 1)));
-  const rank = Math.max(1, Math.min(size, Math.floor(finiteOr(n, 1))));
-  return (CROWD_KEEP_SPAN * (rank - 1)) / size;
-}
-
-/** A freshly gathered crowd: everyone present, nobody strained, nothing to report. */
+/** The case has just opened, and one person has stopped to see. */
 export function createBuskCrowd(capacity: number): BuskCrowd {
   const size = Math.max(0, Math.floor(finiteOr(capacity, 0)));
-  return {
-    capacity: size,
-    present: size,
-    strainedSinceMs: -1,
-    easedSinceMs: -1,
-    departures: 0,
-    returns: 0,
-  };
-}
-
-export interface CrowdTick {
-  /** One listener has just turned to go. At most one per tick, by construction. */
-  departed: boolean;
-  /** One listener has just come back. */
-  returned: boolean;
+  return { capacity: size, present: Math.min(1, size) };
 }
 
 /**
- * One frame of the crowd's patience, in place (same contract as
- * `applyJudgement`: a frame-loop record with no history).
- *
- * `nowMs` is the busk's own clock. The timers compare timestamps rather
- * than accumulating deltas so a repeated or backwards timestamp (which real
- * hardware produces) can only delay a departure, never double one — and a
- * tab asleep for a minute costs at most the one listener whose patience was
- * already running out, because only the marginal listener is ever timed.
+ * One frame of the gathering, in place. True when somebody has just stopped to
+ * listen: one at most each time, so they arrive as people and not as a wave.
  */
-export function tickBuskCrowd(crowd: BuskCrowd, warmth: number, nowMs: number): CrowdTick {
-  const w = clamp01(finiteOr(warmth, 0));
-  const now = finiteOr(nowMs, 0);
-  const tick: CrowdTick = { departed: false, returned: false };
-  if (crowd.capacity <= 0) return tick;
-
-  // The marginal listener. `present > 1` is the floor: the first never leaves.
-  if (crowd.present > 1 && w < crowdKeepThreshold(crowd.present, crowd.capacity)) {
-    if (crowd.strainedSinceMs < 0) {
-      crowd.strainedSinceMs = now;
-    } else if (now - crowd.strainedSinceMs >= CROWD_DRIFT_GRACE_MS) {
-      crowd.present -= 1;
-      crowd.departures += 1;
-      crowd.strainedSinceMs = -1;
-      tick.departed = true;
-    }
-  } else {
-    crowd.strainedSinceMs = -1;
-  }
-
-  // The would-be returner. Cannot fire on the same tick as a departure:
-  // their line sits a whole rung plus the margin above the one just failed.
-  const returnLine =
-    crowdKeepThreshold(crowd.present + 1, crowd.capacity) + CROWD_RETURN_MARGIN;
-  if (crowd.present < crowd.capacity && w >= returnLine) {
-    if (crowd.easedSinceMs < 0) {
-      crowd.easedSinceMs = now;
-    } else if (now - crowd.easedSinceMs >= CROWD_RETURN_GRACE_MS) {
-      crowd.present += 1;
-      crowd.returns += 1;
-      crowd.easedSinceMs = -1;
-      tick.returned = true;
-    }
-  } else {
-    crowd.easedSinceMs = -1;
-  }
-
-  return tick;
+export function tickBuskCrowd(crowd: BuskCrowd, hits: number): boolean {
+  if (crowd.present >= crowd.capacity) return false;
+  if (finiteOr(hits, 0) < crowd.present * NOTES_PER_LISTENER) return false;
+  crowd.present += 1;
+  return true;
 }
 
 /**
- * The crowd's half of the closing line, or null when there is nothing worth
- * adding. Same rules as `summaryLine`: facts about the evening, one kind
- * sentence, never a grade — a listener who left is reported as a person
- * with somewhere to be, not as a verdict.
- */
-export function crowdFarewellLine(crowd: BuskCrowd): string | null {
-  if (crowd.capacity <= 0) return null;
-  if (crowd.departures <= 0) {
-    // The earned contrast: a crowd big enough to have doubters, and none
-    // left. Two listeners staying is ordinary and stays unremarked.
-    return crowd.capacity >= 3 ? 'Nobody who stopped left before the end.' : null;
-  }
-  if (crowd.present >= crowd.capacity) {
-    return 'A few drifted off in the middle and drifted back before the end, the way squares do.';
-  }
-  return 'One or two drifted off along the way. The ones who stayed heard it through.';
-}
-
-/**
- * The whole closing line of a busk: the summary's sentence, then the
- * crowd's, only when the two tell one story.
- *
- * The summary's opening is keyed to peak warmth and already says how the
- * listeners came and went for the quiet evenings: two travellers who "went
- * on humming", a dog and "mostly for yourself", a busk that never found its
- * feet or never began. Adding "the ones who stayed heard it through" after
- * any of those contradicts it, so those evenings keep their own account.
- * A gathering "slowed down and then stayed", so if it ended thinner the
- * farewell concedes it as an aside rather than a second, opposite report.
+ * The whole closing line of a busk, for the fire. The summary counts the crowd
+ * by warmth; where that says nobody stopped and the road says otherwise, the
+ * road is right, since the player saw them.
  */
 export function closingLine(summary: PerformanceSummary, crowd: BuskCrowd | null): string {
-  if (!crowd || summary.hits <= 0) return summary.line;
-  if (summary.crowd === 'none' || summary.crowd === 'passers-by') return summary.line;
-  let farewell = crowdFarewellLine(crowd);
-  if (summary.crowd === 'gathering' && crowd.departures > 0 && crowd.present < crowd.capacity) {
-    farewell = 'Most of them, anyway: one or two drifted off along the way.';
-  }
-  return farewell ? `${summary.line} ${farewell}` : summary.line;
+  if (!crowd || crowd.present <= 0 || summary.crowd !== 'none') return summary.line;
+  const seen = crowd.present === 1 ? ONE_STOPPED_LINE : FEW_STOPPED_LINE;
+  return summary.line.replace(FOR_YOURSELF_LINE, seen);
 }
 
 /**
  * What the road says when a busk ends (M21, run 436): eight words at most, read
  * while the listeners clap. `closingLine` is the whole account and goes in the
- * journal; the two must never disagree about who stayed.
+ * journal; the two must never disagree about who stopped.
  */
 export function closingWords(summary: PerformanceSummary, crowd: BuskCrowd | null): string {
   if (summary.notes === 0) return 'The strings stayed quiet. The road waits well.';
   if (summary.hits === 0) return 'The tune never found its feet today.';
-  if (summary.crowd === 'none') return 'Mostly for yourself. That counts.';
-  if (summary.crowd === 'passers-by') return 'They go off humming it.';
-  if (crowd && crowd.present < crowd.capacity) return 'The ones who stayed heard all of it.';
+  if (crowd?.present === 1) return 'Somebody stopped to hear you.';
+  if (summary.crowd === 'none' && !crowd?.present) return 'Mostly for yourself. That counts.';
+  if (summary.crowd === 'none' || summary.crowd === 'passers-by') return 'They go off humming it.';
   if (summary.crowd === 'gathering') return 'A few people stopped, and stayed.';
   if (summary.crowd === 'crowd') return 'A proper little crowd, and coins too.';
   return 'Everybody stopped to hear you.';

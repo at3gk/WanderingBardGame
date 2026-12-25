@@ -67,9 +67,9 @@ export interface StagedSpot {
 /**
  * Where the busk's listeners stand, in the order the crowd model counts.
  *
- * Index 0 is the first to have stopped and the last who would ever leave, so
- * it gets the plainest spot; the last entry is the first to drift away, so it
- * gets the one the frame can most afford to lose. A two-person crowd is
+ * Index 0 has stopped before a note is played, so it gets the plainest spot;
+ * the last entry is the last to come over, so it gets the one the frame can
+ * most afford to wait for. A two-person crowd is
  * therefore one either side of the bard (on a wide screen; a tall one uses
  * `BUSK_LISTENER_SLOTS_TALL` below), and each further listener widens the
  * arc rather than rearranging it.

@@ -957,6 +957,11 @@ cheer, a few words are up and then gone before a note moves, an early tap is
 ignored, a later one walks on, and the busk is saved as done. About 12 s a
 screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures.
 
+## `busk-gathers.mjs`
+
+Plays a share of a busk's notes (`SHARE`, default 0.35, a beginner) and checks that one person is
+there at the start, more come, nobody leaves, and all are in place for the clapping. About 45 s.
+
 ## `busk-frame.mjs`
 
 Run 417's check for task 335: is the crowd in the picture when the bard

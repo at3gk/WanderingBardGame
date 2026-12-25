@@ -1,0 +1,91 @@
+// Do people come over as a beginner plays, and does anybody ever leave? (run 464)
+//
+// A busk used to open on its whole crowd and lose them: a player landing one
+// note in three was left with one listener of four, every time. This walks the
+// bard into the day's busk, plays SHARE of its notes (default 0.35) through real
+// taps, and checks that one person is there at the start, more come, nobody
+// goes, nobody appears out of nowhere, and they are all in the picture at the end.
+//
+// Usage: npm run build && npx vite preview &  node tools/busk-gathers.mjs
+// About 45 s. SHOTS=1 writes busk-gathers-NN.png every 4 s. VIEWPORT=390x844.
+import { launch, BASE_URL } from './browser.mjs';
+
+const SHARE = Number(process.env.SHARE ?? 0.35);
+const [width, height] = (process.env.VIEWPORT ?? '360x740').split('x').map(Number);
+const browser = await launch();
+const page = await (await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true })).newPage();
+let failed = false;
+const check = (what, ok, saw = '') => {
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${saw === '' ? '' : ` (${saw})`}`);
+};
+page.on('pageerror', (e) => check('no page error', false, e.message));
+await page.goto(BASE_URL);
+await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
+await page.evaluate((share) => {
+  const st = window.bard.stage;
+  const tap = () =>
+    window.bard.app.renderer.domElement.dispatchEvent(
+      new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }),
+    );
+  tap();
+  st.pose({ s: st.road.stops.find((x) => x.kind === 'busk').s - 3 });
+  const log = (window.__log = []);
+  let owed = 0;
+  const seen = new Set();
+  const tick = () => {
+    if (st.journey.phase === 'busking' && st.performance) {
+      const now = (st.ctx.currentTime - st.tuneAnchorSec) * 1000 - st.heardOffsetMs;
+      for (const beat of st.beats) {
+        if (beat.rest || seen.has(beat.index) || beat.hitTimeMs > now + 25) continue;
+        seen.add(beat.index);
+        if (now - beat.hitTimeMs > 200) continue; // the harness was late, not the player
+        owed += share;
+        if (owed >= 1) {
+          owed -= 1;
+          tap();
+        }
+      }
+    }
+    if (st.journey.phase === 'busking') {
+      const shown = st.listenerSlots.filter((l) => l.person.group.visible);
+      const last = log[log.length - 1];
+      const hits = st.performance?.hits ?? last?.hits ?? 0;
+      if (!last || last.people !== shown.length || last.hits !== hits) {
+        log.push({
+          people: shown.length,
+          hits,
+          far: Math.max(0, ...shown.map((l) => l.shownRadius - l.radius)),
+          of: st.listenerSlots.length,
+          kinds: st.listenerSlots.map((l) => l.person.kind),
+          over: !st.performance,
+          words: st.performance ? '' : st.hud.journalLine.textContent,
+        });
+      }
+      if (!st.performance) {
+        const end = (window.__end ??= {});
+        end.words = st.hud.journalLine.textContent;
+        end.waiting = shown.filter((l) => l.shownRadius - l.radius > 0.05).length;
+      }
+    }
+    setTimeout(tick, 10);
+  };
+  tick();
+}, SHARE);
+let n = 0;
+for (let i = 0; i < 18; i++) {
+  await page.waitForTimeout(3500);
+  if (process.env.SHOTS === '1') await page.screenshot({ path: `busk-gathers-${String(n++).padStart(2, '0')}.png` });
+  if (await page.evaluate(() => window.__log.length > 0 && window.bard.stage.journey.phase === 'walking')) break;
+}
+const { log, end } = await page.evaluate(() => ({ log: window.__log, end: window.__end }));
+const counts = log.map((l) => l.people);
+const last = log[log.length - 1];
+check('one person is there at the start', counts[0] === 1, `${counts[0]} of ${log[0]?.of}: ${log[0]?.kinds}`);
+check('more come as he plays', Math.max(...counts) > 1, counts.filter((c, i) => c !== counts[i - 1]).join(' then '));
+check('nobody leaves', counts.every((c, i) => i === 0 || c >= counts[i - 1]));
+check('whoever was asked for came', last.people === Math.min(last.of, 1 + Math.floor(last.hits / 5)), `${last.hits} notes, ${last.people} people`);
+check('and is standing there for the clapping', end?.waiting === 0, end?.words);
+await browser.close();
+console.log(failed ? 'FAIL' : 'PASS');
+process.exit(failed ? 1 : 0);

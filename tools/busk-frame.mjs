@@ -12,8 +12,8 @@
 //   - a listener stands within BARD_HALF of the bard's chest (one figure
 //     hiding another).
 // STRICT=1 also fails when a listener's or the bard's chest sits inside the
-// staff's box (x and y). Only listeners the crowd model has standing are measured,
-// two at a busk's start; `buskFrame.test.ts` covers all four slots.
+// staff's box (x and y). A posed busk has everybody
+// it will ever have (run 464); `buskFrame.test.ts` covers all four slots.
 // SHOTS=1 writes busk-<pose>-<profile>.png. Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
 
