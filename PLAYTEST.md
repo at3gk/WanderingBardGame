@@ -18,6 +18,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **The fire, without reading** (run 456, 2 minutes). At the campfire, ask a child who can't
   read what the row of little fires is, and what happens tomorrow. Did they see tonight's
   fire catch light?
+- [ ] **Sideways** (run 458, 1 minute). Turn the phone on its side and play a verse. Can you read
+  the letters at arm's length? Do the notes come too fast? Does a thumb cover the staff?
 - [ ] **The clef** (run 455, 1 minute). The staff now starts with a treble clef. Does it look
   right to someone who reads music? Does it crowd the first note, or draw the eye off it?
 - [ ] **Is it you playing?** (run 454, 1 minute). The bard now plays the lute as he walks,

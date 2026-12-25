@@ -21,6 +21,7 @@
  * once with a probe element and hands them over.
  */
 
+import { isWideFrame } from '../core/frameShape';
 import { HUD_TOUCH_TARGET } from '../core/hud';
 
 export { HUD_TOUCH_TARGET };
@@ -60,11 +61,11 @@ export interface HudChrome {
   compact: boolean;
   /** The purse. Top trailing corner, and a touch target because it will be one. */
   coins: HudBox;
-  /** The instrument case. Bottom leading corner. */
+  /** The instrument case. Bottom leading corner, or just above it on a wide screen. */
   instrument: HudBox;
   /** The songbook. Bottom trailing corner, mirroring the case. */
   song: HudBox;
-  /** The sound switch, in the bottom row between the other two. */
+  /** The sound switch: between the other two, or in the left corner on a wide screen. */
   sound: HudBox;
   /** The journal card: what the road just said. Up in the sky — see `hudChrome`. */
   journal: HudBox;
@@ -182,8 +183,14 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   // took half the row's taps away from the road to say very little.
   const cell = Math.max(0, Math.min(SOUND_SIZE, innerWidth / 3, innerHeight));
   const onRow = (left: number): HudBox => ({ left, top: innerBottom - cell, width: cell, height: cell });
+  // On a wide screen the staff lies along the foot, so the switch gives up the
+  // middle and takes the left corner, with the case on top of it (run 458). That
+  // way round because a new player has no case, and the right thumb is the one
+  // that taps.
+  const wide = isWideFrame(width / Math.max(1, height));
   const instrument = onRow(innerLeft);
-  const sound = onRow(innerLeft + (innerWidth - cell) / 2);
+  if (wide) instrument.top = Math.max(innerTop, instrument.top - cell);
+  const sound = onRow(wide ? innerLeft : innerLeft + (innerWidth - cell) / 2);
   const song = onRow(innerRight - cell);
 
   // The card lives in the sky, and how much sky there is decides which of two
@@ -274,7 +281,10 @@ export interface MenuPageLayout {
  * column instead.
  */
 export function menuPageLayout(chrome: HudChrome, count: number, side: 'left' | 'right'): MenuPageLayout {
-  const { safe, sound, text } = chrome;
+  const { sound, instrument, text } = chrome;
+  // On a wide screen the case stands above the switch, beside the page.
+  const column = instrument.top < sound.top ? instrument.left + instrument.width + MENU_GAP - chrome.safe.left : 0;
+  const safe = { ...chrome.safe, left: chrome.safe.left + column, width: Math.max(0, chrome.safe.width - column) };
   const row = MENU_ROW * text;
   const foot = MENU_FOOT * text;
   const wanted = Math.max(1, Math.floor(Number.isFinite(count) ? count : 0));
