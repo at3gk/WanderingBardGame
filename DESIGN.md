@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 471) — **a tune starts alone and ends with company, to the ear too.** Each person who comes
+  to a busk adds a part: a foot on the strong beats, hands on the others, a low voice, a high one (a child's).
+  Foot and hands keep going when the player stops, so the place can be found again; the voices hum only notes
+  that were played. Each moves when heard, which overturns the old rule that nobody in a crowd nods in time.
+
 - 2026-12-25 (run 469) — **the camera's side of a person is never black.** It stands behind the bard and
   people face him, so all afternoon it saw only shade: a cheek against its eyes was 1.1 to 1.5 to 1, and is
   now 1.7 or better at every hour. The bard has the same light, a little less, because once they had it he was the

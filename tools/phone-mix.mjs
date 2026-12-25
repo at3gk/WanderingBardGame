@@ -41,8 +41,8 @@ try {
   await page.goto(`${base}blank.html`);
   await page.addScriptTag({ type: 'module', content: `
     const at = (m) => import('${base}src/' + m + '.ts');
-    const [voice, mix, adaptive, output, ambience, manifest, inst, songs] = await Promise.all(
-      ['audio/instrumentVoice','audio/mix','audio/adaptive','audio/output','audio/ambience','audio/manifest','core/instruments','core/songs'].map(at));
+    const [voice, mix, adaptive, output, ambience, manifest, inst, songs, crowd] = await Promise.all(
+      ['audio/instrumentVoice','audio/mix','audio/adaptive','audio/output','audio/ambience','audio/manifest','core/instruments','core/songs','audio/crowdPart'].map(at));
     const RATE = 48000;
     const root = manifest.AUDIO_MANIFEST.rootFrequencyHz;
     const hz = (s) => root * 2 ** (s / 12);
@@ -89,6 +89,21 @@ try {
         const { layers } = adaptive.updateAdaptive(adaptive.initialAdaptiveState(0), { mode, meter: drive, warmth: drive, biomeId: 'village', key: tune.key, instrument: input.instrument, dayFraction: 0.55, nowSec: 0, barSec: 4*beatSec, barAnchorSec: 0 });
         for (const l of layers) { const v = output.makeBackingVoice(ctx, bus, l.id); v.gain.gain.value = l.targetGain; for (const o of v.oscillators) o.frequency.value = hz(l.semitoneOffset); }
       }
+      // Everybody who can come to a busk, from the first bar (run 471).
+      if (parts.crowd) {
+        const only = (part) => parts.crowd === true || parts.crowd === part;
+        for (const beat of crowd.crowdBeats(tune, 60 / beatSec, 1)) for (const part of ['foot', 'hands']) {
+          const at = beat.atMs / 1000 - beatSec + 0.005;
+          if (at < lengthSec && only(part) && crowd.soundsOn(part, beat)) crowd.playCrowdBeat(ctx, bus, part, at);
+        }
+        let t = 0;
+        for (const n of tune.notes) {
+          const at = t; t += n.beats*beatSec;
+          if (n.rest || at >= lengthSec) continue;
+          const sing = () => { for (const part of ['low voice', 'voice']) if (only(part)) crowd.hum(ctx, bus, part, hz(n.semitone), n.beats*beatSec); };
+          if (at === 0) sing(); else ctx.suspend(at).then(() => { sing(); return ctx.resume(); });
+        }
+      }
       if (parts.bird) ambience.playBirdCall(ctx, bus, parts.bird, 0.1);
       if (parts.outdoors) {
         const amb = new ambience.Ambience(ctx, outdoors, { seed: 5, masterGain: mix.ambienceBusGain(input), fadeSec: 0.1 });
@@ -99,16 +114,30 @@ try {
       return (await ctx.startRendering()).getChannelData(0);
     }
     window.measure = async (id) => {
-      const out = { modes: {}, notes: [] };
+      // The same noise every time, or a drum's numbers move by half a dB from run to run.
+      let seed = 7;
+      Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const out = { modes: {}, notes: [], crowd: [] };
       for (const [mode, drive] of [['walking',1],['busking',1]]) {
         const row = {};
         for (const part of ['melody','backing','outdoors']) {
           const x = await render({ id, mode, drive, parts: { [part]: true, raw: true } });
           row[part] = [loud(x), loud(phone(x))];
         }
-        const x = await render({ id, mode, drive, parts: { melody: true, backing: true, outdoors: true } });
+        const busk = mode === 'busking';
+        if (busk) for (const part of [true, 'foot', 'hands', 'low voice', 'voice']) {
+          const x = await render({ id, mode, drive, parts: { crowd: part, raw: true } });
+          // One person is judged by the beat: a clap is short, and loudness over time hardly sees it.
+          const size = part === true ? loud : strike;
+          out.crowd.push([part === true ? 'everybody' : part, size(x), size(phone(x))]);
+        }
+        if (busk) {
+          const x = await render({ id, mode, drive, parts: { melody: true, raw: true } });
+          out.tuneStrike = [strike(x), strike(phone(x))];
+        }
+        const x = await render({ id, mode, drive, parts: { melody: true, backing: true, outdoors: true, crowd: busk } });
         row.all = [loud(x), loud(phone(x))]; row.peak = peak(x);
-        const dry = await render({ id, mode, drive, parts: { melody: true, backing: true, outdoors: true, raw: true } });
+        const dry = await render({ id, mode, drive, parts: { melody: true, backing: true, outdoors: true, crowd: busk, raw: true } });
         row.dry = peak(dry);
         if (mode === 'walking') window.last = [x, phone(x)];
         out.modes[mode] = row;
@@ -153,6 +182,14 @@ try {
     console.log(`  one note, middle C up, flat : ${m.notes.map((n) => f(n[1])).join('')}`);
     console.log(`  one note, middle C up, phone: ${m.notes.map((n) => f(n[2])).join('')}`);
     const { walking, busking } = m.modes;
+    console.log(`  crowd at a busk: ${m.crowd.map(([part, a, b]) => `${part} ${f(a)} /${f(b)}`).join('   ')}`);
+    for (const [part, flat, small] of m.crowd) {
+      const tune = part === 'everybody' ? busking.melody : m.tuneStrike;
+      // A drum has no tune to cover: there the voices are the tune, and only have to stay under it.
+      const least = part !== 'everybody' ? 7 : id === 'hand-drum' ? 1.5 : 5;
+      check(tune[1] - small > least && tune[0] - flat > 1, `${part}: under the played tune, by ${least} dB or more on a phone (${(tune[1] - small).toFixed(1)}, headphones ${(tune[0] - flat).toFixed(1)})`);
+      check(tune[1] - small < 19, `${part}: near enough to be heard on a phone`);
+    }
     const [flatNotes, phoneNotes] = [1, 2].map((k) => m.notes.map((n) => n[k]));
     // The birds that answer a line (run 448) call over the ringing end of a note.
     if (id === 'lute') {

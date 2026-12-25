@@ -71,6 +71,26 @@ await page.evaluate((share) => {
     setTimeout(tick, 10);
   };
   tick();
+  // Who is heard, and who is seen making the sound (run 471).
+  const crowd = (window.__crowd = { beats: [], hums: 0, seen: {}, early: 0 });
+  const buffer = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (at, ...rest) {
+    if (st.performance && st.tuneMode === 'busk' && at - st.ctx.currentTime > 0.03) {
+      const ms = (at - st.tuneAnchorSec) * 1000;
+      crowd.beats.push(Math.min(...st.crowdBeats.map((b) => Math.abs(b.atMs - ms))));
+      if (st.performance.hits === 0) crowd.early++;
+    }
+    return buffer.call(this, at, ...rest);
+  };
+  for (const person of st.people) {
+    const onBeat = person.onBeat.bind(person);
+    person.onBeat = () => {
+      const slot = st.listenerSlots.find((l) => l.person === person);
+      crowd.seen[slot.part] = (crowd.seen[slot.part] ?? 0) + 1;
+      if (slot.away || slot.shownRadius > slot.radius) crowd.early++;
+      onBeat();
+    };
+  }
 }, SHARE);
 let n = 0;
 for (let i = 0; i < 18; i++) {
@@ -86,6 +106,10 @@ check('more come as he plays', Math.max(...counts) > 1, counts.filter((c, i) => 
 check('nobody leaves', counts.every((c, i) => i === 0 || c >= counts[i - 1]));
 check('whoever was asked for came', last.people === Math.min(last.of, 1 + Math.floor(last.hits / 5)), `${last.hits} notes, ${last.people} people`);
 check('and is standing there for the clapping', end?.waiting === 0, end?.words);
+const crowd = await page.evaluate(() => ({ ...window.__crowd, parts: window.bard.stage.listenerSlots.map((l) => l.part) }));
+check('everybody who came is heard and seen on it', Object.keys(crowd.seen).length >= last.people - 1 && crowd.beats.length > 8, JSON.stringify(crowd.seen));
+check('on the beat, to the millisecond', Math.max(...crowd.beats) < 2, `${crowd.beats.length} sounds, ${Math.max(...crowd.beats).toFixed(2)} ms`);
+check('nobody before the first note, or on the way over', crowd.early === 0, crowd.early);
 await browser.close();
 console.log(failed ? 'FAIL' : 'PASS');
 process.exit(failed ? 1 : 0);

@@ -39,6 +39,37 @@ const CLAP_SEC = 0.05;
 /** Under a plucked note: thanks, not a stadium. */
 const APPLAUSE_GAIN = 0.3;
 
+/** One pair of hands, once. Also a busk's crowd keeping time (`crowdPart.ts`). */
+export function playClap(
+  ctx: BaseAudioContext,
+  destination: AudioNode,
+  atSec: number,
+  level: number,
+  hz: number,
+  done?: () => void,
+): void {
+  const source = ctx.createBufferSource();
+  source.buffer = noiseBuffer(ctx);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = hz;
+  band.Q.value = 1.4;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0, atSec);
+  env.gain.linearRampToValueAtTime(level, atSec + 0.002);
+  env.gain.exponentialRampToValueAtTime(VOICE_SILENCE, atSec + CLAP_SEC);
+  source.connect(band).connect(env).connect(destination);
+  // A different piece of the noise each time.
+  source.start(atSec, (atSec * 0.37) % 0.5);
+  source.stop(atSec + CLAP_SEC + 0.01);
+  source.onended = () => {
+    source.disconnect();
+    band.disconnect();
+    env.disconnect();
+    done?.();
+  };
+}
+
 /** Play a plan. Returns a stop, for when the player walks on early. */
 export function playApplause(ctx: AudioContext, destination: AudioNode, plan: readonly Clap[]): () => void {
   if (plan.length === 0) return () => undefined;
@@ -48,26 +79,9 @@ export function playApplause(ctx: AudioContext, destination: AudioNode, plan: re
   out.connect(destination);
   let left = plan.length;
   for (const clap of plan) {
-    const at = now + clap.atSec;
-    const source = ctx.createBufferSource();
-    source.buffer = noiseBuffer(ctx);
-    const band = ctx.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = clap.hz;
-    band.Q.value = 1.4;
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0, at);
-    env.gain.linearRampToValueAtTime(clap.level, at + 0.002);
-    env.gain.exponentialRampToValueAtTime(VOICE_SILENCE, at + CLAP_SEC);
-    source.connect(band).connect(env).connect(out);
-    source.start(at, (clap.atSec * 0.37) % 1);
-    source.stop(at + CLAP_SEC + 0.01);
-    source.onended = () => {
-      source.disconnect();
-      band.disconnect();
-      env.disconnect();
+    playClap(ctx, out, now + clap.atSec, clap.level, clap.hz, () => {
       if (--left === 0) out.disconnect();
-    };
+    });
   }
   return () => out.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
 }

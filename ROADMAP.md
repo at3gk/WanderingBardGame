@@ -8,7 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M37 | art and sound | **Hear them join.** Each person who comes over to a busk is only seen. Let each add a small sound on the beat, a clap or a hum, under the tune and through `master`. Run `phone-mix.mjs`. |
+| M41 | art and sound | **People who look glad.** Up close at a busk the listeners' eyes and straight mouth read as a frown (seen in run 471). Turn the mouth up, and up more when they cheer. Check with `busk-faces.mjs` and `HOURS=0.6,0.95 who-is-met.mjs`. |
+| M42 | tap-and-play feel | **The band comes in on the bar.** A tune's first note is one beat after its clock starts, plus any pickup, but `updateAdaptive` is told bars start at zero, so a layer enters a beat early. Take the bar from `crowdBeats`' arithmetic, on the walk too. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 474) is a first-time-player review that reorders this

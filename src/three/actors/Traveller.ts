@@ -327,6 +327,10 @@ export class Traveller {
   /** Thanks at the end of a busk (run 436): what was asked for, and what shows. */
   private cheerTarget = 0;
   private cheerShown = 0;
+  /** Keeping time at a busk (run 471): hands up to clap, and how lately a beat fell. */
+  private clapTarget = 0;
+  private clapShown = 0;
+  private beatShown = 0;
   /** The hands that are free to go up. The walker keeps one on his staff. */
   private readonly freeArms: FreeArm[] = [];
 
@@ -906,16 +910,39 @@ export class Traveller {
     }
   }
 
+  /** Both hands free to clap with. */
+  get handsFree(): boolean {
+    return this.freeArms.length === 2;
+  }
+
+  /** Hands brought up in front, ready to clap, or let down again. */
+  setClapping(clapping: boolean): void {
+    this.clapTarget = clapping && this.handsFree ? 1 : 0;
+  }
+
+  /** The beat this person has just stamped, clapped or hummed. */
+  onBeat(): void {
+    this.beatShown = 1;
+  }
+
   private liftArms(up: number, wave: number): void {
+    // Palms apart between claps, together on one.
+    const palms = 0.035 + 0.15 * (1 - this.beatShown);
     for (const free of this.freeArms) {
       const side = Math.sign(free.shoulder[0]);
+      const ready = this.clapShown;
+      const from = [
+        free.rest[0] + (side * palms - free.rest[0]) * ready,
+        free.rest[1] + (free.shoulder[1] - free.length * 0.5 - free.rest[1]) * ready,
+        free.rest[2] + (free.shoulder[2] + free.length * 0.8 - free.rest[2]) * ready,
+      ];
       const at = aimLimb(
         free.arm,
         free.shoulder,
         [
-          free.rest[0] + (free.up[0] + side * wave - free.rest[0]) * up,
-          free.rest[1] + (free.up[1] - free.rest[1]) * up,
-          free.rest[2] + (free.up[2] - free.rest[2]) * up,
+          from[0] + (free.up[0] + side * wave - from[0]) * up,
+          from[1] + (free.up[1] - from[1]) * up,
+          from[2] + (free.up[2] - from[2]) * up,
         ],
         free.length,
       );
@@ -953,6 +980,14 @@ export class Traveller {
     this.propsUpdate?.(t);
     this.body.position.y = breathe * 0.008;
     if (this.cheerTarget === 0 && this.cheerShown > 0 && this.cheerShown < 0.02) this.setCheer(0);
+    this.beatShown *= Math.exp(-dt * 9);
+    const moved = this.clapTarget - this.clapShown;
+    this.clapShown += Math.sign(moved) * Math.min(Math.abs(moved), dt * 3);
+    // Dips on their own beat. She is sitting down, so hers is all in the nod.
+    if (this.kind !== 'elder') this.body.position.y -= this.beatShown * 0.022;
+    if (this.cheerTarget === 0 && this.cheerShown === 0 && (this.clapShown > 0 || moved !== 0)) {
+      this.liftArms(0, 0);
+    }
     if (this.cheerTarget > 0 || this.cheerShown > 0) {
       // Ease in, each at their own moment, so a crowd is not a chorus line.
       this.cheerShown += (this.cheerTarget - this.cheerShown) * Math.min(1, dt * (5 + (this.phase % 3)));
@@ -1022,8 +1057,8 @@ export class Traveller {
     this.headPivot.position.y =
       this.baseHeadY + Math.sin(t * 0.61 + 2.1) * 0.010 * this.attention;
     // A nod, on a slower cycle than the rock so the two do not lock into one
-    // bob. Nothing here is on the beat: the music is the bard's, and a crowd
-    // nodding in time with it would read as choreography.
+    // bob. Only `beatShown` is on the beat, and only for somebody who is heard on
+    // it (run 471): a sound with nobody seen making it belongs to nobody.
     //
     // The first term is the head-UP tilt of a person attending to something,
     // and run 132 took it from 0.06 to 0.22 — 3.4 degrees to 12.6. The old
@@ -1036,7 +1071,8 @@ export class Traveller {
     this.headPivot.rotation.x =
       -this.attention * 0.22 +
       Math.sin(t * 0.83) * 0.012 +
-      Math.sin(t * 1.37 + this.phase * 0.6) * 0.05 * this.attention;
+      Math.sin(t * 1.37 + this.phase * 0.6) * 0.05 * this.attention +
+      this.beatShown * 0.16;
   }
 
   dispose(): void {

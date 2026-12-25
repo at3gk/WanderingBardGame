@@ -961,7 +961,7 @@ Run 439's check of the mix. Renders the game's own voices, band, outdoors and
 output stage offline and measures loudness (LUFS) flat and through a phone-like
 speaker (12 dB an octave lost below 1 kHz), for each instrument, walking and
 busking, plus one note at a time up the staff. Exits 1 if the player's tune is not
-over the band, if the outdoors intrudes, if anything clips, or if low notes get
+over the band and the busk's crowd (run 471), if anybody in that crowd cannot be heard, if the outdoors intrudes, if anything clips, or if low notes get
 lost. Starts its own dev server; no build. About 25 s. `ONLY=lute`; `WAV=1`
 writes both versions to listen to. It is a typical speaker, not any one phone.
 
@@ -980,7 +980,8 @@ crowd stay when he leaves (M36, run 468)? `DAYS=2`, `FROM=n`, `SHOTS=dir`. About
 ## `busk-gathers.mjs`
 
 Plays a share of a busk's notes (`SHARE`, default 0.35, a beginner) and checks that one person is
-there at the start, more come, nobody leaves, and all are in place for the clapping. About 45 s.
+there at the start, more come, nobody leaves, and all are in place for the clapping. Also (run 471)
+that each is heard on the beat and seen on it, and not before the first note. About 45 s.
 
 ## `busk-faces.mjs`
 

@@ -118,6 +118,17 @@ import { applyPlaybackAudioSession, type NavigatorWithAudioSession } from '../au
 import { BOOK_FACE, Hud, type SongEntry } from '../ui/Hud';
 import { readingHoldSec } from '../ui/readingHold';
 import { applausePlan, playApplause } from '../audio/applause';
+import {
+  CROWD_AHEAD_SEC,
+  type CrowdBeat,
+  crowdBeats,
+  type CrowdPart,
+  crowdParts,
+  hum,
+  joinsAt,
+  playCrowdBeat,
+  soundsOn,
+} from '../audio/crowdPart';
 import { FreePlayScreen } from '../ui/freePlayScreen';
 import { FireLineScreen } from '../ui/fireLineScreen';
 import { fireLine, lineFoundLine, mostUsefulLine, type LineNote } from '../core/fireLine';
@@ -576,7 +587,14 @@ export class RoadStage implements Stage {
     shownRadius: number;
     /** Still up the road, and not drawn. */
     away: boolean;
+    /** What they add to the tune, and from when on its clock. NaN until they are ready. */
+    part: CrowdPart;
+    joinsMs: number;
   }> = [];
+  /** The busk's beats for the crowd to keep, and how far they are sounded and shown. */
+  private crowdBeats: CrowdBeat[] = [];
+  private crowdSounded = 0;
+  private crowdShown = 0;
   /** Whoever is stood at the busk ahead, seen from down the road (run 468). */
   private waiting: { person: Traveller; stopId: string; tall: boolean } | null = null;
   /** A busk's crowd after the busk: they stay, and wave him off. */
@@ -1701,6 +1719,7 @@ export class RoadStage implements Stage {
     this.sound(beat);
     touchTick();
     if (this.tuneMode === 'walk') this.answerLine(beat);
+    else if (this.tuneMode === 'busk') this.crowdHums(beat);
   }
 
   /**
@@ -1779,6 +1798,10 @@ export class RoadStage implements Stage {
       );
     }
 
+    this.crowdBeats = crowdBeats(song, this.tuneBpm, passes);
+    this.crowdSounded = 0;
+    this.crowdShown = 0;
+
     this.performance = createPerformance();
     this.thanks = 0;
     this.tuneMode = 'busk';
@@ -1823,6 +1846,7 @@ export class RoadStage implements Stage {
       if (slot) slot.away = false;
     }
     this.updateListeners(dt);
+    this.crowdKeepsTime(now, performance.hits);
 
     this.bard.setWarmth(performance.warmth);
     this.notes.update(now);
@@ -1841,6 +1865,52 @@ export class RoadStage implements Stage {
     this.hud.setCoins(this.journey.coins + (performance.coins - this.creditedCoins));
 
     if (now > this.buskEndMs) this.finishBusk();
+  }
+
+  /**
+   * Whoever has come over joins in, on the next bar (audio/crowdPart.ts). Not
+   * before the first note: nobody keeps time to a tune that has not begun.
+   */
+  private crowdKeepsTime(now: number, hits: number): void {
+    for (const slot of this.listenerSlots) {
+      if (hits === 0 || slot.away || slot.shownRadius > slot.radius || !Number.isNaN(slot.joinsMs)) continue;
+      slot.joinsMs = joinsAt(this.crowdBeats, now + this.heardOffsetMs + CROWD_AHEAD_SEC * 1000);
+      slot.person.setClapping(slot.part === 'hands');
+    }
+    const { ctx } = this;
+    const destination = this.musicBus ?? this.master;
+    const audible = ctx && destination && Number.isFinite(this.tuneAnchorSec);
+    // Sent to the audio clock a little early, and shown when it is heard.
+    const sentTo = now + this.heardOffsetMs + CROWD_AHEAD_SEC * 1000;
+    for (; this.crowdBeats[this.crowdSounded]?.atMs <= sentTo; this.crowdSounded++) {
+      const beat = this.crowdBeats[this.crowdSounded];
+      if (!audible) continue;
+      const at = this.tuneAnchorSec + beat.atMs / 1000;
+      // A clap after the beat is worse than none.
+      if (at < ctx.currentTime) continue;
+      for (const { part, joinsMs } of this.listenerSlots) {
+        if (beat.atMs >= joinsMs && soundsOn(part, beat)) playCrowdBeat(ctx, destination, part, at);
+      }
+    }
+    for (; this.crowdBeats[this.crowdShown]?.atMs <= now; this.crowdShown++) {
+      const beat = this.crowdBeats[this.crowdShown];
+      for (const { part, joinsMs, person } of this.listenerSlots) {
+        if (beat.atMs >= joinsMs && soundsOn(part, beat)) person.onBeat();
+      }
+    }
+  }
+
+  /** The voices in the crowd take up the note just played. */
+  private crowdHums(beat: SongBeat): void {
+    const { ctx } = this;
+    const destination = this.musicBus ?? this.master;
+    const hz = semitoneToFrequency(AUDIO_MANIFEST.rootFrequencyHz, beat.semitone);
+    const holdSec = (beat.beats * beatIntervalMs(this.tuneBpm)) / 1000;
+    for (const { part, joinsMs, person } of this.listenerSlots) {
+      if (!(beat.hitTimeMs >= joinsMs) || (part !== 'voice' && part !== 'low voice')) continue;
+      person.onBeat();
+      if (ctx && destination && Number.isFinite(this.tuneAnchorSec)) hum(ctx, destination, part, hz, holdSec);
+    }
   }
 
   /**
@@ -1915,6 +1985,7 @@ export class RoadStage implements Stage {
       const owed = performance.coins - this.creditedCoins;
       if (owed > 0) this.journey = earn(this.journey, owed, 0);
     }
+    for (const slot of this.listenerSlots) slot.person.setClapping(false);
     this.performance = null;
     this.tuneMode = null;
     this.beats = [];
@@ -2367,7 +2438,10 @@ export class RoadStage implements Stage {
   private gatherListeners(): void {
     const company = this.buskCompany(this.currentStop ? this.currentStop.seed : this.road.seed);
     this.listenerSlots.length = 0;
-    for (const { person, bearing, radius } of company) {
+    const parts = crowdParts(
+      company.map(({ person }) => ({ handsFree: person.handsFree, child: person.kind === 'child' })),
+    );
+    for (const [i, { person, bearing, radius }] of company.entries()) {
       this.stand(person, bearing, radius, 1);
       this.listenerSlots.push({
         person,
@@ -2375,6 +2449,8 @@ export class RoadStage implements Stage {
         radius,
         shownRadius: radius,
         away: false,
+        part: parts[i],
+        joinsMs: Number.NaN,
       });
     }
     this.buskCrowd = createBuskCrowd(company.length);
