@@ -31,6 +31,7 @@ import type { GiftPicture, GiftShown } from '../core/gifts';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
 import type { FireOffer, TomorrowRoad } from '../core/campfirePage';
+import { pageScale, pageViewport } from './bigScreen';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
 import {
   campDoorBox,
@@ -283,6 +284,7 @@ export class Hud {
   /** When the page went up (performance.now ms). See `isPageArriving`. */
   private pageShownAt = 0;
   /** Where the fire and the seated bard are on screen (task 290); the page keeps off them. */
+  private pageTitle: HTMLElement | null = null;
   private pageAvoid: readonly ScreenPoint[] = [];
   /** The points the page was last laid out against, so a settling camera relays it only when they really move. */
   private pageAvoidUsed: readonly ScreenPoint[] = [];
@@ -435,6 +437,7 @@ export class Hud {
     // --- the sound switch ---------------------------------------------------
     this.soundBox = element('div', {
       position: 'fixed',
+      pointerEvents: 'auto',
       zIndex: '6',
       display: 'flex',
       alignItems: 'center',
@@ -795,7 +798,7 @@ export class Hud {
       return row;
     };
 
-    line(page.title, { fontSize: '1.2em', lineHeight: '1.3', color: INK });
+    this.pageTitle = line(page.title, { fontSize: '1.2em', lineHeight: '1.3', color: INK });
     // First, and as wide as the page: how far it is to the festival is the one
     // thing here that a child asks about (run 456). Empty means no festival line
     // at all: the other bookmark's page (task 157) reads pages, never progress.
@@ -1176,8 +1179,7 @@ export class Hud {
    * fire. The height it is placed by is measured at the usual width.
    */
   private layoutPage(): void {
-    const width = window.innerWidth || 0;
-    const height = window.innerHeight || 0;
+    const { width, height } = pageViewport();
     // 17 even on a phone: this is the one thing in the game meant to be read
     // sitting still, and often aloud.
     this.pageBox.style.fontSize = type(this.chrome.compact ? 17 : 18);
@@ -1228,7 +1230,18 @@ export class Hud {
         beside.append(picture);
       }
       shrink(16, 15);
-      pictures.forEach(hide);
+      // Last, on a phone held sideways: the row goes, and its pictures move up
+      // beside the road's name, which costs the page no line (run 461).
+      for (const row of pictures) {
+        if (fits() || row.style.display === 'none') continue;
+        row.style.display = 'none';
+        for (const picture of row.querySelectorAll('svg')) {
+          const small = picture.cloneNode(true) as SVGElement;
+          small.dataset.tucked = '';
+          Object.assign(small.style, { height: '1.4em', width: 'auto', marginLeft: '0.5em', verticalAlign: '-0.35em' });
+          this.pageTitle?.append(small);
+        }
+      }
     }
     this.pageAvoidUsed = this.pageAvoid;
   }
@@ -1347,7 +1360,7 @@ export class Hud {
     style.width = '';
     const words = document.createRange();
     words.selectNodeContents(this.journalLine.lastChild ?? this.journalLine);
-    const rows = Array.from(words.getClientRects(), (row) => row.width);
+    const rows = Array.from(words.getClientRects(), (row) => row.width / pageScale());
     if (rows.length > 0) style.width = `${Math.ceil(Math.max(...rows)) + 2}px`;
   }
 
@@ -1413,8 +1426,7 @@ export class Hud {
   /** Re-measure and re-place. Cheap enough to call on every resize event. */
   resize(): void {
     const insets = this.readInsets();
-    const width = window.innerWidth || 0;
-    const height = window.innerHeight || 0;
+    const { width, height } = pageViewport();
     this.chrome = hudChrome({ width, height, insets, text: TEXT_SCALE });
 
     place(this.coinsBox, this.chrome.coins);
@@ -1648,11 +1660,12 @@ export class Hud {
   private readInsets(): Partial<SafeAreaInsets> {
     try {
       const style = window.getComputedStyle(this.probe);
+      const scale = pageScale();
       return {
-        top: parseFloat(style.paddingTop) || 0,
-        right: parseFloat(style.paddingRight) || 0,
-        bottom: parseFloat(style.paddingBottom) || 0,
-        left: parseFloat(style.paddingLeft) || 0,
+        top: (parseFloat(style.paddingTop) || 0) / scale,
+        right: (parseFloat(style.paddingRight) || 0) / scale,
+        bottom: (parseFloat(style.paddingBottom) || 0) / scale,
+        left: (parseFloat(style.paddingLeft) || 0) / scale,
       };
     } catch {
       // A detached or display:none probe measures as zero, which is exactly

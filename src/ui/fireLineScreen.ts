@@ -48,7 +48,8 @@ import { playVoiceNote } from '../audio/instrumentVoice';
 import { AUDIO_MANIFEST } from '../audio/manifest';
 import { BOOK_FACE, bindRowActivation } from './Hud';
 import { CLEF_ROOM, clefMark } from './clefMark';
-import type { HudBox } from './hudLayout';
+import { pageScale } from './bigScreen';
+import { type HudBox, stillStaffWidth } from './hudLayout';
 
 const INK = '#f0e2c6';
 const GOLD = '#e8b85a';
@@ -103,6 +104,7 @@ export class FireLineScreen {
     this.root = box({
       inset: '0',
       zIndex: '5',
+      pointerEvents: 'auto',
       // Thin enough that the fire still glows behind it.
       background: 'rgba(24, 15, 20, 0.88)',
       touchAction: 'none',
@@ -193,7 +195,7 @@ export class FireLineScreen {
     this.root.append(this.staffLayer, this.heads, this.dot, this.name, this.asking, this.leave);
     this.root.addEventListener('pointerdown', (event) => {
       event.preventDefault();
-      this.tap(freePlayStepAt(event.clientY - this.root.getBoundingClientRect().top, this.staff));
+      this.tap(freePlayStepAt((event.clientY - this.root.getBoundingClientRect().top) / pageScale(), this.staff));
     });
     this.root.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' && event.key !== 'Esc') return;
@@ -242,7 +244,7 @@ export class FireLineScreen {
   }
 
   private staffWidth(width = this.root.clientWidth): number {
-    return Math.min(340, width * 0.86);
+    return stillStaffWidth(width, this.root.clientHeight);
   }
 
   /** Where the line's nth note is written, from the staff's centre. The whole line fits, whatever its length. */

@@ -24,6 +24,8 @@ const PROFILES = [
   ['phone-small', { width: 360, height: 740, ...phone }],
   ['phone-landscape', { width: 844, height: 390, ...phone }],
   ['tablet', { width: 820, height: 1180, ...phone }],
+  ['tablet-big', { width: 1032, height: 1376, ...phone }],
+  ['tablet-wide', { width: 1180, height: 820, ...phone }],
   ['desktop', { width: 1280, height: 720 }],
 ].filter(([name]) => !process.env.ONLY || process.env.ONLY === name);
 const browser = await launch();
@@ -100,9 +102,13 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
       const o = g.getBoundingClientRect();
       return o.height >= 24 && o.top >= box.top && o.bottom <= box.bottom && o.right <= box.right;
     }).length;
-    const drawn = [seen('svg[viewBox$=" 26"]'), seen('[data-kept] svg'), seen('[role="img"] svg')];
+    const drawn = [seen('svg[viewBox$=" 26"]'), seen('[data-kept] svg, svg[data-tucked]'), seen('[role="img"] svg')];
     if (drawn[0] !== 1 || drawn[1] < 2 || drawn[2] < 1) bad.push(`pictures missing ${drawn}`);
     if (getComputedStyle(s.hud.coinsBox).opacity === '0') bad.push('no purse');
+    const offer = s.hud.campOffer.getBoundingClientRect();
+    for (const b of [door, offer]) {
+      if (b.width && box.left < b.right && b.left < box.right && box.top < b.bottom && b.top < box.bottom) bad.push('a button on the page');
+    }
     const shown = s.hud.pageMoments.filter((m) => m.style.display !== 'none').length;
     return { bad, took, shown, fire, bard, page: round(box), door: round(door) };
   });

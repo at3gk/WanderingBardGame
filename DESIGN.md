@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 461) — **a tablet gets the phone's pages, drawn larger.** Past a 600 px short
+  side, everything made of words is scaled to the screen: 1.24 on the smallest iPad, 1.72 on the
+  biggest. Rejected: a tablet layout for each page, which is five more layouts to keep right.
+  Tonight's page goes above the fire on any upright screen, as on a phone. On a phone held
+  sideways a new instrument or gift keeps its picture, beside the road's name; it was dropped.
+
 - 2026-12-25 (run 460) — **CUT: the last of the staff that stood in the world**, code, tests and
   tools. Nothing on screen changes. The busking crowd keeps its own places on a tall screen: they
   were made to clear that staff, but the shot from behind the bard needs them anyway. The same run

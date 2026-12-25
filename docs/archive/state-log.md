@@ -1,4 +1,4 @@
-# STATE log, runs 1-459 (archive)
+# STATE log, runs 1-460 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 460** (2026-12-25, area: performance). **The Android app draws the bard, trees and grass.** It had drawn no
+plants ever, and no bard since run 432: its driver draws nothing for a shader holding a constant array. **M32** too: the old lane is out, 1,400 lines.
 
 **Run 459** (2026-12-25, area: store). **M27: privacy, in the app.** The songbook's last row
 opens the policy on the same page: scrolled by a thumb or "Read on", and Back returns to the row.

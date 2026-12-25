@@ -20,6 +20,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   fire catch light?
 - [ ] **Sideways** (run 458, 1 minute). Turn the phone on its side and play a verse. Can you read
   the letters at arm's length? Do the notes come too fast? Does a thumb cover the staff?
+- [ ] **On a tablet** (run 461, 2 minutes). If you have one, open the web version on it, then the
+  songbook and a campfire. Are the words and buttons a good size at arm's length, or too big?
 - [ ] **The clef** (run 455, 1 minute). The staff now starts with a treble clef. Does it look
   right to someone who reads music? Does it crowd the first note, or draw the eye off it?
 - [ ] **Is it you playing?** (run 454, 1 minute). The bard now plays the lute as he walks,

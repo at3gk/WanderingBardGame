@@ -177,8 +177,9 @@ for (const [set, size] of Object.entries(SETS)) {
       const places = await page.evaluate(() => window.__places ?? 0);
       for (let i = 0; i < places; i++) {
         const y = await page.evaluate((n) => {
-          const { staff, opts } = window.bard.stage.lineScreen;
-          return staff.bottomY - (opts.line[n].step + 1) * staff.stepGap;
+          const { staff, opts, root } = window.bard.stage.lineScreen;
+          const larger = root.getBoundingClientRect().height / root.clientHeight;
+          return (staff.bottomY - (opts.line[n].step + 1) * staff.stepGap) * larger;
         }, i);
         await page.touchscreen.tap(size[0] / 2, y);
         await page.waitForTimeout(150);

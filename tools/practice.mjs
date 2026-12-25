@@ -9,7 +9,8 @@
 //
 // Usage: npm run build && npx vite preview &  node tools/practice.mjs
 import { launch, BASE_URL } from './browser.mjs';
-const SCREENS = [['small', 360, 740], ['portrait', 390, 844], ['sideways', 740, 360]];
+const SCREENS = [['small', 360, 740], ['portrait', 390, 844], ['sideways', 740, 360], ['tablet', 1032, 1376], ['tablet-wide', 1180, 820]]
+  .filter(([name]) => !process.env.ONLY || process.env.ONLY === name);
 const browser = await launch();
 let failed = 0;
 for (const [name, width, height] of SCREENS) {
@@ -28,7 +29,9 @@ for (const [name, width, height] of SCREENS) {
       return { text: b.textContent, x, y, w: r.width, h: r.height, top: r.top,
         fits: b.scrollWidth <= b.clientWidth, onTop: b.contains(document.elementFromPoint(x, y)), type: parseFloat(getComputedStyle(b).fontSize) };
     });
-    return { buttons, staff: s.staff, at: s.at, index: s.practiceIndex, steps: s.practiceSteps, taken: s.session.steps.length,
+    // A tablet's pages are drawn larger (ui/bigScreen.ts): places in the glass's pixels.
+    const k = s.root.getBoundingClientRect().height / s.root.clientHeight;
+    return { buttons, staff: { bottomY: s.staff.bottomY * k, stepGap: s.staff.stepGap * k }, at: { ...s.at, staffWidth: s.at.staffWidth * k }, index: s.practiceIndex, steps: s.practiceSteps, taken: s.session.steps.length,
       naming: s.naming, hint: s.hint.textContent, dot: s.pip.style.display !== 'none' };
   });
   const press = async (text) => {
@@ -66,13 +69,14 @@ for (const [name, width, height] of SCREENS) {
   // Every place, across the staff's width: the note asked for is the note heard.
   const missed = await page.evaluate(() => {
     const s = window.bard.stage.freePlayScreen, out = [];
+    const k = s.root.getBoundingClientRect().height / s.root.clientHeight;
     const heard = [];
     const sound = s.sound;
     s.sound = (step) => heard.push(step);
     const index = s.practiceIndex;
     for (let step = -1; step <= 12; step++) {
       for (const x of [-0.45, 0, 0.45]) {
-        const at = { clientX: innerWidth / 2 + x * s.at.staffWidth, clientY: s.staff.bottomY - (step + 1) * s.staff.stepGap, bubbles: true, cancelable: true };
+        const at = { clientX: innerWidth / 2 + x * s.at.staffWidth * k, clientY: (s.staff.bottomY - (step + 1) * s.staff.stepGap) * k, bubbles: true, cancelable: true };
         const hit = document.elementFromPoint(at.clientX, at.clientY);
         hit?.dispatchEvent(new PointerEvent('pointerdown', at));
         if (heard.pop() !== step) out.push(`${step}@${x}`);

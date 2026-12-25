@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **460**. Next first-time-player review: run **464**.
+Run counter: **461**. Next first-time-player review: run **464**.
 
 Under 15 KB (a test checks). Older runs, newest first: `docs/archive/state-log.md`;
 search it ("STATE.md's run-N handoff" in code means that log).
@@ -8,8 +8,8 @@ search it ("STATE.md's run-N handoff" in code means that log).
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1893 tests; about 1.13 MB of JS.
-- The rendering pipeline is finished, never measured on a real phone.
+  practice, festival, Book Two. 1898 tests; about 1.13 MB of JS.
+- Rendering is finished, never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
@@ -18,7 +18,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Next
 
-Run 461: see that the iPhone check of run 460 passed (GitHub had no Mac free). Then M31, then M20.
+Run 462: M20, the release candidate.
 
 ## Needs human playtest
 
@@ -35,7 +35,7 @@ PLAYTEST.md has every open question (Round 8). These change what gets built next
 Later, not yet:
 - Google Play and Apple developer accounts, a contact email, the price, and submit.
   Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
-- Any time: close old pull requests #446 and #409.
+- Close old pull requests #446 and #409.
 
 ## Know before touching
 
@@ -97,7 +97,7 @@ Later, not yet:
 
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
-- Loudness is measured, not reasoned (run 439): `mix.ts` and `adaptive.ts`
+- Loudness is measured (run 439): `mix.ts` and `adaptive.ts`
   compare like with like, `audio/output.ts` sets what is heard, each voice has a
   `level`. After any change to a sound run `phone-mix.mjs` (25 s, no build).
 
@@ -127,7 +127,7 @@ Later, not yet:
   time, so two lines sent together replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most, and a test says so
   (`roadWords.test.ts`, run 436). The journal keeps the full telling for the
-  fire: record the long line, `say` the short one.
+  fire: record the long, `say` the short.
 - A meeting (run 441) has two tellings in `encounters.ts`: `said`, 12 words at most,
   on the road; `line`, for the fire. It stops for 5 to 7 s. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
@@ -162,7 +162,9 @@ Later, not yet:
   this must follow. Run `day-two.mjs`.
 
 **The bottom row** (runs 433, 435)
-- The purse, top right, is not drawn while it holds nothing (run 456).
+- Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Lay out
+  by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
+- The purse, top right, is not drawn while empty (run 456).
 - Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). They take
   taps, so the road loses those three spots. Put nothing more in it. On a wide screen the switch is
   in the left corner under the case, as the staff has the middle (run 458). The case
@@ -225,7 +227,7 @@ Later, not yet:
   the update and lose the walk.
 
 **Settled, don't reopen**
-- Song melodies need a source to check note by note, and must be public domain.
+- Song melodies need a source to check note by note, and be public domain.
 
 ## Working in this container
 
@@ -241,5 +243,5 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 460** (2026-12-25, area: performance). **The Android app draws the bard, trees and grass.** It had drawn no
-plants ever, and no bard since run 432: its driver draws nothing for a shader holding a constant array. **M32** too: the old lane is out, 1,400 lines.
+**Run 461** (2026-12-25, area: tablets). **M31: pages sized to a tablet.** Everything made of words
+fills a big screen.
