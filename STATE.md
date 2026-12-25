@@ -6,15 +6,15 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1953 tests; about 1.13 MB of JS.
+- The web game is live, start to finish. 1953 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only ever run on an emulator, as is the release app.
+  Only ever run on an emulator, like the release app.
 - The iPhone app (run 452) has only run on a simulator.
 
 ## Next
 
-Run 471: M37, then look for what is weakest: only M12 is left after it. M12 waits for a phone.
+Run 471: M37, then find what is weakest: only M12 is left, and it waits for a phone.
 
 ## Needs human playtest
 
@@ -94,7 +94,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
 
 **Interruptions** (run 430, the block of that name in `RoadStage.ts`)
-- One rule for all: `leave` saves and suspends the sound, `comeBack` lets the
+- `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
 - With no sound the tune runs on the game's clock (`tuneAnchorSec` is NaN), and
@@ -138,7 +138,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
-- A new random draw moves everyone's meetings: seeded days are shared.
+- A new random draw moves everyone's shared days.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
@@ -222,7 +222,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
-- Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look. Check several days (`DAYS=6`).
+- Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`, `DAYS=6`), then look.
 - Headless Chromium draws in software: trust draw counts, not frame times. One browser
   check at a time.
 - A pull request must be up to date with main. A workflow sets auto-merge; confirm it and
@@ -231,4 +231,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 ## Recent runs
 
 **Run 470** (2026-12-25, area: first minutes). **A crowd you can count** (M40). Two each side of the bard, and
-the pedlar's arm off his own face. No face is hidden on any screen. The store's busk pictures are redrawn.
+the pedlar's arm off his own face. Store busk pictures redrawn.
