@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **472**. Next first-time-player review: run **474**.
+Run counter: **473**. Next first-time-player review: run **474**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live, start to finish. 1961 tests; about 1.13 MB of JS.
+- The web game is live, start to finish. 1963 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, like the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 473: M41, then the review at 474. M12 waits for a phone.
+Run 474: the first-time-player review, M43 with it. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -221,10 +221,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`, `DAYS=6`), then look.
-- Headless Chromium draws in software: trust draw counts, not frame times. One check at a time.
+- Chromium draws in software: trust draw counts, not frame times.
 - A PR must be up to date with main. A workflow sets auto-merge; confirm it and the deploy.
 
 ## Recent runs
 
-**Run 472** (2026-12-25, area: tap feel). **The band comes in on the bar** (M42). Its layers
-entered a beat early. A tap that hits nothing gets no answer: M43.
+**Run 473** (2026-12-25, area: art). **People look glad** (M41). Mouths turn up, wider on a
+cheer. Seated people's heads slid off their necks when looking up: fixed.

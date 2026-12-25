@@ -28,6 +28,57 @@ describe('the people met on the road (M38)', () => {
     });
   }
 
+  it('looks glad: every mouth turns up at the corners, further on a cheer, and settles again (M41)', () => {
+    let mouths = 0;
+    for (const part of parts) {
+      const p = built(part);
+      const found: Mesh[] = [];
+      p.group.traverse((o) => { if (o instanceof Mesh && o.name === 'mouth') found.push(o); });
+      expect(found.length, part).toBe(1);
+      mouths++;
+      const [mouth] = found;
+      // How far the corners stand above the middle, as worn.
+      const smile = () => {
+        const at = mouth.geometry.getAttribute('position');
+        let corner = -Infinity;
+        let middle = -Infinity;
+        for (let i = 0; i < at.count; i++) {
+          if (Math.abs(at.getX(i)) < 1e-6) middle = Math.max(middle, at.getY(i));
+          corner = Math.max(corner, at.getY(i));
+        }
+        return (corner - middle) * mouth.scale.y;
+      };
+      const calm = smile();
+      expect(calm, part).toBeGreaterThan(0.005);
+      p.setCheer(1);
+      for (let i = 0; i < 60; i++) p.update(1 / 30);
+      expect(smile(), part).toBeGreaterThan(calm * 1.5);
+      p.setCheer(0, true);
+      for (let i = 0; i < 120; i++) p.update(1 / 30);
+      expect(smile(), part).toBeCloseTo(calm, 6);
+      p.dispose();
+    }
+    expect(mouths).toBeGreaterThan(4);
+  });
+
+  it('keeps a seated listener\'s head on their neck while they look up (M41)', () => {
+    const p = built('fiddler');
+    p.setAttention(1);
+    const find = (name: string) => {
+      let found: Mesh | undefined;
+      p.group.traverse((o) => { if (o instanceof Mesh && o.name === name) found = o; });
+      return found!.getWorldPosition(new Vector3());
+    };
+    for (let i = 0; i < 300; i++) {
+      p.update(1 / 30);
+      p.group.updateMatrixWorld(true);
+      const head = find('head');
+      const neck = find('neck');
+      expect(Math.hypot(head.x - neck.x, head.z - neck.z)).toBeLessThan(0.05);
+    }
+    p.dispose();
+  });
+
   it('puts light on the side the camera sees, most on the face (M39)', () => {
     for (const part of parts) {
       const p = built(part);

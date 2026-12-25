@@ -1088,6 +1088,37 @@ export function faceMarkGeometry(width: number, height: number, depth: number): 
   return geometry;
 }
 
+/**
+ * A mouth that smiles: a bar bent up at both ends, thinning to the corners.
+ *
+ * A straight bar under a nose reads as a frown on a face this small (run 473).
+ * Centred on the bottom of the curve, so stretching the mesh upward lifts the
+ * corners into a grin and leaves the middle of the mouth where it was.
+ */
+export function smileGeometry(width: number, thick: number, lift: number, depth: number): BufferGeometry {
+  const STEPS = 6;
+  const z = depth / 2;
+  const at = (i: number) => {
+    const u = (i / STEPS) * 2 - 1;
+    const y = lift * u * u;
+    const half = (thick / 2) * (1 - 0.6 * u * u);
+    return { x: (u * width) / 2, top: y + half, low: y - half };
+  };
+  const verts: number[] = [];
+  const quad = (a: number[], b: number[], c: number[], d: number[]) => verts.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let i = 0; i < STEPS; i++) {
+    const p = at(i);
+    const q = at(i + 1);
+    quad([p.x, p.low, z], [q.x, q.low, z], [q.x, q.top, z], [p.x, p.top, z]);
+    quad([p.x, p.top, z], [q.x, q.top, z], [q.x, q.top, -z], [p.x, p.top, -z]);
+    quad([p.x, p.low, -z], [q.x, q.low, -z], [q.x, q.low, z], [p.x, p.low, z]);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(verts), 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 /** A flat disc facing +Z. The soundhole, and nothing else needs one. */
 function discGeometry(radius: number, sides: number): BufferGeometry {
   const verts: number[] = [];
@@ -1994,7 +2025,7 @@ export class Bard {
       eyes.push(eye);
     }
     /**
-     * A mouth: one short bar, and it is the third mark rather than a fourth.
+     * A mouth: one short bar turned up at the ends (run 473), and it is the third mark rather than a fourth.
      *
      * Two dots and a beak reads as a face at a glance and as a mask on
      * inspection — the eye looks for the line that says the head can speak,
@@ -2003,7 +2034,7 @@ export class Bard {
      * set well below the nose, because a mouth level with the nostrils is a
      * moustache and a mouth as wide as the eyes is a grin.
      */
-    const mouth = new Mesh(faceMarkGeometry(0.056, 0.02, 0.018), underBrim(0x7a3f2f, 0.14));
+    const mouth = new Mesh(smileGeometry(0.074, 0.018, 0.016, 0.018), underBrim(0x7a3f2f, 0.14));
     mouth.position.set(0.004, HEAD_Y + 0.038, faceZ(HEAD_Y + 0.038) + 0.002);
     mouth.rotation.z = -0.04;
     mouth.castShadow = false;
