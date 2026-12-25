@@ -376,8 +376,6 @@ float noise31(vec3 p) {
   // Looked up here, not per pixel. A face never mixes two materials, so the
   // interpolated values are constant across it.
   attribute float aMatter;
-  const vec4 MATTER[MATTER_ROWS] = vec4[MATTER_ROWS](MATTER_LIGHT);
-  const vec2 MATTER_MAP[MATTER_ROWS] = vec2[MATTER_ROWS](MATTER_DETAIL);
   varying vec4 vMatter;
   varying vec2 vMatterMap;
 #endif
@@ -386,13 +384,9 @@ void main() {
   #ifdef PAINTERLY_SHARED
     // 0 is the material's own surface; the table starts at 1 (matterId).
     int matterId = uHasMatter > 0.5 ? int(aMatter + 0.5) : 0;
-    if (matterId > 0) {
-      vMatter = MATTER[matterId - 1];
-      vMatterMap = MATTER_MAP[matterId - 1];
-    } else {
-      vMatter = vec4(uRoughness, uMetalness, uF0, uRelief);
-      vMatterMap = vec2(uDetailLayer, uDetailScale);
-    }
+    vMatter = vec4(uRoughness, uMetalness, uF0, uRelief);
+    vMatterMap = vec2(uDetailLayer, uDetailScale);
+    MATTER_LOOKUP
   #endif
   vec3 transformed = position;
   vec3 objectNormal = normal;
@@ -2527,19 +2521,21 @@ void main() {
 }
 `;
 
-/** The surface table as GLSL, in `matterId` order from 1. */
-function matterTable(): Record<string, string | number> {
-  const rows = SURFACE_NAMES.map((name) => SURFACES[name]);
+/**
+ * The surface table as GLSL, in `matterId` order from 1. Branches, never a
+ * constant array: Android's emulator draws nothing at all, and reports no
+ * error, for a vertex shader that holds one, so from run 423 the app had no
+ * trees and from run 432 no bard (run 460, `tools/android-smoke.mjs`).
+ */
+function matterTable(): Record<string, string> {
   const glsl = (x: number) => x.toFixed(4);
-  return {
-    MATTER_ROWS: rows.length,
-    MATTER_LIGHT: rows
-      .map((s) => `vec4(${[s.roughness, s.metalness, s.f0, s.relief].map(glsl).join(', ')})`)
-      .join(', '),
-    MATTER_DETAIL: rows
-      .map((s) => `vec2(${glsl(DETAIL_LAYERS.indexOf(s.detail))}, ${glsl(s.detailScale)})`)
-      .join(', '),
-  };
+  const rows = SURFACE_NAMES.map((name, i) => {
+    const s = SURFACES[name];
+    const light = [s.roughness, s.metalness, s.f0, s.relief].map(glsl).join(', ');
+    const map = [DETAIL_LAYERS.indexOf(s.detail), s.detailScale].map(glsl).join(', ');
+    return `if (matterId == ${i + 1}) { vMatter = vec4(${light}); vMatterMap = vec2(${map}); }`;
+  });
+  return { MATTER_LOOKUP: rows.join(' else ') };
 }
 
 /**

@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 460) — **CUT: the last of the staff that stood in the world**, code, tests and
+  tools. Nothing on screen changes. The busking crowd keeps its own places on a tall screen: they
+  were made to clear that staff, but the shot from behind the bard needs them anyway. The same run
+  found the Android app drawing an empty road, and fixed it; its check now looks at the picture.
+
 - 2026-12-25 (run 459) — **the privacy policy can be read in the game**, from the last row of
   the songbook. Apple asks for it inside the app, and a children's game may not link out, so
   addresses are written as plain text. It is the web page's own words, never a second copy.

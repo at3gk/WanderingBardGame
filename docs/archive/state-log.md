@@ -1,4 +1,4 @@
-# STATE log, runs 1-458 (archive)
+# STATE log, runs 1-459 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,10 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 459** (2026-12-25, area: store). **M27: privacy, in the app.** The songbook's last row
+opens the policy on the same page: scrolled by a thumb or "Read on", and Back returns to the row.
+One copy of the words, `public/privacy.html`, read by `core/privacyWords.ts`; no link can be followed.
 
 **Run 458** (2026-12-25, area: tap feel). **M30: a staff you can read sideways.** Every screen now
 has the flat staff. On a wide one it lies along the foot with its clef: 385 px of run on a phone

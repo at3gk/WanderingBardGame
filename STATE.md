@@ -1,24 +1,24 @@
 # STATE
 
-Run counter: **459**. Next first-time-player review: run **464**.
+Run counter: **460**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks). When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-458 are there;
+Under 15 KB (a test checks). Older runs, newest first: `docs/archive/state-log.md`;
 search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1910 tests; about 1.14 MB of JS.
-- The rendering pipeline is finished and never measured on a real phone.
+  practice, festival, Book Two. 1893 tests; about 1.13 MB of JS.
+- The rendering pipeline is finished, never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  It has only ever run on an emulator.
+  Only ever run on an emulator. Look at the picture in its log, not only the ticks.
 - There is an iPhone app (run 452), run only on a simulator. A phone needs it signed.
 
 ## Next
 
-Run 460: M32, take out the old lane; then M31. M12 needs question 1 below.
+Run 461: see that the iPhone check of run 460 passed (GitHub had no Mac free). Then M31, then M20.
 
 ## Needs human playtest
 
@@ -35,7 +35,7 @@ PLAYTEST.md has every open question (Round 8). These change what gets built next
 Later, not yet:
 - Google Play and Apple developer accounts, a contact email, the price, and submit.
   Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
-- Any time: close two old pull requests, #446 and #409.
+- Any time: close old pull requests #446 and #409.
 
 ## Know before touching
 
@@ -43,7 +43,7 @@ Later, not yet:
 - A new part in a merged mesh needs `made('<surface>', ...)`, or it wears the
   material's own surface (run 423).
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
-  difference is a uniform, never a define: a program costs a phone tens of ms. `first-tap.mjs` has a budget.
+  difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms. `first-tap.mjs` has a budget.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - `uSunDirection` is not quite unit length: normalise it before measuring angles.
@@ -57,14 +57,15 @@ Later, not yet:
 - `Auto` starts on Low for the cheapest chips by name, and at the next opening
   after 40 s under 24 fps (`wb.quality.struggled.v1`). A reused
   browser profile may come back on Low.
-- `App.renderFrame` draws a still with no history. Tools rely on that.
+- `App.renderFrame` draws a still with no history.
 
 **Camera and staff**
 - One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
   level, barline at the left, notes from the right, always drawn over the world. Two layouts,
   and `core/frameShape.ts` says which: edge to edge under the bard, or on a frame wider than
-  1.2 a sheet along the foot between the corner marks. Tools must pass lane points through
-  `notes.laneToWorld`. The lane in the world never draws; its code is dead (M32).
+  1.2 a sheet along the foot between the corner marks. `placeStaff` stands it on
+  the frame each frame; the paper is rebuilt only when its shape changes. Tools must pass its
+  points through `notes.laneToWorld`.
 - Portrait is a different shot, not a narrower one. A mood without its own
   `tall` entry in `CameraRig.ts` has its `side` halved, which has broken the
   camp, meetings and the busk in turn.
@@ -88,7 +89,6 @@ Later, not yet:
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - Backing parts follow the tune's key.
-
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
   Calling `pose` switches waiting off. A tool that taps by its own clock must
@@ -241,6 +241,5 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 459** (2026-12-25, area: store). **M27: privacy, in the app.** The songbook's last row
-opens the policy on the same page: scrolled by a thumb or "Read on", and Back returns to the row.
-One copy of the words, `public/privacy.html`, read by `core/privacyWords.ts`; no link can be followed.
+**Run 460** (2026-12-25, area: performance). **The Android app draws the bard, trees and grass.** It had drawn no
+plants ever, and no bard since run 432: its driver draws nothing for a shader holding a constant array. **M32** too: the old lane is out, 1,400 lines.

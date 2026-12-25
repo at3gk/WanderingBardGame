@@ -761,7 +761,8 @@ export class RoadStage implements Stage {
     this.buildPeople();
     bootMark('people');
 
-    this.notes = new SongNotes({ road: this.roadSampler, particleDensity: app.quality.particleDensity });
+    this.rig = new CameraRig();
+    this.notes = new SongNotes({ camera: this.rig.camera, particleDensity: app.quality.particleDensity });
     this.scene.add(this.notes.group);
     this.notes.setInstrument(this.instrument());
     bootMark('notes');
@@ -769,8 +770,6 @@ export class RoadStage implements Stage {
     this.buildFields(app.quality.particleDensity);
     bootMark('fields');
 
-    this.rig = new CameraRig();
-    this.notes.setCamera(this.rig.camera);
     this.rig.setMood(PHASE_TO_MOOD[this.journey.phase], 0);
 
     // Aerial perspective, stated against the ground's own reach rather than
@@ -2226,7 +2225,7 @@ export class RoadStage implements Stage {
       const j = Math.floor(rand() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    // A tall screen stands the crowd clear of the staff ribbon (task 337).
+    // A tall screen stands the whole crowd on his right (task 337).
     const slots = buskListenerSlots(this.rig.screenTallness);
     const jitter = buskSlotJitter(this.rig.screenTallness);
     const count = Math.min(
@@ -3853,12 +3852,6 @@ export class RoadStage implements Stage {
     this.rig.applyAspect(width, height);
     this.hud.resize();
   }
-
-  /** Where the road is, `ahead` metres in front of the bard. */
-  private readonly roadSampler = (ahead: number, out: Vector3): void => {
-    sampleRoad(this.road, this.journey.s + ahead, this.sample);
-    out.set(this.sample.x, this.sample.y, this.sample.s);
-  };
 
   // --- debug / tooling handles ------------------------------------------
 
