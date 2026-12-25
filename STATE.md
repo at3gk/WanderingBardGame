@@ -7,7 +7,7 @@ Under 15 KB (a test checks). Older runs: search `docs/archive/state-log.md`
 
 ## Where things stand
 
-- The web game is live and plays start to finish. 1901 tests; about 1.13 MB of JS.
+- The web game is live and plays start to finish. 1904 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes more than notes:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, as is the release app.
@@ -235,7 +235,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 463** (2026-12-25, area: store). **M33: the iPhone's signed upload, one button for the human.**
-Every pull request now builds the archive an App Store upload starts from and checks inside it.
+**Run 463** (2026-12-25, area: store). **M33: the iPhone's signed upload, one button.**
+Every pull request builds the upload's archive and checks inside it.
 "Send iPhone app to TestFlight" signs and sends it once four secrets exist, and names any missing.
-*Not known:* whether Apple takes it.
+*Not known:* whether Apple takes it. Also: a stale
+app copy no longer replaces a newer walk (`appShelf.ts`).

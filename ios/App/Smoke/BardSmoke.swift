@@ -115,7 +115,8 @@ final class BardSmoke: XCTestCase {
         try open()
         _ = try ask("(() => { const s = bard.stage; const say = s.kept.bind(s); s.kept = (safe) => { window.__kept = safe; say(safe); }; s.persist(); s.keepsake('save'); })()")
         let save = app.buttons["Save"].firstMatch
-        XCTAssertTrue(save.waitForExistence(timeout: 30), "a saved walk: iOS asks where to put it")
+        // Its first opening on a new simulator can show "Browse" for over half a minute.
+        XCTAssertTrue(save.waitForExistence(timeout: 120), "a saved walk: iOS asks where to put it")
         try picture("ios-keep")
         if save.exists {
             save.tap()
