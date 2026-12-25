@@ -764,11 +764,11 @@ and lead back. `VIEWPORT=390x844`,
 
 ## `practice.mjs`
 
-M11's check of the practice staff, on three phone screens. Every button is 48 px,
+M11's check of the practice staff, on three phone screens and two tablets (`ONLY=<name>`). Every button is 48 px,
 17 px type, on top and in the lower half; every place on the staff answers a touch
 across its width; finding notes, By heart, the names, and recording, stopping short,
 naming and saving a tune all work by touch; Back leaves. `SHOTS=1` as usual. Exits 1
-on a failure. About 35 s.
+on a failure. About 60 s.
 
 ## `day-two.mjs`
 
@@ -899,17 +899,17 @@ Needs `vite preview` on 4173.
 
 ## `camp-page.mjs`
 
-Tonight's page on five screens, with a full day behind it: opens promptly, fits,
-keeps off the fire, the bard and the purse, ignores a stray early tap, and its
+Tonight's page on seven screens, with a full day behind it: opens promptly, fits,
+keeps off the fire, the bard, the purse and the buttons, ignores a stray early tap, and its
 button is in the thumb's reach and walks on (run 431). Its pictures are in view, and
 an empty purse is not (run 456). Exits 1 on a failure.
 
 ## `fire-line.mjs`
 
-The fire's one line, played with real touches on three phone screens (run 434):
+The fire's one line, played with real touches on three phone screens and two tablets (run 434):
 both buttons can be pressed, a place is shown first and asked for later, help
 comes back when it should, nothing covers a place, and the page returns saying
-what was found. `ONLY=small|portrait|landscape` runs one, about 30 s.
+what was found. `ONLY=small|portrait|landscape|tablet|tablet-wide` runs one, about 30 s.
 `SHOTS=1` for pictures. Exits 1 on a failure.
 
 ## `camp-arrival.mjs`

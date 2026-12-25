@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M31 | tablets | **Pages a child can read on a tablet.** On an iPad the songbook, tonight's page and the fire's staff are phone-sized in a corner of a big screen (`docs/store/pictures/ipad` 5, 6 and 8). Size them to the screen, then draw that set again. |
 | M20 | store | **Release candidate.** Release builds ready to sign, for both phones, every line of DESIGN's "Done means" checked with evidence, and one list of what only the human can do. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
