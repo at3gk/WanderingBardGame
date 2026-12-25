@@ -46,7 +46,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
-  Run `frame-pace.mjs` (10 s).
+  Run `frame-pace.mjs`.
 - `Auto` starts on Low for the cheapest chips, or after 40 s under 24 fps last time.
 
 **Camera and staff**
@@ -60,7 +60,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   has its `side` halved, which has broken three shots.
 - After any camera change run `note-lead.mjs` and `busk-frame.mjs`.
 - The walk and the busk aim low (`WITH_STAFF_AIM_M`), so the bard's hands stand clear of the
-  staff. After a change to either shot or `Bard.update` run `walk-plays.mjs` (40 s).
+  staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - A note's position is the timing cue: never nudge one near the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
@@ -76,7 +76,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Calling `pose` switches waiting off. A tool that taps by its own clock must
   tap a waiting note late, or call `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
-  the first note crosses the whole paper. After a meeting or view the camera goes first. Run `staff-return.mjs` (45 s).
+  the first note crosses the whole paper. After a meeting or view the camera goes first. Run `staff-return.mjs`.
 - Blooms and sparks run on `SongNotes.fxMs`: the tune clock can stop.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
@@ -86,7 +86,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Learning** (run 445)
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
-  eight taps on nothing. Never show this. Run `who-learns.mjs` (80 s).
+  eight taps on nothing. Never show this. Run `who-learns.mjs`.
 - A note that goes by takes back one of today's steps (`passedBy`, run 447), only while
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
@@ -116,7 +116,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
   is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
-  Run `first-meeting.mjs` (45 s).
+  Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. After either changes run `who-is-met.mjs` (40 s) and look.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it, or
@@ -125,9 +125,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
   the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
-  own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs` (50 s).
+  own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs`.
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
-  `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs` (60 s).
+  `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
 - A busk's crowd only grows (`tickBuskCrowd`, run 464), by notes played.
 - What each listener adds is `audio/crowdPart.ts` (run 471): stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
