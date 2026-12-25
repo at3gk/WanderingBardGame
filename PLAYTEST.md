@@ -17,6 +17,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   quality to Low (last page of the songbook) and say whether that fixed it.
 - [ ] **Who was that?** (run 467, 2 minutes). When the bard stops for somebody, cover the words
   and ask a child who it is. Do they say the tinker sells pans? Is the cat a cat?
+- [ ] **What tree is that?** (run 474, 1 minute). After the first busk the road goes by a river. Point at a
+  big drooping tree and ask a child what it is. A tree, or something else?
 - [ ] **People at the busk** (run 464, 2 minutes). About 100 s in, he stops to play for one person,
   and more walk over as notes are played. Does a child notice them coming? Do they think their
   playing did it? Since run 471 each one adds a stamp, a clap or a hum, on the

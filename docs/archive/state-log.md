@@ -1,4 +1,4 @@
-# STATE log, runs 1-472 (archive)
+# STATE log, runs 1-473 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 473** (2026-12-25, area: art). **People look glad** (M41). Mouths turn up. Seated heads
+stay on necks. Leaving no longer costs the note just past (`pickUp`).
 
 **Run 472** (2026-12-25, area: tap feel). **The band comes in on the bar** (M42). Its layers
 entered a beat early. A tap that hits nothing gets no answer: M43.

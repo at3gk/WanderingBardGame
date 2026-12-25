@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **473**. Next first-time-player review: run **474**.
+Run counter: **474**. Next first-time-player review: run **484**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live, start to finish. 1964 tests; about 1.13 MB of JS.
+- The web game is live, start to finish. 1966 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, like the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 474: the first-time-player review, M43 with it. M12 waits for a phone.
+Run 475: M43, judged in run 474: it needs an answer. Not art. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -226,5 +226,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 473** (2026-12-25, area: art). **People look glad** (M41). Mouths turn up. Seated heads
-stay on necks. Leaving no longer costs the note just past (`pickUp`).
+**Run 474** (2026-12-25, area: art, and the review). **A willow is a tree** (M46). The weakest three,
+at 360x740: (1) riverside, half the first walk, lined with giant buckets; (2) a tap on nothing (M43);
+(3) a drumming child loses a meeting in 2.3 s (M45). *Done:* (1), and the fire names the day's first tune.
