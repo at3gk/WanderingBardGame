@@ -302,7 +302,7 @@ describe('campfirePage — the evening in three things (run 431)', () => {
     expect(page.played).toBe('You played A and B.');
     // Something was played, so the day was not "a quiet road".
     expect(page.moments).toEqual([]);
-    expect(playedLine(['A', 'B', 'C', 'D'])).toBe('You played B, C and D.');
+    expect(playedLine(['A', 'B', 'C', 'D'])).toBe('You played A, C and D.');
     expect(playedLine([])).toBeUndefined();
   });
 

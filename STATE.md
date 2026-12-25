@@ -1,12 +1,12 @@
 # STATE
 
-Run counter: **473**. Next first-time-player review: run **474**.
+Run counter: **474**. Next first-time-player review: run **484**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live, start to finish. 1964 tests; about 1.13 MB of JS.
+- The web game is live, start to finish. 1966 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator, like the release app.
@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 474: the first-time-player review, M43 with it. M12 waits for a phone.
+Run 475: M43, judged in run 474: it needs an answer. Not art. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -46,7 +46,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
-  Run `frame-pace.mjs` (10 s).
+  Run `frame-pace.mjs`.
 - `Auto` starts on Low for the cheapest chips, or after 40 s under 24 fps last time.
 
 **Camera and staff**
@@ -60,11 +60,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   has its `side` halved, which has broken three shots.
 - After any camera change run `note-lead.mjs` and `busk-frame.mjs`.
 - The walk and the busk aim low (`WITH_STAFF_AIM_M`), so the bard's hands stand clear of the
-  staff. After a change to either shot or `Bard.update` run `walk-plays.mjs` (40 s).
+  staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - A note's position is the timing cue: never nudge one near the barline.
 - The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
-- One clef for all staves: `core/clef.ts`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late.
@@ -77,7 +76,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Calling `pose` switches waiting off. A tool that taps by its own clock must
   tap a waiting note late, or call `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
-  the first note crosses the whole paper. After a meeting or view the camera goes first. Run `staff-return.mjs` (45 s).
+  the first note crosses the whole paper. After a meeting or view the camera goes first. Run `staff-return.mjs`.
 - Blooms and sparks run on `SongNotes.fxMs`: the tune clock can stop.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
@@ -87,7 +86,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Learning** (run 445)
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
-  eight taps on nothing. Never show this. Run `who-learns.mjs` (80 s).
+  eight taps on nothing. Never show this. Run `who-learns.mjs`.
 - A note that goes by takes back one of today's steps (`passedBy`, run 447), only while
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
@@ -117,7 +116,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
   is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
-  Run `first-meeting.mjs` (45 s).
+  Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. After either changes run `who-is-met.mjs` (40 s) and look.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it, or
@@ -126,9 +125,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
   the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
-  own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs` (50 s).
+  own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs`.
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
-  `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs` (60 s).
+  `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
 - A busk's crowd only grows (`tickBuskCrowd`, run 464), by notes played.
 - What each listener adds is `audio/crowdPart.ts` (run 471): stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
@@ -169,8 +168,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   opens with its first note waiting. Anything new to choose goes on that page.
   Run `songbook.mjs`.
 - The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
-- The practice buttons are placed by `practiceLayout`, held by tests. Three beside
-  "Back" is what a 360 px row holds. Run `practice.mjs` (35 s).
+- The practice buttons are placed by `practiceLayout`, held by tests. Run `practice.mjs` (35 s).
 - The tick on a hit is `core/touchTick.ts`; a browser has none.
 
 **The fire** (runs 431, 434)
@@ -180,8 +178,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line (run 437).
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
-  Run `fire-line.mjs`
-  (`ONLY=small`, about 30 s a screen).
+  Run `fire-line.mjs` (`ONLY=small`).
 - Taps meant for the last notes are ignored for 0.8 s, and the page ignores
   taps for its first 0.9 s. Keep both, or the page folds unseen.
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
@@ -226,5 +223,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 473** (2026-12-25, area: art). **People look glad** (M41). Mouths turn up. Seated heads
-stay on necks. Leaving no longer costs the note just past (`pickUp`).
+**Run 474** (2026-12-25, area: art, and the review). **A willow is a tree** (M46). The weakest three,
+at 360x740: (1) riverside, half the first walk, lined with giant buckets; (2) a tap on nothing (M43);
+(3) a drumming child loses a meeting in 2.3 s (M45). *Done:* (1), and the fire names the day's first tune.

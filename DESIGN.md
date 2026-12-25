@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 474) — **a willow hangs in points, not in a skirt.** Its closed curtain was a cure for
+  a tree that looked like an elephant, and on a phone it looked like a bucket. It is wider and rounder now, with a
+  clear trunk and locks of many lengths. A riverside frame costs about 7% more triangles and no more draws.
+  The fire's list of tunes keeps the day's first one: it had dropped the tune the crowd came for.
+
 - 2026-12-25 (run 471) — **a tune starts alone and ends with company, to the ear too.** Each person who comes
   to a busk adds a part: a foot on the strong beats, hands on the others, a low voice, a high one (a child's).
   Foot and hands keep going when the player stops, so the place can be found again; the voices hum only notes

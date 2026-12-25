@@ -306,7 +306,7 @@ const AO_RAY_EPSILON = 1e-4;
  * a `Matrix4` and an intersection record per test and would turn a few
  * hundred thousand ray-triangle tests into a few hundred thousand objects.
  * Occluders are pre-filtered per vertex by bounding sphere against `maxDist`,
- * which is what keeps a willow's 48-strip curtain affordable: a frond only
+ * which is what keeps a willow's curtain affordable: a frond only
  * ever tests the handful of strips actually beside it.
  *
  * Two consequences of the geometry style are worth stating so they do not
@@ -1581,177 +1581,128 @@ export function broadleafGeometry(options: TreeOptions): BufferGeometry {
 }
 
 /**
- * A willow: a short trunk under a wide flat cap, with a curtain of fronds.
+ * A willow: a clear trunk, a heaped crown, and long pointed locks hanging off
+ * its edge, no two the same length.
  *
- * Riverside's signature shape. The fronds are wide overlapping strips
- * rather than the thin sticks this used to hang — sixteen sticks read as a
- * parasol that has lost its fabric, whereas overlapping strips close into a
- * continuous skirt and give the tree the one silhouette in the world that
- * is wider at the bottom than the top.
+ * Rebuilt in run 474. The old one was a closed skirt of 48 straight strips
+ * under a small cap, drawn in toward the trunk at the hem: played on a phone it
+ * was a giant bucket, and riverside is the second half of the first walk. (It
+ * was closed because gappy straight strips had once read as an elephant's legs.)
+ * What says willow is an outline: wider than its trunk is tall, rounded on top,
+ * falling plumb, and *ragged* at the hem, with the trunk showing under it. Points
+ * of many lengths never read as legs, and a short inner ring keeps the daylight
+ * out between them.
  *
- * They also carry a much higher sway weight than anything else here, which
- * is the point: a willow that does not move looks dead, and it is the one
- * plant whose *motion* is its silhouette.
+ * Each lock has a ridge down its middle, so it is two facets that take the light
+ * differently. The locks carry far more sway than anything else here: a willow
+ * that does not move looks dead.
  */
 export function willowGeometry(options: TreeOptions): BufferGeometry {
   const rand = mulberry32(options.seed ?? 13);
   const parts: BufferGeometry[] = [];
-  // Shorter than it was by about a metre. A pale wide canopy on a long clear
-  // trunk, seen at sixty metres with daylight between the fronds, read
-  // unmistakably as an elephant — a flat-topped body on four dangling legs.
-  // Half of that fix is here: bring the crown down so the curtain starts
-  // near the height of the surrounding scrub instead of standing clear above
-  // it. The other half is the frond count below.
-  const trunkH = 1.6 + rand() * 0.6;
+  const trunkH = 2.1 + rand() * 0.5;
 
-  parts.push(made('bark', paint(taperedCylinder(0.17, 0.33, trunkH, 5, rand), options.trunkColor, 0.14, rand)));
-  // The trunk is the first part merged, so its vertices are the first block of
-  // the merged buffer. Remembering the count here is what lets the sway pass
-  // at the bottom of this function tell trunk from frond without guessing from
-  // radius — see the note down there; run 127's lean broke the guess.
+  parts.push(made('bark', paint(taperedCylinder(0.19, 0.36, trunkH + 0.5, 5, rand), options.trunkColor, 0.14, rand)));
+  // The trunk is merged first, so this count tells the sway pass which
+  // vertices are trunk.
   const trunkVerts = parts[0].attributes.position.count;
 
-  // Run 127's asymmetry lever, the willow's half of it. Instance yaw is
-  // already random and already invisible here for the same reason it is on
-  // the broadleaf: a curtain hung on a circle centred on the trunk is the
-  // same curtain from every heading. So the canopy — cap and curtain
-  // together — is carried off the trunk axis by a seeded direction.
-  //
-  // Rigidly, and that word is doing all the work. The comments below spend
-  // three paragraphs on the strips overlapping their neighbours by a quarter,
-  // because the moment a gap opens the tree stops being a skirt and becomes
-  // an elephant on four legs. Translating the entire ring by one vector moves
-  // every strip identically, so every overlap is exactly what it was; any
-  // per-strip variation here would reopen the gaps the frond count was raised
-  // to close. The asymmetry comes from the trunk emerging near the skirt's
-  // edge instead of its middle.
-  //
-  // Nominal canopy radius is about 1.55 m (the outer frond ring), and 15-22%
-  // of it is the same window as the broadleaf's: enough to read at eighty
-  // metres, not so much that the trunk leaves the curtain.
+  // The whole canopy is carried off the trunk's axis, so each instance's random
+  // yaw gives a different outline (run 127).
   const leanAngle = rand() * Math.PI * 2;
-  const leanOffset = 1.55 * (0.15 + rand() * 0.07);
+  const leanOffset = 0.24 + rand() * 0.14;
   const leanX = Math.cos(leanAngle) * leanOffset;
   const leanZ = Math.sin(leanAngle) * leanOffset;
 
-  // A rounded cap, not the flat plate this had at first. At 0.5 flatten the
-  // canopy read as a dinner plate balanced on a pole; a willow's crown is a
-  // dome that the fronds fall off the edge of.
-  // Narrower than the ring the fronds hang on, so the curtain falls from the
-  // dome's *edge* rather than from somewhere inside it. Overhanging cap plus
-  // gappy curtain is precisely the elephant: a wide pale body with legs
-  // underneath.
-  const cap = lumpDome(1.42 + rand() * 0.22, 7, 3, 0.74, 0.16, rand);
-  translateY(cap, trunkH + 0.75);
-  translateXZ(cap, leanX, leanZ);
-  parts.push(made('canopy', paint(cap, options.canopyColor, 0.13, rand)));
+  const crown = lumpDome(1.2 + rand() * 0.2, 7, 3, 0.78, 0.16, rand);
+  translateY(crown, trunkH + 1.45);
+  translateXZ(crown, leanX, leanZ);
+  parts.push(made('canopy', paint(crown, options.canopyColor, 0.13, rand)));
+  const shoulders = 4;
+  const shoulderTurn = rand() * Math.PI * 2;
+  for (let i = 0; i < shoulders; i++) {
+    const a = shoulderTurn + (i / shoulders) * Math.PI * 2 + rand() * 0.5;
+    const lobe = lumpDome(0.88 + rand() * 0.2, 6, 3, 0.8, 0.18, rand);
+    translateY(lobe, trunkH + 0.85 + rand() * 0.3);
+    translateXZ(lobe, Math.cos(a) * 0.95 + leanX, Math.sin(a) * 0.95 + leanZ);
+    parts.push(made('canopy', paint(lobe, options.canopyColor, 0.13, rand)));
+  }
 
-  // Two rings of them. One ring leaves gaps you can see the trunk through,
-  // and a curtain with gaps in it is a set of separate hanging strips —
-  // which is exactly what it looked like.
-  //
-  // Forty-eight, not twenty-two, and each half as wide. The arithmetic is
-  // the whole argument: the outer ring is nine metres round, so eleven
-  // strips 0.6 m wide left a quarter of a metre of daylight between each
-  // pair — and at any distance over forty metres those gaps stop reading as
-  // texture and start reading as *legs*. Twenty-four strips 0.35 m wide
-  // close the curtain with a little overlap, which is what makes the shape
-  // one continuous skirt rather than a set of straps. Ninety-six extra
-  // triangles on a tree that appears a handful of times per band is not a
-  // cost worth thinking about.
-  const fronds = 48;
-  for (let f = 0; f < fronds; f++) {
-    const ring = f % 2;
-    const a = (f / fronds) * Math.PI * 2 + rand() * 0.14;
-    // The radius is nearly fixed per ring now. It used to wander by 0.45 m,
-    // which sounds like pleasant variation and is in fact what opened the
-    // gaps: strips at different radii no longer overlap their neighbours,
-    // and the curtain came apart into separate straps.
-    const r = (ring === 0 ? 1.5 : 1.0) + rand() * 0.12;
-    // Hanging further, so the curtain finishes near the grass instead of
-    // half a tree's height above it. A skirt that stops short is a valance.
-    const drop = (ring === 0 ? 2.2 : 1.85) + rand() * 0.7;
-    // Sized to the gap it has to fill, like the campfire's stones: twenty-
-    // four strips round a ring of this radius sit about 0.4 m apart, so a
-    // strip 0.53 m across overlaps its neighbours by a quarter and the ring
-    // closes whichever way the tree is turned.
-    const w = (ring === 0 ? 0.265 : 0.175) + rand() * 0.03;
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    const sx = -Math.sin(a);
-    const sz = Math.cos(a);
-    const top = trunkH + (ring === 0 ? 0.85 : 1.15);
-    // A tapering strip that also draws slightly inward as it falls, so the
-    // curtain hangs rather than flaring out like a lampshade.
-    // Drawn well inward as it falls. With the curtain closed and the strips
-    // hanging vertically the tree stopped being an elephant and became a
-    // grain silo — a flat-topped cylinder. A willow's skirt is a bell: widest
-    // a third of the way down and gathering in toward the trunk at the hem.
-    // The overlap survives the taper because the strips narrow more slowly
-    // than the ring they sit on does.
-    const tipX = x * 0.66;
-    const tipZ = z * 0.66;
-    const tlx = x + sx * w + leanX;
-    const tlz = z + sz * w + leanZ;
-    const trx = x - sx * w + leanX;
-    const trz = z - sz * w + leanZ;
-    // The taper stops at two thirds rather than a third. A strip that
-    // narrows almost to a point leaves a triangle of daylight between it and
-    // its neighbour for the whole lower half of the curtain, which is the
-    // part of the tree nearest the ground and so the part that decides
-    // whether it has a skirt or legs.
-    const blx = tipX + sx * w * 0.66 + leanX;
-    const blz = tipZ + sz * w * 0.66 + leanZ;
-    const brx = tipX - sx * w * 0.66 + leanX;
-    const brz = tipZ - sz * w * 0.66 + leanZ;
-    parts.push(
-      made('frond', paint(
-        fromPositions([
-          tlx, top, tlz, blx, top - drop, blz, trx, top, trz,
-          trx, top, trz, blx, top - drop, blz, brx, top - drop, brz,
-        ]),
-        options.canopyColor,
-        0.12,
-        rand,
-      )),
-    );
+  /** One hanging lock: `rows` of [radius, height, half width], ending in a point. */
+  const lock = (a: number, rows: readonly (readonly [number, number, number])[], ridge: number): number[] => {
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const at = (r: number, y: number, across: number): number[] => [
+      cos * r - sin * across + leanX, y, sin * r + cos * across + leanZ,
+    ];
+    const verts: number[] = [];
+    for (let i = 0; i < rows.length - 1; i++) {
+      const [r0, y0, w0] = rows[i];
+      const [r1, y1, w1] = rows[i + 1];
+      const mid0 = at(r0 + (w0 > 0 ? ridge : 0), y0, 0);
+      const mid1 = at(r1 + (w1 > 0 ? ridge : 0), y1, 0);
+      for (const side of [1, -1]) {
+        const edge0 = at(r0, y0, w0 * side);
+        const edge1 = at(r1, y1, w1 * side);
+        const quad = side > 0 ? [mid0, edge0, mid1] : [mid0, mid1, edge0];
+        verts.push(...quad[0], ...quad[1], ...quad[2]);
+        if (w1 > 0) {
+          const rest = side > 0 ? [edge0, edge1, mid1] : [edge0, mid1, edge1];
+          verts.push(...rest[0], ...rest[1], ...rest[2]);
+        }
+      }
+    }
+    return verts;
+  };
+
+  const LOCKS = 17;
+  for (let f = 0; f < LOCKS; f++) {
+    const a = (f / LOCKS) * Math.PI * 2 + (rand() - 0.5) * 0.2;
+    const out = 1.6 + rand() * 0.24;
+    // Long, short, long: a neighbour of another length is what makes the hem
+    // ragged. Left to chance, some trees came out level.
+    const tip = trunkH - (f % 2 === 0 ? 1.4 : 0.75) - rand() * 0.45;
+    const top = trunkH + 1.2;
+    parts.push(made('frond', paint(
+      fromPositions(lock(a, [
+        [1.15, top, 0.3],
+        [out, top - 0.65, 0.42],
+        [out + 0.08, tip + 0.75, 0.33],
+        [out - 0.05, tip, 0],
+      ], 0.16)),
+      options.canopyColor,
+      0.2,
+      rand,
+    )));
+  }
+  // The inner ring, short and close: shade between the locks, not sky.
+  const INNER = 7;
+  for (let f = 0; f < INNER; f++) {
+    const a = ((f + 0.5) / INNER) * Math.PI * 2 + rand() * 0.2;
+    parts.push(made('frond', paint(
+      fromPositions(lock(a, [
+        [1.2, trunkH + 0.7, 0.66],
+        [1.3, trunkH + 0.05, 0.6],
+        [1.2, trunkH - 0.6 - rand() * 0.5, 0],
+      ], 0.1)),
+      options.canopyColor,
+      0.12,
+      rand,
+    )));
   }
 
   const merged = mergeGeometries(parts);
   merged.computeVertexNormals();
-  // Baked before the sway work below, because the sway pass rewrites `aSway`
-  // in place and never touches `color` — the two are independent and the
-  // order only matters for the reader.
-  //
-  // The curtain is where this lands: forty-eight strips overlapping their
-  // neighbours by a quarter, so every strip is partly behind another one and
-  // the skirt gains the depth it has been faking with a flat colour.
   bakeVertexAO(merged, { maxDist: 0.8, seed: 1013 });
-  // Create the attribute before overriding it. mergeGeometries only keeps
-  // attributes that *every* part carries, and none of the willow's parts
-  // carry aSway — so reaching straight for `merged.attributes.aSway` found
-  // undefined and took the whole world down with it.
+  // Created before it is overridden: no part carries aSway of its own.
   addSway(merged, 0, 1, 0);
-  // Weight by *inverted* height: on a willow it is the low, hanging tips
-  // that move most, which is the opposite of every other plant here.
+  // Weighted by *inverted* height: the low, hanging tips move most, the
+  // opposite of every other plant here.
   const position = merged.attributes.position as BufferAttribute;
   const sway = merged.attributes.aSway as BufferAttribute;
   for (let i = 0; i < position.count; i++) {
-    const y = position.getY(i);
-    if (y < trunkH + 0.6) {
-      // Trunk and low hanging fronds share this height band and have to be
-      // told apart. This used to ask whether the vertex was more than 0.8 m
-      // from the world axis, on the reasoning that the trunk is the only
-      // thing near it — true only while the curtain is centred on the trunk,
-      // which run 127's lean ended. Under the lean the inner ring's hem
-      // crosses that radius on the lee side and its tips would have frozen
-      // solid, which on the one plant whose motion *is* its silhouette is the
-      // worst thing that could happen to it. The merge order answers the
-      // question exactly and for free: the trunk is the first block.
-      sway.setX(i, i < trunkVerts ? 0.05 : 1.0);
-    } else {
-      sway.setX(i, 0.35);
-    }
+    const hang = Math.min(1, Math.max(0, (trunkH + 1.2 - position.getY(i)) / 2));
+    sway.setX(i, i < trunkVerts ? 0.05 : 0.25 + 0.75 * hang);
   }
   sway.needsUpdate = true;
   return merged;

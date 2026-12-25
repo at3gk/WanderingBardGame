@@ -221,9 +221,14 @@ export function festivalLine(state: JourneyState): string {
   return `${capital(words(remaining))} more fires to the Festival.`;
 }
 
-/** What was played today, by title. Undefined when nothing was. */
+/**
+ * What was played today, by title. Undefined when nothing was. On a long day the
+ * first is kept with the last few: it is the tune the day opened on, and on the
+ * first day of all it is the only one a new player is sure to remember (run 474).
+ */
 export function playedLine(titles: readonly string[]): string | undefined {
-  const named = andList(titles.slice(-PAGE_TUNES_MAX));
+  const kept = titles.length > PAGE_TUNES_MAX ? [titles[0], ...titles.slice(1 - PAGE_TUNES_MAX)] : titles;
+  const named = andList(kept);
   return named ? `You played ${named}.` : undefined;
 }
 
