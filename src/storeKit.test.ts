@@ -3,6 +3,9 @@ import privacy from '../public/privacy.html?raw';
 import listing from '../docs/store/listing.md?raw';
 import forms from '../docs/store/forms.md?raw';
 import gradle from '../android/variables.gradle?raw';
+import mark from '../tools/mark.mjs?raw';
+import foreground from '../android/app/src/main/res/drawable/ic_launcher_foreground.xml?raw';
+import monochrome from '../android/app/src/main/res/drawable/ic_launcher_monochrome.xml?raw';
 import { BOOK_TWO_SONGS, SONGS } from './core/songs';
 
 /** The words under one heading of the listing. */
@@ -40,5 +43,26 @@ describe('the store forms', () => {
 describe('the privacy page', () => {
   it('loads nothing and runs nothing', () => {
     expect(privacy).not.toMatch(/<script|<img|<iframe|<link|@import|url\(/i);
+  });
+});
+
+describe('the mark', () => {
+  const pieces = [...mark.matchAll(/fill: '(#\w+)'.* d: '([^']+)'/g)].map((m) => ({ fill: m[1]!, d: m[2]! }));
+
+  it('is the same drawing on Android as everywhere else', () => {
+    expect(pieces.length).toBeGreaterThan(6);
+    for (const { fill, d } of pieces) {
+      expect(foreground).toContain(`android:fillColor="${fill}" android:pathData="${d}"`);
+      expect(monochrome).toContain(`android:pathData="${d}"`);
+    }
+  });
+
+  it('survives being cut to a circle', () => {
+    for (const { d } of pieces) {
+      // Where each stroke ends; the points that only bend a curve may stand outside.
+      for (const [, x, y] of d.matchAll(/([\d.]+) ([\d.]+)(?= ?[LCZ])/g)) {
+        expect(Math.hypot(Number(x) - 54, Number(y) - 54), d).toBeLessThan(33);
+      }
+    }
   });
 });

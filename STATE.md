@@ -1,15 +1,14 @@
 # STATE
 
-Run counter: **456**. Next first-time-player review: run **464**.
+Run counter: **457**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks): what is true now. When it fills up, move the
-oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-455 are there;
+Under 15 KB (a test checks): what is true now. When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-456 are there;
 search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1903 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1905 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -19,7 +18,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Next
 
-Run 457: M19, the store pictures. Then M27 or M30. M12 needs question 1 below.
+Run 458: M30, the sideways staff (rotate away from store; then M27). M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -149,9 +148,7 @@ Later, not yet:
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
-- Seeded days are shared: add no random draw to a day's sequence, or
-  everyone's meetings move.
-
+- Seeded days are shared: a new random draw in a day's sequence moves everyone's meetings.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
@@ -218,6 +215,8 @@ Later, not yet:
   Run `keepsake.mjs` (70 s).
 
 **The app**
+- Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, draw the
+  store pictures again (`store-shots.mjs`, a set at a time).
 - Two builds: `npm run build` (web, `dist`) and `npm run build:app` (phone,
   `dist-app`, relative paths, no service worker). `IS_APP` tells them apart.
 - The Capacitor CLI needs Node 24: `npm i node@24` in a scratch folder, its bin first on
@@ -238,18 +237,16 @@ Later, not yet:
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
-- To play it: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`,
-  `VIEWPORT=390x844`). Then look at the pictures.
+- To play it: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look.
 - Pin the day and check several (`DAYS=6`).
-- Headless Chromium draws in software: trust draw and triangle counts, not
-  frame times, and never run two browser checks at once.
-- A pull request must be up to date with main to merge. Auto-merge is set by a
-  workflow; confirm the merge and the deploy.
+- Headless Chromium draws in software: trust draw counts, not frame times. One browser
+  check at a time.
+- A pull request must be up to date with main. A workflow sets auto-merge; confirm it and
+  the deploy.
 
 ## Recent runs
 
-**Run 456** (2026-12-25, area: onboarding). **M29: a first fire a child can read.** Tonight's
-page leads with drawings: a row of fires ending in the festival's tent, with tonight's catching
-light; the gift or instrument; tomorrow's lands. A first fire was 45 words and is under 35. No
-purse until the first coin. **Also:** fixed three stale
-checks (`day-two`, `big-text`, `word-contrast`).
+**Run 457** (2026-12-25, area: store). **M19: the store pictures.** A new mark, the bard's hat
+with a note for a feather (`tools/mark.mjs`), on every icon and both opening screens. 27
+screenshots and Play's banner from the real game are in `docs/store/pictures`. Not seen: the
+new icon and opening screens on any phone.
