@@ -203,6 +203,12 @@ export interface PainterlyOptions {
   receiveShadow?: boolean;
   /** How dark a shadowed surface goes, 0..1. Cosy games do not use black. */
   shadowDepth?: number;
+  /**
+   * Light thrown back up at the side the camera sees, 0 for none (M39, run 469).
+   * For people met on the road: they face the bard, the camera stands behind him,
+   * and all afternoon the sun is behind them, so their faces were in full shade.
+   */
+  fill?: number;
   /** Softening applied to the light bands. 0 = hard cel edges. */
   bandSoftness?: number;
   side?: Side;
@@ -983,6 +989,12 @@ const FRAGMENT = /* glsl */ `
  * with the chroma gain in shadows.
  */
 #define SHADOW_GAIN_CAP 0.55
+/**
+ * The two halves of a figure's fill (M39, run 469): sunlight thrown back up off
+ * the ground, and what is left when there is no sun to throw.
+ */
+#define FILL_OF_SUN 0.30
+#define FILL_AT_NIGHT 0.06
 /*
  * How far the haze is pushed away from its own grey axis before it is mixed
  * into the picture — and the reason STATE.md item 10 survived the fix that
@@ -1330,6 +1342,7 @@ uniform float uRimPower;
 uniform float uBaseShade;
 uniform float uBaseShadeHeight;
 uniform float uShadowDepth;
+uniform float uFill;
 uniform float uBandSoftness;
 uniform float uExposure;
 uniform float uOpacity;
@@ -2260,6 +2273,19 @@ void main() {
   color += rimColor * (0.35 + albedo * 0.65) * fresnel * uRim
     * (0.3 + 0.7 * sunWrap) * (1.0 + lowSun * RIM_LOW_SUN);
 
+  // --- fill --------------------------------------------------------------
+  // What a painter calls the reflector: see PainterlyOptions.fill. Only where
+  // the sun does not reach and only toward the camera, so a lit figure is
+  // untouched and a shaded one keeps its sides darker than its front. Nearly
+  // white, because the shade it lands in is the sky's blue-green and skin lit
+  // by that alone is not skin.
+  if (uFill > 0.0) {
+    vec3 fillHue = mix(vec3(1.0), warmKey, 0.35);
+    float toCamera = clamp(dot(Ng, V), 0.0, 1.0);
+    float level = dot(uSunColor, LUMA_W) * FILL_OF_SUN + FILL_AT_NIGHT;
+    color += albedo * fillHue * uFill * level * toCamera * (1.0 - sunAmount);
+  }
+
   // --- specular ----------------------------------------------------------
   // abs: leaves and blades are double sided and share one normal.
   float ndv = max(abs(dot(N, V)), 0.03);
@@ -2567,6 +2593,7 @@ export function createPainterlyMaterial(
     groundTones = 0,
     receiveShadow = true,
     shadowDepth = 0.35,
+    fill = 0,
     bandSoftness = 0.07,
     side = FrontSide,
     alphaTest = 0,
@@ -2626,6 +2653,7 @@ export function createPainterlyMaterial(
         uBaseShadeHeight: { value: baseShadeHeight },
         uFogScale: { value: fogScale },
         uShadowDepth: { value: shadowDepth },
+        uFill: { value: fill },
         uBandSoftness: { value: bandSoftness },
         uOpacity: { value: 1 },
         uRoughness: { value: matter.roughness },

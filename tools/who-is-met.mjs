@@ -2,8 +2,10 @@
 //
 // Stands each meeting that has a figure (ONLY=id,id for some) in the real shot
 // at VIEWPORT (default 360x740), and fails if anybody stood is out of the
-// frame. DAY=0..1 sets the hour, else the middle of the meeting's own. SHOTS=dir
-// writes met-<id>.png. About 60 s. Needs `vite preview` on 4173.
+// frame, or if a face cannot be read: cheek against eyes under MIN_FACE (1.6,
+// WCAG's ratio), or a cheek darker than MIN_CHEEK. HOURS=0.6,0.95 sets the hours,
+// else the middle of the meeting's own. SHOTS=dir writes met-<id>[-<hour>].png.
+// About 40 s an hour for everybody. Needs `vite preview` on 4173.
 import { build } from "esbuild";
 import { launch, BASE_URL } from "./browser.mjs";
 
@@ -20,11 +22,47 @@ const { ENCOUNTERS, meetingFigureFor } = await import(
 const [width, height] = (process.env.VIEWPORT ?? "360x740").split("x").map(Number);
 const ONLY = process.env.ONLY?.split(",");
 const SHOTS = process.env.SHOTS;
+const HOURS = process.env.HOURS?.split(",").map(Number);
+const MIN_FACE = Number(process.env.MIN_FACE ?? 1.6);
+const MIN_CHEEK = Number(process.env.MIN_CHEEK ?? 0.03);
 let failed = false;
+
+/** Each face in the frame as drawn: how light its cheek is, and that against its eyes. */
+function readFaces() {
+  const { app, stage: st } = window.bard;
+  const el = app.renderer.domElement;
+  app.renderFrame(st.scene, st.camera);
+  const c = document.createElement("canvas");
+  c.width = el.width;
+  c.height = el.height;
+  const g = c.getContext("2d");
+  g.drawImage(el, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lum = (v) => {
+    const p = v.clone().project(st.camera);
+    const i = (Math.floor(((1 - p.y) / 2) * c.height) * c.width + Math.floor(((p.x + 1) / 2) * c.width)) * 4;
+    return 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
+  };
+  return st.shown.map((person) => {
+    const at = (name) => {
+      const found = [];
+      person.group.traverse((o) => o.name === name && found.push(o.getWorldPosition(o.position.clone())));
+      return found;
+    };
+    const eyes = at("eye");
+    const [mouth] = at("mouth");
+    if (!mouth) return null;
+    // Halfway down from each eye to the mouth's height, straight below the eye.
+    const cheek = eyes.reduce((sum, e) => sum + lum(e.clone().setY((e.y + mouth.y) / 2)), 0) / eyes.length;
+    const eye = eyes.reduce((sum, e) => sum + lum(e), 0) / eyes.length;
+    return { cheek, ratio: (cheek + 0.05) / (eye + 0.05) };
+  }).filter(Boolean);
+}
 
 const browser = await launch();
 try {
-  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => {
     failed = true;
@@ -35,6 +73,7 @@ try {
   for (const def of ENCOUNTERS.filter(meetingFigureFor)) {
     if (ONLY && !ONLY.includes(def.id)) continue;
     const [open, close] = def.window ?? [0.3, 0.5];
+    for (const hour of HOURS ?? [(open + close) / 2]) {
     const r = await page.evaluate(
       async ({ def, day }) => {
         const st = window.bard.stage;
@@ -52,7 +91,7 @@ try {
         st.holdSec = 600;
         return st.shown.length || Boolean(st.creatureDrift);
       },
-      { def, day: Number(process.env.DAY ?? (open + close) / 2) },
+      { def, day: hour },
     );
     // The settled shot, reached in one cut; then game time, not wall time.
     await page.evaluate(() => {
@@ -72,12 +111,15 @@ try {
         return [(v.x + 1) / 2, (1 - v.y) / 2, v.z];
       });
     });
-    const ok = r && at.length > 0 && at.every(([x, y, z]) => z < 1 && x > 0.05 && x < 0.95 && y > 0 && y < 0.8);
+    const faces = await page.evaluate(readFaces);
+    const read = faces.every((f) => f.ratio >= MIN_FACE && f.cheek >= MIN_CHEEK);
+    const ok = read && r && at.length > 0 && at.every(([x, y, z]) => z < 1 && x > 0.05 && x < 0.95 && y > 0 && y < 0.8);
     if (!ok) failed = true;
-    console.log(`${ok ? "ok  " : "FAIL"} ${def.id.padEnd(18)} ${at.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("  ")}`);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/met-${def.id}.png` });
+    console.log(`${ok ? "ok  " : "FAIL"} ${def.id.padEnd(18)} ${at.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("  ")}  at ${hour.toFixed(2)}  ${faces.map((f) => `cheek ${f.cheek.toFixed(3)} (${f.ratio.toFixed(1)}:1)`).join("  ")}`);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/met-${def.id}${HOURS ? `-${hour}` : ""}.png` });
     await page.evaluate(() => window.bard.stage.resume());
     await page.waitForTimeout(150);
+    }
   }
 } finally {
   await browser.close();

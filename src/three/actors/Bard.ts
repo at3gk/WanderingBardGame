@@ -64,6 +64,13 @@ import type { Instrument } from '../../core/instruments';
  * goes on his back when nobody is playing.
  */
 export const HANDS_HOLD_SEC = 5.5;
+/**
+ * Light on the back the camera follows (`fill` in painterly.ts; M39, run 469).
+ * Without it the shaded half of a red cloak was drawn navy, and at mid-afternoon
+ * all of it.
+ */
+const BARD_FILL = 0.6;
+
 /** Seconds to bring it round, and to put it away again. Up fast: it answers a tap. */
 const HANDS_UP_SEC = 0.35;
 const HANDS_DOWN_SEC = 0.9;
@@ -2078,6 +2085,7 @@ export class Bard {
   }
 
   private track(material: ShaderMaterial): ShaderMaterial {
+    material.uniforms.uFill.value = BARD_FILL;
     this.materials.push(material);
     return material;
   }

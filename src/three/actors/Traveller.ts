@@ -42,6 +42,13 @@ function scaleHex(hex: number, k: number): number {
   return ch(16) | ch(8) | ch(0);
 }
 
+/**
+ * Light on the side the camera sees (`fill` in painterly.ts; M39, run 469). The
+ * face gets more than the clothes: it is what says somebody is there.
+ */
+const FACE_FILL = 1.3;
+const PERSON_FILL = 0.8;
+
 export type TravellerKind = 'walker' | 'elder' | 'child' | 'pedlar';
 
 /** The four kinds, in the order a seeded pick walks them. */
@@ -356,6 +363,7 @@ export class Traveller {
         // The same lifted shadow floor the bard's head uses. These figures
         // are small in frame and a crushed-black one is a hole, not a person.
         shadowDepth,
+        fill: surface === 'skin' ? FACE_FILL : PERSON_FILL,
       });
       this.materials.push(material);
       return material;
@@ -449,6 +457,8 @@ export class Traveller {
       );
       const mouth = add(faceMarkGeometry(0.032, 0.011, 0.012), gaze, 0, 0.751, 0.126);
       this.headPivot.add(head, face, mouth, ...eyes);
+      mouth.name = 'mouth';
+      for (const eye of eyes) eye.name = 'eye';
       if (!hooded) {
         this.headPivot.add(
           add(boxPart(0.2, 0.1, 0.2, 0.8), crown, 0, 0.83, 0),
@@ -723,6 +733,8 @@ export class Traveller {
       );
       this.headPivot.position.y = shoulder + 0.06 * tall;
       this.headPivot.add(head, nose, mouth, ...eyes);
+      mouth.name = 'mouth';
+      for (const eye of eyes) eye.name = 'eye';
       if (look.head === 'scarf') {
         // Over the top, down both cheeks and tied behind: cloth all round the face.
         const scarf = add(boxPart(headSize * 1.16, headSize * 0.42, headSize * 1.1, 0.8), crown, 0, headSize * 0.8, -0.012);
