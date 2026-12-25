@@ -31,6 +31,7 @@ final class BardSmoke: XCTestCase {
         XCTAssertEqual(page["parts"] as? String, "", "the shell offers all four parts")
         XCTAssertEqual(page["size"] as? String, page["screen"] as? String, "the road fills the screen")
         try picture("ios-first")
+        print("opening, ms: \(try ask(Self.marks) ?? "")")
 
         _ = try ask("""
         (() => { window.__taps = 0; window.__ticks = 0; addEventListener('pointerdown', () => window.__taps++, true);
@@ -107,7 +108,7 @@ final class BardSmoke: XCTestCase {
             try until("the game to hear it is safe", 20) { try ask("window.__kept === true") as? Bool == true }
         }
         _ = try ask("(() => { bard.stage.pressPostcard(); })()")
-        let sheet = app.otherElements["ActivityListView"].firstMatch
+        let sheet = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Save Image'")).firstMatch
         XCTAssertTrue(sheet.waitForExistence(timeout: 30), "a postcard: the share sheet opens")
         Thread.sleep(forTimeInterval: 2)
         try picture("ios-share")
@@ -140,8 +141,12 @@ final class BardSmoke: XCTestCase {
         try ready()
     }
 
+    private static let marks = "performance.getEntriesByType('mark').filter((m) => /boot:(main|stage|warm|frame.-draw)/.test(m.name)).map((m) => m.name.slice(5) + ' ' + Math.round(m.startTime)).join(', ')"
+
+    /// Four frames drawn: on a simulator the first is still on its way to the glass
+    /// when the game thinks it is done.
     private func ready() throws {
-        try until("the road", 120) { try ask("window.bard?.app.renderer.info.render.frame > 2") as? Bool == true }
+        try until("the road", 120) { try ask("performance.getEntriesByName('boot:frame4-draw').length > 0") as? Bool == true }
     }
 
     private func tapRoad() {
