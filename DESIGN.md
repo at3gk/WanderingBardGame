@@ -1774,3 +1774,5 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-24 (run 448) — The road answers: a line of the walk's tune played to its end
   sends a few birds up from the grass ahead, and one calls back the last note. It says
   nothing about a line that was not played, and shows no count. NOTHING CUT.
+- 2026-12-25 (run 453) — The store listing says "designed to teach", never "teaches",
+  and a test holds it to that. The privacy policy is a page of the web demo. NOTHING CUT.

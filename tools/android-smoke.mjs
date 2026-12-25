@@ -237,7 +237,8 @@ for (let i = 0; i < 6; i++) {
   shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.75)}`);
   await sleep(600);
 }
-check((await app.run('window.__taps')) === 6, 'six taps on the glass reach the game');
+const touches = await app.run('window.__taps');
+check(touches === 6, `six taps on the glass reach the game as six (${touches})`);
 {
   const { ticks, hits } = await app.run('({ ticks: window.__ticks, hits: bard.stage.performance?.hits ?? 0 })');
   check(ticks > 0 && ticks === hits, `one tick for each note hit (${ticks} for ${hits})`);

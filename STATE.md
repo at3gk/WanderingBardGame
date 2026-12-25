@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **451**. Next first-time-player review: run **454**.
+Run counter: **453**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-450 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-451 is there;
 search it. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1880 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1885 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -20,7 +20,7 @@ handoff" mean that log.
 
 ## Next
 
-M18 (the iOS shell). The rest of M12 needs question 1 below.
+M18 is run 452's (PR #572): see that it merged. Then M19. M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -33,13 +33,11 @@ that change what gets built next:
 3. Take a call, lock the phone, pull the headphones out: is it silent while you
    are away, and does the tune come back when you tap? (run 430)
 
-Answer them on the test app: open the address above on an Android phone.
-
 ## Blocked on human
 
 Later, not yet:
-- A Google Play developer account, an Apple developer account, the price, and
-  pressing submit. (M18-M20)
+- A Google Play developer account, an Apple one, a contact email, the price, and submit.
+  Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M18-M20)
 
 Whenever convenient:
 - Close two leftover pull requests, #446 and #409: done or no longer wanted.
@@ -246,14 +244,13 @@ Whenever convenient:
 - Headless Chromium draws in software: trust draw and triangle counts, not
   frame times, and never run two browser checks at once. Unit tests and the
   build can run alongside each other.
-- If `tsc` fails, preview keeps serving the old `dist`.
 - A pull request must be up to date with main to merge. Auto-merge is set by a
   workflow; confirm the merge and the deploy.
 
 ## Recent runs
 
-**Run 451** (2026-12-25, area: first minutes, second in a row). **M17 done.** With "remove
-animations" on, the camera cuts to each stop; it used to swing (112 degrees at camp). A
-screen reader can name and press all but the practice staves' lines and spaces.
-*Decided:* no mirrored layout for a left thumb (DESIGN changelog).
-*Not known:* TalkBack or VoiceOver in a real hand.
+**Run 453** (2026-12-25, areas: tap feel, then store). **One touch could count as two** since
+run 451: if the phone stalled a second after a tap, the finger's own late click passed for a
+screen reader's. Most likely also why the Android check failed on main and run 451 never
+reached the download page. **M19, the words:** `docs/store/` and a privacy page on the web
+demo. *Decided:* questions go to the public issues page; no email is published.

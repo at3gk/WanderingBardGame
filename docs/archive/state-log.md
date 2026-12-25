@@ -8,6 +8,12 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 451** (2026-12-25, area: first minutes, second in a row). **M17 done.** With "remove
+animations" on, the camera cuts to each stop; it used to swing (112 degrees at camp). A
+screen reader can name and press all but the practice staves' lines and spaces.
+*Decided:* no mirrored layout for a left thumb (DESIGN changelog).
+*Not known:* TalkBack or VoiceOver in a real hand.
+
 **Run 450** (2026-12-24, area: first minutes). **M17: words you can see at noon.** By day
 the road's words stood at 2.3 to 1 against the sky (4.5 is the floor) and the purse at 1.3
 (3 is). Now one soft shade fits the words, darker under a brighter sky; the worst hour
