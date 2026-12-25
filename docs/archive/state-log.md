@@ -1,4 +1,4 @@
-# STATE log, runs 1-468 (archive)
+# STATE log, runs 1-469 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 469** (2026-12-25, area: art and sound). **Faces you can see against the sun** (M39). People met and
+the bard get light on the side the camera sees; his red cloak had been navy in the shade.
 
 **Run 468** (2026-12-25, area: first minutes). **You see the busk coming** (M36). The first listener waits
 on the road and waves; they used to appear as he stopped. *Also:* the crowd, which vanished, waves him off.

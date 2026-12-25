@@ -982,6 +982,12 @@ crowd stay when he leaves (M36, run 468)? `DAYS=2`, `FROM=n`, `SHOTS=dir`. About
 Plays a share of a busk's notes (`SHARE`, default 0.35, a beginner) and checks that one person is
 there at the start, more come, nobody leaves, and all are in place for the clapping. About 45 s.
 
+## `busk-faces.mjs`
+
+Can every face in a busk's crowd be seen (M40, run 470)? Stands all four listeners in every order on
+the slot table and casts rays from the camera to each face, on six screens. Reads
+the slots from the source, so a new table needs no build. About 40 s; `ONLY=360x740`, `SHOTS=dir`.
+
 ## `busk-frame.mjs`
 
 Run 417's check for task 335: is the crowd in the picture when the bard
