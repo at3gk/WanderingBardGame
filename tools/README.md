@@ -999,6 +999,12 @@ app is killed. `node tools/android-smoke.mjs <apk>` with `adb` on the path
 the log. `COLD_STARTS=6` repeats the first launch on a wiped app; a lost
 connection reports whether the app died and what the phone logged. Says nothing about speed, heat, sound or feel.
 
+## The iPhone app
+
+Not a script here: `ios/App/Smoke/BardSmoke.swift`, run by `ios.yml` on a simulator (run
+452). The same questions as `android-smoke.mjs`, with real taps, plus: do the saves survive
+a cleared page, do the save screen and share sheet open. Its pictures are in the job log.
+
 ## `calm.mjs`
 
 Less motion, and a screen reader (run 451). Adds up how far the camera turns on arriving at

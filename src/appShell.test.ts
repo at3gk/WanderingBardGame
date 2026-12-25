@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import config from '../capacitor.config.json';
 import gradle from '../android/app/build.gradle?raw';
+import xcode from '../ios/App/App.xcodeproj/project.pbxproj?raw';
+import iosShell from '../ios/App/App/BardViewController.swift?raw';
+import androidShell from '../android/app/src/main/java/io/github/at3gk/wanderingbard/MainActivity.java?raw';
+import plist from '../ios/App/App/Info.plist?raw';
 import manifest from '../android/app/src/main/AndroidManifest.xml?raw';
 
 describe('the Android shell', () => {
@@ -15,5 +19,24 @@ describe('the Android shell', () => {
 
   it('asks for no permissions', () => {
     expect(manifest).not.toContain('<uses-permission');
+  });
+});
+
+describe('the iPhone shell', () => {
+  it('has the same app id', () => {
+    const ids = [...xcode.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([\w.]+);/g)].map((m) => m[1]);
+    expect(ids.filter((id) => id === config.appId)).toHaveLength(2);
+    expect(ids.every((id) => id === config.appId || id === `${config.appId}.smoke`)).toBe(true);
+  });
+
+  it('gives the game every part the Android shell gives it', () => {
+    const parts = [...androidShell.matchAll(/addJavascriptInterface\(.*"(\w+)"\)/g)].map((m) => m[1]);
+    expect(parts.length).toBeGreaterThanOrEqual(4);
+    for (const part of parts) expect(iosShell).toContain(`window.${part} = {`);
+  });
+
+  it('asks for nothing but a place for a postcard, and only when one is saved', () => {
+    const asked = [...plist.matchAll(/NS\w+UsageDescription/g)].map((m) => m[0]);
+    expect(asked).toEqual(['NSPhotoLibraryAddUsageDescription']);
   });
 });

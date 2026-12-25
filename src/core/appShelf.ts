@@ -4,8 +4,9 @@
  * A web view writes `localStorage` to disk when it gets round to it, and less
  * often the longer a session runs. Killed before then, the walk goes back to
  * wherever it last did: on the emulator, two seconds after leaving, that cost
- * six metres. The Android shell (`MainActivity.java`) offers a shelf that is
- * written at once, so every save is copied there.
+ * six metres. The app (`MainActivity.java`, `BardViewController.swift`) offers a
+ * shelf that is written at once, so every save is copied there. On an iPhone it
+ * is also what is left if iOS clears the page's own storage.
  *
  * Both copies carry the same stamp. At the next start, a different stamp means
  * `localStorage` missed the last copy, and the shelf's is put back. The same

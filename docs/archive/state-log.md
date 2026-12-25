@@ -1,4 +1,4 @@
-# STATE log, runs 1-450 (archive)
+# STATE log, runs 1-452 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,12 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 452** (2026-12-25, area: store). **M18: an iPhone app.** Same game, same four shell parts
+as Android, built unsigned in Actions and played on a simulator, which is also the first
+time the game is checked in Safari's engine. *Decided:* plain plum launch screen until M19;
+sound plays with the ringer off, as on the web (`audioSession.ts`).
+*Not known:* everything a simulator can't say: speed, sound, the tick, a call, VoiceOver.
 
 **Run 451** (2026-12-25, area: first minutes, second in a row). **M17 done.** With "remove
 animations" on, the camera cuts to each stop; it used to swing (112 degrees at camp). A

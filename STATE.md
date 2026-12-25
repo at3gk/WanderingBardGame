@@ -4,23 +4,24 @@ Run counter: **453**. Next first-time-player review: run **454**.
 
 Keep this file under 15 KB (a test checks). It holds what is true now and the
 last few runs, newest first. When it fills up, move the oldest run entry to
-the top of `docs/archive/state-log.md`. Everything from runs 1-451 is there;
+the top of `docs/archive/state-log.md`. Everything from runs 1-452 is there;
 search it. Code comments that say "STATE.md's run-N
 handoff" mean that log.
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1885 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1888 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   It has only ever run on an emulator.
+- There is an iPhone app (run 452), run only on a simulator. A phone needs it signed.
 
 ## Next
 
-M18 is run 452's (PR #572): see that it merged. Then M19. M12 needs question 1 below.
+Run 454 is the first-time review. After it not store again: 452 and 453 were. M12 needs question 1 below.
 
 ## Needs human playtest
 
@@ -37,7 +38,7 @@ that change what gets built next:
 
 Later, not yet:
 - A Google Play developer account, an Apple one, a contact email, the price, and submit.
-  Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M18-M20)
+  Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
 
 Whenever convenient:
 - Close two leftover pull requests, #446 and #409: done or no longer wanted.
@@ -61,7 +62,7 @@ Whenever convenient:
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
-  The game does not step on a skipped refresh. Run `frame-pace.mjs` (10 s).
+  Run `frame-pace.mjs` (10 s).
 - `Auto` starts on Low for the cheapest chips by name, and at the next opening
   after 40 s under 24 fps (`wb.quality.struggled.v1`). Slow tools can set that
   too: a reused browser profile may come back on Low.
@@ -91,7 +92,7 @@ Whenever convenient:
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
-- Backing parts follow the tune's key. Before run 336 one droned C under C#s.
+- Backing parts follow the tune's key.
 
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
@@ -156,7 +157,7 @@ Whenever convenient:
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
 - Every font size goes through `type(px)` in `ui/textScale.ts` (run 443): the phone's
   own setting, 1 to 1.5. The shell turns the web view's zoom off and passes the
-  number (`BardText`; iOS needs its own, M18). A box that holds words must grow by
+  number (`BardText`). A box that holds words must grow by
   `HudChrome.text`. Run `big-text.mjs` (20 s a size); `TEXT=1.5` works on any tool.
 
 **Coming back** (run 438)
@@ -183,8 +184,8 @@ Whenever convenient:
 - The practice staff's buttons (run 442) are placed by `practiceLayout`, which tests
   hold to 48 px, the lower half and clear of every place. Three beside "Back" is
   what a 360 px row holds. Its backdrop is solid. Run `practice.mjs` (35 s).
-- The tick on a hit is `core/touchTick.ts`; the shell provides `BardTouch`. iOS
-  needs its own (M18). A browser has none, on purpose.
+- The tick on a hit is `core/touchTick.ts`; the shell provides `BardTouch`.
+  A browser has none, on purpose.
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
@@ -206,12 +207,11 @@ Whenever convenient:
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that and its
   stops into minutes; change the length, the stops or `WALK_SPEED` and it
   answers. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
-- Tools' posed `s` values were scaled by 0.43 to fit. `frame-quality.mjs` is
-  pinned to 2026-10-09, whose road is river, forest, village in that order.
+- `frame-quality.mjs` is pinned to 2026-10-09: river, forest, village.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away unless it is on the home
-  screen. iOS needs its own `BardShelf` (M18).
+  screen. The iPhone app has its own shelf.
 - A file goes out through `core/phoneFiles.ts` (run 449), never a download link. A new
   save key belongs in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
   Run `keepsake.mjs` (70 s).
@@ -219,14 +219,15 @@ Whenever convenient:
 **The app**
 - Two builds: `npm run build` (web, `dist`) and `npm run build:app` (phone,
   `dist-app`, relative paths, no service worker). `IS_APP` tells them apart.
-- The Capacitor CLI needs Node 24 and this container has 22; the Android SDK
-  is blocked here too. `android.yml` in Actions is the only place the app is
-  built or run. Its job log holds the screenshot as base64 (SHOT-BEGIN).
-- `android.yml` is not a required check, and auto-merge does not wait for it.
-  Open app changes as a draft PR and mark it ready when that job is green.
+- The Capacitor CLI needs Node 24: `npm i node@24` in a scratch folder, its bin first on
+  PATH. The apps are built and run only in Actions (`android.yml`, `ios.yml`); the job
+  logs hold screenshots as base64 (SHOT-BEGIN). Neither is a required check, so open app
+  changes as a draft PR and mark it ready when both are green.
+- The two shells are twins (`MainActivity.java`, `BardViewController.swift`): a new part goes
+  in both, and a test says so. A page on iOS can't wait for the app's answer, so what it
+  asks for is written into it before it starts (`offer`). Checks: `ios/App/Smoke`.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
-- In the emulator check, "the app died" or "started again" is real.
 
 **Settled, don't reopen**
 - Song melodies need a source to check note by note, and must be public domain.
@@ -251,6 +252,5 @@ Whenever convenient:
 
 **Run 453** (2026-12-25, areas: tap feel, then store). **One touch could count as two** since
 run 451: if the phone stalled a second after a tap, the finger's own late click passed for a
-screen reader's. Most likely also why the Android check failed on main and run 451 never
-reached the download page. **M19, the words:** `docs/store/` and a privacy page on the web
+screen reader's. Likely why run 451 never reached the download page. **M19, the words:** `docs/store/` and a privacy page on the web
 demo. *Decided:* questions go to the public issues page; no email is published.

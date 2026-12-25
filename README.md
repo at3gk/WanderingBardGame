@@ -102,7 +102,7 @@ npm run dev      # local dev server with hot reload
 npm test         # Vitest — all core game logic is headless-tested
 npm run build    # type-check + production build (must stay green to deploy)
 npm run preview  # serve the production build locally
-npm run build:app  # the build the Android app packs (then: npx cap sync android, Node 24)
+npm run build:app  # the build the phone apps pack (then: npx cap sync android or ios, Node 24)
 ```
 
 Beyond the unit tests there is a headless harness in [`tools/`](./tools)

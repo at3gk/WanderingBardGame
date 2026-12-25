@@ -1,0 +1,17 @@
+App/build
+App/Pods
+App/output
+App/App/public
+DerivedData
+xcuserdata
+
+# Cordova plugins for Capacitor
+capacitor-cordova-ios-plugins
+
+# Generated Config files
+App/App/capacitor.config.json
+App/App/config.xml
+
+# Written by tools/make-icons.mjs, and the link by npx cap sync ios
+App/App/Assets.xcassets/AppIcon.appiconset/*.png
+App/CapApp-SPM/symlinks
