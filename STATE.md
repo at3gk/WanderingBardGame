@@ -2,7 +2,7 @@
 
 Run counter: **463**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks). Older runs: search `docs/archive/state-log.md`
+Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`
 ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
@@ -33,7 +33,7 @@ PLAYTEST.md has every open question (Round 8). These change what gets built next
 `docs/store/release.md` is the list, in order: play it on a phone, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
 - iPhone, later: the same file, "The iPhone" (Apple account, four secrets, one button).
-- Close old pull requests #446, #409.
+- Close old PRs #446, #409.
 
 ## Know before touching
 
@@ -105,7 +105,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
 - With no sound the tune runs on the game's clock (`tuneAnchorSec` is NaN), and
-  goes back by itself (`audio/soundWatch.ts`). Never ask `ctx.state` alone.
+  goes back by itself (`audio/soundWatch.ts`). Never trust `ctx.state` alone.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - A new full-screen thing must be closable from `RoadStage.back()`.
@@ -134,7 +134,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
-- Seeded days are shared: a new random draw moves everyone's meetings.
+- A new random draw moves everyone's meetings: seeded days are shared.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
@@ -219,7 +219,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Never change `android/app/debug.keystore` or the app id: phones would refuse
   the update and lose the walk.
 
-**Settled, don't reopen**
+**Settled**
 - Song melodies need a source to check note by note, and be public domain.
 
 ## In this container
@@ -227,7 +227,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
-- To play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look. Check several days (`DAYS=6`).
+- Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look. Check several days (`DAYS=6`).
 - Headless Chromium draws in software: trust draw counts, not frame times. One browser
   check at a time. `first-tap.mjs` can read 5.7 s here: compare with an old build first.
 - A pull request must be up to date with main. A workflow sets auto-merge; confirm it and
