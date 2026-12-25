@@ -2,7 +2,7 @@
 
 Run counter: **458**. Next first-time-player review: run **464**.
 
-Under 15 KB (a test checks): what is true now. When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-457 are there;
+Under 15 KB (a test checks). When full, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-457 are there;
 search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
@@ -35,7 +35,6 @@ PLAYTEST.md has every open question (Round 8). These change what gets built next
 Later, not yet:
 - Google Play and Apple developer accounts, a contact email, the price, and submit.
   Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
-
 - Any time: close two old pull requests, #446 and #409.
 
 ## Know before touching
