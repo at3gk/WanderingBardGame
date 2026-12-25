@@ -1,4 +1,4 @@
-# STATE log, runs 1-457 (archive)
+# STATE log, runs 1-458 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,11 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 458** (2026-12-25, area: tap feel). **M30: a staff you can read sideways.** Every screen now
+has the flat staff. On a wide one it lies along the foot with its clef: 385 px of run on a phone
+held sideways (was 62), 711 on a desktop (was 116), lines 17.5 px apart. The sound switch moved to
+the left corner there and the case stands on it. Banner and wide store pictures redrawn with it.
 
 **Run 457** (2026-12-25, area: store). **M19: the store pictures.** A new mark, the bard's hat
 with a note for a feather (`tools/mark.mjs`), on every icon and both opening screens. 27

@@ -42,7 +42,7 @@ reported to be exempt.
 | App Privacy | Data Not Collected |
 | Age rating | No to every content question |
 | Kids Category | Allowed: no ads, no analytics, no purchases, and no links out of the app. Choose the 6-8 band. |
-| Privacy policy | The address above, **and** a copy that is easy to find inside the app (guideline 5.1.1(i)). A link out would need a parental gate in the Kids Category, so the app must show the words itself. Not built yet: roadmap M27. |
+| Privacy policy | The address above, **and** a copy that is easy to find inside the app (guideline 5.1.1(i)). A link out would need a parental gate in the Kids Category, so the app shows the words itself: the last row of the songbook, "Privacy" (run 459). Addresses there are plain text. |
 
 ## Pictures
 

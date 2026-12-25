@@ -41,7 +41,9 @@ import {
   PAGE_MAX_WIDTH,
   tonightsPageBox,
 } from './hudLayout';
-import { menuHeading, MenuPage, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
+import privacyPage from '../../public/privacy.html?raw';
+import { passagesOf } from '../core/privacyWords';
+import { menuHeading, MenuPage, menuReading, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
 import { giftMark } from './giftMark';
 import { instrumentMark, landMarks, postcardMark } from './pageMarks';
 import { JournalSlot, type JournalChange } from './journalSlot';
@@ -170,6 +172,8 @@ function pageInk(dayFraction: number): string {
 /** The row that hands the tunes back to the road. */
 const WANDER_ROW_LABEL = 'Any tune, as we go';
 const BOOK_HEADING = 'Which tune shall we walk to?';
+/** The last row of the book, and the top of the page it opens (M27). */
+const PRIVACY_LABEL = 'Privacy';
 const CASE_HEADING = 'Which instrument shall we play?';
 /** The row that opens the MIDI file picker (task 177 piece 4's last slice). */
 const IMPORT_SONG_LABEL = 'Import a song ♪';
@@ -259,6 +263,8 @@ export class Hud {
   /** The solid page the case and the songbook are both read on (M11). */
   private readonly menuPage: MenuPage;
   private menu: 'case' | 'book' | null = null;
+  /** The privacy words, while the book is open at them. */
+  private privacy: HTMLElement | null = null;
   private menuCb: ((open: boolean) => void) | null = null;
   private readonly journalBox: HTMLDivElement;
   private readonly journalLine: HTMLParagraphElement;
@@ -1136,6 +1142,7 @@ export class Hud {
    */
   closeTop(): boolean {
     if (this.dismissSheet) this.dismissSheet();
+    else if (this.privacy) this.readPrivacy(false);
     else if (this.menu) this.closeMenu();
     else if (this.pageShown) this.hidePage();
     else return false;
@@ -1454,9 +1461,10 @@ export class Hud {
     const book = this.menu === 'book';
     this.menuPage.show(
       {
-        heading: book ? BOOK_HEADING : CASE_HEADING,
+        heading: this.privacy ? PRIVACY_LABEL : book ? BOOK_HEADING : CASE_HEADING,
         side: book ? 'right' : 'left',
         rows: book ? this.bookMenu() : this.caseMenu(),
+        ...(this.privacy && { reading: { words: this.privacy, back: () => this.readPrivacy(false) } }),
       },
       this.chrome,
       fresh,
@@ -1468,6 +1476,7 @@ export class Hud {
     const already = this.menu !== null;
     this.putSignAway();
     this.menu = which;
+    this.privacy = null;
     this.letGoAsk = null;
     this.drawMenu(true);
     this.showMenuState();
@@ -1479,6 +1488,7 @@ export class Hud {
     const corner = this.menu === 'book' ? this.songBox : this.instrumentBox;
     const hadFocus = this.menuPage.hasFocus;
     this.menu = null;
+    this.privacy = null;
     // A question left open when the book folds is a keep.
     this.letGoAsk = null;
     this.menuPage.hide();
@@ -1548,7 +1558,18 @@ export class Hud {
       this.pinnedSongId !== null && this.freePlayLabel === PRACTISE_LABEL,
     );
     for (const setup of this.setupDoors()) rows.push(door(setup.label, setup.open)!);
+    const privacy = menuRow(PRIVACY_LABEL, { soft: true });
+    onPress(privacy, () => this.readPrivacy(true));
+    rows.push(privacy);
     return rows;
+  }
+
+  /** Open the book at the privacy words, or turn back to the page that led there. */
+  private readPrivacy(open: boolean): void {
+    const hadFocus = this.menuPage.hasFocus;
+    this.privacy = open ? menuReading(passagesOf(privacyPage)) : null;
+    this.drawMenu();
+    if (hadFocus) this.menuPage.focusFirst();
   }
 
   private takeSong(id: string | null): void {

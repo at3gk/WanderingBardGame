@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 459) — **the privacy policy can be read in the game**, from the last row of
+  the songbook. Apple asks for it inside the app, and a children's game may not link out, so
+  addresses are written as plain text. It is the web page's own words, never a second copy.
+  Rejected: a corner mark or a settings screen for it (the bottom row takes nothing more).
+
 - 2026-12-25 (run 458) — **one staff on every screen.** CUT: the lane that ran up the road on
   wide screens. Held sideways, a phone gave it 62 px of run with bent lines; a desktop gave it
   116. It was a handsome idea that could not be read, and reading is the point. The flat staff

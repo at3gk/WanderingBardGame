@@ -758,7 +758,8 @@ as usual. Exits 1 on a failure. About 45 s.
 M11's check of the songbook and the instrument case. Every row is 48 px, in 17 px
 type and not cut off; the page stays up, and nothing goes by behind it; a tap on
 the road, the corner and Close each put it away; a tune taken there opens with
-its first note waiting; letting a tune go still asks first. `VIEWPORT=390x844`,
+its first note waiting; letting a tune go still asks first; the privacy words are its last row, scroll, end
+and lead back. `VIEWPORT=390x844`,
 `SHOTS=1` as usual. Exits 1 on a failure. About 40 s.
 
 ## `practice.mjs`
