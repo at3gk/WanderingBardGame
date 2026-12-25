@@ -13,12 +13,12 @@ search it ("STATE.md's run-N handoff" in code means that log).
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  It has only ever run on an emulator. Look at its picture in the log, not only the ticks.
+  Only ever run on an emulator. Look at the picture in its log, not only the ticks.
 - There is an iPhone app (run 452), run only on a simulator. A phone needs it signed.
 
 ## Next
 
-Run 461: M31, pages a child can read on a tablet; then M20. M12 needs question 1 below.
+Run 461: see that the iPhone check of run 460 passed (GitHub had no Mac free). Then M31, then M20.
 
 ## Needs human playtest
 
@@ -89,7 +89,6 @@ Later, not yet:
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - Backing parts follow the tune's key.
-
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
   Calling `pose` switches waiting off. A tool that taps by its own clock must
@@ -242,6 +241,5 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 460** (2026-12-25, area: performance). **The Android app draws the bard, trees and grass.** It had never
-drawn the plants, nor the bard since run 432: its driver silently draws nothing for a shader holding a constant
-array. The surface table is branches now. **M32** too: the old lane is out, 1,400 lines.
+**Run 460** (2026-12-25, area: performance). **The Android app draws the bard, trees and grass.** It had drawn no
+plants ever, and no bard since run 432: its driver draws nothing for a shader holding a constant array. **M32** too: the old lane is out, 1,400 lines.
