@@ -14,7 +14,7 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Next
 
-Run 467: M38 (art and sound), then M36. M12 waits for a phone.
+Run 467: M38, then M36. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -42,8 +42,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- If a phone struggles, lower `renderScale` and `detailReachM` in
-  `POST_BY_TIER` first. Never change quality in the middle of a session.
+- If a phone struggles, lower `renderScale` and `detailReachM` (`POST_BY_TIER`) first, never
+  mid-session.
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -83,8 +83,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Calling `pose` switches waiting off. A tool that taps by its own clock must
   tap a waiting note late, or call `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
-  the first note crosses the whole paper. After a meeting or a view the staff comes 1.4 s later, once the
-  camera is up. Run `staff-return.mjs` (45 s).
+  the first note crosses the whole paper. After a meeting or view the camera goes first. Run `staff-return.mjs` (45 s).
 - Blooms and sparks run on `SongNotes.fxMs`, not the tune clock, which can stop.
 
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
