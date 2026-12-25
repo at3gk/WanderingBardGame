@@ -18,7 +18,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Next
 
-Run 462: M20, the release candidate. The iPhone check was last green at run 458: GitHub had no Mac free since.
+Run 462: M20, the release candidate.
 
 ## Needs human playtest
 
