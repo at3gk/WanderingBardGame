@@ -4,13 +4,12 @@ Run counter: **455**. Next first-time-player review: run **464**.
 
 Under 15 KB (a test checks): what is true now and the last run or two. When it
 fills up, move the oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-454 are there;
-search it. Code comments that say "STATE.md's run-N
-handoff" mean that log.
+search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1898 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1901 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -38,8 +37,7 @@ Later, not yet:
 - A Google Play developer account, an Apple one, a contact email, the price, and submit.
   Play then wants 12 testers for 14 days: `docs/store/forms.md`. (M19-M20)
 
-Whenever convenient:
-- Close two old pull requests: #446, #409.
+- Whenever convenient: close two old pull requests, #446 and #409.
 
 ## Know before touching
 
@@ -90,6 +88,8 @@ Whenever convenient:
 - The staff grows up from its foot (`laneLiftM`), so low notes clear the lute.
 
 **Timing and audio**
+- One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late. `presses:` in
+  the iPhone log lists them.
 - Every note played calls `Bard.pluck`: one stroke, and it keeps the instrument in his
   hands on the walk for `HANDS_HOLD_SEC`.
 - Taps are judged where the finger landed and against what the ear hears
@@ -249,8 +249,6 @@ Whenever convenient:
 
 ## Recent runs
 
-**Run 455** (2026-12-25, area: learning). **M28: a treble clef**, on the walk's staff, the
-fire's and the practice one, curled round the G line. The barline moved from 25 to 29 per
-cent across on a phone (37 to 44 with a key signature); a note is still seen 1.56 s ahead.
-*Decided:* stretched tall on the finger staves; no words explain it. *Not done:* the
-sideways and desktop lane (M30).
+**Run 455** (2026-12-25, area: learning). **M28: a treble clef** on all three staves. A note is still seen 1.56 s ahead.
+*Not done:* the sideways and desktop lane (M30). **Also:** a phone stalled for over a second
+could still count one touch twice (iPhone check, runs 454-455). Fixed.

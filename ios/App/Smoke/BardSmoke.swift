@@ -35,6 +35,9 @@ final class BardSmoke: XCTestCase {
 
         _ = try ask("""
         (() => { window.__taps = 0; window.__ticks = 0; addEventListener('pointerdown', () => window.__taps++, true);
+          window.__presses = [];
+          for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) addEventListener(type, (e) =>
+            window.__presses.push([type, e.pointerId, Math.round(e.timeStamp), Math.round(performance.now()), e.isTrusted ? '' : 'ours'].join(' ')), true);
           const phone = window.BardTouch; window.BardTouch = { tick() { phone.tick(); window.__ticks++; } }; })()
         """)
         for _ in 0..<6 {
@@ -43,6 +46,8 @@ final class BardSmoke: XCTestCase {
         }
         let played = try state()
         print("played: \(played)")
+        // Which finger, when it says it was, when the page heard: a tap counted twice shows here.
+        print("presses: \(try ask("window.__presses.join(', ')") ?? "")")
         XCTAssertEqual(played["taps"] as? Int, 6, "six taps on the glass reach the game")
         XCTAssertGreaterThan(played["hits"] as? Int ?? 0, 0, "a tap plays a note")
         XCTAssertEqual(played["ticks"] as? Int, played["hits"] as? Int, "one tick for each note hit")
