@@ -231,6 +231,17 @@ check(
   `the road fills the screen (${page.size} of ${page.screen}, web view ${page.webview})`,
 );
 
+const HOME = 3;
+const BACK = 4;
+const key = (code) => shell(`input keyevent ${code}`);
+// Android tells an app it is hidden once the home screen has drawn, and an emulator's
+// first drawing of that takes 5 to 7 s (run 479; 2 to 4 after). Once now, untimed and
+// before the first note, so that what is timed below is the game.
+key(HOME);
+await until('the home screen', 60_000, () => app.run('document.hidden'));
+shell(`am start -W -n ${ACTIVITY}`);
+await until('the game to be back', 60_000, () => app.run('!document.hidden'));
+
 // For the log (M12): the screen rate asked for, and what the game made of this device.
 console.log(shell(`dumpsys window windows | grep -m1 -o 'preferredRefreshRate=[0-9.]*' || true`) || 'no refresh rate listed');
 console.log(await app.run('bard.stage.qualityLabel()'));
@@ -277,9 +288,6 @@ check(seen.bard > 200, `the bard is in the picture (${seen.bard} of 84435 points
 check(seen.planted > 200, `so are the trees and grass (${seen.planted} points)`);
 
 // --- interruptions (M6): each one for real, not faked in the page ----------
-const HOME = 3;
-const BACK = 4;
-const key = (code) => shell(`input keyevent ${code}`);
 const front = () => shell('dumpsys activity activities | grep -m1 -i topResumedActivity || true').includes(PKG);
 const state = () => app.run(`(() => { const s = bard.stage; return {
   hidden: document.hidden, audio: s.ctx?.state, misses: s.performance?.misses, hits: s.performance?.hits,
@@ -296,12 +304,9 @@ const attempt = async (what, body) => {
 const tapGlass = () => shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.45)}`);
 
 await attempt('another app', async () => {
-  // The stills above leave a slow emulator with drawing still to get through, and it
-  // would answer the home button only after that. Once the game has drawn on, press it.
-  await app.run(`new Promise((done) => { let n = 20; const on = () => (n-- ? requestAnimationFrame(on) : done()); on(); })`);
   key(HOME);
   const pressed = Date.now();
-  await until('the game to be hidden', 20_000, async () => (await state()).hidden);
+  await until('the game to be hidden', 10_000, async () => (await state()).hidden);
   console.log(`hidden ${Date.now() - pressed} ms after the home button`);
   await sleep(1000);
   const gone = await state();
