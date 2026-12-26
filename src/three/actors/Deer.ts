@@ -24,8 +24,9 @@
  */
 
 import { Group, Mesh, type BufferGeometry, type ShaderMaterial } from 'three';
-import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
+import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
+import { solidFactory } from './creatureParts';
 
 /** Quiet russet family — warm the way a deer is, valued the way a traveller is. */
 const COAT = 0x8a6647;
@@ -46,26 +47,7 @@ export class Deer {
     this.phase = (seed % 89) * 0.71;
     this.group.name = 'deer';
 
-    const solid = (color: number, rim = 0.4, shadowDepth = 0.6) => {
-      const material = createPainterlyMaterial(globals, {
-        color,
-        surface: 'fur',
-        colorVariant: 0xf0e0cc,
-        grain: 0.3,
-        grainScale: 1.8,
-        rim,
-        rimPower: 2.1,
-        bandSoftness: 0.09,
-        flatShading: true,
-        swayAttribute: false,
-        sway: 0,
-        // The travellers' own lifted floor: small in frame and often met at
-        // dusk, a crushed-black deer is a hole, not an animal.
-        shadowDepth,
-      });
-      this.materials.push(material);
-      return material;
-    };
+    const solid = solidFactory(globals, this.materials);
     const coat = solid(COAT, 0.5);
     const belly = solid(BELLY, 0.32);
     const lining = solid(EAR_LINING, 0.6, 0.7);

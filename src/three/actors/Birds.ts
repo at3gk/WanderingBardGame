@@ -24,50 +24,37 @@
  * what you will do about it" asks the figure to do.
  */
 
-import { Group, Mesh, type BufferGeometry, type ShaderMaterial } from 'three';
-import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
-import type { SurfaceName } from '../render/surfaces';
+import { Group, Mesh, type ShaderMaterial } from 'three';
+import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
+import { PERCH_M, adder, perchPost, solidFactory } from './creatureParts';
 import type { StagedCreature } from './SmallCreatures';
 
-function solidFactory(globals: PainterlyGlobals, materials: ShaderMaterial[]) {
-  return (
-    color: number,
-    rim = 0.4,
-    shadowDepth = 0.6,
-    surface: SurfaceName = 'fur',
-  ) => {
-    const material = createPainterlyMaterial(globals, {
-      color,
-      surface,
-      colorVariant: 0xf0e0cc,
-      grain: 0.3,
-      grainScale: 1.8,
-      rim,
-      rimPower: 2.1,
-      bandSoftness: 0.09,
-      flatShading: true,
-      swayAttribute: false,
-      sway: 0,
-      shadowDepth,
-    });
-    materials.push(material);
-    return material;
-  };
-}
+/**
+ * How much larger than life each small bird is drawn (run 486). At their own size
+ * they were 42, 21 and 23 px tall on a phone, less than a note on the staff. A
+ * child should be able to say what it was.
+ */
+const OWL_SCALE = 1.5;
+const NIGHTINGALE_SCALE = 2.8;
+const KINGFISHER_SCALE = 2.4;
 
-function adder(parent: Group) {
-  return (geometry: BufferGeometry, material: ShaderMaterial, x: number, y: number, z: number) => {
-    const mesh = new Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    parent.add(mesh);
-    return mesh;
-  };
+/** The two songbirds are seen from the side, where a bird's outline is. */
+const SIDE_ON = 1.15;
+
+/** Everything of a bird that perches, `body` stood on top of its post. */
+function onPerch(body: Group, scale: number, sideOn = 0): Group {
+  const seat = new Group();
+  seat.position.y = PERCH_M;
+  seat.scale.setScalar(scale);
+  seat.rotation.y = sideOn;
+  seat.add(body);
+  return seat;
 }
 
 export class Owl implements StagedCreature {
   readonly group = new Group();
+  readonly perch: Group;
   // `group.position` is owned by RoadStage (the ground-height snap in
   // placeMeeting/updateCreature); the breathing bob has to move something
   // *inside* it instead, the same way the fox bobs its head pivot and the
@@ -82,48 +69,38 @@ export class Owl implements StagedCreature {
     this.phase = (seed % 73) * 0.59;
     this.group.name = 'owl';
     const solid = solidFactory(globals, this.materials);
-    const coat = solid(0x5c4a34, 0.42);
-    const face = solid(0xcdbb96, 0.55, 0.72);
+    const coat = solid(0x8a6a48, 0.42);
+    const wing = solid(0x5c4630, 0.35);
+    const face = solid(0xe2d2ae, 0.55, 0.72);
     const eye = solid(0x1c140c, 0.15, 0.4, 'glass');
+    const bill = solid(0xc98f3a, 0.3);
     const add = adder(this.body);
 
-    // Body: one rounded, tapered-in mass sat flush on the ground — no legs
-    // at all, which is the mark itself. A perched owl's feet vanish into
-    // its own feathers; a pair of visible stick legs would read as heron
-    // before it read as owl.
-    add(boxPart(0.22, 0.34, 0.2, 0.72, 0.8), coat, 0, 0, 0);
+    // A round-shouldered mass with no legs, which is the mark itself: a perched
+    // owl's feet vanish into its own feathers. Pale down the front, folded wings
+    // darker at the sides (run 486: all one brown, it was part of its post).
+    add(boxPart(0.21, 0.26, 0.18, 0.95, 0.9), coat, 0, 0, 0);
+    add(boxPart(0.13, 0.2, 0.03, 1.05), face, 0, 0.02, 0.083);
+    for (const side of [-1, 1]) add(boxPart(0.035, 0.22, 0.15, 1), wing, side * 0.112, 0.02, -0.01);
 
-    // Head, on its own pivot, nested into the top of the body rather than
-    // raised on a neck — owls have effectively none, which is the second
-    // break from every other staged animal (all of which have one).
-    this.headPivot.position.set(0, 0.28, 0.04);
+    // Head on its own pivot, wider than the body and straight on top of it:
+    // owls have next to no neck, and no other animal here is that shape.
+    this.headPivot.position.set(0, 0.25, 0.01);
     const headAdd = adder(this.headPivot);
-    headAdd(boxPart(0.19, 0.17, 0.17, 0.82), coat, 0, 0, 0);
+    headAdd(boxPart(0.25, 0.17, 0.18, 0.86), coat, 0, 0, 0);
 
-    // The face-disc: flat, pale, forward — the single mark that reads owl
-    // at any distance faster than the tufts do.
-    const disc = headAdd(boxPart(0.15, 0.14, 0.04, 0.88), face, 0, 0, 0.085);
-    disc.rotation.x = 0.05;
-
-    // Two dark, close-set, forward eyes — the direct stare the line asks
-    // for ("waits to see what you will do about it"). No other creature in
-    // the game looks at the bard head-on; everything else is profile or
-    // three-quarter.
-    const eyeGeo = boxPart(0.035, 0.035, 0.02, 0.8);
-    headAdd(eyeGeo, eye, -0.045, 0.02, 0.1);
-    headAdd(eyeGeo, eye, 0.045, 0.02, 0.1);
-
-    // Ear-tufts: narrow and close together, the opposite arrangement from
-    // the fox's tall wide-splayed pair, so the two never read as the same
-    // animal at a glance even though both are "pointed ears on a head".
-    const tuftGeo = boxPart(0.035, 0.09, 0.025, 0.25);
-    const tuftL = headAdd(tuftGeo, coat, -0.04, 0.1, -0.03);
-    tuftL.rotation.z = 0.14;
-    const tuftR = headAdd(tuftGeo, coat, 0.04, 0.1, -0.03);
-    tuftR.rotation.z = -0.14;
+    // The face: two pale discs side by side with a dark eye in each and a small
+    // bill between. It looks straight at the bard, and nobody else does.
+    for (const side of [-1, 1]) {
+      headAdd(boxPart(0.1, 0.12, 0.02, 0.9), face, side * 0.054, 0.022, 0.09);
+      headAdd(boxPart(0.046, 0.05, 0.014, 0.9), eye, side * 0.05, 0.056, 0.101);
+      headAdd(boxPart(0.05, 0.09, 0.03, 0.2), wing, side * 0.085, 0.16, 0.01).rotation.z = side * -0.25;
+    }
+    headAdd(boxPart(0.028, 0.042, 0.03, 1.4), bill, 0, 0.02, 0.105);
 
     this.body.add(this.headPivot);
-    this.group.add(this.body);
+    this.group.add(onPerch(this.body, OWL_SCALE));
+    this.perch = perchPost(globals, this.materials);
   }
 
   setHeading(heading: number): void {
@@ -147,9 +124,11 @@ export class Owl implements StagedCreature {
   dispose(): void {
     for (const material of this.materials) material.dispose();
     this.materials.length = 0;
-    this.group.traverse((child) => {
-      if (child instanceof Mesh) child.geometry.dispose();
-    });
+    for (const root of [this.group, this.perch]) {
+      root.traverse((child) => {
+        if (child instanceof Mesh) child.geometry.dispose();
+      });
+    }
   }
 }
 
@@ -170,6 +149,8 @@ export class Owl implements StagedCreature {
  */
 export class Nightingale implements StagedCreature {
   readonly group = new Group();
+  readonly perch: Group;
+  readonly sideOn = SIDE_ON;
   private readonly body = new Group();
   private readonly tail = new Group();
   private readonly throat: Mesh;
@@ -181,36 +162,38 @@ export class Nightingale implements StagedCreature {
     this.phase = (seed % 67) * 0.71;
     this.group.name = 'nightingale';
     const solid = solidFactory(globals, this.materials);
-    const coat = solid(0x6e5238, 0.36);
+    const coat = solid(0x8a6846, 0.42);
     const pale = solid(0xcdb99a, 0.5, 0.68);
     const rufous = solid(0x9c4a2c, 0.4);
     const dark = solid(0x241a12, 0.18, 0.4);
     const add = adder(this.body);
 
-    // Small, low, plain: one rounded body on thin legs, deliberately the
-    // smallest staged silhouette after the cat. The pale throat/breast box
-    // is where the pulse (the "song") plays out.
-    add(boxPart(0.11, 0.13, 0.19, 0.78, 0.85), coat, 0, 0.09, 0);
-    this.throat = add(boxPart(0.075, 0.075, 0.05, 0.8), pale, 0, 0.08, 0.09);
-    const legGeo = boxPart(0.018, 0.09, 0.018, 0.9);
-    add(legGeo, dark, -0.03, 0, 0.02);
-    add(legGeo, dark, 0.03, 0, 0.02);
+    // Small and plain on thin legs, stood side-on so its outline is a songbird's
+    // (run 486): seen from the front it was a brown brick. The pale throat is
+    // where the pulse (the "song") plays out.
+    const belly = add(boxPart(0.1, 0.1, 0.19, 0.8, 0.7), pale, 0, 0.06, 0.01);
+    belly.rotation.x = -0.18;
+    const back = add(boxPart(0.11, 0.09, 0.2, 0.6, 0.72), coat, 0, 0.1, -0.005);
+    back.rotation.x = -0.18;
+    this.throat = add(boxPart(0.066, 0.06, 0.05, 0.85), pale, 0, 0.145, 0.105);
+    const legGeo = boxPart(0.014, 0.07, 0.014, 0.9);
+    add(legGeo, dark, -0.025, 0, 0.02);
+    add(legGeo, dark, 0.025, 0, 0.02);
 
-    // Head, small, turned three-quarter AWAY from the bard — the owl's
-    // stare inverted. No face-disc, no forward eyes; only a small dark
-    // eye on the far side of the turn shows at all.
-    const head = add(boxPart(0.075, 0.075, 0.08, 0.85), coat, 0, 0.19, 0.08);
-    head.rotation.y = 0.65;
-    add(boxPart(0.022, 0.022, 0.012, 0.7), dark, -0.028, 0.005, 0.045);
+    // Head up and bill lifted: singing.
+    add(boxPart(0.082, 0.08, 0.09, 0.78), coat, 0, 0.18, 0.09);
+    const beak = add(boxPart(0.024, 0.05, 0.024, 0.2), dark, 0, 0.215, 0.13);
+    beak.rotation.x = 1.15;
+    for (const side of [-1, 1]) add(boxPart(0.01, 0.02, 0.02, 0.9), dark, side * 0.039, 0.215, 0.105);
 
     // The tail: warm rufous, held COCKED UP rather than trailing flat —
     // the one colour accent on an otherwise deliberately plain bird, and
     // the field mark a real nightingale actually carries.
-    this.tail.position.set(0, 0.1, -0.1);
-    const tailMesh = adder(this.tail)(boxPart(0.085, 0.15, 0.03, 0.5), rufous, 0, 0, 0);
-    tailMesh.rotation.x = -1.05;
+    this.tail.position.set(0, 0.11, -0.08);
+    adder(this.tail)(boxPart(0.06, 0.17, 0.025, 1.2), rufous, 0, 0, 0);
     this.body.add(this.tail);
-    this.group.add(this.body);
+    this.group.add(onPerch(this.body, NIGHTINGALE_SCALE, SIDE_ON));
+    this.perch = perchPost(globals, this.materials);
   }
 
   setHeading(heading: number): void {
@@ -229,16 +212,18 @@ export class Nightingale implements StagedCreature {
     const t = this.elapsed + this.phase;
     const pulse = 1 + Math.max(0, Math.sin(t * 1.3)) * 0.22;
     this.throat.scale.set(pulse, pulse, pulse);
-    this.tail.rotation.x = -1.05 + Math.sin(t * 1.3) * 0.12;
+    this.tail.rotation.x = -0.75 + Math.sin(t * 1.3) * 0.12;
     this.body.position.y = Math.sin(t * 0.7) * 0.003;
   }
 
   dispose(): void {
     for (const material of this.materials) material.dispose();
     this.materials.length = 0;
-    this.group.traverse((child) => {
-      if (child instanceof Mesh) child.geometry.dispose();
-    });
+    for (const root of [this.group, this.perch]) {
+      root.traverse((child) => {
+        if (child instanceof Mesh) child.geometry.dispose();
+      });
+    }
   }
 }
 
@@ -261,6 +246,8 @@ export class Nightingale implements StagedCreature {
  */
 export class Kingfisher implements StagedCreature {
   readonly group = new Group();
+  readonly perch: Group;
+  readonly sideOn = SIDE_ON;
   private readonly body = new Group();
   private readonly headPivot = new Group();
   private readonly materials: ShaderMaterial[] = [];
@@ -278,34 +265,40 @@ export class Kingfisher implements StagedCreature {
     const leg = solid(0xb4472a, 0.2, 0.4);
     const add = adder(this.body);
 
-    // Body: short and compact, the taper closing almost flush at the back
-    // rather than trailing into a tail — the opposite choice from the
-    // nightingale's held-up one.
-    add(boxPart(0.1, 0.11, 0.15, 0.55, 0.5), back, 0, 0.07, -0.01);
-    // The breast: chestnut-orange, wrapped low and forward where it reads.
-    add(boxPart(0.09, 0.08, 0.09, 0.6), breast, 0, 0.055, 0.05);
-    // Throat: a small pale flash just under the bill.
-    add(boxPart(0.05, 0.035, 0.03, 0.7), throat, 0, 0.075, 0.1);
+    // Body: short, upright and side-on, the bright back over a chestnut front,
+    // with a stub of a tail.
+    const front = add(boxPart(0.095, 0.15, 0.085, 0.85), breast, 0, 0.03, 0.03);
+    front.rotation.x = 0.1;
+    const cloak = add(boxPart(0.11, 0.17, 0.075, 0.8), back, 0, 0.025, -0.03);
+    cloak.rotation.x = 0.16;
+    add(boxPart(0.05, 0.06, 0.03, 1.1), back, 0, -0.005, -0.055);
 
     // Head, on its own pivot: oversized relative to the body, the way a
     // real kingfisher's is — it exists mainly to carry the bill.
-    this.headPivot.position.set(0, 0.15, 0.05);
+    this.headPivot.position.set(0, 0.17, 0.02);
     const headAdd = adder(this.headPivot);
-    headAdd(boxPart(0.09, 0.09, 0.09, 0.75), back, 0, 0, 0);
+    headAdd(boxPart(0.105, 0.095, 0.12, 0.76), back, 0, 0, 0);
+    headAdd(boxPart(0.09, 0.03, 0.09, 1), throat, 0, -0.012, 0.018);
+    for (const side of [-1, 1]) {
+      // The chestnut cheek, the white flash behind it, and the eye.
+      headAdd(boxPart(0.012, 0.03, 0.05, 1), breast, side * 0.05, 0.02, 0.02);
+      headAdd(boxPart(0.012, 0.03, 0.026, 1), throat, side * 0.05, 0.02, -0.03);
+      headAdd(boxPart(0.01, 0.022, 0.022, 0.9), bill, side * 0.05, 0.048, 0.035);
+    }
 
     // The bill: long, straight, black, dead ahead — the identity mark
-    // itself, nearly as long as the head that carries it.
-    headAdd(boxPart(0.025, 0.025, 0.13, 0.4), bill, 0, -0.01, 0.135);
+    // itself, longer than the head that carries it.
+    const dagger = headAdd(boxPart(0.03, 0.15, 0.034, 0.25), bill, 0, 0.034, 0.05);
+    dagger.rotation.x = Math.PI / 2;
 
-    // Legs: short, stubby, coral-red, barely load-bearing — a kingfisher
-    // perches almost bill-down, its legs doing little of the visible work
-    // the nightingale's long thin pair do.
+    // Legs: short, stubby, coral-red, barely load-bearing.
     const legGeo = boxPart(0.02, 0.035, 0.02, 0.9);
-    add(legGeo, leg, -0.025, 0, 0.01);
-    add(legGeo, leg, 0.025, 0, 0.01);
+    add(legGeo, leg, -0.025, 0, 0.02);
+    add(legGeo, leg, 0.025, 0, 0.02);
 
     this.body.add(this.headPivot);
-    this.group.add(this.body);
+    this.group.add(onPerch(this.body, KINGFISHER_SCALE, SIDE_ON));
+    this.perch = perchPost(globals, this.materials);
   }
 
   setHeading(heading: number): void {
@@ -328,9 +321,11 @@ export class Kingfisher implements StagedCreature {
   dispose(): void {
     for (const material of this.materials) material.dispose();
     this.materials.length = 0;
-    this.group.traverse((child) => {
-      if (child instanceof Mesh) child.geometry.dispose();
-    });
+    for (const root of [this.group, this.perch]) {
+      root.traverse((child) => {
+        if (child instanceof Mesh) child.geometry.dispose();
+      });
+    }
   }
 }
 
@@ -353,6 +348,7 @@ export class Kingfisher implements StagedCreature {
  */
 export class Heron implements StagedCreature {
   readonly group = new Group();
+  readonly sideOn = Math.PI / 2;
   /** Turned a quarter so the bird stands side-on to whoever it "faces". */
   private readonly body = new Group();
   private readonly headPivot = new Group();

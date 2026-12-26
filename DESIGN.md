@@ -705,6 +705,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 486) — **you can see which animal you met.** The colours were never the fault (they measured far apart);
+  size and company were. A 2.9 m marker stone was put within 1.6 m of the stop, at the elbow of a half-metre fox: he now
+  passes it 4 to 5 m before. Owl, nightingale and kingfisher were 42, 21 and 23 px tall, so they are drawn larger than
+  life on a fence post that stays when they fly, the last two in profile. This overrides "the nightingale is hidden": a
+  child told of a bird should find it. CUT: four copies of the fur material. Rejected: a closer camera for animals, a
+  second shot to keep framed on every screen.
+
 - 2026-12-26 (run 484) — **a puddle is only water where water can stand.** It was a whole mirror to a hard edge: a white
   pebble at 30 m, a striped board at 5, and one was in almost every frame of a first walk. It now thins through damp
   earth into its rut, hardly ripples, and is not there past 26 m, so it seems to fill as you come. CUT: repainting water

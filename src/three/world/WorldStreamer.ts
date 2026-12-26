@@ -1666,6 +1666,15 @@ export const STOP_DRESSING_CLEARANCE_M = SHOULDER + 0.7;
 /** Lateral offsets, as a band. Camera-left; see `dressingSide` below. */
 const BUSK_OFFSET_M: [number, number] = [STOP_DRESSING_CLEARANCE_M + 1.6, STOP_DRESSING_CLEARANCE_M + 3.0];
 const CAIRN_OFFSET_M: [number, number] = [STOP_DRESSING_CLEARANCE_M, STOP_DRESSING_CLEARANCE_M + 1.2];
+/**
+ * How far short of the meeting its marker stands (M56, run 486). It was within
+ * 1.6 m of the stop either way, which is exactly where the bard's company is
+ * stood: a 2.9 m stone at the elbow of a half-metre fox. It has done its work
+ * once he is up to it, so he walks past it first.
+ */
+export const CAIRN_BEFORE_M: [number, number] = [3.8, 5.2];
+/** The ground somebody is met on, from the stop: on, out to the side, and round. */
+const MEETING_GROUND_M = { ahead: 2.4, out: 3.8, radius: 3 };
 /** Distinct base shapes per dressing kind, so two busk pitches are not twins. */
 const DRESSING_VARIANTS = 3;
 
@@ -1707,6 +1716,14 @@ export interface StopDressingSite {
   variant: number;
   /** Ground kept clear of trees and big scatter, so nothing stands in front. */
   radius: number;
+  /** Where somebody will be stood, kept clear in the same way. */
+  meeting?: { x: number; z: number };
+}
+
+function meetingGround(road: DailyRoad, stopS: number): { x: number; z: number } {
+  const at = sampleRoad(road, stopS + MEETING_GROUND_M.ahead);
+  const u = DRESSING_SIDE * MEETING_GROUND_M.out;
+  return { x: at.x + Math.cos(at.heading) * u, z: roadZ(at) - Math.sin(at.heading) * u };
 }
 
 /**
@@ -1754,7 +1771,11 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
     }
 
     const band = shape === 'pitch' ? BUSK_OFFSET_M : CAIRN_OFFSET_M;
-    const at = sampleRoad(road, stop.s + randRange(rand, -1.6, 1.6));
+    const along =
+      shape === 'pitch'
+        ? randRange(rand, -1.6, 1.6)
+        : -randRange(rand, CAIRN_BEFORE_M[0], CAIRN_BEFORE_M[1]);
+    const at = sampleRoad(road, stop.s + along);
     const u = DRESSING_SIDE * randRange(rand, band[0], band[1]);
     const nx = Math.cos(at.heading);
     const nz = -Math.sin(at.heading);
@@ -1776,6 +1797,7 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
       rotation: shape === 'pitch' ? at.heading + randRange(rand, -0.3, 0.3) : rand() * Math.PI * 2,
       variant,
       radius: shape === 'pitch' ? 3.6 : 2.0,
+      meeting: shape === 'wayside' ? meetingGround(road, stop.s) : undefined,
     });
   }
   return sites;
@@ -4373,7 +4395,10 @@ export class WorldStreamer {
     const within = (at: { x: number; z: number }, radius: number): boolean =>
       Math.abs(z - at.z) <= radius && (x - at.x) ** 2 + (z - at.z) ** 2 < radius * radius;
     return (
-      this.dressings.some((site) => within(site, site.radius)) ||
+      this.dressings.some(
+        (site) =>
+          within(site, site.radius) || (site.meeting && within(site.meeting, MEETING_GROUND_M.radius)),
+      ) ||
       this.cottages.some((site) => within(site, site.radius) || within(site.garden, site.radius))
     );
   }

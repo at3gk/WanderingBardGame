@@ -426,6 +426,8 @@ export class RoadStage implements Stage {
    * for all of them.
    */
   private readonly creatures = new Map<string, StagedCreature>();
+  /** The post the last bird sat on, while it is still near enough to see. */
+  private perch: Group | null = null;
   private creatureDrift: {
     figure: string;
     angle: number;
@@ -2517,6 +2519,9 @@ export class RoadStage implements Stage {
     const z = this.subject.position.z + Math.cos(angle) * spot.radius;
     creature.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
     creature.setHeading(angle + Math.PI);
+    if (!creature.perch) return;
+    creature.perch.position.copy(creature.group.position);
+    creature.perch.rotation.y = angle;
   }
 
   private readonly sightRay = new Raycaster();
@@ -2620,6 +2625,8 @@ export class RoadStage implements Stage {
       if (last) last.group.visible = false;
       this.creatureDrift = null;
     }
+    if (this.perch) this.perch.visible = false;
+    this.perch = null;
     if (figure === 'person') {
       // Who it is comes from the words, not from this draw (M38). It is still
       // taken, so everybody goes on standing where they always stood.
@@ -2659,6 +2666,7 @@ export class RoadStage implements Stage {
                           : new Cat(this.app.globals, this.road.seed);
         this.creatures.set(figure, creature);
         this.actors.add(creature.group);
+        if (creature.perch) this.actors.add(creature.perch);
       }
       // Each animal keeps its own distance. The deer stands furthest — a
       // wild thing at conversation distance would read as tame, and its
@@ -2699,6 +2707,8 @@ export class RoadStage implements Stage {
       );
       this.standCreature(creature, spot);
       creature.group.visible = true;
+      this.perch = creature.perch ?? null;
+      if (this.perch) this.perch.visible = true;
       this.creatureDrift = {
         figure,
         angle: this.subject.heading + spot.bearing,
@@ -2730,6 +2740,11 @@ export class RoadStage implements Stage {
    * the circle stays sat and is hidden once `HARES_GONE_M` behind.
    */
   private updateCreature(dt: number): void {
+    // A bird's post stays where the bird was met, long after the bird.
+    if (this.perch && this.perch.position.distanceTo(this.subject.position) > HARES_GONE_M) {
+      this.perch.visible = false;
+      this.perch = null;
+    }
     if (!this.creatureDrift) return;
     const creature = this.creatures.get(this.creatureDrift.figure);
     if (!creature || !creature.group.visible) return;
@@ -2792,10 +2807,9 @@ export class RoadStage implements Stage {
     creature.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
     // Leaving, it faces out along its own bearing, exactly as a departing
     // listener does — except the escort dog, still walking, who faces
-    // where the bard is walking until he stops covering ground. The heron
-    // stands side-on (its body is turned a quarter inside its group), so
-    // it is turned back a quarter to fly bill-first rather than sideways.
-    creature.setHeading(this.creatureDrift.figure === 'heron' ? heading - Math.PI / 2 : heading);
+    // where the bard is walking until he stops covering ground. A bird met
+    // side-on is turned back, to fly bill-first rather than sideways.
+    creature.setHeading(heading - (creature.sideOn ?? 0));
     if (radius > GONE_M) {
       creature.group.visible = false;
       this.creatureDrift = null;

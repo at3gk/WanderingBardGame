@@ -3,7 +3,8 @@
 // Stands each meeting that has a figure (ONLY=id,id for some) in the real shot
 // at VIEWPORT (default 360x740), and fails if anybody stood is out of the
 // frame, or if a face cannot be read: cheek against eyes under MIN_FACE (1.6,
-// WCAG's ratio), or a cheek darker than MIN_CHEEK. HOURS=0.6,0.95 sets the hours,
+// WCAG's ratio), or a cheek darker than MIN_CHEEK, or an animal is
+// too small to know: under MIN_TALL (60 CSS px, at 360x740). HOURS=0.6,0.95 sets the hours,
 // else the middle of the meeting's own. SHOTS=dir writes met-<id>[-<hour>].png.
 // About 40 s an hour for everybody. Needs `vite preview` on 4173.
 import { build } from "esbuild";
@@ -25,7 +26,31 @@ const SHOTS = process.env.SHOTS;
 const HOURS = process.env.HOURS?.split(",").map(Number);
 const MIN_FACE = Number(process.env.MIN_FACE ?? 1.6);
 const MIN_CHEEK = Number(process.env.MIN_CHEEK ?? 0.03);
+const MIN_TALL = Number(process.env.MIN_TALL ?? 60);
 let failed = false;
+
+/** How tall the animal is in the picture, in CSS pixels, with what it sits on. */
+function animalTall() {
+  const { app, stage: st } = window.bard;
+  const drift = st.creatureDrift && st.creatures.get(st.creatureDrift.figure);
+  if (!drift) return null;
+  let [low, high] = [1, 0];
+  drift.group.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox;
+    for (let k = 0; k < 8; k++) {
+      const v = b.min.clone();
+      if (k & 1) v.x = b.max.x;
+      if (k & 2) v.y = b.max.y;
+      if (k & 4) v.z = b.max.z;
+      v.applyMatrix4(o.matrixWorld).project(st.camera);
+      low = Math.min(low, (1 - v.y) / 2);
+      high = Math.max(high, (1 - v.y) / 2);
+    }
+  });
+  return Math.round((high - low) * app.renderer.domElement.clientHeight);
+}
 
 /** Each face in the frame as drawn: how light its cheek is, and that against its eyes. */
 function readFaces() {
@@ -113,9 +138,10 @@ try {
     });
     const faces = await page.evaluate(readFaces);
     const read = faces.every((f) => f.ratio >= MIN_FACE && f.cheek >= MIN_CHEEK);
-    const ok = read && r && at.length > 0 && at.every(([x, y, z]) => z < 1 && x > 0.05 && x < 0.95 && y > 0 && y < 0.8);
+    const animal = await page.evaluate(animalTall);
+    const ok = read && (animal === null || animal >= MIN_TALL) && r && at.length > 0 && at.every(([x, y, z]) => z < 1 && x > 0.05 && x < 0.95 && y > 0 && y < 0.8);
     if (!ok) failed = true;
-    console.log(`${ok ? "ok  " : "FAIL"} ${def.id.padEnd(18)} ${at.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("  ")}  at ${hour.toFixed(2)}  ${faces.map((f) => `cheek ${f.cheek.toFixed(3)} (${f.ratio.toFixed(1)}:1)`).join("  ")}`);
+    console.log(`${ok ? "ok  " : "FAIL"} ${def.id.padEnd(18)} ${at.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("  ")}  at ${hour.toFixed(2)}  ${faces.map((f) => `cheek ${f.cheek.toFixed(3)} (${f.ratio.toFixed(1)}:1)`).join("  ")}${animal === null ? "" : `${animal} px tall`}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/met-${def.id}${HOURS ? `-${hour}` : ""}.png` });
     await page.evaluate(() => window.bard.stage.resume());
     await page.waitForTimeout(150);

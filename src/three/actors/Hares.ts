@@ -23,8 +23,9 @@
  */
 
 import { Group, Mesh, type BufferGeometry, type ShaderMaterial } from 'three';
-import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
+import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
+import { solidFactory } from './creatureParts';
 import type { StagedCreature } from './SmallCreatures';
 import { mulberry32 } from '../../core/rng';
 
@@ -47,24 +48,7 @@ export class Hares implements StagedCreature {
 
   constructor(globals: PainterlyGlobals, seed = 0) {
     this.group.name = 'hares';
-    const solid = (color: number, rim: number, shadowDepth = 0.6) => {
-      const material = createPainterlyMaterial(globals, {
-        color,
-        surface: 'fur',
-        colorVariant: 0xf0e0cc,
-        grain: 0.3,
-        grainScale: 1.8,
-        rim,
-        rimPower: 2.1,
-        bandSoftness: 0.09,
-        flatShading: true,
-        swayAttribute: false,
-        sway: 0,
-        shadowDepth,
-      });
-      this.materials.push(material);
-      return material;
-    };
+    const solid = solidFactory(globals, this.materials);
     // Tawny grey-brown: a field animal, quiet-valued like the fox, cooler.
     const coat = solid(0x8a7258, 0.45);
     const pale = solid(0xb8a68e, 0.55, 0.7);

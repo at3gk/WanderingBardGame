@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **485**. Next first-time-player review: run **494**.
+Run counter: **486**. Next review: run **494**.
 
 Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 1995 tests; 1.03 MB of JS.
+- Live on the web. 1999 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only run on emulators so far.
 
 ## Next
 
-M56. Areas lately: tap feel, first minutes, art, reasons to return.
+M57. Areas lately: art, reasons to return, first minutes.
 
 ## Needs human playtest
 
@@ -80,7 +80,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   tap late, or call `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. Run `staff-return.mjs`.
-- Blooms run on `SongNotes.fxMs`: the tune clock can stop.
+- Blooms run on `SongNotes.fxMs`.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts`
@@ -113,12 +113,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   time, so two lines sent together replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
-- A meeting (run 441) is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. It stops for 5 to 7 s. A gift is a picture
+- A meeting (run 441) is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
   is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
+- Animals share `actors/creatureParts.ts` (run 486); `who-is-met.mjs` fails one under 60 px tall.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. After either changes run `who-is-met.mjs` (40 s) and look.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it, or
@@ -223,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 485** (2026-12-26, area: reasons to return). **A village has houses** (M55): four or five
-cottages by the lane, windows lit from late afternoon, so the fire's promise is kept. 3 draws, no new program.
+**Run 486** (2026-12-26, area: first minutes). **You can see which animal you met** (M56): the marker stone
+stands 4 to 5 m before the meeting, animals have the people's light, fox redrawn, small birds on a post.

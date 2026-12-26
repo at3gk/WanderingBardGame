@@ -1,4 +1,4 @@
-# STATE log, runs 1-484 (archive)
+# STATE log, runs 1-485 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 485** (2026-12-26, area: reasons to return). **A village has houses** (M55): four or five
+cottages by the lane, windows lit from late afternoon, so the fire's promise is kept. 3 draws, no new program.
 
 **Run 484** (2026-12-26, area: art, and the review). **A puddle is water** (M53): it thins into its rut
 and fills as you near it. Weakest three, two days at 360x740: (1) white pebbles and striped boards in
