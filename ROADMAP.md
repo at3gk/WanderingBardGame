@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M52 | first minutes | **Big words on a small phone.** At 320x568 with `TEXT=1.5` the sign and the journal get a 116 px column beside the purse: one word a line, and the name is cut. In `hudLayout.ts` put the card under the purse when the room beside it is too narrow (`inRow`). Check `big-text.mjs`, `word-contrast.mjs`. |
 | M53 | art and sound | **A far puddle at noon is a white pebble.** 25 to 40 m off it mirrors only bright sky (store picture `1-walk`). Let it sink toward the road's colour with distance, by a uniform or the fill, not a new program. Look with `first-puddles.mjs` and at noon. |
+| M54 | first minutes | **"Back to the fire" spills out of its button** on a very small phone held sideways with big words: `ONLY=line VIEWPORTS=568x320 big-text.mjs`. Rare; low. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 484) is a first-time-player review that reorders this

@@ -2,12 +2,12 @@
 // run 443): does anything spill out of its button, off the screen or onto its
 // neighbour?
 //
-// TEXT=1.5 (default here), VIEWPORTS=360x740,844x390, ONLY=<screen>, SHOTS=dir.
+// TEXT=1.5 (default here), VIEWPORTS=320x568,360x740,844x390, ONLY=<screen>, SHOTS=dir.
 // About 25 s a size. Needs `vite preview` on 4173. Exits 1 on failure.
 process.env.TEXT ??= '1.5';
 const { launch, BASE_URL } = await import('./browser.mjs');
 
-const SIZES = (process.env.VIEWPORTS ?? '360x740,844x390').split(',').map((v) => v.split('x').map(Number));
+const SIZES = (process.env.VIEWPORTS ?? '320x568,360x740,844x390').split(',').map((v) => v.split('x').map(Number));
 const SHOTS = process.env.SHOTS;
 let failed = 0;
 
