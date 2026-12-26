@@ -442,6 +442,11 @@ export class RoadStage implements Stage {
   private readonly roadAnswer = new RoadAnswer();
   private answerSide = 1;
   readonly figures = this.actors;
+  /** The puddles. See WorldStreamer.fillPuddles. */
+  readonly late = {
+    waiting: () => this.world.dryPuddle,
+    show: (amount: number) => this.world.fillPuddles(amount),
+  };
   private readonly notes: SongNotes;
   private readonly touchRing: TouchRing;
   private readonly hud: Hud;
@@ -835,6 +840,7 @@ export class RoadStage implements Stage {
 
     // Only the bard's own chunk and its neighbours before the first frame;
     // the rest of the window streams in one chunk per frame (task 262).
+    this.world.fillPuddles(0);
     this.world.update(this.journey.s, true);
     this.syncSubject();
     bootMark('world-stream');

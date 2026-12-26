@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 478) — **what the first note doesn't need comes after it.** Occlusion, smoothing, motion blur, light
+  shafts and the water of the puddles are built once the road is on screen, one at a time over half a second, and eased in
+  over 1.2 s; the puddles fill from the floor of the rut. First tap on medium 5.1 to 4.5 s. This takes back run 477's
+  "rejected: hiding puddles": where a phone can build shaders in the background it now does, and the first note waits
+  for the thumb, so the hitch has nowhere to hurt. A river is always there. Rejected: shadows late (they would pop).
+
 - 2026-12-26 (run 477) — **the first note comes half a second sooner.** Our shaders were shipped with all their
   comments, 50 kB of a 350 kB first visit; the build takes them out. The stones, the cloak and the sky's light
   capture each had a shader program that differed from another only by a flag, and now share it. Nothing looks

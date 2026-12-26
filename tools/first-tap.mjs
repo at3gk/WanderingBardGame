@@ -23,6 +23,7 @@
 // a phone tens of ms, so there is a budget (LINKS_OK): over it, look for a
 // material with its own program that could share one (createPainterlyMaterial).
 // QUICK=1 plays only the phone held upright (15 s), for comparing builds.
+// What is not needed for the first note is built after it (render/lateStart.ts).
 // TIER=low|medium|high picks the quality tier; headless gets low by itself.
 //
 // Profiles: unthrottled, and a throttled phone (1.6 Mbps / 150 ms RTT,
@@ -46,8 +47,8 @@ const PROFILES = [
 ];
 
 const TIER = process.env.TIER ?? null;
-/** Run 477 measured 13 on low and 21 on medium, down from 16 and 24. */
-const LINKS_OK = TIER === 'medium' || TIER === 'high' ? 23 : 15;
+/** Run 478 measured 12 on low and 15 to 17 on medium, down from 13 and 21. */
+const LINKS_OK = TIER === 'medium' || TIER === 'high' ? 18 : 14;
 
 const TAPPER = () => {
   const marks = { boot: null, frame: null, tune: null, hit: null };

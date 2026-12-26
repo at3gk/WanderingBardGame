@@ -1,23 +1,23 @@
 # STATE
 
-Run counter: **477**. Next first-time-player review: run **484**.
+Run counter: **478**. Next first-time-player review: run **484**.
 
-Under 15,000 bytes. Older runs: `docs/archive/state-log.md`.
+Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live. 1977 tests; about 1.03 MB of JS.
+- Live on the web. 1983 tests; about 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only ever run on an emulator; the iPhone app, a simulator.
+  Only ever run on an emulator or simulator.
 
 ## Next
 
-Run 478: M48 (start-up on medium). M12 waits for a phone.
+Run 479: M44, or a fault found by playing; not performance.
 
 ## Needs human playtest
 
-PLAYTEST.md has every open question (Round 8). These change what gets built next:
+All of them: PLAYTEST.md (Round 8). These change what gets built next:
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace,
    no child has. (`FIRST_SITTING_CAP`)
@@ -40,10 +40,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: use `twoSided`, not `DoubleSide`, on a lone mesh (run 477). `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
 - Shaders are tagged `/* glsl */`; the build strips their comments (`core/stripGlsl.ts`).
+- The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are. The big world
+  shader is the cost (350 ms a program in the lab); a finishing pass is 50.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- If a phone struggles, lower `renderScale` and `detailReachM` (`POST_BY_TIER`) first.
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -223,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 477** (2026-12-26, area: performance). **The first tap has room again** (M47). Low 5.06 to 4.3-4.6 s,
-medium 5.6 to 5.1 (M48). Shaders ship without comments; three programs merged. Pictures match.
+**Run 478** (2026-12-26, area: performance, twice now). **Medium makes the first tap too** (M48): 5.1 to
+4.5 s in the lab, low 4.1. Seven shader programs come after the first note.
