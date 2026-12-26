@@ -341,18 +341,6 @@ function channelRatio(a: number, b: number): number {
 }
 
 /**
- * Relative luminance of a colour whose channels are already linear.
- *
- * Rec. 709 weights, and linear rather than the eye-matched sRGB version on
- * purpose: this is used to compare a mirror's brightness against the ground's,
- * which is a question about light arriving and not about how a screen encodes
- * it.
- */
-function luminanceOf(c: Color): number {
-  return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-}
-
-/**
  * Choose one of a kind's allowed bands, weighted by how wide it is, so a
  * band twice as wide gets twice the plants and the density figure means the
  * same thing in every band.
@@ -608,21 +596,6 @@ const RIVER_COLUMN_STOPS = 9;
 /** Columns across the water's own strip. */
 const RIVER_SURFACE_COLS = 7;
 /**
- * How far the water's colour is pulled from the sky toward its own depth, in
- * the middle of the channel and at its rim.
- *
- * The rim is *lighter*, which is a stylisation and not physics: real shallows
- * show you the bed and go browner. But the bed here is silt the same warm tone
- * as the bank, so a darkening rim would close the value gap the waterline
- * needs, and every reference this project is aimed at — A Short Hike's ponds,
- * Spiritfarer's sea — paints a bright edge and a deep middle for exactly that
- * reason. The gap between these two numbers is what makes a flat plane read as
- * having volume under it.
- */
-const RIVER_MIX_CENTRE = 0.85;
-const RIVER_MIX_EDGE = 0.55;
-
-/**
  * The ground's height inside the river's cross-section.
  *
  * `natural` is what `terrainHeight` said; `d` is the distance from the
@@ -844,14 +817,8 @@ interface ScatterKind {
   material: 'foliage' | 'solid';
   colorOf?: (palette: BiomePalette, rand: Rand) => number;
   /**
-   * This kind's colour comes from the sky, not from the palette.
-   *
-   * Standing water is the only surface in the world that is a mirror, and a
-   * mirror has no albedo of its own — so it is the one kind whose instance
-   * colours have to be rewritten as the day turns rather than baked when the
-   * chunk is built. A kind with this set has no `colorOf`; `paintWater`
-   * supplies its colours instead, and the one random draw `colorOf` would
-   * have made is still made, so placement is untouched.
+   * Standing water: drawn with the river's material, whose mirror gives it the
+   * sky. Its own colour is only the wet earth it thins to at the rim.
    */
   skyLit?: boolean;
 }
@@ -984,13 +951,15 @@ const SCATTER_KINDS: ScatterKind[] = [
      * is *lighter* than the road, at every hour, because it is not showing
      * you its own colour at all. It is showing you the sky.
      *
-     * There is still no real-time reflection here and there does not need to
-     * be. A puddle two or three metres from a walking camera is seen at
-     * fifteen or twenty degrees off flat, and what a horizontal mirror
-     * returns at that angle is the sky just above the horizon — which is a
-     * uniform the shader already carries. So the colour is derived from
-     * `uHorizonColor` in `paintWater` and rewritten as the day turns.
+     * The mirror is in the shader now, so what is left to say here is the
+     * earth under the water: the road's own colour, which is what shows where
+     * the water runs out (run 484). It still makes the draw it always made,
+     * so every puddle stays where it was.
      */
+    colorOf: (p, rand) => {
+      rand();
+      return p.road;
+    },
     skyLit: true,
   },
   {
@@ -1807,34 +1776,10 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
   return sites;
 }
 
-/**
- * One body of water, with what `paintWater` needs to recolour it as the day
- * turns: what to pull the sky's colour toward, how far to pull it per entry,
- * and the tone it must never be allowed to sink below.
- *
- * Two shapes of water use this. A puddle field is an `InstancedMesh` and its
- * entries are instances; the river is an ordinary `Mesh` and its entries are
- * vertices, which is how one surface carries a gradient from a bright rim to
- * a deep middle. Everything else about them is the same question — what
- * colour is a mirror at this hour — so they share the answer.
- */
-interface WaterField {
-  mesh: InstancedMesh | Mesh;
-  /** What the sky's colour is pulled toward: earth for a puddle, depth for a river. */
-  toward: Color;
-  /** How far, per instance or per vertex. */
-  mix: Float32Array;
-  /** Never darker than `floorScale` times this colour's own luminance. */
-  floorFrom: Color;
-  floorScale: number;
-}
-
 interface Chunk {
   index: number;
   group: Group;
   meshes: Array<Mesh | InstancedMesh>;
-  /** Standing water in this chunk, empty for all but a few. */
-  water: WaterField[];
   /**
    * Which scatter kinds this chunk was built with, one bit each.
    *
@@ -1951,7 +1896,6 @@ export class WorldStreamer {
   private readonly scratchQuat = new Quaternion();
   private readonly scratchScale = new Vector3();
   private readonly scratchColor = new Color();
-  private readonly scratchDeep = new Color();
   private readonly upAxis = new Vector3(0, 1, 0);
   private readonly scratchNormal = new Vector3();
   private readonly scratchTilt = new Quaternion();
@@ -1964,8 +1908,6 @@ export class WorldStreamer {
    */
   private window: number[] = [];
   private windowIncomplete = false;
-  /** The horizon colour the standing water was last painted for. */
-  private readonly paintedHorizon = new Color(-1, -1, -1);
 
   /**
    * The river, as the two things that are constant for a whole day's road.
@@ -2385,6 +2327,8 @@ export class WorldStreamer {
      */
     this.waterMaterial = createPainterlyMaterial(globals, {
       surface: 'water',
+      // A puddle's rim lets the rut through.
+      transparent: true,
       color: 0xffffff,
       colorVariant: 0xdce8ee,
       grain: 0.24,
@@ -2657,8 +2601,6 @@ export class WorldStreamer {
     // the deferring call itself): a hole in the window matters more than a
     // nearer chunk's grass.
     if (built || !this.fillOne(centre)) this.promoteOne(centre);
-
-    this.refreshWater();
   }
 
   /**
@@ -2690,123 +2632,6 @@ export class WorldStreamer {
   }
   private puddleFill = 1;
   private readonly dryPuddles: { mesh: Mesh; chunk: Group }[] = [];
-
-  /**
-   * Standing water, repainted when the sky it is reflecting has moved.
-   *
-   * A chunk bakes its instance colours once, and for everything else in the
-   * world that is right — a tuft of grass has the same albedo all day and the
-   * shader does the rest. Water does not: it has no albedo, and a puddle built
-   * at golden hour and still on screen at dusk would be reflecting an hour
-   * that has gone. The visible puddles are never more than about two and a
-   * half chunks old, which at this road's pace is enough of the day for a
-   * dusk sky to move a long way.
-   *
-   * Gated on the horizon colour actually having changed rather than run every
-   * frame, so a walk at a steady hour costs one colour comparison per frame
-   * and nothing else. The threshold is a quarter of a level in eight-bit
-   * terms, well below anything visible, so this repaints often enough that
-   * no two puddles on screen disagree about the hour.
-   */
-  private refreshWater(): void {
-    const horizon = this.globals.uHorizonColor.value;
-    const moved =
-      Math.abs(horizon.r - this.paintedHorizon.r) +
-      Math.abs(horizon.g - this.paintedHorizon.g) +
-      Math.abs(horizon.b - this.paintedHorizon.b);
-    if (moved < 0.001) return;
-    this.paintedHorizon.copy(horizon);
-    for (const chunk of this.chunks.values()) {
-      for (const field of chunk.water) this.paintWater(field);
-    }
-  }
-
-  /**
-   * The colour of standing water at this hour.
-   *
-   * Two rules, and the second is the one that matters. First, the hue is the
-   * sky's: a horizontal mirror seen from a walking camera returns the band of
-   * sky just above the horizon, so this starts at `uHorizonColor` and is
-   * pulled a little way back toward the road so that a puddle still belongs
-   * to the earth it is lying in. Second, and regardless of what the first
-   * rule produced, it is never dark: a puddle is the lightest thing on the
-   * carriageway at every hour of the day, and the floor here is what
-   * guarantees that at the hours when the sky itself has gone dim. Without
-   * it, dusk and night hand back exactly the navy shard this replaced.
-   *
-   * The two numbers turn out to divide the day cleanly between them, which is
-   * why both are here rather than one being tuned to cover both cases. At the
-   * bright hours the mix sets the value and the floor never binds: shot at
-   * 0.34 the tablet frame's puddle came back at L135.9 against a road of
-   * L68.4, which reads less as water than as a spill of milk, so the mix is
-   * most of the way to the earth now and lands the same puddle at about half
-   * again the road rather than double it. At dusk the horizon has so little
-   * value left that the mix falls below the floor and the floor sets the
-   * value instead — measured, a dusk puddle sits at 1.3 times its road before
-   * the floor and 1.75 after. So the mix is the bright hours' dial and the
-   * floor is the dark hours', and neither reaches into the other's half of
-   * the day.
-   */
-  private paintWater(field: WaterField): void {
-    const horizon = this.globals.uHorizonColor.value;
-    const floor = luminanceOf(field.floorFrom) * field.floorScale;
-    /*
-     * The deep end follows the hour too. The shallow end has always been
-     * the horizon (the whole argument in the puddle's kind entry: water
-     * shows you the sky), but `toward` was the palette's waterDeep at a
-     * FIXED hue — and two blind waves named the result: "rogue cyan/teal
-     * water and marsh materials that belong to no frame's palette"
-     * (01/04/09/11), a teal tile sitting untouched inside a fully golden
-     * frame. Deep water is not a different substance from shallow water;
-     * it is the same sky attenuated by depth. So the deep colour leans
-     * 30% into the hour's horizon before the mix runs: at noon that is a
-     * near no-op (the horizon is already the pale blue the teal lives
-     * with), at golden it warms the deep end into the wash the way every
-     * real pond does at sunset. The palette's waterDeep keeps naming the
-     * biome's water identity; the hour just gets a vote it never had.
-     */
-    const deep = this.scratchDeep.copy(field.toward).lerp(horizon, 0.3);
-
-    /*
-     * The floor is one scale for the whole field, taken from its mean mix,
-     * rather than a clamp applied per entry.
-     *
-     * A puddle field barely notices the difference — its entries span 0.14 of
-     * mix and land within a couple of per cent of each other. The river does:
-     * its entries span a deliberate gradient from a bright rim to a deep
-     * middle, and a per-entry clamp is exactly the operation that would flatten
-     * it, because at the hours the floor binds it binds on the dark end first
-     * and lifts it to meet the light one. Scaling the whole field preserves
-     * every ratio inside it and still guarantees the promise the floor exists
-     * to make: water is never the dark thing in the frame.
-     */
-    let meanMix = 0;
-    for (let i = 0; i < field.mix.length; i++) meanMix += field.mix[i];
-    meanMix /= Math.max(1, field.mix.length);
-    const reference = this.scratchColor.copy(horizon).lerp(deep, meanMix);
-    const referenceLum = luminanceOf(reference);
-    const lift = referenceLum < floor ? floor / Math.max(referenceLum, 0.0001) : 1;
-
-    const instanced = field.mesh instanceof InstancedMesh ? field.mesh : null;
-    const vertexColor = instanced
-      ? null
-      : (field.mesh.geometry.attributes.color as BufferAttribute);
-
-    for (let i = 0; i < field.mix.length; i++) {
-      const water = this.scratchColor.copy(horizon).lerp(deep, field.mix[i]);
-      water.multiplyScalar(lift);
-      water.r = Math.min(1, water.r);
-      water.g = Math.min(1, water.g);
-      water.b = Math.min(1, water.b);
-      if (instanced) instanced.setColorAt(i, water);
-      else vertexColor?.setXYZ(i, water.r, water.g, water.b);
-    }
-    if (instanced) {
-      if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
-    } else if (vertexColor) {
-      vertexColor.needsUpdate = true;
-    }
-  }
 
   /** Build one missing window chunk, if any. True when it built one. */
   private fillOne(centre: number): boolean {
@@ -2847,15 +2672,12 @@ export class WorldStreamer {
     // trees all have to keep out of the same patches of ground.
     const landmarks = this.landmarksNear(index);
 
-    const water: WaterField[] = [];
-
     // Before the scatter, because the reeds on its banks are placed from the
     // same profile and it is the one thing in the chunk they all defer to.
     const river = this.buildRiverSurface(index);
     if (river) {
-      group.add(river.mesh);
-      meshes.push(river.mesh);
-      water.push(river.field);
+      group.add(river);
+      meshes.push(river);
     }
 
     // Resolved once and handed to every kind's own build, exactly like
@@ -2865,7 +2687,7 @@ export class WorldStreamer {
 
     for (const kind of SCATTER_KINDS) {
       if (distanceM > kind.lodRange) continue;
-      for (const mesh of this.buildScatter(index, kind, landmarks, water, largeFormAnchor)) {
+      for (const mesh of this.buildScatter(index, kind, landmarks, largeFormAnchor)) {
         meshes.push(mesh);
         if (kind.skyLit && this.puddleFill === 0) this.dryPuddles.push({ mesh, chunk: group });
         else group.add(mesh);
@@ -2896,7 +2718,7 @@ export class WorldStreamer {
     }
 
     this.group.add(group);
-    return { index, group, meshes, water, detail: detailAt(distanceM) };
+    return { index, group, meshes, detail: detailAt(distanceM) };
   }
 
   /**
@@ -3331,7 +3153,7 @@ export class WorldStreamer {
    * rolls, the surface does not, and the varying gap between them is what the
    * eye reads as depth.
    */
-  private buildRiverSurface(index: number): { mesh: Mesh; field: WaterField } | null {
+  private buildRiverSurface(index: number): InstancedMesh | null {
     const s0 = index * CHUNK_LENGTH;
     // Cheap gate first: three probes across the chunk, so a forest chunk pays
     // three band lookups instead of a thousand height samples.
@@ -3348,8 +3170,6 @@ export class WorldStreamer {
     const count = rows * cols;
     const positions = new Float32Array(count * 3);
     const normals = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const mix = new Float32Array(count);
     let open = false;
 
     for (let r = 0; r < rows; r++) {
@@ -3361,10 +3181,6 @@ export class WorldStreamer {
       const inner = this.waterEdge(river, sample, nx, nz, -1);
       const outer = this.waterEdge(river, sample, nx, nz, 1);
       if (inner + outer > 0.9) open = true;
-      // A slow drift along the course, so the channel is not one flat wash
-      // from the first chunk to the last. Two octaves at a ~35 m period: long
-      // enough to read as the water changing rather than as noise on it.
-      const drift = 0.05 * fbm1D(this.riverWidthSeed, s / 35, 2);
       const left = river.u - (inner + 0.5);
       const right = river.u + (outer + 0.5);
 
@@ -3381,12 +3197,6 @@ export class WorldStreamer {
         normals[i] = 0;
         normals[i + 1] = 1;
         normals[i + 2] = 0;
-        const centre = 1 - Math.abs(t * 2 - 1);
-        mix[r * cols + c] = clamp01(
-          RIVER_MIX_EDGE +
-            (RIVER_MIX_CENTRE - RIVER_MIX_EDGE) * centre * centre * (3 - 2 * centre) +
-            drift,
-        );
       }
     }
     if (!open) return null;
@@ -3394,7 +3204,13 @@ export class WorldStreamer {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     geometry.setAttribute('normal', new BufferAttribute(normals, 3));
-    geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    // Black: all a river shows is its mirror. Its palette colour under that was
+    // tried in run 484, and washed the ripples and the depth out of it.
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(count * 3), 3));
+    // Water to its very edge, and not a puddle: see `aFilm` in painterly.ts.
+    const film = new Float32Array(count * 2);
+    for (let i = 0; i < count; i++) film[i * 2] = 1;
+    geometry.setAttribute('aFilm', new BufferAttribute(film, 2));
     const indices: number[] = [];
     for (let r = 0; r < rows - 1; r++) {
       for (let c = 0; c < cols - 1; c++) {
@@ -3415,21 +3231,7 @@ export class WorldStreamer {
     mesh.name = `river-${index}`;
     mesh.castShadow = false;
     mesh.receiveShadow = this.castShadows;
-
-    const palette = paletteFor(biomeAt(this.road, s0 + CHUNK_LENGTH / 2));
-    const field: WaterField = {
-      mesh,
-      toward: new Color().setHex(palette.waterDeep),
-      mix,
-      // Floored against the shallow tone rather than against the grass: it is
-      // the palette's own statement of how bright this water is allowed to
-      // get, and flooring against a *ground* colour would tie the river's
-      // night value to a ground albedo that has been retuned twice.
-      floorFrom: new Color().setHex(palette.waterShallow),
-      floorScale: 0.62,
-    };
-    this.paintWater(field);
-    return { mesh, field };
+    return mesh;
   }
 
   /**
@@ -3481,7 +3283,6 @@ export class WorldStreamer {
     index: number,
     kind: ScatterKind,
     landmarks: Landmark[],
-    water: WaterField[],
     largeFormAnchor: LargeFormAnchor | null,
   ): InstancedMesh[] {
     const s0 = index * CHUNK_LENGTH;
@@ -3516,7 +3317,7 @@ export class WorldStreamer {
     const variants = Math.max(1, kind.variants ?? 1);
     const bias = kind.edgeBias ?? 1;
     const clump = kind.clump ?? 0;
-    const buckets: Array<Array<{ matrix: Matrix4; color: number; variation: number }>> = [];
+    const buckets: Array<Array<{ matrix: Matrix4; color: number }>> = [];
     for (let v = 0; v < variants; v++) buckets.push([]);
 
     // Clump state: where the current group is centred, which side and which
@@ -3650,10 +3451,6 @@ export class WorldStreamer {
       // up at the bard's knee.
       this.scratchScale.set(scale, scale * randRange(rand, 0.85, 1.15), scale);
       const variant = variants === 1 ? 0 : Math.floor(rand() * variants);
-      // One draw either way, so a sky-lit kind places exactly where it placed
-      // when it had a colorOf. White is a placeholder: paintWater writes the
-      // real instance colours before the mesh is ever drawn.
-      const variation = kind.skyLit ? rand() : 0;
       const color = kind.colorOf ? kind.colorOf(palette, rand) : 0xffffff;
       // Tested last, after every draw this instance was going to make, so a
       // clearing removes plants without moving the ones around it. Skipping
@@ -3675,7 +3472,6 @@ export class WorldStreamer {
       buckets[variant].push({
         matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale),
         color,
-        variation,
       });
     }
 
@@ -3705,7 +3501,6 @@ export class WorldStreamer {
       buckets[variant].push({
         matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale),
         color,
-        variation: 0,
       });
     }
 
@@ -3721,7 +3516,8 @@ export class WorldStreamer {
       if (list.length === 0) continue;
       const mesh = new InstancedMesh(kind.geometry(v), material, list.length);
       mesh.castShadow = this.castShadows && kind.castShadow;
-      mesh.receiveShadow = false;
+      // A puddle's rim is the rut's own earth, so it stands in the rut's shade.
+      mesh.receiveShadow = this.castShadows && kind.skyLit === true;
       mesh.name = `${kind.key}-${index}`;
       for (let i = 0; i < list.length; i++) {
         mesh.setMatrixAt(i, list[i].matrix);
@@ -3730,18 +3526,6 @@ export class WorldStreamer {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingSphere();
-      if (kind.skyLit) {
-        const road = new Color().setHex(palette.road);
-        const field: WaterField = {
-          mesh,
-          toward: road,
-          mix: new Float32Array(list.map((entry) => 0.72 + entry.variation * 0.14)),
-          floorFrom: road,
-          floorScale: 1.75,
-        };
-        water.push(field);
-        this.paintWater(field);
-      }
       meshes.push(mesh);
     }
     return meshes;
@@ -4356,7 +4140,6 @@ export class WorldStreamer {
       if (mesh instanceof InstancedMesh) mesh.dispose();
     }
     chunk.meshes.length = 0;
-    chunk.water.length = 0;
   }
 
   dispose(): void {

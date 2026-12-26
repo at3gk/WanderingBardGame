@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **483**. Next first-time-player review: run **484**.
+Run counter: **484**. Next first-time-player review: run **494**.
 
 Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 1987 tests; 1.03 MB of JS.
+- Live on the web. 1988 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator or simulator.
 
 ## Next
 
-Run 484: the first-time-player review (CLAUDE.md, "Every tenth run").
+M55. Areas lately: performance, tap feel, first minutes, art. Not art twice more.
 
 ## Needs human playtest
 
@@ -29,7 +29,7 @@ All of them: PLAYTEST.md (Round 8). These change what gets built next:
 `docs/store/release.md` is the list, in order: play it on a phone, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
 - iPhone, later: the same file, "The iPhone" (Apple account, four secrets, one button).
-- Close old PRs #446, #409.
+- Close PRs #446, #409.
 
 ## Know before touching
 
@@ -39,9 +39,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: use `twoSided`, not `DoubleSide`, on a lone mesh (run 477). `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
-- Shaders are tagged `/* glsl */`; the build strips their comments (`core/stripGlsl.ts`).
+- Tag shaders `/* glsl */`: the build strips their comments.
 - The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are. The big world
   shader is the cost (350 ms a program in the lab); a finishing pass is 50.
+- Water (run 484) is its mirror and nothing else. `aFilm` says where a puddle runs out; every water mesh needs it.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
@@ -70,7 +71,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
 - Every touch on the road raises the same ring (`ui/touchRing.ts`): one only for
   empty taps would mark a mistake. Run `touch-ring.mjs`.
-- Every note calls `Bard.pluck`, which keeps the instrument in his hands (`HANDS_HOLD_SEC`).
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -141,7 +141,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there, not
   in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
-- A new random draw moves everyone's shared days.
+- A new random draw moves the shared days.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
@@ -150,7 +150,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `HudChrome.text`. Restyle then measure needs `transition: 'none'`. Run `big-text.mjs` (20 s a size); `TEXT=1.5` works on any tool.
 
 **Coming back** (run 438)
-- No menu at the door. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
+- No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
   Any tap puts it away *and* plays the waiting note. Nobody back at the fire gets one.
 - Its one button is the other bookmark, and only if that one has a journey.
   Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
@@ -167,10 +167,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
   opens with its first note waiting. A new choice goes on that page.
-  A new tune needs a picture (`ui/tuneMarks.ts`; a test says so). Run `songbook.mjs`.
+  A new tune needs a picture (`ui/tuneMarks.ts`). Run `songbook.mjs`.
 - The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
 - The practice buttons are placed by `practiceLayout`, held by tests. Run `practice.mjs` (35 s).
-- The tick on a hit is `core/touchTick.ts`; a browser has none.
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
@@ -201,7 +200,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, redraw the
   store pictures (`store-shots.mjs`, a set at a time).
 - Two builds: `npm run build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker). `IS_APP` tells them apart.
-- The Capacitor CLI needs Node 24. The apps are built and run only in Actions (`android.yml`, `ios.yml`); the job
+- The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
@@ -210,18 +209,19 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   written in `build.gradle` and the Xcode project, and a test says they match.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
 - Never change `android/app/debug.keystore` or the app id: phones would refuse the update.
-- Song melodies need a checked public domain source.
+- Melodies need a checked public domain source.
 
 ## In this container
 
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
-  `node tools/<name>.mjs`. `tools/README.md` describes each one.
-- Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`, `DAYS=6`), then look.
+  `node tools/<name>.mjs`.
+- Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look.
 - Chromium draws in software: trust draw counts, not times.
 - A PR must be up to date with main. A workflow sets auto-merge; confirm it and the deploy.
 
 ## Recent runs
 
-**Run 483** (2026-12-26, area: first minutes). **Words on the smallest phones** (M52): under the purse,
-not beside it, at 320 px wide.
+**Run 484** (2026-12-26, area: art, and the review). **A puddle is water** (M53): it thins into its rut
+and fills as you near it. Weakest three, two days at 360x740: (1) white pebbles and striped boards in
+the ruts, *done*; (2) a village with no house (M55); (3) a fox lost against a dark stone (M56).

@@ -21,6 +21,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   and ask a child who it is. Do they say the tinker sells pans? Is the cat a cat?
 - [ ] **What tree is that?** (run 474, 1 minute). After the first busk the road goes by a river. Point at a
   big drooping tree and ask a child what it is. A tree, or something else?
+- [ ] **Water in the road** (run 484, 1 minute). Walk past two or three puddles. Does a child call them
+  water? Do you notice them appearing as you come near?
 - [ ] **People at the busk** (run 464, 2 minutes). About 100 s in, he stops to play for one person,
   and more walk over as notes are played. Does a child notice them coming? Do they think their
   playing did it? Since run 471 each one adds a stamp, a clap or a hum, on the

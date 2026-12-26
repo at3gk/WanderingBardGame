@@ -20,6 +20,10 @@ unreachable, that is said instead of papered over.
 > listeners of 4. A consequence a beginner always meets is a grade, however softly it is
 > drawn. It now only gathers.
 
+> **Read again in run 484.** Its first recommendation is a glimpse of tomorrow. The fire's page
+> draws a cottage for a village road, and the village had none near the lane: anticipation
+> the next day doesn't keep is worse than none. ROADMAP M55.
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

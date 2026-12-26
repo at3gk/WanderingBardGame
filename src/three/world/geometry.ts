@@ -1813,35 +1813,21 @@ export function puddleGeometry(seed = 71): BufferGeometry {
   const geometry = fromPositions(verts);
   geometry.computeVertexNormals();
   /*
-   * Bright at the middle, dark at the rim, rather than a flat fill.
+   * How much water stands at each corner: full in the middle, none at the rim.
    *
-   * The fill version read as a plate laid on the road: a hard pale edge all
-   * the way round, which is the one thing standing water does not have. A
-   * real puddle is deep enough to mirror the sky in the middle and shallow
-   * enough at the edge that you are looking at wet earth through a film, so
-   * the edge is the earth's value and the transition is where the water gets
-   * thin. Every triangle here is (centre, ring, ring), so darkening the two
-   * ring vertices gives exactly that gradient for the cost of writing the
-   * colours directly instead of calling `paint`.
-   *
-   * The per-face wobble `paint` was doing is kept — a dead-uniform surface on
-   * a shape this simple reads as a sticker — and applied to both ends of the
-   * gradient so a facet stays one facet.
+   * The shader takes the mirror away where this runs out, so a puddle ends in
+   * wet earth and has no edge to see. It was once a darker rim on a mirror that
+   * was whole to its last inch, and read as a plate, or a striped board
+   * (run 484). Every triangle here is (centre, ring, ring).
    */
   const count = (geometry.attributes.position as BufferAttribute).count;
-  const colors = new Float32Array(count * 3);
-  for (let v = 0; v < count; v += 3) {
-    const wobble = 1 + (rand() - 0.5) * 0.08;
-    for (let k = 0; k < 3; k++) {
-      // k === 0 is the fan's centre vertex; the other two are on the rim.
-      const shade = (k === 0 ? 1 : 0.6) * wobble;
-      const i = (v + k) * 3;
-      colors[i] = shade;
-      colors[i + 1] = shade;
-      colors[i + 2] = shade;
-    }
+  const film = new Float32Array(count * 2);
+  for (let v = 0; v < count; v++) {
+    film[v * 2] = v % 3 === 0 ? 1 : 0;
+    film[v * 2 + 1] = 1;
   }
-  geometry.setAttribute('color', new BufferAttribute(colors, 3));
+  geometry.setAttribute('aFilm', new BufferAttribute(film, 2));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(count * 3).fill(1), 3));
   addSway(geometry, 0, 1, 0);
   return geometry;
 }

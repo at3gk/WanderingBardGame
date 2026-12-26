@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 484) — **a puddle is only water where water can stand.** It was a whole mirror to a hard edge: a white
+  pebble at 30 m, a striped board at 5, and one was in almost every frame of a first walk. It now thins through damp
+  earth into its rut, hardly ripples, and is not there past 26 m, so it seems to fill as you come. CUT: repainting water
+  with the hour, 250 lines that had reached no pixel since the mirror came. Tried and rejected: giving the river back the
+  palette colour that code meant for it, which washed out its ripples and depth.
+
 - 2026-12-26 (run 480) — **the songbook has pictures.** Its tunes were names only, so the child this is for could not
   choose one. Each has a drawing of the thing the song is known by, in the hand of the gifts at the fire, edged in ink
   because the page is pale. Choosing by thumb is still one press. Rejected: playing each tune as it is touched, a
