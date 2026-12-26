@@ -231,6 +231,17 @@ check(
   `the road fills the screen (${page.size} of ${page.screen}, web view ${page.webview})`,
 );
 
+const HOME = 3;
+const BACK = 4;
+const key = (code) => shell(`input keyevent ${code}`);
+// Android tells an app it is hidden once the home screen has drawn, and an emulator's
+// first drawing of that takes 5 to 7 s (run 479; 2 to 4 after, 9 on the slowest).
+// Once now, untimed and before the first note, to keep most of that out of what follows.
+key(HOME);
+await until('the home screen', 60_000, () => app.run('document.hidden'));
+shell(`am start -W -n ${ACTIVITY}`);
+await until('the game to be back', 60_000, () => app.run('!document.hidden'));
+
 // For the log (M12): the screen rate asked for, and what the game made of this device.
 console.log(shell(`dumpsys window windows | grep -m1 -o 'preferredRefreshRate=[0-9.]*' || true`) || 'no refresh rate listed');
 console.log(await app.run('bard.stage.qualityLabel()'));
@@ -277,9 +288,6 @@ check(seen.bard > 200, `the bard is in the picture (${seen.bard} of 84435 points
 check(seen.planted > 200, `so are the trees and grass (${seen.planted} points)`);
 
 // --- interruptions (M6): each one for real, not faked in the page ----------
-const HOME = 3;
-const BACK = 4;
-const key = (code) => shell(`input keyevent ${code}`);
 const front = () => shell('dumpsys activity activities | grep -m1 -i topResumedActivity || true').includes(PKG);
 const state = () => app.run(`(() => { const s = bard.stage; return {
   hidden: document.hidden, audio: s.ctx?.state, misses: s.performance?.misses, hits: s.performance?.hits,
@@ -297,7 +305,9 @@ const tapGlass = () => shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.
 
 await attempt('another app', async () => {
   key(HOME);
-  await until('the game to be hidden', 10_000, async () => (await state()).hidden);
+  const pressed = Date.now();
+  await until('the game to be hidden', 20_000, async () => (await state()).hidden);
+  console.log(`hidden ${Date.now() - pressed} ms after the home button`);
   await sleep(1000);
   const gone = await state();
   console.log(JSON.stringify(gone));
@@ -318,6 +328,9 @@ await attempt('another app', async () => {
   });
   check(true, 'another app: one tap goes on, with sound');
 });
+
+// Had that failed, the game would still be away, and everything below would fail with it.
+if (!front()) shell(`am start -W -n ${ACTIVITY}`);
 
 await attempt('headphones out', async () => {
   // Only the system may say this; the emulator image lets a test be root.
@@ -451,12 +464,21 @@ await attempt('less motion', async () => {
   check(true, 'less motion: "remove animations" reaches the camera, with the game open');
 });
 await attempt('a screen reader', async () => {
-  // What Android itself hands to TalkBack. The web view only starts building
-  // its half once somebody asks, so the first look can come back empty.
+  // What Android itself hands to TalkBack. Every look turns accessibility on afresh
+  // and gives Android about a second to list its windows. An emulator drawing the road
+  // in software often needs longer, and the look then finds "null root node" though the
+  // game has the focus (M44, run 479). So the picture is held while it looks: the names
+  // are in the page, not in the picture. The web view also builds its half only once
+  // somebody asks, so the first look can still come back without them.
+  await app.run('bard.app.stop()');
   const seen = await until('the names', 60_000, () => {
-    const said = shell('uiautomator dump /sdcard/seen.xml && cat /sdcard/seen.xml');
+    const said = shell('rm -f /sdcard/seen.xml; uiautomator dump /sdcard/seen.xml && cat /sdcard/seen.xml');
     return said.includes('Songbook') && said;
+  }).catch((error) => {
+    const windows = shell("dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp'; dumpsys accessibility | grep -E 'Window Id' || true");
+    throw new Error(`${error.message}\n${windows}`);
   });
+  await app.run('bard.app.start()');
   const names = ['The road. Tap in time', 'Sound', 'Songbook'];
   const missing = names.filter((name) => !seen.includes(name));
   check(missing.length === 0, `a screen reader is told the road, the sound switch and the book ${missing.join(', ')}`);
