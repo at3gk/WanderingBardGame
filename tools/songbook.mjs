@@ -36,7 +36,7 @@ try {
       const words = [...n.querySelectorAll('span')];
       return { text: n.textContent, x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height,
         size: parseFloat(getComputedStyle(n).fontSize), cut: words.some((w) => w.scrollWidth > w.clientWidth + 1),
-        now: n.getAttribute('aria-current') === 'true' };
+        picture: !!n.querySelector('svg'), now: n.getAttribute('aria-current') === 'true' };
     });
   });
   const press = async (text) => {
@@ -76,6 +76,7 @@ try {
   check(!!first, 'the book opens');
   readable(first, 'first page');
   check(first.find((r) => r.now)?.text.includes('Any tune'), 'it shows that the road is choosing');
+  check(first.filter((r) => !/^(Close|Turn the page)/.test(r.text)).every((r) => r.picture), 'every tune on it has a picture, for a child who cannot read');
   await shot('open');
   await wait(1000);
   const a = await road();
@@ -134,7 +135,7 @@ try {
   check((await road()).open && !(await words()), "the phone's back button does the same");
 
   // Well clear of the page: a browser gives a tap at its edge to the nearest thing on it.
-  await page.touchscreen.tap(...(VW > VH ? [VW - 22, VH * 0.4] : [VW * 0.5, 6]));
+  await page.touchscreen.tap(...(VW > VH ? [20, VH * 0.4] : [VW * 0.5, 6]));
   await wait(300);
   const c = await road();
   check(!c.open && c.hits === b.hits, 'a tap on the road puts it away and plays nothing');

@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **479**. Next first-time-player review: run **484**.
+Run counter: **480**. Next first-time-player review: run **484**.
 
 Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 1983 tests; about 1.03 MB of JS.
+- Live on the web. 1985 tests; about 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator or simulator.
 
 ## Next
 
-Run 480: M49.
+Run 481: M50, or M51.
 
 ## Needs human playtest
 
@@ -167,8 +167,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
-  opens with its first note waiting. Anything new to choose goes on that page.
-  Run `songbook.mjs`.
+  opens with its first note waiting. A new choice goes on that page.
+  A new tune needs a picture (`ui/tuneMarks.ts`; a test says so). Run `songbook.mjs`.
 - The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
 - The practice buttons are placed by `practiceLayout`, held by tests. Run `practice.mjs` (35 s).
 - The tick on a hit is `core/touchTick.ts`; a browser has none.
@@ -201,7 +201,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, draw the
   store pictures again (`store-shots.mjs`, a set at a time).
-- Two builds: `npm run build` (web, `dist`) and `build:app` (phone, `dist-app`, no service worker). `IS_APP` tells them apart.
+- Two builds: `npm run build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker). `IS_APP` tells them apart.
 - The Capacitor CLI needs Node 24. The apps are built and run only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
@@ -219,10 +219,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`. `tools/README.md` describes each one.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`, `DAYS=6`), then look.
-- Chromium draws in software: trust draw counts, not frame times.
+- Chromium draws in software: trust draw counts, not times.
 - A PR must be up to date with main. A workflow sets auto-merge; confirm it and the deploy.
 
 ## Recent runs
 
-**Run 479** (2026-12-26, area: store readiness). **The Android check sees the game** (M44):
-93 of 143 looks failed while the emulator drew, none of 84 with the picture held. The game had no fault. Playing found M49, M50.
+**Run 480** (2026-12-26, area: first minutes). **A child who can't read can choose a tune** (M49): a
+drawn picture for each of the 19, and for each instrument in the case.

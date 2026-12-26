@@ -1,4 +1,4 @@
-import { TEXT_SCALE, type } from './textScale';
+import { type } from './textScale';
 import { bindRowActivation, BOOK_FACE } from './Hud';
 import { wantsCalm } from '../core/calm';
 import type { Passage } from '../core/privacyWords';
@@ -19,6 +19,10 @@ export const PAGE_INK = '#38272b';
 export const PAGE_INK_SOFT = '#6a5147';
 /** A shadow, not a border: a border would come out of the 48 px a thumb is promised. */
 const RULE = 'inset 0 -1px 0 rgba(90, 60, 50, 0.16)';
+
+/** As big as a 48 px row lets a picture be with air round it. */
+export const MENU_PICTURE = type(36);
+const PICTURE_COLUMN = type(46);
 
 export type MenuSide = 'left' | 'right';
 
@@ -196,10 +200,16 @@ export class MenuPage {
 }
 
 /**
- * One line on a page. The words sit in their own span so a long title is cut
- * with an ellipsis at its end (run 309). `now` is the one in use.
+ * One row on a page. The words sit in their own span so a very long title is cut
+ * with an ellipsis at the end of its second line (runs 309, 480). `now` is the
+ * one in use. `picture` stands before the words, for somebody who can't read
+ * them yet (M49); a page that has any passes `null` for a row without, so that
+ * its words stay in line.
  */
-export function menuRow(text: string, options: { now?: boolean; soft?: boolean } = {}): HTMLDivElement {
+export function menuRow(
+  text: string,
+  options: { now?: boolean; soft?: boolean; picture?: Element | null } = {},
+): HTMLDivElement {
   const row = box({
     display: 'flex',
     alignItems: 'center',
@@ -213,20 +223,37 @@ export function menuRow(text: string, options: { now?: boolean; soft?: boolean }
     whiteSpace: 'nowrap',
     cursor: 'pointer',
   });
-  // The margin every title keeps, so the mark never pushes one along.
-  const mark = box({ flex: '0 0 24px', textAlign: 'center', fontSize: type(15) });
-  mark.textContent = options.now ? '♪' : '';
-  mark.setAttribute('aria-hidden', 'true');
-  row.append(mark, menuWords(text));
+  // The margin every title keeps, so neither the note nor a picture pushes one along.
+  const pictured = options.picture !== undefined;
+  const margin = box({ flex: `0 0 ${pictured ? PICTURE_COLUMN : '24px'}`, display: 'flex', justifyContent: 'center' });
+  margin.setAttribute('aria-hidden', 'true');
+  const note = box({ flex: 'none', fontSize: type(15) });
+  note.setAttribute('aria-hidden', 'true');
+  note.textContent = options.now ? '♪' : '';
+  if (options.picture) margin.append(options.picture);
+  row.append(margin, menuWords(text));
+  // A picture takes the margin, so the note of the one in use goes to the far edge.
+  if (!pictured) margin.append(note);
+  else if (options.now) {
+    Object.assign(note.style, { marginLeft: 'auto', padding: '0 10px', fontSize: type(19) });
+    row.append(note);
+  }
   if (options.now) row.setAttribute('aria-current', 'true');
   return row;
 }
 
 export function menuWords(text: string): HTMLSpanElement {
   const span = document.createElement('span');
-  Object.assign(span.style, { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: '0' });
-  // Big type needs a second line sooner than it needs three dots.
-  if (TEXT_SCALE > 1) Object.assign(span.style, { whiteSpace: 'normal', display: '-webkit-box', webkitBoxOrient: 'vertical', webkitLineClamp: '2' });
+  // A long title takes a second line, which a 48 px row has room for, before it takes three dots.
+  Object.assign(span.style, {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    minWidth: '0',
+    whiteSpace: 'normal',
+    display: '-webkit-box',
+    webkitBoxOrient: 'vertical',
+    webkitLineClamp: '2',
+  });
   span.textContent = text;
   return span;
 }

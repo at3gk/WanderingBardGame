@@ -44,9 +44,10 @@ import {
 } from './hudLayout';
 import privacyPage from '../../public/privacy.html?raw';
 import { passagesOf } from '../core/privacyWords';
-import { menuHeading, MenuPage, menuReading, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
+import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
 import { giftMark } from './giftMark';
 import { instrumentMark, landMarks, postcardMark } from './pageMarks';
+import { tuneMark } from './tuneMarks';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
 /**
@@ -1465,7 +1466,7 @@ export class Hud {
   /** What the open case lists: every instrument in it, the one in hand marked. */
   private caseMenu(): HTMLElement[] {
     const rows = this.caseEntries.map((entry) => {
-      const row = menuRow(entry.name, { now: entry.id === this.heldId });
+      const row = menuRow(entry.name, { now: entry.id === this.heldId, picture: instrumentMark(entry.id, MENU_PICTURE, true) });
       onPress(row, () => {
         this.closeMenu();
         if (entry.id !== this.heldId) this.chosen?.(entry.id);
@@ -1558,12 +1559,12 @@ export class Hud {
    * comes up under the first row (task 239, `orderBookRows`).
    */
   private bookMenu(): HTMLElement[] {
-    const wander = menuRow(WANDER_ROW_LABEL, { now: this.pinnedSongId === null });
+    const wander = menuRow(WANDER_ROW_LABEL, { now: this.pinnedSongId === null, picture: tuneMark(null, MENU_PICTURE) });
     onPress(wander, () => this.takeSong(null));
     const door = (label: string, act: (() => void) | null): HTMLElement | null => {
       if (!act) return null;
       // Practising the tune in hand is the reading itself, so it is not the quiet kind.
-      const row = menuRow(label, { soft: label !== PRACTISE_LABEL });
+      const row = menuRow(label, { soft: label !== PRACTISE_LABEL, picture: null });
       onPress(row, () => {
         this.closeMenu();
         act();
@@ -1578,7 +1579,7 @@ export class Hud {
       this.pinnedSongId !== null && this.freePlayLabel === PRACTISE_LABEL,
     );
     for (const setup of this.setupDoors()) rows.push(door(setup.label, setup.open)!);
-    const privacy = menuRow(PRIVACY_LABEL, { soft: true });
+    const privacy = menuRow(PRIVACY_LABEL, { soft: true, picture: null });
     onPress(privacy, () => this.readPrivacy(true));
     rows.push(privacy);
     return rows;
@@ -1619,7 +1620,10 @@ export class Hud {
         this.letGoAsk = null;
         this.letGoCb?.(entry.id);
       });
-      row.append(fixed(before), menuWords(entry.name), fixed(after), yes);
+      const name = menuWords(entry.name);
+      // One line, so the quotation marks stand against it.
+      if (TEXT_SCALE === 1) Object.assign(name.style, { display: 'block', whiteSpace: 'nowrap' });
+      row.append(fixed(before), name, fixed(after), yes);
       onPress(row, () => {
         this.letGoAsk = null;
         this.drawMenu();
@@ -1627,7 +1631,7 @@ export class Hud {
       return row;
     }
 
-    const row = menuRow(entry.name, { now: entry.id === this.pinnedSongId });
+    const row = menuRow(entry.name, { now: entry.id === this.pinnedSongId, picture: tuneMark(entry.id, MENU_PICTURE) });
     row.setAttribute('aria-label', entry.keyName ? `${entry.name}, in ${entry.keyName}` : entry.name);
     const after = (text: string) => {
       const span = element('span', { flex: '0 0 auto', marginLeft: '8px', fontSize: type(15), color: PAGE_INK_SOFT });
