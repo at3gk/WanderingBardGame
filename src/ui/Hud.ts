@@ -69,6 +69,8 @@ const MARK_OPACITY = 0.9;
 const ATTENTION_SEC = 3.5;
 /** How long a page that has just opened ignores taps. */
 const PAGE_ARRIVING_MS = 900;
+/** And for this long to a thumb that has not stopped since the tune (core/drumming.ts). */
+const PAGE_DRUMMED_MS = 4000;
 /** How long a journal line stays up if nobody replaces it. */
 const DEFAULT_HOLD_SEC = 7.5;
 /** What the case can hold: an instrument's id and what it is called. */
@@ -339,7 +341,7 @@ export class Hud {
 
   private readonly onResize = () => this.resize();
 
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement, private readonly stillDrumming: () => boolean = () => false) {
     this.root = element('div', {
       position: 'fixed',
       inset: '0',
@@ -750,7 +752,9 @@ export class Hud {
    * must not fold it, or walk on, before anybody has seen it.
    */
   get isPageArriving(): boolean {
-    return this.pageShown && performance.now() - this.pageShownAt < PAGE_ARRIVING_MS;
+    if (!this.pageShown) return false;
+    const upMs = performance.now() - this.pageShownAt;
+    return upMs < (this.stillDrumming() ? PAGE_DRUMMED_MS : PAGE_ARRIVING_MS);
   }
 
   /**
@@ -886,7 +890,9 @@ export class Hud {
         cursor: 'pointer',
       });
       press.append(postcardMark('2em'), POSTCARD_ROW_LABEL);
-      const pressPostcard = () => this.postcardCb?.();
+      const pressPostcard = () => {
+        if (!this.isPageArriving) this.postcardCb?.();
+      };
       press.addEventListener('pointerdown', (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -912,7 +918,9 @@ export class Hud {
         cursor: 'pointer',
       });
       other.textContent = "Turn to the other bookmark's page.";
-      const turnToOther = () => this.otherPageCb?.();
+      const turnToOther = () => {
+        if (!this.isPageArriving) this.otherPageCb?.();
+      };
       other.addEventListener('pointerdown', (event) => {
         event.preventDefault();
         event.stopPropagation();

@@ -46,6 +46,7 @@
 import { pageHost, pageViewport } from '../ui/bigScreen';
 import { listenForHelperTaps } from '../ui/helperTap';
 import { TouchRing } from '../ui/touchRing';
+import { Drumming } from '../core/drumming';
 import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import type { Looking } from './framePace';
@@ -361,8 +362,8 @@ const BUSK_THANKS_GUARD_SEC = 0.8;
  * met within half a second, unseen (run 441). Long enough for the camera's turn.
  */
 const STOP_GUARD_SEC = 1.4;
-/** And with a gift, until the gift has been on show for a moment. */
-const GIFT_GUARD_SEC = 2.4;
+/** And with a gift, until the gift has been on show for a moment. The first meeting of all, too. */
+const LONG_GUARD_SEC = 2.4;
 
 
 /** The two people who can keep a journey on one phone (task 157). */
@@ -718,12 +719,16 @@ export class RoadStage implements Stage {
       return;
     }
     this.wakeSound();
+    this.drumming.touch(event.timeStamp);
     this.tap(inputLagMs(performance.now(), event.timeStamp));
   };
   private readonly onPageHide = () => this.persist();
   private readonly onVisibility = () => (document.hidden ? this.leave() : this.comeBack());
   /** Any touch, on any screen, may bring back sound the phone has stopped. */
   private readonly onAnyTouch = () => this.wakeSound();
+  /** Heard before whatever was touched, so that it can ask. */
+  private readonly drumming = new Drumming();
+  private readonly onEveryTouch = (event: PointerEvent) => this.drumming.touch(event.timeStamp);
 
   /**
    * Set the moment a keepsake import succeeds. From then on the records in
@@ -836,7 +841,7 @@ export class RoadStage implements Stage {
 
     this.hudHost = pageHost(options.hudHost ?? document.body);
     this.touchRing = new TouchRing(this.hudHost);
-    this.hud = new Hud(this.hudHost);
+    this.hud = new Hud(this.hudHost, () => this.drumming.going);
     this.hud.setCoins(this.journey.coins);
     this.hud.setInstrument(this.instrument().name);
     this.hud.onMenu((open) => this.holdForMenu(open));
@@ -916,6 +921,7 @@ export class RoadStage implements Stage {
     // Both ends of a touch: Safari may only allow sound on the second.
     window.addEventListener('pointerdown', this.onAnyTouch, true);
     window.addEventListener('pointerup', this.onAnyTouch, true);
+    window.addEventListener('pointerdown', this.onEveryTouch, true);
   }
 
   get camera() {
@@ -1461,16 +1467,17 @@ export class RoadStage implements Stage {
       return;
     }
     // A held moment answers first: while the road is holding on somebody
-    // met there is no tune running, and the tap means "walk on".
+    // met there is no tune running, and the tap means "walk on". Not from a
+    // thumb still going from the tune: the hold ends by itself for that one.
     if (this.holdSec > 0) {
-      if (this.holdGuardSec <= 0) this.resume();
+      if (this.holdGuardSec <= 0 && !this.drumming.going) this.resume();
       return;
     }
     // Arriving, the thumb is still playing. Its last taps must not start the
     // rehearsal, or fold a page nobody has seen yet.
     if (this.journey.phase === 'resting' && !this.performance) {
       if (this.campPageWaitSec !== null) {
-        if (this.campPageWaitSec > CAMP_TAP_DEAF_SEC) this.openTonightsPage();
+        if (this.campPageWaitSec > CAMP_TAP_DEAF_SEC && !this.drumming.going) this.openTonightsPage();
         return;
       }
       if (this.hud.isPageArriving) return;
@@ -2817,7 +2824,7 @@ export class RoadStage implements Stage {
     const gift = giftShown(roll.gift);
     const words = gift ? `${roll.def.said} ${gift.name}` : roll.def.said;
     this.holdSec = encounterHoldSec(readingHoldSec(words, ENCOUNTER_HOLD_SEC));
-    this.holdGuardSec = gift ? GIFT_GUARD_SEC : STOP_GUARD_SEC;
+    this.holdGuardSec = gift || this.journey.totalEncounters <= 1 ? LONG_GUARD_SEC : STOP_GUARD_SEC;
     this.hud.say(roll.def.said, this.holdSec + 2);
     if (gift) this.hud.showGift(gift);
     // Some travellers want something (v0.8 item 8). The request shows when
@@ -4189,6 +4196,7 @@ export class RoadStage implements Stage {
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('pointerdown', this.onAnyTouch, true);
     window.removeEventListener('pointerup', this.onAnyTouch, true);
+    window.removeEventListener('pointerdown', this.onEveryTouch, true);
     this.freePlayScreen?.destroy();
     this.importDialog?.destroy();
     this.touchRing.dispose();
