@@ -883,6 +883,12 @@ rhythm does not walk past it, the gift's picture is in view under the line, the 
 is short, a later tap walks on, and tonight's page draws the gift. `SEED=n` starts
 the search elsewhere for another gift; `SHOTS=<dir>` for pictures. About 30 s.
 
+## `far-trees.mjs`
+
+Are far trees darker than the hill behind them? Draws eight places on the road
+as shipped, without haze, and with the sky alone, and fails if over 5 per cent
+of the far things past the horizon are lighter than what they cover. 8 s.
+
 ## `who-is-met.mjs`
 
 Everybody the bard can meet, stood in the settled shot (M38, run 467). Fails if

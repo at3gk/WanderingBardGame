@@ -1,4 +1,4 @@
-# STATE log, runs 1-485 (archive)
+# STATE log, runs 1-487 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 487** (2026-12-26, area: learning). **Another line each night** (M57): the fire never asks for the note just
+written, or a line from the last few nights.
 
 **Run 486** (2026-12-26, area: first minutes). **You can see which animal you met** (M56): the marker stone
 stands 4 to 5 m before the meeting, animals have the people's light, fox redrawn, small birds on a post.

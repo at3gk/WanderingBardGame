@@ -1,8 +1,8 @@
 # STATE
 
-Run counter: **487**. Next review: run **494**.
+Run counter: **488**. Next review: run **494**.
 
-Older runs: `docs/archive/state-log.md`.
+Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
@@ -13,7 +13,7 @@ Older runs: `docs/archive/state-log.md`.
 
 ## Next
 
-M58. Areas lately: reasons to return, first minutes, learning.
+M59. Lately: learning, art.
 
 ## Needs human playtest
 
@@ -42,6 +42,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Tag shaders `/* glsl */`: the build strips their comments.
 - The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are. The big world
   shader is the cost: 350 ms a program in the lab.
+- Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water (run 484) is its mirror and nothing else. `aFilm` says where a puddle runs out; every water mesh needs it.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
@@ -139,9 +140,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot, or giving
   a traveller something to carry, run `busk-faces.mjs` (40 s): it counts hidden faces in every order.
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Then the crowd waves him off (`waveOff`). Run `busk-ahead.mjs`.
+- A new random draw moves the shared days.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
-- A new random draw moves the shared days.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
@@ -212,7 +213,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   written in `build.gradle` and the Xcode project, and a test says they match.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
 - Never change `android/app/debug.keystore` or the app id: updates would be refused.
-- Melodies need a checked public domain source.
+- Melodies: checked public domain only.
 
 ## In this container
 
@@ -220,10 +221,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look.
-- Chromium draws in software: trust draws, not times.
+- Trust draws, not times (software GL).
 - A PR must be up to date with main. A workflow sets auto-merge; confirm it and the deploy.
 
 ## Recent runs
 
-**Run 487** (2026-12-26, area: learning). **Another line each night** (M57): the fire never asks for the note just
-written, or a line from the last few nights.
+**Run 488** (2026-12-26, area: art and sound). **Far trees sink into the hill**
+(M58): they glowed all day.
