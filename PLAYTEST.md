@@ -20,6 +20,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   thumb please, distract, or go unseen? Do they start tapping for rings instead of notes?
 - [ ] **Who was that?** (run 467, 2 minutes). When the bard stops for somebody, cover the words
   and ask a child who it is. Do they say the tinker sells pans? Is the cat a cat?
+- [ ] **Rain, and nobody there** (run 498, 1 minute). Now and then he stops for rain, mist or a star instead of a person.
+  Does a child see why he stopped, or ask what is wrong?
 - [ ] **What tree is that?** (run 474, 1 minute). After the first busk the road goes by a river. Point at a
   big drooping tree and ask a child what it is. A tree, or something else?
 - [ ] **Water in the road** (run 484, 1 minute). Walk past two or three puddles. Does a child call them

@@ -1,6 +1,6 @@
 // A picture of everybody the bard can meet, as a phone shows them (M38, run 467).
 //
-// Stands each meeting that has a figure (ONLY=id,id for some) in the real shot
+// Stands each meeting that has a figure (ONLY=id,id for some; that takes weather too) in the real shot
 // at VIEWPORT (default 360x740), and fails if anybody stood is out of the
 // frame, or if a face cannot be read: cheek against eyes under MIN_FACE (1.6,
 // WCAG's ratio), or a cheek darker than MIN_CHEEK, or an animal is
@@ -136,8 +136,7 @@ try {
   });
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
-  for (const def of ENCOUNTERS.filter(meetingFigureFor)) {
-    if (ONLY && !ONLY.includes(def.id)) continue;
+  for (const def of ENCOUNTERS.filter((d) => (ONLY ? ONLY.includes(d.id) : meetingFigureFor(d)))) {
     const [open, close] = def.window ?? [0.3, 0.5];
     for (const hour of HOURS ?? [(open + close) / 2]) {
     const r = await page.evaluate(
@@ -181,7 +180,8 @@ try {
     const read = faces.every((f) => f.ratio >= MIN_FACE && f.cheek >= MIN_CHEEK);
     const animal = await page.evaluate(animalTall);
     const clear = await page.evaluate(animalStandsOut);
-    const ok = read && (clear === null || clear >= MIN_CLEAR) && (animal === null || animal >= MIN_TALL) && r && at.length > 0 && at.every(([x, y, z]) => z < 1 && x > 0.05 && x < 0.95 && y > 0 && y < 0.8);
+    // Weather and lights stand nobody: named in ONLY they are pictures to look at.
+    const ok = !meetingFigureFor(def) || read && (clear === null || clear >= MIN_CLEAR) && (animal === null || animal >= MIN_TALL) && r && at.length > 0 && at.every(([x, y, z]) => z < 1 && x > 0.05 && x < 0.95 && y > 0 && y < 0.8);
     if (!ok) failed = true;
     console.log(`${ok ? "ok  " : "FAIL"} ${def.id.padEnd(18)} ${at.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("  ")}  at ${hour.toFixed(2)}  ${faces.map((f) => `cheek ${f.cheek.toFixed(3)} (${f.ratio.toFixed(1)}:1)`).join("  ")}${animal === null ? "" : `${animal} px tall, ${Math.round(clear * 100)}% clear of the ground`}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/met-${def.id}${HOURS ? `-${hour}` : ""}.png` });

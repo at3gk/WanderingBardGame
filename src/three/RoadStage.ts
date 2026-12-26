@@ -228,6 +228,7 @@ import {
   withMeetingAir,
   type AirField,
   rollEncounter,
+  wantsCompany,
   type EncounterAsk,
   type EncounterDef,
   type MeetingSky,
@@ -2819,7 +2820,7 @@ export class RoadStage implements Stage {
       biomeAt(this.road, this.journey.s),
       this.journey.dayFraction,
       // Counted on the way in, so 1 is the first of the whole journey.
-      { exclude: this.journey.met, company: this.journey.totalEncounters <= 1 },
+      { exclude: this.journey.met, company: wantsCompany(this.journey.met, this.journey.totalEncounters) },
     );
     this.journey = noteMet(this.journey, roll.def.id);
     // The full telling is for the fire; it is also the one place anybody names

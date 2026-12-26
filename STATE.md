@@ -1,28 +1,27 @@
 # STATE
 
-Run counter: **497**. Next review: run **502**.
+Run counter: **498**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2019 tests; 1.03 MB of JS.
+- Live on the web. 2021 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M71, fewer meetings with nobody there. M12 needs a phone.
+M72, the morning after a new instrument. M12 needs a phone.
 
 ## Needs human playtest
 
 PLAYTEST.md (Round 8). 
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
-2. Do letters fade too fast for a child? A simulation chose the pace,
-   no child has. (`FIRST_SITTING_CAP`)
-3. Take a call, lock the phone, pull the headphones out: is it silent while you
-   are away, and does the tune come back when you tap? (run 430)
+2. Do letters fade too fast for a child? A simulation chose the pace. (`FIRST_SITTING_CAP`)
+3. Take a call, lock the phone, pull the headphones out: silent while you
+   are away, and back when you tap? (run 430)
 
 ## Blocked on human
 
@@ -114,8 +113,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A meeting (run 441) is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
-- The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
-  is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
+- The first meeting of a journey, and the four after one of weather, are somebody seen (`wantsCompany`,
+  run 498): the shared roll if it is, else drawn again. A new meeting must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - A long animal stands side-on, face to the bard (`GLANCE`).
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
@@ -123,7 +122,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Then run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
-- After it, a drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
+- A drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
   breath does, or the next. Ask it only where the wait ends by itself. Run `drumming.mjs`.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
   the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
@@ -219,10 +218,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`), then look.
-- Trust draws, not times. Run `npm test` alone: puddles time out beside a browser.
+- Trust draws, not times. Run `npm test` alone, no browser.
 - A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
 
-**Run 497** (2026-12-26, area: reasons to return). **The first week, played** (M70): one instrument at a
-time to fire 10, nobody met twice in a week, new words after a busk.
+**Run 498** (2026-12-26, area: first minutes). **A meeting is with somebody** (M71): four that showed
+nothing cut; weather 17 in 100, never two in five.

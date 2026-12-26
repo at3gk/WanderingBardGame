@@ -35,6 +35,9 @@ import {
   ROAD_ASIDE_CHANCE,
   candidatesFor,
   keepsCompany,
+  wantsCompany,
+  isSeen,
+  COMPANY_AFTER_WEATHER,
   encounterLine,
   leavesMemento,
   matchesBiome,
@@ -44,7 +47,7 @@ import {
   rollEncounter,
 } from './encounters';
 import { giftShown } from './gifts';
-import { createJourney, dayFractionAt, noteMet, startNewDay } from './journey';
+import { createJourney, dayFractionAt, MET_REMEMBERED, noteMet, startNewDay } from './journey';
 import { biomeAt, generateRoad } from './road';
 import { dailySeed, dayKey } from './rng';
 
@@ -436,9 +439,7 @@ describe('payouts', () => {
   it('pins what the tiers actually come up at, not what the weights suggest', () => {
     // RARITY_WEIGHT is per definition, not per tier, so the realised share of
     // a tier is its weight times how many of its rows survived the biome and
-    // window filters. With ten commons and four wondrous — three of the four
-    // windowed — the wondrous share lands nowhere near 2/145. Measured, it is
-    // about one in a hundred and sixty.
+    // window filters.
     //
     // Pinned in a band rather than asserted loosely: a `< 0.09` bound would
     // have passed at one in eleven and at one in a thousand alike, so it
@@ -632,7 +633,7 @@ describe('roll options', () => {
           if (stop.kind !== 'encounter' && stop.kind !== 'crossroads') continue;
           const { def } = rollEncounter(stop.seed, biomeAt(road, stop.s), dayFractionAt(stop.s, road.lengthM), {
             exclude: journey.met,
-            company: meetings === 0,
+            company: wantsCompany(journey.met, meetings + 1),
           });
           expect(journey.met.slice(-3)).not.toContain(def.id);
           journey = noteMet(journey, def.id);
@@ -964,7 +965,6 @@ describe('a gift belongs to its meeting (task 324)', () => {
   it('keeps the old mismatches out: no fish scale from the hares, no frost-lace from the green light', () => {
     expect(ENCOUNTER_GIFTS['hares-meeting']).not.toContain('a fish scale the size of a thumbnail');
     expect(ENCOUNTER_GIFTS['green-light']).not.toContain('frost-lace peeled off the songbook in one piece');
-    expect(ENCOUNTER_GIFTS['far-bells']).not.toContain('a stone the rain washed clean');
     expect(ENCOUNTER_GIFTS['standing-heron']).not.toContain('a pinecone opened by a fire long ago');
   });
 
@@ -1062,24 +1062,12 @@ describe('meetingAir (task 307)', () => {
     expect(MEETING_AIR_IDS).not.toContain('glow-beetles');
   });
 
-  it('keeps the canopy-rain road dry: the line says the rain does not reach you (task 309)', () => {
-    const def = ENCOUNTERS.find((d) => d.id === 'canopy-rain')!;
-    expect(meetingAir(def)).toEqual({});
-  });
-
   it('leaves no weather line undrawn: the three sky lines are drawn in the sky (tasks 311, 313-315)', () => {
     expect([...MEETING_AIR_PENDING]).toEqual([]);
   });
 
   it('leaves no creature line undecided (tasks 317-320)', () => {
     expect([...CREATURE_PENDING]).toEqual([]);
-  });
-
-  it('stands nothing for the otter: its line is a wake on water the shot cannot show (task 319)', () => {
-    const def = ENCOUNTERS.find((d) => d.id === 'following-otter')!;
-    expect(meetingFigureFor(def)).toBeNull();
-    expect(meetingAir(def)).toEqual({});
-    expect(CREATURE_PENDING).not.toContain('following-otter');
   });
 
   it('draws one star for the first star, a ringed moon for the moon ring, a green curtain for the green light, and nothing on anyone else\'s (tasks 313-315)', () => {
@@ -1147,5 +1135,53 @@ describe('the first meeting of a journey (M34)', () => {
 
   it('still answers where there is nobody to be had', () => {
     expect(ENCOUNTERS).toContain(rollEncounter(3, 'nowhere-at-all', 0.2, { company: true, kind: 'weather' }).def);
+  });
+});
+
+describe('a meeting is with somebody (M71)', () => {
+  /** A month of days from 40 starts: whether each meeting was with somebody. */
+  const months = Array.from({ length: 40 }, (_, m) => {
+    let met: string[] = [];
+    const company: boolean[] = [];
+    for (let day = 0; day < 30; day++) {
+      const date = new Date(Date.UTC(2027, 0, 1 + m * 30 + day));
+      const road = generateRoad(dailySeed(date), dayKey(date));
+      for (const stop of road.stops) {
+        if (stop.kind !== 'encounter' && stop.kind !== 'crossroads') continue;
+        const { def } = rollEncounter(stop.seed, biomeAt(road, stop.s), dayFractionAt(stop.s, road.lengthM), {
+          exclude: met,
+          company: wantsCompany(met, company.length + 1),
+        });
+        met = [...met.filter((id) => id !== def.id), def.id].slice(-MET_REMEMBERED);
+        company.push(keepsCompany(def));
+      }
+    }
+    return company;
+  });
+
+  it('puts something in the picture every time', () => {
+    for (const def of ENCOUNTERS) expect(isSeen(def), def.id).toBe(true);
+  });
+
+  it('is weather or lights at most two times in ten, but still sometimes', () => {
+    const all = months.flat();
+    const alone = all.filter((c) => !c).length / all.length;
+    expect(alone).toBeLessThanOrEqual(0.2);
+    expect(alone).toBeGreaterThan(0.08);
+  });
+
+  it('is never weather twice within five meetings', () => {
+    for (const month of months) {
+      month.forEach((c, i) => {
+        if (!c) expect(month.slice(i + 1, i + 1 + COMPANY_AFTER_WEATHER)).not.toContain(false);
+      });
+    }
+  });
+
+  it('counts a meeting that has been cut since as nobody', () => {
+    expect(wantsCompany(['far-bells'], 9)).toBe(true);
+    expect(wantsCompany(['far-bells', 'wall-cat', 'still-deer', 'lamplighter', 'late-baker'], 9)).toBe(false);
+    expect(wantsCompany([], 1)).toBe(true);
+    expect(wantsCompany([], 9)).toBe(false);
   });
 });

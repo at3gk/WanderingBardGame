@@ -63,7 +63,7 @@ export type CameraMood =
 
 /**
  * The encounter's camera for what was met. A meeting with nobody stood (rain
- * in low sun, mist, seed-fluff, an otter under the water) takes
+ * in low sun, mist, seed-fluff) takes
  * `encounterUnstood`: the encounter's framing without its tall-screen turn
  * (task 305). Run 388 shot those on a phone held upright: the `tall` answer
  * swung the look ~1.1 rad toward the meeting side and stood the bard at the
