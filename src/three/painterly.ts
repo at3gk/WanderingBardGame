@@ -323,6 +323,11 @@ uniform vec3 uWindDirection;
   attribute vec3 color;
   varying vec3 vVertexColor;
 #endif
+#ifdef PAINTERLY_WATER
+  // x: how much water stands here, 0 at a puddle's rim. y: 1 on a puddle, 0 on a river.
+  attribute vec2 aFilm;
+  varying vec2 vFilm;
+#endif
 #ifdef PAINTERLY_GROUND_TONES
   attribute vec3 aToneLo;
   attribute vec3 aToneHi;
@@ -449,6 +454,9 @@ void main() {
     vVertexColor = uHasColor > 0.5 ? color : vec3(1.0);
   #elif defined(PAINTERLY_VERTEX_COLORS)
     vVertexColor = color;
+  #endif
+  #ifdef PAINTERLY_WATER
+    vFilm = aFilm;
   #endif
   #ifdef PAINTERLY_GROUND_TONES
     vToneLo = aToneLo;
@@ -1613,11 +1621,16 @@ float figureShadow(vec3 at, vec3 normal) {
 }
 
 #ifdef PAINTERLY_WATER
+#define PUDDLE_STILL 0.6
+#define PUDDLE_DAMP 0.14
+#define PUDDLE_NEAR_M 10.0
+#define PUDDLE_FAR_M 26.0
 uniform highp sampler2D uPrevColor;
 uniform highp sampler2D uPrevDepth;
 uniform mat4 uPrevViewProjection;
 uniform vec2 uPrevDepthRow;
 uniform float uReflections;
+varying vec2 vFilm;
 
 /*
  * March the reflected ray through last frame's depth. Steps grow, so the
@@ -1677,6 +1690,10 @@ void main() {
   if (reliefFade > 0.001 && M_RELIEF > 0.0) {
     vec2 matter;
     vec3 gradient = sampleDetail(vDetailPosition * M_SCALE, vDetailNormal, matter);
+    #ifdef PAINTERLY_WATER
+      // Nothing ripples a puddle: a river's waves on it were stripes.
+      gradient *= 1.0 - PUDDLE_STILL * vFilm.y;
+    #endif
     N = bumpNormal(N, gradient * M_RELIEF * reliefFade);
     roughness += (matter.x - 0.5) * 2.0 * reliefFade;
     cavity = mix(1.0, matter.y, reliefFade);
@@ -2535,6 +2552,19 @@ void main() {
   float painterlyAlpha = uOpacity;
   #ifdef USE_FADE_ATTRIBUTE
     painterlyAlpha *= vFade * vFade;
+  #endif
+  #ifdef PAINTERLY_WATER
+    // A puddle runs out into the earth of its rut instead of ending at an edge,
+    // and far off, where all it can show is a white fleck of sky, it has not
+    // filled yet (run 484). A river is water from bank to bank.
+    float ragged = vFilm.x + (noise31f(vWorldPosition * 4.0) - 0.5) * 0.2;
+    float mirrors = smoothstep(0.1, 0.45, ragged);
+    float stands = mix(smoothstep(0.0, 0.2, ragged) * PUDDLE_DAMP, 1.0, mirrors);
+    // Between the water and the dry road the earth is only wet, which is dark.
+    color *= mix(1.0, mirrors / max(stands, 0.02), vFilm.y);
+    stands *= 1.0 - smoothstep(PUDDLE_NEAR_M, PUDDLE_FAR_M, viewDepth);
+    painterlyAlpha *= mix(1.0, stands, vFilm.y);
+    if (painterlyAlpha < 0.02) discard;
   #endif
   gl_FragColor = vec4(color, painterlyAlpha);
 

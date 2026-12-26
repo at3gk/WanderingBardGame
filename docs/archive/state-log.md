@@ -1,4 +1,4 @@
-# STATE log, runs 1-482 (archive)
+# STATE log, runs 1-483 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 483** (2026-12-26, area: first minutes). **Words on the smallest phones** (M52): under the purse,
+not beside it, at 320 px wide.
 
 **Run 482** (2026-12-26, area: art and sound). **A puddle lies in its rut** (M50): a long streak, not a
 plate across it, which was the saucer over his hat. Store pictures now wait for the water.

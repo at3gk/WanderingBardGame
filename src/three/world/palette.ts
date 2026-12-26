@@ -97,23 +97,6 @@ export interface BiomePalette {
   accent: number;
   accentAlt: number;
   /**
-   * The two tones open water is pulled toward, deep and shallow.
-   *
-   * Neither is an albedo in the way everything else here is one. Water has no
-   * albedo — it is a mirror — so what the shader is actually handed is the
-   * sky's own horizon colour pulled some of the way toward these, further in
-   * the middle of the channel than at its edges. See `paintWater`. They are
-   * here rather than as two constants because a forest brook and a riverside
-   * river are not the same water: one runs under a closed canopy over leaf
-   * litter and the other is open to the whole sky.
-   *
-   * Riverside's pair is the one that matters, since that is the only band
-   * that carries a river. The other two exist so the key means something in
-   * every biome rather than being a riverside special case with a fallback.
-   */
-  waterDeep: number;
-  waterShallow: number;
-  /**
    * Wet ground at the waterline: silt, shingle and trodden mud.
    *
    * The bank has to be a different *material* from the meadow it interrupts,
@@ -311,9 +294,6 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
     // flowers are small and a cool note reads best as a dark speck rather
     // than competing with the sky for the light end.
     accentAlt: 0xa9a6d8,
-    // Open pasture: whatever water is here is a pond under a wide sky.
-    waterDeep: 0x51757f,
-    waterShallow: 0x9fbfc6,
     bank: 0x9a8a6b,
     trees: [
       { kind: 'broadleaf', weight: 9 },
@@ -365,10 +345,6 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
     canopyVariant: 0x335930,
     accent: 0xc4763a,
     accentAlt: 0xd9b06a,
-    // Under a closed canopy, over leaf litter: darker and greener than the
-    // open water of the riverside band.
-    waterDeep: 0x2f4a46,
-    waterShallow: 0x7c9a95,
     bank: 0x6f6248,
     trees: [
       { kind: 'conifer', weight: 7 },
@@ -431,18 +407,6 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
     canopyVariant: 0x436248,
     accent: 0x5fa6c8,
     accentAlt: 0xe4e8d2,
-    /*
-     * The river's own two tones, and the reason this biome has a name.
-     *
-     * Deep is a cool blue-green well under every ground tone here — it is the
-     * one thing in the band allowed to be darker than the shade grass —
-     * because the middle of a channel is where the least light comes back.
-     * Shallow is a pale eau-de-nil that sits *above* the grass: the rim of a
-     * river is where the sky's own light is returned most directly, and a
-     * river whose edges are darker than its banks reads as a trench.
-     */
-    waterDeep: 0x3f6f7d,
-    waterShallow: 0xa8cdc9,
     // Silt and shingle. Well warmer than the greens either side of it, so the
     // bank reads as bare wet ground rather than as more meadow in shadow.
     bank: 0x8d8161,

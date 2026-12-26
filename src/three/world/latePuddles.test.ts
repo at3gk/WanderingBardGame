@@ -61,3 +61,30 @@ describe('puddles lie in the rut (run 482)', () => {
     expect(seen).toBeGreaterThan(5);
   });
 });
+
+describe('water says where it runs out (run 484)', () => {
+  // The material believes this of every mesh it draws, and a mesh without it
+  // reads whatever was last in the slot.
+  it('a puddle thins to nothing at its rim, and a river never does', () => {
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const road = generateRoad(seed, '2026-12-26');
+      const streamer = new WorldStreamer(road, createPainterlyGlobals(), { foliageDensity: 1, castShadows: true });
+      for (const s of [0, 300, 600]) {
+        streamer.update(s, true);
+        streamer.group.traverse((o) => {
+          if (!(o instanceof InstancedMesh) || !/^(puddle|river)-/.test(o.name)) return;
+          const puddle = o.name.startsWith('puddle-');
+          kinds.add(puddle ? 'puddle' : 'river');
+          const film = o.geometry.attributes.aFilm;
+          expect(film.count).toBe(o.geometry.attributes.position.count);
+          for (let i = 0; i < film.count; i++) {
+            expect(film.getY(i)).toBe(puddle ? 1 : 0);
+            expect(film.getX(i)).toBe(puddle && i % 3 !== 0 ? 0 : 1);
+          }
+        });
+      }
+    }
+    expect([...kinds].sort()).toEqual(['puddle', 'river']);
+  });
+});
