@@ -235,8 +235,8 @@ const HOME = 3;
 const BACK = 4;
 const key = (code) => shell(`input keyevent ${code}`);
 // Android tells an app it is hidden once the home screen has drawn, and an emulator's
-// first drawing of that takes 5 to 7 s (run 479; 2 to 4 after). Once now, untimed and
-// before the first note, so that what is timed below is the game.
+// first drawing of that takes 5 to 7 s (run 479; 2 to 4 after, 9 on the slowest).
+// Once now, untimed and before the first note, to keep most of that out of what follows.
 key(HOME);
 await until('the home screen', 60_000, () => app.run('document.hidden'));
 shell(`am start -W -n ${ACTIVITY}`);
@@ -306,7 +306,7 @@ const tapGlass = () => shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.
 await attempt('another app', async () => {
   key(HOME);
   const pressed = Date.now();
-  await until('the game to be hidden', 10_000, async () => (await state()).hidden);
+  await until('the game to be hidden', 20_000, async () => (await state()).hidden);
   console.log(`hidden ${Date.now() - pressed} ms after the home button`);
   await sleep(1000);
   const gone = await state();
