@@ -39,7 +39,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
-- Tag shaders `/* glsl */`: the build strips their comments.
+- Tag shaders `/* glsl */` to strip comments.
 - The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water (run 484) is its mirror and nothing else. `aFilm` says where a puddle runs out; every water mesh needs it.
@@ -144,7 +144,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
 - Every font size goes through `type(px)` in `ui/textScale.ts` (run 443): the phone's
   own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
-  `HudChrome.text`. Restyle then measure needs `transition: 'none'`. Run `big-text.mjs` (20 s a size); `TEXT=1.5` works on any tool.
+  `HudChrome.text`. Restyle then measure needs `transition: 'none'`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back** (run 438)
 - No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
@@ -219,7 +219,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look.
 - Trust draws, not times (software GL).
-- A PR must be up to date with main. A workflow sets auto-merge; confirm it and the deploy.
+- A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
 
