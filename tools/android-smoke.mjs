@@ -451,12 +451,21 @@ await attempt('less motion', async () => {
   check(true, 'less motion: "remove animations" reaches the camera, with the game open');
 });
 await attempt('a screen reader', async () => {
-  // What Android itself hands to TalkBack. The web view only starts building
-  // its half once somebody asks, so the first look can come back empty.
+  // What Android itself hands to TalkBack. Every look turns accessibility on afresh
+  // and gives Android about a second to list its windows. An emulator drawing the road
+  // in software often needs longer, and the look then finds "null root node" though the
+  // game has the focus (M44, run 479). So the picture is held while it looks: the names
+  // are in the page, not in the picture. The web view also builds its half only once
+  // somebody asks, so the first look can still come back without them.
+  await app.run('bard.app.stop()');
   const seen = await until('the names', 60_000, () => {
-    const said = shell('uiautomator dump /sdcard/seen.xml && cat /sdcard/seen.xml');
+    const said = shell('rm -f /sdcard/seen.xml; uiautomator dump /sdcard/seen.xml && cat /sdcard/seen.xml');
     return said.includes('Songbook') && said;
+  }).catch((error) => {
+    const windows = shell("dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp'; dumpsys accessibility | grep -E 'Window Id' || true");
+    throw new Error(`${error.message}\n${windows}`);
   });
+  await app.run('bard.app.start()');
   const names = ['The road. Tap in time', 'Sound', 'Songbook'];
   const missing = names.filter((name) => !seen.includes(name));
   check(missing.length === 0, `a screen reader is told the road, the sound switch and the book ${missing.join(', ')}`);

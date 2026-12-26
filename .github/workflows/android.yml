@@ -107,10 +107,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4]
-        build: [test]
-        artifact: [wandering-bard-test-apk]
-        starts: [1]
+        include:
+          - { build: test, artifact: wandering-bard-test-apk, starts: 3 }
+          - { build: release, artifact: emulator-only-release-apk, starts: 1 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -136,11 +135,11 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node tools/tmp-focus.mjs wandering-bard-${{ matrix.build }}.apk
+          script: node tools/android-smoke.mjs wandering-bard-${{ matrix.build }}.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: android-screenshots-${{ matrix.build }}-${{ matrix.n }}
+          name: android-screenshots-${{ matrix.build }}
           path: android-*.jpg
           if-no-files-found: ignore
 

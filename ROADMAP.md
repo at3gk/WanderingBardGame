@@ -8,7 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M44 | store readiness | **The Android check that sometimes sees no window.** `android-smoke.mjs`, "a screen reader": `uiautomator dump` said "null root node" for all 60 s (Actions runs 51859395420, 51814676008); other runs of the same code pass. Cause not known. A red run on main stops the test app being published. First print what window has focus when it fails (`dumpsys window`), then fix the cause; never drop the check. |
+| M49 | first minutes | **A child who can't read can choose a tune.** The songbook lists tunes by name only (seen at 360x740, run 479). Give each a small drawn picture beside its name (a lamb, a bun, a boat, a star, a bridge), in the hand of `ui/pageMarks.ts`. Rows stay 48 px; a test says every tune has one; `songbook.mjs`, and again with `TEXT=1.5`. |
+| M50 | art and sound | **A puddle that looks like a saucer over his hat.** On Fiddlehead Road's opening shot a pale puddle lies just above the bard's hat and seems to float. Keep puddles out of the strip behind him in the first shot, without a new random draw. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 484) is a first-time-player review that reorders this
