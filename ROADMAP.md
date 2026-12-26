@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M69 | art and sound | **What he plays, seen from behind.** Run 495 did it for the lute. In the same upright walk the harp, gurdy and bells are half covered by his strumming arm. Look at each with its own carry; keep it only if it is plainer. |
+| M70 | reasons to return | **The first week, played.** The list is nearly empty, so look before adding: play days 2 to 7 in a row at 360x740 (every fire, sign and unlock), write down what repeats or falls flat, fix the worst, list the rest here. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 502) is a first-time-player review that reorders this

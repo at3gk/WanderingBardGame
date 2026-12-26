@@ -1,23 +1,23 @@
 # STATE
 
-Run counter: **495**. Next review: run **502**.
+Run counter: **496**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2020 tests; 1.03 MB of JS.
-- The Android test app is rebuilt by every push to main that changes code:
+- Live on the web. 2028 tests; 1.03 MB of JS.
+- Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators only so far.
+  Emulators only.
 
 ## Next
 
-M69, the bells and the drum in his hands. M12 needs a phone.
+M70, the first week played through. M12 needs a phone.
 
 ## Needs human playtest
 
-PLAYTEST.md (Round 8). These change what gets built next:
+PLAYTEST.md (Round 8). 
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace,
    no child has. (`FIRST_SITTING_CAP`)
@@ -62,7 +62,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Camera changed: `note-lead.mjs`, `busk-frame.mjs`.
 - The walk and busk aim low (`WITH_STAFF_AIM_M`), so his hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
-- The lute has a carry of its own (`LUTE_CARRY_*`), swept so both hands land. Never turn him.
+- Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
+  Then run `INSTRUMENT=<id> busk-faces.mjs` for each.
 - A note's position is the timing cue: never nudge one near the barline.
 - The staff's paper is nearly solid. After a change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
@@ -119,7 +120,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Animals share `creatureParts.ts`. A long one stands side-on, face to the bard (`GLANCE`).
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look.
-- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it or the light run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
+- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Then run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - After it, a drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
@@ -132,10 +133,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
 - A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
-- A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot
-  or a load run `busk-faces.mjs` (40 s).
+- A busk stands two people each side of him (run 470, `roadStaging.ts`). Then run `busk-faces.mjs` (40 s).
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Then the crowd waves him off (`waveOff`). Run `busk-ahead.mjs`.
-- A new random draw moves the shared days. Tag shaders `/* glsl */` to strip comments.
+- A new random draw moves the shared days. Tag shaders `/* glsl */`.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
@@ -218,10 +218,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`), then look.
-- Trust draws, not times (slow GL).
+- Trust draws, not times (slow GL). Run `npm test` alone: puddles time out beside a browser.
 - A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
 
-**Run 495** (2026-12-26, area: core tap-and-play feel). **A lute, not a paddle**: from behind, its neck was
-hidden by his back. It lies across him now. M67 and M68 too.
+**Run 496** (2026-12-26, area: art and sound). **You can see what he plays** (M69): drum, harp, gurdy, bells
+held out beside him. The drum is round now.
