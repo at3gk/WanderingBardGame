@@ -1,4 +1,4 @@
-# STATE log, runs 1-478 (archive)
+# STATE log, runs 1-479 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 479** (2026-12-26, area: store readiness). **The Android check sees the game** (M44):
+93 of 143 looks failed while the emulator drew, none of 84 with the picture held. The game had no fault. Playing found M49, M50.
 
 **Run 478** (2026-12-26, area: performance, twice now). **Medium makes the first tap too** (M48): 5.1 to
 4.5 s in the lab, low 4.1. Seven shader programs come after the first note.

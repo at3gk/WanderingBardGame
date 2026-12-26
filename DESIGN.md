@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 480) — **the songbook has pictures.** Its tunes were names only, so the child this is for could not
+  choose one. Each has a drawing of the thing the song is known by, in the hand of the gifts at the fire, edged in ink
+  because the page is pale. Choosing by thumb is still one press. Rejected: playing each tune as it is touched, a
+  second press before the walk; pictures on the grown-ups' rows (import, saves, quality), which would call a child there.
+
 - 2026-12-26 (run 478) — **what the first note doesn't need comes after it.** Occlusion, smoothing, motion blur, light
   shafts and the water of the puddles are built once the road is on screen, one at a time over half a second, and eased in
   over 1.2 s; the puddles fill from the floor of the rut. First tap on medium 5.1 to 4.5 s. This takes back run 477's
