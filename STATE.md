@@ -2,14 +2,14 @@
 
 Run counter: **477**. Next first-time-player review: run **484**.
 
-Under 15,000 bytes (tested). Older runs: `docs/archive/state-log.md`.
+Under 15,000 bytes. Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
 - The web game is live. 1977 tests; about 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only ever run on an emulator; the iPhone app (run 452), a simulator.
+  Only ever run on an emulator; the iPhone app, a simulator.
 
 ## Next
 
@@ -160,7 +160,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row** (runs 433, 435)
 - Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Lay out
   by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks, 48 px each: case, sound switch, songbook (`hudChrome`). Add none. On a wide screen the switch is
+- Three marks, 48 px each: case, sound, songbook (`hudChrome`). Add none. On a wide screen the switch is
   in the left corner under the case, as the staff has the middle (run 458). The case
   is not drawn while it would hold one thing (a new player).
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
