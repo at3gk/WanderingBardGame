@@ -1,4 +1,4 @@
-# STATE log, runs 1-487 (archive)
+# STATE log, runs 1-488 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 488** (2026-12-26, area: art and sound). **Far trees sink into the hill**
+(M58): they glowed all day.
 
 **Run 487** (2026-12-26, area: learning). **Another line each night** (M57): the fire never asks for the note just
 written, or a line from the last few nights.
