@@ -2,18 +2,18 @@
 
 Run counter: **476**. Next first-time-player review: run **484**.
 
-Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
+Under 15,000 bytes (tested). Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live, start to finish. 1970 tests; about 1.13 MB of JS.
+- The web game is live. 1970 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator; the iPhone app (run 452), a simulator.
 
 ## Next
 
-Run 477: M47 (start-up is at its limit). M12 waits for a phone.
+Run 477: M47 (start-up). M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -68,7 +68,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
 - Every touch on the road raises the same ring (`ui/touchRing.ts`): one only for
   empty taps would mark a mistake. Run `touch-ring.mjs`.
-- Every note played calls `Bard.pluck`, which keeps the instrument in his hands (`HANDS_HOLD_SEC`).
+- Every note calls `Bard.pluck`, which keeps the instrument in his hands (`HANDS_HOLD_SEC`).
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -78,7 +78,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   tap a waiting note late, or call `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. After a meeting or view the camera goes first. Run `staff-return.mjs`.
-- Blooms and sparks run on `SongNotes.fxMs`: the tune clock can stop.
+- Blooms run on `SongNotes.fxMs`: the tune clock can stop.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts`
@@ -131,8 +131,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs`.
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
-- A busk's crowd only grows (`tickBuskCrowd`, run 464), by notes played.
-- What each listener adds is `audio/crowdPart.ts` (run 471): stamps and claps go by the tune's beats, hums only by
+- A busk's crowd only grows (`tickBuskCrowd`), by notes played.
+- What each listener adds is `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
 - A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot, or giving
