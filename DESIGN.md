@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 493) — **a forest you walk through.** An upright phone sees ten degrees either side, and the forest's
+  trees were spread like a field's, most of them past forty metres: a meadow with pines on the horizon. The same trees now
+  crowd the lane, and stand back at stops so nobody is hidden. A view keeps the road ahead of it clear of trees. CUT: trees
+  that stood across a view. Rejected: more trees, which a phone would pay for and an upright screen would never show.
+
 - 2026-12-26 (run 492) — **the bard has hair.** The walk is spent looking at the back of his head, and it was a flat dark
   board with bare skin round the sides. Now it is one mesh of six locks from ear to ear, chestnut, over the collar; each
   fold takes its own light. It stops at the ear, so his face at the fire stays clear. CUT: the two hair boxes. Store

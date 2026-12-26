@@ -6,6 +6,7 @@
 // triangle counts are exact on any machine.
 //
 // Usage: node frame-cost.mjs [tier=medium] [width=390] [height=844] [frames=45]
+// AT=<metres> stands somewhere else than 181 m.
 import { launch, BASE_URL } from './browser.mjs';
 
 const [tier = 'medium', width = 390, height = 844, frames = 45] = process.argv.slice(2);
@@ -14,10 +15,10 @@ const page = await browser.newPage({ viewport: { width: +width, height: +height 
 await page.addInitScript((t) => localStorage.setItem('wb.quality.v1', t), tier);
 await page.goto(BASE_URL, { waitUntil: 'load' });
 await page.waitForFunction(() => window.bard?.app?.framesDrawn > 1, null, { timeout: 60000 });
-const r = await page.evaluate((frames) => {
+const r = await page.evaluate(([frames, at]) => {
   const { app, stage, pose } = window.bard;
   app.stop();
-  pose({ s: 181, dayFraction: 0.5, phase: 'walking' });
+  pose({ s: at, dayFraction: 0.5, phase: 'walking' });
   // A posed jump swings the sun for a second or two; measure after it settles.
   for (let i = 0; i < 240; i++) {
     stage.update(1 / 60, app.elapsedMs / 1000 + i / 60);
@@ -44,7 +45,7 @@ const r = await page.evaluate((frames) => {
   const mean = times.reduce((a, b) => a + b, 0) / frames;
   times.sort((a, b) => a - b);
   return { mean, median: times[frames >> 1], worst: times[frames - 1], calls: calls / frames, triangles: triangles / frames };
-}, +frames);
+}, [+frames, +(process.env.AT ?? 181)]);
 console.log(
   `${tier} ${width}x${height}: mean ${r.mean.toFixed(0)} ms, median ${r.median.toFixed(0)}, worst ${r.worst.toFixed(0)}` +
     ` | per frame ${r.calls.toFixed(0)} draws, ${(r.triangles / 1000).toFixed(0)}k triangles`,

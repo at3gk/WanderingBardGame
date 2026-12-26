@@ -1,0 +1,54 @@
+/** A forest you walk through, and a view with nothing across it (M64, M66, run 493). */
+import { describe, expect, it } from 'vitest';
+import { biomeAt, generateRoad } from '../../core/road';
+import { CHUNK_LENGTH, inView, treeOffset, waysideSentinelSites } from './WorldStreamer';
+
+const ROADS = Array.from({ length: 40 }, (_, i) => generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
+const DRAWS = Array.from({ length: 200 }, (_, i) => (i + 0.5) / 200);
+/** The share of trees that stand within 20 m of the road's middle at `s`. */
+const near = (road: (typeof ROADS)[number], s: number) =>
+  DRAWS.filter((draw) => treeOffset(road, s, draw) < 20).length / DRAWS.length;
+
+describe('where trees stand', () => {
+  it('brings a wood to the roadside, and leaves fields open', () => {
+    let woods = 0;
+    for (const road of ROADS) {
+      for (let s = 10; s < road.lengthM; s += 10) {
+        const atStop = road.stops.some((stop) => Math.abs(s - stop.s) <= 12);
+        if (biomeAt(road, s) === 'forest' && !atStop) {
+          woods += 1;
+          expect(near(road, s)).toBeGreaterThan(0.4);
+        } else {
+          expect(near(road, s)).toBeLessThan(0.1);
+        }
+      }
+    }
+    expect(woods).toBeGreaterThan(100);
+  });
+
+  it('never stands one nearer the road than the verge allows', () => {
+    for (const s of [5, 150, 400]) expect(treeOffset(ROADS[0], s, 0)).toBeCloseTo(7.2);
+  });
+
+  it('keeps the country up the road from a view open, wayside trees too', () => {
+    let views = 0;
+    for (const road of ROADS) {
+      for (const stop of road.stops.filter((each) => each.kind === 'vista')) {
+        views += 1;
+        for (const u of [-5.5, 5.5]) {
+          expect(inView(road, stop.s + 2, u)).toBe(true);
+          expect(inView(road, stop.s + 50, u * 2)).toBe(true);
+          expect(inView(road, stop.s + 80, u)).toBe(false);
+        }
+        expect(inView(road, stop.s + 20, 30)).toBe(false);
+        const first = Math.floor(stop.s / CHUNK_LENGTH);
+        for (const index of [first, first + 1]) {
+          for (const site of waysideSentinelSites(road, index, (s, u) => inView(road, s, u))) {
+            expect(inView(road, site.s, site.u)).toBe(false);
+          }
+        }
+      }
+    }
+    expect(views).toBeGreaterThan(10);
+  });
+});

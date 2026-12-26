@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **492**. Next review: run **502**.
+Run counter: **493**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2013 tests; 1.03 MB of JS.
+- Live on the web. 2016 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only run on emulators so far.
 
 ## Next
 
-M64, the forest. M12 waits for a phone.
+M65, animals at sundown (not another art run). M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -40,9 +40,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
 - Tag shaders `/* glsl */` to strip comments.
-- The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are.
+- The first half second is drawn plain (`render/lateStart.ts`), stills never.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Water (run 484) is its mirror and nothing else. `aFilm` says where a puddle runs out; every water mesh needs it.
+- Water is only its mirror. Every water mesh needs `aFilm`: where a puddle runs out.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
@@ -186,6 +186,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The road**
 - A leg's first picture shows whole trees (`openingTreeFit`). After changing trees or the walk's camera run `opening-frame.mjs`.
+- Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
+  `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (run 485): `cottageSites` keeps them clear of stops and views. A village is one mesh, held by the
   chunk of its last house. Run `village.mjs` (60 s, `SHOTS`) and look.
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that, its
@@ -223,5 +225,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 492** (2026-12-26, area: art and sound). **The bard has hair** (M63), and the first-time review:
-weakest were his head from behind (a dark plank), a forest with few trees, and small dim animals (M64, M65).
+**Run 493** (2026-12-26, area: art and sound, twice now). **A forest you walk through** (M64) **and a clear view** (M66): the
+same trees, now at the roadside; the frame costs the same.
