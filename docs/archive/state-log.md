@@ -1,4 +1,4 @@
-# STATE log, runs 1-491 (archive)
+# STATE log, runs 1-492 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 492** (2026-12-26, area: art and sound). **The bard has hair** (M63), and the first-time review:
+weakest were his head from behind (a dark plank), a forest with few trees, and small dim animals (M64, M65).
 
 **Run 491** (2026-12-26, area: first minutes). **No slab in the opening sky** (M61): on 7 days of 12 the
 frame cut off a big tree. Trees near the start now shrink to fit.

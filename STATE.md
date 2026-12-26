@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **492**. Next review: run **502**.
+Run counter: **493**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2013 tests; 1.03 MB of JS.
+- Live on the web. 2016 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only run on emulators so far.
+  Only on emulators so far.
 
 ## Next
 
-M64, the forest. M12 waits for a phone.
+M65, animals at sundown (not another art run). M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -39,10 +39,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
-- Tag shaders `/* glsl */` to strip comments.
-- The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are.
+- The first half second is drawn plain (`render/lateStart.ts`), stills never.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Water (run 484) is its mirror and nothing else. `aFilm` says where a puddle runs out; every water mesh needs it.
+- Water is only its mirror. Every water mesh needs `aFilm`: where a puddle runs out.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
@@ -61,7 +60,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   points through `notes.laneToWorld`.
 - Portrait is a different shot. A mood without its own `tall` entry in `CameraRig.ts`
   has its `side` halved, which has broken three shots.
-- After a camera change: `note-lead.mjs`, `busk-frame.mjs`.
+- Camera changed: `note-lead.mjs`, `busk-frame.mjs`.
 - The walk and the busk aim low (`WITH_STAFF_AIM_M`), so the bard's hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - A note's position is the timing cue: never nudge one near the barline.
@@ -69,7 +68,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
-- Every touch on the road raises the same ring (`ui/touchRing.ts`), never only a miss. Run `touch-ring.mjs`.
+- Every touch on the road raises one ring (`ui/touchRing.ts`). Run `touch-ring.mjs`.
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -92,7 +91,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
 
-**Interruptions** (run 430, the block of that name in `RoadStage.ts`)
+**Interruptions** (that block in `RoadStage.ts`)
 - `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
@@ -117,7 +116,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
   is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
-- Animals share `creatureParts.ts`; `who-is-met.mjs` fails one under 60 px tall.
+- Animals share `creatureParts.ts`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs` and look.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it or the light run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
@@ -136,7 +135,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot, or giving
   a traveller something to carry, run `busk-faces.mjs` (40 s): it counts hidden faces in every order.
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Then the crowd waves him off (`waveOff`). Run `busk-ahead.mjs`.
-- A new random draw moves the shared days.
+- A new random draw moves the shared days. Tag shaders `/* glsl */` to strip comments.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
@@ -148,7 +147,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Coming back** (run 438)
 - No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
-  Any tap puts it away *and* plays the waiting note. Nobody back at the fire gets one.
+  A tap puts it away *and* plays the note. Nobody back at the fire gets one.
 - Its one button is the other bookmark, and only if that one has a journey.
   Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
@@ -186,8 +185,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The road**
 - A leg's first picture shows whole trees (`openingTreeFit`). After changing trees or the walk's camera run `opening-frame.mjs`.
-- Houses (run 485): `cottageSites` keeps them clear of stops and views. A village is one mesh, held by the
-  chunk of its last house. Run `village.mjs` (60 s, `SHOTS`) and look.
+- Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
+  `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
+- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (60 s, `SHOTS`) and look.
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that, its
   stops and `WALK_SPEED` into minutes. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
 
@@ -217,11 +217,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look.
+- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`), then look.
 - Trust draws, not times (software GL).
 - A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
 
-**Run 492** (2026-12-26, area: art and sound). **The bard has hair** (M63), and the first-time review:
-weakest were his head from behind (a dark plank), a forest with few trees, and small dim animals (M64, M65).
+**Run 493** (2026-12-26, area: art and sound, twice now). **A forest you walk through** (M64) **and a clear view** (M66): the
+same trees, now at the roadside; the frame costs the same.

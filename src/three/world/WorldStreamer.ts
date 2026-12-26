@@ -1492,6 +1492,45 @@ export const TRAILHEAD_M = 6;
 const OPENING_EYE_M = 2.25;
 const OPENING_BACK_M = 4;
 const OPENING_CLIMB = 0.15;
+/** How far from the road's middle the trees reach. */
+const TREE_REACH_M = 78;
+/** A wood's trees crowd the lane; anywhere else they thin out toward it. */
+const WOOD_CROWD = 2.1;
+const FIELD_CROWD = 0.62;
+/** Either side of a stop a wood stands back, so no trunk is between the eye and whoever is there. */
+const WOOD_STOP_MARGIN_M = 12;
+
+/**
+ * How far off the road's middle a tree stands, from a draw of 0 to 1 (M64).
+ * An upright phone sees ten degrees either side, and the forest's hundred
+ * trees a chunk were spread like a field's, mostly past forty metres: it was
+ * a meadow with pines on the horizon. The same trees, brought to the roadside.
+ */
+export function treeOffset(road: DailyRoad, s: number, draw: number): number {
+  const wood =
+    biomeAt(road, s) === 'forest' && road.stops.every((stop) => Math.abs(s - stop.s) > WOOD_STOP_MARGIN_M);
+  return VERGE.tree + Math.pow(draw, wood ? WOOD_CROWD : FIELD_CROWD) * (TREE_REACH_M - VERGE.tree);
+}
+
+/** How far up the road a view is kept open, how wide at the bard, and how fast it widens. */
+const VIEW_AHEAD_M = 55;
+const VIEW_BEHIND_M = 8;
+const VIEW_HALF_M = 6;
+const VIEW_WIDENS = 0.2;
+
+/** Is this ground part of what a view looks at (M66)? A crown there hid the birds. */
+export function inView(road: DailyRoad, s: number, u: number): boolean {
+  return road.stops.some((stop) => {
+    const ahead = s - stop.s;
+    return (
+      stop.kind === 'vista' &&
+      ahead > -VIEW_BEHIND_M &&
+      ahead < VIEW_AHEAD_M &&
+      Math.abs(u) < VIEW_HALF_M + Math.max(0, ahead) * VIEW_WIDENS
+    );
+  });
+}
+
 /** Shrunk past this, a tree is a bush on a stick: leave it out. */
 const OPENING_MIN_FIT = 0.5;
 
@@ -3800,9 +3839,7 @@ export class WorldStreamer {
     const rand = mulberry32(subSeed(this.road.seed, `trees:${index}`));
     const palette = paletteFor(biomeAt(this.road, s0 + CHUNK_LENGTH / 2));
 
-    const spread = 78;
-    const clearance = VERGE.tree;
-    const area = CHUNK_LENGTH * (spread - clearance) * 2;
+    const area = CHUNK_LENGTH * (TREE_REACH_M - VERGE.tree) * 2;
     const count = Math.max(0, Math.round(area * 0.0042 * palette.density.tree * this.density));
     if (count === 0) return [];
 
@@ -3820,11 +3857,7 @@ export class WorldStreamer {
     for (let i = 0; i < count; i++) {
       const s = s0 + rand() * CHUNK_LENGTH;
       const side = rand() < 0.5 ? -1 : 1;
-      // Trees thin out with distance from the road rather than filling the
-      // plain evenly — the road should feel like it is passing through
-      // country, not tunnelling through a hedge.
-      const t = Math.pow(rand(), 0.62);
-      const u = side * (clearance + t * (spread - clearance));
+      const u = side * treeOffset(this.road, s, rand());
       const sample = sampleRoad(this.road, s);
       const nx = Math.cos(sample.heading);
       const nz = -Math.sin(sample.heading);
@@ -3861,7 +3894,13 @@ export class WorldStreamer {
             : 0.3 + rand() * 0.7;
       const color = mixColor(canopyTint, 0xffffff, shade);
       // Last, after every draw, for the reason given in `buildScatter`.
-      if (drowned || this.inClearing(x, z) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z)) {
+      if (
+        drowned ||
+        inView(this.road, s, u) ||
+        this.inClearing(x, z) ||
+        insideLandmark(landmarks, x, z) ||
+        this.insideDressing(x, z)
+      ) {
         continue;
       }
       const list = buckets.get(key);
@@ -3897,7 +3936,7 @@ export class WorldStreamer {
       const riverD = Math.abs(u - river.u);
       const y = riverShape(river, riverD, terrainHeight(this.road, x, z));
       const drowned = river.strength > 0 && riverD < river.reach && y < river.surfaceY + 0.4;
-      return drowned || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
+      return drowned || inView(this.road, s, u) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
     });
     for (const site of sentinelSites) {
       if (this.inClearing(site.x, site.z)) continue;
