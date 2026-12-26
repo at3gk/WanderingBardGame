@@ -2534,6 +2534,16 @@ void main() {
     / max(1.0 + MIE_G * MIE_G - 2.0 * MIE_G * mu, 1e-3), 1.5);
   fogTint += uSunColor * mie * MIE_STRENGTH * smoothstep(-0.12, 0.08, uSunDirection.y)
     * (0.35 + 0.65 * lowSun);
+  // What rises past the horizon stands in front of the hills painted on the
+  // sky (nearRidge in sky.ts), which are half the sky's brightness, so its haze
+  // is that hill's colour, sun side and glow included. With the sky's own, far
+  // trees glowed on the hill (run 488). Run far-trees.mjs after changing either.
+  vec3 hill = mix(mix(uHorizonColor, uFogColor, 0.36) * 0.48, uGroundBounce, 0.20);
+  float hillToSun = max(dot(normalize(V.xz + vec2(1e-5)), -normalize(L.xz + vec2(1e-5))), 0.0);
+  hill = mix(hill, uSunColor, 0.22 * hillToSun * hillToSun);
+  hill += uSunColor * pow(max(mu, 0.0), 6.0) * 0.16;
+  float overHill = smoothstep(-0.05, -0.01, -V.y);
+  fogTint = mix(fogTint, hill, overHill);
   vec3 hazed = mix(color, fogTint, fogAmount);
 
   // See FOG_HUE_LEAD and FOG_CHROMA. The value of the distance is whatever
@@ -2546,7 +2556,8 @@ void main() {
   float hazedLuma = dot(hazed, LUMA);
   float airLuma = dot(fogTint, LUMA);
   float hazeDepth = clamp(fogAmount * (1.0 / 0.60), 0.0, 1.0);
-  vec3 airChroma = (fogTint - airLuma) * FOG_CHROMA;
+  // The hill is too dark for ACES to take its colour, so it is owed none back.
+  vec3 airChroma = (fogTint - airLuma) * mix(FOG_CHROMA, 1.0, overHill);
   color = max(vec3(0.0), hazedLuma + mix(hazed - hazedLuma, airChroma, hazeDepth * FOG_HUE_LEAD));
 
   float painterlyAlpha = uOpacity;
