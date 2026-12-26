@@ -1,4 +1,4 @@
-# STATE log, runs 1-483 (archive)
+# STATE log, runs 1-484 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,10 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 484** (2026-12-26, area: art, and the review). **A puddle is water** (M53): it thins into its rut
+and fills as you near it. Weakest three, two days at 360x740: (1) white pebbles and striped boards in
+the ruts, *done*; (2) a village with no house (M55); (3) a fox lost against a dark stone (M56).
 
 **Run 483** (2026-12-26, area: first minutes). **Words on the smallest phones** (M52): under the purse,
 not beside it, at 320 px wide.

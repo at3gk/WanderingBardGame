@@ -1923,3 +1923,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   more and thickens the band. CUT: listeners leaving and coming back, and the lines about it.
 - 2026-12-25 (run 470) — A busk's listeners stand two each side of the bard, so every face
   can be seen. CUT: the rule that on a phone the whole crowd stands to his right.
+- 2026-12-26 (run 485) — Every village stretch has a few cottages by the lane, and their
+  windows light in the evening. The fire draws a cottage for tomorrow's village, and a promise a
+  child can see kept is a reason to come back. A meeting and a view stay clear of them. NOTHING CUT.

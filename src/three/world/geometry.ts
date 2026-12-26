@@ -38,7 +38,7 @@
  * scale model rather than a place.
  */
 
-import { BufferAttribute, BufferGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, Color, type Matrix4 } from 'three';
 import { mulberry32, type Rand } from '../../core/rng';
 import { matterId, type SurfaceName } from '../render/surfaces';
 import { aoKey, aoRecorder, countLiveBake, storedAO } from './aoCache';
@@ -1990,6 +1990,165 @@ export function chapelGeometry(options: LandmarkOptions): BufferGeometry {
   // so is the crease where the tower meets the nave.
   bakeVertexAO(merged, { maxDist: 1.6, seed: 1107 });
   addSway(merged, 0, 1, 0);
+  return merged;
+}
+
+// --- the village's houses (M55, run 485) --------------------------------
+
+export interface CottageOptions {
+  wall: number;
+  roof: number;
+  timber: number;
+  stone: number;
+  /** The panes by day; `cottageLampGeometry` lies over them in the evening. */
+  glass: number;
+  seed?: number;
+}
+
+/** Half the length and half the depth of a cottage's walls, at scale 1. */
+export const COTTAGE_HALF_LENGTH_M = 2.8;
+export const COTTAGE_HALF_DEPTH_M = 1.9;
+/** The walls go on this far below the floor, so no slope shows daylight under one. */
+export const COTTAGE_FOOTING_M = 1.4;
+const COTTAGE_WALL_M = 2.3;
+const COTTAGE_RISE_M = 2.3;
+
+/** Where the panes are: middle of each, and the side of the house it looks out of. */
+const COTTAGE_PANES: ReadonlyArray<{ x: number; y: number; z: number; side: 'front' | 'end' }> = [
+  { x: -1.75, y: 1.35, z: COTTAGE_HALF_DEPTH_M, side: 'front' },
+  { x: 1.55, y: 1.35, z: COTTAGE_HALF_DEPTH_M, side: 'front' },
+  { x: COTTAGE_HALF_LENGTH_M, y: 1.35, z: 0, side: 'end' },
+  { x: -COTTAGE_HALF_LENGTH_M, y: 1.35, z: 0, side: 'end' },
+  { x: COTTAGE_HALF_LENGTH_M, y: 3.0, z: 0, side: 'end' },
+  { x: -COTTAGE_HALF_LENGTH_M, y: 3.0, z: 0, side: 'end' },
+];
+const PANE_M = 0.8;
+
+/** A square board on a wall, centred on a pane and standing `out` from the wall. */
+function boardAt(pane: (typeof COTTAGE_PANES)[number], size: number, out: number): BufferGeometry {
+  const front = pane.side === 'front';
+  const board = front ? box(size, size, out * 2) : box(out * 2, size, size);
+  translateY(board, pane.y - size / 2);
+  translateXZ(board, pane.x, pane.z);
+  return board;
+}
+
+/** A convex outline in (z, y), counter-clockwise, drawn out along X from `x0` to `x1`. */
+function extrudeX(outline: ReadonlyArray<readonly [number, number]>, x0: number, x1: number): BufferGeometry {
+  const verts: number[] = [];
+  const n = outline.length;
+  for (let i = 0; i < n; i++) {
+    const [az, ay] = outline[i];
+    const [bz, by] = outline[(i + 1) % n];
+    verts.push(x0, ay, az, x1, ay, az, x1, by, bz, x0, ay, az, x1, by, bz, x0, by, bz);
+    if (i === 0 || i === n - 1) continue;
+    const [oz, oy] = outline[0];
+    verts.push(x1, oy, oz, x1, by, bz, x1, ay, az, x0, oy, oz, x0, ay, az, x0, by, bz);
+  }
+  return fromPositions(verts);
+}
+
+/**
+ * A cottage, its door toward +Z: the one drawn on tonight's page for a village
+ * (`ui/pageMarks.ts`), so that what the fire promises is what stands there. A
+ * child finds it by the same four things: pale walls, a steep warm roof, a
+ * chimney, a lit window.
+ */
+export function cottageGeometry(options: CottageOptions): BufferGeometry {
+  const rand = mulberry32(options.seed ?? 151);
+  const parts: BufferGeometry[] = [];
+  const add = (surface: SurfaceName, geometry: BufferGeometry, hex: number, jitter: number): void => {
+    parts.push(made(surface, paint(geometry, hex, jitter, rand)));
+  };
+  const l = COTTAGE_HALF_LENGTH_M;
+  const d = COTTAGE_HALF_DEPTH_M;
+  const top = COTTAGE_WALL_M + COTTAGE_RISE_M;
+
+  // Walls and gables are one outline, so the gable is wall and not roof.
+  add('stone', extrudeX([[-d, -COTTAGE_FOOTING_M], [d, -COTTAGE_FOOTING_M], [d, COTTAGE_WALL_M], [0, top], [-d, COTTAGE_WALL_M]], -l, l), options.wall, 0.03);
+  add('stone', box(l * 2 + 0.16, COTTAGE_FOOTING_M + 0.35, d * 2 + 0.16), options.stone, 0.08);
+  translateY(parts[parts.length - 1], -COTTAGE_FOOTING_M);
+
+  // Two thick slopes past the walls on every side: the shadow under the eaves
+  // is what parts a pale wall from the roof at sixty metres.
+  const slope = COTTAGE_RISE_M / d;
+  const eave = d + 0.45;
+  const eaveY = COTTAGE_WALL_M - 0.45 * slope;
+  const thick = 0.3;
+  add('wood', extrudeX([[0, top], [eave, eaveY], [eave, eaveY + thick], [0, top + thick]], -l - 0.35, l + 0.35), options.roof, 0.07);
+  add('wood', extrudeX([[0, top + thick], [-eave, eaveY + thick], [-eave, eaveY], [0, top]], -l - 0.35, l + 0.35), options.roof, 0.07);
+
+  const chimney = box(0.7, 2.1, 0.7);
+  translateY(chimney, top - 1.2);
+  translateXZ(chimney, l * 0.55, -0.45);
+  add('stone', chimney, options.stone, 0.08);
+  const pot = box(0.86, 0.18, 0.86);
+  translateY(pot, top + 0.9);
+  translateXZ(pot, l * 0.55, -0.45);
+  add('stone', pot, options.stone, 0.05);
+
+  const door = box(0.95, 1.8, 0.16);
+  translateXZ(door, -0.1, d);
+  add('wood', door, options.timber, 0.05);
+  const step = box(1.3, 0.9, 0.7);
+  translateY(step, -0.85);
+  translateXZ(step, -0.1, d + 0.3);
+  add('stone', step, options.stone, 0.05);
+
+  for (const pane of COTTAGE_PANES) {
+    add('wood', boardAt(pane, PANE_M + 0.26, 0.06), options.timber, 0.05);
+    add('glass', boardAt(pane, PANE_M, 0.09), options.glass, 0.02);
+  }
+
+  // The gate's fence, along from the front wall.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const post = box(0.14, 1.9, 0.14);
+      translateY(post, -1);
+      translateXZ(post, side * (l + 0.5 + i * 0.85), d + 0.2);
+      add('wood', post, options.timber, 0.08);
+    }
+    for (const y of [0.3, 0.65]) {
+      const rail = box(1.9, 0.1, 0.07);
+      translateY(rail, y);
+      translateXZ(rail, side * (l + 1.35), d + 0.2);
+      add('wood', rail, options.timber, 0.08);
+    }
+  }
+
+  const merged = mergeGeometries(parts);
+  merged.computeVertexNormals();
+  bakeVertexAO(merged, { maxDist: 1.2, seed: 1151 });
+  addSway(merged, 0, 1, 0);
+  return merged;
+}
+
+/** The lit panes, in the cottage's own frame and just proud of the dark ones. */
+export function cottageLampGeometry(): BufferGeometry {
+  const merged = mergeGeometries(
+    COTTAGE_PANES.map((pane) => made('glass', paint(boardAt(pane, PANE_M * 0.98, 0.11), 0xffd08a))),
+  );
+  merged.computeVertexNormals();
+  addSway(merged, 0, 1, 0);
+  return merged;
+}
+
+/** Several shapes, each where its matrix puts it and washed with its tint, as one mesh. */
+export function placedTogether(
+  shapes: ReadonlyArray<{ geometry: BufferGeometry; matrix: Matrix4; tint: number }>,
+): BufferGeometry {
+  const merged = mergeGeometries(
+    shapes.map(({ geometry, matrix, tint }) => {
+      const part = geometry.clone().applyMatrix4(matrix);
+      const wash = new Color(tint);
+      const color = part.attributes.color as BufferAttribute;
+      for (let i = 0; i < color.count; i++) {
+        color.setXYZ(i, color.getX(i) * wash.r, color.getY(i) * wash.g, color.getZ(i) * wash.b);
+      }
+      return part;
+    }),
+  );
+  merged.computeBoundingSphere();
   return merged;
 }
 

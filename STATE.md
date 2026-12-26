@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **484**. Next first-time-player review: run **494**.
+Run counter: **485**. Next first-time-player review: run **494**.
 
 Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 1988 tests; 1.03 MB of JS.
+- Live on the web. 1995 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator or simulator.
 
 ## Next
 
-M55. Areas lately: performance, tap feel, first minutes, art. Not art twice more.
+M56. Areas lately: tap feel, first minutes, art, reasons to return (which looked like art: no art next).
 
 ## Needs human playtest
 
@@ -187,6 +187,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 
 **The road**
+- Houses (run 485): `cottageSites` places them, two in three on the side the camera sees; nearer than 13 m
+  to a stop or 60 m up a view there are none. A village is one mesh, held by the chunk of its last house.
+  After a change run `village.mjs` (60 s) with `SHOTS`, and look; the AO table holds the cottages' shade.
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that, its
   stops and `WALK_SPEED` into minutes. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
 
@@ -222,6 +225,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 484** (2026-12-26, area: art, and the review). **A puddle is water** (M53): it thins into its rut
-and fills as you near it. Weakest three, two days at 360x740: (1) white pebbles and striped boards in
-the ruts, *done*; (2) a village with no house (M55); (3) a fox lost against a dark stone (M56).
+**Run 485** (2026-12-26, area: reasons to return). **A village has houses** (M55): four or five
+cottages by the lane in every village stretch, the one tonight's page draws, windows lit from late
+afternoon. Tonight's promise is now kept the next day. 2 draws by day, 3 at dusk, no new program.
+Next: M56.
