@@ -1,4 +1,4 @@
-# STATE log, runs 1-475 (archive)
+# STATE log, runs 1-476 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 476** (2026-12-26, area: first minutes). **A drumming child sees who they met** (M45). Tapping on
+no longer ends a meeting (5 to 7 s), a busk's thanks (3) or tonight's page (4). Pause, then tap: you go.
 
 **Run 475** (2026-12-25, area: tap feel). **Every touch is felt** (M43). One tap in five met nothing at
 a gentle pace, one in two when drummed. Now a pale silent ring opens under every thumb.

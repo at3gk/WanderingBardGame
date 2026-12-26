@@ -615,6 +615,8 @@ uniform vec3 uSunDirection;
 uniform vec3 uFogColor;
 uniform vec3 uGroundBounce;
 uniform float uStarness;
+/** 1 when the dome is drawn to light the world, not to be looked at. */
+uniform float uCapture;
 uniform float uCloudiness;
 uniform float uTime;
 
@@ -1084,17 +1086,14 @@ void main() {
   // bloom does not: light spills over a skyline, a sun does not.
   float sunDot = max(dot(dir, normalize(uSunDirection)), 0.0);
   float disc = smoothstep(0.995, 0.9995, sunDot) * (1.0 - ridge);
-  #ifdef SKY_CAPTURE
-    // The capture lights the world; the sun is already a light of its own.
-    // Below the horizon it holds the ground's bounce, not more sky.
-    disc = 0.0;
-    color = mix(color, uGroundBounce, smoothstep(0.02, -0.12, height));
-  #endif
+  // The capture lights the world; the sun is already a light of its own.
+  // Below the horizon it holds the ground's bounce, not more sky.
+  disc *= 1.0 - uCapture;
+  color = mix(color, uGroundBounce, smoothstep(0.02, -0.12, height) * uCapture);
   float bloom = pow(sunDot, 42.0) * 0.55 + pow(sunDot, 6.0) * 0.16;
   color += uSunColor * (disc * 0.9 + bloom);
 
   // Stars, faded in by night and by altitude so they don't sit in the fog.
-  #ifndef SKY_CAPTURE
   if (uStarness > 0.001 && ridge < 0.999) {
     vec2 grid = dir.xz / max(abs(dir.y) + 0.22, 0.06) * 34.0;
     vec2 cell = floor(grid);
@@ -1196,7 +1195,6 @@ void main() {
     color = mix(color, green, a);
   }
 
-  #endif
 
   gl_FragColor = vec4(color, 1.0);
 
@@ -1217,6 +1215,7 @@ export class Sky {
     uFogColor: IUniform<Color>;
     uGroundBounce: IUniform<Color>;
     uStarness: IUniform<number>;
+    uCapture: IUniform<number>;
     uCloudiness: IUniform<number>;
     uTime: IUniform<number>;
     uTomorrow: IUniform<number>;
@@ -1237,6 +1236,7 @@ export class Sky {
       uFogColor: { value: new Color(0xd6e6f0) },
       uGroundBounce: { value: new Color(0x87945f) },
       uStarness: { value: 0 },
+      uCapture: { value: 0 },
       uCloudiness: { value: 0.4 },
       uTime: { value: 0 },
       // Absent until a stage hands over a road and lights a fire. A flat 0.5
@@ -1267,10 +1267,18 @@ export class Sky {
     this.mesh.renderOrder = -1000;
     this.mesh.name = 'sky';
 
-    // Shares the uniform objects, so apply() moves both at once.
+    // Shares the uniform objects, so apply() moves both at once, but for what
+    // the capture leaves out: nothing lit by a star. Uniforms, not a define, so
+    // both are one shader program (run 477).
     const capture = new ShaderMaterial({
-      defines: { SKY_CAPTURE: '' },
-      uniforms: this.uniforms,
+      uniforms: {
+        ...this.uniforms,
+        uCapture: { value: 1 },
+        uStarness: { value: 0 },
+        uMeetingStar: { value: new Vector4(0, 1, 0, 0) },
+        uMeetingMoon: { value: new Vector4(0, 1, 0, 0) },
+        uMeetingGreen: { value: new Vector4(0, 0, 1, 0) },
+      },
       vertexShader: SKY_VERTEX,
       fragmentShader: SKY_FRAGMENT,
       side: BackSide,
