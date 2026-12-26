@@ -256,6 +256,16 @@ describe('the playing bard', () => {
     expect(body.z).toBeGreaterThan(0.08);
   });
 
+  it('shows the lute on both sides of his back, straight from behind (run 495)', () => {
+    const bard = seated('walking');
+    bard.pluck(1);
+    for (let i = 0; i < 90; i++) bard.update(1 / 60, 1.4 / 60);
+    bard.object.updateMatrixWorld(true);
+    // His shoulders are 0.172 out. With the neck behind his back it was a paddle.
+    expect(pivotPoint(bard, -0.185).x).toBeGreaterThan(0.22);
+    expect(pivotPoint(bard, 0.31).x).toBeLessThan(-0.25);
+  });
+
   it('puts both hands on it', () => {
     const bard = seated('playing');
     const nearest = (arm: string, from: number, to: number): number => {
@@ -401,6 +411,22 @@ describe('the bard plays while he walks', () => {
       most = Math.max(most, Math.abs(leg.x));
     }
     expect(most).toBeGreaterThan(0.5);
+  });
+
+  it('swings it round his side on the way, not through him (run 495)', () => {
+    const bard = seated('walking');
+    walk(bard, 1);
+    bard.pluck(1);
+    let beside = 0;
+    for (let i = 0; i < 40; i++) {
+      walk(bard, STEP);
+      const at = part(bard, 'instrumentPivot').position;
+      // Level with his spine is where it used to come out of the cloak.
+      if (Math.abs(at.z) > 0.12) continue;
+      beside++;
+      expect(at.x).toBeGreaterThan(0.35);
+    }
+    expect(beside).toBeGreaterThan(0);
   });
 
   it('puts it on his back again when nobody plays', () => {

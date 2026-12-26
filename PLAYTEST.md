@@ -39,7 +39,7 @@ on an Android phone. Best first: the top three decide what gets built next.
   right to someone who reads music? Does it crowd the first note, or draw the eye off it?
 - [ ] **Is it you playing?** (run 454, 1 minute). The bard now plays the lute as he walks,
   one stroke for each note you hit, and puts it on his back if you stop. Did you notice
-  without being told? Ask a child who is making the music.
+  without being told? Ask a child who is making the music, and what they are holding (run 495).
 - [ ] **Big words** — in the phone's settings turn Font size to its largest, then
   open the game. Are the songbook and the fire's page bigger, with nothing cut
   off? (run 443)

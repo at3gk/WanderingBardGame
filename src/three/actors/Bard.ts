@@ -77,7 +77,7 @@ const HANDS_UP_SEC = 0.35;
 const HANDS_DOWN_SEC = 0.9;
 /**
  * How far the shoulders turn while he plays walking, radians. The walking camera
- * is straight behind him, and the neck of the lute was hidden by his own back.
+ * is straight behind him, and what he plays was half hidden by his own back.
  * His head gives back most of it, so he still looks where he is going.
  */
 const STROLL_TURN = 0.5;
@@ -308,6 +308,24 @@ const STRUM_GRIP_MAX = -0.165;
  */
 const PLAY_CARRY_ROT: readonly [number, number, number] = [0.25, -0.6, 0.566];
 const PLAY_CARRY_POS: readonly [number, number, number] = [0.28, 0.70 - SHOULDER_Y, 0.25];
+
+/**
+ * The lute's own playing carry (run 495); the two numbers above are what the harp,
+ * the drum, the gurdy and the bells still use, and they read best there.
+ *
+ * On a phone held upright the camera is straight behind him, and in that carry the
+ * lute's neck ran up behind his back: what showed was a round face on the end
+ * of his arm, a paddle. Laid across him instead, the bowl and
+ * strings stand out on one side and the pegbox at his far shoulder, with a hand on
+ * each, which is how anybody knows a lute from behind. It takes the whole width of
+ * him to do it, so in his hands it is drawn half as big again as on his back.
+ * Swept for both hands landing (fret 4 cm, strings 2 cm) and a 15 cm stroke.
+ */
+const LUTE_CARRY_ROT: readonly [number, number, number] = [0.207, 0.169, 1.002];
+const LUTE_CARRY_POS: readonly [number, number, number] = [0.05, -0.19, 0.38];
+const LUTE_IN_HAND_SCALE = 1.5;
+/** How far out the instrument swings on its way round from his back. */
+const ROUND_HIS_SIDE_M = 0.45;
 
 /**
  * The flute's playing carry, which is not the lute's (run 350, task 267).
@@ -2494,7 +2512,9 @@ export class Bard {
      * read — and splits the turn 26 degrees of waist to 64 of neck rather
      * than putting 88 degrees through the neck alone.
      */
-    this.torso.rotation.y = walkTwist + sitAmount * 0.46 + strolling * STROLL_TURN;
+    // Not with the lute, which lies across him: a turn takes the pegbox back behind him.
+    const strollTurn = this.shape === 'lute' ? 0 : STROLL_TURN;
+    this.torso.rotation.y = walkTwist + sitAmount * 0.46 + strolling * strollTurn;
     // Seated, the lean has to pay back the pelvis first: the hips rocked
     // back by SIT_PELVIS and the torso rides on them, so the number here is
     // that debt plus the lean toward the fire that is actually wanted.
@@ -2556,7 +2576,7 @@ export class Bard {
     // The counter-rotation is taken against the *walk's* twist only. Folding
     // the seated twist into it would have the head quietly undo two thirds of
     // the turn the line above exists to make.
-    this.headPivot.rotation.y = -walkTwist * 0.66 + sitAmount * 1.12 - strolling * STROLL_TURN * 0.7;
+    this.headPivot.rotation.y = -walkTwist * 0.66 + sitAmount * 1.12 - strolling * strollTurn * 0.7;
     this.headPivot.rotation.x =
       -this.torso.rotation.x * 0.5 +
       Math.sin(bobPhase + 0.6) * 0.02 * walkAmount +
@@ -2682,7 +2702,8 @@ export class Bard {
     // onto the pipe below, stay on the finger holes instead of sliding along.
     const flute = this.shape === 'flute';
     const strumSwing = flute ? 0 : stroke * playAmount * (0.6 + this.warmth * 0.4);
-    const carryPos = flute ? FLUTE_CARRY_POS : PLAY_CARRY_POS;
+    const lute = this.shape === 'lute';
+    const carryPos = flute ? FLUTE_CARRY_POS : lute ? LUTE_CARRY_POS : PLAY_CARRY_POS;
     this.rightArm.position.set(
       ARM_ROOT_X,
       // A centimetre and a half more lift than before. The carry was
@@ -2728,7 +2749,9 @@ export class Bard {
     // toward them, and that lean is most of what says "resting" rather than
     // "balanced there".
     this.instrumentPivot.position.set(
-      playAmount * carryPos[0] - slung * 0.03 + lap * LAP_X,
+      // Between his back and his hands it swings round his side. The straight way was
+      // through him, and for half a second it stuck out of his cloak (run 495).
+      playAmount * carryPos[0] - slung * 0.03 + lap * LAP_X + 4 * playAmount * slung * ROUND_HIS_SIDE_M,
       // The lap term came up seven millimetres and forward eighteen, which
       // is the whole of the "the lute sinks into his knee" report. Measured
       // rather than eyeballed: with the seated pose settled, sixteen of the
@@ -2825,9 +2848,9 @@ export class Bard {
     // like a knapsack, which is a failure this file already records. Slung,
     // the identification is carried by the outline and by the bowl's five
     // staves instead.
-    const playRot = flute
-      ? FLUTE_CARRY_ROT
-      : [PLAY_CARRY_ROT[0], PLAY_CARRY_ROT[1] + Math.PI, -PLAY_CARRY_ROT[2]];
+    const faceOut = lute ? LUTE_CARRY_ROT : PLAY_CARRY_ROT;
+    const playRot = flute ? FLUTE_CARRY_ROT : [faceOut[0], faceOut[1] + Math.PI, -faceOut[2]];
+    this.instrumentPivot.scale.setScalar(lute ? 1 + playAmount * (LUTE_IN_HAND_SCALE - 1) : 1);
     this.instrumentPivot.rotation.set(
       this.strum * (flute ? 0.02 : 0.07) + slung * 0.15 + playAmount * playRot[0] + lap * LAP_ROT[0],
       playAmount * playRot[1] + slung * 0.08 + lap * LAP_ROT[1],
@@ -2953,12 +2976,17 @@ export class Bard {
     const m = this.instrumentPivot.matrix.elements;
     // Origin and local +Y of the instrument, in torso space, with the origin
     // lifted off the axis toward the soundboard.
+    // In his hands the lute is drawn bigger: the stretch grows with it, and the
+    // axis comes back to length one, which the quadratic below counts on.
+    const size = this.instrumentPivot.scale.y;
+    tMin *= size;
+    tMax *= size;
     const ax = m[12] + m[8] * offset;
     const ay = m[13] + m[9] * offset;
     const az = m[14] + m[10] * offset;
-    const bx = m[4];
-    const by = m[5];
-    const bz = m[6];
+    const bx = m[4] / size;
+    const by = m[5] / size;
+    const bz = m[6] / size;
     const sx = arm.position.x;
     const sy = arm.position.y;
     const sz = arm.position.z;

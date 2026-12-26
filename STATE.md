@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **494**. Next review: run **502**.
+Run counter: **495**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2018 tests; 1.03 MB of JS.
+- Live on the web. 2020 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only on emulators so far.
+  Emulators only so far.
 
 ## Next
 
-M67, a face behind the bard on a tablet. M12 waits for a phone.
+M69, the bells and the drum in his hands. M12 needs a phone.
 
 ## Needs human playtest
 
@@ -34,7 +34,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 ## Know before touching
 
 **Rendering**
-- A new part in a merged mesh needs `made('<surface>', ...)`, or it wears the
+- A part in a merged mesh needs `made('<surface>', ...)`, or it wears the
   material's own surface (run 423).
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
@@ -42,7 +42,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first half second is drawn plain (`render/lateStart.ts`), stills never.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water is only its mirror. Every water mesh needs `aFilm`: where a puddle runs out.
-- Anything that moves must live under `actors`, or its shadow updates only
+- What moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
@@ -56,13 +56,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   level, barline at the left, notes from the right, always drawn over the world. Two layouts,
   and `core/frameShape.ts` says which: edge to edge under the bard, or on a frame wider than
   1.2 a sheet along the foot between the corner marks. `placeStaff` stands it on
-  the frame each frame; the paper is rebuilt only when its shape changes. Tools must pass its
-  points through `notes.laneToWorld`.
+  the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
 - Portrait is a different shot. A mood without its own `tall` entry in `CameraRig.ts`
   has its `side` halved, which has broken three shots.
 - Camera changed: `note-lead.mjs`, `busk-frame.mjs`.
 - The walk and busk aim low (`WITH_STAFF_AIM_M`), so his hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
+- The lute has a carry of its own (`LUTE_CARRY_*`), swept so both hands land. Never turn him.
 - A note's position is the timing cue: never nudge one near the barline.
 - The staff's paper is nearly solid. After a change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
@@ -118,7 +118,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `first-meeting.mjs`.
 - Animals share `creatureParts.ts`. A long one stands side-on, face to the bard (`GLANCE`).
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs` and look.
+  look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it or the light run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
@@ -132,8 +132,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
 - A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
-- A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot, or giving
-  a traveller something to carry, run `busk-faces.mjs` (40 s): it counts hidden faces in every order.
+- A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot
+  or a load run `busk-faces.mjs` (40 s).
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Then the crowd waves him off (`waveOff`). Run `busk-ahead.mjs`.
 - A new random draw moves the shared days. Tag shaders `/* glsl */` to strip comments.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
@@ -187,7 +187,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A leg's first picture shows whole trees (`openingTreeFit`). After changing trees or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
-- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (60 s, `SHOTS`) and look.
+- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (60 s, `SHOTS`), look.
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that, its
   stops and `WALK_SPEED` into minutes. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
 
@@ -218,10 +218,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`), then look.
-- Trust draws, not times (software GL).
+- Trust draws, not times (slow GL).
 - A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
 
-**Run 494** (2026-12-26, area: first minutes). **An animal you can see at sundown** (M65): deer and
-dog side-on, with faces; the dog is grey, as told.
+**Run 495** (2026-12-26, area: core tap-and-play feel). **A lute, not a paddle**: from behind, its neck was
+hidden by his back. It lies across him now. M67 and M68 too.

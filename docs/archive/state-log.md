@@ -1,4 +1,4 @@
-# STATE log, runs 1-493 (archive)
+# STATE log, runs 1-494 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 494** (2026-12-26, area: first minutes). **An animal you can see at sundown** (M65): deer and
+dog side-on, with faces; the dog is grey, as told.
 
 **Run 493** (2026-12-26, area: art and sound, twice now). **A forest you walk through** (M64) **and a clear view** (M66): the
 same trees, now at the roadside; the frame costs the same.
