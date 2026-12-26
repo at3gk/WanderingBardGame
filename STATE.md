@@ -19,8 +19,7 @@ M72, the morning after a new instrument. M12 needs a phone.
 
 PLAYTEST.md (Round 8). 
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
-2. Do letters fade too fast for a child? A simulation chose the pace,
-   no child has. (`FIRST_SITTING_CAP`)
+2. Do letters fade too fast for a child? A simulation chose the pace. (`FIRST_SITTING_CAP`)
 3. Take a call, lock the phone, pull the headphones out: silent while you
    are away, and back when you tap? (run 430)
 
@@ -219,7 +218,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`), then look.
-- Trust draws, not times. Run `npm test` alone: puddles time out beside a browser.
+- Trust draws, not times. Run `npm test` alone, no browser.
 - A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
