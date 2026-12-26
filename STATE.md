@@ -13,7 +13,7 @@ Older: `docs/archive/state-log.md`.
 
 ## Next
 
-M61, or if it proves small, the first-time review early: the list is nearly empty.
+M61, then the first-time review early: the list is short.
 
 ## Needs human playtest
 
@@ -225,4 +225,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 ## Recent runs
 
 **Run 490** (2026-12-26, area: first minutes). **The fire's line fits a tiny phone sideways** (M54, M60): the
-staff gives the words room; no marks show behind it.
+staff gives the words room.
