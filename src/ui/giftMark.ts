@@ -12,6 +12,8 @@ import type { GiftPicture } from '../core/gifts';
 export type Stroke = readonly [d: string, fill: string, edge?: string, width?: number];
 
 const EDGE = '#f6e9cf';
+/** What stands in for the pale edge on paper as pale as itself: the songbook and the case. */
+export const INK_EDGE = '#4a3340';
 const NONE = 'none';
 
 /** A long, bowed quill with two splits in the vane, so it is never a leaf. */
@@ -169,7 +171,7 @@ export function giftMark(picture: GiftPicture, size: string): SVGSVGElement {
 }
 
 /** One drawing in this hand: strokes laid on a box, at a CSS size. */
-export function inked(strokes: readonly Stroke[], width: string, height = width, viewBox = '0 0 48 48'): SVGSVGElement {
+export function inked(strokes: readonly Stroke[], width: string, height = width, viewBox = '0 0 48 48', paleEdge = EDGE): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', viewBox);
@@ -180,7 +182,7 @@ export function inked(strokes: readonly Stroke[], width: string, height = width,
     for (const [name, value] of Object.entries({
       d,
       fill,
-      stroke: edge ?? EDGE,
+      stroke: !edge || edge === EDGE ? paleEdge : edge,
       'stroke-width': String(width ?? 1.6),
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
