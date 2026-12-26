@@ -1,4 +1,4 @@
-# STATE log, runs 1-473 (archive)
+# STATE log, runs 1-474 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,10 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 474** (2026-12-25, area: art, and the review). **A willow is a tree** (M46). The weakest three,
+at 360x740: (1) riverside, half the first walk, lined with giant buckets; (2) a tap on nothing (M43);
+(3) a drumming child loses a meeting in 2.3 s (M45). *Done:* (1), and the fire names the day's first tune.
 
 **Run 473** (2026-12-25, area: art). **People look glad** (M41). Mouths turn up. Seated heads
 stay on necks. Leaving no longer costs the note just past (`pickUp`).
