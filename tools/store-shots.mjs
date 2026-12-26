@@ -91,9 +91,8 @@ function helpers() {
     meet: () => {
       const stop = t.stop('encounter');
       t.pose({ s: stop.s - 0.5, dayFraction: 0.6 });
-      const was = st.journey;
+      const was = { ...st.journey, met: [] };
       for (let seed = 1; seed < 4000; seed++) {
-        st.metToday.length = 0;
         st.journey = was;
         st.currentStop = { ...stop, seed };
         st.setPhase('encounter');

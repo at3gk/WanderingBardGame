@@ -1,4 +1,4 @@
-# STATE log, runs 1-495 (archive)
+# STATE log, runs 1-496 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 496** (2026-12-26, area: art and sound). **You can see what he plays** (M69): drum, harp, gurdy, bells
+held out beside him. The drum is round now.
 
 **Run 495** (2026-12-26, area: core tap-and-play feel). **A lute, not a paddle**: from behind, its neck was
 hidden by his back. It lies across him now. M67 and M68 too.

@@ -45,7 +45,7 @@ const meet = () => page.evaluate(() => {
   const st = window.bard.stage;
   const stop = st.road.stops.find((x) => x.kind === 'encounter');
   st.pose({ s: stop.s - 0.5 });
-  st.metToday.length = 0;
+  st.journey = { ...st.journey, met: [] };
   st.currentStop = stop;
   st.setPhase('encounter');
   return { hold: st.holdSec, guard: st.holdGuardSec };

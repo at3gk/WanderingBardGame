@@ -674,9 +674,9 @@ const TAIL_CAP = 4;
 
 export interface RollOptions {
   /**
-   * Ids already met today. These are not removed — removing them can empty
-   * the set on a long walk — but weighted down hard, so a repeat is possible
-   * and unlikely, which is also how the road actually behaves.
+   * Ids met lately, the oldest first. The shared day's own roll is kept unless
+   * it is one of these; then it is drawn again from everybody else who could be
+   * here. If all of them were met lately, it is the one met longest ago.
    */
   exclude?: readonly string[];
   /**
@@ -765,12 +765,11 @@ export function rollEncounter(
   const candidates = candidatesFor(biomeId, dayFraction, opts.kind);
 
   const luck = clampLuck(opts.luck);
-  const seen = opts.exclude && opts.exclude.length > 0 ? new Set(opts.exclude) : null;
+  const lately = opts.exclude ?? [];
 
   const weightOf = (d: EncounterDef): number => {
     let weight = RARITY_WEIGHT[d.rarity];
     if (d.rarity === 'rare' || d.rarity === 'wondrous') weight *= luck;
-    if (seen && seen.has(d.id)) weight *= 0.08;
     return weight;
   };
   let def = weightedPick(rand, candidates, weightOf);
@@ -780,6 +779,14 @@ export function rollEncounter(
     if (company.length > 0) {
       def = weightedPick(mulberry32(subSeed(seed, 'encounter/company')), company, weightOf);
     }
+  }
+  if (lately.includes(def.id)) {
+    // Its own stream too, for the same reason.
+    const fresh = candidates.filter((d) => !lately.includes(d.id));
+    def =
+      fresh.length > 0
+        ? weightedPick(mulberry32(subSeed(seed, 'encounter/fresh')), fresh, weightOf)
+        : candidates.reduce((a, b) => (lately.lastIndexOf(b.id) < lately.lastIndexOf(a.id) ? b : a));
   }
 
   const variant = randInt(rand, 0, VARIANT_COUNT - 1);

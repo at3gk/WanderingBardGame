@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **496**. Next review: run **502**.
+Run counter: **497**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2028 tests; 1.03 MB of JS.
+- Live on the web. 2019 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M70, the first week played through. M12 needs a phone.
+M71, fewer meetings with nobody there. M12 needs a phone.
 
 ## Needs human playtest
 
@@ -41,7 +41,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
 - The first half second is drawn plain (`render/lateStart.ts`), stills never.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Water is only its mirror. Every water mesh needs `aFilm`: where a puddle runs out.
+- Every water mesh needs `aFilm`: where a puddle runs out.
 - What moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
@@ -63,9 +63,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The walk and busk aim low (`WITH_STAFF_AIM_M`), so his hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
-  Then run `INSTRUMENT=<id> busk-faces.mjs` for each.
+  Then `INSTRUMENT=<id> busk-faces.mjs` for each.
 - A note's position is the timing cue: never nudge one near the barline.
-- The staff's paper is nearly solid. After a change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
+- After a change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
@@ -83,7 +83,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the tune is timed by the audio clock. Send every new sound through `master`.
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts`
   compare like with like, `audio/output.ts` sets what is heard, each voice has a
-  `level`. After any change to a sound run `phone-mix.mjs` (25 s, no build).
+  `level`. After a change to a sound run `phone-mix.mjs` (25 s).
 
 **Learning** (run 445)
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
@@ -117,7 +117,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
   is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
-- Animals share `creatureParts.ts`. A long one stands side-on, face to the bard (`GLANCE`).
+- A long animal stands side-on, face to the bard (`GLANCE`).
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Then run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
@@ -135,6 +135,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). Then run `busk-faces.mjs` (40 s).
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Then the crowd waves him off (`waveOff`). Run `busk-ahead.mjs`.
+- Who was met lately is `journey.met` (run 497): the shared roll, unless just met. Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
 - A new random draw moves the shared days. Tag shaders `/* glsl */`.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
@@ -189,7 +190,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (60 s, `SHOTS`), look.
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that, its
-  stops and `WALK_SPEED` into minutes. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
+  stops and `WALK_SPEED` into minutes.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
@@ -218,10 +219,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`), then look.
-- Trust draws, not times (slow GL). Run `npm test` alone: puddles time out beside a browser.
+- Trust draws, not times. Run `npm test` alone: puddles time out beside a browser.
 - A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
 
-**Run 496** (2026-12-26, area: art and sound). **You can see what he plays** (M69): drum, harp, gurdy, bells
-held out beside him. The drum is round now.
+**Run 497** (2026-12-26, area: reasons to return). **The first week, played** (M70): one instrument at a
+time to fire 10, nobody met twice in a week, new words after a busk.

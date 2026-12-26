@@ -329,7 +329,7 @@ export function campfirePage(
 
   const page: CampfirePage = {
     title: roadNameText ?? "Tonight's page",
-    ...(played ? { played: `You played ${andList(tunes.map((t) => t.title))}.`, tunes: tunes.map((t) => t.id) } : {}),
+    ...(played ? { played: `You played ${andList(tunes.map((t) => t.title))}.`.replace('?.', '?'), tunes: tunes.map((t) => t.id) } : {}),
     moments,
     festival: festivalLine(state),
     walkOn: WALK_ON_LINE,

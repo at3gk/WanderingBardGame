@@ -47,7 +47,7 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
       ['encounter', 'A tinker walked a while beside you and told you which bridge to be kind to.'],
     ];
     s.journey = {
-      ...s.journey, coins: 31, totalMetres: 1e5, totalCoins: 60, campfires: 2, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: ['mary', 'twinkle', 'buns'],
+      ...s.journey, coins: 31, totalCoins: 60, campfires: 9, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: ['mary', 'twinkle', 'buns'],
       journal: lines.map(([kind, line], i) => ({ s: i, dayFraction: 0.3 + i * 0.15, kind, line })),
     };
     s.hud.setCoins(31);

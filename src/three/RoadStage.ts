@@ -163,6 +163,7 @@ import {
   loadJourney,
   staysOnRoad,
   noteFestival,
+  noteMet,
   noteTune,
   noteRehearsal,
   recordEntry,
@@ -178,7 +179,7 @@ import {
 import {
   instrumentById,
   isInstrumentId,
-  unlockedInstruments,
+  instrumentsBy,
   type Instrument,
 } from '../core/instruments';
 import { beatIntervalMs } from '../core/beats';
@@ -562,7 +563,6 @@ export class RoadStage implements Stage {
   private tuneOpened = false;
   /** Set by `pose`: a posed stage has nobody to wait for. */
   private posed = false;
-  private readonly metToday: string[] = [];
   /** The air the current meeting lifts (task 307); null when nobody is met. */
   private metAir: Partial<Record<AirField, number>> | null = null;
   /**
@@ -966,11 +966,9 @@ export class RoadStage implements Stage {
   }
 
   private instrument(): Instrument {
-    // A save can name an instrument this build has never heard of, or one
-    // the player has not earned. Either way the lute is what is in the case.
-    const unlocked = unlockedInstruments(this.journey);
-    const held = unlocked.find((i) => i.id === this.journey.instrumentId);
-    return held ?? unlocked[0] ?? instrumentById('lute');
+    // A save can name an instrument this build has never heard of.
+    const { instrumentId } = this.journey;
+    return instrumentById(isInstrumentId(instrumentId) ? instrumentId : 'lute');
   }
 
   private syncSubject(): void {
@@ -1944,7 +1942,7 @@ export class RoadStage implements Stage {
     const performance = this.performance;
     if (!performance) return;
     const summary = performanceSummary(performance);
-    const said = closingWords(summary, this.buskCrowd);
+    const said = closingWords(summary, this.buskCrowd, this.journey.campfires);
     this.journey = recordEntry(this.journey, {
       kind: 'busk',
       line: closingLine(summary, this.buskCrowd),
@@ -2821,9 +2819,9 @@ export class RoadStage implements Stage {
       biomeAt(this.road, this.journey.s),
       this.journey.dayFraction,
       // Counted on the way in, so 1 is the first of the whole journey.
-      { exclude: this.metToday, company: this.journey.totalEncounters <= 1 },
+      { exclude: this.journey.met, company: this.journey.totalEncounters <= 1 },
     );
-    this.metToday.push(roll.def.id);
+    this.journey = noteMet(this.journey, roll.def.id);
     // The full telling is for the fire; it is also the one place anybody names
     // the road the day is shared on. See `encounterLine`.
     const line = encounterEntry(stop ? stop.seed : this.road.seed, roll, roadName(this.road.seed));
@@ -3001,27 +2999,11 @@ export class RoadStage implements Stage {
   }
 
   /**
-   * Which instruments the player has earned but has not been told about.
-   *
-   * `unlockedInstruments()` derives the answer from lifetime totals every
-   * time it is asked, so an earned instrument is *playable* the instant the
-   * total crosses; `journey.unlockedInstruments` is the separate, narrower
-   * question of which ones have been named to the player, and it is the list
-   * `chooseInstrument` will let them pick from. Keeping them apart is what
-   * lets the campfire be the moment of finding rather than a report of
-   * something that already quietly happened.
-   *
-   * Appending is this file's job rather than the journey's, because the
-   * journey deliberately does not import the instrument catalogue — see its
-   * header. It is idempotent, so a camp entered twice names nothing twice.
-   *
-   * A save made before any of this existed has only the lute in its list and
-   * may have thousands of lifetime metres behind it. Such a player is told
-   * about several instruments at one fire, which is a slightly crowded line
-   * and the honest one: they did earn them all.
+   * What is found at this fire. What is already in the case stays there: a save
+   * from before run 497 may hold more than its fires would give.
    */
   private noteUnlocks(): Instrument[] {
-    const found = unlockedInstruments(this.journey).filter(
+    const found = instrumentsBy(this.journey.campfires).filter(
       (instrument) => !this.journey.unlockedInstruments.includes(instrument.id),
     );
     for (const instrument of found) {

@@ -45,6 +45,8 @@ fully offline. The web version is the demo and the test build.
   confirm it, so until one has, we say "designed to teach", not "teaches".
 - They have a tune of their own choosing that they are learning, or one the
   family added.
+- An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week.
+- They keep meeting somebody else: nobody they have just met comes again for eight meetings.
 
 ### How it really teaches
 
@@ -704,6 +706,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-26 (run 497) — **the first week, played.** Days 1 to 3 of two weeks, one save each, on the old build: a steady player had four of
+  the six instruments by the second fire (two at that one fire) and a fifth at the third, then nothing to find for the rest of the way.
+  Each had its own currency (metres, coins, meetings, fires), so none could be paced. Now each has a fire: 1, 2, 4, 7, 10. What is
+  already in a case stays. The road also forgot who it had sent when the app closed, so a week of ten meetings had 2.4 repeats; it
+  remembers eight, and keeps the day's shared meeting unless it is one of those. The words after a busk turn over too. CUT: the unlock rules in
+  four currencies and the nominal day that estimated them. Rejected: showing which fires have something (a progress teaser).
 
 - 2026-12-26 (run 496) — **you can see what he plays.** The drum, harp, hurdy-gurdy and bells shared one carry, with his
   strumming arm lying along each. Each now has its own, held out beside him: a hand in the middle of the drum's skin, on the harp's

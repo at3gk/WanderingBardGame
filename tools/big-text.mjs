@@ -110,7 +110,7 @@ const SCREENS = {
   fire: () => {
     const st = window.bard.stage;
     st.journey = {
-      ...st.journey, coins: 31, totalMetres: 1e5, totalCoins: 60, campfires: 2, tunes: ['mary', 'twinkle', 'buns'],
+      ...st.journey, coins: 31, totalCoins: 60, campfires: 9, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: ['mary', 'twinkle', 'buns'],
       journal: [
         { s: 1, dayFraction: 0.3, kind: 'busk', line: 'The square filled up. Somebody danced, and somebody else pretended that they had not.' },
         { s: 2, dayFraction: 0.5, kind: 'encounter', line: 'A tinker walked a while beside you and told you which bridge to be kind to.' },

@@ -86,13 +86,6 @@ export interface InstrumentVoice {
   level: number;
 }
 
-export type UnlockRule =
-  | { type: 'start' }
-  | { type: 'distance'; metres: number }
-  | { type: 'coins'; coins: number }
-  | { type: 'encounters'; count: number }
-  | { type: 'campfires'; count: number };
-
 export interface Instrument {
   id: InstrumentId;
   name: string;
@@ -104,7 +97,14 @@ export interface Instrument {
   /** Lighter partner colour for highlights and particle sparks. */
   accent: number;
   noteMotion: 'drift' | 'spiral' | 'pulse' | 'cascade';
-  unlock: UnlockRule;
+  /**
+   * The campfire it is found at, counting every fire of the journey; 0 is in the
+   * case from the start. Until run 497 these were metres, coins and meetings,
+   * and a steady player had four of the six by the second fire, two of them at
+   * once, then nothing new for the eleven fires left. Now it is one at a time,
+   * the gaps growing, with the last a few fires short of the festival (13).
+   */
+  fire: number;
   /**
    * Multiplier on a song's written tempo when played on this instrument.
    * A bell that rings for four seconds turns a brisk tune into porridge, and
@@ -155,7 +155,7 @@ const LUTE: Instrument = {
   color: 0xc98a4b,
   accent: 0xf2c98a,
   noteMotion: 'pulse',
-  unlock: { type: 'start' },
+  fire: 0,
   tempoFeel: 1.0,
 };
 
@@ -190,9 +190,7 @@ const REED_FLUTE: Instrument = {
   color: 0x86a06a,
   accent: 0xcfe09e,
   noteMotion: 'drift',
-  // Roughly two-thirds of a day's road (570–720 m), so the first unlock
-  // lands inside the first walk without being handed over at the gate.
-  unlock: { type: 'distance', metres: 400 },
+  fire: 1,
   tempoFeel: 0.92,
 };
 
@@ -228,7 +226,7 @@ const HAND_DRUM: Instrument = {
   accent: 0xe0a07a,
   noteMotion: 'pulse',
   // About four encounters a day, so a day and a half of meeting people.
-  unlock: { type: 'encounters', count: 3 },
+  fire: 2,
   tempoFeel: 1.12,
 };
 
@@ -264,10 +262,7 @@ const SMALL_HARP: Instrument = {
   color: 0x4e8c86,
   accent: 0x9fd6ca,
   noteMotion: 'cascade',
-  // Coins accrue continuously while busking, so this is the vaguest of the
-  // five metrics; 700 is a little over two modest days and well under two
-  // thorough ones. See NOMINAL_DAY for what "modest" is calibrated against.
-  unlock: { type: 'coins', coins: 110 },
+  fire: 4,
   tempoFeel: 0.88,
 };
 
@@ -314,7 +309,7 @@ const HURDY_GURDY: Instrument = {
   noteMotion: 'spiral',
   // Three campfires is three days ended properly, which rewards coming back
   // rather than grinding one long session.
-  unlock: { type: 'campfires', count: 3 },
+  fire: 7,
   tempoFeel: 1.04,
 };
 
@@ -359,12 +354,12 @@ const BELLS: Instrument = {
   noteMotion: 'spiral',
   // Four days of walking. The last instrument should feel like arriving,
   // and four days is still inside "a handful" — nothing here is a grind.
-  unlock: { type: 'distance', metres: 2500 },
+  fire: 10,
   tempoFeel: 0.82,
 };
 
 /**
- * Ordered by unlock, which is also roughly the order of increasing weight:
+ * Ordered by the fire each is found at, which is also roughly the order of increasing weight:
  * the road starts with a lute in your hands and ends, days later, with
  * something you have to make room for.
  */
@@ -379,48 +374,6 @@ export const INSTRUMENTS: Instrument[] = [LUTE, REED_FLUTE, HAND_DRUM, SMALL_HAR
  * matches the contract; the runtime object is not.
  */
 deepFreeze(INSTRUMENTS);
-
-/** What the player has done, across all days. */
-export interface UnlockProgress {
-  totalMetres: number;
-  totalCoins: number;
-  totalEncounters: number;
-  campfires: number;
-}
-
-/**
- * One ordinary day, used only to reason about pacing.
- *
- * Deliberately a *modest* day rather than an average one: the road is
- * 570–720 m so 630 is a fair middle, with one busk and one or two meetings on
- * it, and 45 coins is a busk played well rather than perfectly. (Until run
- * 429 a day was 1500 m, 300 coins and four meetings; the unlock thresholds
- * came down with it, so each instrument still arrives on the day it did.)
- * Under-estimating the day means every unlock arrives
- * earlier than the estimate says, which is the direction an unlock schedule
- * should be wrong in.
- */
-export const NOMINAL_DAY: UnlockProgress = {
-  totalMetres: 630,
-  totalCoins: 45,
-  totalEncounters: 1.5,
-  campfires: 1,
-};
-
-/**
- * Frozen for the same reason INSTRUMENTS is, and more urgently: this object
- * is the denominator of every `unlockDayEstimate`, so a caller that treated
- * it as a scratch progress record — `const p = NOMINAL_DAY; p.totalCoins +=
- * earned` is one keystroke from correct — would silently move the whole
- * unlock schedule for the rest of the session. Callers wanting a day's worth
- * of progress to start from should spread it.
- */
-deepFreeze(NOMINAL_DAY);
-
-/** A progress record with everything at zero — a first-ever session. */
-export function emptyProgress(): UnlockProgress {
-  return { totalMetres: 0, totalCoins: 0, totalEncounters: 0, campfires: 0 };
-}
 
 /**
  * Look up by id, throwing rather than returning undefined.
@@ -441,71 +394,9 @@ export function isInstrumentId(id: string): boolean {
   return INSTRUMENTS.some((i) => i.id === id);
 }
 
-/** The progress figure a rule is measured against. */
-function metricFor(rule: UnlockRule, progress: UnlockProgress): number {
-  switch (rule.type) {
-    case 'start':
-      return 0;
-    case 'distance':
-      return safe(progress.totalMetres);
-    case 'coins':
-      return safe(progress.totalCoins);
-    case 'encounters':
-      return safe(progress.totalEncounters);
-    case 'campfires':
-      return safe(progress.campfires);
-  }
-}
-
-/** The figure a rule needs. Zero for `start`, which is why it always fires. */
-export function unlockThreshold(rule: UnlockRule): number {
-  switch (rule.type) {
-    case 'start':
-      return 0;
-    case 'distance':
-      return rule.metres;
-    case 'coins':
-      return rule.coins;
-    case 'encounters':
-      return rule.count;
-    case 'campfires':
-      return rule.count;
-  }
-}
-
-/**
- * Met exactly is met. A player who has walked precisely the flute's 900 m
- * has earned it; a strict inequality would quietly make every threshold
- * one unit higher than the number written in the catalogue.
- */
-export function isUnlocked(rule: UnlockRule, progress: UnlockProgress): boolean {
-  return metricFor(rule, progress) >= unlockThreshold(rule);
-}
-
-/** Unlocked instruments, in INSTRUMENTS order. Never empty — the lute is free. */
-export function unlockedInstruments(progress: UnlockProgress): Instrument[] {
-  return INSTRUMENTS.filter((i) => isUnlocked(i.unlock, progress));
-}
-
-/**
- * How many nominal days of play a rule is expected to take.
- *
- * This exists so the pacing claim is checkable rather than asserted: the
- * unlock schedule is meant to be strictly increasing and to fit in a handful
- * of days, and without a common unit there is no way to compare "6000 m"
- * with "3 campfires" to see whether it does. `instruments.test.ts` holds
- * the schedule to it.
- */
-export function unlockDayEstimate(rule: UnlockRule): number {
-  if (rule.type === 'start') return 0;
-  const perDay = metricFor(rule, NOMINAL_DAY);
-  if (perDay <= 0) return Infinity;
-  return unlockThreshold(rule) / perDay;
-}
-
-/** Non-finite and negative progress is treated as none rather than trusted. */
-function safe(value: number): number {
-  return Number.isFinite(value) && value > 0 ? value : 0;
+/** What has been found by this many fires, in INSTRUMENTS order. Never empty: the lute is there from the start. */
+export function instrumentsBy(fires: number): Instrument[] {
+  return INSTRUMENTS.filter((i) => i.fire === 0 || fires >= i.fire);
 }
 
 function deepFreeze(value: unknown): void {
