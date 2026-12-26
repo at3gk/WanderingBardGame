@@ -1,4 +1,7 @@
+import { BufferAttribute, BufferGeometry, FrontSide, type Mesh, type ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
+import { Bard, twoSided } from '../actors/Bard';
+import { Sky } from '../sky';
 import { createPainterlyGlobals, createPainterlyMaterial } from '../painterly';
 import { buildDetailLayer, DETAIL_SIZE } from './detailMaps';
 import { isCameraCut, JITTER_PHASES, jitterAt, POST_BY_TIER, shutterFraction, SHUTTER_S } from './postSettings';
@@ -80,6 +83,39 @@ describe('shader programs (run 432)', () => {
       }
     }
     expect(keys.size).toBe(1);
+  });
+
+  it('photographs the sky with the program that draws it (run 477)', () => {
+    const sky = new Sky();
+    const [seen, capture] = [sky.mesh, sky.envMesh].map((m) => m.material as ShaderMaterial);
+    expect(capture.defines).toEqual(seen.defines);
+    expect(capture.fragmentShader).toBe(seen.fragmentShader);
+    expect(capture.side).toBe(seen.side);
+    expect(capture.uniforms.uCapture.value).toBe(1);
+    expect(seen.uniforms.uCapture.value).toBe(0);
+    // The hour is shared; a star or a moon met on the road lights nothing.
+    expect(capture.uniforms.uZenith).toBe(seen.uniforms.uZenith);
+    seen.uniforms.uMeetingMoon.value.w = 1;
+    seen.uniforms.uStarness.value = 1;
+    expect(capture.uniforms.uMeetingMoon.value.w).toBe(0);
+    expect(capture.uniforms.uStarness.value).toBe(0);
+  });
+
+  it('gives the cloak a lining without a program of its own (run 477)', () => {
+    const cloth = new BufferGeometry();
+    cloth.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3));
+    cloth.setAttribute('aSway', new BufferAttribute(new Float32Array([0, 0.5, 1]), 1));
+    cloth.computeVertexNormals();
+    twoSided(cloth);
+    expect([...cloth.attributes.position.array]).toEqual([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0]);
+    expect([...cloth.attributes.aSway.array]).toEqual([0, 0.5, 1, 1, 0.5, 0]);
+    // Lit the same from both sides, as `DoubleSide` had it.
+    expect(new Set(cloth.attributes.normal.array)).toEqual(new Set([0, 1]));
+    let side: number | null = null;
+    new Bard(createPainterlyGlobals()).group.traverse((o) => {
+      if (o.name === 'bard-cloak') side = ((o as Mesh).material as ShaderMaterial).side;
+    });
+    expect(side).toBe(FrontSide);
   });
 
   it('refuses options a separate program would silently ignore', () => {

@@ -24,9 +24,11 @@
  */
 
 import {
+  BackSide,
   BufferAttribute,
   BufferGeometry,
   Color,
+  DoubleSide,
   Group,
   InstancedMesh,
   Matrix4,
@@ -2207,7 +2209,11 @@ export class WorldStreamer {
       matterAttribute: true,
       swayAttribute: true,
       sway: 0,
+      // Closed shapes, so nobody sees the inside. It lets the stones share the
+      // plants' shader program, one fewer before the first note (run 477).
+      side: DoubleSide,
     });
+    this.solidMaterial.shadowSide = BackSide;
 
     /*
      * The same material as the scatter above, with the haze turned down.

@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
+import { stripGlsl } from './src/core/stripGlsl';
 
 /** FNV-1a, so the cache version needs no node imports (the repo carries no @types/node). */
 function fnv(text: string): string {
@@ -86,6 +87,19 @@ self.addEventListener('fetch', (event) => {
   };
 }
 
+/** Shaders ship without their comments (src/core/stripGlsl.ts). `vite dev` keeps them. */
+function bareShaders(): Plugin {
+  return {
+    name: 'wandering-bard-bare-shaders',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.endsWith('.ts') || !code.includes('/* glsl */')) return null;
+      return { code: stripGlsl(code), map: null };
+    },
+  };
+}
+
 /**
  * Two builds from one codebase. The default is the web demo on GitHub Pages:
  * served from a subfolder, cached by the worker above. `--mode app` is what
@@ -96,6 +110,6 @@ self.addEventListener('fetch', (event) => {
  */
 export default defineConfig(({ mode }) =>
   mode === 'app'
-    ? { base: './', build: { outDir: 'dist-app' } }
-    : { base: '/WanderingBardGame/', plugins: [precacheWorker()] },
+    ? { base: './', plugins: [bareShaders()], build: { outDir: 'dist-app' } }
+    : { base: '/WanderingBardGame/', plugins: [bareShaders(), precacheWorker()] },
 );

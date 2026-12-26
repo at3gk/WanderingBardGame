@@ -46,6 +46,7 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  FrontSide,
   Group,
   MathUtils,
   Mesh,
@@ -774,7 +775,7 @@ function cloakGeometry(): BufferGeometry {
     const b1 = [Math.cos(a1) * r1, drop1 + (1 - edge1) * 0.14, Math.sin(a1) * r1];
     // One sheet, not two, and wound so its normals point *away* from the
     // body. Both of those were wrong before. The material here is
-    // `createFoliageMaterial`, which is already `DoubleSide`, so the second
+    // `createFoliageMaterial`, seen from both sides (`twoSided`), so the second
     // set of reversed triangles the old code pushed on top bought nothing —
     // `colorVariant` is a per-fragment grain mix, not a per-side lining
     // colour — and two coincident sheets under a double-sided material just
@@ -829,7 +830,29 @@ function cloakGeometry(): BufferGeometry {
   // band of cloth immediately under it is the one genuine crease on the
   // garment — and it is directly beneath the figure's face, where the
   // walking and busking cameras are already looking.
-  return bakeFigureAO(geometry, 5001, 0.45);
+  return twoSided(bakeFigureAO(geometry, 5001, 0.45));
+}
+
+/**
+ * Every triangle again, wound the other way and with the same normals: what
+ * `DoubleSide` draws, from a front-faced material (run 477). That flag alone
+ * gave the cloak a shader program nothing else used, and it was built while a
+ * new player waited for the first note.
+ */
+export function twoSided(geometry: BufferGeometry): BufferGeometry {
+  if (geometry.index) throw new Error('twoSided: expected loose triangles');
+  for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    const { array, itemSize, count, normalized } = attribute as BufferAttribute;
+    const Doubled = array.constructor as new (length: number) => typeof array;
+    const both = new Doubled(array.length * 2);
+    both.set(array);
+    for (let v = 0; v < count; v++) {
+      const from = v - (v % 3) + (2 - (v % 3));
+      for (let k = 0; k < itemSize; k++) both[(count + v) * itemSize + k] = array[from * itemSize + k];
+    }
+    geometry.setAttribute(name, new BufferAttribute(both, itemSize, normalized));
+  }
+  return geometry;
 }
 
 /**
@@ -1839,6 +1862,8 @@ export class Bard {
     const cloakMaterial = this.track(
       createFoliageMaterial(globals, {
         surface: 'cloth',
+        // `twoSided` draws the lining.
+        side: FrontSide,
         color: colors.cloak,
         colorVariant: colors.cloakLining,
         grain: 0.45,

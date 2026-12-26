@@ -612,6 +612,8 @@ visit (same context, new page, worker controlling). Prints kB over the
 wire, bundle arrival, boot (main.ts done), first frame and first hit, and
 exits 1 if any first visit is over 5 s. Needs `vite preview` on 4173.
 Headless SwiftShader: load and boot cost only, never frame rate.
+`QUICK=1` plays only the upright phone (15 s), for comparing two builds;
+`BARD_URL` points it at the other one; `TIER=medium` is what most phones get.
 
 The `links` column counts shader programs linked before that first hit, and the
 tool fails over a budget (run 432). `TIER=medium` picks a quality tier.

@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **476**. Next first-time-player review: run **484**.
+Run counter: **477**. Next first-time-player review: run **484**.
 
 Under 15,000 bytes (tested). Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live. 1970 tests; about 1.13 MB of JS.
+- The web game is live. 1977 tests; about 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator; the iPhone app (run 452), a simulator.
 
 ## Next
 
-Run 477: M47 (start-up). M12 waits for a phone.
+Run 478: M48 (start-up on medium). M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -37,7 +37,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A new part in a merged mesh needs `made('<surface>', ...)`, or it wears the
   material's own surface (run 423).
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
-  difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms. `first-tap.mjs` has a budget.
+  difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
+  `side` is a define too: use `twoSided`, not `DoubleSide`, on a lone mesh (run 477). `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
+- Shaders are tagged `/* glsl */`; the build strips their comments (`core/stripGlsl.ts`).
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
@@ -46,7 +48,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs`.
-- `Auto` starts on Low for the cheapest chips, or after 40 s under 24 fps last time.
+- `Auto` starts on Low for the cheapest chips, or after a slow last walk.
 
 **Camera and staff**
 - One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -61,8 +63,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The walk and the busk aim low (`WITH_STAFF_AIM_M`), so the bard's hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - A note's position is the timing cue: never nudge one near the barline.
-- The flat staff has its own paper, nearly solid and lit like the notes (run 444). After a
-  change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
+- The staff's paper is nearly solid. After a change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
@@ -75,9 +76,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
   Calling `pose` switches waiting off. A tool that taps by its own clock must
-  tap a waiting note late, or call `stage.wait.cancel()`.
+  tap late, or call `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
-  the first note crosses the whole paper. After a meeting or view the camera goes first. Run `staff-return.mjs`.
+  the first note crosses the whole paper. Run `staff-return.mjs`.
 - Blooms run on `SongNotes.fxMs`: the tune clock can stop.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
@@ -111,8 +112,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   time, so two lines sent together replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
-- A meeting (run 441) has two tellings in `encounters.ts`: `said`, 12 words at most,
-  on the road; `line`, for the fire. It stops for 5 to 7 s. A gift is a picture
+- A meeting (run 441) is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. It stops for 5 to 7 s. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
@@ -131,8 +131,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs`.
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
-- A busk's crowd only grows (`tickBuskCrowd`), by notes played.
-- What each listener adds is `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
+- A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
 - A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). After moving a slot, or giving
@@ -151,8 +150,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `HudChrome.text`. Run `big-text.mjs` (20 s a size); `TEXT=1.5` works on any tool.
 
 **Coming back** (run 438)
-- No menu at the door. A sign (`core/roadSign.ts` says what, `ui/roadSign.ts`
-  draws it) names the road and one new thing, over a road ready to play.
+- No menu at the door. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
   Any tap puts it away *and* plays the waiting note. Nobody back at the fire gets one.
 - Its one button is the other bookmark, and only if that one has a journey.
   Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
@@ -225,5 +223,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 476** (2026-12-26, area: first minutes). **A drumming child sees who they met** (M45). Tapping on
-no longer ends a meeting (5 to 7 s), a busk's thanks (3) or tonight's page (4). Pause, then tap: you go.
+**Run 477** (2026-12-26, area: performance). **The first tap has room again** (M47). Low 5.06 to 4.3-4.6 s,
+medium 5.6 to 5.1 (M48). Shaders ship without comments; three programs merged. Pictures match.

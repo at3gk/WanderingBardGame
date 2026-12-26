@@ -18,6 +18,7 @@ import {
   Color,
   CubeCamera,
   CubeTexture,
+  DirectionalLight,
   HalfFloatType,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -68,9 +69,14 @@ export class EnvironmentLight {
   }
 
   /** Hand over the dome to photograph (Sky's `envMesh`). */
-  setDome(dome: Mesh): void {
+  setDome(dome: Mesh, castShadow = false): void {
     this.scene.clear();
     this.scene.add(dome);
+    // Lights nothing. three builds a program per number of lights in the
+    // scene, so without one the sky's own program was built twice (run 477).
+    const standIn = new DirectionalLight(0xffffff, 0);
+    standIn.castShadow = castShadow;
+    this.scene.add(standIn);
     this.lastSky.setRGB(-1, -1, -1);
   }
 

@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 477) — **the first note comes half a second sooner.** Our shaders were shipped with all their
+  comments, 50 kB of a 350 kB first visit; the build takes them out. The stones, the cloak and the sky's light
+  capture each had a shader program that differed from another only by a flag, and now share it. Nothing looks
+  different. Rejected: hiding puddles until the tune starts, which moves the hitch into the first notes.
+
 - 2026-12-26 (run 476) — **a stop waits for a breath.** A child tapping on through a meeting ended it 1.4 s in, and
   folded tonight's page, or walked on past the fire, 0.9 s after it opened. Now a tap answers only after a pause of
   1.2 s, or as the second since one; a thumb that never pauses waits for the stop to end by itself (5 to 7 s; the page

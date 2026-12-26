@@ -22,6 +22,7 @@
 // `links` counts the shader programs linked before that first hit. Each costs
 // a phone tens of ms, so there is a budget (LINKS_OK): over it, look for a
 // material with its own program that could share one (createPainterlyMaterial).
+// QUICK=1 plays only the phone held upright (15 s), for comparing builds.
 // TIER=low|medium|high picks the quality tier; headless gets low by itself.
 //
 // Profiles: unthrottled, and a throttled phone (1.6 Mbps / 150 ms RTT,
@@ -45,8 +46,8 @@ const PROFILES = [
 ];
 
 const TIER = process.env.TIER ?? null;
-/** Run 432 measured 16 on low, down from 19, by merging the painterly programs. */
-const LINKS_OK = TIER === 'medium' || TIER === 'high' ? 28 : 18;
+/** Run 477 measured 13 on low and 21 on medium, down from 16 and 24. */
+const LINKS_OK = TIER === 'medium' || TIER === 'high' ? 23 : 15;
 
 const TAPPER = () => {
   const marks = { boot: null, frame: null, tune: null, hit: null };
@@ -121,8 +122,8 @@ async function measure(page) {
 
 const browser = await launch(['--autoplay-policy=no-user-gesture-required']);
 const rows = [];
-for (const viewport of VIEWPORTS) {
-  for (const profile of PROFILES) {
+for (const viewport of VIEWPORTS.slice(0, process.env.QUICK ? 1 : 2)) {
+  for (const profile of PROFILES.slice(process.env.QUICK ? 1 : 0)) {
     const context = await browser.newContext({ viewport, hasTouch: true });
     if (TIER) await context.addInitScript((t) => localStorage.setItem('wb.quality.v1', t), TIER);
     await context.addInitScript(TAPPER);

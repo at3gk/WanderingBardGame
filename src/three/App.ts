@@ -438,7 +438,7 @@ export class App {
     if (this.stage && this.stage !== stage) this.stage.dispose?.();
     this.stage = stage;
     stage.camera.layers.enable(NOTATION_LAYER);
-    if (stage.envDome) this.environment.setDome(stage.envDome);
+    if (stage.envDome) this.environment.setDome(stage.envDome, this.quality.shadows);
     this.globals.uEnvAmount.value = stage.envDome && this.environment.enabled ? 1 : 0;
     // The sun belongs to the app but has to live in whichever scene graph is
     // currently being rendered, along with its target.
