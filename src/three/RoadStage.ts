@@ -134,7 +134,7 @@ import {
 } from '../audio/crowdPart';
 import { FreePlayScreen } from '../ui/freePlayScreen';
 import { FireLineScreen } from '../ui/fireLineScreen';
-import { fireLine, lineFoundLine, mostUsefulLine, type LineNote } from '../core/fireLine';
+import { fireLine, lineFoundLine, mostUsefulLine, rememberLine, type LineNote } from '../core/fireLine';
 import { freePlayRowLabel } from '../core/freePlay';
 import { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
@@ -3485,7 +3485,7 @@ export class RoadStage implements Stage {
     const songs = ids.map((id) => songForPass(id, biome, 0));
     const known = (step: number) => supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT;
     if (campfires > 1) {
-      return mostUsefulLine(songs, known, (step) => readingOf(this.scaffold, step));
+      return mostUsefulLine(songs, known, (step) => readingOf(this.scaffold, step), this.scaffold.lines);
     }
     const line = fireLine(songs[0], known);
     return line.length > 0 ? { song: songs[0], line } : null;
@@ -3497,6 +3497,8 @@ export class RoadStage implements Stage {
     if (this.lineScreen || this.freePlayScreen || !tonight) return;
     this.startAudio();
     this.lineAnswered = true;
+    this.scaffold.lines = rememberLine(this.scaffold.lines ?? [], tonight.line);
+    saveScaffold(this.scaffold, true);
     const { ctx } = this;
     const destination = this.musicBus ?? this.master;
     this.lineScreen = new FireLineScreen(this.hudHost, {

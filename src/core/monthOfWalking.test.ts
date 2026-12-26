@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Attention } from './attention';
 import { FESTIVAL_LEGS } from './journey';
-import { mostUsefulLine } from './fireLine';
+import { lineKey, mostUsefulLine, rememberLine } from './fireLine';
 import { staffStepAt } from './notation';
 import { WALK_PERFORMANCE_CONFIG, applyJudgement, createPerformance, judge, lateWindowMs, pickBeat } from './performance';
 import { dailySeed } from './rng';
@@ -56,10 +56,12 @@ interface Month {
   /** Places whose letter already came 850 ms late or more after the first leg. */
   fadedOnFirst: number;
   openings: string[];
+  /** What each fire asked for. */
+  lines: string[];
 }
 
 function walkAMonth(firstDay: number, player: Player): Month {
-  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [] };
+  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [], lines: [] };
   const scaffold = createScaffold();
   let dice = firstDay * 31 + 7;
   const roll = () => (dice = (dice * 48271 + 11) % 2147483647) % 100;
@@ -128,7 +130,10 @@ function walkAMonth(firstDay: number, player: Player): Month {
       [...tonight].reverse(),
       (step) => supportFor(scaffold, step) <= 1,
       (step) => readingOf(scaffold, step),
+      scaffold.lines,
     )!.line;
+    month.lines.push(lineKey(line));
+    scaffold.lines = rememberLine(scaffold.lines ?? [], line);
     for (const step of new Set(line.filter((note) => note.asked).map((note) => note.step))) {
       if (step < PLACES) month.asked[step] += 1;
       askedByName(scaffold, step, roll() < player.finds);
@@ -182,6 +187,12 @@ describe('a month of walking', () => {
   it('asks for every one of them by name at the fire', () => {
     for (let step = 0; step < PLACES; step++) {
       expect(share(steady, (month) => month.asked[step] > 0), NAMES[step]).toBeGreaterThan(0.97);
+    }
+  });
+
+  it('asks for another line than the last two fires did, whoever is walking', () => {
+    for (const { lines } of [...steady, ...beginner, ...drummer]) {
+      lines.slice(2).forEach((line, i) => expect(lines.slice(i, i + 2)).not.toContain(line));
     }
   });
 

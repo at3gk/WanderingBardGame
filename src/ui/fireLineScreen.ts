@@ -34,6 +34,7 @@ import {
   type LineProgress,
   dotShown,
   helpLine,
+  isAgain,
   lineFound,
   lineTap,
   nameWasEnough,
@@ -318,7 +319,7 @@ export class FireLineScreen {
     const name = this.nameOf(note.step);
     this.disc.textContent = name;
     this.disc.setAttribute('aria-label', `${name}. Show me where.`);
-    this.hint.textContent = shown ? 'Tap the dot' : `Where is ${name}?`;
+    this.hint.textContent = !shown ? `Where is ${name}?` : isAgain(progress.index, line) ? `${name} again` : 'Tap the dot';
     if (shown) {
       put(this.dot, {
         left: `calc(50% + ${this.noteX(progress.index)}px)`,
