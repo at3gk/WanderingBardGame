@@ -7,6 +7,7 @@
  */
 
 import { INK_EDGE as INK, inked, type Stroke } from './giftMark';
+import { PAPER } from './menuPage';
 
 const NONE = 'none';
 const WATER = '#6fa9cc';
@@ -210,4 +211,24 @@ const OWN: readonly Stroke[] = [
 /** The picture beside a tune's name; `null` is the row that lets the road choose. */
 export function tuneMark(id: string | null, size: string): SVGSVGElement {
   return inked(id === null ? ANY : (TUNE_PICTURES[id] ?? OWN), size);
+}
+
+/**
+ * The same pictures away from the book (M51), over the road or the night: a
+ * scrap of its paper with up to three on it. Their ink edge needs the paper, and
+ * the lamb on the sign is then plainly the lamb in the songbook.
+ */
+export function tuneScrap(ids: readonly string[], size: string): HTMLElement {
+  const scrap = document.createElement('span');
+  Object.assign(scrap.style, {
+    display: 'flex',
+    flex: 'none',
+    gap: '3px',
+    padding: '3px 4px',
+    borderRadius: '7px',
+    background: PAPER,
+  });
+  scrap.dataset.tunes = ids.join(' ');
+  for (const id of ids) scrap.appendChild(tuneMark(id, size));
+  return scrap;
 }

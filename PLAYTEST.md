@@ -53,6 +53,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Pictures in the songbook** (run 480, 1 minute). Hand the open songbook to a child who
   can't read yet and ask for "the lamb one", then "the spider one". Do they find them, and
   can they name the songs they know from the pictures alone?
+- [ ] **Today's new tune** (run 481, 1 minute). Open the game on a second day. The sign has a small
+  picture beside "New today". Can the child say which song is coming before they play it?
 - [ ] **The new staff** (runs 427, 444). Held upright, can you read the letters at
   arm's length? In sunlight too? Is the paper too bright on a night road? Does your thumb cover notes that are still coming?
 - [ ] **The view** (run 446). Partway along, the staff goes away and birds go up.

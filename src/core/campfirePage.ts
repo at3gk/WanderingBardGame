@@ -66,6 +66,8 @@ export interface CampfirePage {
   title: string;
   /** What was played on this road. The purse, just above, says what it earned. */
   played?: string;
+  /** The ids of the tunes that line names, for their pictures. */
+  tunes?: string[];
   /** The moments kept from the day, oldest first. */
   moments: CampfirePageLine[];
   /** The festival, named. Always present — the destination is standing. */
@@ -221,15 +223,19 @@ export function festivalLine(state: JourneyState): string {
   return `${capital(words(remaining))} more fires to the Festival.`;
 }
 
+/** A tune, as this page needs it. */
+export interface PlayedTune {
+  id: string;
+  title: string;
+}
+
 /**
- * What was played today, by title. Undefined when nothing was. On a long day the
+ * Which of today's tunes the page names and draws. On a long day the
  * first is kept with the last few: it is the tune the day opened on, and on the
  * first day of all it is the only one a new player is sure to remember (run 474).
  */
-export function playedLine(titles: readonly string[]): string | undefined {
-  const kept = titles.length > PAGE_TUNES_MAX ? [titles[0], ...titles.slice(1 - PAGE_TUNES_MAX)] : titles;
-  const named = andList(kept);
-  return named ? `You played ${named}.` : undefined;
+export function tunesNamed(tunes: readonly PlayedTune[]): readonly PlayedTune[] {
+  return tunes.length > PAGE_TUNES_MAX ? [tunes[0], ...tunes.slice(1 - PAGE_TUNES_MAX)] : tunes;
 }
 
 /**
@@ -279,14 +285,14 @@ function pageLine(entry: { line: string; dayFraction: number; kind: string }): C
  * given the page is headed with it — the page a bard closes is the page of
  * a *place*, and that place is the one everyone else walked today. Passed
  * in rather than derived here for the same boundary reason: this module
- * knows the journey, not which seed built it. `tuneTitles` are today's tunes
- * by title, resolved by the caller: this module loads without the songbook.
+ * knows the journey, not which seed built it. `today` is today's tunes,
+ * resolved by the caller: this module loads without the songbook.
  */
 export function campfirePage(
   state: JourneyState,
   offer: FireOffer | undefined = undefined,
   roadNameText: string | null = null,
-  tuneTitles: readonly string[] = [],
+  today: readonly PlayedTune[] = [],
 ): CampfirePage {
   const journal = Array.isArray(state.journal) ? state.journal : [];
 
@@ -306,7 +312,8 @@ export function campfirePage(
     room,
     returned ? 0 : PAGE_STORIES_MAX,
   );
-  const played = playedLine(tuneTitles);
+  const tunes = tunesNamed(today);
+  const played = tunes.length > 0;
   const lived: CampfirePageLine[] =
     kept.length > 0
       ? kept.map(pageLine)
@@ -322,7 +329,7 @@ export function campfirePage(
 
   const page: CampfirePage = {
     title: roadNameText ?? "Tonight's page",
-    ...(played ? { played } : {}),
+    ...(played ? { played: `You played ${andList(tunes.map((t) => t.title))}.`, tunes: tunes.map((t) => t.id) } : {}),
     moments,
     festival: festivalLine(state),
     walkOn: WALK_ON_LINE,

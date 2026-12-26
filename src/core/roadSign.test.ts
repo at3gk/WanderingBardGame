@@ -27,9 +27,9 @@ describe('the road sign (M15)', () => {
         played.push(songForPass(null, biomeAt(road, from), rotationPass(campfires, passed)).title);
         from = stop.s;
       });
-      expect(newTuneOn(road, campfires, null, {})).toBe(played[0]);
+      expect(newTuneOn(road, campfires, null, {})).toMatchObject({ title: played[0] });
       const { [SONGS.find((s) => s.title === played[played.length - 1])!.id]: _, ...walks } = ALL;
-      expect(played).toContain(newTuneOn(road, campfires, null, walks));
+      expect(played).toContain(newTuneOn(road, campfires, null, walks)?.title);
       expect(newTuneOn(road, campfires, null, ALL)).toBeNull();
     }
   });
@@ -41,8 +41,10 @@ describe('the road sign (M15)', () => {
         const sign = roadSign(bard({ totalMetres: 900, campfires: 2 }), road, walks, true);
         expect(sign.name).toBe(roadName(road.seed));
         expect(wordCount(sign.line), sign.line).toBeLessThanOrEqual(10);
-        if (walks === ALL) for (const word of countryOf(road)) expect(sign.line.toLowerCase()).toContain(word);
-        else expect(sign.tune).toBe(true);
+        if (walks === ALL) {
+          expect(sign.tune).toBeUndefined();
+          for (const word of countryOf(road)) expect(sign.line.toLowerCase()).toContain(word);
+        } else expect(sign.line).toContain(SONGS.find((s) => s.id === sign.tune)!.title);
       }
     }
   });

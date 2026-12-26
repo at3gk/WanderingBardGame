@@ -14,7 +14,7 @@ import { bookPage, menuPageLayout, type HudChrome } from './hudLayout';
  * button at its foot, by the corner it came from, or by a tap on the road.
  */
 
-const PAPER = '#f3e7cd';
+export const PAPER = '#f3e7cd';
 export const PAGE_INK = '#38272b';
 export const PAGE_INK_SOFT = '#6a5147';
 /** A shadow, not a border: a border would come out of the 48 px a thumb is promised. */
