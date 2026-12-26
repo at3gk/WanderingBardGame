@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **474**. Next first-time-player review: run **484**.
+Run counter: **475**. Next first-time-player review: run **484**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
@@ -9,12 +9,11 @@ Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 - The web game is live, start to finish. 1966 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only ever run on an emulator, like the release app.
-- The iPhone app (run 452) has only run on a simulator.
+  Only ever run on an emulator; the iPhone app (run 452), a simulator.
 
 ## Next
 
-Run 475: M43, judged in run 474: it needs an answer. Not art. M12 waits for a phone.
+Run 476: M45, then M47 (start-up is at its limit). M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -67,6 +66,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late.
+- Every touch on the road raises the same ring (`ui/touchRing.ts`): one only for
+  empty taps would mark a mistake. Never tell them apart there. Run `touch-ring.mjs`.
 - Every note played calls `Bard.pluck`, which keeps the instrument in his hands (`HANDS_HOLD_SEC`).
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
@@ -223,6 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 474** (2026-12-25, area: art, and the review). **A willow is a tree** (M46). The weakest three,
-at 360x740: (1) riverside, half the first walk, lined with giant buckets; (2) a tap on nothing (M43);
-(3) a drumming child loses a meeting in 2.3 s (M45). *Done:* (1), and the fire names the day's first tune.
+**Run 475** (2026-12-25, area: tap feel). **Every touch is felt** (M43). One tap in five met nothing at
+a gentle pace, one in two when drummed. Now a pale silent ring opens under every thumb.

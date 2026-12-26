@@ -1094,6 +1094,12 @@ first line on three days and screens: birds must go up within 25 s, stay in the 
 and clear of the staff, and call. `FLIGHT=2` is the biggest flight, `FROM=300` starts
 along the road, `NIGHT=1`, `DAYLIST=`, `VIEWPORT=`, `OUT=dir`. About 60 s.
 
+## `touch-ring.mjs`
+
+Is every touch on the road felt? (M43, run 475) Real touches on a phone, a tablet and a phone
+with less motion: each must raise one ring at the finger, note or no note, and a corner mark
+none. `SHOTS=dir`. About 45 s.
+
 ## `who-learns.mjs`
 
 Does a letter fade for playing and stay for drumming? (runs 445, 447) Plays the first

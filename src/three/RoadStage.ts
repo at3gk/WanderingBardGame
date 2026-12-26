@@ -45,6 +45,7 @@
 
 import { pageHost, pageViewport } from '../ui/bigScreen';
 import { listenForHelperTaps } from '../ui/helperTap';
+import { TouchRing } from '../ui/touchRing';
 import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import type { Looking } from './framePace';
@@ -441,6 +442,7 @@ export class RoadStage implements Stage {
   private answerSide = 1;
   readonly figures = this.actors;
   private readonly notes: SongNotes;
+  private readonly touchRing: TouchRing;
   private readonly hud: Hud;
   private readonly hudHost: HTMLElement;
   /** The free-play staff (task 176 piece 4), open at most one at a time. */
@@ -699,6 +701,7 @@ export class RoadStage implements Stage {
     // `isPrimaryContact` so this guarantee is unit-tested, not just DOM
     // wiring nobody can assert against.)
     if (!isPrimaryContact(event)) return;
+    this.touchRing.at(event.clientX, event.clientY);
     this.tap(inputLagMs(performance.now(), event.timeStamp));
   };
   private readonly onKeyDown = (event: KeyboardEvent) => {
@@ -832,6 +835,7 @@ export class RoadStage implements Stage {
     bootMark('world-stream');
 
     this.hudHost = pageHost(options.hudHost ?? document.body);
+    this.touchRing = new TouchRing(this.hudHost);
     this.hud = new Hud(this.hudHost);
     this.hud.setCoins(this.journey.coins);
     this.hud.setInstrument(this.instrument().name);
@@ -1671,10 +1675,10 @@ export class RoadStage implements Stage {
     // A note that is standing still has no timing to be late for.
     const now = this.tuneNowMs() - (this.wait.heldMs > 0 ? 0 : lagMs);
     const beat = pickBeat(performance, this.beats, now);
-    // A tap between notes is not charged and not answered. There is no
-    // penalty for drumming along, and no sound either — a click with no
-    // note behind it would teach the player that the tune is somewhere it
-    // is not.
+    // A tap between notes is not charged. There is no penalty for drumming
+    // along, and no sound either: a click with no note behind it would teach
+    // the player that the tune is somewhere it is not. The ring at the finger
+    // (ui/touchRing.ts) is the same for every touch, so it says nothing here.
     // It is remembered, though: a note hit among stray taps still sounds and
     // pays, but takes no letter away (core/attention.ts).
     const touchedMs = globalThis.performance.now() - lagMs;
@@ -4187,6 +4191,7 @@ export class RoadStage implements Stage {
     window.removeEventListener('pointerup', this.onAnyTouch, true);
     this.freePlayScreen?.destroy();
     this.importDialog?.destroy();
+    this.touchRing.dispose();
     this.hud.dispose();
     this.notes.dispose();
     for (const entry of this.fields) {

@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-25 (run 475) — **every touch is felt.** A tap that met no note did nothing at all, on purpose. Counted over
+  a minute each: 18% of taps at a gentle pace, 38% when brisk, 54% when drummed, up to six in a row. Now a pale
+  ring opens where the thumb lands. It is the same for a hit, because a ring only on the empty taps would mark a mistake;
+  what a note adds is still the sound and the gold. Rejected: a sound (it would put the tune where it is
+  not), and the bard looking round (too small and too late to answer a thumb).
+
 - 2026-12-25 (run 474) — **a willow hangs in points, not in a skirt.** Its closed curtain was a cure for
   a tree that looked like an elephant, and on a phone it looked like a bucket. It is wider and rounder now, with a
   clear trunk and locks of many lengths. A riverside frame costs about 7% more triangles and no more draws.
