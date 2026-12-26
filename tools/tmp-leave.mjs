@@ -1,0 +1,311 @@
+// android-smoke: does the APK open, draw, take a tap, sit out interruptions and
+// keep its save?
+//
+// Runs against a booted emulator (or a phone on USB) with `adb` on the path:
+//
+//     node tools/android-smoke.mjs path/to/app-debug.apk
+//
+// A file with "release" in its name is checked as the shop's build (emulator only).
+//
+// Aeroplane mode goes on before the first launch, because the app has to work
+// offline from the start. The page is read through the debug build's WebView
+// devtools socket, so this checks the installed app and not a browser copy.
+// The last screenshot is printed to the log as base64 JPEG between
+// SHOT-BEGIN and SHOT-END, for runs that can read logs but not artifacts.
+//
+// An emulator draws in software: this says nothing about speed, heat, sound
+// or feel on a real phone.
+
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+
+const APK = process.argv[2];
+// The release build (run 462) is the same app without the ".debug", and is as closed as
+// it will be on a phone: its page can be read here only because an emulator's own
+// Android is a developer build, where every web view may be debugged.
+const RELEASE = /release/.test(APK ?? '');
+const PKG = `io.github.at3gk.wanderingbard${RELEASE ? '' : '.debug'}`;
+const ACTIVITY = `${PKG}/io.github.at3gk.wanderingbard.MainActivity`;
+const PORT = 9333;
+const SAVE_KEY = 'wb.journey.v1';
+
+if (!APK) {
+  console.error('usage: node tools/android-smoke.mjs <apk>');
+  process.exit(2);
+}
+
+const adb = (...args) => execFileSync('adb', args, { maxBuffer: 64e6, timeout: 120_000 });
+const shell = (cmd) => adb('shell', cmd).toString().trim();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function until(what, ms, probe) {
+  const end = Date.now() + ms;
+  let last;
+  while (Date.now() < end) {
+    try {
+      const got = await probe();
+      if (got) return got;
+    } catch (error) {
+      if (error.final) throw error;
+      last = error;
+    }
+    await sleep(500);
+  }
+  throw new Error(`timed out waiting for ${what}${last ? `: ${last.message}` : ''}`);
+}
+
+const problems = [];
+function check(ok, what) {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+  if (!ok) problems.push(what);
+}
+
+/** What the phone's own log says about the app going away. */
+function deathNotes() {
+  const lines = adb('logcat', '-d', '-v', 'time').toString().split('\n');
+  const telling = /FATAL|AndroidRuntime|Fatal signal|am_kill|am_proc_died|am_crash|Killing \d+|Force stopping|has died|renderer.*(gone|crash)|lowmemorykiller|chromium.*(FATAL|ERROR)/i;
+  return lines.filter((l) => telling.test(l)).slice(-40).join('\n');
+}
+
+/**
+ * Start the app and return a way to evaluate JavaScript in its page. A dropped
+ * devtools connection throws and says whether the app died with it: a crash on
+ * opening must never read as a hiccup of the test.
+ *
+ * While the game is still opening, a connection that drops under a living app
+ * is looked into once (run 433): connect again, and the page must be the very
+ * one that was there, older than the drop, and go on to draw the road. A page
+ * that reloaded or a second drop still fails.
+ */
+async function launch() {
+  adb('logcat', '-c');
+  shell(`am start -W -n ${ACTIVITY}`);
+  const pid = await until('the app process', 30_000, () => shell(`pidof ${PKG} || true`));
+  try {
+    return await connect(pid);
+  } catch (error) {
+    if (!error.alive) throw error;
+    const app = await connect(pid);
+    const age = await app.run('performance.now()');
+    const since = Date.now() - error.at;
+    if (age < since) throw new Error(`${error.message}\nand the page started again (${Math.round(age)} ms old, ${since} ms after the drop)`);
+    console.log(`note the debugger dropped while opening; same app, same page (${Math.round(age)} ms old, ${since} ms after the drop)`);
+    return app;
+  }
+}
+
+async function connect(pid) {
+  const target = await until('the web view', 60_000, async () => {
+    adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${pid}`);
+    const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+    return list.find((t) => t.type === 'page');
+  });
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = () => reject(new Error('devtools socket refused'));
+  });
+  let id = 0;
+  let closing = false;
+  let lost = null;
+  const waiting = new Map();
+  socket.onclose = () => {
+    if (closing) return;
+    const now = shell(`pidof ${PKG} || true`);
+    const fate = now === pid ? 'is still running' : `died (was ${pid}, now ${now || 'nothing'})`;
+    lost = Object.assign(new Error(`devtools connection dropped; the app ${fate}\n${deathNotes()}`), { alive: now === pid, at: Date.now() });
+    for (const { reject } of waiting.values()) reject(lost);
+    waiting.clear();
+  };
+  socket.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (message.method === 'Runtime.exceptionThrown') {
+      const d = message.params.exceptionDetails;
+      check(false, `uncaught: ${d.exception?.description ?? d.text}`);
+    }
+    waiting.get(message.id)?.resolve(message);
+    waiting.delete(message.id);
+  };
+  const send = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      if (lost) return reject(lost);
+      const mine = ++id;
+      // A page that reloads never answers what the old one was asked.
+      const late = setTimeout(() => {
+        waiting.delete(mine);
+        reject(new Error(`no answer in 30 s to ${JSON.stringify(params).slice(0, 120)}`));
+      }, 30_000);
+      const done = (settle) => (value) => {
+        clearTimeout(late);
+        settle(value);
+      };
+      waiting.set(mine, { resolve: done(resolve), reject: done(reject) });
+      socket.send(JSON.stringify({ id: mine, method, params }));
+    });
+  await send('Runtime.enable');
+  /** `touched`: as if from a tap, which is what a file picker asks for. */
+  const run = async (expression, touched = false) => {
+    const { result, error } = await send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+      userGesture: touched,
+    });
+    if (error) throw new Error(error.message);
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description);
+    return result.result.value;
+  };
+  // The first rendered frame, not only a constructed game.
+  await until('the road', 180_000, () => {
+    if (lost) throw Object.assign(lost, { final: true });
+    return run('window.bard?.app.renderer.info.render.frame > 2');
+  });
+  return {
+    run,
+    close: () => {
+      closing = true;
+      socket.close();
+    },
+  };
+}
+
+/** What is on the glass, bars and all, scaled down by the page itself. */
+async function shot(run, file) {
+  const png = adb('exec-out', 'screencap', '-p').toString('base64');
+  const jpeg = await run(`(async () => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,${png}';
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = 390;
+    c.height = Math.round((390 * img.height) / img.width);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.7).split(',')[1];
+  })()`);
+  writeFileSync(file, Buffer.from(jpeg, 'base64'));
+  return jpeg;
+}
+
+adb('install', '-r', APK);
+const dump = shell(`dumpsys package ${PKG}`);
+check(!dump.includes('android.permission.INTERNET'), 'the app does not ask for the internet');
+console.log(dump.match(/versionCode=.*|versionName=.*/g)?.join(' '));
+check(/\bDEBUGGABLE\b/.test(dump) !== RELEASE, RELEASE ? 'the release build is closed to debuggers' : 'this is the test build');
+shell('settings put secure immersive_mode_confirmations confirmed');
+shell('cmd connectivity airplane-mode enable');
+
+// A first launch is the one a new player gets, so it is worth repeating:
+// COLD_STARTS=6 opens a freshly wiped app that many times.
+const coldStarts = Number(process.env.COLD_STARTS ?? 1);
+for (let i = 1; i < coldStarts; i++) {
+  const began = Date.now();
+  try {
+    (await launch()).close();
+    check(true, `first launch ${i} (${Math.round((Date.now() - began) / 1000)} s)`);
+  } catch (error) {
+    check(false, `first launch ${i}: ${error.message}`);
+  }
+  shell(`pm clear ${PKG}`);
+}
+
+let app = await launch();
+const page = await app.run(`(async () => ({
+  url: location.href,
+  webview: navigator.userAgent.match(/Chrome\\/(\\d+)/)?.[1],
+  size: innerWidth + 'x' + innerHeight,
+  screen: screen.width + 'x' + screen.height,
+  shelf: typeof window.BardShelf?.load,
+  workers: (await navigator.serviceWorker?.getRegistrations?.() ?? []).length,
+}))()`);
+console.log(JSON.stringify(page));
+check(page.shelf === 'function', 'the app has its own storage for saves');
+check(page.workers === 0, 'no service worker in the app');
+// Before version 140 a web view reports camera cutouts wrongly, so Capacitor
+// keeps the page below them and a plum band shows there. Phones update their
+// web view through the store; an emulator image keeps the one it came with.
+const [pageW, pageH] = page.size.split('x').map(Number);
+const [screenW, screenH] = page.screen.split('x').map(Number);
+const band = Number(page.webview) >= 140 ? 0 : 60;
+check(
+  pageW === screenW && screenH - pageH <= band,
+  `the road fills the screen (${page.size} of ${page.screen}, web view ${page.webview})`,
+);
+
+// For the log (M12): the screen rate asked for, and what the game made of this device.
+console.log(shell(`dumpsys window windows | grep -m1 -o 'preferredRefreshRate=[0-9.]*' || true`) || 'no refresh rate listed');
+console.log(await app.run('bard.stage.qualityLabel()'));
+await shot(app.run, 'android-first.jpg');
+const [, w, h] = shell('wm size').match(/(\d+)x(\d+)/).map(Number);
+await app.run(`window.__taps = 0; addEventListener('pointerdown', () => window.__taps++, true)`);
+// The tick under the thumb (M9): counted on its way to the phone.
+check(await app.run('typeof window.BardTouch?.tick') === 'function', 'the phone offers a touch tick');
+await app.run(`(() => { const phone = window.BardTouch; window.__ticks = 0;
+  window.BardTouch = { tick() { phone.tick(); window.__ticks++; } }; })()`);
+for (let i = 0; i < 6; i++) {
+  shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.75)}`);
+  await sleep(600);
+}
+const touches = await app.run('window.__taps');
+check(touches === 6, `six taps on the glass reach the game as six (${touches})`);
+{
+  const { ticks, hits } = await app.run('({ ticks: window.__ticks, hits: bard.stage.performance?.hits ?? 0 })');
+  check(ticks > 0 && ticks === hits, `one tick for each note hit (${ticks} for ${hits})`);
+  // Android's own note of having played it, for the log.
+  console.log(shell(`dumpsys vibrator_manager | grep -m3 ${PKG} || true`) || 'no vibration recorded');
+}
+
+const HOME = 3;
+const BACK = 4;
+const key = (code) => shell(`input keyevent ${code}`);
+const front = () => shell('dumpsys activity activities | grep -m1 -i topResumedActivity || true').includes(PKG);
+const state = () => app.run(`(() => { const s = bard.stage; return {
+  hidden: document.hidden, audio: s.ctx?.state, misses: s.performance?.misses, hits: s.performance?.hits,
+  s: s.journey.s, saved: JSON.parse(localStorage.getItem('${SAVE_KEY}') ?? '{}').s,
+  ringing: s.notes.ring.visible, sheet: !!s.hud.dismissSheet, error: s.audioFailed,
+}; })()`);
+const attempt = async (what, body) => {
+  try {
+    await body();
+  } catch (error) {
+    check(false, `${what}: ${error.message}`);
+  }
+};
+const tapGlass = () => shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.45)}`);
+
+
+const leave = async (what) => {
+  adb('logcat', '-b', 'events', '-c');
+  const t = Date.now(); key(HOME); const pressed = Date.now() - t;
+  let away = 0;
+  await until('hidden', 60_000, async () => { if (!away && !front()) away = Date.now() - t; return (await state()).hidden; });
+  console.log(`LEAVE ${what}: key took ${pressed}, not in front by ${away}, hidden by ${Date.now() - t}`);
+  console.log(adb('logcat', '-b', 'events', '-d', '-v', 'time').toString().split('\n').filter((l) => /wm_(pause|stop|on_paused|on_stop|resume|on_resume|restart|on_top)|am_proc_start|am_anr/.test(l)).map((l) => 'EV ' + l.slice(0, 170)).join('\n'));
+  await sleep(3000);
+  shell(`am start -W -n ${ACTIVITY}`);
+  await until('back', 60_000, async () => !(await state()).hidden); await sleep(6000);
+};
+const STILLS = process.env.STILLS_FIRST === '1';
+const draw = async () => {
+// Is everybody in the picture? (run 460) Until run 460 this app drew a road with
+// no trees, and since run 432 no bard, and every check here passed. So
+// each is hidden for one still, and the picture has to change without it.
+const seen = await app.run(`(() => {
+  const { app, stage } = bard, el = app.renderer.domElement;
+  const c = document.createElement('canvas'); c.width = 195; c.height = 433;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const still = () => { app.renderFrame(stage.scene, stage.camera); g.drawImage(el, 0, 0, 195, 433); return g.getImageData(0, 0, 195, 433).data; };
+  const without = (parts) => { const was = still(); parts.forEach((o) => (o.visible = false)); const now = still();
+    parts.forEach((o) => (o.visible = true)); let n = 0;
+    for (let i = 0; i < was.length; i += 4) if (Math.abs(was[i] - now[i]) + Math.abs(was[i + 1] - now[i + 1]) + Math.abs(was[i + 2] - now[i + 2]) > 24) n++;
+    return n; };
+  const planted = []; stage.scene.traverse((o) => { if (o.isInstancedMesh && o.visible) planted.push(o); });
+  return { bard: without([stage.bard.group]), planted: without(planted), meshes: planted.length };
+})()`);
+
+  return seen; };
+if (STILLS) await draw();
+await leave(STILLS ? 'first, after stills' : 'first, no stills');
+await leave('second');
+await draw(); await leave('third, after stills');
+await leave('fourth');
+app.close();
