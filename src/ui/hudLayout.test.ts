@@ -142,6 +142,19 @@ describe('hudChrome', () => {
     expect(short.journal.left + short.journal.width).toBeLessThanOrEqual(short.coins.left);
   });
 
+  it('never squeezes the words beside the purse on the smallest phones (M52)', () => {
+    for (const [width, height] of [[320, 568], [320, 480], [360, 560], [568, 320], [480, 320]] as const) {
+      for (const text of [1, 1.5]) {
+        const { journal, coins } = hudChrome({ width, height, text });
+        const what = `${width}x${height} at ${text}`;
+        expect(journal.width, what).toBeGreaterThanOrEqual(220);
+        expect(overlaps(journal, coins), what).toBe(false);
+        // Held upright it has the whole width; held sideways it stays by the purse.
+        expect(journal.top >= coins.top + coins.height, what).toBe(height > width);
+      }
+    }
+  });
+
   it('leaves the middle of the screen empty', () => {
     // The whole point of the chrome is that it is not a dashboard. A box
     // that reaches the centre of a 16:9 screen is covering the scenery,

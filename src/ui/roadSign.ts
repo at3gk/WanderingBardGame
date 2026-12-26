@@ -48,7 +48,9 @@ export class RoadSignBoard {
       this.box.appendChild(node);
       return node;
     };
-    this.name = row({ lineHeight: '1.25', letterSpacing: '0.02em' });
+    // `layout` measures this and the door as it changes them: with motion reduced
+    // every style is a very short transition, and a measurement reads the old one.
+    this.name = row({ transition: 'none', lineHeight: '1.25', letterSpacing: '0.02em' });
     this.name.textContent = sign.name;
     const line = row({ display: 'flex', alignItems: 'center', gap: '9px', marginTop: sign.tune ? '4px' : '0', fontSize: type(17), lineHeight: '1.4' });
     if (sign.tune) line.appendChild(tuneScrap([sign.tune], '2em'));
@@ -56,6 +58,7 @@ export class RoadSignBoard {
     if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total));
     if (door) {
       const node = row({
+        transition: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -91,19 +94,39 @@ export class RoadSignBoard {
 
   layout(chrome: HudChrome): void {
     const { journal, compact } = chrome;
-    Object.assign(this.box.style, { left: `${journal.left}px`, top: `${journal.top}px`, width: `${journal.width}px` });
+    let { width } = journal;
+    Object.assign(this.box.style, { left: `${journal.left}px`, top: `${journal.top}px` });
     // On a phone held sideways the waiting note stands right under the words, so
     // the bookmark goes beside them, below the purse.
     const beside = journal.top < chrome.coins.top + chrome.coins.height;
     if (this.door) {
       Object.assign(this.door.style, {
         position: beside ? 'absolute' : 'relative',
-        left: beside ? `calc(50% + ${type(150)})` : '',
+        padding: beside ? '0 14px' : '0 22px',
         top: beside ? '64px' : '',
         marginTop: beside ? '0' : '10px',
       });
+      // Never past the purse's own edge: on the shortest phones the words stop short of it.
+      if (beside) {
+        const usual = journal.width / 2 + parseFloat(type(150));
+        const edge = chrome.coins.left + chrome.coins.width - journal.left - this.door.offsetWidth;
+        this.door.style.left = `${Math.min(usual, edge)}px`;
+        if (edge < usual) width = Math.min(width, edge - 8);
+      } else this.door.style.left = '';
     }
-    this.name.style.fontSize = type(compact ? 27 : 34);
+    this.box.style.width = `${width}px`;
+    // The name is large already, so where bigger words would break it over two
+    // rows it grows only as far as one row lets it (run 483).
+    const plain = compact ? 27 : 34;
+    const { style } = this.name;
+    style.fontSize = type(plain);
+    style.whiteSpace = 'nowrap';
+    const wanted = this.name.offsetWidth;
+    style.whiteSpace = '';
+    if (wanted > width) {
+      const fits = Math.floor((parseFloat(style.fontSize) * (width - 2)) / wanted);
+      if (fits >= plain) style.fontSize = `${fits}px`;
+    }
   }
 
   putAway(): void {

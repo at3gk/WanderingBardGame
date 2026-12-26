@@ -85,6 +85,8 @@ const GUTTER_TIGHT = 14;
 
 /** Widest the journal card is allowed to get. Past this a line stops scanning. */
 export const JOURNAL_MAX_WIDTH = 520;
+/** Narrowest it may be beside the purse, at the usual type size: four or five words a line. */
+export const JOURNAL_MIN_WIDTH = 220;
 
 /**
  * How tall the card is, by type size rather than by share of the screen.
@@ -220,12 +222,16 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   const journalWanted = compact ? JOURNAL_HEIGHT_TIGHT : JOURNAL_HEIGHT_ROOMY;
   const skyBottom = height * JOURNAL_SKY_FRACTION;
   const belowRowTop = coins.top + rowHeight + gutter;
-  const inRow = belowRowTop + journalWanted > skyBottom;
+  // Only where what the purse leaves is wide enough to read across: on the
+  // smallest upright phone it was one word a line (M52, run 483). There the staff
+  // is low, under the bard, so the card may hang a little below the sky band.
+  const besidePurse = Math.max(0, innerWidth - coinsWidth - gutter);
+  const inRow = belowRowTop + journalWanted > skyBottom && (wide || besidePurse >= JOURNAL_MIN_WIDTH * text);
 
   const journalTop = inRow ? innerTop : belowRowTop;
   // Beside the purse, the card's span is what the purse has left over. Under
   // it, the card owns the width and the purse is out of its way vertically.
-  const journalSpan = inRow ? Math.max(0, innerWidth - coinsWidth - gutter) : innerWidth;
+  const journalSpan = inRow ? besidePurse : innerWidth;
   const journalWidth = Math.min(JOURNAL_MAX_WIDTH, journalSpan);
   const journalHeight = Math.max(
     0,

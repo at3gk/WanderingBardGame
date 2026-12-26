@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **482**. Next first-time-player review: run **484**.
+Run counter: **483**. Next first-time-player review: run **484**.
 
 Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 1986 tests; 1.03 MB of JS.
+- Live on the web. 1987 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator or simulator.
 
 ## Next
 
-Run 483: M52.
+Run 484: the first-time-player review (CLAUDE.md, "Every tenth run").
 
 ## Needs human playtest
 
@@ -146,9 +146,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
 - Every font size goes through `type(px)` in `ui/textScale.ts` (run 443): the phone's
-  own setting, 1 to 1.5. The shell turns the web view's zoom off and passes the
-  number (`BardText`). A box that holds words must grow by
-  `HudChrome.text`. Run `big-text.mjs` (20 s a size); `TEXT=1.5` works on any tool.
+  own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
+  `HudChrome.text`. Restyle then measure needs `transition: 'none'`. Run `big-text.mjs` (20 s a size); `TEXT=1.5` works on any tool.
 
 **Coming back** (run 438)
 - No menu at the door. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
@@ -224,5 +223,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 482** (2026-12-26, area: art and sound). **A puddle lies in its rut** (M50): a long streak, not a
-plate across it, which was the saucer over his hat. Store pictures now wait for the water.
+**Run 483** (2026-12-26, area: first minutes). **Words on the smallest phones** (M52): under the purse,
+not beside it, at 320 px wide.
