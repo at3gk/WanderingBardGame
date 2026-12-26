@@ -1,4 +1,4 @@
-# STATE log, runs 1-480 (archive)
+# STATE log, runs 1-481 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 481** (2026-12-26, area: reasons to return). **The sign shows today's new tune** (M51): the
+songbook's picture on a scrap of paper (`tuneScrap`), on the sign and tonight's page.
 
 **Run 480** (2026-12-26, area: first minutes). **A child who can't read can choose a tune** (M49): a
 drawn picture for each of the 19, and for each instrument in the case.

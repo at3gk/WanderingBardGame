@@ -1,6 +1,6 @@
-import type { Object3D } from 'three';
+import { InstancedMesh, Matrix4, type Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { generateRoad } from '../../core/road';
+import { generateRoad, sampleRoad } from '../../core/road';
 import { createPainterlyGlobals } from '../painterly';
 import { WorldStreamer } from './WorldStreamer';
 
@@ -35,5 +35,29 @@ describe('puddles that wait for the first note (run 478)', () => {
     expect(puddles(late.group).every((p) => p.position.y < 0)).toBe(true);
     late.fillPuddles(1);
     expect(puddles(late.group).map((p) => [p.name, p.position.y])).toEqual(wet.map((p) => [p.name, 0]));
+  });
+});
+
+describe('puddles lie in the rut (run 482)', () => {
+  it('each runs the way the road runs, so no end hangs over a wall', () => {
+    const road = generateRoad(20261226, '2026-12-26');
+    const streamer = new WorldStreamer(road, createPainterlyGlobals(), { foliageDensity: 1, castShadows: true });
+    const matrix = new Matrix4();
+    let seen = 0;
+    for (const s of [0, 200, 400]) {
+      streamer.update(s, true);
+      for (const mesh of puddles(streamer.group)) {
+        if (!(mesh instanceof InstancedMesh)) continue;
+        for (let i = 0; i < mesh.count; i++) {
+          mesh.getMatrixAt(i, matrix);
+          const at = new Vector3().setFromMatrixPosition(matrix);
+          const long = new Vector3().setFromMatrixColumn(matrix, 0).normalize();
+          const { heading } = sampleRoad(road, at.z);
+          expect(Math.abs(long.x * Math.sin(heading) + long.z * Math.cos(heading))).toBeGreaterThan(0.95);
+          seen++;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(5);
   });
 });

@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **481**. Next first-time-player review: run **484**.
+Run counter: **482**. Next first-time-player review: run **484**.
 
 Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 1985 tests; 1.03 MB of JS.
+- Live on the web. 1986 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator or simulator.
 
 ## Next
 
-Run 482: M50.
+Run 483: M52.
 
 ## Needs human playtest
 
@@ -199,8 +199,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `keepsake.mjs` (70 s).
 
 **The app**
-- Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, draw the
-  store pictures again (`store-shots.mjs`, a set at a time).
+- Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, redraw the
+  store pictures (`store-shots.mjs`, a set at a time).
 - Two builds: `npm run build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker). `IS_APP` tells them apart.
 - The Capacitor CLI needs Node 24. The apps are built and run only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). Neither is required, so open app
@@ -224,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 481** (2026-12-26, area: reasons to return). **The sign shows today's new tune** (M51): the
-songbook's picture on a scrap of paper (`tuneScrap`), on the sign and tonight's page.
+**Run 482** (2026-12-26, area: art and sound). **A puddle lies in its rut** (M50): a long streak, not a
+plate across it, which was the saucer over his hat. Store pictures now wait for the water.

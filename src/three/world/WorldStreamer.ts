@@ -829,6 +829,14 @@ interface ScatterKind {
    * puddle half a metre across lying the length of the groove.
    */
   lift?: number;
+  /**
+   * Lie along the rut and follow its grade, instead of facing any way at all.
+   *
+   * The puddle again. It was turned at random, so half of them lay across the
+   * groove with both ends out over its walls: a pale plate in the air, which
+   * behind the bard's hat was a flying saucer (run 482).
+   */
+  alongRoad?: boolean;
   scale: [number, number];
   /** Only drawn on chunks within this many metres of the bard. */
   lodRange: number;
@@ -961,6 +969,7 @@ const SCATTER_KINDS: ScatterKind[] = [
     spread: RUT_FLOOR_BAND[1],
     // Filled to 0.7 of the rut's depth: see `lift`.
     lift: RUT_DEPTH_M * 0.7,
+    alongRoad: true,
     scale: [0.7, 1.3],
     lodRange: CHUNK_LENGTH * 2.6,
     castShadow: false,
@@ -3449,6 +3458,25 @@ export class WorldStreamer {
    * would make the *positions* depend on how many shapes a kind happens to
    * have, so adding a fifth grass would move every tuft in the world.
    */
+  /**
+   * Turn a thing whose long axis is x to lie down the road at `s`, `u` metres
+   * off its middle. `turn` (0..1) picks which end leads, and a few degrees.
+   */
+  private layAlongRoad(out: Quaternion, s: number, u: number, turn: number): void {
+    const at = (ds: number): Vector3 => {
+      const p = sampleRoad(this.road, s + ds);
+      const x = p.x + Math.cos(p.heading) * u;
+      const z = roadZ(p) - Math.sin(p.heading) * u;
+      return new Vector3(x, terrainHeight(this.road, x, z), z);
+    };
+    const way = at(0.5).sub(at(-0.5)).normalize();
+    const flip = turn < 0.5 ? 0 : Math.PI;
+    const few = ((turn * 2) % 1 - 0.5) * 0.2;
+    out.setFromUnitVectors(new Vector3(1, 0, 0), new Vector3(Math.hypot(way.x, way.z), way.y, 0));
+    out.premultiply(new Quaternion().setFromAxisAngle(this.upAxis, Math.atan2(-way.z, way.x) + few));
+    if (flip) out.multiply(new Quaternion().setFromAxisAngle(this.upAxis, flip));
+  }
+
   private buildScatter(
     index: number,
     kind: ScatterKind,
@@ -3610,7 +3638,9 @@ export class WorldStreamer {
         (ground < river.surfaceY + 0.12 || riverD < river.half + RIVER_BANK_M * 1.5);
 
       this.scratchPos.set(x, y, z);
-      this.scratchQuat.setFromAxisAngle(this.upAxis, rand() * Math.PI * 2);
+      const turn = rand();
+      if (kind.alongRoad) this.layAlongRoad(this.scratchQuat, s, u, turn);
+      else this.scratchQuat.setFromAxisAngle(this.upAxis, turn * Math.PI * 2);
       if (kind.bedded) this.bedInGround(this.scratchQuat, x, z);
       const scale = randRange(rand, kind.scale[0], kind.scale[1]) * clumpScale;
       // Non-uniform scaling on the vertical axis: a field where every tuft

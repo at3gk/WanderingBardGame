@@ -781,6 +781,12 @@ note nor the purse, and that the first tap plays a note and puts it away. Three
 screens, about a minute each: `VIEWPORT=390x844` and `CASES=two,family` narrow
 it, `SHOTS=<dir>` writes pictures. Exits 1 on a failure.
 
+## `first-puddles.mjs`
+
+Opens the game on 14 days, three at a time (a minute), and measures each puddle in the
+opening shot. Exits 1 if one lies over his hat twice as wide as it is tall: that reads
+as a saucer in the air (run 482). `FROM=2026-12-26 DAYS=4`, `VIEWPORT`, `SHOTS=<dir>`.
+
 ## `first-words.mjs`
 
 What the road says on a first visit. Fresh context, 390×844 touch viewport,
