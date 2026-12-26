@@ -4,6 +4,7 @@
 // opening of Mary Had a Little Lamb, on three phone screens. Checks:
 //  - the offer and the way on are both 48 px or more, on top, and apart;
 //  - a place is shown with a dot first, and given by name only when it returns;
+//  - the same note again keeps its dot, and says so;
 //  - two taps elsewhere bring the dot back, and so does tapping the name;
 //  - every place on the staff is on screen, 26 px or more from the next, and
 //    clear of the button and the sound switch where a thumb would aim;
@@ -120,7 +121,12 @@ for (const [name, width, height] of PROFILES) {
     await page.waitForFunction(() => window.bard.stage.lineScreen, null, { timeout: 5000 });
   }
   st = await state();
-  for (const step of st.steps.slice(st.index)) await tapStep(step);
+  for (const step of st.steps.slice(st.index)) {
+    const now = await state();
+    const again = now.index > 0 && now.steps[now.index - 1] === step;
+    check(!again || (now.dot && now.hint === `${now.disc} again`), `a note straight after itself was asked for: ${now.hint}`);
+    await tapStep(step);
+  }
   if (SHOTS) await page.waitForTimeout(1500);
   await shot();
   await page.waitForFunction(() => !window.bard.stage.lineScreen, null, { timeout: 15000 }).catch(() => bad.push('never went back'));
@@ -140,6 +146,7 @@ for (const [name, width, height] of PROFILES) {
     const s = window.bard.stage;
     for (const step of [0, 1, 2, 4, 5]) s.scaffold.positions[step] = { strength: 20, peak: 20, band: 1, gained: 0, cap: 11, found: 1 };
     delete s.scaffold.positions[3];
+    s.scaffold.lines = [];
     s.journey = { ...s.journey, campfires: 6, tunes: ['oldman'] };
     s.lineAnswered = false;
     s.openTonightsPage();
@@ -155,6 +162,8 @@ for (const [name, width, height] of PROFILES) {
   for (const step of st.steps) await tapStep(step);
   const kept = await page.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('wb.learn'))[1]).p[3]);
   check(kept?.[3] === 1, `finding F was not saved: ${kept}`);
+  const next = await page.evaluate(() => window.bard.stage.lineFor().line.map((l) => l.step).join(' '));
+  check(next !== st.steps.join(' '), 'the next fire asks for the same line');
   if (bad.length) failed++;
   console.log(`${bad.length ? `FAILED (${bad.join('; ')})` : 'ok    '} ${name.padEnd(10)} places ${st.staff.stepGap.toFixed(1)} px apart, buttons ${Math.round(offer.w)} + ${Math.round(door.w)} px`);
   await ctx.close();

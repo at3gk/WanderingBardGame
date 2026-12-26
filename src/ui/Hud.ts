@@ -959,6 +959,8 @@ export class Hud {
   /** The practice staff is up: the switch steps off its lowest note. */
   setPractising(on: boolean): void {
     this.practising = on;
+    // The fire glows through the still staff; the page's words would only cross it.
+    for (const node of [this.pageBox, this.campDoor, this.campOffer]) node.style.visibility = on ? 'hidden' : '';
     this.placeSound();
   }
 

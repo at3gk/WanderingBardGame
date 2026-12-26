@@ -60,7 +60,7 @@ Little Lamb* can tap it blind. So v1.0 rests on two things together:
    short line of the tune just walked, to find by thumb. It can be skipped, it
    is never marked, and a wrong note only sounds. **Shown, then asked** (run
    434): a dot shows a place the first time, and when it comes back only its name
-   is given.
+   is given. Another line each night (run 487).
 
 No new mechanic. Both exist today; v1.0 makes the first legible and brings the
 second to where players already are.
@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 487) — **the fire asks for another line each night.** Played as a month, three things were wrong.
+  "Where is C?" came straight after C had been written, up to four times: no question at all, and it counted as knowing C.
+  The dot now stays for a note repeated at once, and the words say "C again". A child whose letters come slowly was asked
+  the same line three nights running (1 fire in 10 repeated the last): the last four are remembered and wait. The page's words showed
+  through the staff being read: CUT while it is up. A tune that opens on one note over and over is asked from its next line.
+  Rejected: one tap filling in all the repeats, because playing them is the tune.
 - 2026-12-26 (run 486) — **you can see which animal you met.** The colours were never the fault (they measured far apart);
   size and company were. A 2.9 m marker stone was put within 1.6 m of the stop, at the elbow of a half-metre fox: he now
   passes it 4 to 5 m before. Owl, nightingale and kingfisher were 42, 21 and 23 px tall, so they are drawn larger than

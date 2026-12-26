@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **486**. Next review: run **494**.
+Run counter: **487**. Next review: run **494**.
 
 Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 1999 tests; 1.03 MB of JS.
+- Live on the web. 2005 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only run on emulators so far.
 
 ## Next
 
-M57. Areas lately: art, reasons to return, first minutes.
+M58. Areas lately: reasons to return, first minutes, learning.
 
 ## Needs human playtest
 
@@ -177,6 +177,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   starts on a tap anywhere.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line (run 437).
+  The last four lines wait (`scaffold.lines`).
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
@@ -224,5 +225,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 486** (2026-12-26, area: first minutes). **You can see which animal you met** (M56): the marker stone
-stands 4 to 5 m before the meeting, animals have the people's light, fox redrawn, small birds on a post.
+**Run 487** (2026-12-26, area: learning). **Another line each night** (M57): the fire never asks for the note just
+written, or a line from the last few nights.

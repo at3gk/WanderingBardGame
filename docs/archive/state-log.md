@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 486** (2026-12-26, area: first minutes). **You can see which animal you met** (M56): the marker stone
+stands 4 to 5 m before the meeting, animals have the people's light, fox redrawn, small birds on a post.
+
 **Run 485** (2026-12-26, area: reasons to return). **A village has houses** (M55): four or five
 cottages by the lane, windows lit from late afternoon, so the fire's promise is kept. 3 draws, no new program.
 
