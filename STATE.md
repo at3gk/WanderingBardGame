@@ -9,15 +9,15 @@ Older runs: `docs/archive/state-log.md`.
 - Live on the web. 1995 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only ever run on an emulator or simulator.
+  Only run on emulators so far.
 
 ## Next
 
-M56. Areas lately: tap feel, first minutes, art, reasons to return (which looked like art: no art next).
+M56. Areas lately: tap feel, first minutes, art, reasons to return.
 
 ## Needs human playtest
 
-All of them: PLAYTEST.md (Round 8). These change what gets built next:
+PLAYTEST.md (Round 8). These change what gets built next:
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace,
    no child has. (`FIRST_SITTING_CAP`)
@@ -38,10 +38,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   material's own surface (run 423).
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
-  `side` is a define too: use `twoSided`, not `DoubleSide`, on a lone mesh (run 477). `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
+  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
 - Tag shaders `/* glsl */`: the build strips their comments.
 - The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are. The big world
-  shader is the cost (350 ms a program in the lab); a finishing pass is 50.
+  shader is the cost: 350 ms a program in the lab.
 - Water (run 484) is its mirror and nothing else. `aFilm` says where a puddle runs out; every water mesh needs it.
 - Anything that moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
@@ -50,7 +50,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs`.
-- `Auto` starts on Low for the cheapest chips, or after a slow last walk.
+- `Auto` starts on Low for cheap chips, or after a slow walk.
 
 **Camera and staff**
 - One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -139,8 +139,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   a traveller something to carry, run `busk-faces.mjs` (40 s): it counts hidden faces in every order.
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Then the crowd waves him off (`waveOff`). Run `busk-ahead.mjs`.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
-  one short line, about 3 s of `holdSec`. The stop is marked visited there, not
-  in `resume`. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
+  one short line, about 3 s of `holdSec`. The stop is marked visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - A new random draw moves the shared days.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
@@ -187,9 +186,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 
 **The road**
-- Houses (run 485): `cottageSites` places them, two in three on the side the camera sees; nearer than 13 m
-  to a stop or 60 m up a view there are none. A village is one mesh, held by the chunk of its last house.
-  After a change run `village.mjs` (60 s) with `SHOTS`, and look; the AO table holds the cottages' shade.
+- Houses (run 485): `cottageSites` keeps them clear of stops and views. A village is one mesh, held by the
+  chunk of its last house. Run `village.mjs` (60 s, `SHOTS`) and look.
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that, its
   stops and `WALK_SPEED` into minutes. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
 
@@ -211,7 +209,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 is
   written in `build.gradle` and the Xcode project, and a test says they match.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
-- Never change `android/app/debug.keystore` or the app id: phones would refuse the update.
+- Never change `android/app/debug.keystore` or the app id: updates would be refused.
 - Melodies need a checked public domain source.
 
 ## In this container
@@ -220,12 +218,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look.
-- Chromium draws in software: trust draw counts, not times.
+- Chromium draws in software: trust draws, not times.
 - A PR must be up to date with main. A workflow sets auto-merge; confirm it and the deploy.
 
 ## Recent runs
 
 **Run 485** (2026-12-26, area: reasons to return). **A village has houses** (M55): four or five
-cottages by the lane in every village stretch, the one tonight's page draws, windows lit from late
-afternoon. Tonight's promise is now kept the next day. 2 draws by day, 3 at dusk, no new program.
-Next: M56.
+cottages by the lane, windows lit from late afternoon, so the fire's promise is kept. 3 draws, no new program.
