@@ -14,6 +14,7 @@ import { aoKey, decodeAO, encodeAO, liveBakeCount, setAORecorder, storedAO } fro
 import { STORED_AO } from './aoTable.generated';
 import {
   bakeVertexAO,
+  cottageGeometry,
   fallenLogGeometry,
   pebbleGeometry,
   rockGeometry,
@@ -22,6 +23,7 @@ import {
 } from './geometry';
 import { BIOME_PALETTES } from './palette';
 import {
+  COTTAGE_SEEDS,
   LOG_SEED,
   PEBBLE_SEEDS,
   ROCK_SEEDS,
@@ -57,6 +59,10 @@ const SOURCES: Array<() => void> = [
   ...SHRUB_SEEDS.map((seed) => () => void shrubGeometry(seed)),
   ...ROCK_SEEDS.map((seed) => () => void rockGeometry(seed)),
   ...PEBBLE_SEEDS.map((seed) => () => void pebbleGeometry(seed)),
+  // A day can open thirty metres short of a village (run 485).
+  ...COTTAGE_SEEDS.map((seed) => () =>
+    void cottageGeometry({ wall: 0xffffff, roof: 0xffffff, timber: 0xffffff, stone: 0xffffff, glass: 0xffffff, seed }),
+  ),
   () => void fallenLogGeometry(LOG_SEED),
   () => void new Bard(createPainterlyGlobals()),
   ...(['lute', 'flute', 'drum', 'harp', 'gurdy', 'bells'] as const).map((shape) => () => void instrumentGeometry(shape)),

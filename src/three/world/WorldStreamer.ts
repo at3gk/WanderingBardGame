@@ -53,6 +53,11 @@ import {
   buskPitchGeometry,
   cachedGeometry,
   chapelGeometry,
+  COTTAGE_HALF_DEPTH_M,
+  COTTAGE_HALF_LENGTH_M,
+  cottageGeometry,
+  cottageLampGeometry,
+  placedTogether,
   fallenLogGeometry,
   fernGeometry,
   flowerGeometry,
@@ -1776,6 +1781,125 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
   return sites;
 }
 
+/* ======================================================================
+ * The village's houses (M55, run 485). A village was trees and bushes: tonight's
+ * page draws a cottage for it, and nobody ever walked past one.
+ * ====================================================================== */
+
+/** Between the middle of a cottage and the lane. An upright phone sees 10 degrees either side: further out is never in the picture. */
+export const COTTAGE_OFFSET_M: [number, number] = [7.4, 9.6];
+/** Along the lane from one door to the next. The rest of the band is fields. */
+const COTTAGE_SPACING_M: [number, number] = [17, 25];
+const COTTAGE_MAX = 5;
+/** Clear of the seam where the country changes. */
+const COTTAGE_BAND_MARGIN_M = 22;
+/** Clear of the place where people are stood, and of the fire. */
+const COTTAGE_STOP_MARGIN_M = 13;
+/** A view looks up the road. Nobody's roof belongs in it. */
+const COTTAGE_VIEW_AHEAD_M = 60;
+/** More fall than this from corner to corner and the ground is no place to build. */
+const COTTAGE_MAX_FALL_M = 1.7;
+export const COTTAGE_SEEDS = [151, 157];
+/** Ground kept clear of trees and bushes, so that a house can be seen. */
+const COTTAGE_RADIUS_M = 5.6;
+/** How far down the lane its front garden is centred. A wayside tree stood across the door. */
+const COTTAGE_GARDEN_M = 9;
+
+export interface CottageSite {
+  s: number;
+  /** Signed offset from the centreline. */
+  u: number;
+  x: number;
+  y: number;
+  z: number;
+  rotation: number;
+  scale: number;
+  /** 0 to 1: how light this one's limewash is. */
+  wash: number;
+  radius: number;
+  /** The front garden: ground between the door and whoever is walking up to it. */
+  garden: { x: number; z: number };
+  /** Which band's village it is part of. */
+  village: number;
+}
+
+/** Every cottage on a day's road. A property of the seed, on a stream of its own. */
+export function cottageSites(road: DailyRoad): CottageSite[] {
+  const sites: CottageSite[] = [];
+  road.bands.forEach((band, b) => {
+    if (band.biomeId !== 'village') return;
+    const rand = mulberry32(subSeed(road.seed, `cottages:${b}`));
+    const from = band.startS + (b === 0 ? 30 : COTTAGE_BAND_MARGIN_M);
+    const to = Math.min(band.endS - COTTAGE_BAND_MARGIN_M, road.lengthM - 40);
+    // One cluster, not a street all the way: arriving at houses is an event.
+    const reach = COTTAGE_MAX * COTTAGE_SPACING_M[1];
+    let s = from + rand() * Math.max(0, to - from - reach);
+    let built = 0;
+    while (s <= to && built < COTTAGE_MAX) {
+      // Two in three on `DRESSING_SIDE`, where the camera looks; the others are
+      // what makes it a lane between houses from further down the road.
+      const side = built % 3 === 1 ? -DRESSING_SIDE : DRESSING_SIDE;
+      const u = side * randRange(rand, COTTAGE_OFFSET_M[0], COTTAGE_OFFSET_M[1]);
+      const scale = randRange(rand, 0.95, 1.15);
+      const turn = randRange(rand, 0.35, 0.75);
+      const wash = rand();
+      const step = randRange(rand, COTTAGE_SPACING_M[0], COTTAGE_SPACING_M[1]);
+      const site = standCottage(road, b, s, u, scale, turn, wash);
+      if (site) {
+        sites.push(site);
+        built += 1;
+        s += step;
+      } else {
+        s += 6;
+      }
+    }
+  });
+  return sites;
+}
+
+function standCottage(
+  road: DailyRoad,
+  village: number,
+  s: number,
+  u: number,
+  scale: number,
+  turn: number,
+  wash: number,
+): CottageSite | null {
+  for (const stop of road.stops) {
+    const ahead = s - stop.s;
+    if (Math.abs(ahead) < COTTAGE_STOP_MARGIN_M) return null;
+    if (stop.kind === 'vista' && ahead > 0 && ahead < COTTAGE_VIEW_AHEAD_M) return null;
+  }
+  const at = sampleRoad(road, s);
+  const x = at.x + Math.cos(at.heading) * u;
+  const z = roadZ(at) - Math.sin(at.heading) * u;
+  // The door looks at the lane, turned back toward whoever is walking up it.
+  const side = Math.sign(u);
+  const rotation = at.heading - side * (Math.PI / 2 + turn);
+  const l = COTTAGE_HALF_LENGTH_M * scale;
+  const d = COTTAGE_HALF_DEPTH_M * scale;
+  let low = Infinity;
+  let high = -Infinity;
+  for (const [cx, cz] of [[-l, -d], [l, -d], [-l, d], [l, d]]) {
+    const y = terrainHeight(
+      road,
+      x + Math.cos(rotation) * cx + Math.sin(rotation) * cz,
+      z - Math.sin(rotation) * cx + Math.cos(rotation) * cz,
+    );
+    low = Math.min(low, y);
+    high = Math.max(high, y);
+  }
+  if (high - low > COTTAGE_MAX_FALL_M) return null;
+  const gate = sampleRoad(road, s - COTTAGE_GARDEN_M);
+  const garden = {
+    x: gate.x + Math.cos(gate.heading) * side * 6,
+    z: roadZ(gate) - Math.sin(gate.heading) * side * 6,
+  };
+  const y = low + (high - low) * 0.6;
+  return { s, u, x, y, z, rotation, scale, wash, radius: COTTAGE_RADIUS_M, garden, village };
+}
+
 interface Chunk {
   index: number;
   group: Group;
@@ -1879,6 +2003,8 @@ export class WorldStreamer {
   private readonly terrainMaterial: ShaderMaterial;
   private readonly foliageMaterial: ShaderMaterial;
   private readonly solidMaterial: ShaderMaterial;
+  private readonly houseMaterial: ShaderMaterial;
+  private readonly windowMaterial: ShaderMaterial;
   /** Open water: the one surface in the world with no albedo of its own. */
   private readonly waterMaterial: ShaderMaterial;
   /** solidMaterial with the haze halved, for the things the road aims at. */
@@ -1964,6 +2090,10 @@ export class WorldStreamer {
    */
   private readonly dressings: StopDressingSite[];
 
+  private readonly cottages: CottageSite[];
+  private readonly villages = new Map<number, { walls: BufferGeometry; lamps: BufferGeometry }>();
+  private lampsLit = 0;
+
   /** Chunks waiting to be rebuilt at a higher level of detail. */
   private readonly pending: number[] = [];
 
@@ -1984,6 +2114,7 @@ export class WorldStreamer {
     this.riverCourseSeed = subSeed(road.seed, 'river/course');
     this.riverWidthSeed = subSeed(road.seed, 'river/width');
     this.dressings = stopDressingSites(road);
+    this.cottages = cottageSites(road);
 
     // Three materials for the whole world. Vertex and instance colours carry
     // every difference between a village oak and a riverside willow, which
@@ -2167,6 +2298,39 @@ export class WorldStreamer {
       side: DoubleSide,
     });
     this.solidMaterial.shadowSide = BackSide;
+
+    // The stones' own settings on purpose: a house and its lamps are more
+    // uniforms for a program the road already has.
+    const house = {
+      color: 0xffffff,
+      vertexColors: true,
+      flatShading: true,
+      matterAttribute: true,
+      swayAttribute: true,
+      sway: 0,
+      fogScale: 0.6,
+      side: DoubleSide,
+    } as const;
+    this.houseMaterial = createPainterlyMaterial(globals, {
+      ...house,
+      surface: 'stone',
+      colorVariant: 0xe6dac4,
+      grain: 0.35,
+      grainScale: 0.7,
+      rim: 0.12,
+      // A village is one mesh on a slope, so its lowest metre is not a wall's foot.
+      baseShade: 0,
+    });
+    this.houseMaterial.shadowSide = BackSide;
+    this.windowMaterial = createPainterlyMaterial(globals, {
+      ...house,
+      surface: 'glass',
+      colorVariant: 0xffc27a,
+      grain: 0.2,
+      emissive: 0xffa848,
+      emissiveStrength: 0,
+      fogScale: 0.3,
+    });
 
     /*
      * The same material as the scatter above, with the haze turned down.
@@ -2702,6 +2866,11 @@ export class WorldStreamer {
 
     for (const landmark of this.landmarksInChunk(index)) {
       const mesh = this.raiseLandmark(landmark);
+      group.add(mesh);
+      meshes.push(mesh);
+    }
+
+    for (const mesh of this.buildCottages(index)) {
       group.add(mesh);
       meshes.push(mesh);
     }
@@ -4106,7 +4275,89 @@ export class WorldStreamer {
   }
 
   /**
-   * Ground a stop's dressing has claimed.
+   * A whole village in one draw, and its lit windows in another once it is
+   * evening. The chunk of its last house holds it: the first is at most
+   * `COTTAGE_MAX` doors nearer, and that chunk is still there when they are passed.
+   */
+  private buildCottages(index: number): InstancedMesh[] {
+    const last = this.cottages.find(
+      (site, i) => this.cottages[i + 1]?.village !== site.village && Math.floor(site.s / CHUNK_LENGTH) === index,
+    );
+    if (!last) return [];
+    let shapes = this.villages.get(last.village);
+    if (!shapes) {
+      shapes = this.shapeVillage(last);
+      this.villages.set(last.village, shapes);
+    }
+    // One instance each: instanced is the program the stones already use.
+    const one = (geometry: BufferGeometry, material: ShaderMaterial, name: string): InstancedMesh => {
+      const mesh = new InstancedMesh(geometry, material, 1);
+      mesh.setMatrixAt(0, new Matrix4());
+      mesh.setColorAt(0, this.scratchColor.setHex(0xffffff));
+      mesh.position.set(last.x, last.y, last.z);
+      mesh.name = `${name}-${index}`;
+      mesh.computeBoundingSphere();
+      return mesh;
+    };
+    const walls = one(shapes.walls, this.houseMaterial, 'cottage');
+    walls.castShadow = this.castShadows;
+    walls.receiveShadow = this.castShadows;
+    const lamps = one(shapes.lamps, this.windowMaterial, 'cottagelamp');
+    lamps.visible = this.lampsLit > 0;
+    return [walls, lamps];
+  }
+
+  /** One village's houses about its last one. */
+  private shapeVillage(last: CottageSite): { walls: BufferGeometry; lamps: BufferGeometry } {
+    const palette = paletteFor('village');
+    const placed = this.cottages
+      .filter((site) => site.village === last.village)
+      .map((site) => {
+        this.scratchPos.set(site.x - last.x, site.y - last.y, site.z - last.z);
+        this.scratchQuat.setFromAxisAngle(this.upAxis, site.rotation);
+        this.scratchScale.setScalar(site.scale);
+        return { site, matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale) };
+      });
+    // Tiles and thatch by turns.
+    const cottage = (variant: number): BufferGeometry =>
+      cachedGeometry(`cottage:${variant}`, () =>
+        cottageGeometry({
+          wall: 0xf1dfba,
+          // Deeper than they look: noon sun lifts a roof a long way.
+          roof: variant === 0 ? 0x9e3524 : 0x9c6a30,
+          timber: mixColor(palette.trunk, 0x3a2a20, 0.25),
+          stone: palette.rock,
+          glass: 0x4d5f74,
+          seed: COTTAGE_SEEDS[variant],
+        }),
+      );
+    const lamp = cachedGeometry('cottagelamps', cottageLampGeometry);
+    return {
+      walls: placedTogether(
+        placed.map(({ site, matrix }, i) => ({
+          geometry: cottage(i % COTTAGE_SEEDS.length),
+          matrix,
+          tint: mixColor(0xe9dcd2, 0xffffff, site.wash),
+        })),
+      ),
+      lamps: placedTogether(placed.map(({ matrix }) => ({ geometry: lamp, matrix, tint: 0xffffff }))),
+    };
+  }
+
+  /** The hour's lamps, 0 to 1. At 0 the lit windows are not drawn at all. */
+  lightWindows(amount: number): void {
+    if (amount === this.lampsLit) return;
+    const was = this.lampsLit > 0;
+    this.lampsLit = amount;
+    this.windowMaterial.uniforms.uEmissiveStrength.value = amount * 1.3;
+    if (was === amount > 0) return;
+    for (const chunk of this.chunks.values()) {
+      for (const mesh of chunk.meshes) if (mesh.name.startsWith('cottagelamp-')) mesh.visible = amount > 0;
+    }
+  }
+
+  /**
+   * Ground a stop's dressing or a cottage has claimed.
    *
    * Its own list rather than `clearings`, and that is load-bearing: the camp
    * strikes its clearing at the end of the day with `clearClearings`, and a
@@ -4119,13 +4370,12 @@ export class WorldStreamer {
    * boulders and trees — and a day has fifteen stops.
    */
   private insideDressing(x: number, z: number): boolean {
-    for (const site of this.dressings) {
-      const dz = z - site.z;
-      if (dz > site.radius || dz < -site.radius) continue;
-      const dx = x - site.x;
-      if (dx * dx + dz * dz < site.radius * site.radius) return true;
-    }
-    return false;
+    const within = (at: { x: number; z: number }, radius: number): boolean =>
+      Math.abs(z - at.z) <= radius && (x - at.x) ** 2 + (z - at.z) ** 2 < radius * radius;
+    return (
+      this.dressings.some((site) => within(site, site.radius)) ||
+      this.cottages.some((site) => within(site, site.radius) || within(site.garden, site.radius))
+    );
   }
 
   private disposeChunk(chunk: Chunk): void {
@@ -4148,6 +4398,13 @@ export class WorldStreamer {
     this.terrainMaterial.dispose();
     this.foliageMaterial.dispose();
     this.solidMaterial.dispose();
+    for (const { walls, lamps } of this.villages.values()) {
+      walls.dispose();
+      lamps.dispose();
+    }
+    this.villages.clear();
+    this.houseMaterial.dispose();
+    this.windowMaterial.dispose();
     this.waterMaterial.dispose();
     this.landmarkMaterial.dispose();
     this.dressingMaterial.dispose();
