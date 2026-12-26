@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 476) — **a stop waits for a breath.** A child tapping on through a meeting ended it 1.4 s in, and
+  folded tonight's page, or walked on past the fire, 0.9 s after it opened. Now a tap answers only after a pause of
+  1.2 s, or as the second since one; a thumb that never pauses waits for the stop to end by itself (5 to 7 s; the page
+  listens to everyone after 4). The first meeting of a journey is guarded for 2.4 s, not 1.4. Rejected: a longer guard
+  for all, which makes a reader wait for a child's sake, and a button to go on, which is words and one more thing.
+
 - 2026-12-25 (run 475) — **every touch is felt.** A tap that met no note did nothing at all, on purpose. Counted over
   a minute each: 18% of taps at a gentle pace, 38% when brisk, 54% when drummed, up to six in a row. Now a pale
   ring opens where the thumb lands. It is the same for a hit, because a ring only on the empty taps would mark a mistake;

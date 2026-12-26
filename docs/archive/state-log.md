@@ -1,4 +1,4 @@
-# STATE log, runs 1-474 (archive)
+# STATE log, runs 1-475 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 475** (2026-12-25, area: tap feel). **Every touch is felt** (M43). One tap in five met nothing at
+a gentle pace, one in two when drummed. Now a pale silent ring opens under every thumb.
 
 **Run 474** (2026-12-25, area: art, and the review). **A willow is a tree** (M46). The weakest three,
 at 360x740: (1) riverside, half the first walk, lined with giant buckets; (2) a tap on nothing (M43);

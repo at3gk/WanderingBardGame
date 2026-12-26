@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **475**. Next first-time-player review: run **484**.
+Run counter: **476**. Next first-time-player review: run **484**.
 
 Under 15 KB (tested). Older runs: search `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- The web game is live, start to finish. 1966 tests; about 1.13 MB of JS.
+- The web game is live, start to finish. 1970 tests; about 1.13 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator; the iPhone app (run 452), a simulator.
 
 ## Next
 
-Run 476: M45, then M47 (start-up is at its limit). M12 waits for a phone.
+Run 477: M47 (start-up is at its limit). M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -61,13 +61,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The walk and the busk aim low (`WITH_STAFF_AIM_M`), so the bard's hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - A note's position is the timing cue: never nudge one near the barline.
-- The flat staff has its own paper, nearly solid and lit like the notes (run 444). After any
+- The flat staff has its own paper, nearly solid and lit like the notes (run 444). After a
   change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
 **Timing and audio**
-- One touch is one tap: `ui/helperTap.ts` owes each finger one click, however late.
+- One touch is one tap: `ui/helperTap.ts` owes each finger one click.
 - Every touch on the road raises the same ring (`ui/touchRing.ts`): one only for
-  empty taps would mark a mistake. Never tell them apart there. Run `touch-ring.mjs`.
+  empty taps would mark a mistake. Run `touch-ring.mjs`.
 - Every note played calls `Bard.pluck`, which keeps the instrument in his hands (`HANDS_HOLD_SEC`).
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
@@ -124,6 +124,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   an hour's light, run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
+- After it, a drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
+  breath does, or the next. Ask it only where the wait ends by itself. Run `drumming.mjs`.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
   the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
   own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs`.
@@ -150,7 +152,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Coming back** (run 438)
 - No menu at the door. A sign (`core/roadSign.ts` says what, `ui/roadSign.ts`
-  draws it) names the road and one new thing, over a road that is ready to play.
+  draws it) names the road and one new thing, over a road ready to play.
   Any tap puts it away *and* plays the waiting note. Nobody back at the fire gets one.
 - Its one button is the other bookmark, and only if that one has a journey.
   Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
@@ -180,17 +182,16 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   feeds the scaffold through `askedByName` only, once a place a line (run 437).
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
-- Taps meant for the last notes are ignored for 0.8 s, and the page ignores
-  taps for its first 0.9 s. Keep both, or the page folds unseen.
+- Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
+  Keep both, or the page folds unseen.
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, it drops the story, the rest line, type size, then a gift's name, and a picture
   last (`Hud.layoutPage`). A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 
 **The road**
-- A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that and its
-  stops into minutes; change the length, the stops or `WALK_SPEED` and it
-  answers. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
+- A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that, its
+  stops and `WALK_SPEED` into minutes. `NOMINAL_DAY` in `instruments.ts` must follow, or unlocks drift.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
@@ -224,5 +225,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 475** (2026-12-25, area: tap feel). **Every touch is felt** (M43). One tap in five met nothing at
-a gentle pace, one in two when drummed. Now a pale silent ring opens under every thumb.
+**Run 476** (2026-12-26, area: first minutes). **A drumming child sees who they met** (M45). Tapping on
+no longer ends a meeting (5 to 7 s), a busk's thanks (3) or tonight's page (4). Pause, then tap: you go.

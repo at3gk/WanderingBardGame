@@ -1100,6 +1100,13 @@ Is every touch on the road felt? (M43, run 475) Real touches on a phone, a table
 with less motion: each must raise one ring at the finger, note or no note, and a corner mark
 none. `SHOTS=dir`. About 45 s.
 
+## `drumming.mjs`
+
+Does a child who never stops tapping still see who they met, and the fire? (M45, run 476)
+A drummed meeting must last its length and end by itself; a reader's tap, or second try,
+must walk on; drumming on the walk-on button must leave tonight's page up 3 s, and not for
+ever. `GAP=ms`, `VIEWPORT`, `SHOTS=dir`. About 30 s.
+
 ## `who-learns.mjs`
 
 Does a letter fade for playing and stay for drumming? (runs 445, 447) Plays the first
