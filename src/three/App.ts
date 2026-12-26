@@ -27,7 +27,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { createPainterlyGlobals, type PainterlyGlobals } from './painterly';
-import { FinishingPass } from './finishing';
+import { FinishingPass, type LateScenery } from './finishing';
 import { createDetailTexture } from './render/detailMaps';
 import { ENV_MAX_LOD, EnvironmentLight } from './render/environment';
 import { FigureShadow, snapToTexels, SunShadowClock } from './render/figureShadow';
@@ -54,6 +54,8 @@ export interface Stage {
   readonly envDome?: Mesh;
   /** Everything that walks, for the close shadow map (render/figureShadow.ts). */
   readonly figures?: Object3D;
+  /** What the road does without until the first note can be tapped (lateStart.ts). */
+  readonly late?: LateScenery;
   /** How much the picture matters just now (framePace.ts). Absent: moving. */
   readonly looking?: Looking;
   /** Fixed-step simulation. `dt` is always `FIXED_STEP_MS / 1000`. */
@@ -439,6 +441,7 @@ export class App {
     this.stage = stage;
     stage.camera.layers.enable(NOTATION_LAYER);
     if (stage.envDome) this.environment.setDome(stage.envDome, this.quality.shadows);
+    this.finishing.setLateScenery(stage.late ?? null);
     this.globals.uEnvAmount.value = stage.envDome && this.environment.enabled ? 1 : 0;
     // The sun belongs to the app but has to live in whichever scene graph is
     // currently being rendered, along with its target.

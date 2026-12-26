@@ -1,4 +1,4 @@
-# STATE log, runs 1-476 (archive)
+# STATE log, runs 1-477 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 477** (2026-12-26, area: performance). **The first tap has room again** (M47). Low 5.06 to 4.3-4.6 s,
+medium 5.6 to 5.1 (M48). Shaders ship without comments; three programs merged. Pictures match.
 
 **Run 476** (2026-12-26, area: first minutes). **A drumming child sees who they met** (M45). Tapping on
 no longer ends a meeting (5 to 7 s), a busk's thanks (3) or tonight's page (4). Pause, then tap: you go.

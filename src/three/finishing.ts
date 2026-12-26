@@ -12,7 +12,9 @@
  *   shafts     sunlight through gaps, when the sun is in view
  *   composite  ACES, sRGB, the graded LUT, dither
  *
- * The low tier runs scene, bloom and composite only (postSettings.ts).
+ * The low tier runs scene, bloom and composite only (postSettings.ts), and so
+ * do the first frames on every tier: the rest comes once a note can be tapped
+ * (render/lateStart.ts).
  *
  * Colour pipeline: three applies tone mapping and the sRGB encode only when
  * drawing to the *canvas*, so every target here holds raw linear light in
@@ -52,6 +54,7 @@ import {
   Vector2,
   Vector3,
   Color,
+  type Camera,
   WebGLRenderer,
   WebGLRenderTarget,
   type IUniform,
@@ -60,6 +63,7 @@ import {
 } from 'three';
 import { buildLutData, LUT_SIZE } from './finishingGrade';
 import type { PainterlyGlobals } from './painterly';
+import { LateStart } from './render/lateStart';
 import { NOTATION_LAYER } from './render/notationPass';
 import { isCameraCut, JITTER_PHASES, jitterAt, shutterFraction, type PostSettings } from './render/postSettings';
 import {
@@ -82,14 +86,35 @@ const BLOOM_THRESHOLD = 1.05;
 const SHAFT_STRENGTH = 0.5;
 const VIGNETTE = 0.16;
 const SHARPEN = 0.35;
+/** Late scenery that is in the scene but too little of it to see. */
+const FIRST_SIGHT = 0.001;
 
 type Uniforms = Record<string, IUniform>;
+
+/** Something in the scene that can also wait (render/lateStart.ts). */
+export interface LateScenery {
+  /** An object not in the scene yet, to build its program with. */
+  waiting(): Object3D | null;
+  /** 0 is absent. Any more puts it in the scene; 1 is all of it. */
+  show(amount: number): void;
+}
 
 /** One screen-covering triangle and its material. */
 class ScreenPass {
   readonly scene = new Scene();
   readonly material: ShaderMaterial;
   private static geometry: BufferGeometry | null = null;
+
+  static get triangle(): BufferGeometry {
+    if (!ScreenPass.geometry) {
+      ScreenPass.geometry = new BufferGeometry();
+      ScreenPass.geometry.setAttribute(
+        'position',
+        new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
+      );
+    }
+    return ScreenPass.geometry;
+  }
 
   constructor(
     fragmentShader: string,
@@ -107,14 +132,7 @@ class ScreenPass {
       blending: additive ? AdditiveBlending : NoBlending,
       transparent: additive,
     });
-    if (!ScreenPass.geometry) {
-      ScreenPass.geometry = new BufferGeometry();
-      ScreenPass.geometry.setAttribute(
-        'position',
-        new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-      );
-    }
-    const mesh = new Mesh(ScreenPass.geometry, this.material);
+    const mesh = new Mesh(ScreenPass.triangle, this.material);
     mesh.frustumCulled = false;
     this.scene.add(mesh);
   }
@@ -139,6 +157,13 @@ export class FinishingPass {
 
   private readonly passes: Record<string, ScreenPass> = {};
   private composite: ScreenPass | null = null;
+  /** The passes the first frames do without, and when each is built. */
+  private readonly late: { scene: Scene; camera: Camera; target: WebGLRenderTarget }[] = [];
+  private scenery: LateScenery | null = null;
+  private lateStart = new LateStart(0);
+  /** How much of all that a live frame shows. */
+  private eased = 0;
+  private lastLiveMs = 0;
 
   // Per-object velocity: stand-ins share the movers' geometry, so the game's
   // own meshes are never touched.
@@ -322,6 +347,26 @@ export class FinishingPass {
       blending: NoBlending,
     });
     this.movers.matrixWorldAutoUpdate = false;
+    // Something to build its program with; the first mover takes it over.
+    const first = this.addStandIn();
+    first.geometry = ScreenPass.triangle;
+    first.frustumCulled = false;
+
+    const later = (pass: ScreenPass, into: WebGLRenderTarget) =>
+      this.late.push({ scene: pass.scene, camera: this.screen, target: into });
+    later(this.passes.temporal, this.history[0]);
+    later(this.passes.motion, this.resolved);
+    later(this.passes.occlude, this.occlusionRaw);
+    later(this.passes.smooth, this.occlusion);
+    later(this.passes.shafts, this.shafts);
+    this.late.push({ scene: this.movers, camera: this.screen, target: this.velocity });
+  }
+
+  /** Called once a stage is up, before its first frame. */
+  setLateScenery(scenery: LateScenery | null): void {
+    this.scenery = scenery;
+    this.lateStart = new LateStart(this.late.length + (scenery ? 1 : 0));
+    this.eased = 0;
   }
 
   /** Width/height are CSS pixels, exactly what App.resize works in. */
@@ -364,21 +409,109 @@ export class FinishingPass {
    */
   render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, still = 0): void {
     if (!this.enabled || !this.composite) {
+      this.scenery?.show(1);
       renderer.render(scene, camera);
       return;
     }
+    // A still is always whole.
+    if (still > 0) {
+      this.scenery?.show(1);
+      if (!this.post.temporal) this.plainFrame(renderer, scene, camera);
+      else {
+        for (let i = 0; i < still; i++) this.temporalFrame(renderer, scene, camera, i, 1 / (i + 1));
+        this.hasHistory = false;
+      }
+      return;
+    }
+
+    const nowMs = performance.now();
+    const step = this.lateStart.step();
+    if (step === 'full' && this.eased < 1) {
+      this.eased = this.lateStart.ease((nowMs - this.lastLiveMs) / 1000);
+      this.scenery?.show(Math.max(this.eased, FIRST_SIGHT));
+    }
+    this.lastLiveMs = nowMs;
+
+    if (step === 'full' && this.post.temporal) {
+      this.temporalFrame(renderer, scene, camera, this.frame++, 0);
+      return;
+    }
+    this.plainFrame(renderer, scene, camera);
+    if (step === 'link') this.linkLate(renderer, scene, camera);
+    else if (typeof step === 'number') this.buildLate(renderer, step);
+  }
+
+  /** The first use of a program is where a phone finishes building it. */
+  private buildLate(renderer: WebGLRenderer, n: number): void {
+    const pass = this.late[n];
+    if (!pass) {
+      // Under the earth still, and in the next frame.
+      this.scenery?.show(FIRST_SIGHT);
+      return;
+    }
+    renderer.setRenderTarget(pass.target);
+    renderer.render(pass.scene, pass.camera);
+    renderer.setRenderTarget(null);
+  }
+
+  /**
+   * The low tier's picture. On a temporal tier the notation goes on in a draw
+   * of its own here too: lit with the world it would be other programs.
+   */
+  private plainFrame(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
     if (!this.post.temporal) {
       renderer.setRenderTarget(this.scenes[0]);
       renderer.render(scene, camera);
       this.finish(renderer, this.scenes[0]);
       return;
     }
-    if (still > 0) {
-      for (let i = 0; i < still; i++) this.temporalFrame(renderer, scene, camera, i, 1 / (i + 1));
-      this.hasHistory = false;
+    this.globals.uFramePhase.value = 0;
+    this.globals.uReflections.value = 0;
+    // Not read, but bound: after a still it could be the one drawn into.
+    this.globals.uPrevColor.value = this.scenes[1].texture;
+    this.globals.uPrevDepth.value = this.scenes[1].depthTexture;
+    (this.composite!.u.uShaftColor.value as Color).setRGB(0, 0, 0);
+    camera.layers.disable(NOTATION_LAYER);
+    renderer.setRenderTarget(this.scenes[0]);
+    renderer.render(scene, camera);
+    renderer.clearDepth();
+    this.drawNotation(renderer, scene, camera, this.scenes[0]);
+    this.finish(renderer, this.scenes[0]);
+  }
+
+  private linkLate(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
+    const ready = () => this.lateStart.ready();
+    if (!renderer.extensions.has('KHR_parallel_shader_compile')) {
+      ready();
       return;
     }
-    this.temporalFrame(renderer, scene, camera, this.frame++, 0);
+    renderer.setRenderTarget(this.scenes[0]);
+    const jobs = this.late.map((pass) => renderer.compileAsync(pass.scene, pass.camera));
+    const waiting = this.scenery?.waiting();
+    if (waiting) jobs.push(renderer.compileAsync(waiting, camera, scene));
+    renderer.setRenderTarget(null);
+    void Promise.all(jobs).then(ready, ready);
+  }
+
+  /** The staff and its notes, over whatever `target` holds. */
+  private drawNotation(
+    renderer: WebGLRenderer,
+    scene: Scene,
+    camera: PerspectiveCamera,
+    target: WebGLRenderTarget,
+  ): void {
+    const mask = camera.layers.mask;
+    const autoClear = renderer.autoClear;
+    const shadows = renderer.shadowMap.autoUpdate;
+    renderer.autoClear = false;
+    renderer.shadowMap.autoUpdate = false;
+    camera.layers.set(NOTATION_LAYER);
+    renderer.setRenderTarget(target);
+    renderer.render(scene, camera);
+    camera.layers.mask = mask;
+    camera.layers.enable(NOTATION_LAYER);
+    renderer.autoClear = autoClear;
+    renderer.shadowMap.autoUpdate = shadows;
   }
 
   private temporalFrame(
@@ -391,6 +524,8 @@ export class FinishingPass {
     const time = performance.now();
     const frameDt = (time - this.lastTime) / 1000;
     this.lastTime = time;
+    // How much of what the first frames went without; a still is always whole.
+    const eased = still > 0 ? 1 : this.eased;
 
     camera.updateMatrixWorld();
     camera.getWorldPosition(this.position);
@@ -419,7 +554,7 @@ export class FinishingPass {
     g.uPrevDepth.value = previous.depthTexture;
     g.uPrevDepthRow.value.copy(this.depthRow);
     g.uPrevViewProjection.value.copy(this.before);
-    g.uReflections.value = this.post.reflections && this.hasPrevious ? 1 : 0;
+    g.uReflections.value = this.post.reflections && this.hasPrevious ? eased : 0;
 
     // A single still has nothing to average its offset with, so it gets none.
     const [jx, jy] = still === 1 ? [0, 0] : jitterAt(index);
@@ -459,34 +594,25 @@ export class FinishingPass {
     temporal.tHistory.value = this.history[1 - (index % 2)].texture;
     temporal.uHistoryValid.value = this.hasHistory ? 1 : 0;
     temporal.uStill.value = still;
+    temporal.uOcclusion.value = eased;
     this.draw(renderer, this.passes.temporal, into);
 
     // --- motion blur
     const motion = this.passes.motion.u;
     motion.tResolved.value = into.texture;
+    motion.uSharpen.value = SHARPEN * eased;
     motion.uShutter.value =
       still || !this.hasPrevious || this.calmMotion?.matches ? 0 : shutterFraction(frameDt);
     this.draw(renderer, this.passes.motion, this.resolved);
 
     // --- notation, sharp
-    const mask = camera.layers.mask;
-    const autoClear = renderer.autoClear;
-    const shadows = renderer.shadowMap.autoUpdate;
-    renderer.autoClear = false;
-    renderer.shadowMap.autoUpdate = false;
-    camera.layers.set(NOTATION_LAYER);
-    renderer.setRenderTarget(this.resolved);
-    renderer.render(scene, camera);
-    camera.layers.mask = mask;
-    camera.layers.enable(NOTATION_LAYER);
-    renderer.autoClear = autoClear;
-    renderer.shadowMap.autoUpdate = shadows;
+    this.drawNotation(renderer, scene, camera, this.resolved!);
 
     // --- shafts
     const lit = this.drawShafts(renderer, camera, up);
     (this.composite!.u.uShaftColor.value as Color)
       .copy(g.uSunColor.value)
-      .multiplyScalar(lit * SHAFT_STRENGTH);
+      .multiplyScalar(lit * SHAFT_STRENGTH * eased);
 
     this.finish(renderer, this.resolved!);
 
@@ -615,7 +741,8 @@ export class FinishingPass {
     const jobs: Promise<unknown>[] = scene.children.map((child) =>
       renderer.compileAsync(child, camera, alone(child) ? unlit : scene),
     );
-    for (const pass of Object.values(this.passes)) {
+    // Not the late ones: they are built after the first note (lateStart.ts).
+    for (const pass of [this.passes.down, this.passes.up]) {
       jobs.push(renderer.compileAsync(pass.scene, this.screen));
     }
     renderer.setRenderTarget(null);

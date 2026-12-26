@@ -852,6 +852,8 @@ interface ScatterKind {
 const GRASS_SEEDS = [7, 11, 19, 23];
 const FERN_SEEDS = [9, 13, 29, 37];
 export const PEBBLE_SEEDS = [41, 53, 67];
+/** How far under a puddle starts: past the rut, where the road also falls away. */
+const PUDDLE_SINK_M = RUT_DEPTH_M * 2.5;
 const PUDDLE_SEEDS = [71, 79, 83];
 /*
  * Shrubs and rocks get silhouettes of their own (task 149, run 91). Grass
@@ -2651,6 +2653,36 @@ export class WorldStreamer {
   }
 
   /**
+   * How full the puddles stand, 0 to 1 (run 478). Water is a shader program of
+   * its own, and a new player waited for it to be built because of three
+   * puddles. So the road opens dry and they fill from the floor of the rut,
+   * which is a thing puddles do. At 0 they are not in the scene at all. A river
+   * is always there: a dry one would be a hole.
+   */
+  fillPuddles(amount: number): void {
+    if (amount === this.puddleFill) return;
+    this.puddleFill = amount;
+    if (amount > 0) {
+      for (const { mesh, chunk } of this.dryPuddles) chunk.add(mesh);
+      this.dryPuddles.length = 0;
+    }
+    for (const chunk of this.chunks.values()) {
+      for (const mesh of chunk.meshes) if (mesh.name.startsWith('puddle-')) this.setPuddleLevel(mesh);
+    }
+  }
+
+  /** One that is waiting, to build the water's program with. */
+  get dryPuddle(): Mesh | null {
+    return this.dryPuddles[0]?.mesh ?? null;
+  }
+
+  private setPuddleLevel(mesh: Mesh): void {
+    mesh.position.y = (this.puddleFill - 1) * PUDDLE_SINK_M;
+  }
+  private puddleFill = 1;
+  private readonly dryPuddles: { mesh: Mesh; chunk: Group }[] = [];
+
+  /**
    * Standing water, repainted when the sky it is reflecting has moved.
    *
    * A chunk bakes its instance colours once, and for everything else in the
@@ -2825,8 +2857,10 @@ export class WorldStreamer {
     for (const kind of SCATTER_KINDS) {
       if (distanceM > kind.lodRange) continue;
       for (const mesh of this.buildScatter(index, kind, landmarks, water, largeFormAnchor)) {
-        group.add(mesh);
         meshes.push(mesh);
+        if (kind.skyLit && this.puddleFill === 0) this.dryPuddles.push({ mesh, chunk: group });
+        else group.add(mesh);
+        if (kind.skyLit) this.setPuddleLevel(mesh);
       }
     }
 
