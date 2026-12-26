@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 492) — **the bard has hair.** The walk is spent looking at the back of his head, and it was a flat dark
+  board with bare skin round the sides. Now it is one mesh of six locks from ear to ear, chestnut, over the collar; each
+  fold takes its own light. It stops at the ear, so his face at the fire stays clear. CUT: the two hair boxes. Store
+  pictures redrawn.
+
 - 2026-12-26 (run 490) — **the fire's line fits the smallest phone held sideways.** With big words the way back spilled out
   of its button. The staff there is now narrower, by just what the words beside it need, and a long title goes before the
   hint can reach the sound switch. CUT: the case, songbook and purse behind any still staff; they looked pressable and
