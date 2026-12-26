@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 490) — **the fire's line fits the smallest phone held sideways.** With big words the way back spilled out
+  of its button. The staff there is now narrower, by just what the words beside it need, and a long title goes before the
+  hint can reach the sound switch. CUT: the case, songbook and purse behind any still staff; they looked pressable and
+  were not. Rejected: smaller type, which is what the player asked not to have.
+
 - 2026-12-26 (run 487) — **the fire asks for another line each night.** Played as a month, three things were wrong.
   "Where is C?" came straight after C had been written, up to four times: no question at all, and it counted as knowing C.
   The dot now stays for a note repeated at once, and the words say "C again". A child whose letters come slowly was asked

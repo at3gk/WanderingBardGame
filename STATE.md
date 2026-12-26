@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **489**. Next review: run **494**.
+Run counter: **490**. Next review: run **494**.
 
 Older: `docs/archive/state-log.md`.
 
@@ -13,7 +13,7 @@ Older: `docs/archive/state-log.md`.
 
 ## Next
 
-M54. Not art (twice now).
+M61, or if it proves small, the first-time review early: the list is nearly empty.
 
 ## Needs human playtest
 
@@ -224,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 489** (2026-12-26, area: art and sound). **No lit patch on his neck** (M59): his
-collar was wound inside out. The pale dashes on his hair went too.
+**Run 490** (2026-12-26, area: first minutes). **The fire's line fits a tiny phone sideways** (M54, M60): the
+staff gives the words room; no marks show behind it.

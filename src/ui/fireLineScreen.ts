@@ -50,7 +50,7 @@ import { AUDIO_MANIFEST } from '../audio/manifest';
 import { BOOK_FACE, bindRowActivation } from './Hud';
 import { CLEF_ROOM, clefMark } from './clefMark';
 import { pageScale } from './bigScreen';
-import { type HudBox, stillStaffWidth } from './hudLayout';
+import { type HudChrome, practiceSoundBox, stillStaffWidth } from './hudLayout';
 
 const INK = '#f0e2c6';
 const GOLD = '#e8b85a';
@@ -62,6 +62,9 @@ const DISC = 60;
 const BUTTON = 52;
 /** Shorter than this and the disc stands beside the staff, not above it. */
 const SHORT_SCREEN = 480;
+/** The words beside the staff need this much, at ordinary type; the staff gives it up. */
+const SIDE_WORDS = 75;
+const SIDE_GAP = 24;
 /** Playing the line back: ms a beat, and the breath before and after. */
 const BEAT_MS = 520;
 const BREATH_MS = 700;
@@ -72,8 +75,8 @@ export interface FireLineOptions {
   voice: InstrumentVoice;
   /** Null when this device gave no sound: the line can still be read. */
   sound: { ctx: AudioContext; destination: AudioNode } | null;
-  /** The part of the screen clear of notches and gesture bars, asked for again on every resize. */
-  safe: () => HudBox;
+  /** Where the corners and the safe area are, asked for again on every resize. */
+  chrome: () => HudChrome;
   /** A place was asked for by name: was the name enough? Told once a place, the first time it comes up. */
   onAsked: (step: number, found: boolean) => void;
   /** The whole line has been found and played back, or not. */
@@ -180,8 +183,11 @@ export class FireLineScreen {
     this.asking.append(this.title, this.disc, this.hint);
 
     this.leave = box({
-      height: `${BUTTON}px`,
+      minHeight: `${BUTTON}px`,
       boxSizing: 'border-box',
+      padding: '6px 8px',
+      textWrap: 'balance',
+      textAlign: 'center',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -222,10 +228,11 @@ export class FireLineScreen {
   private layout(): void {
     const width = this.root.clientWidth || window.innerWidth;
     const height = this.root.clientHeight || window.innerHeight;
-    const safe = this.opts.safe();
+    const chrome = this.opts.chrome();
+    const { safe } = chrome;
     const foot = height - safe.top - safe.height;
     const short = height < SHORT_SCREEN;
-    const side = Math.max(0, (width - this.staffWidth(width)) / 2 - safe.left - 24);
+    const side = Math.max(0, (width - this.staffWidth(width)) / 2 - safe.left - SIDE_GAP);
     put(this.asking, {
       left: `${safe.left + (short ? 12 : 0)}px`,
       top: `${safe.top + (short ? 24 : 12)}px`,
@@ -241,11 +248,20 @@ export class FireLineScreen {
       ? freePlayStaff(height, safe.top + 12, foot + 12)
       : freePlayStaff(height, safe.top + 152 + Math.round((TEXT_SCALE - 1) * 46), foot + BUTTON + 44);
     this.drawStaff();
+    // Beside the staff the sound switch is under this column. Keep room for the
+    // longest hint, two lines, and let the title go if it would push that onto it.
+    this.hint.style.minHeight = short ? '2.7em' : '';
+    this.title.style.display = '';
     this.render();
+    const end = this.asking.offsetTop + this.asking.offsetHeight;
+    if (short && end > practiceSoundBox(chrome).top) this.title.style.display = 'none';
   }
 
   private staffWidth(width = this.root.clientWidth): number {
-    return stillStaffWidth(width, this.root.clientHeight);
+    const height = this.root.clientHeight || window.innerHeight;
+    const most = stillStaffWidth(width, height);
+    if (height >= SHORT_SCREEN) return most;
+    return Math.min(most, width - 2 * (this.opts.chrome().safe.left + SIDE_GAP + SIDE_WORDS * TEXT_SCALE));
   }
 
   /** Where the line's nth note is written, from the staff's centre. The whole line fits, whatever its length. */
