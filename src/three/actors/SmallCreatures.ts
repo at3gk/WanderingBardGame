@@ -31,45 +31,18 @@
  * accent, not a rival.
  */
 
-import { Group, Mesh, type BufferGeometry, type ShaderMaterial } from 'three';
-import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
-import type { SurfaceName } from '../render/surfaces';
+import { Group, Mesh, type ShaderMaterial } from 'three';
+import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
-
-function solidFactory(globals: PainterlyGlobals, materials: ShaderMaterial[]) {
-  return (color: number, rim = 0.4, shadowDepth = 0.6, surface: SurfaceName = 'fur') => {
-    const material = createPainterlyMaterial(globals, {
-      color,
-      surface,
-      colorVariant: 0xf0e0cc,
-      grain: 0.3,
-      grainScale: 1.8,
-      rim,
-      rimPower: 2.1,
-      bandSoftness: 0.09,
-      flatShading: true,
-      swayAttribute: false,
-      sway: 0,
-      shadowDepth,
-    });
-    materials.push(material);
-    return material;
-  };
-}
-
-function adder(parent: Group) {
-  return (geometry: BufferGeometry, material: ShaderMaterial, x: number, y: number, z: number) => {
-    const mesh = new Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    parent.add(mesh);
-    return mesh;
-  };
-}
+import { adder, solidFactory } from './creatureParts';
 
 /** What RoadStage needs of any staged creature. The deer satisfies it too. */
 export interface StagedCreature {
   group: Group;
+  /** What it sits on and leaves behind when it goes, if anything. */
+  perch?: Group;
+  /** How far it is turned inside its group, to be met in profile; it leaves bill first. */
+  sideOn?: number;
   setHeading(heading: number): void;
   update(dt: number): void;
   dispose(): void;
@@ -93,30 +66,35 @@ export class Fox implements StagedCreature {
 
     // Seated: haunches a low wide box, chest a taller narrow one leaning
     // back onto them — the sitting-dog triangle, read in one glance.
-    add(boxPart(0.2, 0.2, 0.24, 0.85), coat, 0, 0, -0.05);
-    const chest = add(boxPart(0.14, 0.3, 0.15, 0.78), coat, 0, 0.16, 0.08);
+    add(boxPart(0.24, 0.2, 0.26, 0.8), coat, 0, 0, -0.05);
+    const chest = add(boxPart(0.16, 0.32, 0.16, 0.76), coat, 0, 0.16, 0.08);
     chest.rotation.x = -0.28;
+    // The white bib (run 486): it faces whoever it is listening to, and it is
+    // the lightest thing in the grass.
+    const bib = add(boxPart(0.1, 0.27, 0.03, 0.9), cream, 0, 0.18, 0.158);
+    bib.rotation.x = -0.28;
     // Front legs: two straight sticks down from the chest.
-    const legGeo = boxPart(0.045, 0.24, 0.045, 0.85);
-    add(legGeo, dark, -0.05, 0, 0.13);
-    add(legGeo, dark, 0.05, 0, 0.13);
-    // The brush, curled round the feet: a fat tapered box lying on the
-    // ground, pale at the tip. The one mark no other silhouette has.
-    const brush = add(boxPart(0.09, 0.34, 0.09, 0.6), coat, 0.14, 0.03, 0.02);
-    brush.rotation.z = Math.PI / 2 - 0.25;
-    brush.rotation.y = 0.9;
-    add(boxPart(0.08, 0.09, 0.08, 0.7), cream, 0.28, 0.035, 0.14);
+    const legGeo = boxPart(0.05, 0.24, 0.05, 0.85);
+    add(legGeo, dark, -0.05, 0, 0.14);
+    add(legGeo, dark, 0.05, 0, 0.14);
+    // The brush, curled out and round toward the feet, its pale tip on the end
+    // of it: until run 486 it ran the other way and the tip lay in the grass alone.
+    const brush = add(boxPart(0.1, 0.3, 0.1, 1.25), coat, 0.08, 0.06, -0.06);
+    brush.rotation.set(0, -0.75, -Math.PI / 2 + 0.06);
+    const tip = adder(brush)(boxPart(0.12, 0.12, 0.12, 0.3), cream, 0, 0.3, 0);
+    tip.name = 'brush-tip';
 
-    // Head on its pivot: small, with the pointed muzzle and TALL ears.
+    // Head on its pivot: a wide-cheeked wedge, a pointed muzzle and TALL ears.
     this.headPivot.position.set(0, 0.44, 0.14);
     const headAdd = adder(this.headPivot);
-    headAdd(boxPart(0.13, 0.12, 0.14, 0.8), coat, 0, 0, 0);
-    headAdd(boxPart(0.06, 0.09, 0.06, 0.55), cream, 0, -0.02, 0.1);
-    const earGeo = boxPart(0.05, 0.13, 0.03, 0.35);
-    const earL = headAdd(earGeo, coat, -0.05, 0.09, -0.01);
-    earL.rotation.z = 0.3;
-    const earR = headAdd(earGeo, coat, 0.05, 0.09, -0.01);
-    earR.rotation.z = -0.3;
+    headAdd(boxPart(0.19, 0.14, 0.15, 0.8), coat, 0, 0, 0);
+    for (const side of [-1, 1]) {
+      headAdd(boxPart(0.06, 0.07, 0.03, 0.7), cream, side * 0.062, 0, 0.072);
+      headAdd(boxPart(0.026, 0.032, 0.012, 0.9), dark, side * 0.045, 0.082, 0.07);
+      headAdd(boxPart(0.075, 0.16, 0.04, 0.2), coat, side * 0.062, 0.125, -0.01).rotation.z = side * -0.2;
+    }
+    headAdd(boxPart(0.07, 0.065, 0.12, 0.6), cream, 0, 0, 0.12);
+    headAdd(boxPart(0.034, 0.03, 0.02, 0.8), dark, 0, 0.045, 0.165);
     this.group.add(this.headPivot);
   }
 

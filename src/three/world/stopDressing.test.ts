@@ -16,7 +16,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateRoad, sampleRoad, type DailyRoad } from '../../core/road';
 import { campfireLayout, ROAD_CLEARANCE_M } from '../scenes/campfireLayout';
-import { ROAD_HALF_WIDTH, STOP_DRESSING_CLEARANCE_M, stopDressingSites } from './WorldStreamer';
+import { CAIRN_BEFORE_M, ROAD_HALF_WIDTH, STOP_DRESSING_CLEARANCE_M, stopDressingSites } from './WorldStreamer';
 
 const ROADS: DailyRoad[] = [];
 for (let i = 0; i < 24; i++) ROADS.push(generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
@@ -77,6 +77,22 @@ describe('what the walking lane must stay clear of', () => {
         // this file goes camera-left, which `roadOffset` makes negative.
         if (site.shape === 'smoke') continue;
         expect(site.u).toBeLessThan(0);
+      }
+    }
+  });
+});
+
+describe('a meeting has its ground to itself (M56)', () => {
+  it('puts the marker short of the stop and well away from whoever is met', () => {
+    for (const road of ROADS) {
+      const sites = new Map(stopDressingSites(road).map((site) => [site.seed, site]));
+      for (const stop of road.stops) {
+        const site = sites.get(stop.seed);
+        if (site?.shape !== 'wayside') continue;
+        expect(stop.s - site.s).toBeGreaterThanOrEqual(CAIRN_BEFORE_M[0]);
+        expect(stop.s - site.s).toBeLessThanOrEqual(CAIRN_BEFORE_M[1]);
+        const meeting = site.meeting!;
+        expect(Math.hypot(site.x - meeting.x, site.z - meeting.z)).toBeGreaterThan(4.5);
       }
     }
   });
