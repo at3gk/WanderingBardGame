@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 496) — **you can see what he plays.** The drum, harp, hurdy-gurdy and bells shared one carry, with his
+  strumming arm lying along each. Each now has its own, held out beside him: a hand in the middle of the drum's skin, on the harp's
+  strings and on the gurdy's keys, the bells held up by the handle and rung. At a busk they come down, clear of the
+  child's face. An instrument is what a player walks days to earn, so it has to look like itself. CUT: the square drum, now
+  round with a pale skin, and the shared carry. Rejected: the lute's carry for the gurdy, which hid the box.
+
 - 2026-12-26 (run 495) — **a lute, not a paddle.** The walk is watched from straight behind, and there the lute's neck ran up
   behind his back: a round face on the end of an arm. It now lies across him, bowl and strings out on one side, pegbox at
   the far shoulder, a hand on each, and is drawn half as big again in his hands as on his back. It swings round his side

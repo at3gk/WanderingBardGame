@@ -254,66 +254,11 @@ const NECK_GRIP_MAX = 0.23;
 const STRUM_GRIP_MIN = -0.285;
 const STRUM_GRIP_MAX = -0.165;
 
-/**
- * The playing carry: where the instrument sits, in torso space, while it is
- * being played, and the Euler angles that put it there.
- *
- * **This is the frame the whole game is about, and it has now been solved
- * twice against two different faults.**
- *
- * The first was occlusion by the *bard*. The busking postcards showed a red
- * cone with a hat and a brown stick emerging from behind its left edge,
- * because the carry brought the instrument round to the front of his chest
- * while `FRAMINGS.busking` stands 3.9 m behind him against 2.7 m of side —
- * a rear three-quarter. Measured by flooding the mesh and differencing the
- * frame against one with it hidden: 19.4 per cent of the instrument's own
- * footprint changed a single pixel. Swinging the body out to his right hip
- * with the neck rising across him fixed that and is still the arrangement
- * here — it is also how a right-handed player holds a lute.
- *
- * The second only appeared once this wave gave the bard visible arms, and it
- * is the same class of fault one layer in: **the arm was standing on the
- * instrument.** Flooded the same way, the strumming arm lay along the whole
- * length of the lute — neck, soundhole and bridge — leaving a rim of bowl
- * showing round a plank. It is a screen-space coincidence, not a modelling
- * error: the shoulder sits 13 cm above the instrument's own pivot, so the
- * two shapes start from nearly the same point on screen, and the old carry
- * hung the body down at 31 degrees off vertical while the arm hangs at 24.
- * Two lines from one origin, seven degrees apart, are one line.
- *
- * So these six numbers were swept — 5,400 combinations of position and
- * Euler, each one built, posed and measured — against four things at once,
- * all of them properties of the *busk camera's* view rather than of the
- * model:
- *
- * - both grip solves still land (fretting hand within 5 cm of the neck, the
- *   strumming hand within 5 cm of the belly);
- * - the instrument's projected length stays near its true 0.62 m, so the
- *   neck lies across the frame instead of pointing at the lens — the failure
- *   the lap carry's note records, and the one that turns a lute into a blob;
- * - the pegbox stays below the hat brim and above the chest;
- * - and the arm's drawn line passes as far as possible from the soundhole.
- *
- * The winner clears the soundhole by 5.6 cm — about fifteen pixels at this
- * framing — with the full length of the instrument projected and the pegbox
- * at 0.96 m. In the shot that means the bowl, the rose and all three courses
- * are in the open with the forearm crossing them, which is the picture the
- * game has been trying to take for five rounds.
- *
- * The `y` here is an offset from `SHOULDER_Y`, matching the slung and lap
- * terms it is summed against. The half-turn that faces the soundboard at the
- * camera is applied in `update` and is still exact: adding pi to the Y term
- * while negating Z leaves the neck axis these numbers were solved for
- * bit-for-bit alone.
- */
-const PLAY_CARRY_ROT: readonly [number, number, number] = [0.25, -0.6, 0.566];
-const PLAY_CARRY_POS: readonly [number, number, number] = [0.28, 0.70 - SHOULDER_Y, 0.25];
 
 /**
- * The lute's own playing carry (run 495); the two numbers above are what the harp,
- * the drum, the gurdy and the bells still use, and they read best there.
+ * The lute's own playing carry (run 495). `y` is an offset from `SHOULDER_Y`.
  *
- * On a phone held upright the camera is straight behind him, and in that carry the
+ * On a phone held upright the camera is straight behind him. Held out at his hip, the
  * lute's neck ran up behind his back: what showed was a round face on the end
  * of his arm, a paddle. Laid across him instead, the bowl and
  * strings stand out on one side and the pegbox at his far shoulder, with a hand on
@@ -360,6 +305,65 @@ const FLUTE_UPPER_GRIP_MIN = 0.08;
 const FLUTE_UPPER_GRIP_MAX = 0.22;
 const FLUTE_LOWER_GRIP_MIN = -0.25;
 const FLUTE_LOWER_GRIP_MAX = -0.1;
+
+/** How one instrument is held while it is played, in torso space. */
+interface Carry {
+  pos: readonly [number, number, number];
+  /** The final Euler angles, the half turn that shows its face included. */
+  rot: readonly [number, number, number];
+  /** How much bigger it is drawn in his hands than on his back. */
+  scale: number;
+  /** Radians the shoulders turn while he walks and plays (see `STROLL_TURN`). */
+  turn: number;
+  /** The stretch of its own +Y the left hand holds, and how far off the axis. */
+  left: readonly [number, number, number] | null;
+  /** The same for the right hand: a stroke runs from the first to the second. */
+  right: readonly [number, number, number];
+  /** How far down it comes at a busk, so it stands under the child's face and not over it. */
+  low: number;
+  /** Radians the whole instrument rocks with each stroke. */
+  rock: number;
+}
+
+/** Half a turn about the neck, so the face looks at the camera and not at him. */
+function faceOut(rot: readonly [number, number, number]): [number, number, number] {
+  return [rot[0], rot[1] + Math.PI, -rot[2]];
+}
+
+const NECK: Carry['left'] = [NECK_GRIP_MIN, NECK_GRIP_MAX, 0.035];
+const STRINGS: Carry['right'] = [STRUM_GRIP_MIN, STRUM_GRIP_MAX, 0.042];
+const CARRIES: Readonly<Record<InstrumentShape, Carry>> = {
+  lute: { pos: LUTE_CARRY_POS, rot: faceOut(LUTE_CARRY_ROT), scale: LUTE_IN_HAND_SCALE, turn: 0, left: NECK, right: STRINGS, rock: 0, low: 0 },
+  flute: {
+    pos: FLUTE_CARRY_POS, rot: FLUTE_CARRY_ROT, scale: 1, turn: STROLL_TURN, rock: 0, low: 0,
+    left: [FLUTE_UPPER_GRIP_MIN, FLUTE_UPPER_GRIP_MAX, 0.03],
+    right: [FLUTE_LOWER_GRIP_MIN, FLUTE_LOWER_GRIP_MAX, 0.03],
+  },
+  // Held out to his side, whole, with one arm across it and no more (run 496). In the
+  // carry they shared, his strumming arm lay along each of them, and what showed was
+  // an edge. The turn of his shoulders is off: it carried them back behind him.
+  drum: {
+    pos: [0.42, -0.07, 0.38], rot: [-2.861, 0.055, 1.76], scale: 1.35, turn: 0, rock: 0, low: 0.12,
+    left: [0.12, 0.18, 0], // the near rim
+    right: [-0.08, 0.04, 0.05], // the middle of the skin
+  },
+  harp: {
+    pos: [0.44, 0.04, 0.34], rot: [-3.135, -0.031, -2.925], scale: 1.35, turn: 0, rock: 0, low: 0.28,
+    left: [-0.12, 0.05, 0],
+    right: [-0.08, 0.08, 0.02],
+  },
+  gurdy: {
+    pos: [0.42, 0.02, 0.36], rot: [-3.114, -0.078, -2.804], scale: 1.3, turn: 0, rock: 0, low: 0.25,
+    left: [-0.28, -0.18, 0.03], // by the crank
+    right: [-0.06, 0.06, 0.09], // on the keys
+  },
+  // Held up by the handle and rung, one hand free, as a bell tree is.
+  bells: {
+    pos: [0.5, 0.3, 0.33], rot: [-3.13, -0.047, -2.896], scale: 1.1, turn: 0, rock: 0.2, low: 0.42,
+    left: null,
+    right: [-0.22, -0.18, 0],
+  },
+};
 
 /**
  * How far the seated bard's boots reach below his own origin.
@@ -1236,6 +1240,27 @@ function discGeometry(radius: number, sides: number): BufferGeometry {
   return geometry;
 }
 
+const DRUM_SIDES = 16;
+const DRUM_SKIN = 0xf3dfbd;
+
+/** A band around the z axis, seen from outside and inside: a drum's shell. */
+function hoopGeometry(radius: number, half: number): BufferGeometry {
+  const verts: number[] = [];
+  for (let i = 0; i < DRUM_SIDES; i++) {
+    const a0 = (i / DRUM_SIDES) * Math.PI * 2;
+    const a1 = ((i + 1) / DRUM_SIDES) * Math.PI * 2;
+    const ring = (r: number, a: number, z: number) => [Math.cos(a) * r, Math.sin(a) * r, z];
+    const quad = (p: number[], q: number[], u: number[], v: number[]) => verts.push(...p, ...q, ...u, ...p, ...u, ...v);
+    const inner = radius - 0.014;
+    quad(ring(radius, a0, -half), ring(radius, a1, -half), ring(radius, a1, half), ring(radius, a0, half));
+    quad(ring(radius, a0, half), ring(radius, a1, half), ring(inner, a1, half), ring(inner, a0, half));
+    quad(ring(inner, a0, -half), ring(inner, a1, -half), ring(radius, a1, -half), ring(radius, a0, -half));
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(verts), 3));
+  return geometry;
+}
+
 /**
  * The instrument, in three value tiers rather than one.
  *
@@ -1265,7 +1290,7 @@ export interface InstrumentParts {
   body: BufferGeometry;
   /** The dark tier: sound holes, the lute's bridge, the flute's finger holes, the gurdy's keys and crank handle, the bells' mouths and clappers. */
   dark: BufferGeometry | null;
-  /** The bright tier: strings, the lute's nut, the gurdy's drones and crank, the bells themselves. The drum has neither tier. */
+  /** The bright tier: strings, the lute's nut, the gurdy's drones and crank, the bells themselves. the drum's skins. */
   bright: BufferGeometry | null;
 }
 
@@ -1473,11 +1498,22 @@ export function instrumentGeometry(shape: InstrumentShape): InstrumentParts {
       dark.push(hole);
     }
   } else if (isDrum) {
-    length = 0.34;
-    parts.push(boxPart(0.34, 0.1, 0.34, 1));
-    const rim = boxPart(0.36, 0.03, 0.36, 1);
-    translate(rim, 0, 0.035, 0);
-    parts.push(rim);
+    // A round frame drum with a pale skin on both sides, facing +z like every
+    // other instrument's face. It was a square box until run 496, and in his
+    // hands it read as a lid.
+    length = 0;
+    parts.push(hoopGeometry(0.17, 0.045));
+    for (const z of [-0.04, 0.026]) {
+      const rim = hoopGeometry(0.18, 0.007);
+      translate(rim, 0, 0, z + 0.007);
+      parts.push(rim);
+    }
+    const front = discGeometry(0.166, DRUM_SIDES);
+    translate(front, 0, 0, 0.038);
+    const back = discGeometry(0.166, DRUM_SIDES);
+    back.rotateY(Math.PI);
+    translate(back, 0, 0, -0.038);
+    bright.push(front, back);
   } else {
     parts.push(luteBodyGeometry());
     // Long, thin, and untapered in depth so its front face stays level with
@@ -1618,6 +1654,7 @@ function concat(parts: BufferGeometry[]): BufferGeometry {
 export class Bard {
   readonly group = new Group();
 
+  private readonly carries = CARRIES;
   private readonly hips = new Group();
   private readonly torso = new Group();
   private readonly headPivot = new Group();
@@ -2299,8 +2336,9 @@ export class Bard {
         parts.bright,
         this.track(
           createPainterlyMaterial(this.globals, {
-            surface: 'metal',
-            color: accent,
+            // A drum's bright tier is hide, not wire: plain and pale.
+            surface: this.shape === 'drum' ? 'cloth' : 'metal',
+            color: this.shape === 'drum' ? DRUM_SKIN : accent,
             colorVariant: 0xfff0d6,
             grain: 0.12,
             grainScale: 3,
@@ -2513,7 +2551,8 @@ export class Bard {
      * than putting 88 degrees through the neck alone.
      */
     // Not with the lute, which lies across him: a turn takes the pegbox back behind him.
-    const strollTurn = this.shape === 'lute' ? 0 : STROLL_TURN;
+    const carry = this.carries[this.shape];
+    const strollTurn = carry.turn;
     this.torso.rotation.y = walkTwist + sitAmount * 0.46 + strolling * strollTurn;
     // Seated, the lean has to pay back the pelvis first: the hips rocked
     // back by SIT_PELVIS and the torso rides on them, so the number here is
@@ -2702,12 +2741,12 @@ export class Bard {
     // onto the pipe below, stay on the finger holes instead of sliding along.
     const flute = this.shape === 'flute';
     const strumSwing = flute ? 0 : stroke * playAmount * (0.6 + this.warmth * 0.4);
-    const lute = this.shape === 'lute';
-    const carryPos = flute ? FLUTE_CARRY_POS : lute ? LUTE_CARRY_POS : PLAY_CARRY_POS;
+    const carryPos = carry.pos;
+    const low = (playAmount - strolling) * carry.low;
     this.rightArm.position.set(
       ARM_ROOT_X,
       // A centimetre and a half more lift than before. The carry was
-      // re-solved to keep the arm off the soundhole (see `PLAY_CARRY_ROT`),
+      // re-solved to keep the arm off the soundhole (see `CARRIES`),
       // which brought the instrument nearer the shoulder and shortened the
       // stroke the same solve produces — measured, eight centimetres of hand
       // travel fell to under seven. The gesture is the point; the extra
@@ -2738,7 +2777,7 @@ export class Bard {
     // an instrument being worn.
     //
     // Played, it comes round to the bard's own right rather than round to the
-    // front of his chest — see `PLAY_CARRY_POS`, which carries the measurement
+    // front of his chest — see `CARRIES`, which carries the measurement
     // and the arithmetic. The short version: the busking camera stands behind
     // him, so "clear in front" is the far side of the figure, and the version
     // that put it there had four fifths of the instrument behind his own back.
@@ -2751,7 +2790,8 @@ export class Bard {
     this.instrumentPivot.position.set(
       // Between his back and his hands it swings round his side. The straight way was
       // through him, and for half a second it stuck out of his cloak (run 495).
-      playAmount * carryPos[0] - slung * 0.03 + lap * LAP_X + 4 * playAmount * slung * ROUND_HIS_SIDE_M,
+      // At a busk it comes in a little as it comes down, to stay in reach.
+      playAmount * carryPos[0] - low * 0.15 - slung * 0.03 + lap * LAP_X + 4 * playAmount * slung * ROUND_HIS_SIDE_M,
       // The lap term came up seven millimetres and forward eighteen, which
       // is the whole of the "the lute sinks into his knee" report. Measured
       // rather than eyeballed: with the seated pose settled, sixteen of the
@@ -2773,7 +2813,7 @@ export class Bard {
       // instrument's projected length unchanged — 184 px on the diagonal
       // against the old 187, so the neck still lies across the frame rather
       // than pointing at the lens.
-      SHOULDER_Y + playAmount * carryPos[1] - slung * 0.25 - lap * LAP_Y,
+      SHOULDER_Y + playAmount * carryPos[1] - low - slung * 0.25 - lap * LAP_Y,
       // Six centimetres further off the spine than it hung, and the reason is
       // a depth test rather than a taste. The old body was four boxes, so its
       // rear face was a flat slab a hand's width across sitting at one depth;
@@ -2848,9 +2888,8 @@ export class Bard {
     // like a knapsack, which is a failure this file already records. Slung,
     // the identification is carried by the outline and by the bowl's five
     // staves instead.
-    const faceOut = lute ? LUTE_CARRY_ROT : PLAY_CARRY_ROT;
-    const playRot = flute ? FLUTE_CARRY_ROT : [faceOut[0], faceOut[1] + Math.PI, -faceOut[2]];
-    this.instrumentPivot.scale.setScalar(lute ? 1 + playAmount * (LUTE_IN_HAND_SCALE - 1) : 1);
+    const playRot = carry.rot;
+    this.instrumentPivot.scale.setScalar(1 + playAmount * (carry.scale - 1));
     this.instrumentPivot.rotation.set(
       this.strum * (flute ? 0.02 : 0.07) + slung * 0.15 + playAmount * playRot[0] + lap * LAP_ROT[0],
       playAmount * playRot[1] + slung * 0.08 + lap * LAP_ROT[1],
@@ -2858,7 +2897,7 @@ export class Bard {
       // Rolling the neck flatter across the back moves the top of it sideways
       // out of the head's screen box rather than only downward, which is what
       // buys the clearance without dropping the bowl toward the cloak's hem.
-      -slung * 0.76 + playAmount * playRot[2] + lap * LAP_ROT[2],
+      -slung * 0.76 + playAmount * (playRot[2] + stroke * carry.rock) + lap * LAP_ROT[2],
     );
 
     // Both hands go on the instrument, and both are solved rather than
@@ -2870,27 +2909,24 @@ export class Bard {
     // Playing the flute, the left hand takes the pipe up by the mouthpiece
     // and the right takes the lower holes; neither strums.
     const fluteHands = flute && playAmount >= lap;
-    if (fret > 0) {
-      if (fluteHands) {
-        this.gripLine(this.leftArm, FLUTE_UPPER_GRIP_MIN, FLUTE_UPPER_GRIP_MAX, fret, true, 0.03);
-      } else {
-        this.gripLine(this.leftArm, NECK_GRIP_MIN, NECK_GRIP_MAX, fret, true, 0.035);
-      }
-    }
+    // At the fire everything but the flute is held by the neck.
+    const hold = playAmount >= lap ? carry.left : NECK;
+    if (fret > 0 && hold) this.gripLine(this.leftArm, hold[0], hold[1], fret, true, hold[2]);
+    const [from, to, off] = carry.right;
     if (playAmount > 0 && fluteHands) {
-      this.gripLine(this.rightArm, FLUTE_LOWER_GRIP_MIN, FLUTE_LOWER_GRIP_MAX, playAmount, false, 0.03);
+      this.gripLine(this.rightArm, from, to, playAmount, false, off);
     } else if (playAmount > 0) {
       // The strum grip is a moving target rather than a range: the stroke
       // above walks it from the bridge end of the soundboard to the rose and
       // back, and the pair of bounds is kept an inch wide so the solve still
       // lands the hand on the line rather than snapping to an end.
-      const reach = STRUM_GRIP_MIN + (STRUM_GRIP_MAX - STRUM_GRIP_MIN) * (0.5 + stroke * 0.5);
+      const reach = from + (to - from) * (0.5 + stroke * 0.5);
       // 0.042 rather than 0.05 off the instrument's own axis. The strings lie
       // at 0.038 and the soundboard at 0.033, so this brings the middle of the
       // hand down onto the courses instead of leaving it a centimetre proud of
       // them — which at the twenty-odd pixels the hand occupies is the whole
       // difference between a hand *on* the strings and a hand *near* them.
-      this.gripLine(this.rightArm, reach - 0.012, reach + 0.012, playAmount, false, 0.042);
+      this.gripLine(this.rightArm, reach - 0.012, reach + 0.012, playAmount, false, off);
     }
     // The pluck kick rides on top of whatever the solve produced, rather than
     // inside it. Folded into the base angles it would be diluted by the
@@ -2903,7 +2939,8 @@ export class Bard {
     // an instrument the rest of this file works hard to keep it on.
     // On the flute the note is a finger lifting, not a stroke: a kick this
     // size would throw the hand off the pipe, so it is a twitch there.
-    const kick = flute ? 0.15 : 1;
+    // So with the bells: that hand is all that holds them.
+    const kick = flute || carry.left === null ? 0.15 : 1;
     this.rightArm.rotation.x -= this.strum * 0.24 * kick;
     this.rightArm.rotation.z -= this.strum * 0.1 * kick;
   }

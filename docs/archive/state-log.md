@@ -1,4 +1,4 @@
-# STATE log, runs 1-494 (archive)
+# STATE log, runs 1-495 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 495** (2026-12-26, area: core tap-and-play feel). **A lute, not a paddle**: from behind, its neck was
+hidden by his back. It lies across him now. M67 and M68 too.
 
 **Run 494** (2026-12-26, area: first minutes). **An animal you can see at sundown** (M65): deer and
 dog side-on, with faces; the dog is grey, as told.

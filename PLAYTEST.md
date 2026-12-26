@@ -259,7 +259,7 @@ practise it):
 - [ ] The reed flute busking: does the bard read as playing a flute
   (pipe at the face, out to the side), or does the pipe get lost against
   the sleeve?
-- [ ] The hand drum and the small harp, walking (on his back) and at
+- [ ] The hand drum and the small harp, walking (played, beside him) and at
   camp (in his lap): do they read as a drum and a harp at phone size?
 - [ ] The hurdy-gurdy (run 352), slung on his back and in his lap: does
   it read as its own instrument, not a lute? The crank at the tail is

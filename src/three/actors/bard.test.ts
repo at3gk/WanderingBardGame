@@ -894,9 +894,9 @@ describe('the carried body matches the instrument', () => {
     expect(Math.max(flute.x, flute.z)).toBeLessThan(0.08);
     bard.setInstrument(instrumentById('hand-drum'));
     const drum = size();
-    // A frame drum: wide and flat.
-    expect(Math.min(drum.x, drum.z)).toBeGreaterThan(0.3);
-    expect(drum.y).toBeLessThan(0.15);
+    // A frame drum: wide and flat, its skin facing the way a lute's strings do.
+    expect(Math.min(drum.x, drum.y)).toBeGreaterThan(0.3);
+    expect(drum.z).toBeLessThan(0.15);
     bard.dispose();
   });
 });
@@ -996,6 +996,30 @@ describe('the flute is played at the lips', () => {
 });
 
 describe('the back of him, which is what a player sees', () => {
+  // The middle of what is played stands clear of his shoulder (0.172) by the length
+  // of a hand, and the strumming hand is on it through every stroke (run 496).
+  it.each(
+    ['hand-drum', 'harp', 'hurdy-gurdy', 'bells'].flatMap((id) => (['walking', 'playing'] as const).map((pose) => [id, pose] as const)),
+  )('holds the %s out beside him, a hand on it, %s', (id, pose) => {
+    const bard = new Bard(createPainterlyGlobals());
+    bard.setInstrument(instrumentById(id));
+    bard.setPose(pose, 0.01);
+    for (let i = 0; i < 150; i++) {
+      if (i % 30 === 0) bard.pluck(1);
+      bard.update(1 / 60, pose === 'walking' ? 1.4 / 60 : 0);
+      // The kick of a note throws the hand for a moment, as it does on the lute.
+      if (i < 90 || i % 30 < 20) continue;
+      bard.object.updateMatrixWorld(true);
+      const pivot = part(bard, 'instrumentPivot');
+      expect(worldPoint(pivot, new Vector3()).x).toBeGreaterThan(0.33);
+      const hand = pivot.worldToLocal(worldPoint(part(bard, 'rightArm'), new Vector3(0, -0.43, 0)));
+      expect(Math.abs(hand.x)).toBeLessThan(0.1);
+      expect(Math.abs(hand.z)).toBeLessThan(0.1);
+      if (id === 'bells') expect(hand.y).toBeLessThan(-0.13);
+    }
+    bard.dispose();
+  });
+
   it('turns every piece of the cloak, collar included, away from his body', () => {
     // The collar was wound inward and glowed at sunset (run 489). The second
     // half of the mesh is `twoSided`'s copy, which keeps the first's normals.
