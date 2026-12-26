@@ -687,11 +687,6 @@ export class Hud {
     return this.chrome;
   }
 
-  /** The part of the screen clear of notches and gesture bars. */
-  get safeBox(): HudBox {
-    return this.chrome.safe;
-  }
-
   /**
    * Called when the player presses tonight's road into a postcard. Same
    * contract again: no handler, no row. The postcard is a file operation
@@ -956,11 +951,12 @@ export class Hud {
     this.soundCb = cb;
   }
 
-  /** The practice staff is up: the switch steps off its lowest note. */
+  /** A still staff is up: the switch steps off its lowest note, and the other marks go. */
   setPractising(on: boolean): void {
     this.practising = on;
-    // The fire glows through the still staff; the page's words would only cross it.
-    for (const node of [this.pageBox, this.campDoor, this.campOffer]) node.style.visibility = on ? 'hidden' : '';
+    // The fire glows through the still staff; words and marks would only cross it.
+    const under = [this.pageBox, this.campDoor, this.campOffer, this.coinsBox, this.instrumentBox, this.songBox];
+    for (const node of under) node.style.visibility = on ? 'hidden' : '';
     this.placeSound();
   }
 

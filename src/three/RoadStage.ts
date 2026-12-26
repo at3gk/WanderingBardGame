@@ -3505,7 +3505,7 @@ export class RoadStage implements Stage {
       ...tonight,
       voice: this.instrument().voice,
       sound: ctx && destination ? { ctx, destination } : null,
-      safe: () => this.hud.safeBox,
+      chrome: () => this.hud.layout,
       onAsked: (step, found) => {
         askedByName(this.scaffold, step, found);
         saveScaffold(this.scaffold, true);
