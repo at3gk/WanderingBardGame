@@ -17,7 +17,7 @@
  */
 import { Box3, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { Bard, HANDS_HOLD_SEC, INSTRUMENT_SHAPES, SITTING_SEAT_HEIGHT_M, instrumentGeometry, instrumentShape } from './Bard';
+import { Bard, HANDS_HOLD_SEC, INSTRUMENT_SHAPES, SITTING_SEAT_HEIGHT_M, cloakGeometry, instrumentGeometry, instrumentShape } from './Bard';
 import { INSTRUMENTS, instrumentById } from '../../core/instruments';
 import { BOOK_TWO_SONGS, SONGS } from '../../core/songs';
 import { startWalkTune } from '../../core/walk';
@@ -966,5 +966,19 @@ describe('the flute is played at the lips', () => {
     const across = Math.hypot(foot.x - mouthpiece.x, foot.z - mouthpiece.z);
     expect(across).toBeGreaterThan(0.3);
     bard.dispose();
+  });
+});
+
+describe('the back of him, which is what a player sees', () => {
+  it('turns every piece of the cloak, collar included, away from his body', () => {
+    // The collar was wound inward and glowed at sunset (run 489). The second
+    // half of the mesh is `twoSided`'s copy, which keeps the first's normals.
+    const geometry = cloakGeometry();
+    const at = geometry.attributes.position as BufferAttribute;
+    const normal = geometry.attributes.normal as BufferAttribute;
+    for (let v = 0; v < at.count; v++) {
+      const outward = at.getX(v) * normal.getX(v) + at.getZ(v) * normal.getZ(v);
+      expect(outward, `vertex ${v} at y ${at.getY(v).toFixed(3)}`).toBeGreaterThan(0);
+    }
   });
 });

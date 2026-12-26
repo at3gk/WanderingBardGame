@@ -712,7 +712,7 @@ function bakeFigureAO(geometry: BufferGeometry, seed: number, maxDist = 0.35): B
   return bakeVertexAO(geometry, { maxDist, strength: 0.4, seed });
 }
 
-function cloakGeometry(): BufferGeometry {
+export function cloakGeometry(): BufferGeometry {
   const panels = 11;
   const topRadius = 0.155;
   /**
@@ -812,7 +812,10 @@ function cloakGeometry(): BufferGeometry {
     const c1 = [Math.cos(a1) * topRadius, top, Math.sin(a1) * topRadius];
     const u0 = [Math.cos(a0) * r, collarBase + rise(a0), Math.sin(a0) * r];
     const u1 = [Math.cos(a1) * r, collarBase + rise(a1), Math.sin(a1) * r];
-    verts.push(...c0, ...u1, ...u0, ...c0, ...c1, ...u1);
+    // The other way round from the skirt, because this one goes up from the
+    // seam. Wound like the skirt its normals faced his neck, so at sunset the
+    // back of it was lit by the sun in front of him (run 489).
+    verts.push(...c0, ...u0, ...u1, ...c0, ...u1, ...c1);
   }
 
   const geometry = new BufferGeometry();
@@ -2081,8 +2084,10 @@ export class Bard {
     // is what the critique saw. Hair belongs *behind* a face: this is inside
     // the head on every side but the back, where it still stands two
     // centimetres proud and does the job it was added for.
-    const hair = new Mesh(boxPart(0.228, 0.095, 0.222, 1.0), underBrim(colors.hair, 0.4, 'fur'));
-    hair.position.set(0, HEAD_Y + 0.165, -0.02);
+    // Its back is level with the nape's (run 489). The nape stood proud of it
+    // by two centimetres, and that ledge caught the sun as a pale dashed line.
+    const hair = new Mesh(boxPart(0.228, 0.095, 0.244, 1.0), underBrim(colors.hair, 0.4, 'fur'));
+    hair.position.set(0, HEAD_Y + 0.165, -0.031);
     hair.castShadow = false;
     // The nape reaches down to the collar. It is the surface the player
     // actually looks at for most of the game — the back of a head under a

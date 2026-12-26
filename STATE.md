@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **488**. Next review: run **494**.
+Run counter: **489**. Next review: run **494**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2005 tests; 1.03 MB of JS.
+- Live on the web. 2006 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only run on emulators so far.
 
 ## Next
 
-M59. Lately: learning, art.
+M54. Not art (twice now).
 
 ## Needs human playtest
 
@@ -40,8 +40,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
 - Tag shaders `/* glsl */`: the build strips their comments.
-- The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are. The big world
-  shader is the cost: 350 ms a program in the lab.
+- The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water (run 484) is its mirror and nothing else. `aFilm` says where a puddle runs out; every water mesh needs it.
 - Anything that moves must live under `actors`, or its shadow updates only
@@ -77,8 +76,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
-  Calling `pose` switches waiting off. A tool that taps by its own clock must
-  tap late, or call `stage.wait.cancel()`.
+  Calling `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. Run `staff-return.mjs`.
 - Blooms run on `SongNotes.fxMs`.
@@ -202,7 +200,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The app**
 - Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, redraw the
-  store pictures (`store-shots.mjs`, a set at a time).
+  store pictures (`store-shots.mjs`, a set at a time; `ipad` 15 min).
 - Two builds: `npm run build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker). `IS_APP` tells them apart.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). Neither is required, so open app
@@ -226,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 488** (2026-12-26, area: art and sound). **Far trees sink into the hill**
-(M58): they glowed all day.
+**Run 489** (2026-12-26, area: art and sound). **No lit patch on his neck** (M59): his
+collar was wound inside out. The pale dashes on his hair went too.
