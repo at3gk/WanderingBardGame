@@ -17,7 +17,7 @@
  */
 import { Box3, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { Bard, HANDS_HOLD_SEC, INSTRUMENT_SHAPES, SITTING_SEAT_HEIGHT_M, cloakGeometry, instrumentGeometry, instrumentShape } from './Bard';
+import { Bard, HANDS_HOLD_SEC, INSTRUMENT_SHAPES, SITTING_SEAT_HEIGHT_M, cloakGeometry, hairGeometry, instrumentGeometry, instrumentShape } from './Bard';
 import { INSTRUMENTS, instrumentById } from '../../core/instruments';
 import { BOOK_TWO_SONGS, SONGS } from '../../core/songs';
 import { startWalkTune } from '../../core/walk';
@@ -980,5 +980,29 @@ describe('the back of him, which is what a player sees', () => {
       const outward = at.getX(v) * normal.getX(v) + at.getZ(v) * normal.getZ(v);
       expect(outward, `vertex ${v} at y ${at.getY(v).toFixed(3)}`).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('his hair (run 492)', () => {
+  const geometry = hairGeometry();
+  const at = geometry.attributes.position as BufferAttribute;
+  const normal = geometry.attributes.normal as BufferAttribute;
+
+  it('shows its outside, all the way round', () => {
+    for (let v = 0; v < at.count; v++) {
+      // The two edges by the ears face forward; everything else faces out.
+      const outward = at.getX(v) * normal.getX(v) + at.getZ(v) * normal.getZ(v);
+      expect(outward > 0 || normal.getZ(v) > 0.9, `vertex ${v}`).toBe(true);
+    }
+  });
+
+  it('stops at the ear, and covers the back corners of his head', () => {
+    let corner = 0;
+    for (let v = 0; v < at.count; v++) {
+      expect(at.getZ(v)).toBeLessThan(0.02);
+      // How far the shell reaches toward the head's own back corner.
+      corner = Math.max(corner, (at.getX(v) * 0.125 - at.getZ(v) * 0.1125) / Math.hypot(0.125, 0.1125));
+    }
+    expect(corner).toBeGreaterThan(Math.hypot(0.125, 0.1125));
   });
 });

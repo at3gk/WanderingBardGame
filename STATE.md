@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **491**. Next review: run **494**.
+Run counter: **492**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2011 tests; 1.03 MB of JS.
+- Live on the web. 2013 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only run on emulators so far.
 
 ## Next
 
-The first-time review, early (before 494): only M12 is left, and it waits for a phone.
+M64, the forest. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -223,5 +223,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 491** (2026-12-26, area: first minutes). **No slab in the opening sky** (M61): on 7 days of 12 the
-frame cut off a big tree. Trees near the start now shrink to fit.
+**Run 492** (2026-12-26, area: art and sound). **The bard has hair** (M63), and the first-time review:
+weakest were his head from behind (a dark plank), a forest with few trees, and small dim animals (M64, M65).

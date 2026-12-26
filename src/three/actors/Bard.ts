@@ -137,7 +137,7 @@ export const DEFAULT_BARD_COLORS: BardColors = {
   // Not near-black. Under a hat brim that casts a real shadow, a very dark
   // hair colour crushes to a flat black rectangle and the back of the head
   // reads as a hole cut through the character.
-  hair: 0x6b4632,
+  hair: 0x9a6238,
 };
 
 /**
@@ -855,6 +855,62 @@ export function twoSided(geometry: BufferGeometry): BufferGeometry {
     }
     geometry.setAttribute(name, new BufferAttribute(both, itemSize, normalized));
   }
+  return geometry;
+}
+
+/**
+ * The bard's hair, about the foot of his head: locks from one ear round the
+ * back to the other, folded like the cloak, with an uneven hem that
+ * kicks out over the collar: tucked inside it, the hem is never seen.
+ *
+ * It stops at the ear. Hair that stood proud of the cheek any further forward
+ * was a dark slab across his face from the side, at the fire. An inner wall
+ * stands behind the hem, or bare neck shows between the tips as pale teeth.
+ */
+export function hairGeometry(): BufferGeometry {
+  const LOCKS = 6;
+  const steps = LOCKS * 2;
+  type P = [number, number, number];
+  // A rounded square, not a circle: it has to clear the corners of a box head.
+  const at = (i: number, grow: number, y: number, back = 0): P => {
+    const a = (i / steps) * Math.PI;
+    const c = Math.cos(a);
+    return [
+      Math.sign(c) * Math.abs(c) ** 0.6 * 0.139 * grow,
+      y,
+      0.012 - Math.sin(a) ** 0.6 * (0.158 * grow + back),
+    ];
+  };
+  // Odd steps are the ridge of a lock and its tip; even ones the fold between.
+  const tips = [-0.005, -0.03, -0.012, -0.036, -0.01, -0.022];
+  const ridge = (i: number) => i % 2 === 1;
+  const top = (i: number) => at(i, ridge(i) ? 0.99 : 0.96, 0.25);
+  const mid = (i: number) => at(i, ridge(i) ? 1.16 : 1.02, 0.11, 0.015);
+  const hem = (i: number) => at(i, ridge(i) ? 1.32 : 1.18, ridge(i) ? tips[(i - 1) / 2] : 0.035, 0.05);
+  const innerTop = (i: number) => at(i, 0.93, 0.05);
+  const innerFoot = (i: number) => at(i, 0.92, -0.03);
+  const verts: number[] = [];
+  const quad = (a: P, b: P, c: P, d: P) => verts.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let i = 0; i < steps; i++) {
+    quad(mid(i), mid(i + 1), top(i + 1), top(i));
+    quad(hem(i), hem(i + 1), mid(i + 1), mid(i));
+    quad(innerFoot(i), innerFoot(i + 1), innerTop(i + 1), innerTop(i));
+  }
+  // The edge beside each ear, as thick as the hair is.
+  for (const i of [0, steps]) {
+    const inward = (p: P): P => [p[0] * 0.8, p[1], p[2]];
+    const [h, m, t] = [hem(i), mid(i), top(i)];
+    if (i === 0) {
+      quad(inward(h), h, m, inward(m));
+      quad(inward(m), m, t, inward(t));
+    } else {
+      quad(h, inward(h), inward(m), m);
+      quad(m, inward(m), inward(t), t);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(verts), 3));
+  geometry.computeVertexNormals();
   return geometry;
 }
 
@@ -2067,38 +2123,13 @@ export class Bard {
     mouth.rotation.z = -0.04;
     mouth.castShadow = false;
     mouth.name = 'bard-mouth';
-    // Hair sits low at the back so it shows under the brim; without it the
-    // gap between hat and collar reads as a bare tan column, which from
-    // behind — the angle the walking camera holds — is most of what you see
-    // of the head.
-    //
-    // Raised two centimetres so its front edge is a hairline above the eyes
-    // rather than a fringe across them.
-    //
-    // Narrower than the head, and that is the whole of the second fix. At
-    // 0.255 by 0.235 it was *wider* than the skull it sits on — the head has
-    // tapered to 0.241 by 0.217 at that height — so seven millimetres of
-    // dark hair stood proud of the cheek on both sides. Square to the lens
-    // that is invisible; at the near-profile the campfire camera holds it is
-    // a hard horizontal slab cutting across the face at brow height, which
-    // is what the critique saw. Hair belongs *behind* a face: this is inside
-    // the head on every side but the back, where it still stands two
-    // centimetres proud and does the job it was added for.
-    // Its back is level with the nape's (run 489). The nape stood proud of it
-    // by two centimetres, and that ledge caught the sun as a pale dashed line.
-    const hair = new Mesh(boxPart(0.228, 0.095, 0.244, 1.0), underBrim(colors.hair, 0.4, 'fur'));
-    hair.position.set(0, HEAD_Y + 0.165, -0.031);
+    // One head of hair (run 492). It was two flat boxes, and from behind, where
+    // the walk's camera stands, his head was a dark plank with bare skin round
+    // both sides. The fold of each lock now takes the light its own way.
+    const hair = new Mesh(hairGeometry(), underBrim(colors.hair, 0.6, 'fur'));
+    hair.name = 'bard-hair';
+    hair.position.y = HEAD_Y;
     hair.castShadow = false;
-    // The nape reaches down to the collar. It is the surface the player
-    // actually looks at for most of the game — the back of a head under a
-    // hat — so it gets the height to fill the gap and a rim term to give the
-    // shape an edge in the shade.
-    // Kept inside the head's width for the same reason the hair is: at 0.235
-    // widening to 1.04 it cleared the skull by three millimetres at its top,
-    // which from the side is a second dark edge running down past the ear.
-    const nape = new Mesh(boxPart(0.222, 0.235, 0.078, 1.02, 1.1), underBrim(colors.hair, 0.6, 'fur'));
-    nape.position.set(0, HEAD_Y - 0.03, -0.108);
-    nape.castShadow = false;
     const hatMaterial = this.track(
       createPainterlyMaterial(globals, {
         color: colors.hat,
@@ -2134,7 +2165,7 @@ export class Bard {
     band.position.copy(hat.position);
     band.rotation.copy(hat.rotation);
     band.castShadow = false;
-    this.headPivot.add(head, nose, ...eyes, mouth, hair, nape, hat, band);
+    this.headPivot.add(head, nose, ...eyes, mouth, hair, hat, band);
     this.torso.add(this.headPivot);
 
     // --- instrument ----------------------------------------------------
