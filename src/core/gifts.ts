@@ -15,7 +15,7 @@ export type GiftPicture =
   | 'bread' | 'coin' | 'string' | 'signpost' | 'pear' | 'letter' | 'buckle' | 'candle' | 'bun'
   | 'paperBird' | 'charcoal' | 'peg' | 'apple' | 'badge' | 'feather' | 'greyFeather' | 'blueFeather'
   | 'snail' | 'greyFur' | 'redFur' | 'brownFur' | 'pinecone' | 'scale' | 'stick' | 'wingCase'
-  | 'stone' | 'fluff' | 'raindrop' | 'leaf' | 'frost' | 'coat' | 'bell' | 'star' | 'moon' | 'green' | 'mitten';
+  | 'stone' | 'fluff' | 'raindrop' | 'leaf' | 'frost' | 'coat' | 'star' | 'green' | 'mitten';
 
 export interface GiftShown {
   readonly picture: GiftPicture;
@@ -57,9 +57,7 @@ const SHOWN: Readonly<Record<string, GiftShown>> = {
   'a leaf pressed flat into your songbook by the weather': { picture: 'leaf', name: 'a pressed leaf' },
   'frost-lace peeled off the songbook in one piece': { picture: 'frost', name: 'frost-lace' },
   'a coat damp to the knee and nowhere else': { picture: 'coat', name: 'a damp coat' },
-  "the bells' tune, slightly wrong, stuck in your head": { picture: 'bell', name: "the bells' tune" },
   'a wish you are keeping to yourself': { picture: 'star', name: 'a wish' },
-  'a quiet you can still hear the next morning': { picture: 'moon', name: 'a quiet' },
   'a green you will not find in any paint': { picture: 'green', name: 'a green' },
   'cold fingertips and nobody who will believe you': { picture: 'mitten', name: 'cold fingertips' },
 };

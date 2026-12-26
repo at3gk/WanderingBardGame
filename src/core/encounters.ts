@@ -68,22 +68,23 @@ export const VARIANT_COUNT = 4;
  *
  * That distinction is the whole story and it is easy to get wrong. These are
  * not the odds of drawing a tier — the odds of a tier are its weight times
- * how many of its entries survived the biome and window filters. The table
- * runs ten commons to four wondrous, and filtering usually trims the wondrous
- * side harder (three of the four are windowed), so the realised share of
- * wondrous is far below 2/145. Measured over the current table it is about
- * one encounter in a hundred and sixty, not one in twenty-five.
+ * how many of its entries survived the biome and window filters, which trim
+ * the wondrous side hardest (three of its four are windowed).
+ *
+ * Uncommon and rare went up in run 498 (from 34 and 9): four meetings that
+ * showed nothing were cut, all from those two tiers, and the commons had
+ * filled the gap.
  *
  * That is a deliberate record of what the numbers *do*, because an earlier
  * version of this comment claimed one in twenty-five and nothing tested it.
- * If one in a hundred and sixty turns out to be too thin in playtest, the
+ * If the wondrous share turns out to be too thin in playtest, the
  * lever is these weights, and `encounters.test.ts` pins the realised shares
  * so a retune has to be an intentional edit rather than a drift.
  */
 export const RARITY_WEIGHT: Record<Rarity, number> = {
   common: 100,
-  uncommon: 34,
-  rare: 9,
+  uncommon: 46,
+  rare: 15,
   wondrous: 2,
 };
 
@@ -212,15 +213,6 @@ export const ENCOUNTERS: EncounterDef[] = [
     biomes: ['forest'],
   },
   {
-    id: 'canopy-rain',
-    kind: 'weather',
-    rarity: 'uncommon',
-    name: 'Rain Above, Dry Below',
-    line: 'The rain finds the canopy and not you. The whole wood keeps a steady brushed rhythm.',
-    said: 'The rain finds the treetops, and not you.',
-    biomes: ['forest'],
-  },
-  {
     id: 'answering-owl',
     kind: 'creature',
     rarity: 'rare',
@@ -280,15 +272,6 @@ export const ENCOUNTERS: EncounterDef[] = [
     biomes: ['riverside'],
   },
   {
-    id: 'following-otter',
-    kind: 'creature',
-    rarity: 'uncommon',
-    name: 'The Otter Who Follows',
-    line: 'An otter keeps pace under the surface for a hundred yards, then remembers something else.',
-    said: 'An otter keeps pace under the water for a while.',
-    biomes: ['riverside'],
-  },
-  {
     id: 'barge-family',
     kind: 'traveller',
     rarity: 'rare',
@@ -340,15 +323,6 @@ export const ENCOUNTERS: EncounterDef[] = [
     biomes: [ANY_BIOME],
   },
   {
-    id: 'far-bells',
-    kind: 'weather',
-    rarity: 'uncommon',
-    name: 'Bells, Far Off',
-    line: 'Bells from a village you cannot see, three fields away, and not quite in your key.',
-    said: 'Bells, three fields away, and not quite in your key.',
-    biomes: [ANY_BIOME],
-  },
-  {
     id: 'first-star',
     kind: 'weather',
     rarity: 'uncommon',
@@ -369,15 +343,6 @@ export const ENCOUNTERS: EncounterDef[] = [
     name: 'Three Pilgrims',
     line: 'Three pilgrims walking in step, too tired to talk, glad of somebody else making the noise.',
     said: 'Three tired pilgrims, glad of somebody else making the noise.',
-    biomes: [ANY_BIOME],
-  },
-  {
-    id: 'still-hour',
-    kind: 'weather',
-    rarity: 'rare',
-    name: 'The Still Hour',
-    line: 'The wind stops altogether. For a few minutes the road holds whatever sound you put into it.',
-    said: 'The wind stops. The road holds every sound you make.',
     biomes: [ANY_BIOME],
   },
   {
@@ -496,9 +461,7 @@ export const GIFTS: Record<EncounterKind, readonly string[]> = {
     'a leaf pressed flat into your songbook by the weather',
     'frost-lace peeled off the songbook in one piece',
     'a coat damp to the knee and nowhere else',
-    'the bells\' tune, slightly wrong, stuck in your head',
     'a wish you are keeping to yourself',
-    'a quiet you can still hear the next morning',
     'a green you will not find in any paint',
     'cold fingertips and nobody who will believe you',
   ],
@@ -535,17 +498,13 @@ export const ENCOUNTER_GIFTS: Readonly<Record<string, readonly string[]>> = {
   'answering-owl': ['a feather laid on your bag, apparently on purpose', 'a pinecone opened by a fire long ago'],
   nightingale: ['a feather laid on your bag, apparently on purpose', 'a snail shell, empty and clean'],
   'standing-heron': ['a grey feather lifted off the shallows', 'a fish scale the size of a thumbnail'],
-  'following-otter': ['a fish scale the size of a thumbnail', 'a snail shell, empty and clean'],
   kingfisher: ['a blue feather no longer than a fingernail', 'a fish scale the size of a thumbnail'],
   'hares-meeting': ['a tuft of brown fur from the flattened grass'],
   // weather
-  'canopy-rain': ['the smell of rain kept in your coat for a day', 'a leaf pressed flat into your songbook by the weather'],
-  'sun-shower': ['a stone the rain washed clean', 'the smell of rain kept in your coat for a day'],
+  'sun-shower': ['a stone the rain washed clean', 'the smell of rain kept in your coat for a day', 'a leaf pressed flat into your songbook by the weather'],
   'seed-fluff': ['seed-fluff still in your hatband come morning'],
   'knee-mist': ['a coat damp to the knee and nowhere else'],
-  'far-bells': ['the bells\' tune, slightly wrong, stuck in your head'],
   'first-star': ['a wish you are keeping to yourself'],
-  'still-hour': ['a quiet you can still hear the next morning'],
   'moon-ring': ['frost-lace peeled off the songbook in one piece'],
   'green-light': ['a green you will not find in any paint'],
   'unseasonal-snow': ['cold fingertips and nobody who will believe you'],
@@ -689,8 +648,7 @@ export interface RollOptions {
   /** Restrict to one kind. The campfire scene asks for weather; a village square asks for travellers. */
   kind?: EncounterKind;
   /**
-   * The first meeting of a journey (M34, run 465): somebody has to be standing
-   * there. The shared day's own roll is kept whenever it `keepsCompany`, and is
+   * Somebody has to be standing there (M34, run 465; `wantsCompany` says when). The shared day's own roll is kept whenever it `keepsCompany`, and is
    * drawn again from those that do when it does not.
    */
   company?: boolean;
@@ -773,20 +731,19 @@ export function rollEncounter(
     return weight;
   };
   let def = weightedPick(rand, candidates, weightOf);
-  if (opts.company && !keepsCompany(def)) {
+  const company = opts.company ? candidates.filter(keepsCompany) : [];
+  const wanted = company.length > 0 ? company : candidates;
+  if (!wanted.includes(def)) {
     // On a stream of its own, so everything drawn after this is undisturbed.
-    const company = candidates.filter(keepsCompany);
-    if (company.length > 0) {
-      def = weightedPick(mulberry32(subSeed(seed, 'encounter/company')), company, weightOf);
-    }
+    def = weightedPick(mulberry32(subSeed(seed, 'encounter/company')), wanted, weightOf);
   }
   if (lately.includes(def.id)) {
     // Its own stream too, for the same reason.
-    const fresh = candidates.filter((d) => !lately.includes(d.id));
+    const fresh = wanted.filter((d) => !lately.includes(d.id));
     def =
       fresh.length > 0
         ? weightedPick(mulberry32(subSeed(seed, 'encounter/fresh')), fresh, weightOf)
-        : candidates.reduce((a, b) => (lately.lastIndexOf(b.id) < lately.lastIndexOf(a.id) ? b : a));
+        : wanted.reduce((a, b) => (lately.lastIndexOf(b.id) < lately.lastIndexOf(a.id) ? b : a));
   }
 
   const variant = randInt(rand, 0, VARIANT_COUNT - 1);
@@ -1147,8 +1104,7 @@ function tailDraw(rand: Rand): number {
  *   so far, `CREATURE_FIGURES`), and deliberately nothing where one does
  *   not — an unstaged line is honest, a mis-staged one is a
  *   contradiction. Since run 403 every creature line is decided: stood
- *   here, lifted as air (`CREATURE_AIR`), or recorded as unshown with why
- *   (`CREATURE_UNSHOWN`); `CREATURE_PENDING` lists any that are not;
+ *   here or lifted as air (`CREATURE_AIR`); `CREATURE_PENDING` lists any that are not;
  * - weather stands nothing: the sky is not a figure.
  *
  * Pure, so the routing is pinned by test rather than by screenshot.
@@ -1194,6 +1150,31 @@ export function keepsCompany(def: EncounterDef): boolean {
   return meetingFigureFor(def) !== null;
 }
 
+/** After a meeting that was only weather or lights, this many are with somebody. */
+export const COMPANY_AFTER_WEATHER = 4;
+
+/**
+ * Whether the next meeting has to be with somebody (M71, run 498): the first of
+ * a journey, and the few after the sky was all there was. Four meetings in ten
+ * were weather until then, sometimes two in a row: the bard stopped, words came
+ * up, and nobody was there. An id that is no longer in the table was cut
+ * because it showed nothing, so it counts as nobody.
+ *
+ * `met` is the ids met lately, the newest last; `count` includes this meeting.
+ */
+export function wantsCompany(met: readonly string[], count: number): boolean {
+  if (count <= 1) return true;
+  return met.slice(-COMPANY_AFTER_WEATHER).some((id) => {
+    const def = ENCOUNTERS.find((d) => d.id === id);
+    return !def || !keepsCompany(def);
+  });
+}
+
+/** Whether a meeting puts anything at all in the picture: somebody, something in the air, or something in the sky. */
+export function isSeen(def: EncounterDef): boolean {
+  return keepsCompany(def) || Object.keys(meetingAir(def)).length > 0 || meetingSky(def) !== null;
+}
+
 /**
  * The ambient fields RoadStage keeps (see its `buildFields`). Named here so
  * a meeting can ask for air without core reaching into three.
@@ -1227,12 +1208,6 @@ const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
   'seed-fluff': { fluff: 1, tide: 1 },
   'knee-mist': { mist: 1 },
   'sun-shower': { rain: 1 },
-  // "The rain finds the canopy and not you": the road under the trees is
-  // dry, so rain falling on the bard would contradict the line. Looked at
-  // (task 309), needs nothing drawn; what it names is a sound.
-  'canopy-rain': {},
-  // A sound three fields away: looked at (task 309), nothing to draw.
-  'far-bells': {},
   // The three sky lines (task 311, run 394, looked at by posing the last
   // encounter stop at dayFractions 0.70-0.95, phone portrait and landscape).
   // Windows match `journey.dayFraction`, which on a day leg runs 0.22-0.9,
@@ -1245,8 +1220,6 @@ const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
   // a field, not one star arriving. Drawn in the sky, not the air (task 313):
   // see `meetingSky`. The window now opens at 0.78.
   'first-star': {},
-  // An absence (the wind stops): looked at (task 309), nothing to draw.
-  'still-hour': {},
   // "A ring stands around the moon": no moon is drawn at any hour, so the
   // meeting draws its own, with its halo, in the sky (task 314, see
   // `meetingSky`). The window now opens at 0.85.
@@ -1300,30 +1273,14 @@ const CREATURE_AIR: Record<string, Partial<Record<AirField, number>>> = {
 };
 
 /**
- * Creature lines looked at and left with nothing stood or lifted, each with
- * why (the creatures' answer to the sounds in `MEETING_AIR`).
- */
-const CREATURE_UNSHOWN: Record<string, string> = {
-  // "Keeps pace under the surface": the line is a wake, not a figure. Looked
-  // at (task 319) in the nobody-stood meeting shot on both phones over four
-  // days' riverside stops: the river runs 21-32 m off on a per-road side, so
-  // on half the roads it is behind the camera, and on the other half it is a
-  // pale strip a few pixels tall near the horizon. A wake of 1 m chevrons on
-  // that is sub-pixel; turning the shot to the water would be a new framing
-  // for one line. Nothing drawn: the line carries it.
-  'following-otter': 'the river is behind the shot or a few pixels tall in it',
-};
-
-/**
- * Creature lines with no figure, no air and no recorded reason yet: the
- * meetings that still stand nothing without having been decided.
+ * Creature lines with neither a figure nor air: words over an empty road. The
+ * otter was one until run 498 (the river is behind the shot), and was cut for it.
  */
 export const CREATURE_PENDING: readonly string[] = ENCOUNTERS.filter(
   (d) =>
     d.kind === 'creature' &&
     !CREATURE_FIGURES[d.id] &&
-    !CREATURE_AIR[d.id] &&
-    !CREATURE_UNSHOWN[d.id],
+    !CREATURE_AIR[d.id],
 ).map((d) => d.id);
 
 export function meetingAir(def: EncounterDef): Partial<Record<AirField, number>> {

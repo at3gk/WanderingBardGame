@@ -47,6 +47,7 @@ fully offline. The web version is the demo and the test build.
   family added.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week.
 - They keep meeting somebody else: nobody they have just met comes again for eight meetings.
+  A meeting is with a person or an animal at least eight times in ten (run 498).
 
 ### How it really teaches
 
@@ -706,6 +707,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-26 (run 498) — **a meeting is with somebody.** Four meetings in ten were weather: the bard stopped, words came up and nobody
+  was there, sometimes twice running. CUT: the four that put nothing at all in the picture (far bells, the still hour, rain in the
+  treetops, the otter under the water), with the two gifts only they gave. After a meeting of weather or lights the next four are with somebody, so
+  weather is 17 in 100 and a change. The uncommon and rare weights went up to keep their old share. Rejected: standing a passer-by in the
+  rain, whom the words would not mention.
 
 - 2026-12-26 (run 497) — **the first week, played.** Days 1 to 3 of two weeks, one save each, on the old build: a steady player had four of
   the six instruments by the second fire (two at that one fire) and a fifth at the third, then nothing to find for the rest of the way.

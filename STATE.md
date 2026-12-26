@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **497**. Next review: run **502**.
+Run counter: **498**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2019 tests; 1.03 MB of JS.
+- Live on the web. 2021 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M71, fewer meetings with nobody there. M12 needs a phone.
+M72, the morning after a new instrument. M12 needs a phone.
 
 ## Needs human playtest
 
@@ -114,8 +114,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A meeting (run 441) is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
-- The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
-  is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
+- The first meeting of a journey, and the four after one of weather, are somebody seen (`wantsCompany`,
+  run 498): the shared roll if it is, else drawn again. A new meeting must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - A long animal stands side-on, face to the bard (`GLANCE`).
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
@@ -224,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 497** (2026-12-26, area: reasons to return). **The first week, played** (M70): one instrument at a
-time to fire 10, nobody met twice in a week, new words after a busk.
+**Run 498** (2026-12-26, area: first minutes). **A meeting is with somebody** (M71): four that showed nothing
+cut, weather now 17 in 100, never twice in five.

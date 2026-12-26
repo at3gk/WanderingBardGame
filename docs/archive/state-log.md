@@ -1,4 +1,4 @@
-# STATE log, runs 1-496 (archive)
+# STATE log, runs 1-497 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 497** (2026-12-26, area: reasons to return). **The first week, played** (M70): one instrument at a
+time to fire 10, nobody met twice in a week, new words after a busk.
 
 **Run 496** (2026-12-26, area: art and sound). **You can see what he plays** (M69): drum, harp, gurdy, bells
 held out beside him. The drum is round now.
