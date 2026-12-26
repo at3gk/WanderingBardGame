@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 494) — **an animal you can see at sundown.** The deer and the dog were met head-on: a brown box on two
+  legs, no eyes, the deer's muzzle a dark patch. They now stand side-on with the head turned to the bard, look ahead as
+  they leave, and have eyes, a nose and a pale chest. At dusk 37% of the deer stands clear of the grass, from 6%. By day a
+  lighter coat is nearer the grass in lightness, and colour and the face carry it. The dog is grey, because the words say so. The heron and cat are lighter. CUT: the brown
+  dog. Rejected: more light on animals, which would make them glow beside the people.
+
 - 2026-12-26 (run 493) — **a forest you walk through.** An upright phone sees ten degrees either side, and the forest's
   trees were spread like a field's, most of them past forty metres: a meadow with pines on the horizon. The same trees now
   crowd the lane, and stand back at stops so nobody is hidden. A view keeps the road ahead of it clear of trees. CUT: trees

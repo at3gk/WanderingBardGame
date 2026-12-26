@@ -360,12 +360,12 @@ export class Heron implements StagedCreature {
     this.phase = (seed % 79) * 0.67;
     this.group.name = 'heron';
     const solid = solidFactory(globals, this.materials);
-    const grey = solid(0x4a5e74, 0.42);
-    const wing = solid(0x2c3846, 0.36);
-    const pale = solid(0xc4ccd4, 0.5, 0.68);
+    const grey = solid(0x8298ae, 0.42);
+    const wing = solid(0x566b82, 0.36);
+    const pale = solid(0xd6dde3, 0.5, 0.68);
     const dark = solid(0x22201e, 0.15, 0.4);
     const bill = solid(0xc89a3a, 0.3, 0.5, 'varnish');
-    const leg = solid(0x24282a, 0.18, 0.4);
+    const leg = solid(0x7a7458, 0.3, 0.6);
     const add = adder(this.body);
     // Blue-grey and near-black legs on purpose (run 401): a first pass in
     // neutral grey with brown legs came out pink at dusk, and a pink bird

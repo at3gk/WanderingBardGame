@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **493**. Next review: run **502**.
+Run counter: **494**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2016 tests; 1.03 MB of JS.
+- Live on the web. 2018 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only on emulators so far.
 
 ## Next
 
-M65, animals at sundown (not another art run). M12 waits for a phone.
+M67, a face behind the bard on a tablet. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -61,7 +61,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Portrait is a different shot. A mood without its own `tall` entry in `CameraRig.ts`
   has its `side` halved, which has broken three shots.
 - Camera changed: `note-lead.mjs`, `busk-frame.mjs`.
-- The walk and the busk aim low (`WITH_STAFF_AIM_M`), so the bard's hands stand clear of the
+- The walk and busk aim low (`WITH_STAFF_AIM_M`), so his hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - A note's position is the timing cue: never nudge one near the barline.
 - The staff's paper is nearly solid. After a change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
@@ -116,7 +116,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
   is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
-- Animals share `creatureParts.ts`.
+- Animals share `creatureParts.ts`. A long one stands side-on, face to the bard (`GLANCE`).
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs` and look.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it or the light run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
@@ -223,5 +223,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 493** (2026-12-26, area: art and sound, twice now). **A forest you walk through** (M64) **and a clear view** (M66): the
-same trees, now at the roadside; the frame costs the same.
+**Run 494** (2026-12-26, area: first minutes). **An animal you can see at sundown** (M65): deer and
+dog side-on, with faces; the dog is grey, as told.

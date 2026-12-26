@@ -4,7 +4,8 @@
 // at VIEWPORT (default 360x740), and fails if anybody stood is out of the
 // frame, or if a face cannot be read: cheek against eyes under MIN_FACE (1.6,
 // WCAG's ratio), or a cheek darker than MIN_CHEEK, or an animal is
-// too small to know: under MIN_TALL (60 CSS px, at 360x740). HOURS=0.6,0.95 sets the hours,
+// too small to know: under MIN_TALL (60 CSS px, at 360x740), or lost against the
+// ground: under MIN_CLEAR of its pixels (0.05) at 1.5 to 1 in light. HOURS=0.6,0.95 sets the hours,
 // else the middle of the meeting's own. SHOTS=dir writes met-<id>[-<hour>].png.
 // About 40 s an hour for everybody. Needs `vite preview` on 4173.
 import { build } from "esbuild";
@@ -27,6 +28,7 @@ const HOURS = process.env.HOURS?.split(",").map(Number);
 const MIN_FACE = Number(process.env.MIN_FACE ?? 1.6);
 const MIN_CHEEK = Number(process.env.MIN_CHEEK ?? 0.03);
 const MIN_TALL = Number(process.env.MIN_TALL ?? 60);
+const MIN_CLEAR = Number(process.env.MIN_CLEAR ?? 0.05);
 let failed = false;
 
 /** How tall the animal is in the picture, in CSS pixels, with what it sits on. */
@@ -50,6 +52,45 @@ function animalTall() {
     }
   });
   return Math.round((high - low) * app.renderer.domElement.clientHeight);
+}
+
+/**
+ * How much of the animal stands off what is behind it: the share of its pixels
+ * at 1.5 to 1 or better against the same picture without it.
+ */
+function animalStandsOut() {
+  const { app, stage: st } = window.bard;
+  const drift = st.creatureDrift && st.creatures.get(st.creatureDrift.figure);
+  if (!drift) return null;
+  const el = app.renderer.domElement;
+  const read = () => {
+    app.renderFrame(st.scene, st.camera);
+    const c = document.createElement("canvas");
+    [c.width, c.height] = [el.width, el.height];
+    const g = c.getContext("2d");
+    g.drawImage(el, 0, 0);
+    return g.getImageData(0, 0, c.width, c.height).data;
+  };
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lum = (d, i) => 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
+  const met = read();
+  drift.group.visible = false;
+  const empty = read();
+  drift.group.visible = true;
+  // Its own part of the frame only: a shadow map redrawn elsewhere is not the animal.
+  const p = drift.group.position.clone().project(st.camera);
+  const [cx, foot] = [((p.x + 1) / 2) * el.width, ((1 - p.y) / 2) * el.height];
+  let [all, clear] = [0, 0];
+  for (let y = Math.max(0, Math.floor(foot - el.height * 0.25)); y < foot; y++) {
+    for (let x = Math.max(0, Math.floor(cx - el.height * 0.1)); x < Math.min(el.width, cx + el.height * 0.1); x++) {
+      const i = (y * el.width + x) * 4;
+      if (Math.abs(met[i] - empty[i]) + Math.abs(met[i + 1] - empty[i + 1]) + Math.abs(met[i + 2] - empty[i + 2]) < 12) continue;
+      const [a, b] = [lum(met, i) + 0.05, lum(empty, i) + 0.05];
+      all++;
+      if (Math.max(a, b) / Math.min(a, b) >= 1.5) clear++;
+    }
+  }
+  return all ? clear / all : 0;
 }
 
 /** Each face in the frame as drawn: how light its cheek is, and that against its eyes. */
@@ -139,9 +180,10 @@ try {
     const faces = await page.evaluate(readFaces);
     const read = faces.every((f) => f.ratio >= MIN_FACE && f.cheek >= MIN_CHEEK);
     const animal = await page.evaluate(animalTall);
-    const ok = read && (animal === null || animal >= MIN_TALL) && r && at.length > 0 && at.every(([x, y, z]) => z < 1 && x > 0.05 && x < 0.95 && y > 0 && y < 0.8);
+    const clear = await page.evaluate(animalStandsOut);
+    const ok = read && (clear === null || clear >= MIN_CLEAR) && (animal === null || animal >= MIN_TALL) && r && at.length > 0 && at.every(([x, y, z]) => z < 1 && x > 0.05 && x < 0.95 && y > 0 && y < 0.8);
     if (!ok) failed = true;
-    console.log(`${ok ? "ok  " : "FAIL"} ${def.id.padEnd(18)} ${at.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("  ")}  at ${hour.toFixed(2)}  ${faces.map((f) => `cheek ${f.cheek.toFixed(3)} (${f.ratio.toFixed(1)}:1)`).join("  ")}${animal === null ? "" : `${animal} px tall`}`);
+    console.log(`${ok ? "ok  " : "FAIL"} ${def.id.padEnd(18)} ${at.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("  ")}  at ${hour.toFixed(2)}  ${faces.map((f) => `cheek ${f.cheek.toFixed(3)} (${f.ratio.toFixed(1)}:1)`).join("  ")}${animal === null ? "" : `${animal} px tall, ${Math.round(clear * 100)}% clear of the ground`}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/met-${def.id}${HOURS ? `-${hour}` : ""}.png` });
     await page.evaluate(() => window.bard.stage.resume());
     await page.waitForTimeout(150);
