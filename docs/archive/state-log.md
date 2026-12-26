@@ -1,4 +1,4 @@
-# STATE log, runs 1-479 (archive)
+# STATE log, runs 1-480 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 480** (2026-12-26, area: first minutes). **A child who can't read can choose a tune** (M49): a
+drawn picture for each of the 19, and for each instrument in the case.
 
 **Run 479** (2026-12-26, area: store readiness). **The Android check sees the game** (M44):
 93 of 143 looks failed while the emulator drew, none of 84 with the picture held. The game had no fault. Playing found M49, M50.

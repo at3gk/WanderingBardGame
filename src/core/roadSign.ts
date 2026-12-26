@@ -19,8 +19,8 @@ import { rotationPass, songForPass } from './songChoice';
 export interface RoadSign {
   name: string;
   line: string;
-  /** The line is about a tune, so a note can be drawn beside it. */
-  tune: boolean;
+  /** The id of the tune the line is about, so its picture can be drawn beside it. */
+  tune?: string;
   /** The way to the festival, once a fire has been reached and until it is played. */
   fires?: { lit: number; total: number };
 }
@@ -54,18 +54,18 @@ export function countryOf(road: DailyRoad): Country[] {
 
 /**
  * The first tune this road will play that has never been carried right through,
- * by title, or null. Asked of the same rotation the walk uses, so it is kept.
+ * or null. Asked of the same rotation the walk uses, so it is kept.
  */
 export function newTuneOn(
   road: DailyRoad,
   campfires: number,
   choice: string | null,
   walks: Readonly<Record<string, number>>,
-): string | null {
+): { id: string; title: string } | null {
   let from = 0;
   for (const [passed, stop] of road.stops.entries()) {
     const song = songForPass(choice, biomeAt(road, from), rotationPass(campfires, passed));
-    if (!walks[song.id]) return song.title;
+    if (!walks[song.id]) return song;
     from = stop.s;
   }
   return null;
@@ -78,7 +78,7 @@ export function roadSign(
   /** At the start of the road, rather than partway along it. */
   setting: boolean,
 ): RoadSign {
-  const sign: RoadSign = { name: roadName(road.seed), line: KEPT_LINE, tune: false };
+  const sign: RoadSign = { name: roadName(road.seed), line: KEPT_LINE };
   if (journey.festivals === 0 && journey.campfires > 0) {
     sign.fires = { lit: Math.min(FESTIVAL_LEGS, journey.campfires), total: FESTIVAL_LEGS };
   }
@@ -91,8 +91,8 @@ export function roadSign(
     const tune = newTuneOn(road, journey.campfires, journey.songChoice, walks);
     const country = andList(countryOf(road));
     if (tune) {
-      sign.line = `New today: ${tune}`;
-      sign.tune = true;
+      sign.line = `New today: ${tune.title}`;
+      sign.tune = tune.id;
     } else if (country) {
       sign.line = `${country[0].toUpperCase()}${country.slice(1)} today.`;
     }

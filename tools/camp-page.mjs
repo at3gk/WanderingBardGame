@@ -4,7 +4,7 @@
 // instrument found) the last 3 m to the campfire on five screens, and checks:
 //  - the page opens within 5 s of sitting down (wall time, software drawing);
 //  - pictures lead it (run 456): the row of fires, the gift, the instrument
-//    found and tomorrow's lands are all in view, drawn 24 px or taller;
+//    found, the three tunes played and tomorrow's lands are all in view, drawn 24 px or taller;
 //  - the purse is not shown before the first coin, and is after it;
 //  - it covers neither the fire (0.5 m up) nor the seated bard (0.9 m up);
 //  - it stays off the purse and on the screen;
@@ -102,8 +102,8 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
       const o = g.getBoundingClientRect();
       return o.height >= 24 && o.top >= box.top && o.bottom <= box.bottom && o.right <= box.right;
     }).length;
-    const drawn = [seen('svg[viewBox$=" 26"]'), seen('[data-kept] svg, svg[data-tucked]'), seen('[role="img"] svg')];
-    if (drawn[0] !== 1 || drawn[1] < 2 || drawn[2] < 1) bad.push(`pictures missing ${drawn}`);
+    const drawn = [seen('svg[viewBox$=" 26"]'), seen('[data-kept] svg, svg[data-tucked]'), seen('[role="img"] svg'), seen('[data-tunes] svg')];
+    if (drawn[0] !== 1 || drawn[1] < 2 || drawn[2] < 1 || drawn[3] !== 3) bad.push(`pictures missing ${drawn}`);
     if (getComputedStyle(s.hud.coinsBox).opacity === '0') bad.push('no purse');
     const offer = s.hud.campOffer.getBoundingClientRect();
     for (const b of [door, offer]) {

@@ -10,7 +10,6 @@ import {
   fireOffer,
   UNLOCK_KIND,
   otherBookmarkPage,
-  playedLine,
 } from './campfirePage';
 import { MEMENTO_KIND } from './encounters';
 import { IDLE_JOURNAL_KIND } from './idle';
@@ -297,13 +296,20 @@ describe('otherBookmarkPage', () => {
 });
 
 describe('campfirePage — the evening in three things (run 431)', () => {
+  const named = (...titles: string[]) => titles.map((title) => ({ id: title.toLowerCase(), title }));
+
   it('names what was played', () => {
-    const page = campfirePage(atFire(1), undefined, 'Larchwind Road', ['A', 'B']);
+    const page = campfirePage(atFire(1), undefined, 'Larchwind Road', named('A', 'B'));
     expect(page.played).toBe('You played A and B.');
+    expect(page.tunes).toEqual(['a', 'b']);
     // Something was played, so the day was not "a quiet road".
     expect(page.moments).toEqual([]);
-    expect(playedLine(['A', 'B', 'C', 'D'])).toBe('You played A, C and D.');
-    expect(playedLine([])).toBeUndefined();
+    // The pictures are of the tunes the line names, and no others.
+    const long = campfirePage(atFire(1), undefined, null, named('A', 'B', 'C', 'D'));
+    expect(long.played).toBe('You played A, C and D.');
+    expect(long.tunes).toEqual(['a', 'c', 'd']);
+    expect(campfirePage(atFire(1)).played).toBeUndefined();
+    expect(campfirePage(atFire(1)).tunes).toBeUndefined();
   });
 
   it('never drops something found, however much came after it', () => {
@@ -347,7 +353,7 @@ describe('campfirePage — the evening in three things (run 431)', () => {
   });
 
   it('asks nobody to read much: a first fire is under 35 words (M29)', () => {
-    const page = campfirePage(atFire(1), 'line', 'Larchwind Way', ['Mary Had a Little Lamb']);
+    const page = campfirePage(atFire(1), 'line', 'Larchwind Way', named('Mary Had a Little Lamb'));
     const said = [page.title, page.played, page.festival, page.tomorrow?.text, page.rest].join(' ');
     expect(said.split(/\s+/).length).toBeLessThan(35);
   });

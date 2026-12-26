@@ -78,6 +78,7 @@ try {
           box: sign && rect(sign),
           wide: words?.some((n) => n.scrollWidth > sign.clientWidth + 1),
           coins: rect(s.hud.coinsValue),
+          tune: sign?.querySelector('[data-tunes] svg')?.getBoundingClientRect().height ?? 0,
           door: door && { ...rect(door), label: door.textContent },
           hits: s.performance?.hits ?? 0,
           waiting: !!s.wait.beat,
@@ -94,6 +95,7 @@ try {
       check(before.coins.bottom <= before.box.top + 1 || before.coins.left >= before.box.right, 'the purse is clear of it');
       const wants = { mid: /kept your place/, eve: /festival/, fresh: /Tap the note/, two: /New today/, ten: / today\./, family: /New today/ }[name];
       check(wants.test(before.rows[1]), 'it says what is true of this walk');
+      check(/New today/.test(before.rows[1]) ? before.tune >= 30 : before.tune === 0, `a new tune is drawn, and only then (${Math.round(before.tune)} px)`);
       check(!!before.door === (name === 'family' || name === 'fresh'), 'a bookmark is offered only to a family');
       if (before.door) check(before.door.bottom - before.door.top >= 48, 'the bookmark is a thumb tall');
       if (before.door) check(height > width || (before.door.left > width * 0.5 && before.door.right <= width && before.door.top >= before.coins.bottom), 'the bookmark is clear of the note and the purse');

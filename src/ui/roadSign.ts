@@ -1,7 +1,8 @@
 import { type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
-import { bindRowActivation, fireRow, INK, lineGlyph } from './Hud';
+import { bindRowActivation, fireRow, INK } from './Hud';
 import type { HudChrome } from './hudLayout';
+import { tuneScrap } from './tuneMarks';
 
 /** The one thing on the sign that is pressed: whose journey this is. */
 export interface SignDoor {
@@ -49,8 +50,8 @@ export class RoadSignBoard {
     };
     this.name = row({ lineHeight: '1.25', letterSpacing: '0.02em' });
     this.name.textContent = sign.name;
-    const line = row({ display: 'flex', alignItems: 'center', gap: '9px', fontSize: type(17), lineHeight: '1.4' });
-    if (sign.tune) line.appendChild(lineGlyph());
+    const line = row({ display: 'flex', alignItems: 'center', gap: '9px', marginTop: sign.tune ? '4px' : '0', fontSize: type(17), lineHeight: '1.4' });
+    if (sign.tune) line.appendChild(tuneScrap([sign.tune], '2em'));
     line.appendChild(document.createTextNode(sign.line));
     if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total));
     if (door) {

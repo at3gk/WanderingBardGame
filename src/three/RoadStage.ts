@@ -457,7 +457,7 @@ export class RoadStage implements Stage {
   /** The fire's line was taken up tonight, finished or not. It is not offered twice. */
   private lineAnswered = false;
   /** The tune whose opening was found at this fire, for tonight's page. */
-  private lineFoundTitle: string | null = null;
+  private lineFoundIn: { id: string; title: string } | null = null;
   private importDialog: ImportSongDialog | null = null;
 
   private journey: JourneyState;
@@ -2949,10 +2949,8 @@ export class RoadStage implements Stage {
    * journal line on it, the spent offer off it.
    */
   private composeTonightsPage(): CampfirePage {
-    const titles = this.journey.tunes.map((id) => {
-      const song = songForPass(id, '', 0);
-      return song.id === id ? song.title : '';
-    });
+    // An id that no longer has a tune comes back as some other song.
+    const today = this.journey.tunes.map((id) => ({ id, song: songForPass(id, '', 0) })).filter(({ id, song }) => song.id === id);
     const page = campfirePage(
       this.journey,
       fireOffer(
@@ -2960,12 +2958,15 @@ export class RoadStage implements Stage {
         this.journey.songChoice !== null,
       ),
       roadName(this.road.seed),
-      titles.filter((title) => title !== ''),
+      today.map(({ song }) => song),
     );
 
     // In the place of what was played, which has been read by now and which a
     // short screen never drops.
-    if (this.lineFoundTitle) page.played = lineFoundLine(this.lineFoundTitle);
+    if (this.lineFoundIn) {
+      page.played = lineFoundLine(this.lineFoundIn.title);
+      page.tunes = [this.lineFoundIn.id];
+    }
 
     // The night the long way ends, the page is the festival's (task 163,
     // first piece): title, arrival, and an asking that stands for every
@@ -3165,7 +3166,7 @@ export class RoadStage implements Stage {
   private strikeCamp(): void {
     this.closeLine();
     this.lineAnswered = false;
-    this.lineFoundTitle = null;
+    this.lineFoundIn = null;
     this.hud.hidePage();
     // A rehearsal cut short by the day turning over is simply not written:
     // the next fire asks again, which is the kind reading of a closed tab.
@@ -3495,7 +3496,7 @@ export class RoadStage implements Stage {
       },
       onClose: (found) => {
         this.closeLine();
-        if (found) this.lineFoundTitle = tonight.song.title;
+        if (found) this.lineFoundIn = tonight.song;
         this.openTonightsPage();
       },
     });

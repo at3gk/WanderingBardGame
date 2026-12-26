@@ -776,7 +776,7 @@ on a failure. About 60 s.
 
 M15's check of coming back. Seeds real saves (the second day, the tenth, a walk
 left halfway, the festival's day, a family with two bookmarks, a fresh second
-one) and checks that the sign says something true and new, covers neither the
+one) and checks that the sign says something true and new, draws a new tune, covers neither the
 note nor the purse, and that the first tap plays a note and puts it away. Three
 screens, about a minute each: `VIEWPORT=390x844` and `CASES=two,family` narrow
 it, `SHOTS=<dir>` writes pictures. Exits 1 on a failure.
@@ -918,7 +918,7 @@ Needs `vite preview` on 4173.
 
 Tonight's page on seven screens, with a full day behind it: opens promptly, fits,
 keeps off the fire, the bard, the purse and the buttons, ignores a stray early tap, and its
-button is in the thumb's reach and walks on (run 431). Its pictures are in view, and
+button is in the thumb's reach and walks on (run 431). Its pictures, the tunes played among them, are in view, and
 an empty purse is not (run 456). Exits 1 on a failure.
 
 ## `fire-line.mjs`

@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **480**. Next first-time-player review: run **484**.
+Run counter: **481**. Next first-time-player review: run **484**.
 
 Older runs: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 1985 tests; about 1.03 MB of JS.
+- Live on the web. 1985 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on an emulator or simulator.
 
 ## Next
 
-Run 481: M50, or M51.
+Run 482: M50.
 
 ## Needs human playtest
 
@@ -224,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 480** (2026-12-26, area: first minutes). **A child who can't read can choose a tune** (M49): a
-drawn picture for each of the 19, and for each instrument in the case.
+**Run 481** (2026-12-26, area: reasons to return). **The sign shows today's new tune** (M51): the
+songbook's picture on a scrap of paper (`tuneScrap`), on the sign and tonight's page.

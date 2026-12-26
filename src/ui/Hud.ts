@@ -47,7 +47,7 @@ import { passagesOf } from '../core/privacyWords';
 import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
 import { giftMark } from './giftMark';
 import { instrumentMark, landMarks, postcardMark } from './pageMarks';
-import { tuneMark } from './tuneMarks';
+import { tuneMark, tuneScrap } from './tuneMarks';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
 /**
@@ -125,8 +125,9 @@ export interface PageMoment {
 /** Tonight's page, composed by `core/campfirePage.ts`. */
 export interface PageContent {
   title: string;
-  /** What was played today. */
+  /** What was played today, and the ids of those tunes. */
   played?: string;
+  tunes?: string[];
   moments: PageMoment[];
   festival: string;
   /** The way to the festival as a row of fires, for a reader too young for the line. */
@@ -816,7 +817,7 @@ export class Hud {
       }
       line(page.festival, { marginTop: page.fires ? '2px' : '6px', color: INK });
     }
-    if (page.played) drawn(lineGlyph(), page.played, { marginTop: '10px', color: INK });
+    if (page.played) drawn(tuneScrap(page.tunes ?? [], '1.7em'), page.played, { marginTop: '10px', color: INK });
 
     this.pageMoments = page.moments.flatMap((moment) => {
       const picture = moment.gift
