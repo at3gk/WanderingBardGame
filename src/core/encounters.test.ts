@@ -44,9 +44,9 @@ import {
   rollEncounter,
 } from './encounters';
 import { giftShown } from './gifts';
-import { dayFractionAt } from './journey';
+import { createJourney, dayFractionAt, noteMet, startNewDay } from './journey';
 import { biomeAt, generateRoad } from './road';
-import { dailySeed } from './rng';
+import { dailySeed, dayKey } from './rng';
 
 const BIOME_IDS = BIOMES.map((b) => b.id);
 const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'wondrous'];
@@ -604,12 +604,46 @@ describe('roll options', () => {
     }
   });
 
-  it('pushes already-met encounters down without removing them', () => {
-    const met = ['listening-fox', 'glow-beetles'];
-    const withMet = rollMany(4000, { exclude: met, kind: 'creature' });
-    const without = rollMany(4000, { kind: 'creature' });
-    const rate = (set: EncounterRoll[]) => set.filter((r) => met.includes(r.def.id)).length / set.length;
-    expect(rate(withMet)).toBeLessThan(rate(without) / 3);
+  it('keeps the shared roll unless it is somebody met lately, then sends somebody else', () => {
+    const met = ['listening-fox', 'glow-beetles', 'wall-cat'];
+    let redrawn = 0;
+    for (let i = 0; i < 600; i++) {
+      const shared = rollEncounter(i, 'village', 0.6);
+      const mine = rollEncounter(i, 'village', 0.6, { exclude: met });
+      expect(met).not.toContain(mine.def.id);
+      if (!met.includes(shared.def.id)) expect(mine).toEqual(shared);
+      else redrawn += 1;
+    }
+    expect(redrawn).toBeGreaterThan(10);
+  });
+
+  it('meets nobody twice within a first week of roads (run 497)', () => {
+    // Before the road remembered, a week had 2.4 repeats and often on the next day.
+    let repeats = 0;
+    let meetings = 0;
+    for (let week = 0; week < 60; week++) {
+      let journey = createJourney('', 600);
+      const seen = new Set<string>();
+      for (let day = 0; day < 7; day++) {
+        const date = new Date(Date.UTC(2027, 0, 1 + week * 7 + day));
+        const road = generateRoad(dailySeed(date), dayKey(date));
+        journey = startNewDay(journey, dayKey(date));
+        for (const stop of road.stops) {
+          if (stop.kind !== 'encounter' && stop.kind !== 'crossroads') continue;
+          const { def } = rollEncounter(stop.seed, biomeAt(road, stop.s), dayFractionAt(stop.s, road.lengthM), {
+            exclude: journey.met,
+            company: meetings === 0,
+          });
+          expect(journey.met.slice(-3)).not.toContain(def.id);
+          journey = noteMet(journey, def.id);
+          if (seen.has(def.id)) repeats += 1;
+          seen.add(def.id);
+          meetings += 1;
+        }
+      }
+    }
+    expect(meetings / 60).toBeGreaterThan(9);
+    expect(repeats / 60).toBeLessThan(0.5);
   });
 
   it('still rolls when every encounter has already been met', () => {

@@ -781,6 +781,14 @@ note nor the purse, and that the first tap plays a note and puts it away. Three
 screens, about a minute each: `VIEWPORT=390x844` and `CASES=two,family` narrow
 it, `SHOTS=<dir>` writes pictures. Exits 1 on a failure.
 
+## `week.mjs`
+
+Plays days in a row on one save (run 497): the sign, every stop, the fire, its line and
+page, then the app closed and opened tomorrow. The road between stops is skipped. Prints
+what each day said and gave, and what was said on more than one day; `OUT=<dir>` gets a
+picture of everything. Not pass/fail: read it. 2 to 3 minutes a day, so run it in the background, split:
+`DAYS=3` and `FIRES=3 DAYS=2` (three legs already behind them) side by side, three at most.
+
 ## `first-puddles.mjs`
 
 Opens the game on 14 days, three at a time (a minute), and measures each puddle in the

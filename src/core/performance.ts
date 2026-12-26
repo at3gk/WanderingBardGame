@@ -719,20 +719,34 @@ export function closingLine(summary: PerformanceSummary, crowd: BuskCrowd | null
   return summary.line.replace(FOR_YOURSELF_LINE, seen);
 }
 
+const HUMMING_WORDS = ['They are humming it already.', 'That one will follow them home.', 'They will know it next time.'];
+const STAYED_WORDS = ['A few people stopped, and stayed.', 'They stayed right to the last note.', 'They were in no hurry to leave.'];
+const CROWD_WORDS = [
+  'A proper little crowd, and coins too.',
+  'They would have stayed for one more.',
+  'A crowd, and the case is heavier.',
+  'They asked if you know another one.',
+];
+const SQUARE_WORDS = ['Everybody stopped to hear you.', 'Nobody walked past while you played.', 'The whole road came over to listen.'];
+
 /**
  * What the road says when a busk ends (M21, run 436): eight words at most, read
  * while the listeners clap. `closingLine` is the whole account and goes in the
  * journal; the two must never disagree about who stopped.
+ *
+ * `fires` turns the words over (run 497): somebody who plays about as well each
+ * day was told the very same thing after every busk of the journey.
  */
-export function closingWords(summary: PerformanceSummary, crowd: BuskCrowd | null): string {
+export function closingWords(summary: PerformanceSummary, crowd: BuskCrowd | null, fires = 0): string {
+  const turn = (lines: readonly string[]) => lines[Math.max(0, Math.floor(finiteOr(fires, 0))) % lines.length];
   if (summary.notes === 0) return 'The strings stayed quiet. The road waits well.';
   if (summary.hits === 0) return 'The tune never found its feet today.';
   if (crowd?.present === 1) return 'Somebody stopped to hear you.';
   if (summary.crowd === 'none' && !crowd?.present) return 'Mostly for yourself. That counts.';
-  if (summary.crowd === 'none' || summary.crowd === 'passers-by') return 'They are humming it already.';
-  if (summary.crowd === 'gathering') return 'A few people stopped, and stayed.';
-  if (summary.crowd === 'crowd') return 'A proper little crowd, and coins too.';
-  return 'Everybody stopped to hear you.';
+  if (summary.crowd === 'none' || summary.crowd === 'passers-by') return turn(HUMMING_WORDS);
+  if (summary.crowd === 'gathering') return turn(STAYED_WORDS);
+  if (summary.crowd === 'crowd') return turn(CROWD_WORDS);
+  return turn(SQUARE_WORDS);
 }
 
 /**

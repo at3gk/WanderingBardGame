@@ -481,8 +481,7 @@ describe('stops', () => {
   });
 
   it('average one and a half meetings, half of the roads having a crossroads', () => {
-    // The nominal day that paces the instruments counts on this
-    // (`NOMINAL_DAY` in instruments.ts).
+    // DESIGN.md's first day: one or two meetings, never a crowd of new ideas.
     const roads = sweep(300);
     const mean = (kinds: string[]): number =>
       roads.reduce((n, r) => n + r.stops.filter((s) => kinds.includes(s.kind)).length, 0) / roads.length;

@@ -520,6 +520,9 @@ instruments / encounters / idle busking.
    unlock change how the walk *sounds* (capability, like feathers, not
    inventory), and let the game be complete-feeling before the last one.
    Builds on: instruments. Size: already on the roadmap; no new task.
+   (Run 497: played, the arc was over by the third fire of thirteen. It is
+   now fires 1, 2, 4, 7 and 10. A pace estimated from a "nominal day" was
+   never checked against a played one.)
 
 ## Rejected on principle
 

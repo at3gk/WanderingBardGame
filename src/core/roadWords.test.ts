@@ -21,13 +21,23 @@ describe('words on the road', () => {
 
   it('ends a busk in words that are read before the bard walks on', () => {
     for (const { summary, crowd } of busks) {
-      const said = closingWords(summary, crowd);
-      expect(wordCount(said)).toBeLessThanOrEqual(8);
-      expect(readingHoldSec(said, 3)).toBeLessThan(3.6);
-      expect(said).not.toMatch(/!|fail|lose|lost|poor|score/i);
-      // Never counts a person as a crowd, or a crowd as nobody.
-      if (crowd && crowd.present === 1) expect(said).not.toMatch(/Everybody|crowd|people|They/);
-      if (crowd && crowd.present > 1) expect(said).not.toMatch(/for yourself/);
+      for (let fires = 0; fires < 12; fires++) {
+        const said = closingWords(summary, crowd, fires);
+        expect(wordCount(said)).toBeLessThanOrEqual(8);
+        expect(readingHoldSec(said, 3)).toBeLessThan(3.6);
+        expect(said).not.toMatch(/!|fail|lose|lost|poor|score/i);
+        // Never counts a person as a crowd, or a crowd as nobody.
+        if (crowd && crowd.present === 1) expect(said).not.toMatch(/Everybody|crowd|people|They|whole road/);
+        if (crowd && crowd.present > 1) expect(said).not.toMatch(/for yourself/);
+      }
+    }
+  });
+
+  it('does not tell somebody who plays well the same thing every day (run 497)', () => {
+    for (const { summary, crowd } of busks) {
+      if (summary.crowd === 'none' || summary.hits === 0 || crowd?.present === 1) continue;
+      const week = [0, 1, 2].map((fires) => closingWords(summary, crowd, fires));
+      expect(new Set(week).size, week[0]).toBe(3);
     }
   });
 
