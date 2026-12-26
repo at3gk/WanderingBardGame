@@ -12,6 +12,19 @@ import { boxPart } from './Bard';
 
 export const COAT_FILL = 1.1;
 
+/**
+ * How far a deer or a dog stands turned from whoever it looks at (run 494).
+ * Head-on, a long animal is one brown box on two legs; turned, it has a back,
+ * four legs and a tail, and its face is still toward the bard.
+ */
+export const GLANCE = 0.95;
+
+/** Holds the head round toward the bard while it is met, and straight once it goes. */
+export function glance(head: Object3D, leaving: boolean, dt: number): void {
+  const to = leaving ? 0 : -GLANCE;
+  head.rotation.y += (to - head.rotation.y) * Math.min(1, dt * 4);
+}
+
 /** Makes coats, and puts each in `materials` for the animal to dispose of. */
 export function solidFactory(globals: PainterlyGlobals, materials: ShaderMaterial[]) {
   // The travellers' own lifted floor: small in frame and often met at dusk, a

@@ -895,7 +895,8 @@ Everybody the bard can meet, stood in the settled shot (M38, run 467). Fails if
 anybody is out of the frame. `SHOTS=dir` keeps `met-<id>.png`; look at them, as
 only eyes can say a tinker is a tinker. `ONLY=id,id`, `VIEWPORT=844x390`.
 Since run 469 it also reads every face, cheek against eyes, and fails one that cannot
-be made out; `HOURS=0.6,0.95` tries each hour. About 40 s an hour; two at once is fine.
+be made out; `HOURS=0.6,0.95` tries each hour. Since run 494 it says how
+much of an animal stands clear of the ground (1.5 to 1 in light; it does not see hue) and fails under `MIN_CLEAR` (0.05). About 40 s an hour; two at once is fine.
 
 ## `meeting-frame.mjs`
 

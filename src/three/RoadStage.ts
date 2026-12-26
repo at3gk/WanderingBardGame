@@ -2513,6 +2513,7 @@ export class RoadStage implements Stage {
     const z = this.subject.position.z + Math.cos(angle) * spot.radius;
     creature.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
     creature.setHeading(angle + Math.PI);
+    creature.leaving = false;
     if (!creature.perch) return;
     creature.perch.position.copy(creature.group.position);
     creature.perch.rotation.y = angle;
@@ -2742,6 +2743,7 @@ export class RoadStage implements Stage {
     if (!this.creatureDrift) return;
     const creature = this.creatures.get(this.creatureDrift.figure);
     if (!creature || !creature.group.visible) return;
+    creature.leaving = this.creatureDrift.departing;
     creature.update(dt);
     if (!this.creatureDrift.departing) return;
     // The hares "do not scatter": the circle stays sat where it was and the
