@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **490**. Next review: run **494**.
+Run counter: **491**. Next review: run **494**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2006 tests; 1.03 MB of JS.
+- Live on the web. 2011 tests; 1.03 MB of JS.
 - The Android test app is rebuilt by every push to main that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only run on emulators so far.
 
 ## Next
 
-M61, then the first-time review early: the list is short.
+The first-time review, early (before 494): only M12 is left, and it waits for a phone.
 
 ## Needs human playtest
 
@@ -39,7 +39,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
-- Tag shaders `/* glsl */`: the build strips their comments.
+- Tag shaders `/* glsl */` to strip comments.
 - The first half second is drawn plain (`render/lateStart.ts`, run 478), stills never are.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water (run 484) is its mirror and nothing else. `aFilm` says where a puddle runs out; every water mesh needs it.
@@ -61,7 +61,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   points through `notes.laneToWorld`.
 - Portrait is a different shot. A mood without its own `tall` entry in `CameraRig.ts`
   has its `side` halved, which has broken three shots.
-- After any camera change run `note-lead.mjs` and `busk-frame.mjs`.
+- After a camera change: `note-lead.mjs`, `busk-frame.mjs`.
 - The walk and the busk aim low (`WITH_STAFF_AIM_M`), so the bard's hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - A note's position is the timing cue: never nudge one near the barline.
@@ -69,8 +69,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
-- Every touch on the road raises the same ring (`ui/touchRing.ts`): one only for
-  empty taps would mark a mistake. Run `touch-ring.mjs`.
+- Every touch on the road raises the same ring (`ui/touchRing.ts`), never only a miss. Run `touch-ring.mjs`.
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -118,11 +117,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
   is, else drawn again. On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
-- Animals share `actors/creatureParts.ts` (run 486); `who-is-met.mjs` fails one under 60 px tall.
+- Animals share `creatureParts.ts`; `who-is-met.mjs` fails one under 60 px tall.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. After either changes run `who-is-met.mjs` (40 s) and look.
-- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it, or
-  an hour's light, run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
+  look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs` and look.
+- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. After changing it or the light run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - After it, a drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
@@ -146,7 +144,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
 - Every font size goes through `type(px)` in `ui/textScale.ts` (run 443): the phone's
   own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
-  `HudChrome.text`. Restyle then measure needs `transition: 'none'`. Run `big-text.mjs` (20 s a size); `TEXT=1.5` works on any tool.
+  `HudChrome.text`. Restyle then measure needs `transition: 'none'`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back** (run 438)
 - No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
@@ -168,7 +166,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   opens with its first note waiting. A new choice goes on that page.
   A new tune needs a picture (`ui/tuneMarks.ts`). Run `songbook.mjs`.
 - The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
-- The practice buttons are placed by `practiceLayout`, held by tests. Run `practice.mjs` (35 s).
+- `practiceLayout` places the practice buttons. Run `practice.mjs`.
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
@@ -187,6 +185,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 
 **The road**
+- A leg's first picture shows whole trees (`openingTreeFit`). After changing trees or the walk's camera run `opening-frame.mjs`.
 - Houses (run 485): `cottageSites` keeps them clear of stops and views. A village is one mesh, held by the
   chunk of its last house. Run `village.mjs` (60 s, `SHOTS`) and look.
 - A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that, its
@@ -201,7 +200,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, redraw the
   store pictures (`store-shots.mjs`, a set at a time; `ipad` 15 min).
-- Two builds: `npm run build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker). `IS_APP` tells them apart.
+- Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
@@ -220,9 +219,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `RETURNING=1`, `NEAR_CAMP=60`), then look.
 - Trust draws, not times (software GL).
-- A PR must be up to date with main. A workflow sets auto-merge; confirm it and the deploy.
+- A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
 
-**Run 490** (2026-12-26, area: first minutes). **The fire's line fits a tiny phone sideways** (M54, M60): the
-staff gives the words room.
+**Run 491** (2026-12-26, area: first minutes). **No slab in the opening sky** (M61): on 7 days of 12 the
+frame cut off a big tree. Trees near the start now shrink to fit.

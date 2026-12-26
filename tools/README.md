@@ -1134,3 +1134,9 @@ Can a walk be saved and brought back, and a postcard sent? (run 449) Plays the b
 which downloads, then the app, with a stand-in for the shell's `BardFiles`. Reads the
 page for 5.5 s before each file picker, because that is what broke it. `VIEWPORT`,
 `SHOTS=1`. About 70 s. `android-smoke.mjs` does the same through Android's own screens.
+
+## `opening-frame.mjs`
+
+Does a leg's first picture show whole trees? (run 491) Opens `DAYS` days (12) from `FROM`
+and fails if a crown runs off the top of the frame, which reads as a rock in the sky.
+`VIEWPORT`, `SHOTS=dir`. About 40 s; look at the pictures too.

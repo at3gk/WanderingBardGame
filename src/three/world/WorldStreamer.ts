@@ -1477,6 +1477,41 @@ export function waysideSentinelSites(
   return sites;
 }
 
+/**
+ * How far in from the end of the ground a walk begins. The camera stands four
+ * metres behind the bard, and the ground starts at 0: from there the bottom of
+ * a tall screen looked off the edge of the world. Not walked, so not counted.
+ */
+export const TRAILHEAD_M = 6;
+/**
+ * The opening picture as the walking camera draws it on a phone held upright
+ * (measured, run 491): the eye's height over the road and its distance behind
+ * the bard, and how far the top of the frame climbs per metre. The climb is a
+ * little under the true 0.164, so a crown keeps some sky over it.
+ */
+const OPENING_EYE_M = 2.25;
+const OPENING_BACK_M = 4;
+const OPENING_CLIMB = 0.15;
+/** Shrunk past this, a tree is a bush on a stick: leave it out. */
+const OPENING_MIN_FIT = 0.5;
+
+/**
+ * How much to shrink a tree so that it stands whole in a leg's first picture
+ * (M61). The bard waits there for the first note, so it is looked at longest,
+ * and a big wayside tree close by showed only the underside of its crown: a
+ * brown slab in the sky, on seven days of twelve. Further on the walk carries
+ * a crown through the edge in a second or two, which is what sentinels are for.
+ *
+ * `ahead` is metres in front of the eye, `aside` to either side of it: a tree
+ * out past the edge of even a wide frame is nobody's first picture. `rise` is
+ * how far the tree's foot is above the road at the trailhead. 1 leaves the tree alone; 0 means it cannot fit.
+ */
+export function openingTreeFit(ahead: number, aside: number, rise: number, height: number): number {
+  if (Math.abs(aside) > Math.max(0, ahead) * 1.1 + 3) return 1;
+  const fit = (OPENING_EYE_M + ahead * OPENING_CLIMB - rise) / height;
+  return fit >= 1 ? 1 : fit < OPENING_MIN_FIT ? 0 : fit;
+}
+
 /* ======================================================================
  * Large-form scatter anchors (task 190 piece 1, the "scatter lower-left"
  * question from run 136's `tools/scatter-probe.mjs`).
@@ -3893,7 +3928,7 @@ export class WorldStreamer {
     }
 
     const meshes: InstancedMesh[] = [];
-    for (const [key, list] of buckets) {
+    for (const [key, placed] of buckets) {
       const [kind, variantText] = key.split(':');
       const variant = Number(variantText);
       // The biome is part of the cache key because the trunk and canopy
@@ -3906,6 +3941,8 @@ export class WorldStreamer {
           seed: treeSeed(kind, variant),
         }),
       );
+      const list = this.fitOpening(index, geometry, placed);
+      if (list.length === 0) continue;
       const mesh = new InstancedMesh(geometry, this.treeMaterial(kind), list.length);
       mesh.castShadow = this.castShadows;
       mesh.receiveShadow = false;
@@ -3920,6 +3957,33 @@ export class WorldStreamer {
       meshes.push(mesh);
     }
     return meshes;
+  }
+
+  /** The leg's first two chunks, with every tree shrunk to stand whole in the opening picture. */
+  private fitOpening<T extends { matrix: Matrix4 }>(index: number, geometry: BufferGeometry, placed: T[]): T[] {
+    if (index > 1) return placed;
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const tall = geometry.boundingBox!.max.y;
+    const start = sampleRoad(this.road, TRAILHEAD_M);
+    const startZ = roadZ(start);
+    const ground = terrainHeight(this.road, start.x, startZ);
+    const sin = Math.sin(start.heading);
+    const cos = Math.cos(start.heading);
+    return placed.filter(({ matrix }) => {
+      const e = matrix.elements;
+      const dx = e[12] - start.x;
+      const dz = e[14] - startZ;
+      const fit = openingTreeFit(
+        dx * sin + dz * cos + OPENING_BACK_M,
+        dx * cos - dz * sin,
+        e[13] - ground,
+        // The tree only turns about its own trunk, so this is its upright scale.
+        tall * e[5],
+      );
+      if (fit === 0) return false;
+      if (fit < 1) matrix.scale(this.scratchScale.setScalar(fit));
+      return true;
+    });
   }
 
   /**

@@ -1,4 +1,4 @@
-# STATE log, runs 1-489 (archive)
+# STATE log, runs 1-490 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,9 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 490** (2026-12-26, area: first minutes). **The fire's line fits a tiny phone sideways** (M54, M60): the
+staff gives the words room.
 
 **Run 489** (2026-12-26, area: art and sound). **No lit patch on his neck** (M59): his
 collar was wound inside out. The pale dashes on his hair went too.
