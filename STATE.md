@@ -21,8 +21,8 @@ PLAYTEST.md (Round 8).
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace,
    no child has. (`FIRST_SITTING_CAP`)
-3. Take a call, lock the phone, pull the headphones out: is it silent while you
-   are away, and does the tune come back when you tap? (run 430)
+3. Take a call, lock the phone, pull the headphones out: silent while you
+   are away, and back when you tap? (run 430)
 
 ## Blocked on human
 
@@ -123,7 +123,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Then run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
-- After it, a drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
+- A drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
   breath does, or the next. Ask it only where the wait ends by itself. Run `drumming.mjs`.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
   the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
@@ -224,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 498** (2026-12-26, area: first minutes). **A meeting is with somebody** (M71): four that showed nothing
-cut, weather now 17 in 100, never twice in five.
+**Run 498** (2026-12-26, area: first minutes). **A meeting is with somebody** (M71): four that showed
+nothing cut; weather 17 in 100, never two in five.
