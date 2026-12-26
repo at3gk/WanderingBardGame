@@ -705,6 +705,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-26 (run 495) — **a lute, not a paddle.** The walk is watched from straight behind, and there the lute's neck ran up
+  behind his back: a round face on the end of an arm. It now lies across him, bowl and strings out on one side, pegbox at
+  the far shoulder, a hand on each, and is drawn half as big again in his hands as on his back. It swings round his side
+  on the way, where it used to pass through the cloak. CUT: the turn of the shoulders while he plays the lute walking.
+  Rejected: the same carry for the drum, harp, gurdy and bells, which all read worse in it.
+
 - 2026-12-26 (run 494) — **an animal you can see at sundown.** The deer and the dog were met head-on: a brown box on two
   legs, no eyes, the deer's muzzle a dark patch. They now stand side-on with the head turned to the bard, look ahead as
   they leave, and have eyes, a nose and a pale chest. At dusk 37% of the deer stands clear of the grass, from 6%. By day a

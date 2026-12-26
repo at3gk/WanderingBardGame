@@ -110,12 +110,12 @@ export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
  * and 3 are close to the middle of the road: `stepAside` clears them. Slot 1 is
  * the nearer of the two because the pedlar's cart, in slot 3, hid a child there.
  * `buskFrame.test.ts` sweeps both tall viewports, eight road headings and every
- * jitter corner.
+ * jitter corner. Slot 0 stands wide enough that a tablet's bard doesn't hide the elder (run 495).
  */
 export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
-  { bearing: -0.52, radius: 2.5 },
+  { bearing: -0.55, radius: 2.5 },
   { bearing: 0.04, radius: 2.6 },
-  { bearing: -0.66, radius: 3.6 },
+  { bearing: -0.67, radius: 3.6 },
   { bearing: 0.28, radius: 2.9 },
 ];
 
