@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **486**. Next first-time-player review: run **494**.
+Run counter: **486**. Next review: run **494**.
 
 Older runs: `docs/archive/state-log.md`.
 
@@ -80,7 +80,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   tap late, or call `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. Run `staff-return.mjs`.
-- Blooms run on `SongNotes.fxMs`: the tune clock can stop.
+- Blooms run on `SongNotes.fxMs`.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts`
@@ -113,7 +113,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   time, so two lines sent together replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
-- A meeting (run 441) is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. It stops for 5 to 7 s. A gift is a picture
+- A meeting (run 441) is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
 - The first meeting of a journey (run 465, `keepsCompany`) is somebody seen: the shared roll if it
