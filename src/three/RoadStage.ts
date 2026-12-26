@@ -67,7 +67,7 @@ import { isPrimaryContact } from './inputGesture';
 import { birdHeight, viewLine, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
 import { birdPitchHz, RoadAnswer } from '../core/roadAnswer';
 import { answerPath, birdPath } from './viewStaging';
-import { roadSurfaceHeight, TERRAIN_REACH, WorldStreamer } from './world/WorldStreamer';
+import { roadSurfaceHeight, TERRAIN_REACH, TRAILHEAD_M, WorldStreamer } from './world/WorldStreamer';
 import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
 import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
@@ -302,12 +302,6 @@ const HARES_GONE_M = 30;
  * unhurried and a drum's brisk.
  */
 const BASE_BPM = 92;
-/**
- * How far in from the end of the ground a walk begins. The camera stands four
- * metres behind the bard, and the ground starts at 0: from there the bottom of
- * a tall screen looked off the edge of the world. Not walked, so not counted.
- */
-const TRAILHEAD_M = 6;
 
 function fromTrailhead(journey: JourneyState): JourneyState {
   return journey.s < TRAILHEAD_M ? { ...journey, s: TRAILHEAD_M } : journey;
