@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **478**. Next first-time-player review: run **484**.
+Run counter: **479**. Next first-time-player review: run **484**.
 
 Older runs: `docs/archive/state-log.md`.
 
@@ -13,7 +13,7 @@ Older runs: `docs/archive/state-log.md`.
 
 ## Next
 
-Run 479: M44, or a fault found by playing; not performance.
+Run 480: M49.
 
 ## Needs human playtest
 
@@ -203,7 +203,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   store pictures again (`store-shots.mjs`, a set at a time).
 - Two builds: `npm run build` (web, `dist`) and `build:app` (phone, `dist-app`, no service worker). `IS_APP` tells them apart.
 - The Capacitor CLI needs Node 24. The apps are built and run only in Actions (`android.yml`, `ios.yml`); the job
-  logs hold screenshots as base64 (SHOT-BEGIN). Neither is a required check, so open app
+  logs hold screenshots as base64 (SHOT-BEGIN). Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written into it before it starts (`offer`). Checks: `ios/App/Smoke`.
@@ -224,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 478** (2026-12-26, area: performance, twice now). **Medium makes the first tap too** (M48): 5.1 to
-4.5 s in the lab, low 4.1. Seven shader programs come after the first note.
+**Run 479** (2026-12-26, area: store readiness). **The Android check sees the game** (M44):
+93 of 143 looks failed while the emulator drew, none of 84 with the picture held. The game had no fault. Playing found M49, M50.
