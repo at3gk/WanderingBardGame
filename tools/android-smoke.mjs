@@ -296,8 +296,13 @@ const attempt = async (what, body) => {
 const tapGlass = () => shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.45)}`);
 
 await attempt('another app', async () => {
+  // The stills above leave a slow emulator with drawing still to get through, and it
+  // would answer the home button only after that. Once the game has drawn on, press it.
+  await app.run(`new Promise((done) => { let n = 20; const on = () => (n-- ? requestAnimationFrame(on) : done()); on(); })`);
   key(HOME);
-  await until('the game to be hidden', 10_000, async () => (await state()).hidden);
+  const pressed = Date.now();
+  await until('the game to be hidden', 20_000, async () => (await state()).hidden);
+  console.log(`hidden ${Date.now() - pressed} ms after the home button`);
   await sleep(1000);
   const gone = await state();
   console.log(JSON.stringify(gone));
@@ -318,6 +323,9 @@ await attempt('another app', async () => {
   });
   check(true, 'another app: one tap goes on, with sound');
 });
+
+// Had that failed, the game would still be away, and everything below would fail with it.
+if (!front()) shell(`am start -W -n ${ACTIVITY}`);
 
 await attempt('headphones out', async () => {
   // Only the system may say this; the emulator image lets a test be root.
