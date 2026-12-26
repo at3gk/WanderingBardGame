@@ -137,7 +137,9 @@ async function open(day, [width, height, scale]) {
   await page.clock.setFixedTime(new Date(`${day}T15:00:00Z`));
   await page.addInitScript(before);
   await page.goto(BASE_URL);
-  await page.waitForFunction(() => window.bard?.app.renderer.info.render.frame > 1, null, { timeout: 60000 });
+  // The road opens plain and dry (run 478): wait for its water and its finish,
+  // or the picture is of the first half second.
+  await page.waitForFunction(() => window.bard?.stage?.world?.puddleFill === 1, null, { timeout: 240000 });
   await page.evaluate(helpers);
   return page;
 }

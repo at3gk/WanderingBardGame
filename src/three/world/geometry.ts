@@ -1774,11 +1774,11 @@ export function pebbleGeometry(seed = 41): BufferGeometry {
 /**
  * A shallow puddle, sat in the wheel rut.
  *
- * An ellipse, not a circle: a perfect disc laid flat on the ground reads as
- * a coin dropped on the road, and the long axis is what tells the eye this
- * particular pool of water followed the shape of the rut it collected in.
- * Nine or fewer irregular sides keep it from reading as a stamped-out
- * primitive the way a real circle would.
+ * A long streak, not a disc: from the walking camera the ground is squeezed
+ * to a sixth of its depth, so a puddle twice as long as it is wide still came
+ * out as a plate lying on the road (run 482). At this length it reads as wet
+ * rut. The long axis is x; WorldStreamer lays it down the road. Irregular
+ * sides keep it from reading as a stamped-out primitive.
  *
  * Sits a hair above the terrain rather than on it, for the same reason as
  * `pebbleGeometry` — the ground under it is not perfectly flat, and a puddle
@@ -1787,15 +1787,16 @@ export function pebbleGeometry(seed = 41): BufferGeometry {
  */
 export function puddleGeometry(seed = 71): BufferGeometry {
   const rand = mulberry32(seed);
-  const sides = 7 + Math.floor(rand() * 3);
-  const rx = 0.45 + rand() * 0.35;
-  const rz = 0.22 + rand() * 0.14;
+  const sides = 12 + Math.floor(rand() * 3);
+  const rx = 1.6 + rand() * 0.8;
+  const rz = 0.15 + rand() * 0.07;
   const y = 0.012;
   const ring: Array<[number, number]> = [];
   for (let s = 0; s < sides; s++) {
     const a = (s / sides) * Math.PI * 2;
     const wobble = 1 + (rand() - 0.5) * 0.3;
-    ring.push([Math.cos(a) * rx * wobble, Math.sin(a) * rz * wobble]);
+    // Round at the ends: with pointed ones it was a blade, close to.
+    ring.push([Math.cos(a) * rx * (1 + (wobble - 1) * 0.3), Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.8 * rz * wobble]);
   }
   const verts: number[] = [];
   for (let s = 0; s < sides; s++) {
