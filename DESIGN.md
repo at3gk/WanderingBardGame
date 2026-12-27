@@ -709,6 +709,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 522) — **a lane, not two trenches**, found by the first-time review. The wheel ruts were near black and 7 cm deep,
+  from a time when the near ground needed one dark mark. On an upright phone they were the largest and darkest thing in every
+  walking frame. Now the tracks are worn earth and shallow, grass runs between them, and his red cloak stands on green.
+  Rejected: half the old depth (a low sun still filled one wall with black at evening) and a road with no tracks (it is a
+  brown field). CUT: the shoulder colour in each land's palette, which only the old crown used. The review's other two
+  weakest: the festival cannot be seen on a phone (M92), and gold clouds (M93).
+
 - 2026-12-27 (run 520) — **nobody slides away** (M91). When the bard walked on, the deer and the fox turned their backs in
   one frame and slid off on stiff legs, and the birds did the same through the air, without wings. CUT: leaving, for every
   animal whose line says it does not go. The deer holds still, the fox pretends to rest, the heron takes no notice, and he

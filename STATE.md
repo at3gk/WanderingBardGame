@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **521**. Next review: run **522**.
+Run counter: **522**. Next review: run **532**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **521**. Next review: run **522**.
 
 ## Next
 
-The review: refill the roadmap.
+M92. Not art: 521 and 522 were.
 
 ## Needs human playtest
 
@@ -41,7 +41,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water needs `aFilm`. Movers live under `actors`, or their shadows lag.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- A sky key's hue past 35 is lemon (run 512).
+- A sky key's hue past 35 is lemon.
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -54,14 +54,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   and `core/frameShape.ts` says which: edge to edge under the bard, or on a frame wider than
   1.2 a sheet along the foot between the corner marks. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
-- Portrait is a different shot. A mood without its own `tall` entry in `CameraRig.ts`
+- In portrait a mood without its own `tall` entry in `CameraRig.ts`
   has its `side` halved, which has broken three shots.
 - Camera changed: `note-lead.mjs`, `busk-frame.mjs`.
 - The walk and busk aim low (`WITH_STAFF_AIM_M`), so his hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   Then `INSTRUMENT=<id> busk-faces.mjs`.
-- A note's length is drawn by `core/noteShape.ts` (run 501).
+- A note's length is drawn by `core/noteShape.ts`.
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
 - Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`.
@@ -101,7 +101,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The day turns at midnight **UTC**. `staysOnRoad` keeps a walk left under 4 hours ago on its road.
 
 **Words**
-- All words lie on `ui/paper.ts` (runs 502, 507), tinted by the sky; only buttons are dark. Pictures there
+- All words lie on `ui/paper.ts`, tinted by the sky; only buttons are dark. Pictures there
   are edged in ink (`INK_EDGE`). The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
 - The journal has one waiting slot (`sayAfter`).
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
@@ -114,7 +114,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`.
-  Birds fly (`core/birdFlight.ts`), others stay: `animal-leaves.mjs`.
+  Birds fly, others stay: `animal-leaves.mjs`.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
@@ -129,7 +129,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
 - A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
-- A busk stands two people each side of him (run 470, `roadStaging.ts`). Run `busk-faces.mjs`.
+- A busk stands two people each side of him (`roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
 - A new random draw needs its own `subSeed`.
@@ -147,7 +147,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
   (`newlyFound`, run 499), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
   The songbook's own last page (`keepingMenu`) has the rest, Privacy last.
-- After four notes, what was left in the case (`core/caseLeft.ts`, run 517), one a leg. Run `case-left.mjs`.
+- After four notes, what was left in the case (`core/caseLeft.ts`, run 517), one a leg. `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
 
@@ -176,18 +176,19 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
-  Too long, it drops the story, the rest line, type size, then a gift's name, and a picture
-  last (`Hud.layoutPage`). A row there is `flex`: never reset its `display` to ''.
+  Too long, `Hud.layoutPage` drops things in order. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - A moon or green light stands over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
 - A night road has a plain moon (`hangRoadMoon`, run 511). Its hour wraps at midnight: whatever is keyed to
   the evening must hold past 0. Run `moonlit-road.mjs`.
 
 **The road**
+- The lane is two worn tracks with grass between (run 522): `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
+  at evening. Then run `staff-contrast.mjs`, `first-puddles.mjs`.
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
-- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh. Run `village.mjs` (`SHOTS`), look.
+- Houses (`cottageSites`) keep clear of stops and views. Run `village.mjs`.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
@@ -212,12 +213,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## In this container
 
-- `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
+- `npm ci && npm run build`, `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Melodies: public domain.
 - A PR must be up to date with main.
 
 ## Recent runs
 
-**Run 521** (2026-12-27, area: art and sound). **The nightingale is a bird** (M90): round, and it opens its bill to sing. Owl round too.
+**Run 522** (2026-12-27, area: art, and the review). **A lane, not two trenches**: the ruts were the largest, darkest thing
+in every walking frame. Next weakest: M92, M93.

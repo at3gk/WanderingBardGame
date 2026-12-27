@@ -1,4 +1,4 @@
-# STATE log, runs 1-497 (archive)
+# STATE log, runs 1-521 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,8 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 521** (2026-12-27, area: art and sound). **The nightingale is a bird** (M90): round, and it opens its bill to sing. Owl round too.
 
 **Run 517** (2026-12-27, area: reasons to return). **What was left in the case** (M87).
 
