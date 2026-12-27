@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -29,13 +30,14 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 
 /**
- * The web view, plus six things a web page cannot do on Android: hear the
+ * The web view, plus seven things a web page cannot do on Android: hear the
  * back button, know that sound should stop (headphones pulled out, a call
  * answered over the game), save at once, tick under the thumb, learn
- * how big the phone's owner likes their words, and hand over a file. The first two only call the game,
+ * how big the phone's owner likes their words, hear at once that they want less
+ * motion, and hand over a file. The first two only call the game,
  * which decides (`bard.back`, `bard.hush` in src/main.ts); the others are
  * explained in src/core/appShelf.ts, touchTick.ts,
- * phoneFiles.ts and src/ui/textScale.ts. No permissions are needed.
+ * phoneFiles.ts, calm.ts and src/ui/textScale.ts. No permissions are needed.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -95,6 +97,24 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public float scale() {
             return size;
+        }
+    }
+
+    /**
+     * `window.BardMotion` in the game (src/core/calm.ts): "Remove animations", as it is
+     * now. The web view reads the same setting, but only once, as the app starts.
+     */
+    private static class Motion {
+
+        private final Context context;
+
+        Motion(Context context) {
+            this.context = context;
+        }
+
+        @JavascriptInterface
+        public boolean less() {
+            return Settings.Global.getFloat(context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
         }
     }
 
@@ -190,6 +210,7 @@ public class MainActivity extends BridgeActivity {
             View web = bridge.getWebView();
             bridge.getWebView().addJavascriptInterface(new Shelf(getApplicationContext()), "BardShelf");
             bridge.getWebView().addJavascriptInterface(new Touch(web), "BardTouch");
+            bridge.getWebView().addJavascriptInterface(new Motion(getApplicationContext()), "BardMotion");
             bridge.getWebView().addJavascriptInterface(new Handover(), "BardFiles");
             // The game makes room for bigger words itself. Left alone, the web
             // view enlarges them after the page is laid out and they spill.

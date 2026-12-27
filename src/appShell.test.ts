@@ -50,8 +50,9 @@ describe('the iPhone shell', () => {
 
   it('gives the game every part the Android shell gives it', () => {
     const parts = [...androidShell.matchAll(/addJavascriptInterface\(.*"(\w+)"\)/g)].map((m) => m[1]);
-    expect(parts.length).toBeGreaterThanOrEqual(4);
-    for (const part of parts) expect(iosShell).toContain(`window.${part} = {`);
+    expect(parts.length).toBeGreaterThanOrEqual(5);
+    // Safari's engine passes "Reduce Motion" on to an open page by itself; Android's does not.
+    for (const part of parts.filter((p) => p !== 'BardMotion')) expect(iosShell).toContain(`window.${part} = {`);
   });
 
   it('asks for nothing but a place for a postcard, and only when one is saved', () => {

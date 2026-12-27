@@ -8,7 +8,9 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M85 | mobile features | **"Remove animations", with the game open.** On Android the setting only reaches the camera at the next opening (run 512, both builds). Let the shell read it as the game comes back to the screen and tell the page, as it does the text size; then `core/calm.ts` believes either. The Android check already prints "with the game open". |
+| M86 | learning | **A request somebody can see.** One traveller in three asks for "the next few notes" (`rollAsk`). It is words only, said over an empty staff once the asker is behind him, again after the next stop, and "they" may be the woman with the lamp. A five-year-old never knows it happened. Show it while they stand there and pay it there, on the tune a meeting already plays (`meetingTune.ts`), or cut it. |
+| M87 | reasons to return | **What was left in the case.** One day away always says the same thing: 44 coins and a pressed flower, day after day (`week.mjs`, run 515). Make it differ from day to day, and be a picture before it is a sentence, or say nothing. |
+| M88 | art and sound | **The grey dog looks like a sheep.** Pale woolly body, thin black legs, blunt tail (day 2, 360x740). Give him a dog's outline: long muzzle, tail up, legs the body's colour. Then stand the other animals beside their names (`who-is-met.mjs`) and ask of each what a child would call it. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 522) is a first-time-player review that reorders this
