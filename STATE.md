@@ -220,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 510** (2026-12-27, area: mobile features). **Choosing the picture** (M81): four on one page, one restart. An iOS check that ends "cancelled" at 15 min with no steps got no Mac: not a fault.
+**Run 510** (2026-12-27, area: mobile features). **Choosing the picture** (M81): four on one page, one restart. An iOS check "cancelled" at 15 min with no steps got no Mac.
