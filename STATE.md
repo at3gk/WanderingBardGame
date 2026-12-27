@@ -112,8 +112,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
-- The grey dog goes along, then sits (`core/escort.ts`). A tall phone's free road is 0.8 m left, 3 m on. Run `dog-walks.mjs`.
+  look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
+- The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`.
   Birds fly (`core/birdFlight.ts`), others stay: `animal-leaves.mjs`.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
