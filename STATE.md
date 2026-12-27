@@ -64,11 +64,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's length is drawn by `core/noteShape.ts` (run 501). Open heads keep a cream middle.
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
-- After a change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
+- Staff, note or sky colours changed: run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
-- Each touch on the road raises one ring. Run `touch-ring.mjs`.
+- A touch on the road raises one ring: `touch-ring.mjs`.
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -165,7 +165,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `practiceLayout` places the practice buttons. Run `practice.mjs`.
 
 - The purse keeps from day to day and opens the cloaks (run 505, `core/cloaks.ts`, `Bard.setCloak`: colours only).
-  Not for a new player: it opens once the case does. Run `cloaks.mjs` (40 s).
+  It opens once the case does. Run `cloaks.mjs` (40 s).
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
