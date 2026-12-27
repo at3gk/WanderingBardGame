@@ -10,6 +10,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 |---|---|---|
 | M74 | reasons to return | **What is the purse for?** Coins buy nothing, and since run 497 find nothing. Give them one plain, kind use, or show them only at the fire. |
 | M75 | reasons to return | **Night skies nobody sees.** The ringed moon and the green light are drawn and tested, and came up 0 times in 1500 days: their hours (0.85 and 0.88 on) fall after the last meeting stop. Give them an hour that is walked, or show them at the fire, or cut them. |
+| M76 | learning | **Bars on the staff.** Notes have lengths since run 501, but nothing shows where a bar ends. Thin bar lines that come along with the notes, never mistaken for the line they are tapped at. Check it at 360 wide. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 502) is a first-time-player review that reorders this

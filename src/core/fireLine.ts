@@ -24,6 +24,8 @@ export interface LineNote {
   semitone: number;
   /** Until the next note, any rest after it included, for playing the line back. */
   beats: number;
+  /** The note's own length, as it is written. */
+  value: number;
   /** Given by name only; the player finds the place. Otherwise the dot shows it. */
   asked: boolean;
 }
@@ -82,7 +84,7 @@ function lineOf(song: Song, [from, to]: Phrase, known: (step: number) => boolean
     }
     const step = key ? spellInKey(note.semitone, key).step : staffStepAt(note.semitone);
     if (step === null || step < FREE_PLAY_LOW_STEP || step > FREE_PLAY_HIGH_STEP) continue;
-    line.push({ step, semitone: note.semitone, beats: note.beats, asked: line.at(-1)?.step !== step && (seen.has(step) || known(step)) });
+    line.push({ step, semitone: note.semitone, beats: note.beats, value: note.beats, asked: line.at(-1)?.step !== step && (seen.has(step) || known(step)) });
     seen.add(step);
   }
   return line.length >= 2 ? line : [];

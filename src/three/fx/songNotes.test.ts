@@ -31,7 +31,12 @@ import {
   FLAT_BORN_PAST_M,
   clefSpanM,
   flatStaff,
-  ledgerOffsetsForCell,
+  ledgerOffsets,
+  restCellFor,
+  ATLAS_COLS,
+  ATLAS_ROWS,
+  FLAT_CELL,
+  SHARP_CELL,
   headHalfSteps,
   painterlyConstant,
   paintOrder,
@@ -46,6 +51,7 @@ import { songKey } from '../../core/song';
 import { spellInKey, staffStepAt } from '../../core/notation';
 import { TRAVEL_TIME_MS, beatIntervalMs } from '../../core/beats';
 import { INSTRUMENTS } from '../../core/instruments';
+import { NOTE_VALUES } from '../../core/noteShape';
 import { SUPPORT_LEAD_MS } from '../../core/scaffold';
 
 /**
@@ -390,19 +396,19 @@ describe('the key signature is engraved, not improvised', () => {
   });
 
   it('engraves G major as one sharp on the F5 line', () => {
-    expect(signatureGlyphs(majorKey('G'))).toEqual([{ cell: 29, step: 10 }]);
+    expect(signatureGlyphs(majorKey('G'))).toEqual([{ cell: SHARP_CELL, step: 10 }]);
   });
 
   it('engraves the sharps in entry order at the standard treble steps', () => {
     const steps = signatureGlyphs(majorKey('E')).map((m) => m.step);
     expect(steps).toEqual([10, 7, 11, 8]); // F5 C5 G5 D5
-    expect(new Set(signatureGlyphs(majorKey('E')).map((m) => m.cell))).toEqual(new Set([29]));
+    expect(new Set(signatureGlyphs(majorKey('E')).map((m) => m.cell))).toEqual(new Set([SHARP_CELL]));
   });
 
   it('engraves the flats in entry order, all with the flat mark', () => {
     const marks = signatureGlyphs(majorKey('Ab'));
     expect(marks.map((m) => m.step)).toEqual([6, 9, 5, 8]); // B4 E5 A4 D5
-    expect(new Set(marks.map((m) => m.cell))).toEqual(new Set([30]));
+    expect(new Set(marks.map((m) => m.cell))).toEqual(new Set([FLAT_CELL]));
   });
 
   it('never carries more marks than the paper reserves instances for', () => {
@@ -413,25 +419,15 @@ describe('the key signature is engraved, not improvised', () => {
 });
 
 describe('ledger lines in the note atlas (run 310)', () => {
-  it('gives each ledgered cell exactly one step in the drawable range', () => {
-    const owners = new Map<number, number[]>();
-    for (let step = -2; step <= 12; step++) {
-      if (!needsLedgerStep(step)) continue;
-      const cell = cellFor(step);
-      owners.set(cell, [...(owners.get(cell) ?? []), step]);
-    }
-    for (const [cell, steps] of owners) expect(steps, `cell ${cell}`).toHaveLength(1);
-  });
-
   it('draws the ledger through middle C and A5 but above B3', () => {
-    expect(ledgerOffsetsForCell(cellFor(0))).toEqual([0]); // C4 on its ledger
-    expect(ledgerOffsetsForCell(cellFor(12))).toEqual([0]); // A5 on its ledger
-    expect(ledgerOffsetsForCell(cellFor(-1))).toEqual([1]); // B3 hangs under middle C
-    expect(ledgerOffsetsForCell(cellFor(-2))).toEqual([2, 0]); // A3: middle C's and its own
+    expect(ledgerOffsets(0)).toEqual([0]); // C4 on its ledger
+    expect(ledgerOffsets(12)).toEqual([0]); // A5 on its ledger
+    expect(ledgerOffsets(-1)).toEqual([1]); // B3 hangs under middle C
+    expect(ledgerOffsets(-2)).toEqual([2, 0]); // A3: middle C's and its own
   });
 
   it('paints no ledger on a note on or around the staff', () => {
-    for (let step = 1; step <= 11; step++) expect(ledgerOffsetsForCell(cellFor(step)), `step ${step}`).toEqual([]);
+    for (let step = 1; step <= 11; step++) expect(ledgerOffsets(step), `step ${step}`).toEqual([]);
   });
 
   it('every song note below middle C that the books write gets a ledger above its head', () => {
@@ -441,15 +437,11 @@ describe('ledger lines in the note atlas (run 310)', () => {
         if (note.rest) continue;
         const step = key ? spellInKey(note.semitone, key).step : staffStepAt(note.semitone)!;
         if (step !== -1) continue;
-        expect(ledgerOffsetsForCell(cellFor(step)), song.id).toEqual([1]);
+        expect(ledgerOffsets(step), song.id).toEqual([1]);
       }
     }
   });
 });
-
-function needsLedgerStep(step: number): boolean {
-  return step <= 0 || step >= 12;
-}
 
 describe('the flat staff on a phone held upright (run 427)', () => {
   const PHONES = [
@@ -620,5 +612,19 @@ describe('the flat staff on a wide screen (run 458, M30)', () => {
     const gapMs = shortest * beatIntervalMs(BASE_BPM * Math.max(...INSTRUMENTS.map((i) => i.tempoFeel)));
     const headM = headHalfSteps() * 0.082 * 2 * (28 / 21) * flatEnvelope(1).scale;
     expect((flatStaff(844 / 390, 50)!.arcM * gapMs) / TRAVEL_TIME_MS).toBeGreaterThan(headM);
+  });
+});
+
+describe('note values in the atlas (run 501)', () => {
+  it('gives every step at every length a cell of its own, inside the picture', () => {
+    const cells = [SHARP_CELL, FLAT_CELL, ...NOTE_VALUES.map(restCellFor)];
+    for (let step = -2; step <= 12; step++) for (const beats of NOTE_VALUES) cells.push(cellFor(step, beats));
+    expect(new Set(cells).size).toBe(cells.length);
+    for (const cell of cells) expect(cell).toBeLessThan(ATLAS_COLS * ATLAS_ROWS);
+  });
+
+  it('draws a step past the range as the same letter, an octave in', () => {
+    expect(cellFor(13, 2)).toBe(cellFor(6, 2));
+    expect(cellFor(-3, 1)).toBe(cellFor(4, 1));
   });
 });

@@ -53,6 +53,7 @@ import {
   freePlayStepAt,
   FreePlayStaff,
   practiceSequence,
+  practiceValues,
   practiceTap,
   practiceKey,
   practiceSemitoneAt,
@@ -88,6 +89,7 @@ import { pageScale } from './bigScreen';
 import { PRACTICE_BUTTON, PRACTICE_GAP, practiceLayout, type HudBox, type HudChrome, type PracticeLayout } from './hudLayout';
 import { onPress } from './menuPage';
 import { CLEF_ROOM, clefMark } from './clefMark';
+import { nameAside, noteMark } from './noteMark';
 
 const INK = '#f0e2c6';
 const STAFF_LINE_COLOR = 'rgba(240, 226, 198, 0.5)';
@@ -164,6 +166,8 @@ export class FreePlayScreen {
   private readonly pip: HTMLDivElement;
   private readonly writtenLayer: HTMLDivElement;
   private readonly practiceSteps: number[];
+  /** How long each of them is written. */
+  private readonly practiceBeats: number[];
   /** A keyed tune's signature (task 236): while practising it, every rung sounds and names its letter in that key. */
   private readonly practiceKeySig: KeySignature | null;
   private practiceIndex = 0;
@@ -222,6 +226,7 @@ export class FreePlayScreen {
     // letter a tap shows (centred) never sits on it. Nothing else marks
     // progress — no count, no score; the pip moving on is the whole reply.
     this.practiceSteps = practiceSequence(opts.practice);
+    this.practiceBeats = practiceValues(opts.practice);
     this.practiceKeySig = this.practiceSteps.length ? practiceKey(opts.practice) : null;
     // The found notes (task 234): every right tap writes its note head into
     // the next column, left to right, so the phrase builds across the staff
@@ -439,16 +444,8 @@ export class FreePlayScreen {
     for (const note of line.written) {
       const x = line.offsetX(note.column);
       this.writtenLayer.appendChild(this.noteLedgers(note.step, x));
-      const head = element('div', {
-        position: 'absolute',
-        left: `calc(50% + ${x}px)`,
-        top: `${freePlayStepY(note.step, this.staff)}px`,
-        width: '20px',
-        height: '15px',
-        borderRadius: '50%',
-        background: WRITTEN_COLOR,
-        transform: 'translate(-50%, -50%) rotate(-20deg)',
-      });
+      const beats = this.practiceBeats[this.practiceIndex - line.written.length + note.column];
+      const head = noteMark({ step: note.step, beats, color: WRITTEN_COLOR, left: `calc(50% + ${x}px)`, top: `${freePlayStepY(note.step, this.staff)}px` });
       this.writtenLayer.appendChild(head);
     }
     const pipX = line.offsetX(line.pipColumn);
@@ -601,7 +598,7 @@ export class FreePlayScreen {
     const y = freePlayStepY(step, this.staff);
     if (line) {
       const below = step >= PRACTICE_LABEL_FLIP_STEP;
-      this.noteLabel.style.left = `calc(50% + ${line.offsetX(line.pipColumn)}px)`;
+      this.noteLabel.style.left = `calc(50% + ${line.offsetX(line.pipColumn) + nameAside(step, below)}px)`;
       this.noteLabel.style.top = `${below ? y + PRACTICE_LABEL_LIFT : y - PRACTICE_LABEL_LIFT}px`;
     } else {
       this.noteLabel.style.left = '50%';

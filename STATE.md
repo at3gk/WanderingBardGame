@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **500**. Next review: run **502**.
+Run counter: **501**. Next review: run **502**.
 
 ## Where things stand
 
-- Live on the web. 2026 tests; 1.03 MB of JS.
+- Live on the web. 2032 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-Another area, then M74 or M75. M12 needs a phone.
+The review (502). M76 follows run 501. M12 needs a phone.
 
 ## Needs human playtest
 
@@ -61,6 +61,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   Then `INSTRUMENT=<id> busk-faces.mjs` for each.
+- A note's length is drawn by `core/noteShape.ts` (run 501). Open heads keep a cream middle.
 - A note's position is the timing cue: never nudge one near the barline.
 - After a change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
@@ -101,8 +102,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   walk left under 4 hours ago on its own road.
 
 **Words**
-- Words over the road stand on `shade` in `Hud.ts` (run 450). After any change to them, the
-  purse, the bottom marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1` for the sign).
+- Words over the road stand on `shade` in `Hud.ts` (run 450). After a change to them, the
+  purse, the marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1` for the sign).
 - The journal has one waiting slot (`sayAfter`). Lines hold for their reading
   time, so two lines sent together replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
@@ -116,7 +117,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A long animal stands side-on, face to the bard (`GLANCE`).
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look.
-- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Then run `HOURS=0.6,0.95 who-is-met.mjs`: it reads each face.
+- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Then run `HOURS=0.6,0.95 who-is-met.mjs`.
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - A drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
@@ -215,13 +216,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`), then look.
-- Trust draws, not times.
+- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`). Trust draws, not times.
 - Melodies: checked public domain only.
-- `git fetch origin main` alone: a missing branch beside it stops both.
+- `git fetch origin main` alone.
 - A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
 
-**Run 500** (2026-12-27, area: reasons to return). **A view worth stopping for** (M73): a windmill, a
-tower or a castle, by land.
+**Run 501** (2026-12-27, area: learning). **A long note looks long**: the walk, the fire and practice
+drew every note as a quarter. Now open heads, tails, dots, true rests.

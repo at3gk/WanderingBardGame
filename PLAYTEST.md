@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **Long notes** (run 501, 1 minute). Some notes on the staff are open now, not filled in: they last twice as long.
+  Can you still read the letter inside at arm's length? Does a child ask why, or wait for the next one without asking?
 - [ ] **His hair** (run 492, 10 seconds). Look at the bard from behind as he walks. Does it look like hair?
 - [ ] **Did it feel you?** (run 475, 1 minute). Let a child drum on the road. Does the pale ring under the
   thumb please, distract, or go unseen? Do they start tapping for rings instead of notes?
