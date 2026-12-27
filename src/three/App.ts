@@ -539,6 +539,11 @@ export class App {
     cancelAnimationFrame(this.frameHandle);
   }
 
+  /** What `Auto` would draw at the next start, whatever is chosen by hand. */
+  get autoTier(): QualityTier {
+    return detectQuality(readProbe(this.renderer.getContext()), null).tier;
+  }
+
   readonly pace = new FramePace();
   private lastTickMs: number | null = null;
   private struggleNoted = false;

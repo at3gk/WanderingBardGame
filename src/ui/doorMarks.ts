@@ -30,6 +30,15 @@ const chest = (arrow: string): readonly Stroke[] => [
   fill(arrow, '#6f9a56'),
 ];
 
+const FRAME: readonly Stroke[] = [
+  fill('M3 8 L45 8 L45 41 L3 41 Z', '#c98a4a'),
+  fill('M8 13 L40 13 L40 36 L8 36 Z', '#a9d0e2', 1.3),
+  fill('M8 36 L8 30 C18 25 30 25 40 30 L40 36 Z', '#7f9c58', 1.3),
+];
+
+/** A fir with its foot at `x`, `y`, small enough to stand in the frame. */
+const fir = (x: number, y: number): Stroke => fill(`M${x} ${y - 14} L${x + 5} ${y} L${x - 5} ${y} Z`, '#4d7a4a', 1.2);
+
 export const DOOR_PICTURES = {
   // A quill at a sheet of music with room on it.
   make: [
@@ -54,13 +63,17 @@ export const DOOR_PICTURES = {
   secondBookmark: bookmark('#5f7fae'),
   save: chest('M20 3 L28 3 L28 11 L34 11 L24 21 L14 11 L20 11 Z'),
   restore: chest('M20 21 L28 21 L28 13 L34 13 L24 3 L14 13 L20 13 Z'),
-  // A painting in its frame.
+  // A painting in its frame, and the same one plainer, fuller and fullest.
   quality: [
     fill('M3 8 L45 8 L45 41 L3 41 Z', '#c98a4a'),
     fill('M8 13 L40 13 L40 36 L8 36 Z', '#a9d0e2', 1.3),
     fill('M8 36 L8 30 L18 20 L26 28 L32 23 L40 30 L40 36 Z', '#7f9c58', 1.3),
     fill('M30 17.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z', '#ffcf4d', 1),
   ],
+  pictureAuto: [...FRAME, fill('M24 13.5 L26.8 20 L33.5 22.5 L26.8 25 L24 32 L21.2 25 L14.5 22.5 L21.2 20 Z', '#ffcf4d', 1.3)],
+  pictureLow: [...FRAME, fir(24, 31)],
+  pictureMedium: [...FRAME, fir(17, 31), fir(31, 32)],
+  pictureHigh: [...FRAME, fir(14, 30), fir(24, 29), fir(34, 30), fir(19, 35), fir(29, 35)],
   // A padlock.
   privacy: [
     line('M14 24 L14 15 C14 2 34 2 34 15 L34 24', INK, 7),

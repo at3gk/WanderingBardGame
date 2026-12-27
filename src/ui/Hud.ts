@@ -48,6 +48,7 @@ import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, o
 import { DUSK_PAPER, PAGE_INK, PAGE_INK_QUIET, PAGE_INK_SOFT, paperOutside, paperSlip, skyInk } from './paper';
 import { giftMark, INK_EDGE } from './giftMark';
 import { CLOAKS, costOf, FIRST_CLOAK, cloakById, type Cloak } from '../core/cloaks';
+import type { PictureChoice } from '../core/pictureChoice';
 import { cloakMark, instrumentMark, landMarks, postcardMark } from './pageMarks';
 import { doorMark, type DoorPicture } from './doorMarks';
 import { tuneMark, tuneScrap } from './tuneMarks';
@@ -159,6 +160,14 @@ const BOOK_HEADING = 'Which tune shall we walk to?';
 const KEEPING_HEADING = 'Looking after your walk';
 /** The last row of the book, and the top of the page it opens (M27). */
 const PRIVACY_LABEL = 'Privacy';
+/** The row that opens the pictures' page, and the top of it (M81). */
+const PICTURE_LABEL = 'Picture quality';
+const PICTURE_HEADING = 'How fine a picture?';
+const PICTURE_NOTE = 'A new one starts the game again, right here.';
+const PICTURE_COMING = 'Painting the road again…';
+/** Long enough for the words above to be drawn before the page goes. */
+const PICTURE_COMING_MS = 450;
+const PICTURE_MARKS = { auto: 'pictureAuto', low: 'pictureLow', medium: 'pictureMedium', high: 'pictureHigh' } as const;
 const CLOAK_HEADING = 'What shall he wear?';
 const CASE_HEADING = 'Which instrument shall we play?';
 /** The row that opens the MIDI file picker (task 177 piece 4's last slice). */
@@ -198,8 +207,8 @@ const MARK_SHADE =
 /** The offer's words, short enough for half a phone's width. */
 const OFFER_LABEL: Readonly<Record<FireOffer, string>> = { line: 'Find the tune', heart: 'Play by heart' };
 
-/** The pages that can be held up: the case, the songbook, and the cloaks. */
-type Menu = 'case' | 'book' | 'cloaks';
+/** The pages that can be held up: the case, the songbook, the cloaks, and the four pictures. */
+type Menu = 'case' | 'book' | 'cloaks' | 'pictures';
 
 export type HudMode = 'walking' | 'busking' | 'encounter' | 'resting';
 
@@ -285,6 +294,10 @@ export class Hud {
   private importMidiCb: (() => void) | null = null;
   private letGoCb: ((id: string) => void) | null = null;
   private setupDoors: () => readonly BookDoor[] = () => [];
+  private pictures: () => readonly PictureChoice[] = () => [];
+  private pictureChosen: ((choice: PictureChoice) => void) | null = null;
+  /** The picture the game is about to start again with. */
+  private pictureComing: PictureChoice | null = null;
   /** The Your songs row currently asking "let … go?", and when it asked (performance.now ms). */
   private letGoAsk: { id: string; at: number } | null = null;
 
@@ -714,6 +727,12 @@ export class Hud {
   /** The rows at the very back of the songbook: whose book it is, and the picture. */
   setSetupDoors(doors: () => readonly BookDoor[]): void {
     this.setupDoors = doors;
+  }
+
+  /** The pictures there are, read as the page opens, and what to do with the one chosen. */
+  setPictures(pictures: () => readonly PictureChoice[], chosen: (choice: PictureChoice) => void): void {
+    this.pictures = pictures;
+    this.pictureChosen = chosen;
   }
 
   /** Whether tonight's page is open. The stage re-opens it on a tap at the fire. */
@@ -1444,13 +1463,42 @@ export class Hud {
       return row;
     });
     const cloaks = menuRow('His cloak', { picture: cloakMark(cloakById(this.wornId), MENU_PICTURE, true) });
-    onPress(cloaks, () => {
-      const hadFocus = this.menuPage.hasFocus;
-      this.openMenu('cloaks');
-      if (hadFocus) this.menuPage.focusFirst();
-    });
+    onPress(cloaks, () => this.turnTo('cloaks'));
     rows.push(cloaks);
     return rows;
+  }
+
+  /** From one page to another, with the road still held. */
+  private turnTo(which: Menu): void {
+    const hadFocus = this.menuPage.hasFocus;
+    this.openMenu(which);
+    if (hadFocus) this.menuPage.focusFirst();
+  }
+
+  /** The four pictures, and what taking one does (M81). */
+  private pictureMenu(): HTMLElement[] {
+    const coming = this.pictureComing;
+    const rows = this.pictures().map((choice) => {
+      const now = coming ? choice.tier === coming.tier : choice.now;
+      const row = menuRow(choice.label, { now, picture: doorMark(PICTURE_MARKS[choice.tier ?? 'auto'], MENU_PICTURE) });
+      onPress(row, () => this.takePicture(choice));
+      return row;
+    });
+    const note = menuHeading(coming ? PICTURE_COMING : PICTURE_NOTE);
+    note.setAttribute('role', 'status');
+    return [...rows, note];
+  }
+
+  private takePicture(choice: PictureChoice): void {
+    if (this.pictureComing) return;
+    if (!choice.restarts || choice.now) {
+      this.closeMenu();
+      if (!choice.now) this.pictureChosen?.(choice);
+      return;
+    }
+    this.pictureComing = choice;
+    this.drawMenu();
+    setTimeout(() => this.pictureChosen?.(choice), PICTURE_COMING_MS);
   }
 
   /** Every cloak there is, with what it costs until it is his. */
@@ -1489,15 +1537,22 @@ export class Hud {
     if (!this.menu) return;
     const book = this.menu === 'book';
     const cloaks = this.menu === 'cloaks';
+    const pictures = this.menu === 'pictures';
     this.menuPage.show(
       {
-        side: book ? 'right' : 'left',
+        side: book || pictures ? 'right' : 'left',
         chapters: book
           ? [
               { heading: BOOK_HEADING, rows: this.bookMenu() },
               { heading: KEEPING_HEADING, rows: this.keepingMenu() },
             ]
-          : [cloaks ? { heading: CLOAK_HEADING, rows: this.cloakMenu() } : { heading: CASE_HEADING, rows: this.caseMenu() }],
+          : [
+              cloaks
+                ? { heading: CLOAK_HEADING, rows: this.cloakMenu() }
+                : pictures
+                  ? { heading: PICTURE_HEADING, rows: this.pictureMenu() }
+                  : { heading: CASE_HEADING, rows: this.caseMenu() },
+            ],
         ...(this.privacy && { reading: { heading: PRIVACY_LABEL, words: this.privacy, back: () => this.readPrivacy(false) } }),
       },
       this.chrome,
@@ -1506,7 +1561,8 @@ export class Hud {
   }
 
   private openMenu(which: Menu): void {
-    if (which === 'book' ? !this.bookPickable() : !this.pickable()) return;
+    if (this.pictureComing) return;
+    if (which === 'book' || which === 'pictures' ? !this.bookPickable() : !this.pickable()) return;
     const already = this.menu !== null;
     this.putSignAway();
     this.menu = which;
@@ -1518,8 +1574,9 @@ export class Hud {
   }
 
   private closeMenu(): void {
-    if (!this.menu) return;
-    const corner = this.menu === 'book' ? this.songBox : this.menu === 'cloaks' ? this.coinsBox : this.instrumentBox;
+    // On its way: nothing stops it now, so the words stay up until it does.
+    if (!this.menu || this.pictureComing) return;
+    const corner = this.menu === 'book' || this.menu === 'pictures' ? this.songBox : this.menu === 'cloaks' ? this.coinsBox : this.instrumentBox;
     const hadFocus = this.menuPage.hasFocus;
     this.menu = null;
     this.privacy = null;
@@ -1536,7 +1593,7 @@ export class Hud {
     this.coinsBox.setAttribute('aria-expanded', String(this.menu === 'cloaks'));
     // What there is to spend stays in the light while it is being spent.
     this.coinsBox.style.zIndex = this.menu === 'cloaks' ? '2' : '';
-    this.songBox.setAttribute('aria-expanded', String(this.menu === 'book'));
+    this.songBox.setAttribute('aria-expanded', String(this.menu === 'book' || this.menu === 'pictures'));
     this.applyOpacity();
   }
 
@@ -1594,7 +1651,9 @@ export class Hud {
   private keepingMenu(): HTMLElement[] {
     const privacy = menuRow(PRIVACY_LABEL, { picture: doorMark('privacy', MENU_PICTURE) });
     onPress(privacy, () => this.readPrivacy(true));
-    return [...this.setupDoors().map((door) => this.door(door)), privacy];
+    const picture = menuRow(PICTURE_LABEL, { picture: doorMark('quality', MENU_PICTURE) });
+    onPress(picture, () => this.turnTo('pictures'));
+    return [...this.setupDoors().map((door) => this.door(door)), picture, privacy];
   }
 
   /** A row that puts the book away and opens something. */
@@ -1688,7 +1747,7 @@ export class Hud {
     this.coinsBox.style.opacity = this.coins === 0 && this.menu !== 'cloaks' ? '0' : String(this.coinsAttention > 0 || this.menu === 'cloaks' ? 1 : floor);
     // A mark that opens nothing just now is not drawn at all.
     this.instrumentBox.style.opacity = !this.pickable() ? '0' : this.menu === 'case' ? '1' : String(MARK_OPACITY);
-    this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' ? '1' : String(MARK_OPACITY);
+    this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' || this.menu === 'pictures' ? '1' : String(MARK_OPACITY);
   }
 
   private readInsets(): Partial<SafeAreaInsets> {

@@ -51,7 +51,7 @@ import { Drumming } from '../core/drumming';
 import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import type { Looking } from './framePace';
-import { loadQualityOverride, saveQualityOverride, type App, type QualityTier, type Stage } from './App';
+import { loadQualityOverride, saveQualityOverride, type App, type Stage } from './App';
 import { CameraRig, encounterMood, type CameraMood } from './CameraRig';
 import {
   MEETING_STAR_RATE,
@@ -280,6 +280,7 @@ import { BACKING_LAYER_IDS, MASTER_GAIN, makeBackingVoice, makeOutput, type Back
 import { semitoneToFrequency } from '../audio/baseLoop';
 import { playVoiceNote } from '../audio/instrumentVoice';
 import { copyToShelf } from '../core/appShelf';
+import { pictureChoices, type PictureChoice } from '../core/pictureChoice';
 import { handOver, phoneFiles, whenFingerLifts } from '../core/phoneFiles';
 import { loadSoundOn, saveSoundOn } from '../core/soundSwitch';
 import { touchTick } from '../core/touchTick';
@@ -874,9 +875,9 @@ export class RoadStage implements Stage {
         { label: BOOKMARK_NAMES[other], picture: other === 0 ? 'firstBookmark' : 'secondBookmark', open: () => this.switchBookmark(other) },
         { label: 'Save a copy of my walk', picture: 'save', open: () => this.keepsake('save') },
         { label: 'Bring back a saved walk', picture: 'restore', open: () => this.keepsake('restore') },
-        { label: this.qualityLabel(), picture: 'quality', open: () => this.cycleQuality() },
       ];
     });
+    this.hud.setPictures(() => this.pictures(), (choice) => this.choosePicture(choice));
     // The other bookmark's page (task 157 piece 3): offered only when the
     // other bench cushion holds a journey at all. Composed lazily at tap
     // time so it reads whatever their record says TONIGHT, and their road
@@ -3706,32 +3707,16 @@ export class RoadStage implements Stage {
     location.reload();
   }
 
-  /**
-   * The songbook's quality door (task 192 piece 2). Names the override
-   * when one is set; otherwise names the auto tier this boot actually
-   * landed on, so "Auto" never reads as a mystery.
-   */
-  private qualityLabel(): string {
-    const names: Record<QualityTier, string> = { low: 'Low', medium: 'Medium', high: 'High' };
-    const override = loadQualityOverride();
-    return override
-      ? `Picture quality: ${names[override]}`
-      : `Picture quality: Auto (${names[this.app.quality.tier]})`;
+  /** The four pictures (M81). A tier is only ever applied at a start, so another one needs one. */
+  private pictures(): PictureChoice[] {
+    return pictureChoices(loadQualityOverride(), this.app.quality.tier, this.app.autoTier);
   }
 
-  /**
-   * One tap steps Auto → Low → Medium → High → Auto and reloads — the only
-   * way to re-apply a boot-time tier decision, the same reload the
-   * bookmark switch above already relies on. No bookmark pointer moves
-   * here, so `switchBookmark`'s `restoring` guard doesn't apply: the
-   * ordinary pagehide save is exactly what should happen on this reload.
-   */
-  private cycleQuality(): void {
-    const order: (QualityTier | null)[] = [null, 'low', 'medium', 'high'];
-    const current = loadQualityOverride();
-    const next = order[(order.indexOf(current) + 1) % order.length];
-    saveQualityOverride(next);
-    location.reload();
+  /** The reload's own pagehide saves the walk, so it comes back where it stood. */
+  private choosePicture({ tier, restarts }: PictureChoice): void {
+    saveQualityOverride(tier);
+    this.persist();
+    if (restarts) location.reload();
   }
 
   /** Write everything down now. */

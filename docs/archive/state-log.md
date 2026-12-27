@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 509** (2026-12-27, area: reasons to return). **A sky over some fires** (M75): fires 3, 5, 8, 11, then every third.
+
 **Run 508** (2026-12-27, area: mobile features). **The songbook's last page** (M79).
 
 **Run 507** (2026-12-27, area: art). **The fire's page on paper** (M77), and gifts.
