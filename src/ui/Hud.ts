@@ -47,7 +47,8 @@ import { passagesOf } from '../core/privacyWords';
 import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress } from './menuPage';
 import { DUSK_PAPER, PAGE_INK, PAGE_INK_SOFT, paperOutside, paperSlip } from './paper';
 import { giftMark } from './giftMark';
-import { instrumentMark, landMarks, postcardMark } from './pageMarks';
+import { CLOAKS, costOf, FIRST_CLOAK, cloakById, type Cloak } from '../core/cloaks';
+import { cloakMark, instrumentMark, landMarks, postcardMark } from './pageMarks';
 import { tuneMark, tuneScrap } from './tuneMarks';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
@@ -180,6 +181,7 @@ const WANDER_ROW_LABEL = 'Any tune, as we go';
 const BOOK_HEADING = 'Which tune shall we walk to?';
 /** The last row of the book, and the top of the page it opens (M27). */
 const PRIVACY_LABEL = 'Privacy';
+const CLOAK_HEADING = 'What shall he wear?';
 const CASE_HEADING = 'Which instrument shall we play?';
 /** The row that opens the MIDI file picker (task 177 piece 4's last slice). */
 const IMPORT_SONG_LABEL = 'Import a song ♪';
@@ -218,6 +220,9 @@ const MARK_SHADE =
 /** The offer's words, short enough for half a phone's width. */
 const OFFER_LABEL: Readonly<Record<FireOffer, string>> = { line: 'Find the tune', heart: 'Play by heart' };
 
+/** The pages that can be held up: the case, the songbook, and the cloaks. */
+type Menu = 'case' | 'book' | 'cloaks';
+
 export type HudMode = 'walking' | 'busking' | 'encounter' | 'resting';
 
 export class Hud {
@@ -235,7 +240,7 @@ export class Hud {
   private readonly songBox: HTMLDivElement;
   /** The solid page the case and the songbook are both read on (M11). */
   private readonly menuPage: MenuPage;
-  private menu: 'case' | 'book' | null = null;
+  private menu: Menu | null = null;
   /** The privacy words, while the book is open at them. */
   private privacy: HTMLElement | null = null;
   private menuCb: ((open: boolean) => void) | null = null;
@@ -279,6 +284,9 @@ export class Hud {
   private caseEntries: CaseEntry[] = [];
   private heldId = '';
   private chosen: ((id: string) => void) | null = null;
+  private wornId = FIRST_CLOAK.id;
+  private ownedCloaks: readonly string[] = [];
+  private cloakChosen: ((id: string) => void) | null = null;
 
   /** Every song the road could play, and which one is pinned (or null). */
   private songEntries: SongEntry[] = [];
@@ -371,9 +379,10 @@ export class Hud {
     this.coinsValue.textContent = '0';
     this.coinsTag.appendChild(this.coinsValue);
     this.coinsBox.appendChild(this.coinsTag);
-    this.coinsBox.setAttribute('role', 'img');
     this.coinsBox.setAttribute('aria-label', '0 coins');
     this.coinsBox.setAttribute('aria-hidden', 'true');
+    this.coinsBox.setAttribute('aria-haspopup', 'dialog');
+    onPress(this.coinsBox, () => (this.menu === 'cloaks' ? this.closeMenu() : this.openMenu('cloaks')));
     this.root.appendChild(this.coinsBox);
 
     // --- the case and the songbook ------------------------------------------
@@ -587,8 +596,8 @@ export class Hud {
     this.coins = whole;
     this.coinsValue.textContent = String(whole);
     this.coinsBox.setAttribute('aria-label', whole === 1 ? '1 coin' : `${whole} coins`);
-    this.coinsBox.setAttribute('aria-hidden', String(whole === 0));
     this.coinsAttention = ATTENTION_SEC;
+    this.applyPickable();
   }
 
   setInstrument(name: string): void {
@@ -612,6 +621,23 @@ export class Hud {
   /** Called with an instrument id when the player takes one out of the case. */
   onInstrumentChosen(handler: (id: string) => void): void {
     this.chosen = handler;
+  }
+
+  /** Which cloak he has on, and which are paid for. */
+  setCloaks(wornId: string, owned: readonly string[]): void {
+    this.wornId = wornId;
+    this.ownedCloaks = owned;
+    this.drawMenu();
+  }
+
+  /** Called with a cloak's id when it is chosen, paid for or not. */
+  onCloakChosen(handler: (id: string) => void): void {
+    this.cloakChosen = handler;
+  }
+
+  /** Open the cloaks as if the purse had been tapped. */
+  openCloaks(): void {
+    this.openMenu('cloaks');
   }
 
   /**
@@ -1446,18 +1472,57 @@ export class Hud {
       });
       return row;
     });
+    const cloaks = menuRow('His cloak', { picture: cloakMark(cloakById(this.wornId), MENU_PICTURE, true) });
+    onPress(cloaks, () => {
+      const hadFocus = this.menuPage.hasFocus;
+      this.openMenu('cloaks');
+      if (hadFocus) this.menuPage.focusFirst();
+    });
+    rows.push(cloaks);
     return rows;
+  }
+
+  /** Every cloak there is, with what it costs until it is his. */
+  private cloakMenu(): HTMLElement[] {
+    return CLOAKS.map((cloak) => this.cloakRow(cloak));
+  }
+
+  private cloakRow(cloak: Cloak): HTMLElement {
+    const cost = costOf(cloak, this.ownedCloaks);
+    const short = cost > this.coins;
+    const row = menuRow(cloak.name, { now: cloak.id === this.wornId, soft: short, picture: cloakMark(cloak, MENU_PICTURE, true) });
+    if (cost > 0) {
+      const price = element('span', { display: 'flex', alignItems: 'center', gap: '6px', flex: 'none', marginLeft: 'auto', padding: '0 10px', fontWeight: '600' });
+      price.append(coinMark(), String(cost));
+      if (short) price.style.opacity = '0.75';
+      row.append(price);
+      row.setAttribute('aria-label', `${cloak.name}, ${cost} coins`);
+    }
+    if (short) row.setAttribute('aria-disabled', 'true');
+    onPress(row, () => {
+      // Not yet: the purse answers, beside the page, and nothing is lost.
+      if (short) return this.showPurse();
+      this.closeMenu();
+      if (cloak.id !== this.wornId) this.cloakChosen?.(cloak.id);
+    });
+    return row;
+  }
+
+  private showPurse(): void {
+    if (wantsCalm()) return;
+    this.coinsTag.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-in-out' });
   }
 
   /** The page is only ever drawn while it is up. */
   private drawMenu(fresh = false): void {
     if (!this.menu) return;
     const book = this.menu === 'book';
+    const cloaks = this.menu === 'cloaks';
     this.menuPage.show(
       {
-        heading: this.privacy ? PRIVACY_LABEL : book ? BOOK_HEADING : CASE_HEADING,
+        heading: this.privacy ? PRIVACY_LABEL : book ? BOOK_HEADING : cloaks ? CLOAK_HEADING : CASE_HEADING,
         side: book ? 'right' : 'left',
-        rows: book ? this.bookMenu() : this.caseMenu(),
+        rows: book ? this.bookMenu() : cloaks ? this.cloakMenu() : this.caseMenu(),
         ...(this.privacy && { reading: { words: this.privacy, back: () => this.readPrivacy(false) } }),
       },
       this.chrome,
@@ -1465,7 +1530,7 @@ export class Hud {
     );
   }
 
-  private openMenu(which: 'case' | 'book'): void {
+  private openMenu(which: Menu): void {
     if (which === 'book' ? !this.bookPickable() : !this.pickable()) return;
     const already = this.menu !== null;
     this.putSignAway();
@@ -1479,7 +1544,7 @@ export class Hud {
 
   private closeMenu(): void {
     if (!this.menu) return;
-    const corner = this.menu === 'book' ? this.songBox : this.instrumentBox;
+    const corner = this.menu === 'book' ? this.songBox : this.menu === 'cloaks' ? this.coinsBox : this.instrumentBox;
     const hadFocus = this.menuPage.hasFocus;
     this.menu = null;
     this.privacy = null;
@@ -1493,6 +1558,9 @@ export class Hud {
 
   private showMenuState(): void {
     this.instrumentBox.setAttribute('aria-expanded', String(this.menu === 'case'));
+    this.coinsBox.setAttribute('aria-expanded', String(this.menu === 'cloaks'));
+    // What there is to spend stays in the light while it is being spent.
+    this.coinsBox.style.zIndex = this.menu === 'cloaks' ? '2' : '';
     this.songBox.setAttribute('aria-expanded', String(this.menu === 'book'));
     this.applyOpacity();
   }
@@ -1515,6 +1583,7 @@ export class Hud {
     for (const [node, live] of [
       [this.instrumentBox, this.pickable()],
       [this.songBox, this.bookPickable()],
+      [this.coinsBox, this.pickable() && this.coins > 0],
     ] as const) {
       node.style.pointerEvents = live ? 'auto' : 'none';
       node.style.cursor = live ? 'pointer' : 'default';
@@ -1522,6 +1591,8 @@ export class Hud {
       // Faded out, it is not there for anybody.
       node.setAttribute('aria-hidden', String(!live));
     }
+    // The count can be read where it can't be pressed.
+    this.coinsBox.setAttribute('aria-hidden', String(this.coins <= 0));
     this.applyOpacity();
   }
 
@@ -1636,7 +1707,7 @@ export class Hud {
     const floor = this.mode === 'busking' ? BUSK_OPACITY : IDLE_OPACITY;
     // Nothing in it is nothing to show: a nought on an empty road is a question
     // (run 456). It comes up with the day's first coin.
-    this.coinsBox.style.opacity = this.coins === 0 ? '0' : String(this.coinsAttention > 0 ? 1 : floor);
+    this.coinsBox.style.opacity = this.coins === 0 && this.menu !== 'cloaks' ? '0' : String(this.coinsAttention > 0 || this.menu === 'cloaks' ? 1 : floor);
     // A mark that opens nothing just now is not drawn at all.
     this.instrumentBox.style.opacity = !this.pickable() ? '0' : this.menu === 'case' ? '1' : String(MARK_OPACITY);
     this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' ? '1' : String(MARK_OPACITY);

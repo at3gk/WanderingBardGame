@@ -11,6 +11,7 @@
  * Pure: no DOM, no storage, no clock.
  */
 
+import { CLOAKS } from './cloaks';
 import { INSTRUMENTS, type InstrumentId } from './instruments';
 import { FESTIVAL_LEGS, legsToFestival, type JourneyState } from './journey';
 import { biomeAt, type DailyRoad } from './road';
@@ -24,6 +25,8 @@ export interface RoadSign {
   tune?: string;
   /** The instrument found at the last fire, held out. The line is then what its button says. */
   offer?: InstrumentId;
+  /** The first cloak can be bought. As with `offer`, the line is what its button says. */
+  cloak?: true;
   /** The way to the festival, once a fire has been reached and until it is played. */
   fires?: { lit: number; total: number };
 }
@@ -31,6 +34,15 @@ export interface RoadSign {
 export const KEPT_LINE = 'The road kept your place.';
 export const FRESH_LINE = 'Tap the note to begin.';
 export const FESTIVAL_TONIGHT_LINE = "Tonight's fire is the festival.";
+
+export const CLOAK_LINE = 'Choose a new cloak';
+
+/**
+ * The road from this fire is the first with no instrument to hold out, and by
+ * then a purse holds enough. Said on that road only, to somebody who has not
+ * found the cloaks already.
+ */
+export const CLOAK_FIRE = 3;
 
 export type Country = 'village' | 'forest' | 'river';
 
@@ -109,6 +121,9 @@ export function roadSign(
     if (found) {
       sign.line = `Try the ${found.name}`;
       sign.offer = found.id;
+    } else if (journey.campfires === CLOAK_FIRE && journey.cloaks.length === 0 && journey.coins >= CLOAKS[1]!.price) {
+      sign.line = CLOAK_LINE;
+      sign.cloak = true;
     } else if (tune) {
       sign.line = `New today: ${tune.title}`;
       sign.tune = tune.id;

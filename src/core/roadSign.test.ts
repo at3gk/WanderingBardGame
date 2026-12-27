@@ -4,7 +4,7 @@ import { createJourney, FESTIVAL_LEGS, type JourneyState } from './journey';
 import { biomeAt, generateRoad } from './road';
 import { roadName } from './roadName';
 import { INSTRUMENTS } from './instruments';
-import { countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
+import { CLOAK_FIRE, CLOAK_LINE, countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
 import { dailySeed } from './rng';
 import { rotationPass, songForPass } from './songChoice';
 import { SONGS } from './songs';
@@ -94,6 +94,22 @@ describe('the road sign (M15)', () => {
       expect(roadSign({ ...walker, s: 300 }, road, {}, false).offer).toBeUndefined();
     }
     expect(given).toEqual(INSTRUMENTS.slice(1).map((i) => i.id));
+  });
+
+  it('says once that a purse is for something, on a road with no instrument to hold out', () => {
+    const road = roadOf(0);
+    const said: number[] = [];
+    for (let campfires = 0; campfires <= FESTIVAL_LEGS + 3; campfires++) {
+      const walker = bard({ totalMetres: 640 * campfires + 1, campfires, coins: 90 * campfires });
+      const sign = roadSign(walker, road, {}, true);
+      if (!sign.cloak) continue;
+      said.push(campfires);
+      expect(sign.line).toBe(CLOAK_LINE);
+      expect(roadSign({ ...walker, cloaks: ['river'] }, road, {}, true).cloak).toBeUndefined();
+      expect(roadSign({ ...walker, coins: 5 }, road, {}, true).cloak).toBeUndefined();
+    }
+    expect(said).toEqual([CLOAK_FIRE]);
+    expect(INSTRUMENTS.some((i) => i.fire === CLOAK_FIRE)).toBe(false);
   });
 
   it('never measures the time away or what was missed', () => {

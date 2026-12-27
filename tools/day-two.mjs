@@ -26,7 +26,9 @@ function save(awayMs, legs, mid) {
   return {
     'wb.journey.v1': {
       v: 1, day: key(awayMs), t, phase: mid ? 'walking' : 'resting', s: mid ? 300 : 640, f: mid ? 0.5 : 0.9,
-      coins: 14, delight: 5, instrument: 'lute', unlocked: ['lute'], visited: [], tunes: ['mary'],
+      coins: 14, delight: 5, instrument: 'lute', unlocked: ['lute'],
+      // Today's road may have a stop where the half-done walk stands, and it would begin at once.
+      visited: mid ? ['busk', 'crossroads', 'encounter', 'vista'].flatMap((kind) => [0, 1, 2].map((n) => `${key(awayMs)}/${kind}/${n}`)) : [], tunes: ['mary'],
       metres: 640 * legs + (mid ? 300 : 0), earned: 20 * legs, encounters: legs, campfires: legs, journal: [],
     },
     'wb.idle.v1': { v: 1, since: t, i: 'lute', q: 0.5 },

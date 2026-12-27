@@ -781,6 +781,12 @@ note nor the purse, and that the first tap plays a note and puts it away. Three
 screens, about a minute each: `VIEWPORT=390x844` and `CASES=two,family` narrow
 it, `SHOTS=<dir>` writes pictures. Exits 1 on a failure.
 
+## `cloaks.mjs`
+
+Coins buy a cloak (run 505): from the sign, by the purse and by the case; one that costs too much
+takes nothing; it is still on after a reload; a new player's purse opens nothing. 40 s a screen.
+`VIEWPORT=844x390`, `TEXT=1.5`; `SHOTS=1` draws every cloak by morning, noon and fire.
+
 ## `week.mjs`
 
 Plays days in a row on one save (run 497): the sign, every stop, the fire, its line and

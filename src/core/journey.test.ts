@@ -502,7 +502,8 @@ describe('startNewDay', () => {
     expect(today.phase).toBe('waking');
     expect(today.s).toBe(0);
     expect(today.dayFraction).toBe(DAWN_FRACTION);
-    expect(today.coins).toBe(0);
+    // The purse comes along: it is for spending (run 505).
+    expect(today.coins).toBe(spentDay().coins);
     expect(today.delight).toBe(0);
     expect(today.visited).toEqual([]);
     expect(today.journal).toEqual([]);
@@ -787,7 +788,7 @@ describe('saveJourney / loadJourney', () => {
     expect(today.dayKey).toBe(NEXT_DAY);
     expect(today.s).toBe(0);
     expect(today.phase).toBe('waking');
-    expect(today.coins).toBe(0);
+    expect(today.coins).toBe(yesterday.coins);
     expect(today.visited).toEqual([]);
     expect(today.journal).toEqual([]);
     expect(today.totalMetres).toBe(yesterday.totalMetres);
@@ -807,7 +808,7 @@ describe('saveJourney / loadJourney', () => {
     expect(today.totalMetres).toBe(640);
     expect(today.totalCoins).toBe(31);
     expect(today.campfires).toBe(0);
-    expect(today.coins).toBe(0);
+    expect(today.coins).toBe(31);
   });
 
   it('treats a record with no day at all as belonging to some other day', () => {

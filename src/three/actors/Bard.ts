@@ -57,6 +57,7 @@ import {
 import { createFoliageMaterial, createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
 import type { SurfaceName } from '../render/surfaces';
 import { bakeVertexAO } from '../world/geometry';
+import type { Cloak } from '../../core/cloaks';
 import type { Instrument } from '../../core/instruments';
 
 /**
@@ -1673,6 +1674,8 @@ export class Bard {
   private readonly boots: Group[] = [];
   /** The cloak mesh, so the walk can trail it without moving the torso. */
   private readonly cloak: Mesh;
+  private readonly cloakMaterial: ShaderMaterial;
+  private readonly hatMaterial: ShaderMaterial;
   /** Scratch for `gripNeck`, so the solve allocates nothing per frame. */
   private readonly grip = new Vector3();
 
@@ -1973,7 +1976,7 @@ export class Bard {
 
     // --- cloak ---------------------------------------------------------
     // Its own material with a real sway value, so the world's wind moves it.
-    const cloakMaterial = this.track(
+    const cloakMaterial = this.cloakMaterial = this.track(
       createFoliageMaterial(globals, {
         surface: 'cloth',
         // `twoSided` draws the lining.
@@ -2185,7 +2188,7 @@ export class Bard {
     hair.name = 'bard-hair';
     hair.position.y = HEAD_Y;
     hair.castShadow = false;
-    const hatMaterial = this.track(
+    const hatMaterial = this.hatMaterial = this.track(
       createPainterlyMaterial(globals, {
         color: colors.hat,
         colorVariant: 0xffe0c0,
@@ -2229,6 +2232,13 @@ export class Bard {
 
     this.hips.add(this.torso);
     this.group.add(this.hips);
+  }
+
+  /** Another cloak and its hat (`core/cloaks.ts`): colours only, so no new shader. */
+  setCloak({ cloth, weave, hat }: Cloak): void {
+    this.cloakMaterial.uniforms.uColor.value.set(cloth);
+    this.cloakMaterial.uniforms.uColorVariant.value.set(weave);
+    this.hatMaterial.uniforms.uColor.value.set(hat);
   }
 
   private track(material: ShaderMaterial): ShaderMaterial {
