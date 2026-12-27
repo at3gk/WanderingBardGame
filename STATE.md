@@ -147,7 +147,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Coming back** (run 438)
 - No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
-  A tap puts it away *and* plays the note. Nobody back at the fire gets one.
+  A tap puts it away *and* plays the note. None at the fire.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
   (`newlyFound`, run 499), at night too. Never put it in his hands unasked.
   Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
@@ -178,7 +178,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
-  Keep both, or the page folds unseen.
+  Keep both.
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, it drops the story, the rest line, type size, then a gift's name, and a picture
   last (`Hud.layoutPage`). A row there is `flex`: never reset its `display` to ''.
@@ -225,4 +225,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 ## Recent runs
 
 **Run 499** (2026-12-27, area: reasons to return). **The morning after a new instrument** (M72): the next road's
-sign holds it out. Taken in hand it plays three notes.
+sign holds it out; taken, it plays three notes.
