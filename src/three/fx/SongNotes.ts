@@ -23,12 +23,13 @@
  * - **The ink is geometry, not a texture.** Each rule and the barline are
  *   their own narrow bands of dark vertex colour with a shoulder either side,
  *   so they are crisp at any size.
- * - **One glyph atlas, generated on a canvas at construction.** Seven letters
- *   times stem-up/stem-down times with/without a ledger, plus a rest and the
- *   accidentals. No font file is fetched.
- * - **Two channels, not two textures.** The glyph body is drawn into alpha
- *   and the letter into green. The body is tinted by the instrument and the
- *   letter is cream, which is the one colour DESIGN.md reserves for notation.
+ * - **One glyph atlas, generated on a canvas at construction.** Every step at
+ *   every note value (`core/noteShape.ts`), the rests and the accidentals. No
+ *   font file is fetched.
+ * - **Masks, not pictures.** Alpha is the glyph, green its letter, blue the
+ *   inside of an open head, red marks the whole of an open note. The head is
+ *   tinted by the instrument and its letter is cream, the one colour DESIGN.md
+ *   reserves for notation; an open head is the same two the other way round.
  * - **The imminent note is the boldest thing on the staff.** See `flatEnvelope`.
  * - **Lit by the world.** Neither the paper nor the glyphs can run
  *   `painterly.ts`'s material, so its lighting model is evaluated on the CPU
@@ -63,6 +64,7 @@ import {
   type IUniform,
 } from 'three';
 import { TRAVEL_TIME_MS, scrollProgress } from '../../core/beats';
+import { HEAD_RY, NOTE_VALUES, noteShape, openHeadPath, paintNote, paintRest, valueIndex } from '../../core/noteShape';
 import { CLEF_BOX, CLEF_HEIGHT, CLEF_STEP, CLEF_WIDTH, paintClef } from '../../core/clef';
 import { isWideFrame } from '../../core/frameShape';
 import type { Instrument } from '../../core/instruments';
@@ -72,7 +74,6 @@ import {
   alteredLetters,
   ledgerLineSteps,
   letterForStep,
-  needsLedger,
   solfegeAtStep,
   spellInKey,
   staffStepAt,
@@ -160,10 +161,16 @@ const MAX_GLYPHS = 28;
 /** The most accidentals a supported signature carries (±4 — see notation.ts). */
 const SIGNATURE_MAX = 4;
 const TOTAL_GLYPHS = MAX_GLYPHS + SIGNATURE_MAX;
-/** Atlas cells 29-31: the three accidental marks, body channel only. */
-const SHARP_CELL = 29;
-const FLAT_CELL = 30;
-const NATURAL_CELL = 31;
+
+/** The lowest and highest steps a song may write (songs.test.ts enforces it). */
+const LOWEST_DRAWN_STEP = -2;
+const HIGHEST_DRAWN_STEP = 12;
+/** The atlas: every step at every length, then a rest of every length, then the accidentals. */
+const NOTE_CELLS = (HIGHEST_DRAWN_STEP - LOWEST_DRAWN_STEP + 1) * NOTE_VALUES.length;
+const FIRST_REST_CELL = NOTE_CELLS;
+export const SHARP_CELL = FIRST_REST_CELL + NOTE_VALUES.length;
+export const FLAT_CELL = SHARP_CELL + 1;
+const NATURAL_CELL = SHARP_CELL + 2;
 const SIGNATURE_SCALE = 0.72;
 
 /**
@@ -242,11 +249,12 @@ const PALE = 0xbdb3a2;
  */
 const PALE_INK = 0x544d42;
 
-const ATLAS_CELL_PX = 128;
-const ATLAS_COLS = 8;
-const ATLAS_ROWS = 4;
-/** Cell index of the rest, past the twenty-eight pitched cells. */
-const REST_CELL = 28;
+/** A little over three staff spaces, so a stem is long enough to be one. */
+const ATLAS_CELL_PX = 144;
+export const ATLAS_COLS = 10;
+export const ATLAS_ROWS = 10;
+/** One staff step in atlas pixels. */
+const STEP_PX = 22.8;
 
 /**
  * Half-thickness of a staff line, in diatonic steps.
@@ -1688,12 +1696,11 @@ export function ribbonLayout(
 }
 
 /**
- * Half a note head, in diatonic steps, through the same two constants the
- * atlas is drawn and sized by. Exported for the test that checks a head and
+ * Half a note head, in diatonic steps. Exported for the test that checks a head and
  * its ledger line land on full-strength paper.
  */
 export function headHalfSteps(): number {
-  return ((HEAD_RY / ATLAS_CELL_PX) * glyphWorldSize()) / STEP_M;
+  return HEAD_RY * 2;
 }
 
 /**
@@ -1856,39 +1863,17 @@ export const PAINTERLY_CONSTANTS = {
 // Glyphs
 // ---------------------------------------------------------------------------
 
-/**
- * A note head is a little under one staff space tall, as engraved music has
- * it. Everything else in the cell — the stem, the ledger, the letter — is
- * measured against that, so this one number sets the scale of the notation.
- */
+/** The size of a cell in metres: `STEP_PX` of it is one step on the staff. */
 function glyphWorldSize(): number {
-  const headPx = HEAD_RY * 2;
-  return (STEP_M * 2 * 0.92 * ATLAS_CELL_PX) / headPx;
+  return (STEP_M * ATLAS_CELL_PX) / STEP_PX;
 }
-
-const HEAD_RX = 28;
-const HEAD_RY = 21;
 
 /**
  * Draw every glyph the songbook can ask for, once, onto one canvas.
  *
- * Thirty-two cells: seven letter names, each with a stem up and a stem
- * down, each of those with and without a ledger line, plus a rest, plus
- * (task 165) the three accidental marks a key signature draws. The
- * combination is small enough to enumerate and big enough that picking the
- * wrong cell would be visible, so `cellFor` below is the only place allowed
- * to do the arithmetic.
- *
- * Channels: the body goes into alpha (drawn opaque red, though only its
- * coverage is read), the letter is composited in with `lighter` so it lands
- * in green *without* punching a hole in the body underneath. One texture
- * fetch then gives the shader both masks.
- *
- * `style` picks what the twenty-eight note cells' letters actually say
- * (task 191): `letterForStep` or `solfegeAtStep`. The cell layout — which
- * (letterIndex, stem, ledger) combination lives at which index — does not
- * change with it; only the pixels painted into each cell do. See
- * `repaintNoteGlyphs` for why that is the whole point.
+ * `style` picks what the letters say (task 191): `letterForStep` or
+ * `solfegeAtStep`. Which note lives in which cell does not change with it; see
+ * `repaintNoteGlyphs`.
  */
 function buildGlyphAtlas(style: LabelStyle): CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -1897,11 +1882,11 @@ function buildGlyphAtlas(style: LabelStyle): CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('no 2d context for the note atlas');
 
-  for (let cell = 0; cell <= REST_CELL; cell++) {
+  for (let cell = 0; cell < SHARP_CELL; cell++) {
     paintGlyphCell(ctx, cell, style);
   }
 
-  // The three accidental marks (task 165) in the atlas's three spare cells.
+  // The three accidental marks (task 165).
   // Body channel only — an accidental carries no letter, so no label style
   // ever touches these three.
   const accidentals: Array<[number, 'sharp' | 'flat' | 'natural']> = [
@@ -1951,7 +1936,7 @@ function buildClefTexture(): CanvasTexture {
 }
 
 /**
- * Paint one atlas cell (a pitched note, or the rest at `REST_CELL`) at its
+ * Paint one atlas cell (a pitched note or a rest) at its
  * fixed grid position. Shared by the initial build and by
  * `repaintNoteGlyphs`'s in-place redraw, so the two can never paint a cell
  * two different ways.
@@ -1969,85 +1954,50 @@ function paintGlyphCell(ctx: CanvasRenderingContext2D, cell: number, style: Labe
   ctx.clearRect(col * ATLAS_CELL_PX, row * ATLAS_CELL_PX, ATLAS_CELL_PX, ATLAS_CELL_PX);
   ctx.save();
   ctx.translate(col * ATLAS_CELL_PX + ATLAS_CELL_PX / 2, row * ATLAS_CELL_PX + ATLAS_CELL_PX / 2);
-  if (cell === REST_CELL) drawRest(ctx);
-  else drawNote(ctx, cell, style);
+  if (cell >= FIRST_REST_CELL) {
+    ctx.fillStyle = ctx.strokeStyle = 'rgb(0,0,0)';
+    paintRest(ctx, NOTE_VALUES[cell - FIRST_REST_CELL], STEP_PX * 2);
+  } else {
+    drawNote(ctx, cell, style);
+  }
   ctx.restore();
 }
 
 /**
- * Repaint the twenty-eight pitched-note cells in place when the family's
- * label-style choice changes mid-session (task 191, closing what pieces
- * 1/2a/2b left open).
- *
- * The alternative this file considered and rejected was doubling the atlas
- * — a second set of twenty-eight cells for solfège, chosen by `cellFor` at
- * spawn time instead of by a repaint here. That shape has a real cost this
- * one does not: `cellFor` only runs when a beat *becomes* live (`makeLive`),
- * so a note already travelling down the ribbon at the moment of a toggle
- * would keep showing its old label until it was struck or went by and a
- * fresh one spawned in its place — the ribbon and free play's ladder would
- * visibly disagree for the length of one flight. Repainting the existing
- * cells instead means every note on the ribbon, at every stage of flight,
- * changes label the instant the atlas texture uploads — because the note's
- * `cell` index never changes, only what is drawn at that index. `cellFor`,
- * `ATLAS_COLS` and `ATLAS_ROWS` are consequently untouched by this task:
- * the atlas is still exactly the 32 cells it always was.
- *
- * `REST_CELL` and the three accidental cells are not repainted — none of
- * them carries a letter, so neither label style ever changes their pixels.
+ * Repaint the note cells in place when the family's label-style choice changes
+ * mid-session (task 191). In place, and not a second set of cells, so that a
+ * note already on its way changes its label too. The rests and accidentals
+ * carry no letter.
  */
 function repaintNoteGlyphs(atlas: CanvasTexture, style: LabelStyle): void {
   const canvas = atlas.image as HTMLCanvasElement;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  for (let cell = 0; cell < REST_CELL; cell++) {
+  for (let cell = 0; cell < NOTE_CELLS; cell++) {
     paintGlyphCell(ctx, cell, style);
   }
   atlas.needsUpdate = true;
 }
 
-/**
- * The label a note's cell carries: a letter name (`letterForStep`) or, once
- * a family has switched to solfège (`currentLabelStyle`,
- * `scaffoldStorage.ts`), the fixed-do syllable (`solfegeAtStep`) for the
- * same staff position. Both are total over `letterIndex` (0-6, one of the
- * seven natural letters) and neither ever returns null — a written note on
- * this staff is always a natural, by the pedagogy's own naturals-only rule.
- */
-function labelForCell(letterIndex: number, style: LabelStyle): string {
-  return style === 'solfege' ? solfegeAtStep(letterIndex) : letterForStep(letterIndex);
-}
-
 function drawNote(ctx: CanvasRenderingContext2D, cell: number, style: LabelStyle): void {
-  const letterIndex = Math.floor(cell / 4);
-  const down = (cell & 2) !== 0;
-  const ledger = (cell & 1) !== 0;
-  const label = labelForCell(letterIndex, style);
+  const step = LOWEST_DRAWN_STEP + Math.floor(cell / NOTE_VALUES.length);
+  const shape = noteShape(NOTE_VALUES[cell % NOTE_VALUES.length]);
+  const label = style === 'solfege' ? solfegeAtStep(step) : letterForStep(step);
+  const space = STEP_PX * 2;
 
-  ctx.fillStyle = 'rgb(255,0,0)';
+  ctx.fillStyle = shape.hollow ? 'rgb(255,0,0)' : 'rgb(0,0,0)';
+  // Wider than the head on both sides, as engraved. A ledger that stops at the
+  // head reads as a smudge.
+  for (const offset of ledgerOffsets(step)) ctx.fillRect(-40, -offset * STEP_PX - 2.75, 80, 5.5);
 
-  if (ledger) {
-    // Wider than the head on both sides, as engraved. A ledger that stops
-    // at the head reads as a smudge. Each line sits where the staff would
-    // put it (`ledgerOffsetsForCell`): through a head on a line, above a
-    // head hanging in the space under middle C.
-    for (const offset of ledgerOffsetsForCell(cell)) {
-      ctx.fillRect(-HEAD_RX - 12, -offset * STEP_PX - 2.75, (HEAD_RX + 12) * 2, 5.5);
-    }
+  paintNote(ctx, shape, { space, down: stemDown(step), onLine: step % 2 === 0 });
+  if (shape.hollow) {
+    // Filled with cream, not cut out: a staff line through the middle would
+    // strike out the letter.
+    ctx.fillStyle = 'rgb(255,0,255)';
+    openHeadPath(ctx, space);
+    ctx.fill();
   }
-
-  // Stem first so the head covers where the two meet; a stem drawn over the
-  // head leaves a visible seam at this size.
-  const stemX = down ? -(HEAD_RX - 3) : HEAD_RX - 3;
-  ctx.fillRect(stemX - 2.6, down ? 0 : -36, 5.2, 36);
-
-  ctx.save();
-  // Engraved note heads lean; an upright ellipse reads as a dot.
-  ctx.rotate(-0.34);
-  ctx.beginPath();
-  ctx.ellipse(0, 0, HEAD_RX, HEAD_RY, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
 
   // The letter, in the green channel. `lighter` keeps the body's coverage
   // underneath instead of replacing it, which is what lets the shader tint
@@ -2067,7 +2017,7 @@ function drawNote(ctx: CanvasRenderingContext2D, cell: number, style: LabelStyle
   // 42px against a single letter's widest, "G", at 28px — both comfortably
   // inside the note head's own rotated footprint, which spans about 55px
   // (2x sqrt((HEAD_RX·cos34°)² + (HEAD_RY·sin34°)²)) horizontally, itself
-  // well short of the 128px cell. Shrinking the font to "fit" a syllable
+  // well short of the cell. Shrinking the font to "fit" a syllable
   // that already fits would only have repeated the opacity-fade mistake
   // DESIGN.md's Pedagogy section rejects for the letters: smaller but still
   // legible teaches nothing extra and reads worse for no reason.
@@ -2077,27 +2027,19 @@ function drawNote(ctx: CanvasRenderingContext2D, cell: number, style: LabelStyle
   // Optical centre, not geometric: capital letters in most serif faces sit
   // slightly high of the middle baseline.
   ctx.fillText(label, 0, 1.5);
+  if (shape.hollow) {
+    // Dark on light looks thinner than light on dark, so it gets a little more.
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = 1.6;
+    ctx.strokeText(label, 0, 1.5);
+  }
   ctx.globalCompositeOperation = 'source-over';
-}
-
-/**
- * The rest.
- *
- * A bar hanging off a line, which is the whole/half rest of real notation
- * rather than the quarter rest the songbook's rests technically are. Drawing
- * a correct quarter rest at 128 pixels of canvas produces a smear at the
- * distance these are read from, and a legible wrong-value rest teaches
- * "nothing is played here", which is the part that matters at this stage.
- */
-function drawRest(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = 'rgb(255,0,0)';
-  ctx.fillRect(-22, -5, 44, 10);
 }
 
 /**
  * An accidental mark, drawn bold. These are read at signature size — about
  * three-quarters of a head — so every stroke is heavier than engraved print
- * would have it, the same legibility trade `drawRest` documents.
+ * would have it, to stay legible.
  */
 function drawAccidental(ctx: CanvasRenderingContext2D, kind: 'sharp' | 'flat' | 'natural'): void {
   ctx.fillStyle = 'rgb(255,0,0)';
@@ -2142,37 +2084,22 @@ function drawAccidental(ctx: CanvasRenderingContext2D, kind: 'sharp' | 'flat' | 
   ctx.restore();
 }
 
-/**
- * One staff step in atlas pixels. A head (2 × HEAD_RY) spans 0.92 of a staff
- * space — two steps — by `glyphWorldSize`'s own definition.
- */
-const STEP_PX = (HEAD_RY * 2) / (2 * 0.92);
-
-/** The lowest and highest steps a song may write (songs.test.ts enforces it). */
-const LOWEST_DRAWN_STEP = -2;
-const HIGHEST_DRAWN_STEP = 12;
-
-/**
- * The ledger lines a note cell is painted with, in staff steps relative to
- * its head (0 = through the head, +1 = one step above it). A cell names a
- * letter, a stem direction and "has ledgers" — inside the drawable range
- * that triple belongs to exactly one step (C-up-ledger is middle C, B-up-
- * ledger is B3, A-up-ledger is A3, A-down-ledger is A5), so the cell's
- * ledger geometry is that step's `ledgerLineSteps`. Before run 310 every
- * ledger went through the head, which engraved B3 (My Bonnie, Amazing
- * Grace) as a line note one step too low.
- */
-export function ledgerOffsetsForCell(cell: number): number[] {
-  for (let step = LOWEST_DRAWN_STEP; step <= HIGHEST_DRAWN_STEP; step++) {
-    if (cellFor(step) === cell) return ledgerLineSteps(step).map((line) => line - step);
-  }
-  return [];
+/** The ledger lines a note wears, in steps up from its head: `ledgerLineSteps`, seen from the note. */
+export function ledgerOffsets(step: number): number[] {
+  return ledgerLineSteps(step).map((line) => line - step);
 }
 
-/** Which atlas cell a written note wants. The only place this arithmetic lives. */
-export function cellFor(step: number): number {
-  const letterIndex = ((step % 7) + 7) % 7;
-  return letterIndex * 4 + (stemDown(step) ? 2 : 0) + (needsLedger(step) ? 1 : 0);
+/** Which atlas cell a written note wants. A step past the drawable range is drawn an octave in. */
+export function cellFor(step: number, beats: number): number {
+  let drawn = step;
+  while (drawn < LOWEST_DRAWN_STEP) drawn += 7;
+  while (drawn > HIGHEST_DRAWN_STEP) drawn -= 7;
+  return (drawn - LOWEST_DRAWN_STEP) * NOTE_VALUES.length + valueIndex(beats);
+}
+
+/** And a rest. */
+export function restCellFor(beats: number): number {
+  return FIRST_REST_CELL + valueIndex(beats);
 }
 
 function makeLive(beat: SongBeat, revealLeadMs: number, step: number | null): LiveNote {
@@ -2186,7 +2113,7 @@ function makeLive(beat: SongBeat, revealLeadMs: number, step: number | null): Li
     index: beat.index,
     hitTimeMs: beat.hitTimeMs,
     step,
-    cell: step === null ? REST_CELL : cellFor(step),
+    cell: step === null ? restCellFor(beat.beats) : cellFor(step, beat.beats),
     state: 'travelling',
     changedMs: 0,
     revealLeadMs,
@@ -2372,7 +2299,9 @@ void main() {
   vec4 t = texture2D(uAtlas, uv);
   float cover = t.a;
   if (cover < 0.01) discard;
-  vec3 body = mix(uColor, uPale, vPale);
+  // An open head is the same two inks the other way round: cream inside, and
+  // its ring and letter dark. As it softens both stay on their own side.
+  vec3 body = mix(uColor, mix(uPale, uPaleInk, t.r), vPale);
   // The letter is cream on the instrument's colour. Cream is the notation's
   // own colour everywhere in this game, so a note reads as ink on paper
   // rather than as a coloured shape with a hole in it.
@@ -2380,12 +2309,13 @@ void main() {
   // And it turns over with the head as the note softens, so the letter is
   // always the far end of the head's own value rather than always the light
   // one. See PALE_INK for the measurement that forced this.
-  vec3 letter = mix(uInk, uPaleInk, vPale);
+  vec3 letter = mix(uInk, mix(uPaleInk, uPale, t.r), vPale);
   // vLetter is the scaffold's dose (core/scaffold.ts, via core/reveal.ts):
   // 0 hides the letter inside an intact head while recall is being asked
   // for, 1 is the letter as it always was. The head's coverage never
   // changes — the prompt fades, never the answer.
-  vec3 color = mix(body, letter, clamp(t.g, 0.0, 1.0) * clamp(vLetter, 0.0, 1.0));
+  float inked = clamp(t.g, 0.0, 1.0) * clamp(vLetter, 0.0, 1.0);
+  vec3 color = mix(body, letter, mix(inked, 1.0 - inked, t.b));
   gl_FragColor = vec4(color * staffLight(vDepth), cover * vAlpha);
 
   // The two chunks the rest of the world's surfaces end with, and the reason

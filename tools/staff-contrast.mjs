@@ -5,6 +5,8 @@
 //   head    the coming notes' heads against the paper they stand on (the same
 //           pixels with the notes hidden), for notes still short of the bar;
 //   letter  a note's letter against its own head;
+//           An open head (run 501) is read by its ring, and its dark letter
+//           against its cream middle;
 //   rule    a staff line against the paper between the lines.
 // The worst of all frames at an hour is what counts. Fails (exit 1) under MIN_HEAD
 // (3, WCAG's figure for graphics), MIN_LETTER or MIN_RULE.
@@ -48,7 +50,7 @@ function probe() {
   const full = grab();
   n.glyphs.visible = false; const bare = grab(); n.glyphs.visible = true;
 
-  const out = { head: Infinity, letter: Infinity, rule: Infinity, notes: 0 };
+  const out = { head: Infinity, letter: Infinity, rule: Infinity, notes: 0, open: 0 };
   const cell = n.glyphMaterial.uniforms.uSize.value;
   const pos = n.aPos.array, scale = n.aScale.array, alpha = n.aAlpha.array, letter = n.aLetter.array, pale = n.aPale.array;
   const barX = px(new V3(n.flat.barX - n.flat.tailM, n.flat.middleY, -n.flat.depth).applyMatrix4(cam.matrixWorld));
@@ -58,19 +60,29 @@ function probe() {
   for (let i = 0; i < alpha.length; i++) {
     if (alpha[i] < 0.05) continue;
     const p = new V3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
-    const e = p.clone(); e.x += cell * scale[i] * (28 / 128); 
+    const e = p.clone(); e.x += cell * scale[i] * (28 / 144);
     const [x, y] = px(p.applyMatrix4(cam.matrixWorld)), [ex] = px(e.applyMatrix4(cam.matrixWorld));
     const rx = ex - x, ry = rx * 0.75;
     if (x < barX[0] + rx * 1.3 || x + rx > reach || pale[i] > 0) continue; // answered, or still sliding in
+    // Six lengths a step, and the last three are open (core/noteShape.ts).
+    const at10 = Math.round(n.aCell.array[i * 2] * 10) + 10 * Math.round((1 - n.aCell.array[i * 2 + 1]) * 10 - 1);
+    if (at10 >= 90) continue; // a rest or an accidental: no head
+    const open = at10 % 6 >= 3, ring = [];
+    if (open) for (let dy = -ry; dy <= ry; dy += 0.5) for (let dx = -rx; dx <= rx; dx += 0.5) {
+      const u = (dx * Math.cos(0.34) - dy * Math.sin(0.34)) / rx, v = (dx * Math.sin(0.34) + dy * Math.cos(0.34)) / ry;
+      const d = Math.hypot(u, v);
+      if (d > 0.84 && d < 0.92) ring.push(lum(full, x + dx, y + dy));
+    }
     const a = [], b = [];
     for (let dy = -ry * 0.8; dy <= ry * 0.8; dy++) for (let dx = -rx * 0.8; dx <= rx * 0.8; dx++) {
       if ((dx / rx) ** 2 + (dy / ry) ** 2 > 0.64) continue;
       a.push(lum(full, x + dx, y + dy)); b.push(lum(bare, x + dx, y + dy));
     }
-    const head = at(a, 0.25), paper = at(b, 0.6);
+    const head = open ? at(ring, 0.5) : at(a, 0.25), paper = at(b, 0.6);
     out.notes++;
+    if (open) out.open++;
     out.head = Math.min(out.head, ratio(head, paper));
-    if (letter[i] > 0.95) out.letter = Math.min(out.letter, ratio(at(a, 0.97), head));
+    if (letter[i] > 0.95) out.letter = Math.min(out.letter, open ? ratio(at(a, 0.04), at(a, 0.8)) : ratio(at(a, 0.97), head));
   }
   // Rules: dark lines found down columns of the bare staff, between the outer two.
   const stepM = 0.082; // STEP_M in SongNotes.ts
@@ -93,7 +105,7 @@ let failed = false;
 console.log(' hour    head  letter   rule  (worst of', POSES.length, 'stretches)');
 for (const day of HOURS) {
   const worst = { head: Infinity, letter: Infinity, rule: Infinity };
-  let notes = 0;
+  let notes = 0, open = 0;
   for (const s of POSES) {
     await page.evaluate(([s, day]) => {
       window.bard.stage.pose({ phase: 'walking' }); // so each busk starts afresh
@@ -101,13 +113,13 @@ for (const day of HOURS) {
     }, [s, day]);
     await page.waitForTimeout(1500);
     const r = await page.evaluate(probe);
-    notes += r.notes;
+    notes += r.notes; open += r.open;
     for (const k in worst) worst[k] = Math.min(worst[k], r[k]);
     if (process.env.SHOTS === '1' && s === POSES[0]) await page.screenshot({ path: `staff-${day}.png` });
   }
   const bad = notes === 0 || Object.keys(MIN).some((k) => worst[k] < MIN[k]);
   failed ||= bad;
-  console.log(String(day).padStart(5), ...['head', 'letter', 'rule'].map((k) => worst[k].toFixed(2).padStart(7)), ` ${notes} notes`, bad ? 'LOW' : '');
+  console.log(String(day).padStart(5), ...['head', 'letter', 'rule'].map((k) => worst[k].toFixed(2).padStart(7)), ` ${notes} notes, ${open} open`, bad ? 'LOW' : '');
 }
 await browser.close();
 console.log(failed ? 'FAIL' : 'PASS');

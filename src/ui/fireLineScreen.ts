@@ -49,6 +49,7 @@ import { playVoiceNote } from '../audio/instrumentVoice';
 import { AUDIO_MANIFEST } from '../audio/manifest';
 import { BOOK_FACE, bindRowActivation } from './Hud';
 import { CLEF_ROOM, clefMark } from './clefMark';
+import { nameAside, noteMark } from './noteMark';
 import { pageScale } from './bigScreen';
 import { type HudChrome, practiceSoundBox, stillStaffWidth } from './hudLayout';
 
@@ -315,12 +316,13 @@ export class FireLineScreen {
       const lit = i === this.playedBack;
       this.heads.append(
         ...ledgerLineSteps(note.step).map((ledger) => this.rule(ledger, this.noteX(i), 30)),
-        this.at(note.step, this.noteX(i), {
-          width: '20px',
-          height: '15px',
-          borderRadius: '50%',
-          background: lit ? GOLD : INK,
-          transform: `translate(-50%, -50%) rotate(-20deg) scale(${lit ? 1.4 : 1})`,
+        noteMark({
+          step: note.step,
+          beats: note.value,
+          color: lit ? GOLD : INK,
+          left: `calc(50% + ${this.noteX(i)}px)`,
+          top: `${freePlayStepY(note.step, this.staff)}px`,
+          scale: lit ? 1.4 : 1,
         }),
       );
     }
@@ -385,10 +387,11 @@ export class FireLineScreen {
   /** Every place touched says its name, the right one or not. */
   private showName(step: number, column: number): void {
     const y = freePlayStepY(step, this.staff);
+    const below = step >= FREE_PLAY_HIGH_STEP - 2;
     this.name.textContent = this.nameOf(step);
     put(this.name, {
-      left: `calc(50% + ${this.noteX(column)}px)`,
-      top: `${y + (step >= FREE_PLAY_HIGH_STEP - 2 ? 28 : -28)}px`,
+      left: `calc(50% + ${this.noteX(column) + nameAside(step, below)}px)`,
+      top: `${y + (below ? 28 : -28)}px`,
       opacity: '1',
     });
     window.clearTimeout(this.nameTimer);

@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 500** (2026-12-27, area: reasons to return). **A view worth stopping for** (M73): a windmill, a
+tower or a castle, by land.
+
 **Run 499** (2026-12-27, area: reasons to return). **The morning after a new instrument** (M72): the next road's
 sign holds it out; taken, it plays three notes.
 

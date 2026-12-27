@@ -175,15 +175,19 @@ export function practiceAccidentalAt(step: number, key: KeySignature | null): st
  * responding.
  */
 export function songStepSequence(song: Song | null | undefined): number[] {
+  return writtenNotes(song).map((note) => note.step);
+}
+
+function writtenNotes(song: Song | null | undefined): { step: number; beats: number }[] {
   if (!song) return [];
   const key = practiceKey(song);
-  const steps: number[] = [];
+  const written: { step: number; beats: number }[] = [];
   for (const note of song.notes) {
     if (note.rest) continue;
     const step = writtenStep(note.semitone, key);
-    if (step !== null) steps.push(step);
+    if (step !== null) written.push({ step, beats: note.beats });
   }
-  return steps;
+  return written;
 }
 
 /**
@@ -239,10 +243,17 @@ export function writtenNoteSlot(
  * screen stays plain free play.
  */
 export function practiceSequence(song: Song | null | undefined): number[] {
-  const steps = songStepSequence(song).filter(
-    (step) => step >= FREE_PLAY_LOW_STEP && step <= FREE_PLAY_HIGH_STEP
-  );
+  const steps = findable(song).map((note) => note.step);
   return steps.length >= 2 ? steps : [];
+}
+
+/** How many beats each note of `practiceSequence` is written as. */
+export function practiceValues(song: Song | null | undefined): number[] {
+  return findable(song).map((note) => note.beats);
+}
+
+function findable(song: Song | null | undefined): { step: number; beats: number }[] {
+  return writtenNotes(song).filter(({ step }) => step >= FREE_PLAY_LOW_STEP && step <= FREE_PLAY_HIGH_STEP);
 }
 
 /** The songbook's door to the ladder when there is nothing to practise. */

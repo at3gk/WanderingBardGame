@@ -41,10 +41,10 @@ function measure() {
 
   // Head half-width in world metres for instance i: the glyph quad is
   // uSize world units tall per unit scale; the head occupies HEAD_RX of a
-  // 128 px cell. Read uSize from the live material so the number is the
+  // 144 px cell. Read uSize from the live material so the number is the
   // drawn one, not a restatement.
   const uSize = notes.glyphMaterial.uniforms.uSize.value;
-  const HEAD_RX_FRAC = 28 / 128; // HEAD_RX in SongNotes; the cell is 128 px.
+  const HEAD_RX_FRAC = 28 / 144; // half a head in the atlas; the cell is 144 px.
 
   // Correlate a glyph instance slot with the SongBeat it belongs to, so an
   // overlap can be blamed on an actual musical gap rather than guessed from

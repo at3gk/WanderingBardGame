@@ -9,7 +9,7 @@ import {
   MIN_TOP_MARGIN,
 } from './freePlay';
 import { letterForStep, semitoneAtStep } from './notation';
-import { advanceSequence, freePlayRowLabel, MAKE_A_SONG_LABEL, PRACTISE_LABEL, BY_HEART_HELP_NOTES, BY_HEART_MISSES, byHeartTap, NO_HELP, pipShown, practiceAccidentalAt, practiceKey, practiceLine, practiceSemitoneAt, practiceSequence, practiceSignature, practiceTap, SIGNATURE_PAD, WRITTEN_NOTE_SPACING, songStepSequence, writtenNoteSlot } from './freePlay';
+import { advanceSequence, freePlayRowLabel, MAKE_A_SONG_LABEL, PRACTISE_LABEL, BY_HEART_HELP_NOTES, BY_HEART_MISSES, byHeartTap, NO_HELP, pipShown, practiceAccidentalAt, practiceKey, practiceLine, practiceSemitoneAt, practiceSequence, practiceSignature, practiceTap, practiceValues, SIGNATURE_PAD, WRITTEN_NOTE_SPACING, songStepSequence, writtenNoteSlot } from './freePlay';
 import type { ByHeartHelp } from './freePlay';
 import { BOOK_TWO_SONGS, ITSY_BITSY_SPIDER, MARY_HAD_A_LITTLE_LAMB, SONGS } from './songs';
 import { majorKey, spellInKey } from './notation';
@@ -511,5 +511,15 @@ describe('the songbook row names what it opens (task 238)', () => {
     expect(PRACTISE_LABEL.length).toBeLessThanOrEqual('Wander the songbook'.length + 1);
     expect(PRACTISE_LABEL).toMatch(/♪$/);
     expect(MAKE_A_SONG_LABEL).toMatch(/♪$/);
+  });
+});
+
+describe('how long each practised note is (run 501)', () => {
+  it('has one length for every note there is to find', () => {
+    for (const song of SONGS) expect(practiceValues(song)).toHaveLength(practiceSequence(song).length);
+  });
+
+  it('writes the long note at the end of Mary\'s first line', () => {
+    expect(practiceValues(MARY_HAD_A_LITTLE_LAMB).slice(0, 7)).toEqual([1, 1, 1, 1, 1, 1, 2]);
   });
 });

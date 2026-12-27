@@ -708,6 +708,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 501) — **a long note looks long.** "Note values" (2b, below) has said since v0.3 that they are drawn
+  correctly. The 3D staff never drew them: every note was a filled quarter, on the walk, at the fire and in practice, so
+  half of what a line of music says was printed wrong. Now a half note is open, an eighth has a tail, dots are there,
+  and a quarter's silence is a quarter rest. Nothing is explained and no tap changed: the open note is the one after which
+  the next takes longer. Its middle is filled with cream where print leaves it clear, because a staff line through it
+  struck out the letter. Rejected: holding long notes down, which would be a second input; beams joining eighths, which hide
+  which note is which on a moving staff. NOTHING CUT.
+
 - 2026-12-27 (run 500) — **a view has something to look at.** Ten days of views were one picture: road, haze, birds. Now
   one big thing stands on the skyline, by land: a windmill over a village, a tall tower in a wood, a castle by the
   river. Each is told by its outline, windows lit toward evening, and it is seen coming from the road before. A note
