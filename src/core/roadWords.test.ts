@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { ROAD_LINE_WORDS, readingHoldSec, wordCount } from '../ui/readingHold';
 import { letGoFarewell } from './customSongs';
 import { ENCOUNTERS } from './encounters';
-import { idleWords } from './idle';
 import { closingWords, createBuskCrowd, createPerformance, performanceSummary, thanksFor } from './performance';
 
 /**
@@ -59,14 +58,7 @@ describe('words on the road', () => {
     expect(new Set(ENCOUNTERS.map((d) => d.said)).size).toBe(ENCOUNTERS.length);
   });
 
-  it('keeps the welcome and the farewell short', () => {
-    const lines = [letGoFarewell('Hush')];
-    for (let coins = 0; coins <= 70; coins++) {
-      lines.push(idleWords({ coins, delight: 3, elapsedMs: 1e7, cappedAtMs: null }));
-    }
-    for (const line of lines) expect(wordCount(line), line).toBeLessThanOrEqual(ROAD_LINE_WORDS);
-    expect(idleWords({ coins: 1, delight: 0, elapsedMs: 1, cappedAtMs: null })).toBe(
-      'One coin in the case while you were away.',
-    );
+  it('keeps the farewell short', () => {
+    expect(wordCount(letGoFarewell('Hush'))).toBeLessThanOrEqual(ROAD_LINE_WORDS);
   });
 });

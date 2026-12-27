@@ -47,7 +47,7 @@ import { pageHost, pageViewport } from '../ui/bigScreen';
 import { listenForHelperTaps } from '../ui/helperTap';
 import { TouchRing } from '../ui/touchRing';
 import { driftNote, type Glass } from '../ui/driftNote';
-import { HeldCoin } from '../ui/heldCoin';
+import { flyCoins, HeldCoin } from '../ui/heldCoin';
 import { Drumming } from '../core/drumming';
 import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
@@ -243,7 +243,8 @@ import {
   type MeetingSky,
 } from '../core/encounters';
 import { fireSky, type FireSky } from '../core/fireSky';
-import { describeIdleYield, idleWords, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
+import { leftThing, type LeftThing } from '../core/caseLeft';
+import { idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
 import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
 import { campfirePage, fireOffer, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
@@ -328,6 +329,10 @@ function fromTrailhead(journey: JourneyState): JourneyState {
 
 /** Away this long, the road says welcome back without the app being reopened. */
 const WELCOME_AFTER_MS = 30 * 60_000;
+/** Notes played before he looks into the case, how long he holds up what is there, and when its coins go. */
+const LEFT_AFTER_HITS = 4;
+const LEFT_HOLD_SEC = 4.5;
+const LEFT_COINS_AFTER_MS = 1300;
 
 /** How long a note waits before three words are said about it. */
 const HINT_AFTER_MS = 2500;
@@ -637,6 +642,9 @@ export class RoadStage implements Stage {
   /** What somebody met will give for the line, and the coin they hold up meanwhile (M86). Not saved. */
   private pay: MeetingPay | null = null;
   private heldCoin: HeldCoin | null = null;
+  /** Found in the case, and not looked at yet. See `showLeft`. */
+  private left: LeftThing | null = null;
+  private leftCoins = 0;
   private heldOver = 0;
 
   // --- the walk's own tune -----------------------------------------------
@@ -904,7 +912,7 @@ export class RoadStage implements Stage {
     }
     this.hud.setMode(this.journey.phase === 'resting' ? 'resting' : 'walking');
     if (this.journey.phase === 'resting') this.makeCamp();
-    const welcomeBack = this.collectIdle();
+    this.collectIdle();
     // After the camp, which is where an unlock is named and where the case
     // therefore gains its entries.
     this.refreshCase();
@@ -920,7 +928,6 @@ export class RoadStage implements Stage {
         this.showSign(setting);
       } else if (setting) {
         this.sayRoadAside();
-        if (welcomeBack) this.hud.sayAfter(welcomeBack, 5);
       }
     }
 
@@ -1285,6 +1292,9 @@ export class RoadStage implements Stage {
     // the line. The drift itself runs in updateDeer.
     if (phase !== 'encounter' && this.creatureDrift) this.creatureDrift.departing = true;
     if (phase === 'resting') {
+      // A road with never a quiet moment: the fire's page tells of it.
+      if (this.left) this.hud.setCoins(this.journey.coins);
+      this.left = null;
       this.makeCamp();
       this.fadeLayers();
     }
@@ -1365,14 +1375,16 @@ export class RoadStage implements Stage {
     this.journey = earn(this.journey, pay.coins, pay.delight);
     saveJourney(this.journey, true);
     for (const person of this.shown) person.setCheer(0.7, true);
-    const landed = (): void => {
-      this.hud.coinsLand(this.journey.coins);
-      const destination = this.musicBus ?? this.master;
-      if (this.ctx && destination) playCoin(this.ctx, destination);
-    };
+    const landed = this.coinLanded;
     if (heldCoin) heldCoin.pay(this.hud.purseAt, Math.min(3, pay.coins), landed);
     else landed();
   }
+
+  private readonly coinLanded = (): void => {
+    this.hud.coinsLand(this.journey.coins);
+    const destination = this.musicBus ?? this.master;
+    if (this.ctx && destination) playCoin(this.ctx, destination);
+  };
 
   /** The stop is over with the coin not given: back in the pocket, and nothing said. */
   private dropPay(): void {
@@ -1430,10 +1442,7 @@ export class RoadStage implements Stage {
    * grass ahead and call that note back (core/roadAnswer.ts).
    */
   private answerLine(beat: SongBeat): void {
-    const { s, visited } = this.journey;
-    // Something is about to happen by itself; the sky is that thing's.
-    const free = !this.road.stops.some((stop) => stop.s > s && stop.s - s < ANSWER_CLEAR_M && !visited.includes(stop.id));
-    const count = this.roadAnswer.hit(beat.index, beat.hitTimeMs, free);
+    const count = this.roadAnswer.hit(beat.index, beat.hitTimeMs, this.nothingAhead());
     if (count === 0) return;
     const side = this.answerSide;
     this.answerSide = -side;
@@ -1447,6 +1456,12 @@ export class RoadStage implements Stage {
     if (!this.ctx || !destination) return;
     const hz = birdPitchHz(semitoneToFrequency(AUDIO_MANIFEST.rootFrequencyHz, beat.semitone));
     playBirdCall(this.ctx, destination, hz, this.ctx.currentTime + ANSWER_CALL_SEC);
+  }
+
+  /** Nothing is about to happen by itself; if something is, the sky is that thing's. */
+  private nothingAhead(): boolean {
+    const { s, visited } = this.journey;
+    return !this.road.stops.some((stop) => stop.s > s && stop.s - s < ANSWER_CLEAR_M && !visited.includes(stop.id));
   }
 
   /** A place given as metres right, up and forward of the bard, in the world. */
@@ -2401,6 +2416,7 @@ export class RoadStage implements Stage {
 
     this.bard.setWarmth(performance.warmth);
     this.notes.update(now);
+    this.showLeft();
   }
 
   /**
@@ -3421,25 +3437,43 @@ export class RoadStage implements Stage {
   /**
    * What the case caught while nobody was here.
    *
-   * Collected once, at boot, and the open-case record is cleared the moment
-   * it pays out so a crash between here and the next save cannot pay twice.
-   *
-   * Returns the welcome-back line rather than saying it (task 280): the
-   * constructor says it *after* the road's greeting, with `sayAfter`, so
-   * neither eats the other. Said here, the greeting replaced it in the same
-   * frame and a player coming back to a new day never read it.
+   * Collected once, and the open-case record is cleared the moment it pays out
+   * so a crash between here and the next save cannot pay twice. The purse is not
+   * seen to fill yet: `showLeft` does that on the walk. One thing a leg, however
+   * often the phone is put down, and at the fire only the coins.
    */
-  private collectIdle(): string | null {
-    const yielded = idleYield(loadIdle(), Date.now());
+  private collectIdle(): void {
+    const { coins, delight } = idleYield(loadIdle(), Date.now());
     saveIdle(null);
-    if (yielded.coins <= 0 && yielded.delight <= 0) return null;
-    this.journey = earn(this.journey, yielded.coins, yielded.delight);
-    const line = describeIdleYield(yielded);
-    // Tagged, not counted: tonight's page reads this kind back to open with
-    // a welcome (campfirePage's welcomeLine), and the tag is all it reads.
-    this.journey = recordEntry(this.journey, { kind: IDLE_JOURNAL_KIND, line });
-    this.hud.setCoins(this.journey.coins);
-    return idleWords(yielded);
+    if (coins <= 0 && delight <= 0) return;
+    this.journey = earn(this.journey, coins, delight);
+    if (this.journey.phase === 'resting' || this.journey.journal.some((entry) => entry.kind === IDLE_JOURNAL_KIND)) {
+      if (!this.left) this.hud.setCoins(this.journey.coins);
+      return;
+    }
+    this.left = leftThing(this.journey.campfires);
+    this.journey = recordEntry(this.journey, { kind: IDLE_JOURNAL_KIND, line: this.left.line });
+  }
+
+  /**
+   * He looks into the case: what was left there, held up over the road, and its
+   * coins on their way to the purse (M87). After the first few notes, when the
+   * sign has gone and nothing else is being said or is about to happen.
+   */
+  private showLeft(): void {
+    const { left, hud } = this;
+    if (!left) return;
+    // A price is being read: the purse must be the true one.
+    if (hud.isMenuOpen) hud.setCoins(this.journey.coins);
+    if (hud.isMenuOpen || hud.isSignUp || hud.journalHoldLeft > 0 || hud.hasWaitingLine) return;
+    if ((this.performance?.hits ?? 0) < LEFT_AFTER_HITS || this.wait.heldMs > 0 || !this.nothingAhead()) return;
+    this.left = null;
+    hud.say(left.said, LEFT_HOLD_SEC);
+    hud.showGift(left, true);
+    this.leftCoins = window.setTimeout(
+      () => flyCoins(this.hudHost, hud.giftAt, hud.purseAt, 3, this.coinLanded),
+      LEFT_COINS_AFTER_MS,
+    );
   }
 
   /**
@@ -3932,8 +3966,7 @@ export class RoadStage implements Stage {
     this.leftAtMs = null;
     if (this.restoring) return;
     if (awayMs >= WELCOME_AFTER_MS) {
-      const welcome = this.collectIdle();
-      if (welcome) this.hud.sayAfter(welcome, 5);
+      this.collectIdle();
     } else {
       // Playing again: an absence that is over must not pay out later.
       saveIdle(null);
@@ -4425,6 +4458,7 @@ export class RoadStage implements Stage {
     window.removeEventListener('pointerdown', this.onEveryTouch, true);
     this.freePlayScreen?.destroy();
     this.importDialog?.destroy();
+    window.clearTimeout(this.leftCoins);
     this.touchRing.dispose();
     this.hud.dispose();
     this.notes.dispose();

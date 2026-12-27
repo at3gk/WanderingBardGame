@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 516** (2026-12-27, area: reasons to return). **A coin for the tune** (M86).
+
 **Run 515** (2026-12-27, area: mobile features). **Less motion, with the game open** (M85). The iPhone check failed in
 runs 512 to 514, unrecorded: its own fault. Read `ios.yml` too. The lamplighter wears blue: brown read as a beard.
 

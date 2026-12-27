@@ -25,7 +25,7 @@ export class HeldCoin {
   private size = 1;
 
   constructor(private readonly host: HTMLElement) {
-    this.at = this.hang(0);
+    this.at = hangCoin(host, 0);
     this.at.className = 'held-coin';
     this.coin = this.at.firstElementChild as HTMLElement;
     this.at.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: SHOWN_AFTER_MS, fill: 'both' });
@@ -62,25 +62,7 @@ export class HeldCoin {
   /** Over to `purse`, as `count` coins; `landed` is called as each gets there. */
   pay(purse: Glass, count: number, landed: () => void): void {
     this.at.remove();
-    for (let i = 0; i < count; i++) {
-      const flying = this.hang(i);
-      flying.className = 'paid-coin';
-      const { x, y } = this.where;
-      const go = (px: number, py: number, scale: number) => `translate(${px}px, ${py}px) scale(${scale})`;
-      // Out to the side first: seen to leave them, and round the words.
-      const frames: Keyframe[] = wantsCalm()
-        ? [{ transform: go(purse.x, purse.y, 1), opacity: 0 }, { transform: go(purse.x, purse.y, 1), opacity: 1 }]
-        : [
-            { transform: go(x, y, this.size), opacity: 1, easing: 'ease-out' },
-            { transform: go(x + (purse.x - x) * 0.85, y - (y - purse.y) * 0.2, this.size * 1.1), opacity: 1, offset: 0.45, easing: 'ease-in' },
-            { transform: go(purse.x, purse.y, 0.6), opacity: 1 },
-          ];
-      const end = (): void => {
-        flying.remove();
-        landed();
-      };
-      flying.animate(frames, { duration: FLIGHT_MS, delay: i * BETWEEN_MS, fill: 'both' }).finished.then(end, end);
-    }
+    flyCoins(this.host, this.where, purse, count, landed, this.size);
   }
 
   /** Back in the pocket. */
@@ -89,27 +71,50 @@ export class HeldCoin {
     const gone = (): void => at.remove();
     at.animate([{ opacity: getComputedStyle(at).opacity }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(gone, gone);
   }
+}
 
-  private hang(behind: number): HTMLElement {
-    const at = document.createElement('div');
-    at.setAttribute('aria-hidden', 'true');
-    Object.assign(at.style, {
-      position: 'absolute',
-      left: `${-COIN_PX / 2}px`,
-      top: `${-COIN_PX / 2}px`,
-      width: `${COIN_PX}px`,
-      height: `${COIN_PX}px`,
-      zIndex: String(3 - behind),
-      pointerEvents: 'none',
-      filter: 'drop-shadow(0 0 1.5px rgba(255, 243, 214, 0.9)) drop-shadow(0 1px 3px rgba(40, 26, 12, 0.7))',
-    });
-    const coin = document.createElement('div');
-    const mark = coinMark(COIN_PX);
-    mark.style.opacity = '1';
-    mark.style.display = 'block';
-    coin.appendChild(mark);
-    at.appendChild(coin);
-    this.host.appendChild(at);
-    return at;
+/** `count` coins from one place on the glass to the purse; `landed` is called as each gets there. */
+export function flyCoins(host: HTMLElement, from: Glass, purse: Glass, count: number, landed: () => void, size = 1): void {
+  for (let i = 0; i < count; i++) {
+    const flying = hangCoin(host, i);
+    flying.className = 'paid-coin';
+    const { x, y } = from;
+    const go = (px: number, py: number, scale: number) => `translate(${px}px, ${py}px) scale(${scale})`;
+    // Out to the side first: seen to leave, and round the words.
+    const frames: Keyframe[] = wantsCalm()
+      ? [{ transform: go(purse.x, purse.y, 1), opacity: 0 }, { transform: go(purse.x, purse.y, 1), opacity: 1 }]
+      : [
+          { transform: go(x, y, size), opacity: 1, easing: 'ease-out' },
+          { transform: go(x + (purse.x - x) * 0.85, y - (y - purse.y) * 0.2, size * 1.1), opacity: 1, offset: 0.45, easing: 'ease-in' },
+          { transform: go(purse.x, purse.y, 0.6), opacity: 1 },
+        ];
+    const end = (): void => {
+      flying.remove();
+      landed();
+    };
+    flying.animate(frames, { duration: FLIGHT_MS, delay: i * BETWEEN_MS, fill: 'both' }).finished.then(end, end);
   }
+}
+
+function hangCoin(host: HTMLElement, behind: number): HTMLElement {
+  const at = document.createElement('div');
+  at.setAttribute('aria-hidden', 'true');
+  Object.assign(at.style, {
+    position: 'absolute',
+    left: `${-COIN_PX / 2}px`,
+    top: `${-COIN_PX / 2}px`,
+    width: `${COIN_PX}px`,
+    height: `${COIN_PX}px`,
+    zIndex: String(3 - behind),
+    pointerEvents: 'none',
+    filter: 'drop-shadow(0 0 1.5px rgba(255, 243, 214, 0.9)) drop-shadow(0 1px 3px rgba(40, 26, 12, 0.7))',
+  });
+  const coin = document.createElement('div');
+  const mark = coinMark(COIN_PX);
+  mark.style.opacity = '1';
+  mark.style.display = 'block';
+  coin.appendChild(mark);
+  at.appendChild(coin);
+  host.appendChild(at);
+  return at;
 }

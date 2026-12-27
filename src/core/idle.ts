@@ -17,8 +17,7 @@
  * is no decay of what you already have, no rot on the case, no streak to
  * break, no timer counting down anywhere. `idleYield` only ever returns
  * non-negative numbers, and the only thing an absurdly long absence does is
- * hit the cap — which is reported honestly in `cappedAtMs` so the journal can
- * say the case was full rather than quietly swallowing the difference.
+ * hit the cap (`cappedAtMs`).
  *
  * Clocks are the hard part. A phone that crosses a timezone, an NTP
  * correction, a user setting the date back to farm the curve, a laptop whose
@@ -33,7 +32,6 @@
  */
 
 import { bookmarkKey } from './profiles';
-import { hashString } from './rng';
 
 export interface IdleState {
   /** Epoch ms at which the case was left open. */
@@ -48,9 +46,8 @@ export interface IdleYield {
   coins: number;
   delight: number;
   /**
-   * How long the player was actually away — the *true* gap, not the capped
-   * one, so the journal can say "three days" and "the case was full" in the
-   * same breath instead of pretending the three days were ten hours.
+   * How long the player was actually away: the *true* gap, not the capped one.
+   * For tests; the player is never told it (run 517).
    */
   elapsedMs: number;
   /** Where accrual stopped, or null if it never reached the cap. */
@@ -76,9 +73,7 @@ export interface IdleOptions {
   instrumentMultipliers?: Readonly<Record<string, number>>;
 }
 
-const MINUTE_MS = 60_000;
 const HOUR_MS = 3_600_000;
-const DAY_MS = 86_400_000;
 
 /**
  * Defaults, chosen together: 24 coins/hour initial slope with a 2.5 hour
@@ -109,7 +104,7 @@ export const DEFAULT_IDLE_OPTIONS: Required<IdleOptions> = Object.freeze({
 export const IDLE_STORAGE_KEY = 'wb.idle.v1';
 
 /**
- * The journal kind stamped on the line `describeIdleYield` writes.
+ * The journal kind stamped on what was found in the case (`caseLeft.ts`).
  *
  * Shared because it is the game's only honest record that a session began
  * with a *coming back* rather than a straight continuation, and tonight's
@@ -173,57 +168,6 @@ export function idleYield(state: IdleState | null, nowMs: number, opts: IdleOpti
     elapsedMs,
     cappedAtMs,
   };
-}
-
-/**
- * One sentence for the journal.
- *
- * Numbers are spelled out because "forty-one coins" is a thing someone says
- * and "41 coins" is a thing a game says. The phrasing varies with the size of
- * the numbers rather than at random — a two-minute absence and a two-day one
- * should not read the same — with a small amount of extra variety chosen by
- * hashing the yield, so the line is still identical for identical numbers and
- * two consecutive similar absences do not produce the same sentence twice.
- */
-export function describeIdleYield(y: IdleYield): string {
-  const elapsedMs = Math.max(0, finite(y?.elapsedMs) ?? 0);
-  const coins = Math.max(0, Math.floor(finite(y?.coins) ?? 0));
-  const delight = Math.max(0, Math.floor(finite(y?.delight) ?? 0));
-  const cappedAt = y ? finite(y.cappedAtMs) : null;
-
-  const away =
-    elapsedMs < 90 * 1000 ? 'You were only gone a moment' : `You were away ${describeDuration(elapsedMs)}`;
-
-  let cased: string;
-  if (coins <= 0) cased = 'the case is much as you left it';
-  else if (coins === 1) cased = 'there is a single coin in the case';
-  else if (coins <= 6) cased = `there are ${spell(coins)} coins in the case`;
-  else cased = `the case has ${spell(coins)} coins in it`;
-
-  const variant = hashString(`idle/${elapsedMs}/${coins}/${delight}`);
-  const flourish = delight > 0 ? ` ${choose(flourishesFor(delight, coins > 0), variant)}` : '';
-
-  // Two things have to be true before the cap is worth mentioning. There has
-  // to be something in the case — "it was full" about an empty one is
-  // nonsense — and the case has to have been full for long enough that "some
-  // time before you got back" is not a lie. One millisecond past the cap it
-  // is a lie: as far as anyone could tell, the case filling and the player
-  // arriving were the same moment.
-  const fullFor = cappedAt !== null ? elapsedMs - cappedAt : 0;
-  const full =
-    fullFor >= 30 * MINUTE_MS && (coins > 0 || delight > 0)
-      ? ', though it was full some time before you got back'
-      : '';
-
-  return `${away}; ${cased}${flourish}${full}.`;
-}
-
-/** The same, short enough to read with notes in the air (M21, run 436). */
-export function idleWords(y: IdleYield): string {
-  const coins = Math.max(0, Math.floor(finite(y?.coins) ?? 0));
-  if (coins === 0) return 'The case is much as you left it.';
-  const count = spell(coins);
-  return `${count[0].toUpperCase()}${count.slice(1)} ${coins === 1 ? 'coin' : 'coins'} in the case while you were away.`;
 }
 
 /**
@@ -356,104 +300,4 @@ function instrumentMultiplier(table: Readonly<Record<string, number>>, id: strin
   if (typeof id !== 'string') return 1;
   const m = finite(table[id]);
   return m !== null && m >= 0 ? m : 1;
-}
-
-// ---------------------------------------------------------------------------
-// The writing
-// ---------------------------------------------------------------------------
-
-/**
- * Duration in the words a person would use. Nobody says "four hundred and
- * twelve minutes", so the buckets get coarser as they get longer and top out
- * at "a long while" — which is also what stops a corrupt epoch-zero `since`
- * from producing "twenty thousand days" in the journal.
- */
-function describeDuration(ms: number): string {
-  if (ms < 10 * MINUTE_MS) return 'a few minutes';
-  if (ms < 55 * MINUTE_MS) return `${spell(Math.round(ms / MINUTE_MS / 5) * 5)} minutes`;
-  if (ms < 80 * MINUTE_MS) return 'an hour';
-  // The gap between "an hour" and "two hours" is the one place where rounding
-  // to whole hours reads as wrong rather than as vague: an hour and a half is
-  // a phrase people use, and calling it "an hour" was losing half an hour of
-  // someone's evening. Above 110 minutes whole hours are fine again, and the
-  // first of them rounds to two, never back to one.
-  if (ms < 110 * MINUTE_MS) return 'an hour and a half';
-  if (ms < 22 * HOUR_MS) return `${spell(Math.round(ms / HOUR_MS))} hours`;
-  if (ms < 40 * HOUR_MS) return 'a day';
-  if (ms < 30 * DAY_MS) return `${spell(Math.round(ms / DAY_MS))} days`;
-  return 'a long while';
-}
-
-/**
- * Delight is people, so the flourishes describe people. They escalate with
- * the number because the same line under a two-minute absence and a two-day
- * one would give the whole system away as a formula.
- *
- * `hasCoins` exists because most of these lines mention coins, and a line
- * about a child sorting the coins by size directly after "the case is much as
- * you left it" contradicts itself. The defaults cannot produce delight
- * without coins — coins accrue four times faster, so they round up first —
- * but a caller is free to set `delightPerHour` above `coinsPerHour`, and
- * prose that only holds for one set of numbers is prose waiting to break.
- */
-function flourishesFor(delight: number, hasCoins: boolean): readonly string[] {
-  if (!hasCoins) {
-    return [
-      'and someone hummed a little of your tune going past',
-      'and somebody stopped to listen a while, then went on',
-    ];
-  }
-  if (delight <= 2) {
-    return ['and someone hummed a little of your tune going past', 'and there is a note in there, folded small'];
-  }
-  if (delight <= 6) {
-    return ['and a child has arranged the coins by size', 'and someone left a button that is not worth anything'];
-  }
-  if (delight <= 12) {
-    return ['and someone left a pressed flower on top', 'and two or three people seem to have stopped a while'];
-  }
-  return ['and word appears to have got round about you', 'and the coins are sitting on a folded map someone left'];
-}
-
-function choose(options: readonly string[], key: number): string {
-  return options[key % options.length];
-}
-
-const ONES = [
-  'zero',
-  'one',
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-  'eleven',
-  'twelve',
-  'thirteen',
-  'fourteen',
-  'fifteen',
-  'sixteen',
-  'seventeen',
-  'eighteen',
-  'nineteen',
-];
-
-const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-
-/** Words up to 999, digits above — past a thousand of anything the word form stops being warm and starts being a mouthful. */
-function spell(n: number): string {
-  const value = Math.round(finite(n) ?? 0);
-  if (value < 0 || value > 999) return String(value);
-  if (value < 20) return ONES[value];
-  if (value < 100) {
-    const unit = value % 10;
-    return unit === 0 ? TENS[Math.floor(value / 10)] : `${TENS[Math.floor(value / 10)]}-${ONES[unit]}`;
-  }
-  const rest = value % 100;
-  const hundreds = `${ONES[Math.floor(value / 100)]} hundred`;
-  return rest === 0 ? hundreds : `${hundreds} and ${spell(rest)}`;
 }

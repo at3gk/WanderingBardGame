@@ -808,6 +808,12 @@ Opens the game on 14 days, three at a time (a minute), and measures each puddle 
 opening shot. Exits 1 if one lies over his hat twice as wide as it is tall: that reads
 as a saucer in the air (run 482). `FROM=2026-12-26 DAYS=4`, `VIEWPORT`, `SHOTS=<dir>`.
 
+## `case-left.mjs`
+
+What was left in the case, on the morning after a fire and at the next one (run 517): one
+picture over the road after four notes, its coins seen to reach the purse, the same picture
+at the fire. Three screens, 25 s each. `FIRES=2` for another thing, `SHOTS=<dir>`, `VIEWPORTS`.
+
 ## `first-words.mjs`
 
 What the road says on a first visit. Fresh context, 390×844 touch viewport,
@@ -815,11 +821,7 @@ built game. Polls the journal every 100 ms for `SECONDS` (default 30) and
 logs each line with its time. Exits 1 if the road's greeting never shows.
 Needs `vite preview` on 4173.
 
-Task 280 added two things. `RETURNING=1` seeds a case left open three
-hours ago, so the visit is a coming back at the trailhead; it then exits 1
-if the welcome-back line ("You were away …") never shows.
-Run 363: greeting 0.0 s, welcome 5.4 s, card down 16.4 s; on the
-pre-change build the welcome never showed. And every `hud.say` after boot
+Every `hud.say` after boot
 that replaces a line still inside its hold is logged as a `REPLACED` row
 with the seconds it had left. `SECONDS=180` untapped on the headless phone
 reached no stop (0 replaced), so runtime collisions were audited from the

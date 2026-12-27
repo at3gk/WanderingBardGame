@@ -16,7 +16,10 @@ export type GiftPicture =
   | 'bread' | 'coin' | 'string' | 'signpost' | 'pear' | 'letter' | 'buckle' | 'candle' | 'bun'
   | 'paperBird' | 'charcoal' | 'peg' | 'apple' | 'badge' | 'feather' | 'greyFeather' | 'blueFeather'
   | 'snail' | 'greyFur' | 'redFur' | 'brownFur' | 'pinecone' | 'scale' | 'stick' | 'wingCase'
-  | 'stone' | 'fluff' | 'raindrop' | 'leaf' | 'moon' | 'coat' | 'star' | 'green' | 'mitten';
+  | 'stone' | 'fluff' | 'raindrop' | 'leaf' | 'moon' | 'coat' | 'star' | 'green' | 'mitten'
+  // Found in the case (`caseLeft.ts`).
+  | 'button' | 'flower' | 'cat' | 'biscuit' | 'slowSnail' | 'portrait' | 'wren' | 'ribbon' | 'acorns'
+  | 'boat' | 'ladybird' | 'clover' | 'coinRow';
 
 export interface GiftShown {
   readonly picture: GiftPicture;

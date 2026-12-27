@@ -709,6 +709,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 517) — **what was left in the case** (M87). Coming back, the purse was fuller and nothing said why. The
+  journal wrote "forty-four coins and a pressed flower" every day, and the fire that night told of some other thing. Now,
+  four notes into the walk, one picture is held up (a button, a sleeping cat, a paper boat; thirteen, one a leg to the
+  festival), its coins fly to the purse, and the fire draws the same picture. Half are visitors, so it is company as well
+  as a present. One a leg, never counted, and nothing says how long anybody was away. Rejected: putting it on the sign
+  (that has one new thing already), and keeping them somewhere to look at (a collection has gaps). CUT: the sentence
+  that spelled out hours and coins, with its two hundred lines of wording, and the fire's own list of welcomes.
+
 - 2026-12-27 (run 516) — **a coin for the tune** (M86). One traveller in three asked for "the next few notes", in words, over the
   walk's staff once they were behind him; eight notes later a sentence said whether it had gone well. A child who cannot read
   never knew. Now a traveller who pays holds up a coin while they stand there. It hops and grows with each note, and when the
