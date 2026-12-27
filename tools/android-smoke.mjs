@@ -345,13 +345,13 @@ await attempt('headphones out', async () => {
 await attempt('a call', async () => {
   shell('cmd connectivity airplane-mode disable');
   // An emulator's phone line does not always come up. No line, no call: say so.
-  const rang = await until('the phone to ring', 60_000, async () => {
+  const ring = () => until('the phone to ring', 60_000, async () => {
     if (/mCallState=1/.test(shell('dumpsys telephony.registry'))) return true;
     adb('emu', 'gsm', 'call', '5551234');
     await sleep(3000);
     return false;
   }).catch(() => false);
-  if (!rang) {
+  if (!(await ring())) {
     console.log(`not tested: a call (the emulator never rang; ${shell('getprop gsm.sim.state')}, ${shell('dumpsys telephony.registry | grep -m1 -o "mVoiceRegState=[^,]*" || true')})`);
     return;
   }
@@ -365,8 +365,20 @@ await attempt('a call', async () => {
   await phone('ringing');
   // Ringing changes nothing an app can see here (run 430), so the promise is
   // about the call itself: once it is answered, the game is quiet.
-  adb('emu', 'gsm', 'accept', '5551234');
-  await sleep(3000);
+  // The emulator sometimes drops the call as it is answered (run 501), and there
+  // is no call to be quiet for. Ring again; a third drop is a failure.
+  const connected = async () => {
+    adb('emu', 'gsm', 'accept', '5551234');
+    await sleep(3000);
+    return /mCallState=2/.test(shell('dumpsys telephony.registry'));
+  };
+  for (let tries = 1; !(await connected()); tries++) {
+    if (tries === 3) throw new Error('the emulator dropped the call three times, so nothing was tested');
+    console.log('the emulator dropped the call: ringing again');
+    adb('emu', 'gsm', 'cancel', '5551234');
+    await sleep(2000);
+    if (!(await ring())) throw new Error('the phone did not ring again');
+  }
   await phone('answered');
   await until('silence', 10_000, async () => (await state()).audio === 'suspended');
   check(true, 'a call: the game is silent during it');
