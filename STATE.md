@@ -42,7 +42,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Water needs `aFilm`.
 - What moves must live under `actors`, or its shadow lags.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- A sky key's yellow comes out yellower: past hue 35 it is lemon (run 512). Look at `t` 0.6 to 0.8.
+- A sky key's yellow comes out yellower: past hue 35 it is lemon (run 512).
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -65,7 +65,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's length is drawn by `core/noteShape.ts` (run 501).
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
-- Staff, note or sky colours changed: run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
+- Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
@@ -102,13 +102,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Words**
 - All words lie on `ui/paper.ts` (runs 502, 507), tinted by the sky; only buttons are dark. Pictures there
-  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. After a change to them, the marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1`).
+  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. After a change to them, the marks or the sky run `word-contrast.mjs` (`SIGN=1`).
 - The journal has one waiting slot (`sayAfter`). Two sent together replace each other.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
 - A meeting is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
-  tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
+  tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs`.
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
@@ -187,7 +187,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A leg's first picture shows whole trees (`openingTreeFit`). After changing trees or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
-- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (60 s, `SHOTS`), look.
+- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (`SHOTS`), look.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
@@ -221,4 +221,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 ## Recent runs
 
 **Run 512** (2026-12-27, area: art, and the review). **No lemon sky** (every view's hour), and the test app gets
-out again (M83; stuck at 509 by its check). Weakest three: those two, and M84.
+out again (M83; stuck at 509 by its check). The third weakest is M84.
