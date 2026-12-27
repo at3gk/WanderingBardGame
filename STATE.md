@@ -11,11 +11,11 @@ Run counter: **506**. Next review: run **512**.
 
 ## Next
 
-M77 or M79. M12: a phone.
+M77 or M79.
 
 ## Needs human playtest
 
-PLAYTEST.md (Round 8). 
+PLAYTEST.md (Round 8).
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace. (`FIRST_SITTING_CAP`)
 3. Take a call, lock the phone, pull the headphones out: silent while you
@@ -26,7 +26,7 @@ PLAYTEST.md (Round 8).
 `docs/store/release.md` is the list, in order: play it on a phone, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
 - iPhone, later: the same file, "The iPhone" (Apple account, four secrets, one button).
-- Close PRs #446, #409.
+- Close #446, #409.
 
 ## Know before touching
 
@@ -115,7 +115,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
-- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Then run `HOURS=0.6,0.95 who-is-met.mjs`.
+- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Run `meeting-tune.mjs`.
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
@@ -134,7 +134,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
 - A new random draw moves the shared days.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
-  one short line, about 3 s of `holdSec`. The stop is marked visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
+  one short line, about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
@@ -216,9 +216,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`).
-- Melodies: checked public domain only.
-- Fetch `main` alone.
+- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`). Melodies: public domain only.
 - A PR must be up to date with main. Confirm merge and deploy.
 
 ## Recent runs
