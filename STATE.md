@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **512**. Next review: run **522**.
+Run counter: **513**. Next review: run **522**.
 
 ## Where things stand
 
-- Live on the web. 2094 tests; 1.03 MB of JS.
+- Live on the web. 2118 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only run on emulators.
+  Emulators only.
 
 ## Next
 
-M84. First see that main's Android job is green (else the test app stays old).
+M84, then M85.
 
 ## Needs human playtest
 
@@ -74,6 +74,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
+  It waits on, busks too, for whoever finds notes late (`follow`, `OutOfStep`, run 513). Run `slow-finder.mjs`.
   Calling `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. Run `staff-return.mjs`.
@@ -220,5 +221,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 512** (2026-12-27, area: art, and the review). **No lemon sky** (every view's hour), and the test app gets
-out again (M83; stuck at 509 by its check). The third weakest is M84.
+**Run 513** (2026-12-27, area: core feel). **The tune goes at your pace**: tapping half a second
+late sounded the next note.

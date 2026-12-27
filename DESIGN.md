@@ -709,6 +709,15 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 513) — **the tune goes at your pace**. A person who sees a note reach the line and then taps, half a second
+  or more behind, was given the *next* note, as the nearer one: most taps sounded something they were not looking at, every
+  other note went by, and letters faded for it. The meter stayed full, so the bard never stopped and the tune never waited. Now
+  the game notices (notes gone by *and* taps astray, or every other note gone by) and each note waits at the barline until it is
+  found, on the walk, at busks and at the fire. It ends by itself after four notes in a row found in time, and nothing says
+  so. The bard walks on through a short wait. A note found late counts for the walk and the coins, not toward losing its
+  letter. A busk left alone for six seconds goes on to its end. Rejected: a slower tempo setting (a menu, and a label for a
+  child) and one tempo that drifts (every bar line and clap would have to drift too).
+
 - 2026-12-27 (run 512) — **no lemon sky**, found by the first-time review. Every view falls at about 0.67 of the day, and
   that hour's horizon, sun and haze were a yellow that the sky's own colour correction pushed on to lemon clouds, mustard
   hills and sour grass: the ugliest minutes of the day at its best picture. All three turned toward apricot at the same

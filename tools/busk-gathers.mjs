@@ -75,7 +75,9 @@ await page.evaluate((share) => {
   const crowd = (window.__crowd = { beats: [], hums: 0, seen: {}, early: 0 });
   const buffer = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (at, ...rest) {
-    if (st.performance && st.tuneMode === 'busk' && at - st.ctx.currentTime > 0.03) {
+    const ahead = at - st.ctx.currentTime;
+    // The crowd is sent 0.15 s early. A cricket is sent a second early, and is not the crowd.
+    if (st.performance && st.tuneMode === 'busk' && ahead > 0.03 && ahead < 0.5) {
       const ms = (at - st.tuneAnchorSec) * 1000;
       crowd.beats.push(Math.min(...st.crowdBeats.map((b) => Math.abs(b.atMs - ms))));
       if (st.performance.hits === 0) crowd.early++;

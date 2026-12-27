@@ -1170,6 +1170,13 @@ Does a letter fade for playing and stay for drumming? (runs 445, 447) Plays the 
 three. Compares hits with what the scaffold learned, and checks that reopening the
 game does not start the day's fading again. `SHOTS=dir`. About 80 s.
 
+## `slow-finder.mjs`
+
+Does the tune go at the pace of somebody slow? (run 513) Taps each note `DELAY` ms (600)
+after it reaches the barline, on the walk and at a busk: nearly every tap must sound the
+note they were looking at, the crowd must clap with them, and a busk left half way must
+still end. `FOLLOW=0` shows it as it was. `SHOTS=dir`. About two minutes.
+
 ## `keepsake.mjs`
 
 Can a walk be saved and brought back, and a postcard sent? (run 449) Plays the browser,

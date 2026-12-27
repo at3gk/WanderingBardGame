@@ -15,6 +15,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **At a child's pace** (run 513, 3 minutes). Give the phone to somebody who has never played, best a child, and say nothing.
+  Watch the first busk (about 100 s in). If they are slow, does each note now wait for them, and can you hear the tune? If you
+  play in time yourself, does the tune ever stop for you when it should not?
 - [ ] **Long notes** (run 501, 1 minute). Some notes on the staff are open now, not filled in: they last twice as long.
   Can you still read the letter inside at arm's length? Does a child ask why, or wait for the next one without asking?
 - [ ] **Bar lines** (run 503, 1 minute). Thin lines now come along with the notes. Does a child ever tap when one of

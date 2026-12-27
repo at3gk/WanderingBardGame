@@ -32,13 +32,14 @@ export class Attention {
   private lastHitMs = Number.NEGATIVE_INFINITY;
   private lastTapMs = Number.NEGATIVE_INFINITY;
 
-  /** A tap with no note under it, at `atMs` on any steady clock. */
-  stray(atMs: number): void {
+  /** A tap with no note under it, at `atMs` on any steady clock. False for a bounce. */
+  stray(atMs: number): boolean {
     this.lastTapMs = atMs;
     const bounced = atMs - this.lastHitMs <= BOUNCE_MS;
     // One bounce a hit. A second is drumming.
     this.lastHitMs = Number.NEGATIVE_INFINITY;
     if (!bounced) this.remember(true);
+    return !bounced;
   }
 
   /** A tap that hit a note. True when it should count as learning its place. */

@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 512** (2026-12-27, area: art, and the review). **No lemon sky** (every view's hour), and the test app gets
+out again (M83; stuck at 509 by its check). The third weakest is M84.
+
 **Run 511** (2026-12-27, area: art and sound). **By moonlight** (M82): a moon, light to see by, no noon at midnight. M83: gentler check.
 
 **Run 510** (2026-12-27, area: mobile features). **Choosing the picture** (M81): four on one page, one restart. Android froze in 2 jobs of 4: M83.
