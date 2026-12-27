@@ -46,6 +46,7 @@
 import { pageHost, pageViewport } from '../ui/bigScreen';
 import { listenForHelperTaps } from '../ui/helperTap';
 import { TouchRing } from '../ui/touchRing';
+import { driftNote, type Glass } from '../ui/driftNote';
 import { Drumming } from '../core/drumming';
 import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
@@ -73,6 +74,7 @@ import { ContactShadow } from './actors/ContactShadow';
 import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
 import { buildPart } from './actors/meetingLooks';
 import { castFor, type CastPart } from '../core/meetingCast';
+import { type MeetingVoice, meetingLine, meetingPart, MEETING_PATIENCE_MS, MeetingTune } from '../core/meetingTune';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
 import { Flock } from './actors/Flock';
@@ -260,6 +262,7 @@ import { revealLeads } from '../core/reveal';
 import { keyDisplayName, staffStepAt, type KeySignature } from '../core/notation';
 import { HEADS_ALPHA, headsLevel, shownLevel, type HeadsLevel } from '../core/mastery';
 import { Ambience, dayShape, playBirdCall } from '../audio/ambience';
+import { playMeetingVoice } from '../audio/meetingPart';
 import {
   adaptiveDrive,
   initialAdaptiveState,
@@ -355,16 +358,6 @@ const BUSK_THANKS_AFTER_MS = 500;
 const BUSK_THANKS_SEC = 3;
 /** Taps meant for the tune's last notes must not cut the thanks off unseen. */
 const BUSK_THANKS_GUARD_SEC = 0.8;
-
-/**
- * The same at a meeting, which arrives in the middle of a tune: the
- * next tap was meant for a note, and used to send the bard past whoever he had
- * met within half a second, unseen (run 441). Long enough for the camera's turn.
- */
-const STOP_GUARD_SEC = 1.4;
-/** And with a gift, until the gift has been on show for a moment. The first meeting of all, too. */
-const LONG_GUARD_SEC = 2.4;
-
 
 /** The two people who can keep a journey on one phone (task 157). */
 const BOOKMARK_NAMES = ['The first bookmark', 'The second bookmark'] as const;
@@ -484,6 +477,10 @@ export class RoadStage implements Stage {
   private currentStop: RoadStop | null = null;
   /** What the bard is playing at a view, while he is at one (core/viewTune.ts). */
   private viewTune: ViewTune | null = null;
+  /** What a tap plays while somebody is met (core/meetingTune.ts). */
+  private meetingTune: MeetingTune | null = null;
+  /** The next note of the walk's tune when the walk stopped, as a place in its song. */
+  private brokeOffAt: { song: Song; place: number } | null = null;
   /** Seconds left on a held moment — somebody met, or a busk's thanks. */
   private holdSec = 0;
 
@@ -1075,6 +1072,7 @@ export class RoadStage implements Stage {
     this.updateFarewell(dt);
 
     this.updateView(dt);
+    this.updateMeeting(dt);
     this.flock.update(dt);
     if (this.holdGuardSec > 0) this.holdGuardSec -= dt;
     // Not behind an open menu: the walk would start where nobody can see it.
@@ -1227,6 +1225,7 @@ export class RoadStage implements Stage {
     this.metAir = null;
     this.metStar = false;
     this.holdSec = 0;
+    this.meetingTune = null;
     // Square back onto the road by default. The two moments that turn him off
     // it say so below, and both are moments he is *with* somebody.
     this.facing = 0;
@@ -1243,6 +1242,7 @@ export class RoadStage implements Stage {
     if (phase === 'encounter') {
       const met = this.startEncounter();
       this.placeMeeting(met);
+      this.meetingTune = this.tuneForMeeting(met);
       this.metAir = meetingAir(met);
       // Nobody stood (weather, an unstaged line): no turn toward an empty
       // field on a tall screen (task 305). Called inside the same frame as
@@ -1287,6 +1287,83 @@ export class RoadStage implements Stage {
     this.sound(note, MELODY_GAIN);
     const { from, to } = birdPath(view.played - 1, view.notes.length, birdHeight(view.notes, note.semitone));
     this.flock.send(this.ahead(from, true), this.ahead(to, false));
+  }
+
+  /** The tune the walk broke off goes on at a meeting, from the note it had come to. */
+  private tuneForMeeting(met: EncounterDef): MeetingTune {
+    const { song, place } = this.brokeOffAt ?? { song: this.roadSong(biomeAt(this.road, this.journey.s)), place: 0 };
+    return new MeetingTune(meetingLine(song, place), meetingPart(met.id), beatIntervalMs(this.tuneBpm));
+  }
+
+  /** One frame of a meeting's tune: what they give back, and the end of a line that was played. */
+  private updateMeeting(dt: number): void {
+    const tune = this.meetingTune;
+    if (!tune || this.hud.isMenuOpen) return;
+    // A line played to its end is the end of the stop, and not before.
+    if (tune.over) this.holdSec = Math.max(this.holdSec, 1);
+    const step = tune.tick(dt * 1000);
+    if (step?.kind === 'done') this.resume();
+    if (step?.kind !== 'back' || !tune.backVoice) return;
+    this.metHears();
+    this.metPlays(tune.backVoice, step.note, true);
+    this.noteAcross(step.note, true);
+  }
+
+  /** A tap at a meeting: the next note, and whoever is there takes it up. */
+  private playMeetingNote(tune: MeetingTune): void {
+    const note = tune.tap();
+    if (!note) return;
+    if (tune.played === 1) this.bard.setPose('playing', 0.5);
+    this.holdSec = Math.max(this.holdSec, MEETING_PATIENCE_MS / 1000);
+    this.bard.pluck(1);
+    this.sound(note, MELODY_GAIN);
+    touchTick();
+    this.metHears();
+    if (tune.voice) this.metPlays(tune.voice, note, false);
+    this.noteAcross(note, false);
+  }
+
+  private metPlays(voice: MeetingVoice, note: ViewNote, alone: boolean): void {
+    const { ctx } = this;
+    const destination = this.musicBus ?? this.master;
+    if (!ctx || !destination) return;
+    const hz = semitoneToFrequency(AUDIO_MANIFEST.rootFrequencyHz, note.semitone);
+    playMeetingVoice(ctx, destination, voice, hz, (note.beats * beatIntervalMs(this.tuneBpm)) / 1000, alone);
+  }
+
+  /** Whoever is met shows that a note reached them. */
+  private metHears(): void {
+    for (const person of this.shown) person.onBeat();
+    if (this.creatureDrift) this.creatures.get(this.creatureDrift.figure)?.heard.note();
+  }
+
+  /** The note, seen going from the one who played it to the other. With nobody there it goes up. */
+  private noteAcross(note: ViewNote, back: boolean): void {
+    const tune = this.meetingTune;
+    if (!tune) return;
+    const him = this.onGlass(this.bard.group, 1);
+    const animal = this.creatureDrift && this.creatures.get(this.creatureDrift.figure);
+    // By turns, when there are two or three of them.
+    const person = this.shown[tune.played % Math.max(1, this.shown.length)];
+    const them = person
+      ? this.onGlass(person.group, 1.2)
+      : animal
+        ? this.onGlass(animal.group, 0.6)
+        : { x: him.x + pageViewport().width * 0.12, y: him.y - 90 };
+    driftNote(this.hudHost, back ? them : him, back ? him : them, note.beats, birdHeight(tune.notes, note.semitone));
+  }
+
+  /** Where a figure is on the page, `up` metres above its feet. While the camera still turns to it, the edge it will come in by. */
+  private onGlass(figure: Object3D, up: number): Glass {
+    const { width, height } = pageViewport();
+    figure.getWorldPosition(this.avoidScratch);
+    this.avoidScratch.y += up;
+    this.avoidScratch.project(this.rig.camera);
+    const inside = (at: number, size: number): number => Math.min(size - 28, Math.max(28, at));
+    return {
+      x: inside(((this.avoidScratch.x + 1) / 2) * width, width),
+      y: inside(((1 - this.avoidScratch.y) / 2) * height, height),
+    };
   }
 
   /**
@@ -1487,9 +1564,14 @@ export class RoadStage implements Stage {
       }
       return;
     }
-    // A held moment answers first: while the road is holding on somebody
-    // met there is no tune running, and the tap means "walk on". Not from a
-    // thumb still going from the tune: the hold ends by itself for that one.
+    // And so it does for somebody met (M78): a line played ends the stop, and
+    // so does standing still.
+    if (this.meetingTune) {
+      this.playMeetingNote(this.meetingTune);
+      return;
+    }
+    // A busk's thanks: no tune is running, and the tap means "walk on". Not
+    // from a thumb still going from the tune: it ends by itself for that one.
     if (this.holdSec > 0) {
       if (this.holdGuardSec <= 0 && !this.drumming.going) this.resume();
       return;
@@ -2277,6 +2359,13 @@ export class RoadStage implements Stage {
    */
   private closeWalkTune(): void {
     if (this.tuneMode !== 'walk') return;
+    if (this.walkTune) {
+      const { song } = this.walkTune;
+      // The first note neither played nor gone by.
+      const from = this.performance?.noteIndex ?? 0;
+      const next = this.beats.find((beat) => !beat.rest && beat.index >= from);
+      this.brokeOffAt = { song, place: next ? next.index % song.notes.length : 0 };
+    }
     this.performance = null;
     this.tuneMode = null;
     this.walkTune = null;
@@ -2859,7 +2948,6 @@ export class RoadStage implements Stage {
     const gift = giftShown(roll.gift);
     const words = gift ? `${roll.def.said} ${gift.name}` : roll.def.said;
     this.holdSec = encounterHoldSec(readingHoldSec(words, ENCOUNTER_HOLD_SEC));
-    this.holdGuardSec = gift || this.journey.totalEncounters <= 1 ? LONG_GUARD_SEC : STOP_GUARD_SEC;
     this.hud.say(roll.def.said, this.holdSec + 2);
     if (gift) this.hud.showGift(gift);
     // Some travellers want something (v0.8 item 8). The request shows when
@@ -4124,6 +4212,7 @@ export class RoadStage implements Stage {
     // Let the tune run and the bard walk: the shutter has no thumb.
     this.posed = true;
     this.viewTune = null;
+    this.meetingTune = null;
     this.flock.clear();
     this.wait.cancel();
     this.notes.setWaiting(null);

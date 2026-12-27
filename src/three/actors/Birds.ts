@@ -27,7 +27,7 @@
 import { Group, Mesh, type ShaderMaterial } from 'three';
 import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
-import { PERCH_M, adder, perchPost, solidFactory } from './creatureParts';
+import { Heard, PERCH_M, adder, perchPost, solidFactory } from './creatureParts';
 import type { StagedCreature } from './SmallCreatures';
 
 /**
@@ -54,6 +54,7 @@ function onPerch(body: Group, scale: number, sideOn = 0): Group {
 
 export class Owl implements StagedCreature {
   readonly group = new Group();
+  readonly heard = new Heard();
   readonly perch: Group;
   // `group.position` is owned by RoadStage (the ground-height snap in
   // placeMeeting/updateCreature); the breathing bob has to move something
@@ -116,8 +117,9 @@ export class Owl implements StagedCreature {
    */
   update(dt: number): void {
     this.elapsed += dt;
+    this.heard.update(dt);
     const t = this.elapsed + this.phase;
-    this.headPivot.rotation.z = Math.sin(t * 0.42) * 0.22;
+    this.headPivot.rotation.z = Math.sin(t * 0.42) * 0.22 * (1 - this.heard.shown) + this.heard.shown * this.heard.side * 0.42;
     this.body.position.y = Math.sin(t * 0.85) * 0.004;
   }
 
@@ -149,6 +151,7 @@ export class Owl implements StagedCreature {
  */
 export class Nightingale implements StagedCreature {
   readonly group = new Group();
+  readonly heard = new Heard();
   readonly perch: Group;
   readonly sideOn = SIDE_ON;
   private readonly body = new Group();
@@ -209,10 +212,11 @@ export class Nightingale implements StagedCreature {
    */
   update(dt: number): void {
     this.elapsed += dt;
+    this.heard.update(dt);
     const t = this.elapsed + this.phase;
-    const pulse = 1 + Math.max(0, Math.sin(t * 1.3)) * 0.22;
+    const pulse = 1 + Math.max(0, Math.sin(t * 1.3)) * 0.22 + this.heard.shown * 0.4;
     this.throat.scale.set(pulse, pulse, pulse);
-    this.tail.rotation.x = -0.75 + Math.sin(t * 1.3) * 0.12;
+    this.tail.rotation.x = -0.75 + Math.sin(t * 1.3) * 0.12 - this.heard.shown * 0.5;
     this.body.position.y = Math.sin(t * 0.7) * 0.003;
   }
 
@@ -246,6 +250,7 @@ export class Nightingale implements StagedCreature {
  */
 export class Kingfisher implements StagedCreature {
   readonly group = new Group();
+  readonly heard = new Heard();
   readonly perch: Group;
   readonly sideOn = SIDE_ON;
   private readonly body = new Group();
@@ -313,8 +318,9 @@ export class Kingfisher implements StagedCreature {
    */
   update(dt: number): void {
     this.elapsed += dt;
+    this.heard.update(dt);
     const t = this.elapsed + this.phase;
-    this.headPivot.rotation.x = Math.max(0, Math.sin(t * 2.4)) * 0.16;
+    this.headPivot.rotation.x = Math.max(0, Math.sin(t * 2.4)) * 0.16 + this.heard.shown * 0.4;
     this.body.position.y = Math.sin(t * 1.1) * 0.003;
   }
 
@@ -348,6 +354,7 @@ export class Kingfisher implements StagedCreature {
  */
 export class Heron implements StagedCreature {
   readonly group = new Group();
+  readonly heard = new Heard();
   readonly sideOn = Math.PI / 2;
   /** Turned a quarter so the bird stands side-on to whoever it "faces". */
   private readonly body = new Group();
@@ -418,8 +425,11 @@ export class Heron implements StagedCreature {
   /** One slow head-turn along the water and back; nothing else moves. */
   update(dt: number): void {
     this.elapsed += dt;
+    this.heard.update(dt);
     const t = this.elapsed + this.phase;
     this.headPivot.rotation.y = Math.sin(t * 0.31) * 0.18;
+    // So still that a note only just tips the bill.
+    this.headPivot.rotation.x = this.heard.shown * 0.12;
   }
 
   dispose(): void {

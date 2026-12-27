@@ -25,7 +25,7 @@
 import { Group, Mesh, type BufferGeometry, type ShaderMaterial } from 'three';
 import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
-import { solidFactory } from './creatureParts';
+import { Heard, solidFactory } from './creatureParts';
 import type { StagedCreature } from './SmallCreatures';
 import { mulberry32 } from '../../core/rng';
 
@@ -41,6 +41,7 @@ interface HareFigure {
 
 export class Hares implements StagedCreature {
   readonly group = new Group();
+  readonly heard = new Heard();
   private readonly hares: HareFigure[] = [];
   private readonly materials: ShaderMaterial[] = [];
   private readonly geometries: BufferGeometry[] = [];
@@ -110,13 +111,16 @@ export class Hares implements StagedCreature {
 
   update(dt: number): void {
     this.elapsed += dt;
-    for (const hare of this.hares) {
+    this.heard.update(dt);
+    // Every other hare hears one note, the rest the next.
+    this.hares.forEach((hare, i) => {
       // An ear-flick: a quick tilt back and return, once per period, the
       // only motion any of them makes.
       const cycle = ((this.elapsed + hare.phase) / hare.period) % 1;
       const flick = cycle < 0.06 ? Math.sin((cycle / 0.06) * Math.PI) : 0;
-      hare.ear.rotation.x = -0.15 - flick * 0.45;
-    }
+      const heard = (i % 2 === 0) === this.heard.side > 0 ? this.heard.shown : 0;
+      hare.ear.rotation.x = -0.15 - Math.max(flick, heard) * 0.45;
+    });
   }
 
   dispose(): void {

@@ -887,8 +887,8 @@ of each different one. About 6 s a day.
 ## `meeting-gift.mjs`
 
 A meeting that gives something, on three phone screens (run 441): a tap still in
-rhythm does not walk past it, the gift's picture is in view under the line, the stop
-is short, a later tap walks on, and tonight's page draws the gift. `SEED=n` starts
+rhythm plays on rather than walking past it, the gift's picture is in view under the line, the stop
+is short, he walks on by himself, and tonight's page draws the gift. `SEED=n` starts
 the search elsewhere for another gift; `SHOTS=<dir>` for pictures. About 30 s.
 
 ## `far-trees.mjs`
@@ -1123,11 +1123,18 @@ Is every touch on the road felt? (M43, run 475) Real touches on a phone, a table
 with less motion: each must raise one ring at the finger, note or no note, and a corner mark
 none. `SHOTS=dir`. About 45 s.
 
+## `meeting-tune.mjs`
+
+Does a tap at a meeting play the tune's next note, and does whoever is there answer?
+(M78, run 504) Checks each note is seen crossing inside the screen, that a line played
+to its end walks on, not too soon, and that somebody only watching waits no longer.
+`ID=<encounter ids>` (only those of today's lands can come), `GAP=ms`, `VIEWPORT`,
+`SHOTS=dir`. About 8 s each.
+
 ## `drumming.mjs`
 
 Does a child who never stops tapping still see who they met, and the fire? (M45, run 476)
-A drummed meeting must last its length and end by itself; a reader's tap, or second try,
-must walk on; drumming on the walk-on button must leave tonight's page up 3 s, and not for
+A drummed meeting must last long enough to be seen and end by itself; drumming on the walk-on button must leave tonight's page up 3 s, and not for
 ever. `GAP=ms`, `VIEWPORT`, `SHOTS=dir`. About 30 s.
 
 ## `who-learns.mjs`

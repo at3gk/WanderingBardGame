@@ -41,8 +41,8 @@ try {
   await page.goto(`${base}blank.html`);
   await page.addScriptTag({ type: 'module', content: `
     const at = (m) => import('${base}src/' + m + '.ts');
-    const [voice, mix, adaptive, output, ambience, manifest, inst, songs, crowd] = await Promise.all(
-      ['audio/instrumentVoice','audio/mix','audio/adaptive','audio/output','audio/ambience','audio/manifest','core/instruments','core/songs','audio/crowdPart'].map(at));
+    const [voice, mix, adaptive, output, ambience, manifest, inst, songs, crowd, meeting] = await Promise.all(
+      ['audio/instrumentVoice','audio/mix','audio/adaptive','audio/output','audio/ambience','audio/manifest','core/instruments','core/songs','audio/crowdPart','audio/meetingPart'].map(at));
     const RATE = 48000;
     const root = manifest.AUDIO_MANIFEST.rootFrequencyHz;
     const hz = (s) => root * 2 ** (s / 12);
@@ -105,6 +105,7 @@ try {
         }
       }
       if (parts.bird) ambience.playBirdCall(ctx, bus, parts.bird, 0.1);
+      if (parts.met) meeting.playMeetingVoice(ctx, bus, parts.met, hz(note), 0.6, parts.alone);
       if (parts.outdoors) {
         const amb = new ambience.Ambience(ctx, outdoors, { seed: 5, masterGain: mix.ambienceBusGain(input), fadeSec: 0.1 });
         const tick = () => { amb.setScene({ biomeId: 'village', dayFraction: 0.55, weather: 'breezy' }); amb.update(ctx.currentTime); };
@@ -145,6 +146,13 @@ try {
       for (const s of [0,2,4,5,7,9,11,12,14,16,17,19]) {
         const x = await render({ id, mode: 'walking', drive: 1, note: s, parts: { melody: true, raw: true } });
         out.notes.push([s, strike(x), strike(phone(x))]);
+      }
+      // Whoever is met, with each note and giving one back (run 504).
+      out.met = [];
+      for (const [met, alone] of id !== 'lute' ? [] : [['hum'],['low hum'],['pans'],['fiddle'],['whistle'],['knock'],['clap'],['hoot',true],['hum',true],['bird',true]]) {
+        const sizes = [];
+        for (const s of [0, 7, 14]) sizes.push(strike(phone(await render({ id, mode: 'walking', drive: 1, note: s, parts: { met, alone, raw: true } }))));
+        out.met.push([met + (alone ? ', given back' : ''), mean(sizes)]);
       }
       out.bird = -99;
       for (const bird of [1760, 2093, 3322]) {
@@ -195,6 +203,11 @@ try {
     if (id === 'lute') {
       const under = phoneNotes.reduce((a, b) => a + b) / phoneNotes.length - m.bird;
       check(under > 4 && under < 12, `on a phone, an answering bird is 4 to 12 dB under a played note (${under.toFixed(1)})`);
+    }
+    for (const [who, size] of m.met) {
+      const under = phoneNotes.reduce((a, b) => a + b) / phoneNotes.length - size;
+      const most = who.includes('given back') ? 12 : 19;
+      check(under > 2 && under < most, `on a phone, somebody met (${who}) is 2 to ${most} dB under a played note (${under.toFixed(1)})`);
     }
     const spread = (a) => Math.max(...a) - Math.min(...a);
     // The lute is what everyone learns on. A drum or a bell leans on the band for its tune.

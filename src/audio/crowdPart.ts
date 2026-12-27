@@ -132,12 +132,12 @@ export function playCrowdBeat(ctx: BaseAudioContext, destination: AudioNode, par
 }
 
 /** The played note, hummed. `frequencyHz` is the note as written. */
-export function hum(ctx: AudioContext, destination: AudioNode, part: CrowdPart, frequencyHz: number, holdSec: number): void {
+export function hum(ctx: AudioContext, destination: AudioNode, part: CrowdPart, frequencyHz: number, holdSec: number, gain = 0.05): void {
   if (part !== 'voice' && part !== 'low voice') return;
   const low = part === 'low voice';
   playVoiceNote(ctx, destination, low ? LOW_HUM : HUM, low ? frequencyHz / 2 : frequencyHz, ctx.currentTime + 0.02, {
     holdSec: holdSec * 0.85,
-    gain: 0.05,
+    gain,
   });
 }
 

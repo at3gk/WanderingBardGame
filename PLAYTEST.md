@@ -130,6 +130,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Short meetings** (run 441, 1 minute). A meeting now stops you for 5 to 7 s.
   Long enough to see who it is? When somebody gives you something, can a child say
   what it is from the picture alone?
+- [ ] **Playing for somebody** (run 504, 2 minutes). Keep tapping when he stops for someone.
+  Does a child see that the notes go to them, and that they answer? Is the owl funny, or just wrong?
 - [ ] Do mist, rain, snow, seed-fluff, glow-beetles, the first star, the moon
   ring and the green light each look like what the line says, or like a smudge
   on the screen? Name any that don't.

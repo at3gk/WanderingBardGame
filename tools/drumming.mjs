@@ -3,11 +3,10 @@
 //
 // Real touches GAP ms apart, start to start (default 500; a slow machine may not keep
 // up, and says so), from before the first meeting to after it:
-// the meeting must last its own length, then end by itself. A reader, who stops and
-// then taps, must be let go at once, and so must one whose first try met the guard.
+// the meeting must last long enough to be seen, then end by itself.
 // At the fire the drumming must not fold tonight's page or press its button for 3 s,
 // and must not be kept there for ever. `SHOTS=dir` keeps a picture of each as a
-// drumming child sees it. About 60 s.
+// drumming child sees it. About 40 s.
 //
 // Usage: npm run build && npx vite preview --port 4173 &  node tools/drumming.mjs
 import { launch, BASE_URL } from './browser.mjs';
@@ -48,7 +47,6 @@ const meet = () => page.evaluate(() => {
   st.journey = { ...st.journey, met: [] };
   st.currentStop = stop;
   st.setPhase('encounter');
-  return { hold: st.holdSec, guard: st.holdGuardSec };
 });
 async function drum(until, limitMs) {
   const started = Date.now();
@@ -62,29 +60,16 @@ async function drum(until, limitMs) {
 }
 
 await drum(() => false, 2000);
-let met = await meet();
-check(met.guard > 2, `the first meeting is guarded longest (${met.guard} s of ${met.hold.toFixed(1)})`);
-await drum((n) => n.hold < met.hold - 2.6, 60000);
-if (SHOTS) await page.screenshot({ path: `${SHOTS}/drummed-meeting.png` });
-const end = await drum((n) => n.phase === 'walking', 60000);
-// The last look before it ended has to be near the end, by the game's own clock.
-const left = end.before?.hold ?? Infinity;
-check(end.phase === 'walking' && left < 1.2, `drummed on, it lasts its length (${left.toFixed(1)} s were left), then he walks on`);
-
-met = await meet();
-await drum((n) => n.guard <= 0, 60000);
-check((await state()).phase === 'encounter', 'drummed past the guard, still there');
-await page.waitForTimeout(1300);
-await touch();
-check((await state()).phase === 'walking', 'a breath and a tap walks on');
-
-met = await meet();
-await page.waitForTimeout(1300);
-await page.evaluate(() => (window.bard.stage.holdGuardSec = 0.3));
-await touch();
-await page.waitForFunction(() => window.bard.stage.holdGuardSec <= 0, null, { timeout: 20000 });
-await touch();
-check((await state()).phase === 'walking', 'so does a second try');
+// A meeting is played for (run 504): the drumming is the next line of the tune.
+await meet();
+const metAt = await page.evaluate(() => window.bard.stage.app.globals.uTime.value);
+let pictured = false;
+const end = await drum((n) => {
+  if (SHOTS && !pictured) { pictured = true; page.screenshot({ path: `${SHOTS}/drummed-meeting.png` }).catch(() => {}); }
+  return n.phase === 'walking';
+}, 40000);
+const stood = (await page.evaluate(() => window.bard.stage.app.globals.uTime.value)) - metAt;
+check(end.phase === 'walking' && stood > 4.8, `drummed on, a meeting is seen (${stood.toFixed(1)} s), then he walks on`);
 
 await drum(() => false, 1500);
 await page.evaluate(() => {
