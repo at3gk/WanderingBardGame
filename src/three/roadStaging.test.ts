@@ -25,6 +25,7 @@ import {
   MEETING_BEARING,
   MEETING_RADIUS,
   nextDogTrailRadius,
+  homewardSpeed,
   stepAside,
   withinBand,
   type StagedSpot,
@@ -280,5 +281,21 @@ describe('the busk seen from down the road (M36)', () => {
         expect(right * side).toBeGreaterThan(1.1);
       }
     }
+  });
+
+  it('sends everybody home as he leaves: soon, without a jerk, and not for ever (M84)', () => {
+    expect(homewardSpeed(0, 0)).toBe(0);
+    let gone = 0;
+    let at = 0;
+    for (let t = 0; t < 1; t += 1 / 60) {
+      const speed = homewardSpeed(t, gone);
+      expect(speed - at).toBeLessThan(0.15);
+      at = speed;
+      gone += speed / 60;
+    }
+    // Two people's width in the second the camera takes to close in.
+    expect(gone).toBeGreaterThan(1.3);
+    for (let t = 1; t < 10; t += 1 / 60) gone += homewardSpeed(t, gone) / 60;
+    expect(gone).toBeLessThan(5.1);
   });
 });

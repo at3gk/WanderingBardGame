@@ -361,6 +361,23 @@ export const FAREWELL_GONE_M = 7;
 const WALK_PAST_M = 1.25;
 const STEP_ASIDE_MPS = 0.9;
 
+/** A brisk step home, reached over the first moment. */
+const HOMEWARD_MPS = 1.9;
+const HOMEWARD_EASE_SEC = 0.35;
+/** Nobody walks further than this into the field. */
+const HOMEWARD_M = 5;
+
+/**
+ * How fast somebody who listened walks off, `sinceSec` after the bard set off and
+ * `gone` metres from where they stood (M84, run 514). The camera closes in on him
+ * then, and whoever stood still hung in the edge of a phone's picture, cut in half,
+ * for up to two seconds. Going home, they are through the edge in a step.
+ */
+export function homewardSpeed(sinceSec: number, gone: number): number {
+  if (gone >= HOMEWARD_M) return 0;
+  return HOMEWARD_MPS * Math.max(0, Math.min(1, sinceSec / HOMEWARD_EASE_SEC));
+}
+
 /**
  * Where across the road somebody stands as the bard leaves, one frame on.
  * `right` is metres to his right. Whoever is in his way steps back to the verge.

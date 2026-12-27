@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 513** (2026-12-27, area: core feel). **The tune goes at your pace**: tapping half a second
+late sounded the next note.
+
 **Run 512** (2026-12-27, area: art, and the review). **No lemon sky** (every view's hour), and the test app gets
 out again (M83; stuck at 509 by its check). The third weakest is M84.
 

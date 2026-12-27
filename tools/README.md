@@ -1021,6 +1021,12 @@ cheer, a few words are up and then gone before a note moves, an early tap is
 ignored, a later one walks on, and the busk is saved as done. About 12 s a
 screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures.
 
+## `busk-leave.mjs`
+
+Is anybody left cut in half by the side of the picture as the bard walks away from a busk (M84, run 514)?
+Steps the game by hand on each day's own busk and crowd, five screens, about a minute. Fails when somebody is
+cut for over 0.8 s, is walked through, or vanishes in view. `ONLY=`, `DAYS=`, `SHOTS=<dir>`, `EVERY=`, `FOR=`.
+
 ## `busk-ahead.mjs`
 
 Is the first listener in sight 100, 50 and 20 m before a busk, still there when the bard arrives, and does the
