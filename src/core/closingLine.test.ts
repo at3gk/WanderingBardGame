@@ -24,14 +24,11 @@ const EVENINGS: PerformanceState[] = [
   ]),
 ];
 
+/** Nobody to ask, an empty road, and every size of crowd part gathered or whole. */
 function crowds(): Array<BuskCrowd | null> {
-  const shapes: Array<BuskCrowd | null> = [null];
-  for (let cap = 0; cap <= 4; cap++) {
-    shapes.push(createBuskCrowd(cap)); // nobody left
-    if (cap >= 2) {
-      shapes.push({ ...createBuskCrowd(cap), departures: 1, returns: 1 }); // mended
-      shapes.push({ ...createBuskCrowd(cap), present: 1, departures: cap - 1 }); // thinned
-    }
+  const shapes: Array<BuskCrowd | null> = [null, createBuskCrowd(0)];
+  for (let capacity = 1; capacity <= 4; capacity++) {
+    for (let present = 1; present <= capacity; present++) shapes.push({ capacity, present });
   }
   return shapes;
 }
@@ -48,56 +45,21 @@ describe('closingLine — a busk tells one story', () => {
     );
   });
 
-  it('starts with the summary and adds at most one sentence after it', () => {
+  it('is the summary, unless the summary says nobody came and somebody did', () => {
     for (const { summary, crowd } of PAIRS) {
       const line = closingLine(summary, crowd);
-      expect(line.startsWith(summary.line)).toBe(true);
-      const tail = line.slice(summary.line.length).trim();
-      if (tail) expect(tail.split(/(?<=\.)\s+/).length).toBeLessThanOrEqual(2);
-    }
-  });
-
-  it('leaves the quiet evenings their own account of the listeners', () => {
-    // Two travellers who went on, a dog and "mostly for yourself", a busk
-    // that never began or never found its feet: a farewell about who
-    // stayed would contradict each.
-    for (const { summary, crowd } of PAIRS) {
-      if (summary.hits > 0 && summary.crowd !== 'none' && summary.crowd !== 'passers-by') continue;
-      expect(closingLine(summary, crowd)).toBe(summary.line);
-    }
-  });
-
-  it('never says listeners both went on and stayed', () => {
-    for (const { summary, crowd } of PAIRS) {
-      const line = closingLine(summary, crowd);
-      const wentOn = /went on|drifted off/.test(line);
-      const allStayed = /Nobody who stopped left|and then stayed\b.*The ones who stayed/.test(line);
-      if (/went on humming/.test(line)) {
-        expect(line).not.toMatch(/stayed|heard it through|Nobody who stopped/);
+      if (summary.hits > 0 && summary.crowd === 'none' && crowd?.present) {
+        expect(line).not.toMatch(/for yourself|dog/);
+        expect(line).toMatch(crowd.present === 1 ? /^Somebody put their bags down/ : /^A few people came over/);
+      } else {
+        expect(line).toBe(summary.line);
       }
-      if (/Nobody who stopped left/.test(line)) expect(line).not.toMatch(/drifted off/);
-      expect(wentOn && allStayed).toBe(false);
     }
   });
 
-  it('a gathering that thinned concedes it as an aside', () => {
-    const summary = performanceSummary(evening(20, 4, 0.5));
-    const thinned = { ...createBuskCrowd(4), present: 2, departures: 2 };
-    expect(closingLine(summary, thinned)).toBe(
-      `${summary.line} Most of them, anyway: one or two drifted off along the way.`,
-    );
-    const mended = { ...createBuskCrowd(4), departures: 2, returns: 2 };
-    expect(closingLine(summary, mended)).toMatch(/drifted back before the end/);
-  });
-
-  it('a crowd or a square keeps the crowd farewell', () => {
-    for (const w of [0.7, 0.9]) {
-      const summary = performanceSummary(evening(20, 4, w));
-      expect(closingLine(summary, createBuskCrowd(4))).toMatch(/Nobody who stopped left before the end\.$/);
-      expect(closingLine(summary, { ...createBuskCrowd(4), present: 2, departures: 2 })).toMatch(
-        /The ones who stayed heard it through\.$/,
-      );
-      expect(closingLine(summary, createBuskCrowd(2))).toBe(summary.line);
+  it('never tells the fire that anybody left', () => {
+    for (const { summary, crowd } of PAIRS) {
+      expect(closingLine(summary, crowd)).not.toMatch(/drifted off|the ones who stayed/i);
     }
   });
 

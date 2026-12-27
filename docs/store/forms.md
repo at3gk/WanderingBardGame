@@ -42,23 +42,25 @@ reported to be exempt.
 | App Privacy | Data Not Collected |
 | Age rating | No to every content question |
 | Kids Category | Allowed: no ads, no analytics, no purchases, and no links out of the app. Choose the 6-8 band. |
-| Privacy policy | The address above, **and** a copy that is easy to find inside the app (guideline 5.1.1(i)). A link out would need a parental gate in the Kids Category, so the app must show the words itself. Not built yet: roadmap M27. |
+| Privacy policy | The address above, **and** a copy that is easy to find inside the app (guideline 5.1.1(i)). A link out would need a parental gate in the Kids Category, so the app shows the words itself: the last row of the songbook, "Privacy" (run 459). Addresses there are plain text. |
 
 ## Pictures
 
-Ready to upload, in `docs/store/pictures/` (run 457), all taken from the running game:
+All in `docs/store/pictures/`, drawn from the real game by `tools/store-shots.mjs`
+(run 457). Upload each folder in the order of its numbers. No captions: nothing to
+translate, and nothing the game does not show.
 
 | Where | File | Size |
 |---|---|---|
-| Play: icon | `icon-512.png` | 512x512 |
-| Play: feature graphic | `feature.jpg` | 1024x500 |
-| Play: phone screenshots | `1-walk` to `5-find` | 1080x1920, two to eight allowed |
-| Play: sideways ones | `wide-1` to `wide-3` | 1920x1080, reported to be needed for being featured |
-| Apple: icon | already inside the app | 1024x1024, no transparency |
-| Apple: screenshots | `SET=iphone` and `SET=ipad` with `tools/store-shots.mjs` | 1320x2868 and 2064x2752 |
+| Play icon | `play-icon-512.png` | 512x512 |
+| Play feature graphic | `feature-graphic.jpg` | 1024x500 |
+| Play phone screenshots | `play/`, all eight | 1080x1920 (two to eight allowed) |
+| Play landscape ones | `play-wide/`, three | 1920x1080. Games are reported to need three to be featured. |
+| App Store, 6.9 inch iPhone | `iphone/`, all eight | 1320x2868. Apple shrinks these for smaller phones. |
+| App Store, 13 inch iPad | `ipad/`, all eight | 2064x2752. Needed because the app runs on iPads. |
 
-Take them again after a change to the staff or the look: `tools/store-shots.mjs`. The icon is
-drawn in `docs/store/art/icon.svg`.
+Apple's own icon (1024x1024, no transparency) travels inside the app. After a change
+to how the game looks, draw them again.
 
 ## Only the human can
 

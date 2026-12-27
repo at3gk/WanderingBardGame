@@ -23,17 +23,23 @@
  * is, and the only motion a still deer actually makes.
  */
 
-import { Group, Mesh, type BufferGeometry, type ShaderMaterial } from 'three';
-import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
+import { Group, Mesh, type ShaderMaterial } from 'three';
+import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
+import { adder, GLANCE, glance, solidFactory } from './creatureParts';
+import type { StagedCreature } from './SmallCreatures';
 
-/** Quiet russet family — warm the way a deer is, valued the way a traveller is. */
-const COAT = 0x8a6647;
-const BELLY = 0x63492f;
-const EAR_LINING = 0xc7a488;
+/** Russet, light enough to stand off night grass (M65, run 494). */
+const COAT = 0xb0764a;
+const LEGS = 0x7d5638;
+/** Throat, chest, belly, muzzle and tail: what is left of a deer at dusk. */
+const PALE = 0xe0c6a6;
+const DARK = 0x2a1d18;
 
-export class Deer {
+export class Deer implements StagedCreature {
   readonly group = new Group();
+  readonly sideOn = GLANCE;
+  leaving = false;
   private readonly body = new Group();
   private readonly headPivot = new Group();
   private readonly earLeft = new Group();
@@ -46,92 +52,72 @@ export class Deer {
     this.phase = (seed % 89) * 0.71;
     this.group.name = 'deer';
 
-    const solid = (color: number, rim = 0.4, shadowDepth = 0.6) => {
-      const material = createPainterlyMaterial(globals, {
-        color,
-        surface: 'fur',
-        colorVariant: 0xf0e0cc,
-        grain: 0.3,
-        grainScale: 1.8,
-        rim,
-        rimPower: 2.1,
-        bandSoftness: 0.09,
-        flatShading: true,
-        swayAttribute: false,
-        sway: 0,
-        // The travellers' own lifted floor: small in frame and often met at
-        // dusk, a crushed-black deer is a hole, not an animal.
-        shadowDepth,
-      });
-      this.materials.push(material);
-      return material;
-    };
+    const solid = solidFactory(globals, this.materials);
     const coat = solid(COAT, 0.5);
-    const belly = solid(BELLY, 0.32);
-    const lining = solid(EAR_LINING, 0.6, 0.7);
+    const legs = solid(LEGS, 0.32);
+    const pale = solid(PALE, 0.6, 0.72);
+    const dark = solid(DARK, 0.2);
+    const add = adder(this.body);
 
-    const add = (
-      parent: Group,
-      geometry: BufferGeometry,
-      material: ShaderMaterial,
-      x: number,
-      y: number,
-      z: number,
-    ) => {
-      const mesh = new Mesh(geometry, material);
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      parent.add(mesh);
-      return mesh;
-    };
-
-    // Legs: four thin columns. Deliberately in the darker belly tone so the
-    // body reads as a mass standing OVER them — the same value-break rule
+    // Legs: four thin columns. Deliberately in a darker tone so the
+    // body reads as a mass standing OVER them, the same value-break rule
     // the travellers' under/cloth split follows.
-    const legGeo = boxPart(0.05, 0.56, 0.05, 0.85);
+    const legGeo = boxPart(0.05, 0.56, 0.05, 1.15);
     for (const [lx, lz] of [
-      [-0.09, 0.21],
-      [0.09, 0.21],
-      [-0.09, -0.23],
-      [0.09, -0.23],
+      [-0.08, 0.23],
+      [0.08, 0.23],
+      [-0.08, -0.25],
+      [0.08, -0.25],
     ] as const) {
-      add(this.body, legGeo, belly, lx, 0, lz);
+      add(legGeo, legs, lx, 0, lz);
     }
 
-    // The body: a horizontal box, longer than tall, +Z forward with the
-    // road's convention. Slight taper toward the rear haunch.
-    const torso = add(this.body, boxPart(0.24, 0.62, 0.3, 0.88), coat, 0, 0.56, 0);
-    torso.rotation.x = Math.PI / 2;
+    // The body: longer than tall, +Z forward with the road's convention, with
+    // a pale belly under it and a pale chest in front.
+    add(boxPart(0.23, 0.25, 0.64, 0.86, 0.94), coat, 0, 0.57, 0);
+    add(boxPart(0.2, 0.06, 0.54, 1.1), pale, 0, 0.53, 0);
+    add(boxPart(0.15, 0.2, 0.04, 0.8), pale, 0, 0.59, 0.315);
 
-    // Tail: a small pale flag at the rear — the second thing anyone knows
+    // Tail: a small pale flag at the rear, the second thing anyone knows
     // about a deer from behind.
-    add(this.body, boxPart(0.06, 0.1, 0.05, 0.7), lining, 0, 0.62, -0.34);
+    add(boxPart(0.08, 0.13, 0.05, 0.7), pale, 0, 0.68, -0.335);
 
-    // The neck rises steeply from the front of the body: ALERT, head up —
+    // The neck rises steeply from the front of the body: ALERT, head up,
     // the pose of the line ("holds still"), and the outline that separates
     // a deer from a dog or a sheep at any distance.
-    const neck = add(this.body, boxPart(0.09, 0.4, 0.11, 0.82), coat, 0, 0.62, 0.26);
-    neck.rotation.x = 0.32;
+    const neck = add(boxPart(0.13, 0.4, 0.15, 0.78), coat, 0, 0.7, 0.23);
+    neck.rotation.x = 0.26;
+    const throat = add(boxPart(0.08, 0.3, 0.03, 0.8), pale, 0, 0.72, 0.31);
+    throat.rotation.x = 0.26;
 
-    // Head, on its own pivot so it can be aimed at the bard.
-    this.headPivot.position.set(0, 0.98, 0.38);
-    const head = add(this.headPivot, boxPart(0.12, 0.13, 0.2, 0.85), coat, 0, 0.02, 0.03);
-    head.rotation.x = Math.PI / 2 - 0.35;
-    // Muzzle: a smaller, paler step forward of the head.
-    add(this.headPivot, boxPart(0.07, 0.1, 0.07, 0.8), belly, 0, -0.015, 0.14);
+    // Head, on its own pivot so it can be aimed at the bard: a face, with
+    // eyes. Until run 494 it was a brown box with a dark patch on it.
+    this.headPivot.name = 'head';
+    this.headPivot.position.set(0, 1.05, 0.35);
+    const headAdd = adder(this.headPivot);
+    headAdd(boxPart(0.17, 0.17, 0.17, 0.88), coat, 0, 0, 0);
+    headAdd(boxPart(0.1, 0.09, 0.14, 0.8), pale, 0, -0.005, 0.13);
+    headAdd(boxPart(0.06, 0.035, 0.025, 0.9), dark, 0, 0.055, 0.195);
+    for (const side of [-1, 1]) {
+      headAdd(boxPart(0.034, 0.045, 0.015, 0.9), dark, side * 0.055, 0.092, 0.082);
+    }
 
-    // Ears: two tall thin boxes, splayed. THE deer mark. Lined pale so the
-    // inner face catches light the way real ears do at dusk.
-    const earGeo = boxPart(0.05, 0.16, 0.03, 0.6);
-    const earL = add(this.earLeft, earGeo, lining, 0, 0, 0);
-    earL.rotation.z = 0.42;
-    this.earLeft.position.set(-0.07, 0.1, -0.02);
-    const earR = add(this.earRight, earGeo, lining, 0, 0, 0);
-    earR.rotation.z = -0.42;
-    this.earRight.position.set(0.07, 0.1, -0.02);
-    this.headPivot.add(this.earLeft, this.earRight);
+    // Ears: tall, splayed, pale inside. THE deer mark.
+    for (const [ear, side] of [
+      [this.earLeft, -1],
+      [this.earRight, 1],
+    ] as const) {
+      const earAdd = adder(ear);
+      earAdd(boxPart(0.085, 0.19, 0.03, 0.35), coat, 0, 0, 0).rotation.z = side * -0.8;
+      earAdd(boxPart(0.05, 0.14, 0.012, 0.35), pale, side * 0.012, 0.012, 0.02).rotation.z = side * -0.8;
+      ear.position.set(side * 0.065, 0.14, -0.02);
+      this.headPivot.add(ear);
+    }
 
     this.body.add(this.headPivot);
+    this.body.scale.setScalar(1.12);
+    this.body.rotation.y = GLANCE;
+    this.headPivot.rotation.y = -GLANCE;
     this.group.add(this.body);
   }
 
@@ -147,6 +133,7 @@ export class Deer {
    */
   update(dt: number): void {
     this.elapsed += dt;
+    glance(this.headPivot, this.leaving, dt);
     const t = this.elapsed + this.phase;
     this.body.position.y = Math.sin(t * 0.9) * 0.006;
     // The flick: a sharp 220 ms pulse roughly every five seconds, one ear

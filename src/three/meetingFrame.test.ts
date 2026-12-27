@@ -9,7 +9,8 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { CameraRig, encounterMood, tallFrame, type CameraMood } from './CameraRig';
-import { MEETING_BEARING, MEETING_RADIUS } from './roadStaging';
+import { MEETING_BEARING, MEETING_RADIUS, companyBearing } from './roadStaging';
+import { MEETING_CAST } from '../core/meetingCast';
 
 const VIEWPORTS: [number, number][] = [
   [390, 844],
@@ -40,14 +41,17 @@ function framedAt(w: number, h: number, mood: CameraMood = 'encounter') {
     bard: x(bard.position),
     // Where the road goes: a point 60 m on along his heading.
     road: x(new Vector3(Math.sin(bard.heading) * 60, 0, Math.cos(bard.heading) * 60)),
-    figure: (bearing: number, radius: number) =>
-      x(
+    // `side`: metres to their own left, as `RoadStage.stand` places a company.
+    figure: (bearing: number, radius: number, side = 0) => {
+      const a = bard.heading + bearing;
+      return x(
         new Vector3(
-          Math.sin(bard.heading + bearing) * radius,
+          Math.sin(a) * radius - Math.cos(a) * side,
           0,
-          Math.cos(bard.heading + bearing) * radius,
+          Math.cos(a) * radius + Math.sin(a) * side,
         ),
-      ),
+      );
+    },
   };
 }
 
@@ -66,6 +70,29 @@ describe('the meeting frame', () => {
           expect(p.x, `bearing ${b} radius ${r}`).toBeLessThan(0.96);
           // Beside him on the side the line says, not stood in front of him.
           expect(p.x, `bearing ${b} radius ${r}`).toBeGreaterThan(f.bard.x + 0.05);
+        }
+      }
+    });
+  }
+});
+
+describe('a company met together (M38)', () => {
+  for (const [w, h] of [[360, 740], ...VIEWPORTS]) {
+    it(`${w}x${h}: every one of them is in the picture, wherever they were drawn`, () => {
+      const f = framedAt(w, h);
+      for (const [id, cast] of Object.entries(MEETING_CAST)) {
+        if (cast.length < 2) continue;
+        for (const drawn of BEARINGS) {
+          for (const r of MEETING_RADIUS) {
+            for (const { part, side } of cast) {
+              const p = f.figure(companyBearing(drawn, cast.length), r, side);
+              const where = `${id} ${part} bearing ${drawn} radius ${r}`;
+              expect(p.behind, where).toBe(false);
+              // Room for a robe and a staff beyond their middle.
+              expect(p.x, where).toBeLessThan(0.86);
+              expect(p.x, where).toBeGreaterThan(f.bard.x + 0.05);
+            }
+          }
         }
       }
     });

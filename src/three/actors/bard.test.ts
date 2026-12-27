@@ -17,7 +17,7 @@
  */
 import { Box3, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { Bard, HANDS_HOLD_SEC, INSTRUMENT_SHAPES, SITTING_SEAT_HEIGHT_M, instrumentGeometry, instrumentShape } from './Bard';
+import { Bard, HANDS_HOLD_SEC, INSTRUMENT_SHAPES, SITTING_SEAT_HEIGHT_M, cloakGeometry, hairGeometry, instrumentGeometry, instrumentShape } from './Bard';
 import { INSTRUMENTS, instrumentById } from '../../core/instruments';
 import { BOOK_TWO_SONGS, SONGS } from '../../core/songs';
 import { startWalkTune } from '../../core/walk';
@@ -256,6 +256,16 @@ describe('the playing bard', () => {
     expect(body.z).toBeGreaterThan(0.08);
   });
 
+  it('shows the lute on both sides of his back, straight from behind (run 495)', () => {
+    const bard = seated('walking');
+    bard.pluck(1);
+    for (let i = 0; i < 90; i++) bard.update(1 / 60, 1.4 / 60);
+    bard.object.updateMatrixWorld(true);
+    // His shoulders are 0.172 out. With the neck behind his back it was a paddle.
+    expect(pivotPoint(bard, -0.185).x).toBeGreaterThan(0.22);
+    expect(pivotPoint(bard, 0.31).x).toBeLessThan(-0.25);
+  });
+
   it('puts both hands on it', () => {
     const bard = seated('playing');
     const nearest = (arm: string, from: number, to: number): number => {
@@ -401,6 +411,22 @@ describe('the bard plays while he walks', () => {
       most = Math.max(most, Math.abs(leg.x));
     }
     expect(most).toBeGreaterThan(0.5);
+  });
+
+  it('swings it round his side on the way, not through him (run 495)', () => {
+    const bard = seated('walking');
+    walk(bard, 1);
+    bard.pluck(1);
+    let beside = 0;
+    for (let i = 0; i < 40; i++) {
+      walk(bard, STEP);
+      const at = part(bard, 'instrumentPivot').position;
+      // Level with his spine is where it used to come out of the cloak.
+      if (Math.abs(at.z) > 0.12) continue;
+      beside++;
+      expect(at.x).toBeGreaterThan(0.35);
+    }
+    expect(beside).toBeGreaterThan(0);
   });
 
   it('puts it on his back again when nobody plays', () => {
@@ -868,9 +894,9 @@ describe('the carried body matches the instrument', () => {
     expect(Math.max(flute.x, flute.z)).toBeLessThan(0.08);
     bard.setInstrument(instrumentById('hand-drum'));
     const drum = size();
-    // A frame drum: wide and flat.
-    expect(Math.min(drum.x, drum.z)).toBeGreaterThan(0.3);
-    expect(drum.y).toBeLessThan(0.15);
+    // A frame drum: wide and flat, its skin facing the way a lute's strings do.
+    expect(Math.min(drum.x, drum.y)).toBeGreaterThan(0.3);
+    expect(drum.z).toBeLessThan(0.15);
     bard.dispose();
   });
 });
@@ -966,5 +992,67 @@ describe('the flute is played at the lips', () => {
     const across = Math.hypot(foot.x - mouthpiece.x, foot.z - mouthpiece.z);
     expect(across).toBeGreaterThan(0.3);
     bard.dispose();
+  });
+});
+
+describe('the back of him, which is what a player sees', () => {
+  // The middle of what is played stands clear of his shoulder (0.172) by the length
+  // of a hand, and the strumming hand is on it through every stroke (run 496).
+  it.each(
+    ['hand-drum', 'harp', 'hurdy-gurdy', 'bells'].flatMap((id) => (['walking', 'playing'] as const).map((pose) => [id, pose] as const)),
+  )('holds the %s out beside him, a hand on it, %s', (id, pose) => {
+    const bard = new Bard(createPainterlyGlobals());
+    bard.setInstrument(instrumentById(id));
+    bard.setPose(pose, 0.01);
+    for (let i = 0; i < 150; i++) {
+      if (i % 30 === 0) bard.pluck(1);
+      bard.update(1 / 60, pose === 'walking' ? 1.4 / 60 : 0);
+      // The kick of a note throws the hand for a moment, as it does on the lute.
+      if (i < 90 || i % 30 < 20) continue;
+      bard.object.updateMatrixWorld(true);
+      const pivot = part(bard, 'instrumentPivot');
+      expect(worldPoint(pivot, new Vector3()).x).toBeGreaterThan(0.33);
+      const hand = pivot.worldToLocal(worldPoint(part(bard, 'rightArm'), new Vector3(0, -0.43, 0)));
+      expect(Math.abs(hand.x)).toBeLessThan(0.1);
+      expect(Math.abs(hand.z)).toBeLessThan(0.1);
+      if (id === 'bells') expect(hand.y).toBeLessThan(-0.13);
+    }
+    bard.dispose();
+  });
+
+  it('turns every piece of the cloak, collar included, away from his body', () => {
+    // The collar was wound inward and glowed at sunset (run 489). The second
+    // half of the mesh is `twoSided`'s copy, which keeps the first's normals.
+    const geometry = cloakGeometry();
+    const at = geometry.attributes.position as BufferAttribute;
+    const normal = geometry.attributes.normal as BufferAttribute;
+    for (let v = 0; v < at.count; v++) {
+      const outward = at.getX(v) * normal.getX(v) + at.getZ(v) * normal.getZ(v);
+      expect(outward, `vertex ${v} at y ${at.getY(v).toFixed(3)}`).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('his hair (run 492)', () => {
+  const geometry = hairGeometry();
+  const at = geometry.attributes.position as BufferAttribute;
+  const normal = geometry.attributes.normal as BufferAttribute;
+
+  it('shows its outside, all the way round', () => {
+    for (let v = 0; v < at.count; v++) {
+      // The two edges by the ears face forward; everything else faces out.
+      const outward = at.getX(v) * normal.getX(v) + at.getZ(v) * normal.getZ(v);
+      expect(outward > 0 || normal.getZ(v) > 0.9, `vertex ${v}`).toBe(true);
+    }
+  });
+
+  it('stops at the ear, and covers the back corners of his head', () => {
+    let corner = 0;
+    for (let v = 0; v < at.count; v++) {
+      expect(at.getZ(v)).toBeLessThan(0.02);
+      // How far the shell reaches toward the head's own back corner.
+      corner = Math.max(corner, (at.getX(v) * 0.125 - at.getZ(v) * 0.1125) / Math.hypot(0.125, 0.1125));
+    }
+    expect(corner).toBeGreaterThan(Math.hypot(0.125, 0.1125));
   });
 });

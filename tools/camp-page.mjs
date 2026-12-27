@@ -4,7 +4,7 @@
 // instrument found) the last 3 m to the campfire on five screens, and checks:
 //  - the page opens within 5 s of sitting down (wall time, software drawing);
 //  - pictures lead it (run 456): the row of fires, the gift, the instrument
-//    found and tomorrow's lands are all in view, drawn 24 px or taller;
+//    found, the three tunes played and tomorrow's lands are all in view, drawn 24 px or taller;
 //  - the purse is not shown before the first coin, and is after it;
 //  - it covers neither the fire (0.5 m up) nor the seated bard (0.9 m up);
 //  - it stays off the purse and on the screen;
@@ -24,6 +24,8 @@ const PROFILES = [
   ['phone-small', { width: 360, height: 740, ...phone }],
   ['phone-landscape', { width: 844, height: 390, ...phone }],
   ['tablet', { width: 820, height: 1180, ...phone }],
+  ['tablet-big', { width: 1032, height: 1376, ...phone }],
+  ['tablet-wide', { width: 1180, height: 820, ...phone }],
   ['desktop', { width: 1280, height: 720 }],
 ].filter(([name]) => !process.env.ONLY || process.env.ONLY === name);
 const browser = await launch();
@@ -45,7 +47,7 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
       ['encounter', 'A tinker walked a while beside you and told you which bridge to be kind to.'],
     ];
     s.journey = {
-      ...s.journey, coins: 31, totalMetres: 1e5, totalCoins: 60, campfires: 2, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: ['mary', 'twinkle', 'buns'],
+      ...s.journey, coins: 31, totalCoins: 60, campfires: 9, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: ['mary', 'twinkle', 'buns'],
       journal: lines.map(([kind, line], i) => ({ s: i, dayFraction: 0.3 + i * 0.15, kind, line })),
     };
     s.hud.setCoins(31);
@@ -100,9 +102,13 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
       const o = g.getBoundingClientRect();
       return o.height >= 24 && o.top >= box.top && o.bottom <= box.bottom && o.right <= box.right;
     }).length;
-    const drawn = [seen('svg[viewBox$=" 26"]'), seen('[data-kept] svg'), seen('[role="img"] svg')];
-    if (drawn[0] !== 1 || drawn[1] < 2 || drawn[2] < 1) bad.push(`pictures missing ${drawn}`);
+    const drawn = [seen('svg[viewBox$=" 26"]'), seen('[data-kept] svg, svg[data-tucked]'), seen('[role="img"] svg'), seen('[data-tunes] svg')];
+    if (drawn[0] !== 1 || drawn[1] < 2 || drawn[2] < 1 || drawn[3] !== 3) bad.push(`pictures missing ${drawn}`);
     if (getComputedStyle(s.hud.coinsBox).opacity === '0') bad.push('no purse');
+    const offer = s.hud.campOffer.getBoundingClientRect();
+    for (const b of [door, offer]) {
+      if (b.width && box.left < b.right && b.left < box.right && box.top < b.bottom && b.top < box.bottom) bad.push('a button on the page');
+    }
     const shown = s.hud.pageMoments.filter((m) => m.style.display !== 'none').length;
     return { bad, took, shown, fire, bard, page: round(box), door: round(door) };
   });

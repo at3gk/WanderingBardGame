@@ -1,19 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ROAD_MAX_LENGTH_M, ROAD_MIN_LENGTH_M } from './road';
-import { mulberry32, subSeed } from './rng';
+import { FESTIVAL_LEGS } from './journey';
 import {
   INSTRUMENTS,
   Instrument,
   InstrumentVoice,
-  NOMINAL_DAY,
-  UnlockProgress,
-  emptyProgress,
   instrumentById,
+  instrumentsBy,
   isInstrumentId,
-  isUnlocked,
-  unlockDayEstimate,
-  unlockThreshold,
-  unlockedInstruments,
 } from './instruments';
 
 const byId = (id: string): Instrument => instrumentById(id);
@@ -78,7 +71,7 @@ describe('the catalogue', () => {
   });
 
   it('gives exactly one instrument away for free, and it is the lute', () => {
-    const free = INSTRUMENTS.filter((i) => i.unlock.type === 'start');
+    const free = INSTRUMENTS.filter((i) => i.fire === 0);
     expect(ids(free)).toEqual(['lute']);
     expect(INSTRUMENTS[0].id).toBe('lute');
   });
@@ -369,75 +362,33 @@ describe('instrumentById', () => {
   });
 });
 
-describe('unlock rules', () => {
-  const progress = (p: Partial<UnlockProgress>): UnlockProgress => ({ ...emptyProgress(), ...p });
+describe('finding them', () => {
+  const found = (fires: number) => ids(instrumentsBy(fires));
 
-  it('starts a new player with the lute and nothing else', () => {
-    expect(ids(unlockedInstruments(emptyProgress()))).toEqual(['lute']);
+  it('starts a new player with the lute, and gives the flute at the first fire', () => {
+    expect(found(0)).toEqual(['lute']);
+    expect(found(1)).toEqual(['lute', 'reed-flute']);
+    expect(found(Number.NaN)).toEqual(['lute']);
   });
 
-  it('gives everything to a player who has done everything', () => {
-    const rich = progress({ totalMetres: 1e6, totalCoins: 1e6, totalEncounters: 1e4, campfires: 1e3 });
-    expect(ids(unlockedInstruments(rich))).toEqual(ids(INSTRUMENTS));
-  });
-
-  it('counts a threshold met exactly as met', () => {
-    for (const instrument of INSTRUMENTS) {
-      const need = unlockThreshold(instrument.unlock);
-      const exact = progress({
-        totalMetres: need,
-        totalCoins: need,
-        totalEncounters: need,
-        campfires: need,
-      });
-      expect(isUnlocked(instrument.unlock, exact), instrument.id).toBe(true);
-      if (need > 0) {
-        const short = progress({
-          totalMetres: need - 1,
-          totalCoins: need - 1,
-          totalEncounters: need - 1,
-          campfires: need - 1,
-        });
-        expect(isUnlocked(instrument.unlock, short), instrument.id).toBe(false);
-      }
+  it('never gives two at one fire, and leaves longer between them as the road goes on', () => {
+    const fires = INSTRUMENTS.map((i) => i.fire);
+    const gaps = fires.slice(1).map((fire, i) => fire - fires[i]);
+    expect(gaps[0]).toBe(1);
+    for (const [i, gap] of gaps.entries()) {
+      expect(gap).toBeGreaterThanOrEqual(1);
+      expect(gap).toBeLessThanOrEqual(3);
+      if (i > 0) expect(gap).toBeGreaterThanOrEqual(gaps[i - 1]);
     }
   });
 
-  it('unlocks each instrument only on its own metric', () => {
-    const flute = byId('reed-flute').unlock;
-    expect(isUnlocked(flute, progress({ totalCoins: 99999, campfires: 99 }))).toBe(false);
-    expect(isUnlocked(flute, progress({ totalMetres: 900 }))).toBe(true);
-  });
-
-  it('treats missing, negative and non-finite progress as no progress', () => {
-    const broken = progress({
-      totalMetres: Number.NaN,
-      totalCoins: -500,
-      totalEncounters: Number.POSITIVE_INFINITY,
-      campfires: -1,
-    });
-    // Infinity is not a real count either; it must not hand out an unlock.
-    expect(ids(unlockedInstruments(broken))).toEqual(['lute']);
-  });
-
-  it('never un-unlocks anything as progress grows', () => {
-    // A deterministic sweep of monotonically rising progress. Uses the
-    // project PRNG so a failure here is reproducible rather than flaky.
-    const rand = mulberry32(subSeed(0xbadc0de, 'instruments/monotonicity'));
-    const walked: UnlockProgress = emptyProgress();
-    let seen: string[] = [];
-    for (let step = 0; step < 400; step++) {
-      walked.totalMetres += rand() * 40;
-      walked.totalCoins += rand() * 9;
-      walked.totalEncounters += rand() < 0.05 ? 1 : 0;
-      walked.campfires += rand() < 0.01 ? 1 : 0;
-      const now = ids(unlockedInstruments({ ...walked }));
-      for (const id of seen) expect(now).toContain(id);
-      seen = now;
+  it('gives something in every week of the first month, and all of it before the festival', () => {
+    // Three legs a week, DESIGN.md's first month. The last week has the festival.
+    for (const week of [1, 2, 3]) {
+      expect(found(week * 3).length, `week ${week}`).toBeGreaterThan(found((week - 1) * 3).length);
     }
-    // The sweep is long enough to be a real test of the schedule: this
-    // particular walk reaches every unlock, so every rule was exercised.
-    expect(seen).toEqual(ids(INSTRUMENTS));
+    expect(found(FESTIVAL_LEGS - 1)).toEqual(ids(INSTRUMENTS));
+    expect(found(FESTIVAL_LEGS - 4).length).toBeLessThan(INSTRUMENTS.length);
   });
 
   it('never grades the player or shouts at them', () => {
@@ -454,91 +405,5 @@ describe('unlock rules', () => {
       expect(line, line).not.toMatch(/\b(perfect|amazing|awesome|great job|epic|master|legendary|score|rank|grade)\b/i);
       expect(line.trim(), line).toBe(line);
     }
-  });
-
-  it('reads progress without writing to it', () => {
-    // Every one of these takes a record the caller owns — in practice the
-    // live save — and a stray `+=` inside a predicate would corrupt it in a
-    // way no other test here would notice, because they all build fresh
-    // records. Frozen input turns that into a throw at the site.
-    const p: UnlockProgress = Object.freeze(progress({ totalMetres: 1200, totalCoins: 400, campfires: 2 }));
-    expect(() => {
-      unlockedInstruments(p);
-      for (const i of INSTRUMENTS) {
-        isUnlocked(i.unlock, p);
-      }
-    }).not.toThrow();
-    expect(p).toEqual({ totalMetres: 1200, totalCoins: 400, totalEncounters: 0, campfires: 2 });
-  });
-});
-
-describe('pacing', () => {
-  it('measures a nominal day against the road the generator actually builds', () => {
-    // ROAD_MIN_LENGTH_M..ROAD_MAX_LENGTH_M in road.ts is 570..720, and a
-    // day ends at one campfire. If those change, this estimate is stale.
-    expect(NOMINAL_DAY.totalMetres).toBeGreaterThanOrEqual(ROAD_MIN_LENGTH_M);
-    expect(NOMINAL_DAY.totalMetres).toBeLessThanOrEqual(ROAD_MAX_LENGTH_M);
-    expect(NOMINAL_DAY.campfires).toBe(1);
-  });
-
-  it('converts each rule into days by dividing by a nominal day, and nothing else', () => {
-    // The ordering test below only checks that the estimates increase, which
-    // a badly scaled estimator would also satisfy. These pin the arithmetic
-    // to numbers worked out from NOMINAL_DAY by hand: 400 m at 630 m a day,
-    // 3 meetings at 1.5 a day, 3 nights at 1 a night.
-    expect(unlockDayEstimate({ type: 'start' })).toBe(0);
-    expect(unlockDayEstimate({ type: 'distance', metres: 400 })).toBeCloseTo(400 / 630, 10);
-    expect(unlockDayEstimate({ type: 'encounters', count: 3 })).toBeCloseTo(2, 10);
-    expect(unlockDayEstimate({ type: 'coins', coins: 110 })).toBeCloseTo(110 / 45, 10);
-    expect(unlockDayEstimate({ type: 'campfires', count: 3 })).toBe(3);
-    expect(unlockDayEstimate({ type: 'distance', metres: 2500 })).toBeCloseTo(2500 / 630, 10);
-    // A threshold of nothing costs nothing, and is not confused with `start`.
-    expect(unlockDayEstimate({ type: 'coins', coins: 0 })).toBe(0);
-  });
-
-  it('keeps the nominal day out of reach of the code that measures against it', () => {
-    // unlockDayEstimate divides by this object. If a caller ever treated it
-    // as a starting progress record and added to it, every estimate would
-    // move underneath the pacing tests without a single one failing.
-    expect(Object.isFrozen(NOMINAL_DAY)).toBe(true);
-    expect(() => {
-      NOMINAL_DAY.totalCoins = 9000;
-    }).toThrow();
-    expect(NOMINAL_DAY.totalCoins).toBe(45);
-  });
-
-  it('orders the unlocks strictly, so the catalogue order is the play order', () => {
-    const days = INSTRUMENTS.map((i) => unlockDayEstimate(i.unlock));
-    expect(days[0]).toBe(0);
-    for (let i = 1; i < days.length; i++) {
-      expect(Number.isFinite(days[i])).toBe(true);
-      expect(days[i]).toBeGreaterThan(days[i - 1]);
-    }
-  });
-
-  it('lands the first unlock inside a single day and the last inside a handful', () => {
-    const days = INSTRUMENTS.map((i) => unlockDayEstimate(i.unlock));
-    expect(days[1]).toBeGreaterThan(0.25);
-    expect(days[1]).toBeLessThan(1);
-    expect(days[days.length - 1]).toBeLessThanOrEqual(5);
-  });
-
-  it('unlocks something on the first day of a nominal walk', () => {
-    expect(ids(unlockedInstruments(NOMINAL_DAY))).toEqual(['lute', 'reed-flute']);
-  });
-
-  it('has given a nominal player everything by the fifth day', () => {
-    const fiveDays: UnlockProgress = {
-      totalMetres: NOMINAL_DAY.totalMetres * 5,
-      totalCoins: NOMINAL_DAY.totalCoins * 5,
-      totalEncounters: NOMINAL_DAY.totalEncounters * 5,
-      campfires: NOMINAL_DAY.campfires * 5,
-    };
-    expect(unlockedInstruments(fiveDays)).toHaveLength(INSTRUMENTS.length);
-  });
-
-  it('spreads the unlocks over four different metrics so no one grind dominates', () => {
-    const kinds = new Set(INSTRUMENTS.map((i) => i.unlock.type));
-    expect(kinds.size).toBeGreaterThanOrEqual(4);
   });
 });

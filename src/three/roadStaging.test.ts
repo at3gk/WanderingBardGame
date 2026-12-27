@@ -7,12 +7,9 @@
  * So this drives the real `CameraRig` into the real mood, settles it, and
  * projects each staged figure through the real projection matrix.
  *
- * The two screen constants below are measurements off the live game, taken
+ * The screen constant below is a measurement off the live game, taken
  * with `tools/staging-probe.mjs` at the poses `tools/postcard.mjs` shoots
- * (`05-golden-busk`, s = 940, and `06-dusk-encounter`, s = 1120). Nothing in
- * this file can measure the staff ribbon itself — it is drawn from a live
- * tune's schedule — so its screen box is pinned here as data, and the probe
- * is what re-measures it if the notation ever moves.
+ * (`05-golden-busk`, s = 940, and `06-dusk-encounter`, s = 1120).
  */
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
@@ -20,23 +17,22 @@ import { CameraRig, type CameraMood } from './CameraRig';
 import {
   BUSK_FACING_OFFSET,
   BUSK_LISTENER_SLOTS,
+  BUSK_LISTENER_SLOTS_TALL,
   BUSK_SLOT_JITTER,
   DOG_ESCORT_DISTANCE_M,
+  farFigureScale,
+  hailing,
   MEETING_BEARING,
   MEETING_RADIUS,
   nextDogTrailRadius,
+  stepAside,
   withinBand,
   type StagedSpot,
 } from './roadStaging';
+import { WALK_SPEED } from '../core/walk';
 
 /** The shot every busk framing decision in this project has been judged on. */
 const VIEWPORT = { width: 1600, height: 900 };
-
-/**
- * The staff ribbon's share of the busking frame, measured through the live
- * camera. Anything landing inside this has notation drawn across it.
- */
-const STAFF_BOX = { x0: 0.128, x1: 0.406, y0: 0.341, y1: 0.691 };
 
 /** Half the width of the bard's own column in the frame, measured. */
 const BARD_COLUMN_HALF = 0.055;
@@ -109,22 +105,6 @@ describe('the busk crowd, through the busking camera', () => {
           expect(chest.x).toBeLessThan(0.95);
           expect(head.y).toBeGreaterThan(0.05);
           expect(feet.y).toBeLessThan(0.95);
-        }
-      }
-    }
-  });
-
-  it('keeps every listener clear of the staff ribbon', () => {
-    // Stated as "right of the ribbon" rather than "outside its box": the
-    // ribbon runs up the road into the distance, so a figure level with it
-    // vertically is the normal case and the horizontal clearance is the only
-    // one worth having.
-    for (const heading of HEADINGS) {
-      const camera = settled('busking', heading);
-      for (const slot of BUSK_LISTENER_SLOTS) {
-        for (const spot of corners(slot)) {
-          const chest = screen(camera, heading, spot, 0.85);
-          expect(chest.x).toBeGreaterThan(STAFF_BOX.x1 + 0.02);
         }
       }
     }
@@ -272,5 +252,33 @@ describe('the escort dog, walking beside before he falls behind', () => {
     // "To the end of his street" is a walk. A handful of metres would be
     // indistinguishable from the standing depart every other creature does.
     expect(DOG_ESCORT_DISTANCE_M).toBeGreaterThan(20);
+  });
+});
+
+describe('the busk seen from down the road (M36)', () => {
+  it('calls him over from far off and is still, and life size, by the time he is there', () => {
+    const metres = Array.from({ length: 130 }, (_, i) => 129.5 - i);
+    expect(metres.filter((m) => m > 40 && hailing(m) > 0).length).toBeGreaterThan(5);
+    for (const m of metres.filter((m) => m < 9)) {
+      expect(hailing(m)).toBe(0);
+      expect(farFigureScale(m)).toBe(1);
+    }
+    // It never grows as he comes closer.
+    for (let i = 1; i < metres.length; i++) {
+      expect(farFigureScale(metres[i])).toBeLessThanOrEqual(farFigureScale(metres[i - 1]));
+    }
+  });
+
+  it('gets everybody out of his way before he walks past them', () => {
+    for (const table of [BUSK_LISTENER_SLOTS, BUSK_LISTENER_SLOTS_TALL]) {
+      for (const { bearing, radius } of table) {
+        let right = -Math.sin(bearing) * radius;
+        const side = Math.sign(right);
+        // At a full stride from the first frame, which is faster than he sets off.
+        const seconds = (Math.cos(bearing) * radius) / WALK_SPEED;
+        for (let t = 0; t < seconds; t += 1 / 60) right = stepAside(right, 1 / 60);
+        expect(right * side).toBeGreaterThan(1.1);
+      }
+    }
   });
 });

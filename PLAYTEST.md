@@ -15,14 +15,33 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **His hair** (run 492, 10 seconds). Look at the bard from behind as he walks. Does it look like hair?
+- [ ] **Did it feel you?** (run 475, 1 minute). Let a child drum on the road. Does the pale ring under the
+  thumb please, distract, or go unseen? Do they start tapping for rings instead of notes?
+- [ ] **Who was that?** (run 467, 2 minutes). When the bard stops for somebody, cover the words
+  and ask a child who it is. Do they say the tinker sells pans? Is the cat a cat?
+- [ ] **Rain, and nobody there** (run 498, 1 minute). Now and then he stops for rain, mist or a star instead of a person.
+  Does a child see why he stopped, or ask what is wrong?
+- [ ] **What tree is that?** (run 474, 1 minute). After the first busk the road goes by a river. Point at a
+  big drooping tree and ask a child what it is. A tree, or something else?
+- [ ] **Water in the road** (run 484, 1 minute). Walk past two or three puddles. Does a child call them
+  water? Do you notice them appearing as you come near?
+- [ ] **People at the busk** (run 464, 2 minutes). About 100 s in, he stops to play for one person,
+  and more walk over as notes are played. Does a child notice them coming? Do they think their
+  playing did it? Since run 471 each one adds a stamp, a clap or a hum, on the
+  phone's own speaker: can you hear them, and is the tune still the clearest thing?
 - [ ] **The fire, without reading** (run 456, 2 minutes). At the campfire, ask a child who can't
   read what the row of little fires is, and what happens tomorrow. Did they see tonight's
   fire catch light?
+- [ ] **Sideways** (run 458, 1 minute). Turn the phone on its side and play a verse. Can you read
+  the letters at arm's length? Do the notes come too fast? Does a thumb cover the staff?
+- [ ] **On a tablet** (run 461, 2 minutes). If you have one, open the web version on it, then the
+  songbook and a campfire. Are the words and buttons a good size at arm's length, or too big?
 - [ ] **The clef** (run 455, 1 minute). The staff now starts with a treble clef. Does it look
   right to someone who reads music? Does it crowd the first note, or draw the eye off it?
 - [ ] **Is it you playing?** (run 454, 1 minute). The bard now plays the lute as he walks,
   one stroke for each note you hit, and puts it on his back if you stop. Did you notice
-  without being told? Ask a child who is making the music.
+  without being told? Ask a child who is making the music, and what they are holding (run 495).
 - [ ] **Big words** — in the phone's settings turn Font size to its largest, then
   open the game. Are the songbook and the fire's page bigger, with nothing cut
   off? (run 443)
@@ -36,6 +55,11 @@ on an Android phone. Best first: the top three decide what gets built next.
   stop instead of turning. Better, or just abrupt?
 - [ ] **Left hand** (run 451, 1 minute). Play a verse with the left thumb. Does it cover the
   notes, and can it reach the songbook, bottom right?
+- [ ] **Pictures in the songbook** (run 480, 1 minute). Hand the open songbook to a child who
+  can't read yet and ask for "the lamb one", then "the spider one". Do they find them, and
+  can they name the songs they know from the pictures alone?
+- [ ] **Today's new tune** (run 481, 1 minute). Open the game on a second day. The sign has a small
+  picture beside "New today". Can the child say which song is coming before they play it?
 - [ ] **The new staff** (runs 427, 444). Held upright, can you read the letters at
   arm's length? In sunlight too? Is the paper too bright on a night road? Does your thumb cover notes that are still coming?
 - [ ] **The view** (run 446). Partway along, the staff goes away and birds go up.
@@ -237,7 +261,7 @@ practise it):
 - [ ] The reed flute busking: does the bard read as playing a flute
   (pipe at the face, out to the side), or does the pipe get lost against
   the sleeve?
-- [ ] The hand drum and the small harp, walking (on his back) and at
+- [ ] The hand drum and the small harp, walking (played, beside him) and at
   camp (in his lap): do they read as a drum and a harp at phone size?
 - [ ] The hurdy-gurdy (run 352), slung on his back and in his lap: does
   it read as its own instrument, not a lute? The crank at the tail is

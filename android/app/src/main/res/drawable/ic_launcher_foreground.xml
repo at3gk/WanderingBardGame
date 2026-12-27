@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Made by tools/make-icons.mjs from docs/store/art/icon.svg. Change that. -->
+<!-- Written by tools/make-icons.mjs from tools/mark.mjs. Change it there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:translateX="6" android:translateY="12.5" android:scaleX="0.82" android:scaleY="0.82">
-        <path android:fillColor="#fbe9c6" android:pathData="M56.5,34H62V68H56.5Z" />
-        <path android:fillColor="#fbe9c6" android:pathData="M31,75C29,67 37,60 47,58.5C56,57 62,61 62,68C62,76 54,83 44,83.5C37,84 32,81 31,75Z" />
-        <path android:fillColor="#f3c14b" android:pathData="M65,33C80,37 87,48 82,63C80,53 74,47 62,44Z" />
-        <path android:fillColor="#a63d2f" android:pathData="M46,33C45,24 47,18 53,17C58,16 64,15.5 67,18.5C70,22 71,26 71,31Z" />
-        <path android:fillColor="#f3c14b" android:pathData="M46,33C45.6,31 45.6,30 45.8,28C54,27.5 62,26 70.3,24.5C70.8,26.5 71,28.5 71,31Z" />
-        <path android:fillColor="#d0523c" android:pathData="M33,40C31,36 39,34 46,32C56,31.5 63,30 71,27.5C79,25 87,25 87,28.5C87,32 76,36 62,38.5C48,41 35,43 33,40Z" />
-    </group>
+    <path android:fillColor="#e2553a" android:pathData="M35.2 61.5 L39.4 41.8 L47.4 37.1 L50.2 38.5 L50.2 62.5 Z" />
+    <path android:fillColor="#c23a34" android:pathData="M47.4 37.1 L57.8 39.4 L62.9 44.6 L65.3 59.6 L46.5 62.5 Z" />
+    <path android:fillColor="#8f2736" android:pathData="M57.8 39.4 L62.9 44.6 L70.9 60.1 L60.6 62 Z" />
+    <path android:fillColor="#f0b25c" android:pathData="M34.8 56.8 C44.6 62 59.6 61.5 69.6 55.4 L71.3 60.6 C59.6 67.2 44.6 67.6 33.7 62.5 Z" />
+    <path android:fillColor="#7a2133" android:pathData="M25.3 62.9 L42.7 66.2 L69 65.3 L83.1 60.1 C76.6 80.3 34.3 82.7 25.3 62.9 Z" />
+    <path android:fillColor="#d2453a" android:pathData="M25.3 62.9 C26.7 59.2 30.5 58.7 33.9 59.6 C44.6 66.2 59.6 65.8 71.1 58.3 C74.7 56.4 80.8 56.4 83.1 60.1 C71.9 76.6 34.3 76.1 25.3 62.9 Z" />
+    <path android:fillColor="#fbeed3" android:pathData="M61.5 54.5 L70.4 27.2 L73.7 28.2 L64.9 55.9 Z" />
+    <path android:fillColor="#fbeed3" android:pathData="M70.4 27.2 L73.7 28.2 C75.2 34.7 83.1 36.6 79 48.4 C78.6 42.2 74.7 39.9 70.2 39.3 Z" />
+    <path android:fillColor="#fbeed3" android:pathData="M64.9 52.6 C66.7 56.8 62.5 61.5 57.3 62.1 C52.6 62.5 50.2 59.3 51.7 55.9 C53.4 52.1 58.7 49.7 62.1 50.6 C63.4 51 64.4 51.6 64.9 52.6 Z" />
 </vector>

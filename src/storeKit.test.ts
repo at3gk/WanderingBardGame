@@ -3,9 +3,9 @@ import privacy from '../public/privacy.html?raw';
 import listing from '../docs/store/listing.md?raw';
 import forms from '../docs/store/forms.md?raw';
 import gradle from '../android/variables.gradle?raw';
-import icon from '../docs/store/art/icon.svg?raw';
-import androidMark from '../android/app/src/main/res/drawable/ic_launcher_foreground.xml?raw';
-import androidSky from '../android/app/src/main/res/drawable/ic_launcher_background.xml?raw';
+import mark from '../tools/mark.mjs?raw';
+import foreground from '../android/app/src/main/res/drawable/ic_launcher_foreground.xml?raw';
+import monochrome from '../android/app/src/main/res/drawable/ic_launcher_monochrome.xml?raw';
 import { BOOK_TWO_SONGS, SONGS } from './core/songs';
 
 /** The words under one heading of the listing. */
@@ -46,12 +46,23 @@ describe('the privacy page', () => {
   });
 });
 
-describe('the icon', () => {
+describe('the mark', () => {
+  const pieces = [...mark.matchAll(/fill: '(#\w+)'.* d: '([^']+)'/g)].map((m) => ({ fill: m[1]!, d: m[2]! }));
+
   it('is the same drawing on Android as everywhere else', () => {
-    const paths = (from: string, attribute: string) =>
-      [...from.matchAll(new RegExp(` ${attribute}="(M[^"]+)"`, 'g'))].map((m) => m[1]);
-    const drawn = paths(icon, 'd');
-    expect(drawn.length).toBeGreaterThan(5);
-    expect(paths(androidSky + androidMark, 'android:pathData'), 'run tools/make-icons.mjs').toEqual(drawn);
+    expect(pieces.length).toBeGreaterThan(6);
+    for (const { fill, d } of pieces) {
+      expect(foreground).toContain(`android:fillColor="${fill}" android:pathData="${d}"`);
+      expect(monochrome).toContain(`android:pathData="${d}"`);
+    }
+  });
+
+  it('survives being cut to a circle', () => {
+    for (const { d } of pieces) {
+      // Where each stroke ends; the points that only bend a curve may stand outside.
+      for (const [, x, y] of d.matchAll(/([\d.]+) ([\d.]+)(?= ?[LCZ])/g)) {
+        expect(Math.hypot(Number(x) - 54, Number(y) - 54), d).toBeLessThan(33);
+      }
+    }
   });
 });

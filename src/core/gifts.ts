@@ -15,7 +15,7 @@ export type GiftPicture =
   | 'bread' | 'coin' | 'string' | 'signpost' | 'pear' | 'letter' | 'buckle' | 'candle' | 'bun'
   | 'paperBird' | 'charcoal' | 'peg' | 'apple' | 'badge' | 'feather' | 'greyFeather' | 'blueFeather'
   | 'snail' | 'greyFur' | 'redFur' | 'brownFur' | 'pinecone' | 'scale' | 'stick' | 'wingCase'
-  | 'stone' | 'fluff' | 'raindrop' | 'leaf' | 'frost' | 'coat' | 'bell' | 'star' | 'moon' | 'green' | 'mitten';
+  | 'stone' | 'fluff' | 'raindrop' | 'leaf' | 'frost' | 'coat' | 'star' | 'green' | 'mitten';
 
 export interface GiftShown {
   readonly picture: GiftPicture;
@@ -35,7 +35,7 @@ const SHOWN: Readonly<Record<string, GiftShown>> = {
   'a buckle mended while you played': { picture: 'buckle', name: 'a mended buckle' },
   'a stub of candle, still soft from the lamp': { picture: 'candle', name: 'a stub of candle' },
   'a bun too lopsided to sell': { picture: 'bun', name: 'a lopsided bun' },
-  'a paper bird let fall from the sill': { picture: 'paperBird', name: 'a paper bird' },
+  'a paper bird folded while you played': { picture: 'paperBird', name: 'a paper bird' },
   'a stick of charcoal for marking the miles': { picture: 'charcoal', name: 'a stick of charcoal' },
   'a clothes-peg, for no reason anyone will give': { picture: 'peg', name: 'a clothes-peg' },
   'an apple thrown from the deck and caught': { picture: 'apple', name: 'an apple' },
@@ -57,9 +57,7 @@ const SHOWN: Readonly<Record<string, GiftShown>> = {
   'a leaf pressed flat into your songbook by the weather': { picture: 'leaf', name: 'a pressed leaf' },
   'frost-lace peeled off the songbook in one piece': { picture: 'frost', name: 'frost-lace' },
   'a coat damp to the knee and nowhere else': { picture: 'coat', name: 'a damp coat' },
-  "the bells' tune, slightly wrong, stuck in your head": { picture: 'bell', name: "the bells' tune" },
   'a wish you are keeping to yourself': { picture: 'star', name: 'a wish' },
-  'a quiet you can still hear the next morning': { picture: 'moon', name: 'a quiet' },
   'a green you will not find in any paint': { picture: 'green', name: 'a green' },
   'cold fingertips and nobody who will believe you': { picture: 'mitten', name: 'cold fingertips' },
 };

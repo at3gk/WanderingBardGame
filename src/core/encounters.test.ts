@@ -34,6 +34,10 @@ import {
   VARIANT_COUNT,
   ROAD_ASIDE_CHANCE,
   candidatesFor,
+  keepsCompany,
+  wantsCompany,
+  isSeen,
+  COMPANY_AFTER_WEATHER,
   encounterLine,
   leavesMemento,
   matchesBiome,
@@ -43,6 +47,9 @@ import {
   rollEncounter,
 } from './encounters';
 import { giftShown } from './gifts';
+import { createJourney, dayFractionAt, MET_REMEMBERED, noteMet, startNewDay } from './journey';
+import { biomeAt, generateRoad } from './road';
+import { dailySeed, dayKey } from './rng';
 
 const BIOME_IDS = BIOMES.map((b) => b.id);
 const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'wondrous'];
@@ -432,9 +439,7 @@ describe('payouts', () => {
   it('pins what the tiers actually come up at, not what the weights suggest', () => {
     // RARITY_WEIGHT is per definition, not per tier, so the realised share of
     // a tier is its weight times how many of its rows survived the biome and
-    // window filters. With ten commons and four wondrous — three of the four
-    // windowed — the wondrous share lands nowhere near 2/145. Measured, it is
-    // about one in a hundred and sixty.
+    // window filters.
     //
     // Pinned in a band rather than asserted loosely: a `< 0.09` bound would
     // have passed at one in eleven and at one in a thousand alike, so it
@@ -600,12 +605,46 @@ describe('roll options', () => {
     }
   });
 
-  it('pushes already-met encounters down without removing them', () => {
-    const met = ['listening-fox', 'glow-beetles'];
-    const withMet = rollMany(4000, { exclude: met, kind: 'creature' });
-    const without = rollMany(4000, { kind: 'creature' });
-    const rate = (set: EncounterRoll[]) => set.filter((r) => met.includes(r.def.id)).length / set.length;
-    expect(rate(withMet)).toBeLessThan(rate(without) / 3);
+  it('keeps the shared roll unless it is somebody met lately, then sends somebody else', () => {
+    const met = ['listening-fox', 'glow-beetles', 'wall-cat'];
+    let redrawn = 0;
+    for (let i = 0; i < 600; i++) {
+      const shared = rollEncounter(i, 'village', 0.6);
+      const mine = rollEncounter(i, 'village', 0.6, { exclude: met });
+      expect(met).not.toContain(mine.def.id);
+      if (!met.includes(shared.def.id)) expect(mine).toEqual(shared);
+      else redrawn += 1;
+    }
+    expect(redrawn).toBeGreaterThan(10);
+  });
+
+  it('meets nobody twice within a first week of roads (run 497)', () => {
+    // Before the road remembered, a week had 2.4 repeats and often on the next day.
+    let repeats = 0;
+    let meetings = 0;
+    for (let week = 0; week < 60; week++) {
+      let journey = createJourney('', 600);
+      const seen = new Set<string>();
+      for (let day = 0; day < 7; day++) {
+        const date = new Date(Date.UTC(2027, 0, 1 + week * 7 + day));
+        const road = generateRoad(dailySeed(date), dayKey(date));
+        journey = startNewDay(journey, dayKey(date));
+        for (const stop of road.stops) {
+          if (stop.kind !== 'encounter' && stop.kind !== 'crossroads') continue;
+          const { def } = rollEncounter(stop.seed, biomeAt(road, stop.s), dayFractionAt(stop.s, road.lengthM), {
+            exclude: journey.met,
+            company: wantsCompany(journey.met, meetings + 1),
+          });
+          expect(journey.met.slice(-3)).not.toContain(def.id);
+          journey = noteMet(journey, def.id);
+          if (seen.has(def.id)) repeats += 1;
+          seen.add(def.id);
+          meetings += 1;
+        }
+      }
+    }
+    expect(meetings / 60).toBeGreaterThan(9);
+    expect(repeats / 60).toBeLessThan(0.5);
   });
 
   it('still rolls when every encounter has already been met', () => {
@@ -926,7 +965,6 @@ describe('a gift belongs to its meeting (task 324)', () => {
   it('keeps the old mismatches out: no fish scale from the hares, no frost-lace from the green light', () => {
     expect(ENCOUNTER_GIFTS['hares-meeting']).not.toContain('a fish scale the size of a thumbnail');
     expect(ENCOUNTER_GIFTS['green-light']).not.toContain('frost-lace peeled off the songbook in one piece');
-    expect(ENCOUNTER_GIFTS['far-bells']).not.toContain('a stone the rain washed clean');
     expect(ENCOUNTER_GIFTS['standing-heron']).not.toContain('a pinecone opened by a fire long ago');
   });
 
@@ -1024,24 +1062,12 @@ describe('meetingAir (task 307)', () => {
     expect(MEETING_AIR_IDS).not.toContain('glow-beetles');
   });
 
-  it('keeps the canopy-rain road dry: the line says the rain does not reach you (task 309)', () => {
-    const def = ENCOUNTERS.find((d) => d.id === 'canopy-rain')!;
-    expect(meetingAir(def)).toEqual({});
-  });
-
   it('leaves no weather line undrawn: the three sky lines are drawn in the sky (tasks 311, 313-315)', () => {
     expect([...MEETING_AIR_PENDING]).toEqual([]);
   });
 
   it('leaves no creature line undecided (tasks 317-320)', () => {
     expect([...CREATURE_PENDING]).toEqual([]);
-  });
-
-  it('stands nothing for the otter: its line is a wake on water the shot cannot show (task 319)', () => {
-    const def = ENCOUNTERS.find((d) => d.id === 'following-otter')!;
-    expect(meetingFigureFor(def)).toBeNull();
-    expect(meetingAir(def)).toEqual({});
-    expect(CREATURE_PENDING).not.toContain('following-otter');
   });
 
   it('draws one star for the first star, a ringed moon for the moon ring, a green curtain for the green light, and nothing on anyone else\'s (tasks 313-315)', () => {
@@ -1066,5 +1092,96 @@ describe('meetingAir (task 307)', () => {
     expect(withMeetingAir({ ...base, fluff: 0.85 }, { fluff: 0.5 }).fluff).toBe(0.85);
     expect(withMeetingAir(base, { fluff: 1 })).not.toBe(base);
     expect(base.fluff).toBe(0);
+  });
+});
+
+describe('the first meeting of a journey (M34)', () => {
+  const FIRST = Array.from({ length: 730 }, (_, i) => {
+    const road = generateRoad(dailySeed(new Date(Date.UTC(2026, 11, 25) + i * 86_400_000)), 'day');
+    const stop = road.stops.find((s) => s.kind === 'encounter' || s.kind === 'crossroads')!;
+    return [stop.seed, biomeAt(road, stop.s), dayFractionAt(stop.s, road.lengthM)] as const;
+  });
+
+  it('is somebody who can be seen, every day for two years', () => {
+    for (const at of FIRST) expect(keepsCompany(rollEncounter(...at, { company: true }).def)).toBe(true);
+  });
+
+  it("is the shared day's own meeting whenever that is somebody", () => {
+    let kept = 0;
+    for (const at of FIRST) {
+      const shared = rollEncounter(...at);
+      if (!keepsCompany(shared.def)) continue;
+      kept++;
+      expect(rollEncounter(...at, { company: true })).toEqual(shared);
+    }
+    expect(kept).toBeGreaterThan(200);
+  });
+
+  it('keeps its biome and hour, and is many different ones', () => {
+    const met = new Set<string>();
+    for (const [seed, biome, hour] of FIRST) {
+      const { def } = rollEncounter(seed, biome, hour, { company: true });
+      expect(matchesBiome(def, biome) && matchesWindow(def, hour)).toBe(true);
+      met.add(def.id);
+    }
+    expect(met.size).toBeGreaterThanOrEqual(10);
+  });
+
+  it('never leaves a biome with nobody to meet, at any hour', () => {
+    for (const biome of BIOME_IDS) {
+      for (let h = 0; h <= 1; h += 0.05) expect(candidatesFor(biome, h).some(keepsCompany)).toBe(true);
+    }
+  });
+
+  it('still answers where there is nobody to be had', () => {
+    expect(ENCOUNTERS).toContain(rollEncounter(3, 'nowhere-at-all', 0.2, { company: true, kind: 'weather' }).def);
+  });
+});
+
+describe('a meeting is with somebody (M71)', () => {
+  /** A month of days from 40 starts: whether each meeting was with somebody. */
+  const months = Array.from({ length: 40 }, (_, m) => {
+    let met: string[] = [];
+    const company: boolean[] = [];
+    for (let day = 0; day < 30; day++) {
+      const date = new Date(Date.UTC(2027, 0, 1 + m * 30 + day));
+      const road = generateRoad(dailySeed(date), dayKey(date));
+      for (const stop of road.stops) {
+        if (stop.kind !== 'encounter' && stop.kind !== 'crossroads') continue;
+        const { def } = rollEncounter(stop.seed, biomeAt(road, stop.s), dayFractionAt(stop.s, road.lengthM), {
+          exclude: met,
+          company: wantsCompany(met, company.length + 1),
+        });
+        met = [...met.filter((id) => id !== def.id), def.id].slice(-MET_REMEMBERED);
+        company.push(keepsCompany(def));
+      }
+    }
+    return company;
+  });
+
+  it('puts something in the picture every time', () => {
+    for (const def of ENCOUNTERS) expect(isSeen(def), def.id).toBe(true);
+  });
+
+  it('is weather or lights at most two times in ten, but still sometimes', () => {
+    const all = months.flat();
+    const alone = all.filter((c) => !c).length / all.length;
+    expect(alone).toBeLessThanOrEqual(0.2);
+    expect(alone).toBeGreaterThan(0.08);
+  });
+
+  it('is never weather twice within five meetings', () => {
+    for (const month of months) {
+      month.forEach((c, i) => {
+        if (!c) expect(month.slice(i + 1, i + 1 + COMPANY_AFTER_WEATHER)).not.toContain(false);
+      });
+    }
+  });
+
+  it('counts a meeting that has been cut since as nobody', () => {
+    expect(wantsCompany(['far-bells'], 9)).toBe(true);
+    expect(wantsCompany(['far-bells', 'wall-cat', 'still-deer', 'lamplighter', 'late-baker'], 9)).toBe(false);
+    expect(wantsCompany([], 1)).toBe(true);
+    expect(wantsCompany([], 9)).toBe(false);
   });
 });

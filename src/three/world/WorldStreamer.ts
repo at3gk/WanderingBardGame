@@ -24,9 +24,11 @@
  */
 
 import {
+  BackSide,
   BufferAttribute,
   BufferGeometry,
   Color,
+  DoubleSide,
   Group,
   InstancedMesh,
   Matrix4,
@@ -51,6 +53,11 @@ import {
   buskPitchGeometry,
   cachedGeometry,
   chapelGeometry,
+  COTTAGE_HALF_DEPTH_M,
+  COTTAGE_HALF_LENGTH_M,
+  cottageGeometry,
+  cottageLampGeometry,
+  placedTogether,
   fallenLogGeometry,
   fernGeometry,
   flowerGeometry,
@@ -339,18 +346,6 @@ function channelRatio(a: number, b: number): number {
 }
 
 /**
- * Relative luminance of a colour whose channels are already linear.
- *
- * Rec. 709 weights, and linear rather than the eye-matched sRGB version on
- * purpose: this is used to compare a mirror's brightness against the ground's,
- * which is a question about light arriving and not about how a screen encodes
- * it.
- */
-function luminanceOf(c: Color): number {
-  return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-}
-
-/**
  * Choose one of a kind's allowed bands, weighted by how wide it is, so a
  * band twice as wide gets twice the plants and the density figure means the
  * same thing in every band.
@@ -606,21 +601,6 @@ const RIVER_COLUMN_STOPS = 9;
 /** Columns across the water's own strip. */
 const RIVER_SURFACE_COLS = 7;
 /**
- * How far the water's colour is pulled from the sky toward its own depth, in
- * the middle of the channel and at its rim.
- *
- * The rim is *lighter*, which is a stylisation and not physics: real shallows
- * show you the bed and go browner. But the bed here is silt the same warm tone
- * as the bank, so a darkening rim would close the value gap the waterline
- * needs, and every reference this project is aimed at — A Short Hike's ponds,
- * Spiritfarer's sea — paints a bright edge and a deep middle for exactly that
- * reason. The gap between these two numbers is what makes a flat plane read as
- * having volume under it.
- */
-const RIVER_MIX_CENTRE = 0.85;
-const RIVER_MIX_EDGE = 0.55;
-
-/**
  * The ground's height inside the river's cross-section.
  *
  * `natural` is what `terrainHeight` said; `d` is the distance from the
@@ -827,6 +807,14 @@ interface ScatterKind {
    * puddle half a metre across lying the length of the groove.
    */
   lift?: number;
+  /**
+   * Lie along the rut and follow its grade, instead of facing any way at all.
+   *
+   * The puddle again. It was turned at random, so half of them lay across the
+   * groove with both ends out over its walls: a pale plate in the air, which
+   * behind the bard's hat was a flying saucer (run 482).
+   */
+  alongRoad?: boolean;
   scale: [number, number];
   /** Only drawn on chunks within this many metres of the bard. */
   lodRange: number;
@@ -834,14 +822,8 @@ interface ScatterKind {
   material: 'foliage' | 'solid';
   colorOf?: (palette: BiomePalette, rand: Rand) => number;
   /**
-   * This kind's colour comes from the sky, not from the palette.
-   *
-   * Standing water is the only surface in the world that is a mirror, and a
-   * mirror has no albedo of its own — so it is the one kind whose instance
-   * colours have to be rewritten as the day turns rather than baked when the
-   * chunk is built. A kind with this set has no `colorOf`; `paintWater`
-   * supplies its colours instead, and the one random draw `colorOf` would
-   * have made is still made, so placement is untouched.
+   * Standing water: drawn with the river's material, whose mirror gives it the
+   * sky. Its own colour is only the wet earth it thins to at the rim.
    */
   skyLit?: boolean;
 }
@@ -850,6 +832,8 @@ interface ScatterKind {
 const GRASS_SEEDS = [7, 11, 19, 23];
 const FERN_SEEDS = [9, 13, 29, 37];
 export const PEBBLE_SEEDS = [41, 53, 67];
+/** How far under a puddle starts: past the rut, where the road also falls away. */
+const PUDDLE_SINK_M = RUT_DEPTH_M * 2.5;
 const PUDDLE_SEEDS = [71, 79, 83];
 /*
  * Shrubs and rocks get silhouettes of their own (task 149, run 91). Grass
@@ -957,6 +941,7 @@ const SCATTER_KINDS: ScatterKind[] = [
     spread: RUT_FLOOR_BAND[1],
     // Filled to 0.7 of the rut's depth: see `lift`.
     lift: RUT_DEPTH_M * 0.7,
+    alongRoad: true,
     scale: [0.7, 1.3],
     lodRange: CHUNK_LENGTH * 2.6,
     castShadow: false,
@@ -971,13 +956,15 @@ const SCATTER_KINDS: ScatterKind[] = [
      * is *lighter* than the road, at every hour, because it is not showing
      * you its own colour at all. It is showing you the sky.
      *
-     * There is still no real-time reflection here and there does not need to
-     * be. A puddle two or three metres from a walking camera is seen at
-     * fifteen or twenty degrees off flat, and what a horizontal mirror
-     * returns at that angle is the sky just above the horizon — which is a
-     * uniform the shader already carries. So the colour is derived from
-     * `uHorizonColor` in `paintWater` and rewritten as the day turns.
+     * The mirror is in the shader now, so what is left to say here is the
+     * earth under the water: the road's own colour, which is what shows where
+     * the water runs out (run 484). It still makes the draw it always made,
+     * so every puddle stays where it was.
      */
+    colorOf: (p, rand) => {
+      rand();
+      return p.road;
+    },
     skyLit: true,
   },
   {
@@ -1490,6 +1477,80 @@ export function waysideSentinelSites(
   return sites;
 }
 
+/**
+ * How far in from the end of the ground a walk begins. The camera stands four
+ * metres behind the bard, and the ground starts at 0: from there the bottom of
+ * a tall screen looked off the edge of the world. Not walked, so not counted.
+ */
+export const TRAILHEAD_M = 6;
+/**
+ * The opening picture as the walking camera draws it on a phone held upright
+ * (measured, run 491): the eye's height over the road and its distance behind
+ * the bard, and how far the top of the frame climbs per metre. The climb is a
+ * little under the true 0.164, so a crown keeps some sky over it.
+ */
+const OPENING_EYE_M = 2.25;
+const OPENING_BACK_M = 4;
+const OPENING_CLIMB = 0.15;
+/** How far from the road's middle the trees reach. */
+const TREE_REACH_M = 78;
+/** A wood's trees crowd the lane; anywhere else they thin out toward it. */
+const WOOD_CROWD = 2.1;
+const FIELD_CROWD = 0.62;
+/** Either side of a stop a wood stands back, so no trunk is between the eye and whoever is there. */
+const WOOD_STOP_MARGIN_M = 12;
+
+/**
+ * How far off the road's middle a tree stands, from a draw of 0 to 1 (M64).
+ * An upright phone sees ten degrees either side, and the forest's hundred
+ * trees a chunk were spread like a field's, mostly past forty metres: it was
+ * a meadow with pines on the horizon. The same trees, brought to the roadside.
+ */
+export function treeOffset(road: DailyRoad, s: number, draw: number): number {
+  const wood =
+    biomeAt(road, s) === 'forest' && road.stops.every((stop) => Math.abs(s - stop.s) > WOOD_STOP_MARGIN_M);
+  return VERGE.tree + Math.pow(draw, wood ? WOOD_CROWD : FIELD_CROWD) * (TREE_REACH_M - VERGE.tree);
+}
+
+/** How far up the road a view is kept open, how wide at the bard, and how fast it widens. */
+const VIEW_AHEAD_M = 55;
+const VIEW_BEHIND_M = 8;
+const VIEW_HALF_M = 6;
+const VIEW_WIDENS = 0.2;
+
+/** Is this ground part of what a view looks at (M66)? A crown there hid the birds. */
+export function inView(road: DailyRoad, s: number, u: number): boolean {
+  return road.stops.some((stop) => {
+    const ahead = s - stop.s;
+    return (
+      stop.kind === 'vista' &&
+      ahead > -VIEW_BEHIND_M &&
+      ahead < VIEW_AHEAD_M &&
+      Math.abs(u) < VIEW_HALF_M + Math.max(0, ahead) * VIEW_WIDENS
+    );
+  });
+}
+
+/** Shrunk past this, a tree is a bush on a stick: leave it out. */
+const OPENING_MIN_FIT = 0.5;
+
+/**
+ * How much to shrink a tree so that it stands whole in a leg's first picture
+ * (M61). The bard waits there for the first note, so it is looked at longest,
+ * and a big wayside tree close by showed only the underside of its crown: a
+ * brown slab in the sky, on seven days of twelve. Further on the walk carries
+ * a crown through the edge in a second or two, which is what sentinels are for.
+ *
+ * `ahead` is metres in front of the eye, `aside` to either side of it: a tree
+ * out past the edge of even a wide frame is nobody's first picture. `rise` is
+ * how far the tree's foot is above the road at the trailhead. 1 leaves the tree alone; 0 means it cannot fit.
+ */
+export function openingTreeFit(ahead: number, aside: number, rise: number, height: number): number {
+  if (Math.abs(aside) > Math.max(0, ahead) * 1.1 + 3) return 1;
+  const fit = (OPENING_EYE_M + ahead * OPENING_CLIMB - rise) / height;
+  return fit >= 1 ? 1 : fit < OPENING_MIN_FIT ? 0 : fit;
+}
+
 /* ======================================================================
  * Large-form scatter anchors (task 190 piece 1, the "scatter lower-left"
  * question from run 136's `tools/scatter-probe.mjs`).
@@ -1679,6 +1740,15 @@ export const STOP_DRESSING_CLEARANCE_M = SHOULDER + 0.7;
 /** Lateral offsets, as a band. Camera-left; see `dressingSide` below. */
 const BUSK_OFFSET_M: [number, number] = [STOP_DRESSING_CLEARANCE_M + 1.6, STOP_DRESSING_CLEARANCE_M + 3.0];
 const CAIRN_OFFSET_M: [number, number] = [STOP_DRESSING_CLEARANCE_M, STOP_DRESSING_CLEARANCE_M + 1.2];
+/**
+ * How far short of the meeting its marker stands (M56, run 486). It was within
+ * 1.6 m of the stop either way, which is exactly where the bard's company is
+ * stood: a 2.9 m stone at the elbow of a half-metre fox. It has done its work
+ * once he is up to it, so he walks past it first.
+ */
+export const CAIRN_BEFORE_M: [number, number] = [3.8, 5.2];
+/** The ground somebody is met on, from the stop: on, out to the side, and round. */
+const MEETING_GROUND_M = { ahead: 2.4, out: 3.8, radius: 3 };
 /** Distinct base shapes per dressing kind, so two busk pitches are not twins. */
 const DRESSING_VARIANTS = 3;
 
@@ -1720,6 +1790,14 @@ export interface StopDressingSite {
   variant: number;
   /** Ground kept clear of trees and big scatter, so nothing stands in front. */
   radius: number;
+  /** Where somebody will be stood, kept clear in the same way. */
+  meeting?: { x: number; z: number };
+}
+
+function meetingGround(road: DailyRoad, stopS: number): { x: number; z: number } {
+  const at = sampleRoad(road, stopS + MEETING_GROUND_M.ahead);
+  const u = DRESSING_SIDE * MEETING_GROUND_M.out;
+  return { x: at.x + Math.cos(at.heading) * u, z: roadZ(at) - Math.sin(at.heading) * u };
 }
 
 /**
@@ -1767,7 +1845,11 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
     }
 
     const band = shape === 'pitch' ? BUSK_OFFSET_M : CAIRN_OFFSET_M;
-    const at = sampleRoad(road, stop.s + randRange(rand, -1.6, 1.6));
+    const along =
+      shape === 'pitch'
+        ? randRange(rand, -1.6, 1.6)
+        : -randRange(rand, CAIRN_BEFORE_M[0], CAIRN_BEFORE_M[1]);
+    const at = sampleRoad(road, stop.s + along);
     const u = DRESSING_SIDE * randRange(rand, band[0], band[1]);
     const nx = Math.cos(at.heading);
     const nz = -Math.sin(at.heading);
@@ -1789,39 +1871,135 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
       rotation: shape === 'pitch' ? at.heading + randRange(rand, -0.3, 0.3) : rand() * Math.PI * 2,
       variant,
       radius: shape === 'pitch' ? 3.6 : 2.0,
+      meeting: shape === 'wayside' ? meetingGround(road, stop.s) : undefined,
     });
   }
   return sites;
 }
 
-/**
- * One body of water, with what `paintWater` needs to recolour it as the day
- * turns: what to pull the sky's colour toward, how far to pull it per entry,
- * and the tone it must never be allowed to sink below.
- *
- * Two shapes of water use this. A puddle field is an `InstancedMesh` and its
- * entries are instances; the river is an ordinary `Mesh` and its entries are
- * vertices, which is how one surface carries a gradient from a bright rim to
- * a deep middle. Everything else about them is the same question — what
- * colour is a mirror at this hour — so they share the answer.
- */
-interface WaterField {
-  mesh: InstancedMesh | Mesh;
-  /** What the sky's colour is pulled toward: earth for a puddle, depth for a river. */
-  toward: Color;
-  /** How far, per instance or per vertex. */
-  mix: Float32Array;
-  /** Never darker than `floorScale` times this colour's own luminance. */
-  floorFrom: Color;
-  floorScale: number;
+/* ======================================================================
+ * The village's houses (M55, run 485). A village was trees and bushes: tonight's
+ * page draws a cottage for it, and nobody ever walked past one.
+ * ====================================================================== */
+
+/** Between the middle of a cottage and the lane. An upright phone sees 10 degrees either side: further out is never in the picture. */
+export const COTTAGE_OFFSET_M: [number, number] = [7.4, 9.6];
+/** Along the lane from one door to the next. The rest of the band is fields. */
+const COTTAGE_SPACING_M: [number, number] = [17, 25];
+const COTTAGE_MAX = 5;
+/** Clear of the seam where the country changes. */
+const COTTAGE_BAND_MARGIN_M = 22;
+/** Clear of the place where people are stood, and of the fire. */
+const COTTAGE_STOP_MARGIN_M = 13;
+/** A view looks up the road. Nobody's roof belongs in it. */
+const COTTAGE_VIEW_AHEAD_M = 60;
+/** More fall than this from corner to corner and the ground is no place to build. */
+const COTTAGE_MAX_FALL_M = 1.7;
+export const COTTAGE_SEEDS = [151, 157];
+/** Ground kept clear of trees and bushes, so that a house can be seen. */
+const COTTAGE_RADIUS_M = 5.6;
+/** How far down the lane its front garden is centred. A wayside tree stood across the door. */
+const COTTAGE_GARDEN_M = 9;
+
+export interface CottageSite {
+  s: number;
+  /** Signed offset from the centreline. */
+  u: number;
+  x: number;
+  y: number;
+  z: number;
+  rotation: number;
+  scale: number;
+  /** 0 to 1: how light this one's limewash is. */
+  wash: number;
+  radius: number;
+  /** The front garden: ground between the door and whoever is walking up to it. */
+  garden: { x: number; z: number };
+  /** Which band's village it is part of. */
+  village: number;
+}
+
+/** Every cottage on a day's road. A property of the seed, on a stream of its own. */
+export function cottageSites(road: DailyRoad): CottageSite[] {
+  const sites: CottageSite[] = [];
+  road.bands.forEach((band, b) => {
+    if (band.biomeId !== 'village') return;
+    const rand = mulberry32(subSeed(road.seed, `cottages:${b}`));
+    const from = band.startS + (b === 0 ? 30 : COTTAGE_BAND_MARGIN_M);
+    const to = Math.min(band.endS - COTTAGE_BAND_MARGIN_M, road.lengthM - 40);
+    // One cluster, not a street all the way: arriving at houses is an event.
+    const reach = COTTAGE_MAX * COTTAGE_SPACING_M[1];
+    let s = from + rand() * Math.max(0, to - from - reach);
+    let built = 0;
+    while (s <= to && built < COTTAGE_MAX) {
+      // Two in three on `DRESSING_SIDE`, where the camera looks; the others are
+      // what makes it a lane between houses from further down the road.
+      const side = built % 3 === 1 ? -DRESSING_SIDE : DRESSING_SIDE;
+      const u = side * randRange(rand, COTTAGE_OFFSET_M[0], COTTAGE_OFFSET_M[1]);
+      const scale = randRange(rand, 0.95, 1.15);
+      const turn = randRange(rand, 0.35, 0.75);
+      const wash = rand();
+      const step = randRange(rand, COTTAGE_SPACING_M[0], COTTAGE_SPACING_M[1]);
+      const site = standCottage(road, b, s, u, scale, turn, wash);
+      if (site) {
+        sites.push(site);
+        built += 1;
+        s += step;
+      } else {
+        s += 6;
+      }
+    }
+  });
+  return sites;
+}
+
+function standCottage(
+  road: DailyRoad,
+  village: number,
+  s: number,
+  u: number,
+  scale: number,
+  turn: number,
+  wash: number,
+): CottageSite | null {
+  for (const stop of road.stops) {
+    const ahead = s - stop.s;
+    if (Math.abs(ahead) < COTTAGE_STOP_MARGIN_M) return null;
+    if (stop.kind === 'vista' && ahead > 0 && ahead < COTTAGE_VIEW_AHEAD_M) return null;
+  }
+  const at = sampleRoad(road, s);
+  const x = at.x + Math.cos(at.heading) * u;
+  const z = roadZ(at) - Math.sin(at.heading) * u;
+  // The door looks at the lane, turned back toward whoever is walking up it.
+  const side = Math.sign(u);
+  const rotation = at.heading - side * (Math.PI / 2 + turn);
+  const l = COTTAGE_HALF_LENGTH_M * scale;
+  const d = COTTAGE_HALF_DEPTH_M * scale;
+  let low = Infinity;
+  let high = -Infinity;
+  for (const [cx, cz] of [[-l, -d], [l, -d], [-l, d], [l, d]]) {
+    const y = terrainHeight(
+      road,
+      x + Math.cos(rotation) * cx + Math.sin(rotation) * cz,
+      z - Math.sin(rotation) * cx + Math.cos(rotation) * cz,
+    );
+    low = Math.min(low, y);
+    high = Math.max(high, y);
+  }
+  if (high - low > COTTAGE_MAX_FALL_M) return null;
+  const gate = sampleRoad(road, s - COTTAGE_GARDEN_M);
+  const garden = {
+    x: gate.x + Math.cos(gate.heading) * side * 6,
+    z: roadZ(gate) - Math.sin(gate.heading) * side * 6,
+  };
+  const y = low + (high - low) * 0.6;
+  return { s, u, x, y, z, rotation, scale, wash, radius: COTTAGE_RADIUS_M, garden, village };
 }
 
 interface Chunk {
   index: number;
   group: Group;
   meshes: Array<Mesh | InstancedMesh>;
-  /** Standing water in this chunk, empty for all but a few. */
-  water: WaterField[];
   /**
    * Which scatter kinds this chunk was built with, one bit each.
    *
@@ -1921,6 +2099,8 @@ export class WorldStreamer {
   private readonly terrainMaterial: ShaderMaterial;
   private readonly foliageMaterial: ShaderMaterial;
   private readonly solidMaterial: ShaderMaterial;
+  private readonly houseMaterial: ShaderMaterial;
+  private readonly windowMaterial: ShaderMaterial;
   /** Open water: the one surface in the world with no albedo of its own. */
   private readonly waterMaterial: ShaderMaterial;
   /** solidMaterial with the haze halved, for the things the road aims at. */
@@ -1938,7 +2118,6 @@ export class WorldStreamer {
   private readonly scratchQuat = new Quaternion();
   private readonly scratchScale = new Vector3();
   private readonly scratchColor = new Color();
-  private readonly scratchDeep = new Color();
   private readonly upAxis = new Vector3(0, 1, 0);
   private readonly scratchNormal = new Vector3();
   private readonly scratchTilt = new Quaternion();
@@ -1951,8 +2130,6 @@ export class WorldStreamer {
    */
   private window: number[] = [];
   private windowIncomplete = false;
-  /** The horizon colour the standing water was last painted for. */
-  private readonly paintedHorizon = new Color(-1, -1, -1);
 
   /**
    * The river, as the two things that are constant for a whole day's road.
@@ -2009,6 +2186,10 @@ export class WorldStreamer {
    */
   private readonly dressings: StopDressingSite[];
 
+  private readonly cottages: CottageSite[];
+  private readonly villages = new Map<number, { walls: BufferGeometry; lamps: BufferGeometry }>();
+  private lampsLit = 0;
+
   /** Chunks waiting to be rebuilt at a higher level of detail. */
   private readonly pending: number[] = [];
 
@@ -2029,6 +2210,7 @@ export class WorldStreamer {
     this.riverCourseSeed = subSeed(road.seed, 'river/course');
     this.riverWidthSeed = subSeed(road.seed, 'river/width');
     this.dressings = stopDressingSites(road);
+    this.cottages = cottageSites(road);
 
     // Three materials for the whole world. Vertex and instance colours carry
     // every difference between a village oak and a riverside willow, which
@@ -2207,6 +2389,43 @@ export class WorldStreamer {
       matterAttribute: true,
       swayAttribute: true,
       sway: 0,
+      // Closed shapes, so nobody sees the inside. It lets the stones share the
+      // plants' shader program, one fewer before the first note (run 477).
+      side: DoubleSide,
+    });
+    this.solidMaterial.shadowSide = BackSide;
+
+    // The stones' own settings on purpose: a house and its lamps are more
+    // uniforms for a program the road already has.
+    const house = {
+      color: 0xffffff,
+      vertexColors: true,
+      flatShading: true,
+      matterAttribute: true,
+      swayAttribute: true,
+      sway: 0,
+      fogScale: 0.6,
+      side: DoubleSide,
+    } as const;
+    this.houseMaterial = createPainterlyMaterial(globals, {
+      ...house,
+      surface: 'stone',
+      colorVariant: 0xe6dac4,
+      grain: 0.35,
+      grainScale: 0.7,
+      rim: 0.12,
+      // A village is one mesh on a slope, so its lowest metre is not a wall's foot.
+      baseShade: 0,
+    });
+    this.houseMaterial.shadowSide = BackSide;
+    this.windowMaterial = createPainterlyMaterial(globals, {
+      ...house,
+      surface: 'glass',
+      colorVariant: 0xffc27a,
+      grain: 0.2,
+      emissive: 0xffa848,
+      emissiveStrength: 0,
+      fogScale: 0.3,
     });
 
     /*
@@ -2368,6 +2587,8 @@ export class WorldStreamer {
      */
     this.waterMaterial = createPainterlyMaterial(globals, {
       surface: 'water',
+      // A puddle's rim lets the rut through.
+      transparent: true,
       color: 0xffffff,
       colorVariant: 0xdce8ee,
       grain: 0.24,
@@ -2640,126 +2861,37 @@ export class WorldStreamer {
     // the deferring call itself): a hole in the window matters more than a
     // nearer chunk's grass.
     if (built || !this.fillOne(centre)) this.promoteOne(centre);
-
-    this.refreshWater();
   }
 
   /**
-   * Standing water, repainted when the sky it is reflecting has moved.
-   *
-   * A chunk bakes its instance colours once, and for everything else in the
-   * world that is right — a tuft of grass has the same albedo all day and the
-   * shader does the rest. Water does not: it has no albedo, and a puddle built
-   * at golden hour and still on screen at dusk would be reflecting an hour
-   * that has gone. The visible puddles are never more than about two and a
-   * half chunks old, which at this road's pace is enough of the day for a
-   * dusk sky to move a long way.
-   *
-   * Gated on the horizon colour actually having changed rather than run every
-   * frame, so a walk at a steady hour costs one colour comparison per frame
-   * and nothing else. The threshold is a quarter of a level in eight-bit
-   * terms, well below anything visible, so this repaints often enough that
-   * no two puddles on screen disagree about the hour.
+   * How full the puddles stand, 0 to 1 (run 478). Water is a shader program of
+   * its own, and a new player waited for it to be built because of three
+   * puddles. So the road opens dry and they fill from the floor of the rut,
+   * which is a thing puddles do. At 0 they are not in the scene at all. A river
+   * is always there: a dry one would be a hole.
    */
-  private refreshWater(): void {
-    const horizon = this.globals.uHorizonColor.value;
-    const moved =
-      Math.abs(horizon.r - this.paintedHorizon.r) +
-      Math.abs(horizon.g - this.paintedHorizon.g) +
-      Math.abs(horizon.b - this.paintedHorizon.b);
-    if (moved < 0.001) return;
-    this.paintedHorizon.copy(horizon);
+  fillPuddles(amount: number): void {
+    if (amount === this.puddleFill) return;
+    this.puddleFill = amount;
+    if (amount > 0) {
+      for (const { mesh, chunk } of this.dryPuddles) chunk.add(mesh);
+      this.dryPuddles.length = 0;
+    }
     for (const chunk of this.chunks.values()) {
-      for (const field of chunk.water) this.paintWater(field);
+      for (const mesh of chunk.meshes) if (mesh.name.startsWith('puddle-')) this.setPuddleLevel(mesh);
     }
   }
 
-  /**
-   * The colour of standing water at this hour.
-   *
-   * Two rules, and the second is the one that matters. First, the hue is the
-   * sky's: a horizontal mirror seen from a walking camera returns the band of
-   * sky just above the horizon, so this starts at `uHorizonColor` and is
-   * pulled a little way back toward the road so that a puddle still belongs
-   * to the earth it is lying in. Second, and regardless of what the first
-   * rule produced, it is never dark: a puddle is the lightest thing on the
-   * carriageway at every hour of the day, and the floor here is what
-   * guarantees that at the hours when the sky itself has gone dim. Without
-   * it, dusk and night hand back exactly the navy shard this replaced.
-   *
-   * The two numbers turn out to divide the day cleanly between them, which is
-   * why both are here rather than one being tuned to cover both cases. At the
-   * bright hours the mix sets the value and the floor never binds: shot at
-   * 0.34 the tablet frame's puddle came back at L135.9 against a road of
-   * L68.4, which reads less as water than as a spill of milk, so the mix is
-   * most of the way to the earth now and lands the same puddle at about half
-   * again the road rather than double it. At dusk the horizon has so little
-   * value left that the mix falls below the floor and the floor sets the
-   * value instead — measured, a dusk puddle sits at 1.3 times its road before
-   * the floor and 1.75 after. So the mix is the bright hours' dial and the
-   * floor is the dark hours', and neither reaches into the other's half of
-   * the day.
-   */
-  private paintWater(field: WaterField): void {
-    const horizon = this.globals.uHorizonColor.value;
-    const floor = luminanceOf(field.floorFrom) * field.floorScale;
-    /*
-     * The deep end follows the hour too. The shallow end has always been
-     * the horizon (the whole argument in the puddle's kind entry: water
-     * shows you the sky), but `toward` was the palette's waterDeep at a
-     * FIXED hue — and two blind waves named the result: "rogue cyan/teal
-     * water and marsh materials that belong to no frame's palette"
-     * (01/04/09/11), a teal tile sitting untouched inside a fully golden
-     * frame. Deep water is not a different substance from shallow water;
-     * it is the same sky attenuated by depth. So the deep colour leans
-     * 30% into the hour's horizon before the mix runs: at noon that is a
-     * near no-op (the horizon is already the pale blue the teal lives
-     * with), at golden it warms the deep end into the wash the way every
-     * real pond does at sunset. The palette's waterDeep keeps naming the
-     * biome's water identity; the hour just gets a vote it never had.
-     */
-    const deep = this.scratchDeep.copy(field.toward).lerp(horizon, 0.3);
-
-    /*
-     * The floor is one scale for the whole field, taken from its mean mix,
-     * rather than a clamp applied per entry.
-     *
-     * A puddle field barely notices the difference — its entries span 0.14 of
-     * mix and land within a couple of per cent of each other. The river does:
-     * its entries span a deliberate gradient from a bright rim to a deep
-     * middle, and a per-entry clamp is exactly the operation that would flatten
-     * it, because at the hours the floor binds it binds on the dark end first
-     * and lifts it to meet the light one. Scaling the whole field preserves
-     * every ratio inside it and still guarantees the promise the floor exists
-     * to make: water is never the dark thing in the frame.
-     */
-    let meanMix = 0;
-    for (let i = 0; i < field.mix.length; i++) meanMix += field.mix[i];
-    meanMix /= Math.max(1, field.mix.length);
-    const reference = this.scratchColor.copy(horizon).lerp(deep, meanMix);
-    const referenceLum = luminanceOf(reference);
-    const lift = referenceLum < floor ? floor / Math.max(referenceLum, 0.0001) : 1;
-
-    const instanced = field.mesh instanceof InstancedMesh ? field.mesh : null;
-    const vertexColor = instanced
-      ? null
-      : (field.mesh.geometry.attributes.color as BufferAttribute);
-
-    for (let i = 0; i < field.mix.length; i++) {
-      const water = this.scratchColor.copy(horizon).lerp(deep, field.mix[i]);
-      water.multiplyScalar(lift);
-      water.r = Math.min(1, water.r);
-      water.g = Math.min(1, water.g);
-      water.b = Math.min(1, water.b);
-      if (instanced) instanced.setColorAt(i, water);
-      else vertexColor?.setXYZ(i, water.r, water.g, water.b);
-    }
-    if (instanced) {
-      if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
-    } else if (vertexColor) {
-      vertexColor.needsUpdate = true;
-    }
+  /** One that is waiting, to build the water's program with. */
+  get dryPuddle(): Mesh | null {
+    return this.dryPuddles[0]?.mesh ?? null;
   }
+
+  private setPuddleLevel(mesh: Mesh): void {
+    mesh.position.y = (this.puddleFill - 1) * PUDDLE_SINK_M;
+  }
+  private puddleFill = 1;
+  private readonly dryPuddles: { mesh: Mesh; chunk: Group }[] = [];
 
   /** Build one missing window chunk, if any. True when it built one. */
   private fillOne(centre: number): boolean {
@@ -2800,15 +2932,12 @@ export class WorldStreamer {
     // trees all have to keep out of the same patches of ground.
     const landmarks = this.landmarksNear(index);
 
-    const water: WaterField[] = [];
-
     // Before the scatter, because the reeds on its banks are placed from the
     // same profile and it is the one thing in the chunk they all defer to.
     const river = this.buildRiverSurface(index);
     if (river) {
-      group.add(river.mesh);
-      meshes.push(river.mesh);
-      water.push(river.field);
+      group.add(river);
+      meshes.push(river);
     }
 
     // Resolved once and handed to every kind's own build, exactly like
@@ -2818,9 +2947,11 @@ export class WorldStreamer {
 
     for (const kind of SCATTER_KINDS) {
       if (distanceM > kind.lodRange) continue;
-      for (const mesh of this.buildScatter(index, kind, landmarks, water, largeFormAnchor)) {
-        group.add(mesh);
+      for (const mesh of this.buildScatter(index, kind, landmarks, largeFormAnchor)) {
         meshes.push(mesh);
+        if (kind.skyLit && this.puddleFill === 0) this.dryPuddles.push({ mesh, chunk: group });
+        else group.add(mesh);
+        if (kind.skyLit) this.setPuddleLevel(mesh);
       }
     }
 
@@ -2831,6 +2962,11 @@ export class WorldStreamer {
 
     for (const landmark of this.landmarksInChunk(index)) {
       const mesh = this.raiseLandmark(landmark);
+      group.add(mesh);
+      meshes.push(mesh);
+    }
+
+    for (const mesh of this.buildCottages(index)) {
       group.add(mesh);
       meshes.push(mesh);
     }
@@ -2847,7 +2983,7 @@ export class WorldStreamer {
     }
 
     this.group.add(group);
-    return { index, group, meshes, water, detail: detailAt(distanceM) };
+    return { index, group, meshes, detail: detailAt(distanceM) };
   }
 
   /**
@@ -3282,7 +3418,7 @@ export class WorldStreamer {
    * rolls, the surface does not, and the varying gap between them is what the
    * eye reads as depth.
    */
-  private buildRiverSurface(index: number): { mesh: Mesh; field: WaterField } | null {
+  private buildRiverSurface(index: number): InstancedMesh | null {
     const s0 = index * CHUNK_LENGTH;
     // Cheap gate first: three probes across the chunk, so a forest chunk pays
     // three band lookups instead of a thousand height samples.
@@ -3299,8 +3435,6 @@ export class WorldStreamer {
     const count = rows * cols;
     const positions = new Float32Array(count * 3);
     const normals = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const mix = new Float32Array(count);
     let open = false;
 
     for (let r = 0; r < rows; r++) {
@@ -3312,10 +3446,6 @@ export class WorldStreamer {
       const inner = this.waterEdge(river, sample, nx, nz, -1);
       const outer = this.waterEdge(river, sample, nx, nz, 1);
       if (inner + outer > 0.9) open = true;
-      // A slow drift along the course, so the channel is not one flat wash
-      // from the first chunk to the last. Two octaves at a ~35 m period: long
-      // enough to read as the water changing rather than as noise on it.
-      const drift = 0.05 * fbm1D(this.riverWidthSeed, s / 35, 2);
       const left = river.u - (inner + 0.5);
       const right = river.u + (outer + 0.5);
 
@@ -3332,12 +3462,6 @@ export class WorldStreamer {
         normals[i] = 0;
         normals[i + 1] = 1;
         normals[i + 2] = 0;
-        const centre = 1 - Math.abs(t * 2 - 1);
-        mix[r * cols + c] = clamp01(
-          RIVER_MIX_EDGE +
-            (RIVER_MIX_CENTRE - RIVER_MIX_EDGE) * centre * centre * (3 - 2 * centre) +
-            drift,
-        );
       }
     }
     if (!open) return null;
@@ -3345,7 +3469,13 @@ export class WorldStreamer {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     geometry.setAttribute('normal', new BufferAttribute(normals, 3));
-    geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    // Black: all a river shows is its mirror. Its palette colour under that was
+    // tried in run 484, and washed the ripples and the depth out of it.
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(count * 3), 3));
+    // Water to its very edge, and not a puddle: see `aFilm` in painterly.ts.
+    const film = new Float32Array(count * 2);
+    for (let i = 0; i < count; i++) film[i * 2] = 1;
+    geometry.setAttribute('aFilm', new BufferAttribute(film, 2));
     const indices: number[] = [];
     for (let r = 0; r < rows - 1; r++) {
       for (let c = 0; c < cols - 1; c++) {
@@ -3366,21 +3496,7 @@ export class WorldStreamer {
     mesh.name = `river-${index}`;
     mesh.castShadow = false;
     mesh.receiveShadow = this.castShadows;
-
-    const palette = paletteFor(biomeAt(this.road, s0 + CHUNK_LENGTH / 2));
-    const field: WaterField = {
-      mesh,
-      toward: new Color().setHex(palette.waterDeep),
-      mix,
-      // Floored against the shallow tone rather than against the grass: it is
-      // the palette's own statement of how bright this water is allowed to
-      // get, and flooring against a *ground* colour would tie the river's
-      // night value to a ground albedo that has been retuned twice.
-      floorFrom: new Color().setHex(palette.waterShallow),
-      floorScale: 0.62,
-    };
-    this.paintWater(field);
-    return { mesh, field };
+    return mesh;
   }
 
   /**
@@ -3409,11 +3525,29 @@ export class WorldStreamer {
    * would make the *positions* depend on how many shapes a kind happens to
    * have, so adding a fifth grass would move every tuft in the world.
    */
+  /**
+   * Turn a thing whose long axis is x to lie down the road at `s`, `u` metres
+   * off its middle. `turn` (0..1) picks which end leads, and a few degrees.
+   */
+  private layAlongRoad(out: Quaternion, s: number, u: number, turn: number): void {
+    const at = (ds: number): Vector3 => {
+      const p = sampleRoad(this.road, s + ds);
+      const x = p.x + Math.cos(p.heading) * u;
+      const z = roadZ(p) - Math.sin(p.heading) * u;
+      return new Vector3(x, terrainHeight(this.road, x, z), z);
+    };
+    const way = at(0.5).sub(at(-0.5)).normalize();
+    const flip = turn < 0.5 ? 0 : Math.PI;
+    const few = ((turn * 2) % 1 - 0.5) * 0.2;
+    out.setFromUnitVectors(new Vector3(1, 0, 0), new Vector3(Math.hypot(way.x, way.z), way.y, 0));
+    out.premultiply(new Quaternion().setFromAxisAngle(this.upAxis, Math.atan2(-way.z, way.x) + few));
+    if (flip) out.multiply(new Quaternion().setFromAxisAngle(this.upAxis, flip));
+  }
+
   private buildScatter(
     index: number,
     kind: ScatterKind,
     landmarks: Landmark[],
-    water: WaterField[],
     largeFormAnchor: LargeFormAnchor | null,
   ): InstancedMesh[] {
     const s0 = index * CHUNK_LENGTH;
@@ -3448,7 +3582,7 @@ export class WorldStreamer {
     const variants = Math.max(1, kind.variants ?? 1);
     const bias = kind.edgeBias ?? 1;
     const clump = kind.clump ?? 0;
-    const buckets: Array<Array<{ matrix: Matrix4; color: number; variation: number }>> = [];
+    const buckets: Array<Array<{ matrix: Matrix4; color: number }>> = [];
     for (let v = 0; v < variants; v++) buckets.push([]);
 
     // Clump state: where the current group is centred, which side and which
@@ -3570,7 +3704,9 @@ export class WorldStreamer {
         (ground < river.surfaceY + 0.12 || riverD < river.half + RIVER_BANK_M * 1.5);
 
       this.scratchPos.set(x, y, z);
-      this.scratchQuat.setFromAxisAngle(this.upAxis, rand() * Math.PI * 2);
+      const turn = rand();
+      if (kind.alongRoad) this.layAlongRoad(this.scratchQuat, s, u, turn);
+      else this.scratchQuat.setFromAxisAngle(this.upAxis, turn * Math.PI * 2);
       if (kind.bedded) this.bedInGround(this.scratchQuat, x, z);
       const scale = randRange(rand, kind.scale[0], kind.scale[1]) * clumpScale;
       // Non-uniform scaling on the vertical axis: a field where every tuft
@@ -3580,10 +3716,6 @@ export class WorldStreamer {
       // up at the bard's knee.
       this.scratchScale.set(scale, scale * randRange(rand, 0.85, 1.15), scale);
       const variant = variants === 1 ? 0 : Math.floor(rand() * variants);
-      // One draw either way, so a sky-lit kind places exactly where it placed
-      // when it had a colorOf. White is a placeholder: paintWater writes the
-      // real instance colours before the mesh is ever drawn.
-      const variation = kind.skyLit ? rand() : 0;
       const color = kind.colorOf ? kind.colorOf(palette, rand) : 0xffffff;
       // Tested last, after every draw this instance was going to make, so a
       // clearing removes plants without moving the ones around it. Skipping
@@ -3605,7 +3737,6 @@ export class WorldStreamer {
       buckets[variant].push({
         matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale),
         color,
-        variation,
       });
     }
 
@@ -3635,7 +3766,6 @@ export class WorldStreamer {
       buckets[variant].push({
         matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale),
         color,
-        variation: 0,
       });
     }
 
@@ -3651,7 +3781,8 @@ export class WorldStreamer {
       if (list.length === 0) continue;
       const mesh = new InstancedMesh(kind.geometry(v), material, list.length);
       mesh.castShadow = this.castShadows && kind.castShadow;
-      mesh.receiveShadow = false;
+      // A puddle's rim is the rut's own earth, so it stands in the rut's shade.
+      mesh.receiveShadow = this.castShadows && kind.skyLit === true;
       mesh.name = `${kind.key}-${index}`;
       for (let i = 0; i < list.length; i++) {
         mesh.setMatrixAt(i, list[i].matrix);
@@ -3660,18 +3791,6 @@ export class WorldStreamer {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingSphere();
-      if (kind.skyLit) {
-        const road = new Color().setHex(palette.road);
-        const field: WaterField = {
-          mesh,
-          toward: road,
-          mix: new Float32Array(list.map((entry) => 0.72 + entry.variation * 0.14)),
-          floorFrom: road,
-          floorScale: 1.75,
-        };
-        water.push(field);
-        this.paintWater(field);
-      }
       meshes.push(mesh);
     }
     return meshes;
@@ -3720,9 +3839,7 @@ export class WorldStreamer {
     const rand = mulberry32(subSeed(this.road.seed, `trees:${index}`));
     const palette = paletteFor(biomeAt(this.road, s0 + CHUNK_LENGTH / 2));
 
-    const spread = 78;
-    const clearance = VERGE.tree;
-    const area = CHUNK_LENGTH * (spread - clearance) * 2;
+    const area = CHUNK_LENGTH * (TREE_REACH_M - VERGE.tree) * 2;
     const count = Math.max(0, Math.round(area * 0.0042 * palette.density.tree * this.density));
     if (count === 0) return [];
 
@@ -3740,11 +3857,7 @@ export class WorldStreamer {
     for (let i = 0; i < count; i++) {
       const s = s0 + rand() * CHUNK_LENGTH;
       const side = rand() < 0.5 ? -1 : 1;
-      // Trees thin out with distance from the road rather than filling the
-      // plain evenly — the road should feel like it is passing through
-      // country, not tunnelling through a hedge.
-      const t = Math.pow(rand(), 0.62);
-      const u = side * (clearance + t * (spread - clearance));
+      const u = side * treeOffset(this.road, s, rand());
       const sample = sampleRoad(this.road, s);
       const nx = Math.cos(sample.heading);
       const nz = -Math.sin(sample.heading);
@@ -3781,7 +3894,13 @@ export class WorldStreamer {
             : 0.3 + rand() * 0.7;
       const color = mixColor(canopyTint, 0xffffff, shade);
       // Last, after every draw, for the reason given in `buildScatter`.
-      if (drowned || this.inClearing(x, z) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z)) {
+      if (
+        drowned ||
+        inView(this.road, s, u) ||
+        this.inClearing(x, z) ||
+        insideLandmark(landmarks, x, z) ||
+        this.insideDressing(x, z)
+      ) {
         continue;
       }
       const list = buckets.get(key);
@@ -3817,7 +3936,7 @@ export class WorldStreamer {
       const riverD = Math.abs(u - river.u);
       const y = riverShape(river, riverD, terrainHeight(this.road, x, z));
       const drowned = river.strength > 0 && riverD < river.reach && y < river.surfaceY + 0.4;
-      return drowned || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
+      return drowned || inView(this.road, s, u) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
     });
     for (const site of sentinelSites) {
       if (this.inClearing(site.x, site.z)) continue;
@@ -3848,7 +3967,7 @@ export class WorldStreamer {
     }
 
     const meshes: InstancedMesh[] = [];
-    for (const [key, list] of buckets) {
+    for (const [key, placed] of buckets) {
       const [kind, variantText] = key.split(':');
       const variant = Number(variantText);
       // The biome is part of the cache key because the trunk and canopy
@@ -3861,6 +3980,8 @@ export class WorldStreamer {
           seed: treeSeed(kind, variant),
         }),
       );
+      const list = this.fitOpening(index, geometry, placed);
+      if (list.length === 0) continue;
       const mesh = new InstancedMesh(geometry, this.treeMaterial(kind), list.length);
       mesh.castShadow = this.castShadows;
       mesh.receiveShadow = false;
@@ -3875,6 +3996,33 @@ export class WorldStreamer {
       meshes.push(mesh);
     }
     return meshes;
+  }
+
+  /** The leg's first two chunks, with every tree shrunk to stand whole in the opening picture. */
+  private fitOpening<T extends { matrix: Matrix4 }>(index: number, geometry: BufferGeometry, placed: T[]): T[] {
+    if (index > 1) return placed;
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const tall = geometry.boundingBox!.max.y;
+    const start = sampleRoad(this.road, TRAILHEAD_M);
+    const startZ = roadZ(start);
+    const ground = terrainHeight(this.road, start.x, startZ);
+    const sin = Math.sin(start.heading);
+    const cos = Math.cos(start.heading);
+    return placed.filter(({ matrix }) => {
+      const e = matrix.elements;
+      const dx = e[12] - start.x;
+      const dz = e[14] - startZ;
+      const fit = openingTreeFit(
+        dx * sin + dz * cos + OPENING_BACK_M,
+        dx * cos - dz * sin,
+        e[13] - ground,
+        // The tree only turns about its own trunk, so this is its upright scale.
+        tall * e[5],
+      );
+      if (fit === 0) return false;
+      if (fit < 1) matrix.scale(this.scratchScale.setScalar(fit));
+      return true;
+    });
   }
 
   /**
@@ -4252,7 +4400,89 @@ export class WorldStreamer {
   }
 
   /**
-   * Ground a stop's dressing has claimed.
+   * A whole village in one draw, and its lit windows in another once it is
+   * evening. The chunk of its last house holds it: the first is at most
+   * `COTTAGE_MAX` doors nearer, and that chunk is still there when they are passed.
+   */
+  private buildCottages(index: number): InstancedMesh[] {
+    const last = this.cottages.find(
+      (site, i) => this.cottages[i + 1]?.village !== site.village && Math.floor(site.s / CHUNK_LENGTH) === index,
+    );
+    if (!last) return [];
+    let shapes = this.villages.get(last.village);
+    if (!shapes) {
+      shapes = this.shapeVillage(last);
+      this.villages.set(last.village, shapes);
+    }
+    // One instance each: instanced is the program the stones already use.
+    const one = (geometry: BufferGeometry, material: ShaderMaterial, name: string): InstancedMesh => {
+      const mesh = new InstancedMesh(geometry, material, 1);
+      mesh.setMatrixAt(0, new Matrix4());
+      mesh.setColorAt(0, this.scratchColor.setHex(0xffffff));
+      mesh.position.set(last.x, last.y, last.z);
+      mesh.name = `${name}-${index}`;
+      mesh.computeBoundingSphere();
+      return mesh;
+    };
+    const walls = one(shapes.walls, this.houseMaterial, 'cottage');
+    walls.castShadow = this.castShadows;
+    walls.receiveShadow = this.castShadows;
+    const lamps = one(shapes.lamps, this.windowMaterial, 'cottagelamp');
+    lamps.visible = this.lampsLit > 0;
+    return [walls, lamps];
+  }
+
+  /** One village's houses about its last one. */
+  private shapeVillage(last: CottageSite): { walls: BufferGeometry; lamps: BufferGeometry } {
+    const palette = paletteFor('village');
+    const placed = this.cottages
+      .filter((site) => site.village === last.village)
+      .map((site) => {
+        this.scratchPos.set(site.x - last.x, site.y - last.y, site.z - last.z);
+        this.scratchQuat.setFromAxisAngle(this.upAxis, site.rotation);
+        this.scratchScale.setScalar(site.scale);
+        return { site, matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale) };
+      });
+    // Tiles and thatch by turns.
+    const cottage = (variant: number): BufferGeometry =>
+      cachedGeometry(`cottage:${variant}`, () =>
+        cottageGeometry({
+          wall: 0xf1dfba,
+          // Deeper than they look: noon sun lifts a roof a long way.
+          roof: variant === 0 ? 0x9e3524 : 0x9c6a30,
+          timber: mixColor(palette.trunk, 0x3a2a20, 0.25),
+          stone: palette.rock,
+          glass: 0x4d5f74,
+          seed: COTTAGE_SEEDS[variant],
+        }),
+      );
+    const lamp = cachedGeometry('cottagelamps', cottageLampGeometry);
+    return {
+      walls: placedTogether(
+        placed.map(({ site, matrix }, i) => ({
+          geometry: cottage(i % COTTAGE_SEEDS.length),
+          matrix,
+          tint: mixColor(0xe9dcd2, 0xffffff, site.wash),
+        })),
+      ),
+      lamps: placedTogether(placed.map(({ matrix }) => ({ geometry: lamp, matrix, tint: 0xffffff }))),
+    };
+  }
+
+  /** The hour's lamps, 0 to 1. At 0 the lit windows are not drawn at all. */
+  lightWindows(amount: number): void {
+    if (amount === this.lampsLit) return;
+    const was = this.lampsLit > 0;
+    this.lampsLit = amount;
+    this.windowMaterial.uniforms.uEmissiveStrength.value = amount * 1.3;
+    if (was === amount > 0) return;
+    for (const chunk of this.chunks.values()) {
+      for (const mesh of chunk.meshes) if (mesh.name.startsWith('cottagelamp-')) mesh.visible = amount > 0;
+    }
+  }
+
+  /**
+   * Ground a stop's dressing or a cottage has claimed.
    *
    * Its own list rather than `clearings`, and that is load-bearing: the camp
    * strikes its clearing at the end of the day with `clearClearings`, and a
@@ -4265,13 +4495,15 @@ export class WorldStreamer {
    * boulders and trees — and a day has fifteen stops.
    */
   private insideDressing(x: number, z: number): boolean {
-    for (const site of this.dressings) {
-      const dz = z - site.z;
-      if (dz > site.radius || dz < -site.radius) continue;
-      const dx = x - site.x;
-      if (dx * dx + dz * dz < site.radius * site.radius) return true;
-    }
-    return false;
+    const within = (at: { x: number; z: number }, radius: number): boolean =>
+      Math.abs(z - at.z) <= radius && (x - at.x) ** 2 + (z - at.z) ** 2 < radius * radius;
+    return (
+      this.dressings.some(
+        (site) =>
+          within(site, site.radius) || (site.meeting && within(site.meeting, MEETING_GROUND_M.radius)),
+      ) ||
+      this.cottages.some((site) => within(site, site.radius) || within(site.garden, site.radius))
+    );
   }
 
   private disposeChunk(chunk: Chunk): void {
@@ -4286,7 +4518,6 @@ export class WorldStreamer {
       if (mesh instanceof InstancedMesh) mesh.dispose();
     }
     chunk.meshes.length = 0;
-    chunk.water.length = 0;
   }
 
   dispose(): void {
@@ -4295,6 +4526,13 @@ export class WorldStreamer {
     this.terrainMaterial.dispose();
     this.foliageMaterial.dispose();
     this.solidMaterial.dispose();
+    for (const { walls, lamps } of this.villages.values()) {
+      walls.dispose();
+      lamps.dispose();
+    }
+    this.villages.clear();
+    this.houseMaterial.dispose();
+    this.windowMaterial.dispose();
     this.waterMaterial.dispose();
     this.landmarkMaterial.dispose();
     this.dressingMaterial.dispose();

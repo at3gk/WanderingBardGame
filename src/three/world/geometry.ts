@@ -38,7 +38,7 @@
  * scale model rather than a place.
  */
 
-import { BufferAttribute, BufferGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, Color, type Matrix4 } from 'three';
 import { mulberry32, type Rand } from '../../core/rng';
 import { matterId, type SurfaceName } from '../render/surfaces';
 import { aoKey, aoRecorder, countLiveBake, storedAO } from './aoCache';
@@ -306,7 +306,7 @@ const AO_RAY_EPSILON = 1e-4;
  * a `Matrix4` and an intersection record per test and would turn a few
  * hundred thousand ray-triangle tests into a few hundred thousand objects.
  * Occluders are pre-filtered per vertex by bounding sphere against `maxDist`,
- * which is what keeps a willow's 48-strip curtain affordable: a frond only
+ * which is what keeps a willow's curtain affordable: a frond only
  * ever tests the handful of strips actually beside it.
  *
  * Two consequences of the geometry style are worth stating so they do not
@@ -1581,177 +1581,128 @@ export function broadleafGeometry(options: TreeOptions): BufferGeometry {
 }
 
 /**
- * A willow: a short trunk under a wide flat cap, with a curtain of fronds.
+ * A willow: a clear trunk, a heaped crown, and long pointed locks hanging off
+ * its edge, no two the same length.
  *
- * Riverside's signature shape. The fronds are wide overlapping strips
- * rather than the thin sticks this used to hang — sixteen sticks read as a
- * parasol that has lost its fabric, whereas overlapping strips close into a
- * continuous skirt and give the tree the one silhouette in the world that
- * is wider at the bottom than the top.
+ * Rebuilt in run 474. The old one was a closed skirt of 48 straight strips
+ * under a small cap, drawn in toward the trunk at the hem: played on a phone it
+ * was a giant bucket, and riverside is the second half of the first walk. (It
+ * was closed because gappy straight strips had once read as an elephant's legs.)
+ * What says willow is an outline: wider than its trunk is tall, rounded on top,
+ * falling plumb, and *ragged* at the hem, with the trunk showing under it. Points
+ * of many lengths never read as legs, and a short inner ring keeps the daylight
+ * out between them.
  *
- * They also carry a much higher sway weight than anything else here, which
- * is the point: a willow that does not move looks dead, and it is the one
- * plant whose *motion* is its silhouette.
+ * Each lock has a ridge down its middle, so it is two facets that take the light
+ * differently. The locks carry far more sway than anything else here: a willow
+ * that does not move looks dead.
  */
 export function willowGeometry(options: TreeOptions): BufferGeometry {
   const rand = mulberry32(options.seed ?? 13);
   const parts: BufferGeometry[] = [];
-  // Shorter than it was by about a metre. A pale wide canopy on a long clear
-  // trunk, seen at sixty metres with daylight between the fronds, read
-  // unmistakably as an elephant — a flat-topped body on four dangling legs.
-  // Half of that fix is here: bring the crown down so the curtain starts
-  // near the height of the surrounding scrub instead of standing clear above
-  // it. The other half is the frond count below.
-  const trunkH = 1.6 + rand() * 0.6;
+  const trunkH = 2.1 + rand() * 0.5;
 
-  parts.push(made('bark', paint(taperedCylinder(0.17, 0.33, trunkH, 5, rand), options.trunkColor, 0.14, rand)));
-  // The trunk is the first part merged, so its vertices are the first block of
-  // the merged buffer. Remembering the count here is what lets the sway pass
-  // at the bottom of this function tell trunk from frond without guessing from
-  // radius — see the note down there; run 127's lean broke the guess.
+  parts.push(made('bark', paint(taperedCylinder(0.19, 0.36, trunkH + 0.5, 5, rand), options.trunkColor, 0.14, rand)));
+  // The trunk is merged first, so this count tells the sway pass which
+  // vertices are trunk.
   const trunkVerts = parts[0].attributes.position.count;
 
-  // Run 127's asymmetry lever, the willow's half of it. Instance yaw is
-  // already random and already invisible here for the same reason it is on
-  // the broadleaf: a curtain hung on a circle centred on the trunk is the
-  // same curtain from every heading. So the canopy — cap and curtain
-  // together — is carried off the trunk axis by a seeded direction.
-  //
-  // Rigidly, and that word is doing all the work. The comments below spend
-  // three paragraphs on the strips overlapping their neighbours by a quarter,
-  // because the moment a gap opens the tree stops being a skirt and becomes
-  // an elephant on four legs. Translating the entire ring by one vector moves
-  // every strip identically, so every overlap is exactly what it was; any
-  // per-strip variation here would reopen the gaps the frond count was raised
-  // to close. The asymmetry comes from the trunk emerging near the skirt's
-  // edge instead of its middle.
-  //
-  // Nominal canopy radius is about 1.55 m (the outer frond ring), and 15-22%
-  // of it is the same window as the broadleaf's: enough to read at eighty
-  // metres, not so much that the trunk leaves the curtain.
+  // The whole canopy is carried off the trunk's axis, so each instance's random
+  // yaw gives a different outline (run 127).
   const leanAngle = rand() * Math.PI * 2;
-  const leanOffset = 1.55 * (0.15 + rand() * 0.07);
+  const leanOffset = 0.24 + rand() * 0.14;
   const leanX = Math.cos(leanAngle) * leanOffset;
   const leanZ = Math.sin(leanAngle) * leanOffset;
 
-  // A rounded cap, not the flat plate this had at first. At 0.5 flatten the
-  // canopy read as a dinner plate balanced on a pole; a willow's crown is a
-  // dome that the fronds fall off the edge of.
-  // Narrower than the ring the fronds hang on, so the curtain falls from the
-  // dome's *edge* rather than from somewhere inside it. Overhanging cap plus
-  // gappy curtain is precisely the elephant: a wide pale body with legs
-  // underneath.
-  const cap = lumpDome(1.42 + rand() * 0.22, 7, 3, 0.74, 0.16, rand);
-  translateY(cap, trunkH + 0.75);
-  translateXZ(cap, leanX, leanZ);
-  parts.push(made('canopy', paint(cap, options.canopyColor, 0.13, rand)));
+  const crown = lumpDome(1.2 + rand() * 0.2, 7, 3, 0.78, 0.16, rand);
+  translateY(crown, trunkH + 1.45);
+  translateXZ(crown, leanX, leanZ);
+  parts.push(made('canopy', paint(crown, options.canopyColor, 0.13, rand)));
+  const shoulders = 4;
+  const shoulderTurn = rand() * Math.PI * 2;
+  for (let i = 0; i < shoulders; i++) {
+    const a = shoulderTurn + (i / shoulders) * Math.PI * 2 + rand() * 0.5;
+    const lobe = lumpDome(0.88 + rand() * 0.2, 6, 3, 0.8, 0.18, rand);
+    translateY(lobe, trunkH + 0.85 + rand() * 0.3);
+    translateXZ(lobe, Math.cos(a) * 0.95 + leanX, Math.sin(a) * 0.95 + leanZ);
+    parts.push(made('canopy', paint(lobe, options.canopyColor, 0.13, rand)));
+  }
 
-  // Two rings of them. One ring leaves gaps you can see the trunk through,
-  // and a curtain with gaps in it is a set of separate hanging strips —
-  // which is exactly what it looked like.
-  //
-  // Forty-eight, not twenty-two, and each half as wide. The arithmetic is
-  // the whole argument: the outer ring is nine metres round, so eleven
-  // strips 0.6 m wide left a quarter of a metre of daylight between each
-  // pair — and at any distance over forty metres those gaps stop reading as
-  // texture and start reading as *legs*. Twenty-four strips 0.35 m wide
-  // close the curtain with a little overlap, which is what makes the shape
-  // one continuous skirt rather than a set of straps. Ninety-six extra
-  // triangles on a tree that appears a handful of times per band is not a
-  // cost worth thinking about.
-  const fronds = 48;
-  for (let f = 0; f < fronds; f++) {
-    const ring = f % 2;
-    const a = (f / fronds) * Math.PI * 2 + rand() * 0.14;
-    // The radius is nearly fixed per ring now. It used to wander by 0.45 m,
-    // which sounds like pleasant variation and is in fact what opened the
-    // gaps: strips at different radii no longer overlap their neighbours,
-    // and the curtain came apart into separate straps.
-    const r = (ring === 0 ? 1.5 : 1.0) + rand() * 0.12;
-    // Hanging further, so the curtain finishes near the grass instead of
-    // half a tree's height above it. A skirt that stops short is a valance.
-    const drop = (ring === 0 ? 2.2 : 1.85) + rand() * 0.7;
-    // Sized to the gap it has to fill, like the campfire's stones: twenty-
-    // four strips round a ring of this radius sit about 0.4 m apart, so a
-    // strip 0.53 m across overlaps its neighbours by a quarter and the ring
-    // closes whichever way the tree is turned.
-    const w = (ring === 0 ? 0.265 : 0.175) + rand() * 0.03;
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    const sx = -Math.sin(a);
-    const sz = Math.cos(a);
-    const top = trunkH + (ring === 0 ? 0.85 : 1.15);
-    // A tapering strip that also draws slightly inward as it falls, so the
-    // curtain hangs rather than flaring out like a lampshade.
-    // Drawn well inward as it falls. With the curtain closed and the strips
-    // hanging vertically the tree stopped being an elephant and became a
-    // grain silo — a flat-topped cylinder. A willow's skirt is a bell: widest
-    // a third of the way down and gathering in toward the trunk at the hem.
-    // The overlap survives the taper because the strips narrow more slowly
-    // than the ring they sit on does.
-    const tipX = x * 0.66;
-    const tipZ = z * 0.66;
-    const tlx = x + sx * w + leanX;
-    const tlz = z + sz * w + leanZ;
-    const trx = x - sx * w + leanX;
-    const trz = z - sz * w + leanZ;
-    // The taper stops at two thirds rather than a third. A strip that
-    // narrows almost to a point leaves a triangle of daylight between it and
-    // its neighbour for the whole lower half of the curtain, which is the
-    // part of the tree nearest the ground and so the part that decides
-    // whether it has a skirt or legs.
-    const blx = tipX + sx * w * 0.66 + leanX;
-    const blz = tipZ + sz * w * 0.66 + leanZ;
-    const brx = tipX - sx * w * 0.66 + leanX;
-    const brz = tipZ - sz * w * 0.66 + leanZ;
-    parts.push(
-      made('frond', paint(
-        fromPositions([
-          tlx, top, tlz, blx, top - drop, blz, trx, top, trz,
-          trx, top, trz, blx, top - drop, blz, brx, top - drop, brz,
-        ]),
-        options.canopyColor,
-        0.12,
-        rand,
-      )),
-    );
+  /** One hanging lock: `rows` of [radius, height, half width], ending in a point. */
+  const lock = (a: number, rows: readonly (readonly [number, number, number])[], ridge: number): number[] => {
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const at = (r: number, y: number, across: number): number[] => [
+      cos * r - sin * across + leanX, y, sin * r + cos * across + leanZ,
+    ];
+    const verts: number[] = [];
+    for (let i = 0; i < rows.length - 1; i++) {
+      const [r0, y0, w0] = rows[i];
+      const [r1, y1, w1] = rows[i + 1];
+      const mid0 = at(r0 + (w0 > 0 ? ridge : 0), y0, 0);
+      const mid1 = at(r1 + (w1 > 0 ? ridge : 0), y1, 0);
+      for (const side of [1, -1]) {
+        const edge0 = at(r0, y0, w0 * side);
+        const edge1 = at(r1, y1, w1 * side);
+        const quad = side > 0 ? [mid0, edge0, mid1] : [mid0, mid1, edge0];
+        verts.push(...quad[0], ...quad[1], ...quad[2]);
+        if (w1 > 0) {
+          const rest = side > 0 ? [edge0, edge1, mid1] : [edge0, mid1, edge1];
+          verts.push(...rest[0], ...rest[1], ...rest[2]);
+        }
+      }
+    }
+    return verts;
+  };
+
+  const LOCKS = 17;
+  for (let f = 0; f < LOCKS; f++) {
+    const a = (f / LOCKS) * Math.PI * 2 + (rand() - 0.5) * 0.2;
+    const out = 1.6 + rand() * 0.24;
+    // Long, short, long: a neighbour of another length is what makes the hem
+    // ragged. Left to chance, some trees came out level.
+    const tip = trunkH - (f % 2 === 0 ? 1.4 : 0.75) - rand() * 0.45;
+    const top = trunkH + 1.2;
+    parts.push(made('frond', paint(
+      fromPositions(lock(a, [
+        [1.15, top, 0.3],
+        [out, top - 0.65, 0.42],
+        [out + 0.08, tip + 0.75, 0.33],
+        [out - 0.05, tip, 0],
+      ], 0.16)),
+      options.canopyColor,
+      0.2,
+      rand,
+    )));
+  }
+  // The inner ring, short and close: shade between the locks, not sky.
+  const INNER = 7;
+  for (let f = 0; f < INNER; f++) {
+    const a = ((f + 0.5) / INNER) * Math.PI * 2 + rand() * 0.2;
+    parts.push(made('frond', paint(
+      fromPositions(lock(a, [
+        [1.2, trunkH + 0.7, 0.66],
+        [1.3, trunkH + 0.05, 0.6],
+        [1.2, trunkH - 0.6 - rand() * 0.5, 0],
+      ], 0.1)),
+      options.canopyColor,
+      0.12,
+      rand,
+    )));
   }
 
   const merged = mergeGeometries(parts);
   merged.computeVertexNormals();
-  // Baked before the sway work below, because the sway pass rewrites `aSway`
-  // in place and never touches `color` — the two are independent and the
-  // order only matters for the reader.
-  //
-  // The curtain is where this lands: forty-eight strips overlapping their
-  // neighbours by a quarter, so every strip is partly behind another one and
-  // the skirt gains the depth it has been faking with a flat colour.
   bakeVertexAO(merged, { maxDist: 0.8, seed: 1013 });
-  // Create the attribute before overriding it. mergeGeometries only keeps
-  // attributes that *every* part carries, and none of the willow's parts
-  // carry aSway — so reaching straight for `merged.attributes.aSway` found
-  // undefined and took the whole world down with it.
+  // Created before it is overridden: no part carries aSway of its own.
   addSway(merged, 0, 1, 0);
-  // Weight by *inverted* height: on a willow it is the low, hanging tips
-  // that move most, which is the opposite of every other plant here.
+  // Weighted by *inverted* height: the low, hanging tips move most, the
+  // opposite of every other plant here.
   const position = merged.attributes.position as BufferAttribute;
   const sway = merged.attributes.aSway as BufferAttribute;
   for (let i = 0; i < position.count; i++) {
-    const y = position.getY(i);
-    if (y < trunkH + 0.6) {
-      // Trunk and low hanging fronds share this height band and have to be
-      // told apart. This used to ask whether the vertex was more than 0.8 m
-      // from the world axis, on the reasoning that the trunk is the only
-      // thing near it — true only while the curtain is centred on the trunk,
-      // which run 127's lean ended. Under the lean the inner ring's hem
-      // crosses that radius on the lee side and its tips would have frozen
-      // solid, which on the one plant whose motion *is* its silhouette is the
-      // worst thing that could happen to it. The merge order answers the
-      // question exactly and for free: the trunk is the first block.
-      sway.setX(i, i < trunkVerts ? 0.05 : 1.0);
-    } else {
-      sway.setX(i, 0.35);
-    }
+    const hang = Math.min(1, Math.max(0, (trunkH + 1.2 - position.getY(i)) / 2));
+    sway.setX(i, i < trunkVerts ? 0.05 : 0.25 + 0.75 * hang);
   }
   sway.needsUpdate = true;
   return merged;
@@ -1823,11 +1774,11 @@ export function pebbleGeometry(seed = 41): BufferGeometry {
 /**
  * A shallow puddle, sat in the wheel rut.
  *
- * An ellipse, not a circle: a perfect disc laid flat on the ground reads as
- * a coin dropped on the road, and the long axis is what tells the eye this
- * particular pool of water followed the shape of the rut it collected in.
- * Nine or fewer irregular sides keep it from reading as a stamped-out
- * primitive the way a real circle would.
+ * A long streak, not a disc: from the walking camera the ground is squeezed
+ * to a sixth of its depth, so a puddle twice as long as it is wide still came
+ * out as a plate lying on the road (run 482). At this length it reads as wet
+ * rut. The long axis is x; WorldStreamer lays it down the road. Irregular
+ * sides keep it from reading as a stamped-out primitive.
  *
  * Sits a hair above the terrain rather than on it, for the same reason as
  * `pebbleGeometry` — the ground under it is not perfectly flat, and a puddle
@@ -1836,15 +1787,16 @@ export function pebbleGeometry(seed = 41): BufferGeometry {
  */
 export function puddleGeometry(seed = 71): BufferGeometry {
   const rand = mulberry32(seed);
-  const sides = 7 + Math.floor(rand() * 3);
-  const rx = 0.45 + rand() * 0.35;
-  const rz = 0.22 + rand() * 0.14;
+  const sides = 12 + Math.floor(rand() * 3);
+  const rx = 1.6 + rand() * 0.8;
+  const rz = 0.15 + rand() * 0.07;
   const y = 0.012;
   const ring: Array<[number, number]> = [];
   for (let s = 0; s < sides; s++) {
     const a = (s / sides) * Math.PI * 2;
     const wobble = 1 + (rand() - 0.5) * 0.3;
-    ring.push([Math.cos(a) * rx * wobble, Math.sin(a) * rz * wobble]);
+    // Round at the ends: with pointed ones it was a blade, close to.
+    ring.push([Math.cos(a) * rx * (1 + (wobble - 1) * 0.3), Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.8 * rz * wobble]);
   }
   const verts: number[] = [];
   for (let s = 0; s < sides; s++) {
@@ -1861,35 +1813,21 @@ export function puddleGeometry(seed = 71): BufferGeometry {
   const geometry = fromPositions(verts);
   geometry.computeVertexNormals();
   /*
-   * Bright at the middle, dark at the rim, rather than a flat fill.
+   * How much water stands at each corner: full in the middle, none at the rim.
    *
-   * The fill version read as a plate laid on the road: a hard pale edge all
-   * the way round, which is the one thing standing water does not have. A
-   * real puddle is deep enough to mirror the sky in the middle and shallow
-   * enough at the edge that you are looking at wet earth through a film, so
-   * the edge is the earth's value and the transition is where the water gets
-   * thin. Every triangle here is (centre, ring, ring), so darkening the two
-   * ring vertices gives exactly that gradient for the cost of writing the
-   * colours directly instead of calling `paint`.
-   *
-   * The per-face wobble `paint` was doing is kept — a dead-uniform surface on
-   * a shape this simple reads as a sticker — and applied to both ends of the
-   * gradient so a facet stays one facet.
+   * The shader takes the mirror away where this runs out, so a puddle ends in
+   * wet earth and has no edge to see. It was once a darker rim on a mirror that
+   * was whole to its last inch, and read as a plate, or a striped board
+   * (run 484). Every triangle here is (centre, ring, ring).
    */
   const count = (geometry.attributes.position as BufferAttribute).count;
-  const colors = new Float32Array(count * 3);
-  for (let v = 0; v < count; v += 3) {
-    const wobble = 1 + (rand() - 0.5) * 0.08;
-    for (let k = 0; k < 3; k++) {
-      // k === 0 is the fan's centre vertex; the other two are on the rim.
-      const shade = (k === 0 ? 1 : 0.6) * wobble;
-      const i = (v + k) * 3;
-      colors[i] = shade;
-      colors[i + 1] = shade;
-      colors[i + 2] = shade;
-    }
+  const film = new Float32Array(count * 2);
+  for (let v = 0; v < count; v++) {
+    film[v * 2] = v % 3 === 0 ? 1 : 0;
+    film[v * 2 + 1] = 1;
   }
-  geometry.setAttribute('color', new BufferAttribute(colors, 3));
+  geometry.setAttribute('aFilm', new BufferAttribute(film, 2));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(count * 3).fill(1), 3));
   addSway(geometry, 0, 1, 0);
   return geometry;
 }
@@ -2052,6 +1990,165 @@ export function chapelGeometry(options: LandmarkOptions): BufferGeometry {
   // so is the crease where the tower meets the nave.
   bakeVertexAO(merged, { maxDist: 1.6, seed: 1107 });
   addSway(merged, 0, 1, 0);
+  return merged;
+}
+
+// --- the village's houses (M55, run 485) --------------------------------
+
+export interface CottageOptions {
+  wall: number;
+  roof: number;
+  timber: number;
+  stone: number;
+  /** The panes by day; `cottageLampGeometry` lies over them in the evening. */
+  glass: number;
+  seed?: number;
+}
+
+/** Half the length and half the depth of a cottage's walls, at scale 1. */
+export const COTTAGE_HALF_LENGTH_M = 2.8;
+export const COTTAGE_HALF_DEPTH_M = 1.9;
+/** The walls go on this far below the floor, so no slope shows daylight under one. */
+export const COTTAGE_FOOTING_M = 1.4;
+const COTTAGE_WALL_M = 2.3;
+const COTTAGE_RISE_M = 2.3;
+
+/** Where the panes are: middle of each, and the side of the house it looks out of. */
+const COTTAGE_PANES: ReadonlyArray<{ x: number; y: number; z: number; side: 'front' | 'end' }> = [
+  { x: -1.75, y: 1.35, z: COTTAGE_HALF_DEPTH_M, side: 'front' },
+  { x: 1.55, y: 1.35, z: COTTAGE_HALF_DEPTH_M, side: 'front' },
+  { x: COTTAGE_HALF_LENGTH_M, y: 1.35, z: 0, side: 'end' },
+  { x: -COTTAGE_HALF_LENGTH_M, y: 1.35, z: 0, side: 'end' },
+  { x: COTTAGE_HALF_LENGTH_M, y: 3.0, z: 0, side: 'end' },
+  { x: -COTTAGE_HALF_LENGTH_M, y: 3.0, z: 0, side: 'end' },
+];
+const PANE_M = 0.8;
+
+/** A square board on a wall, centred on a pane and standing `out` from the wall. */
+function boardAt(pane: (typeof COTTAGE_PANES)[number], size: number, out: number): BufferGeometry {
+  const front = pane.side === 'front';
+  const board = front ? box(size, size, out * 2) : box(out * 2, size, size);
+  translateY(board, pane.y - size / 2);
+  translateXZ(board, pane.x, pane.z);
+  return board;
+}
+
+/** A convex outline in (z, y), counter-clockwise, drawn out along X from `x0` to `x1`. */
+function extrudeX(outline: ReadonlyArray<readonly [number, number]>, x0: number, x1: number): BufferGeometry {
+  const verts: number[] = [];
+  const n = outline.length;
+  for (let i = 0; i < n; i++) {
+    const [az, ay] = outline[i];
+    const [bz, by] = outline[(i + 1) % n];
+    verts.push(x0, ay, az, x1, ay, az, x1, by, bz, x0, ay, az, x1, by, bz, x0, by, bz);
+    if (i === 0 || i === n - 1) continue;
+    const [oz, oy] = outline[0];
+    verts.push(x1, oy, oz, x1, by, bz, x1, ay, az, x0, oy, oz, x0, ay, az, x0, by, bz);
+  }
+  return fromPositions(verts);
+}
+
+/**
+ * A cottage, its door toward +Z: the one drawn on tonight's page for a village
+ * (`ui/pageMarks.ts`), so that what the fire promises is what stands there. A
+ * child finds it by the same four things: pale walls, a steep warm roof, a
+ * chimney, a lit window.
+ */
+export function cottageGeometry(options: CottageOptions): BufferGeometry {
+  const rand = mulberry32(options.seed ?? 151);
+  const parts: BufferGeometry[] = [];
+  const add = (surface: SurfaceName, geometry: BufferGeometry, hex: number, jitter: number): void => {
+    parts.push(made(surface, paint(geometry, hex, jitter, rand)));
+  };
+  const l = COTTAGE_HALF_LENGTH_M;
+  const d = COTTAGE_HALF_DEPTH_M;
+  const top = COTTAGE_WALL_M + COTTAGE_RISE_M;
+
+  // Walls and gables are one outline, so the gable is wall and not roof.
+  add('stone', extrudeX([[-d, -COTTAGE_FOOTING_M], [d, -COTTAGE_FOOTING_M], [d, COTTAGE_WALL_M], [0, top], [-d, COTTAGE_WALL_M]], -l, l), options.wall, 0.03);
+  add('stone', box(l * 2 + 0.16, COTTAGE_FOOTING_M + 0.35, d * 2 + 0.16), options.stone, 0.08);
+  translateY(parts[parts.length - 1], -COTTAGE_FOOTING_M);
+
+  // Two thick slopes past the walls on every side: the shadow under the eaves
+  // is what parts a pale wall from the roof at sixty metres.
+  const slope = COTTAGE_RISE_M / d;
+  const eave = d + 0.45;
+  const eaveY = COTTAGE_WALL_M - 0.45 * slope;
+  const thick = 0.3;
+  add('wood', extrudeX([[0, top], [eave, eaveY], [eave, eaveY + thick], [0, top + thick]], -l - 0.35, l + 0.35), options.roof, 0.07);
+  add('wood', extrudeX([[0, top + thick], [-eave, eaveY + thick], [-eave, eaveY], [0, top]], -l - 0.35, l + 0.35), options.roof, 0.07);
+
+  const chimney = box(0.7, 2.1, 0.7);
+  translateY(chimney, top - 1.2);
+  translateXZ(chimney, l * 0.55, -0.45);
+  add('stone', chimney, options.stone, 0.08);
+  const pot = box(0.86, 0.18, 0.86);
+  translateY(pot, top + 0.9);
+  translateXZ(pot, l * 0.55, -0.45);
+  add('stone', pot, options.stone, 0.05);
+
+  const door = box(0.95, 1.8, 0.16);
+  translateXZ(door, -0.1, d);
+  add('wood', door, options.timber, 0.05);
+  const step = box(1.3, 0.9, 0.7);
+  translateY(step, -0.85);
+  translateXZ(step, -0.1, d + 0.3);
+  add('stone', step, options.stone, 0.05);
+
+  for (const pane of COTTAGE_PANES) {
+    add('wood', boardAt(pane, PANE_M + 0.26, 0.06), options.timber, 0.05);
+    add('glass', boardAt(pane, PANE_M, 0.09), options.glass, 0.02);
+  }
+
+  // The gate's fence, along from the front wall.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const post = box(0.14, 1.9, 0.14);
+      translateY(post, -1);
+      translateXZ(post, side * (l + 0.5 + i * 0.85), d + 0.2);
+      add('wood', post, options.timber, 0.08);
+    }
+    for (const y of [0.3, 0.65]) {
+      const rail = box(1.9, 0.1, 0.07);
+      translateY(rail, y);
+      translateXZ(rail, side * (l + 1.35), d + 0.2);
+      add('wood', rail, options.timber, 0.08);
+    }
+  }
+
+  const merged = mergeGeometries(parts);
+  merged.computeVertexNormals();
+  bakeVertexAO(merged, { maxDist: 1.2, seed: 1151 });
+  addSway(merged, 0, 1, 0);
+  return merged;
+}
+
+/** The lit panes, in the cottage's own frame and just proud of the dark ones. */
+export function cottageLampGeometry(): BufferGeometry {
+  const merged = mergeGeometries(
+    COTTAGE_PANES.map((pane) => made('glass', paint(boardAt(pane, PANE_M * 0.98, 0.11), 0xffd08a))),
+  );
+  merged.computeVertexNormals();
+  addSway(merged, 0, 1, 0);
+  return merged;
+}
+
+/** Several shapes, each where its matrix puts it and washed with its tint, as one mesh. */
+export function placedTogether(
+  shapes: ReadonlyArray<{ geometry: BufferGeometry; matrix: Matrix4; tint: number }>,
+): BufferGeometry {
+  const merged = mergeGeometries(
+    shapes.map(({ geometry, matrix, tint }) => {
+      const part = geometry.clone().applyMatrix4(matrix);
+      const wash = new Color(tint);
+      const color = part.attributes.color as BufferAttribute;
+      for (let i = 0; i < color.count; i++) {
+        color.setXYZ(i, color.getX(i) * wash.r, color.getY(i) * wash.g, color.getZ(i) * wash.b);
+      }
+      return part;
+    }),
+  );
+  merged.computeBoundingSphere();
   return merged;
 }
 

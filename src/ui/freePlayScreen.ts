@@ -84,6 +84,7 @@ import {
 import { currentLabelStyle, setLabelStyle } from '../core/scaffoldStorage';
 import type { ScaffoldState } from '../core/scaffold';
 import { touchTick } from '../core/touchTick';
+import { pageScale } from './bigScreen';
 import { PRACTICE_BUTTON, PRACTICE_GAP, practiceLayout, type HudBox, type HudChrome, type PracticeLayout } from './hudLayout';
 import { onPress } from './menuPage';
 import { CLEF_ROOM, clefMark } from './clefMark';
@@ -181,6 +182,7 @@ export class FreePlayScreen {
       position: 'fixed',
       inset: '0',
       zIndex: '5',
+      pointerEvents: 'auto',
       background: BACKDROP,
       touchAction: 'none',
       font: `400 ${type(17)}/1.35 ${BOOK_FACE}`,
@@ -521,7 +523,7 @@ export class FreePlayScreen {
 
   private tap(event: PointerEvent): void {
     const rect = this.root.getBoundingClientRect();
-    const step = freePlayStepAt(event.clientY - rect.top, this.staff);
+    const step = freePlayStepAt((event.clientY - rect.top) / pageScale(), this.staff);
     this.sound(step);
     // In practice the letter belongs to the column being written (the pip's,
     // before this tap moves it), lifted clear of the head; otherwise centred.

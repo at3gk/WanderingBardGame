@@ -21,6 +21,7 @@
  * once with a probe element and hands them over.
  */
 
+import { isWideFrame } from '../core/frameShape';
 import { HUD_TOUCH_TARGET } from '../core/hud';
 
 export { HUD_TOUCH_TARGET };
@@ -60,11 +61,11 @@ export interface HudChrome {
   compact: boolean;
   /** The purse. Top trailing corner, and a touch target because it will be one. */
   coins: HudBox;
-  /** The instrument case. Bottom leading corner. */
+  /** The instrument case. Bottom leading corner, or just above it on a wide screen. */
   instrument: HudBox;
   /** The songbook. Bottom trailing corner, mirroring the case. */
   song: HudBox;
-  /** The sound switch, in the bottom row between the other two. */
+  /** The sound switch: between the other two, or in the left corner on a wide screen. */
   sound: HudBox;
   /** The journal card: what the road just said. Up in the sky — see `hudChrome`. */
   journal: HudBox;
@@ -84,6 +85,8 @@ const GUTTER_TIGHT = 14;
 
 /** Widest the journal card is allowed to get. Past this a line stops scanning. */
 export const JOURNAL_MAX_WIDTH = 520;
+/** Narrowest it may be beside the purse, at the usual type size: four or five words a line. */
+export const JOURNAL_MIN_WIDTH = 220;
 
 /**
  * How tall the card is, by type size rather than by share of the screen.
@@ -182,8 +185,14 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   // took half the row's taps away from the road to say very little.
   const cell = Math.max(0, Math.min(SOUND_SIZE, innerWidth / 3, innerHeight));
   const onRow = (left: number): HudBox => ({ left, top: innerBottom - cell, width: cell, height: cell });
+  // On a wide screen the staff lies along the foot, so the switch gives up the
+  // middle and takes the left corner, with the case on top of it (run 458). That
+  // way round because a new player has no case, and the right thumb is the one
+  // that taps.
+  const wide = isWideFrame(width / Math.max(1, height));
   const instrument = onRow(innerLeft);
-  const sound = onRow(innerLeft + (innerWidth - cell) / 2);
+  if (wide) instrument.top = Math.max(innerTop, instrument.top - cell);
+  const sound = onRow(wide ? innerLeft : innerLeft + (innerWidth - cell) / 2);
   const song = onRow(innerRight - cell);
 
   // The card lives in the sky, and how much sky there is decides which of two
@@ -213,12 +222,16 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   const journalWanted = compact ? JOURNAL_HEIGHT_TIGHT : JOURNAL_HEIGHT_ROOMY;
   const skyBottom = height * JOURNAL_SKY_FRACTION;
   const belowRowTop = coins.top + rowHeight + gutter;
-  const inRow = belowRowTop + journalWanted > skyBottom;
+  // Only where what the purse leaves is wide enough to read across: on the
+  // smallest upright phone it was one word a line (M52, run 483). There the staff
+  // is low, under the bard, so the card may hang a little below the sky band.
+  const besidePurse = Math.max(0, innerWidth - coinsWidth - gutter);
+  const inRow = belowRowTop + journalWanted > skyBottom && (wide || besidePurse >= JOURNAL_MIN_WIDTH * text);
 
   const journalTop = inRow ? innerTop : belowRowTop;
   // Beside the purse, the card's span is what the purse has left over. Under
   // it, the card owns the width and the purse is out of its way vertically.
-  const journalSpan = inRow ? Math.max(0, innerWidth - coinsWidth - gutter) : innerWidth;
+  const journalSpan = inRow ? besidePurse : innerWidth;
   const journalWidth = Math.min(JOURNAL_MAX_WIDTH, journalSpan);
   const journalHeight = Math.max(
     0,
@@ -274,7 +287,10 @@ export interface MenuPageLayout {
  * column instead.
  */
 export function menuPageLayout(chrome: HudChrome, count: number, side: 'left' | 'right'): MenuPageLayout {
-  const { safe, sound, text } = chrome;
+  const { sound, instrument, text } = chrome;
+  // On a wide screen the case stands above the switch, beside the page.
+  const column = instrument.top < sound.top ? instrument.left + instrument.width + MENU_GAP - chrome.safe.left : 0;
+  const safe = { ...chrome.safe, left: chrome.safe.left + column, width: Math.max(0, chrome.safe.width - column) };
   const row = MENU_ROW * text;
   const foot = MENU_FOOT * text;
   const wanted = Math.max(1, Math.floor(Number.isFinite(count) ? count : 0));
@@ -415,6 +431,8 @@ export const PAGE_SIDE_CLEAR = 36;
 export const PAGE_HEAD_CLEAR = 44;
 /** A page laid above the fire needs at least this much room under the journal card, or it stays where it was. */
 const PAGE_MIN_BAND = 120;
+/** On an upright screen, room enough above the fire to go there without trying a column first. */
+const PAGE_GOOD_BAND = 240;
 
 /**
  * Tonight's page, kept off the fire (task 290).
@@ -426,8 +444,10 @@ const PAGE_MIN_BAND = 120;
  * bard project to (the stage knows; this file only takes numbers), and
  * `contentHeight` is the page's height at its usual width.
  *
- * Three answers, in order of preference:
- *  1. Nothing to avoid inside the usual column (desktop, tablet): the usual column.
+ * An upright screen with room above the fire lays the page there (answer 3):
+ * a column would stand under the buttons, tablets included (run 461).
+ * Otherwise three answers, in order of preference:
+ *  1. Nothing to avoid inside the usual column (desktop): the usual column.
  *  2. The column narrowed to end short of the leftmost point, if that still
  *     leaves a page's width (phone landscape).
  *  3. A full-width band laid *above* the fire, its foot clear of the flame
@@ -445,12 +465,14 @@ export function tonightsPageBox(
 ): PagePlacement {
   const { instrument, safe, coins } = chrome;
   const left = Math.max(0, instrument.left - 22);
-  const footY = instrument.top - 10;
+  const usualWidth = Math.min(PAGE_MAX_WIDTH, 0.52 * viewportWidth);
+  // Big type makes the buttons taller, and a sideways phone stands them beside the page's foot.
+  const offer = campOfferBox(chrome);
+  const footY = Math.min(instrument.top - 10, left + usualWidth > offer.left ? offer.top : Infinity);
   // The purse row, not the journal card: the card is down while the page is up.
   const ceiling = coins.top + coins.height;
   // A column that ends short of the purse may stand beside it.
   const top = (width: number) => (left + width <= coins.left ? safe.top : ceiling);
-  const usualWidth = Math.min(PAGE_MAX_WIDTH, 0.52 * viewportWidth);
   const usual: PagePlacement = {
     left,
     width: usualWidth,
@@ -460,6 +482,16 @@ export function tonightsPageBox(
   const points = avoid.filter(
     (p) => Number.isFinite(p.x) && Number.isFinite(p.y) && p.y <= footY,
   );
+  const bandFoot = Math.min(...points.map((p) => p.y)) - PAGE_HEAD_CLEAR;
+  const band: PagePlacement = {
+    left,
+    width: Math.min(PAGE_MAX_WIDTH, safe.left + safe.width - left),
+    bottom: viewportHeight - bandFoot,
+    maxHeight: bandFoot - ceiling,
+  };
+  // Upright, the buttons stand above the bottom row, where a column's foot would be.
+  if (points.length > 0 && !isWideFrame(viewportWidth / Math.max(1, viewportHeight)) && band.maxHeight >= PAGE_GOOD_BAND) return band;
+
   const height = Number.isFinite(contentHeight) && contentHeight > 0 ? contentHeight : 0;
   const topY = footY - height;
   const inTheWay = points.some(
@@ -472,14 +504,7 @@ export function tonightsPageBox(
   const width = Math.min(usual.width, nearest - PAGE_SIDE_CLEAR - left);
   if (width >= PAGE_MIN_WIDTH) return { ...usual, width, maxHeight: footY - top(width) };
 
-  const bandFoot = Math.min(...points.map((p) => p.y)) - PAGE_HEAD_CLEAR;
-  if (bandFoot - ceiling < PAGE_MIN_BAND) return usual;
-  return {
-    left,
-    width: Math.min(PAGE_MAX_WIDTH, safe.left + safe.width - left),
-    bottom: viewportHeight - bandFoot,
-    maxHeight: bandFoot - ceiling,
-  };
+  return band.maxHeight < PAGE_MIN_BAND ? usual : band;
 }
 
 /** Height of the campfire's one button. */
@@ -504,6 +529,11 @@ export interface PracticeLayout {
   /** Room kept above the highest place and below the lowest. */
   staffTop: number;
   staffBottom: number;
+}
+
+/** How wide the still staves are drawn, here and at the fire: a hand's width on a phone, more of a tablet. */
+export function stillStaffWidth(width: number, height: number): number {
+  return Math.min(Math.max(340, Math.min(width, height) * 0.72), width * 0.86);
 }
 
 export const PRACTICE_BUTTON = 48;
@@ -551,7 +581,7 @@ export function practiceLayout(chrome: HudChrome, width: number, height: number,
     back: { left, top: sound.top, width: rowLeft + rowWidth - left, height: PRACTICE_BUTTON },
     tools: row,
     hint: { left: safe.left + PRACTICE_EDGE, top: safe.top + 16, width: safe.width - PRACTICE_EDGE * 2 },
-    staffWidth: Math.min(340, width * 0.86),
+    staffWidth: stillStaffWidth(width, height),
     // Big type sets the hint on two lines.
     staffTop: safe.top + 64 + Math.round((chrome.text - 1) * 60),
     staffBottom: height - row.top + 28,

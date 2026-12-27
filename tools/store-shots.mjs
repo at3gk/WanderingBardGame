@@ -1,113 +1,218 @@
-// The store's pictures, taken from the real game (M19, run 457): every phone shot is
-// the running game at a pinned day, with one line of words laid over the sky.
+// The store pictures: the game itself, posed and played, at the stores' sizes.
 //
-//   npm run build && npx vite preview &   node tools/store-shots.mjs
+// Every screenshot is the real build with nothing painted over it: no captions,
+// no frames. The loop is stopped and the game stepped by hand, with a thumb
+// that plays every note on time, so a slow software-drawn frame can't make a
+// miss and two runs give the same picture.
 //
-// SET=play (default) writes docs/store/pictures/: five upright, three sideways and
-// the feature graphic. SET=iphone and SET=ipad take the upright five at Apple's sizes.
-// ONLY=walk,fire takes some. OUT=<folder> writes elsewhere. DAY=2027-01-04 walks
-// another day's road; DRAFT=1 draws at a third of the size, to look for a better one.
-// Install fonts-noto-core first: without Android's serif the words come out in whatever
-// the machine has. About 90 s for the set, less if ONLY splits it between two runs.
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+// Usage: npm run build && npx vite preview &  node tools/store-shots.mjs
+// SET=play|play-wide|iphone|ipad|feature (default all; run one at a time, about
+// a minute each). ONLY=walk,busk picks scenes. OUT=dir (default docs/store/pictures).
+// DRAFT=1 draws at a third of the size, for looking.
+// Exits 1 if a picture is blank, the wrong size, or a note was missed.
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, BASE_URL } from './browser.mjs';
+import { markSvg } from './mark.mjs';
 
-const SET = process.env.SET ?? 'play';
-const DAY = process.env.DAY;
+const OUT = process.env.OUT ?? 'docs/store/pictures';
 const DRAFT = process.env.DRAFT === '1';
-const OUT = process.env.OUT ?? (SET === 'play' ? 'docs/store/pictures' : `store-${SET}`);
-const only = process.env.ONLY?.split(',');
-mkdirSync(OUT, { recursive: true });
+const ONLY = process.env.ONLY?.split(',');
 
-// CSS size, and how many real pixels each of those is.
-const SIZES = {
-  play: [405, 720, 1080 / 405],
-  iphone: [440, 956, 3], // 1320x2868, the 6.9 inch screen
-  ipad: [1032, 1376, 2], // 2064x2752, the 13 inch screen
+/** [css width, css height, scale]: what the store asks for, at a phone's own size. */
+const SETS = {
+  play: [360, 640, 3], // 1080x1920
+  'play-wide': [960, 540, 2], // 1920x1080
+  iphone: [440, 956, 3], // 1320x2868, the 6.9 inch phone
+  ipad: [1032, 1376, 2], // 2064x2752, the 13 inch tablet
 };
-const WIDE = [960, 540, 2]; // 1920x1080
-const BANNER = [1024, 500, 1];
 
-// Each shot has the day whose road and light suit it. The view goes without words:
-// they would sit on the birds, which are the picture. `hour` is the day's fraction.
-const SHOTS = [
-  { name: '1-walk', day: '2026-12-28', words: 'Tap as each note reaches the line', pose: { s: 90 }, wait: 2500 },
-  { name: '2-busk', day: '2026-12-28', words: 'Play for whoever stops to listen', pose: { stop: 'busk', hour: 0.15 }, wait: 1500 },
-  { name: '3-view', day: '2027-01-08', words: '', pose: { stop: 'vista' }, wait: 0 },
-  { name: '4-fire', day: '2026-12-28', words: '', pose: { camp: true }, wait: 3500 },
-  { name: '5-find', day: '2026-12-28', words: '', pose: { camp: true, line: true }, wait: 1500 },
+/**
+ * In the order a shopper sees them: what you do, who it is for, what comes of
+ * it. `at` runs in the page with the helpers below as `t`.
+ */
+const SCENES = [
+  { name: '1-walk', day: '2026-12-24', wide: true, at: (t) => { t.pose({ s: 196 }); t.play(6); } },
+  { name: '2-busk', day: '2026-12-25', wide: true, at: (t) => { t.pose({ s: t.stop('busk').s, dayFraction: 0.62, phase: 'busking' }); t.play(14); } },
+  { name: '3-view', day: '2026-12-26', wide: true, at: (t) => { t.pose({ s: t.stop('vista').s - 4 }); t.until(() => t.st.viewTune?.played >= t.st.viewTune?.notes.length - 1); t.step(0.6); } },
+  { name: '4-meeting', day: '2026-12-26', at: (t) => { t.meet(); t.step(2.6); } },
+  { name: '5-fire', day: '2026-12-24', at: (t) => { t.dayBehind(); t.pose({ s: t.st.road.lengthM - 3 }); t.until(() => t.st.hud.isPageOpen); t.step(4); } },
+  { name: '6-line', day: '2026-12-24', at: (t) => { t.dayBehind(); t.pose({ s: t.st.road.lengthM - 3 }); t.until(() => t.st.hud.isPageOpen); t.step(4); t.findLine(4); } },
+  { name: '7-letters', day: '2026-12-25', at: (t) => { t.know([8]); t.pose({ s: 522, phase: 'busking' }); t.pose({ phase: 'walking' }); t.play(6); } },
+  { name: '8-songbook', day: '2026-12-26', at: (t) => { t.pose({ s: 70 }); t.play(2); t.st.hud.openBook(); t.step(1); } },
 ];
-const jobs = SHOTS.map((shot) => ({ ...shot, size: SIZES[SET] }));
-if (SET === 'play') {
-  for (const n of [0, 1, 2]) jobs.push({ ...SHOTS[n], name: `wide-${SHOTS[n].name}`, size: WIDE });
-  jobs.push({ name: 'feature', title: 'Wandering Bard', day: '2026-12-28', pose: { s: 90 }, wait: 2500, size: BANNER });
+
+/** Runs in the page before the game does. */
+function before() {
+  // With no sound the tune runs on the game's clock, which can be stepped.
+  delete window.AudioContext;
+  delete window.webkitAudioContext;
+  localStorage.setItem('wb.quality.v1', 'high');
 }
 
+/** Runs in the page: takes the loop away and leaves `window.t`. */
+function helpers() {
+  const { app, stage: st } = window.bard;
+  app.stop();
+  const DT = 1 / 60;
+  // The sparks and the page's guards read the wall clock: it steps too.
+  let now = performance.now();
+  performance.now = () => now;
+  const frame = (dt = DT, draw = false) => { now += dt * 1000; app.frame(dt, draw); };
+  const press = (on) => {
+    const event = new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true });
+    Object.defineProperty(event, 'timeStamp', { value: now });
+    on.dispatchEvent(event);
+  };
+  const t = {
+    st,
+    frame,
+    pose: (o) => window.bard.pose(o),
+    stop: (kind) => st.road.stops.find((s) => s.kind === kind),
+    step: (sec) => { for (let i = 0; i < sec * 60; i++) frame(); },
+    until: (done, sec = 60) => {
+      for (let i = 0; i < sec * 60; i++) { if (done()) return; frame(); }
+      throw new Error('it never happened');
+    },
+    /** Play every note as it reaches the line, and stop just after one. */
+    play: (sec) => {
+      const played = new Set();
+      let since = 0;
+      for (let i = 0; i < (sec + 6) * 60; i++) {
+        frame();
+        since++;
+        const due = st.beats.find((b) => !b.rest && !played.has(b.hitTimeMs) && Math.abs(b.hitTimeMs - st.tuneNowMs()) < 20);
+        if (due) { played.add(due.hitTimeMs); press(app.renderer.domElement); since = 0; }
+        if (i > sec * 60 && played.size && since === 6) break;
+      }
+      window.__missed = st.performance?.misses ?? 0;
+      window.__hits = st.performance?.hits ?? 0;
+    },
+    /** Someone on the road with a gift, as tools/meeting-gift.mjs finds one. */
+    meet: () => {
+      const stop = t.stop('encounter');
+      t.pose({ s: stop.s - 0.5, dayFraction: 0.6 });
+      const was = { ...st.journey, met: [] };
+      for (let seed = 1; seed < 4000; seed++) {
+        st.journey = was;
+        st.currentStop = { ...stop, seed };
+        st.setPhase('encounter');
+        if (st.hud.giftBox && st.shown.length) return;
+        st.setPhase('walking');
+      }
+      throw new Error('nobody had a gift');
+    },
+    /** A third day out, with a day's walk to read back. */
+    dayBehind: () => {
+      const said = [['busk', 'The square filled up. Somebody danced.'], ['memento', 'A cat decides. You come away with a tuft of grey fur.']];
+      st.journey = {
+        ...st.journey, coins: 31, campfires: 2, tunes: ['twinkle', 'mary'],
+        journal: said.map(([kind, line], i) => ({ s: i, dayFraction: 0.4 + i * 0.2, kind, line })),
+      };
+      st.hud.setCoins(31);
+    },
+    /** Places on the staff whose letters have already faded. */
+    know: (steps) => {
+      for (const step of steps) st.scaffold.positions[step] = { strength: 40, peak: 40, band: 0, gained: 0, cap: 12, found: 1 };
+    },
+    findLine: (places) => {
+      press(st.hud.campOffer);
+      t.step(0.5);
+      if (!st.lineScreen) throw new Error('the line did not open');
+      window.__places = places;
+    },
+  };
+  window.t = t;
+}
+
+const jpeg = { type: 'jpeg', quality: 88, timeout: 120000 };
 const browser = await launch();
 let failed = 0;
-for (const job of jobs.filter((j) => !only || only.some((o) => j.name.includes(o)))) {
-  const [width, height, scale] = job.size;
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: DRAFT ? 1 : scale, isMobile: true, hasTouch: true });
-  const page = await context.newPage();
-  page.on('pageerror', (e) => { failed++; console.log('PAGEERROR', e.message); });
-  await page.addInitScript(() => localStorage.setItem('wb.quality.v1', 'high'));
-  await page.clock.setFixedTime(new Date(`${DAY ?? job.day}T15:00:00Z`));
+const fail = (what) => { failed++; console.log(`FAIL ${what}`); };
+
+async function open(day, [width, height, scale]) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: DRAFT ? 1 : scale, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => fail(`page error: ${e.message}`));
+  await page.clock.setFixedTime(new Date(`${day}T15:00:00Z`));
+  await page.addInitScript(before);
   await page.goto(BASE_URL);
-  await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
-  await page.evaluate((pose) => {
-    const st = window.bard.stage;
-    if (pose.camp) {
-      st.journey = { ...st.journey, tunes: ['twinkle', 'mary'], coins: 14, totalCoins: 14 };
-      st.hud.setCoins(14);
-      st.pose({ s: st.road.lengthM - 1 });
-      return;
-    }
-    const stop = st.road.stops.find((x) => x.kind === pose.stop);
-    const s = stop?.s ?? pose.s;
-    const dayFraction = pose.hour ?? s / st.road.lengthM;
-    if (pose.stop === 'busk') st.pose({ s, dayFraction, phase: 'busking' });
-    else st.pose({ s: s - (pose.stop ? 1 : 0), dayFraction });
-  }, job.pose);
-  if (job.pose.stop === 'vista') {
-    await page.waitForFunction(() => (window.bard.stage.viewTune?.played ?? 0) >= 5, null, { timeout: 40000, polling: 50 });
-  }
-  if (job.pose.camp) {
-    await page.waitForFunction(() => window.bard.stage.hud.isPageOpen && !window.bard.stage.hud.isPageArriving, null, { timeout: 60000, polling: 100 });
-  }
-  if (job.pose.line) {
-    const at = await page.evaluate(() => {
-      const b = window.bard.stage.hud.campOffer.getBoundingClientRect();
-      return [b.left + b.width / 2, b.top + b.height / 2];
-    });
-    await page.touchscreen.tap(...at);
-    await page.waitForFunction(() => window.bard.stage.lineScreen, null, { timeout: 10000 });
-  }
-  await page.waitForTimeout(job.wait);
-  await page.evaluate(({ words, title, tall }) => {
-    const st = window.bard.stage;
-    // The game's own line of talk gives its place to ours.
-    st.hud.journalBox.style.visibility = 'hidden';
-    const say = words || title;
-    if (!say) return;
-    if (title) {
-      for (const box of ['root', 'soundBox']) st.hud[box].style.visibility = 'hidden';
-      st.notes.group.visible = false;
-    }
-    const box = document.createElement('div');
-    box.textContent = say;
-    const vw = innerWidth / 100;
-    box.style.cssText = `position:fixed;inset:0 0 auto 0;z-index:99;text-align:center;text-wrap:balance;color:#fbe9c6;
-      font:600 ${title ? 84 : tall ? 7.6 * vw : 3.6 * vw}px/1.15 'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,'Noto Serif',serif;
-      padding:${tall ? 7 * vw : 2.6 * vw}px ${tall ? 8 * vw : 0}px ${tall ? 14 * vw : 7 * vw}px;
-      text-shadow:0 2px 12px #1a1621;background:linear-gradient(#1a1621d0,#1a162190 55%,#1a162100)`;
-    document.body.append(box);
-  }, { words: job.words, title: job.title, tall: height > width });
-  await page.waitForTimeout(400);
-  const file = `${job.name}.jpg`;
-  await page.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 90 });
-  console.log(`${file}  ${Math.round(width * (DRAFT ? 1 : scale))}x${Math.round(height * (DRAFT ? 1 : scale))}`);
-  await context.close();
+  // The road opens plain and dry (run 478): wait for its water and its finish,
+  // or the picture is of the first half second.
+  await page.waitForFunction(() => window.bard?.stage?.world?.puddleFill === 1, null, { timeout: 240000 });
+  await page.evaluate(helpers);
+  return page;
 }
+
+/** Let the page's own fades finish, then draw: a few frames, for the smoothing. */
+async function settle(page) {
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { for (let i = 0; i < 6; i++) window.t.frame(i ? 1 / 240 : 0, true); });
+}
+
+function sizeOf(jpg) {
+  for (let i = 2; i < jpg.length; i += 2 + jpg.readUInt16BE(i + 2)) {
+    const marker = jpg[i + 1];
+    if (marker >= 0xc0 && marker <= 0xc2) return [jpg.readUInt16BE(i + 7), jpg.readUInt16BE(i + 5)];
+  }
+  return [0, 0];
+}
+
+function keep(file, jpg, want) {
+  const got = sizeOf(jpg);
+  // A blank picture packs down to almost nothing.
+  if (jpg.length < want[0] * want[1] * 0.015) fail(`${file} looks blank (${jpg.length} bytes)`);
+  if (got.join() !== want.join()) fail(`${file} is ${got.join('x')}, not ${want.join('x')}`);
+  writeFileSync(`${OUT}/${file}`, jpg);
+  console.log(`ok   ${file} ${got.join('x')} ${Math.round(jpg.length / 1024)} KB`);
+}
+
+for (const [set, size] of Object.entries(SETS)) {
+  if (process.env.SET && process.env.SET !== set) continue;
+  mkdirSync(`${OUT}/${set}`, { recursive: true });
+  for (const scene of SCENES) {
+    if (ONLY && !ONLY.some((o) => scene.name.includes(o))) continue;
+    if (set === 'play-wide' && !scene.wide) continue;
+    const page = await open(scene.day, size);
+    try {
+      await page.evaluate(`(${scene.at})(window.t)`);
+      const places = await page.evaluate(() => window.__places ?? 0);
+      for (let i = 0; i < places; i++) {
+        const y = await page.evaluate((n) => {
+          const { staff, opts, root } = window.bard.stage.lineScreen;
+          const larger = root.getBoundingClientRect().height / root.clientHeight;
+          return (staff.bottomY - (opts.line[n].step + 1) * staff.stepGap) * larger;
+        }, i);
+        await page.touchscreen.tap(size[0] / 2, y);
+        await page.waitForTimeout(150);
+      }
+      await settle(page);
+      const { missed, hits } = await page.evaluate(() => ({ missed: window.__missed ?? 0, hits: window.__hits ?? null }));
+      if (missed || hits === 0) fail(`${scene.name}: ${hits} notes hit, ${missed} missed`);
+      const scale = DRAFT ? 1 : size[2];
+      keep(`${set}/${scene.name}.jpg`, await page.screenshot(jpeg), [size[0] * scale, size[1] * scale]);
+    } catch (error) {
+      fail(`${set}/${scene.name}: ${error.message}`);
+    }
+    await page.context().close();
+  }
+}
+
+// Play's banner: the dusk road with the game's own words and buttons away, the
+// mark and the name in the sky.
+if (!process.env.SET || process.env.SET === 'feature') {
+  mkdirSync(OUT, { recursive: true });
+  const page = await open('2026-12-25', [1024, 500, 1]);
+  await page.evaluate(() => { window.t.pose({ s: 522 }); window.t.play(3); });
+  await settle(page);
+  await page.evaluate((mark) => {
+    for (const el of document.querySelectorAll('#game > *:not(canvas)')) el.style.display = 'none';
+    const name = document.createElement('div');
+    name.style.cssText = 'position:fixed;left:44px;top:34px;display:flex;align-items:center;gap:18px;color:#fff4dd;font:600 62px/1 Georgia,"Liberation Serif",serif;text-shadow:0 2px 14px rgba(43,20,40,.75),0 1px 3px rgba(43,20,40,.6)';
+    name.innerHTML = `<div style="width:120px;height:120px">${mark}</div><span>Wandering Bard</span>`;
+    document.body.append(name);
+  }, markSvg({ sky: false }));
+  keep('feature-graphic.jpg', await page.screenshot({ ...jpeg, quality: 92 }), [1024, 500]);
+}
+
 await browser.close();
 process.exit(failed ? 1 : 0);

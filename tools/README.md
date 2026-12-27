@@ -612,6 +612,8 @@ visit (same context, new page, worker controlling). Prints kB over the
 wire, bundle arrival, boot (main.ts done), first frame and first hit, and
 exits 1 if any first visit is over 5 s. Needs `vite preview` on 4173.
 Headless SwiftShader: load and boot cost only, never frame rate.
+`QUICK=1` plays only the upright phone (15 s), for comparing two builds;
+`BARD_URL` points it at the other one; `TIER=medium` is what most phones get.
 
 The `links` column counts shader programs linked before that first hit, and the
 tool fails over a budget (run 432). `TIER=medium` picks a quality tier.
@@ -672,16 +674,20 @@ previously assumed (see ROADMAP task 184's own done-notes). Prints a
 per-sample table plus a worst-pair-per-viewport summary; a ratio under 1
 means the pair overlaps. Always exits 0 — a measurement tool, not a gate.
 
+## `make-icons.mjs` and `mark.mjs`
+
+Not a browser check: plain Node, run before every build. `mark.mjs` holds the one
+drawing of the mark (the bard's hat with a note for a feather). `make-icons.mjs`
+draws it as the web icons, Play's icon, the iPhone's icon and opening picture, and
+writes the three Android drawables. Those are committed, and `src/storeKit.test.ts`
+fails if they fall out of step. Change the mark only in `mark.mjs`.
+
 ## `store-shots.mjs`
 
-Takes the store's pictures from the running game into `docs/store/pictures/`
-(run 457). See its header for sizes, days and drafts. Look at every one.
-
-## `make-icons.mjs`
-
-Makes every icon (web, Play, iPhone, Android's two layers, the iPhone launch
-mark) from `docs/store/art/icon.svg`. The results are committed, so builds and
-CI never run it. Run it after changing the drawing.
+The store pictures (run 457): the real build, stepped by hand and played by a thumb
+that never misses, at each store's size. `SET=play|play-wide|iphone|ipad|feature`
+draws one set, `ONLY=walk` one scene, `DRAFT=1 OUT=/tmp/x` small ones to look at.
+Exits 1 on a blank picture, a wrong size or a missed note.
 
 ## `heard-clock.mjs`
 
@@ -752,27 +758,42 @@ as usual. Exits 1 on a failure. About 45 s.
 ## `songbook.mjs`
 
 M11's check of the songbook and the instrument case. Every row is 48 px, in 17 px
-type and not cut off; the page stays up, and nothing goes by behind it; a tap on
+type and not cut off, and every tune has its picture; the page stays up, and nothing goes by behind it; a tap on
 the road, the corner and Close each put it away; a tune taken there opens with
-its first note waiting; letting a tune go still asks first. `VIEWPORT=390x844`,
+its first note waiting; letting a tune go still asks first; the privacy words are its last row, scroll, end
+and lead back. `VIEWPORT=390x844`,
 `SHOTS=1` as usual. Exits 1 on a failure. About 40 s.
 
 ## `practice.mjs`
 
-M11's check of the practice staff, on three phone screens. Every button is 48 px,
+M11's check of the practice staff, on three phone screens and two tablets (`ONLY=<name>`). Every button is 48 px,
 17 px type, on top and in the lower half; every place on the staff answers a touch
 across its width; finding notes, By heart, the names, and recording, stopping short,
 naming and saving a tune all work by touch; Back leaves. `SHOTS=1` as usual. Exits 1
-on a failure. About 35 s.
+on a failure. About 60 s.
 
 ## `day-two.mjs`
 
 M15's check of coming back. Seeds real saves (the second day, the tenth, a walk
 left halfway, the festival's day, a family with two bookmarks, a fresh second
-one) and checks that the sign says something true and new, covers neither the
+one) and checks that the sign says something true and new, draws a new tune, covers neither the
 note nor the purse, and that the first tap plays a note and puts it away. Three
 screens, about a minute each: `VIEWPORT=390x844` and `CASES=two,family` narrow
 it, `SHOTS=<dir>` writes pictures. Exits 1 on a failure.
+
+## `week.mjs`
+
+Plays days in a row on one save (run 497): the sign, every stop, the fire, its line and
+page, then the app closed and opened tomorrow. The road between stops is skipped. Prints
+what each day said and gave, and what was said on more than one day; `OUT=<dir>` gets a
+picture of everything. Not pass/fail: read it. 2 to 3 minutes a day, so run it in the background, split:
+`DAYS=3` and `FIRES=3 DAYS=2` (three legs already behind them) side by side, three at most.
+
+## `first-puddles.mjs`
+
+Opens the game on 14 days, three at a time (a minute), and measures each puddle in the
+opening shot. Exits 1 if one lies over his hat twice as wide as it is tall: that reads
+as a saucer in the air (run 482). `FROM=2026-12-26 DAYS=4`, `VIEWPORT`, `SHOTS=<dir>`.
 
 ## `first-words.mjs`
 
@@ -856,12 +877,34 @@ outside 0.08-0.92 of the width. Run 386, before any fix: phone portrait
 leaves every meeting swinging left 0.19 -> 0.00 (0.6 s) before settling
 at ~0.55; tablet portrait dips to 0.21; landscape/desktop hold.
 
+## `first-meeting.mjs`
+
+The first meeting of a new journey at 360x740 (M34, run 465), on `DAYS=8` days
+from today (`FROM=n` starts later). Fails if nobody is stood there, or if they or
+the bard are out of the frame half way through the stop. `SHOTS=dir` keeps a picture
+of each different one. About 6 s a day.
+
 ## `meeting-gift.mjs`
 
 A meeting that gives something, on three phone screens (run 441): a tap still in
 rhythm does not walk past it, the gift's picture is in view under the line, the stop
 is short, a later tap walks on, and tonight's page draws the gift. `SEED=n` starts
 the search elsewhere for another gift; `SHOTS=<dir>` for pictures. About 30 s.
+
+## `far-trees.mjs`
+
+Are far trees darker than the hill behind them? Draws eight places on the road
+as shipped, without haze, and with the sky alone, and fails if over 5 per cent
+of the far things past the horizon are lighter than what they cover. 8 s.
+
+## `who-is-met.mjs`
+
+Everybody the bard can meet, stood in the settled shot (M38, run 467). Fails if
+anybody is out of the frame. `SHOTS=dir` keeps `met-<id>.png`; look at them, as
+only eyes can say a tinker is a tinker. `ONLY=id,id`, `VIEWPORT=844x390`.
+Since run 469 it also reads every face, cheek against eyes, and fails one that cannot
+be made out; `HOURS=0.6,0.95` tries each hour. Since run 494 it says how
+much of an animal stands clear of the ground (1.5 to 1 in light; it does not see hue) and fails under `MIN_CLEAR` (0.05). About 40 s an hour; two at once is fine.
 
 ## `meeting-frame.mjs`
 
@@ -894,17 +937,17 @@ Needs `vite preview` on 4173.
 
 ## `camp-page.mjs`
 
-Tonight's page on five screens, with a full day behind it: opens promptly, fits,
-keeps off the fire, the bard and the purse, ignores a stray early tap, and its
-button is in the thumb's reach and walks on (run 431). Its pictures are in view, and
+Tonight's page on seven screens, with a full day behind it: opens promptly, fits,
+keeps off the fire, the bard, the purse and the buttons, ignores a stray early tap, and its
+button is in the thumb's reach and walks on (run 431). Its pictures, the tunes played among them, are in view, and
 an empty purse is not (run 456). Exits 1 on a failure.
 
 ## `fire-line.mjs`
 
-The fire's one line, played with real touches on three phone screens (run 434):
+The fire's one line, played with real touches on three phone screens and two tablets (run 434):
 both buttons can be pressed, a place is shown first and asked for later, help
 comes back when it should, nothing covers a place, and the page returns saying
-what was found. `ONLY=small|portrait|landscape` runs one, about 30 s.
+what was found. `ONLY=small|portrait|landscape|tablet|tablet-wide` runs one, about 30 s.
 `SHOTS=1` for pictures. Exits 1 on a failure.
 
 ## `camp-arrival.mjs`
@@ -924,21 +967,13 @@ fire -1.67 then in by the next frame. `SHOTS=1` writes
 `arrival-<profile>-<ms>.png`, `DUMP=1` prints the first 30 frames.
 Needs `vite preview` on 4173.
 
-## `note-clear.mjs`
-
-Is a note at the barline ever drawn over the bard? Puts a full-size head on
-each staff step at the barline and measures it, in the live camera, against
-every visible triangle of the bard while he plays. Exits 1 if any head
-overlaps him. For the walk, use `PHASES=walking POSES=60`. Run it after any
-change to the busk camera, the lane or his playing pose (run 420).
-
 ## `note-lead.mjs`
 
 Run 419's check on the core mechanic: how long before its beat can a note be
 seen? Poses busking and walking on phone portrait and landscape, tablet
 portrait and desktop, walks a note's flight through the live camera and
 prints the lead (ms a whole head is in frame before the barline), the screen
-travel, lane length, head size and barline x. Exits 1 under `MIN_LEAD`
+travel, head size and barline x. Exits 1 under `MIN_LEAD`
 (1500 ms; a full flight is 1800). Run it after any change to a camera
 framing. `ONLY=`, `POSES=`, `PHASES=`, `SHOTS=1`; `BARD_URL=` points it at
 another build for a before/after. Needs `vite preview` on 4173.
@@ -949,7 +984,7 @@ Run 439's check of the mix. Renders the game's own voices, band, outdoors and
 output stage offline and measures loudness (LUFS) flat and through a phone-like
 speaker (12 dB an octave lost below 1 kHz), for each instrument, walking and
 busking, plus one note at a time up the staff. Exits 1 if the player's tune is not
-over the band, if the outdoors intrudes, if anything clips, or if low notes get
+over the band and the busk's crowd (run 471), if anybody in that crowd cannot be heard, if the outdoors intrudes, if anything clips, or if low notes get
 lost. Starts its own dev server; no build. About 25 s. `ONLY=lute`; `WAV=1`
 writes both versions to listen to. It is a typical speaker, not any one phone.
 
@@ -959,6 +994,29 @@ Run 436's check of how a busk ends: the staff clears, the listeners stay and
 cheer, a few words are up and then gone before a note moves, an early tap is
 ignored, a later one walks on, and the busk is saved as done. About 12 s a
 screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures.
+
+## `busk-ahead.mjs`
+
+Is the first listener in sight 100, 50 and 20 m before a busk, still there when the bard arrives, and does the
+crowd stay when he leaves (M36, run 468)? `DAYS=2`, `FROM=n`, `SHOTS=dir`. About 40 s.
+
+## `band-bars.mjs`
+
+Does the backing come in on the tune's own bars? A tune in four, one in three
+with a pickup, and a busk. `OLD=1` puts the old arithmetic back and must fail.
+About 10 s.
+
+## `busk-gathers.mjs`
+
+Plays a share of a busk's notes (`SHARE`, default 0.35, a beginner) and checks that one person is
+there at the start, more come, nobody leaves, and all are in place for the clapping. Also (run 471)
+that each is heard on the beat and seen on it, and not before the first note. About 45 s.
+
+## `busk-faces.mjs`
+
+Can every face in a busk's crowd be seen (M40, run 470)? Stands all four listeners in every order on
+the slot table and casts rays from the camera to each face, on six screens. Reads
+the slots from the source, so a new table needs no build. About 40 s; `ONLY=360x740`, `SHOTS=dir`.
 
 ## `busk-frame.mjs`
 
@@ -984,6 +1042,19 @@ app is killed. `node tools/android-smoke.mjs <apk>` with `adb` on the path
 (Node 22 or later); it also works on a phone on USB. Prints its screenshot to
 the log. `COLD_STARTS=6` repeats the first launch on a wiped app; a lost
 connection reports whether the app died and what the phone logged. Says nothing about speed, heat, sound or feel.
+Since run 462 it also plays the release build: a file with "release" in its name is checked
+as closed to debuggers. That works on an emulator only.
+
+## `upload-key.sh`
+
+Makes the human's key for Google Play uploads. Steps: `docs/store/release.md`.
+
+## `ios-archive.sh`, `ios-send.sh`
+
+Run 463, on a Mac only. The first builds the unsigned archive a shop upload starts from and
+fails if anything in it is wrong (app id, build number, iOS SDK, icon, game, the tests' way
+in); `ios.yml` runs it on every pull request. The second signs that and uploads it, and is
+run only by `ios-release.yml`, which only the human starts. Steps: `docs/store/release.md`.
 
 ## The iPhone app
 
@@ -1011,7 +1082,7 @@ pictures. About 45 s. A walking bard resets the hour, so it stands him still.
 Can the staff be read at every hour? (run 444) Contrast of coming notes against their
 paper, letters against their heads and lines against the paper, off the real frame, at
 six hours and three places. Fails under 3, 4.5 and 3 to 1. `VIEWPORT`, `HOURS`, `POSES`,
-`SHOTS=1`. About 60 s. Upright screens only.
+`SHOTS=1`. About 60 s. Any screen since run 458: `VIEWPORT=844x390` is a phone on its side.
 
 ## `big-text.mjs`
 
@@ -1027,6 +1098,12 @@ view on four days across three screens, half only watching and half tapping: eve
 note must sound with a bird, inside the frame, and the walk go on by itself.
 `NIGHT=1`, `DAYLIST=`, `VIEWPORT=`, `OUT=dir`. About 50 s.
 
+## `staff-return.mjs`
+
+Can the bard be seen, and the first note read, as the staff comes back after a
+meeting, a view and a busk (run 466)? Three screens, about 45 s. `VIEWPORT=`
+narrows it, `LOG=1` prints samples, `SHOTS=<dir>` writes pictures.
+
 ## `walk-plays.mjs`
 
 Is the bard seen playing while the player plays? (run 454) Taps the first tune in time,
@@ -1039,6 +1116,19 @@ Does the road answer a line played, where the player can see it? (run 448) Plays
 first line on three days and screens: birds must go up within 25 s, stay in the frame
 and clear of the staff, and call. `FLIGHT=2` is the biggest flight, `FROM=300` starts
 along the road, `NIGHT=1`, `DAYLIST=`, `VIEWPORT=`, `OUT=dir`. About 60 s.
+
+## `touch-ring.mjs`
+
+Is every touch on the road felt? (M43, run 475) Real touches on a phone, a tablet and a phone
+with less motion: each must raise one ring at the finger, note or no note, and a corner mark
+none. `SHOTS=dir`. About 45 s.
+
+## `drumming.mjs`
+
+Does a child who never stops tapping still see who they met, and the fire? (M45, run 476)
+A drummed meeting must last its length and end by itself; a reader's tap, or second try,
+must walk on; drumming on the walk-on button must leave tonight's page up 3 s, and not for
+ever. `GAP=ms`, `VIEWPORT`, `SHOTS=dir`. About 30 s.
 
 ## `who-learns.mjs`
 
@@ -1053,3 +1143,9 @@ Can a walk be saved and brought back, and a postcard sent? (run 449) Plays the b
 which downloads, then the app, with a stand-in for the shell's `BardFiles`. Reads the
 page for 5.5 s before each file picker, because that is what broke it. `VIEWPORT`,
 `SHOTS=1`. About 70 s. `android-smoke.mjs` does the same through Android's own screens.
+
+## `opening-frame.mjs`
+
+Does a leg's first picture show whole trees? (run 491) Opens `DAYS` days (12) from `FROM`
+and fails if a crown runs off the top of the frame, which reads as a rock in the sky.
+`VIEWPORT`, `SHOTS=dir`. About 40 s; look at the pictures too.

@@ -1,0 +1,234 @@
+/**
+ * How each person met on the road is dressed, and the one thing they carry that
+ * says who they are at 150 px tall (M38, run 467). Who is met when is
+ * `core/meetingCast.ts`; the figures themselves are `Traveller.ts`.
+ *
+ * One mark each, large, and beside or in front of them: they face the bard, so
+ * a thing on their back is never seen. Nothing here adds a shader program.
+ */
+
+import { BufferAttribute, BufferGeometry, Group } from 'three';
+import type { PainterlyGlobals } from '../painterly';
+import { WASHING_SPAN_M, type CastPart } from '../../core/meetingCast';
+import { boxPart } from './Bard';
+import { Traveller, wheelGeometry, type PropKit, type TravellerKind, type TravellerLook } from './Traveller';
+
+const COPPER = 0xc98450;
+const TIN = 0x9aa0a4;
+const FLAME = 0xffc46a;
+
+/** Pans on a rail over the barrow, each swinging a little out of step. */
+function hangingPans({ body, solid, add }: PropKit): (t: number) => void {
+  const rack = new Group();
+  // Across the barrow, not along it: he faces the bard, so a rail running away
+  // from the camera hides every pan behind the first.
+  rack.position.set(0.5, 0, -0.1);
+  body.add(rack);
+  const wood = solid(0x54483a, 'wood');
+  for (const x of [-0.29, 0.29]) add(rack, boxPart(0.04, 0.82, 0.04, 1), wood, x, 0.5, 0);
+  add(rack, boxPart(0.7, 0.04, 0.04, 1), wood, 0, 1.3, 0);
+  const copper = solid(COPPER, 'leather');
+  const tin = solid(TIN, 'leather');
+  const handle = boxPart(0.026, 0.12, 0.02, 1);
+  const pans = [
+    { x: -0.18, r: 0.1, of: copper },
+    { x: 0.01, r: 0.07, of: tin },
+    { x: 0.18, r: 0.085, of: copper },
+  ].map(({ x, r, of }) => {
+    const pan = new Group();
+    pan.position.set(x, 1.3, 0.05);
+    rack.add(pan);
+    add(pan, handle, of, 0, -0.12, 0);
+    add(pan, wheelGeometry(r, 0.035), of, 0, -0.11 - r, 0);
+    return pan;
+  });
+  return (t) => pans.forEach((pan, i) => (pan.rotation.z = Math.sin(t * 3.1 + i * 1.9) * 0.14));
+}
+
+/** A long pole in the right hand with a lit lamp at the top of it. */
+function lampPole({ body, solid, add }: PropKit): void {
+  add(body, boxPart(0.036, 1.62, 0.036, 0.9), solid(0x4a4036, 'wood'), 0.36, 0, 0.2);
+  const iron = solid(0x3a3a3c, 'iron');
+  add(body, boxPart(0.15, 0.03, 0.15, 1), iron, 0.36, 1.6, 0.2);
+  add(body, boxPart(0.11, 0.17, 0.11, 1.15), solid(FLAME, 'glass', 0.9), 0.36, 1.63, 0.2);
+  add(body, boxPart(0.18, 0.08, 0.18, 0.25), iron, 0.36, 1.8, 0.2);
+}
+
+/** An apron, and a tray of what will not keep until morning. */
+function breadTray({ body, solid, add }: PropKit): void {
+  add(body, boxPart(0.25, 0.5, 0.03, 0.8), solid(0xb9ae9a), 0, 0.26, 0.105);
+  add(body, boxPart(0.52, 0.035, 0.28, 1.06), solid(0x6a5238, 'wood'), 0, 0.6, 0.3);
+  const crust = solid(0xb07c42, 'leather');
+  const loaf = boxPart(0.14, 0.09, 0.2, 0.62);
+  for (const x of [-0.165, 0, 0.165]) add(body, loaf, crust, x, 0.634, 0.3);
+}
+
+/** A fiddle lying across the lap, its neck out to one side. */
+function fiddleInLap({ body, solid, add }: PropKit): void {
+  const fiddle = new Group();
+  fiddle.position.set(-0.02, 0.37, 0.27);
+  fiddle.rotation.set(-0.5, 0, -1.25);
+  body.add(fiddle);
+  const varnish = solid(0x9a5a2c, 'varnish');
+  add(fiddle, boxPart(0.19, 0.15, 0.05, 0.72, 1), varnish, 0, -0.14, 0);
+  add(fiddle, boxPart(0.13, 0.13, 0.05, 1.1, 1), varnish, 0, 0.01, 0);
+  add(fiddle, boxPart(0.035, 0.24, 0.035, 0.8), solid(0x33271d, 'wood'), 0, 0.14, 0.005);
+}
+
+/** A rowing boat turned over on the bank, keel up, as long as `length`. */
+export function upturnedHull(length: number, width: number, height: number): BufferGeometry {
+  // Half widths and heights from stem to stern: sharp at one end, blunt at the other.
+  const at = [0, 0.16, 0.42, 0.74, 1];
+  const wide = [0.04, 0.62, 1, 0.94, 0.66];
+  const tall = [0.7, 0.92, 1, 0.98, 0.88];
+  const ring = at.map((a, i) => {
+    const x = (a - 0.5) * length;
+    const w = (width / 2) * wide[i];
+    const h = height * tall[i];
+    return [
+      [x, 0, w],
+      [x, h * 0.62, w * 0.78],
+      [x, h, 0],
+      [x, h * 0.62, -w * 0.78],
+      [x, 0, -w],
+    ];
+  });
+  const verts: number[] = [];
+  const tri = (a: number[], b: number[], c: number[]) => verts.push(...a, ...b, ...c);
+  for (let i = 0; i < ring.length - 1; i++) {
+    for (let k = 0; k < 4; k++) {
+      const [a, b, c, d] = [ring[i][k], ring[i + 1][k], ring[i + 1][k + 1], ring[i][k + 1]];
+      tri(a, b, c);
+      tri(a, c, d);
+    }
+  }
+  const [bow, stern] = [ring[0], ring[ring.length - 1]];
+  for (let k = 1; k < 4; k++) {
+    tri(bow[0], bow[k], bow[k + 1]);
+    tri(stern[0], stern[k + 1], stern[k]);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(verts), 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** He sits against his boat, with an oar stood beside him. */
+function boatAndOar({ body, solid, add }: PropKit): void {
+  add(body, upturnedHull(1.7, 0.62, 0.36), solid(0x70614a, 'wood'), 0.1, 0, -0.26);
+  const oar = solid(0x8d7a5c, 'wood');
+  add(body, boxPart(0.04, 1, 0.04, 0.9), oar, 0.36, 0, 0.12);
+  add(body, boxPart(0.12, 0.34, 0.03, 0.8, 1), oar, 0.36, 0.96, 0.12);
+}
+
+/** The wet sheet between the two of them, held by the first and sagging. */
+function wetSheet({ body, solid, add }: PropKit): void {
+  const linen = solid(0xb4b3a8);
+  const half = WASHING_SPAN_M / 2;
+  for (const side of [-1, 1]) {
+    // Two halves that meet low in the middle: a sheet with weight in it.
+    const cloth = add(body, boxPart(half * 0.82, 0.32, 0.05, 1.04, 1), linen, half + side * half * 0.38, 0.33, 0.27);
+    cloth.rotation.z = side * 0.17;
+  }
+}
+
+/** A tin whistle at his mouth. */
+function whistle({ head, solid, add }: PropKit): void {
+  const pipe = add(head, boxPart(0.032, 0.36, 0.032, 0.9), solid(0xd8c99a, 'varnish'), 0, 0.06, 0.1);
+  pipe.rotation.x = Math.PI / 2 + 0.55;
+}
+
+/** A pilgrim's own staff, stood in the right hand. */
+function pilgrimStaff({ body, solid, add }: PropKit): void {
+  add(body, boxPart(0.038, 1.24, 0.038, 0.86), solid(0x5b4a37, 'wood'), 0.29, 0, 0.16);
+}
+
+/** A lantern held out, and the bag with the letters in it. */
+function lanternAndPost({ body, solid, add }: PropKit): void {
+  const leather = solid(0x6b4a30, 'leather');
+  add(body, boxPart(0.27, 0.2, 0.12, 1.05), leather, -0.19, 0.34, 0.06);
+  add(body, boxPart(0.28, 0.09, 0.13, 1), solid(0x54391f, 'leather'), -0.19, 0.46, 0.063);
+  const strap = add(body, boxPart(0.045, 0.52, 0.02, 1), leather, 0.12, 0.84, 0.115);
+  strap.rotation.z = Math.PI - 0.62;
+  // Two letters standing out of the top: what makes a bag the post.
+  const paper = solid(0xcfc6b0);
+  add(body, boxPart(0.13, 0.12, 0.015, 1), paper, -0.23, 0.5, 0.05).rotation.z = 0.14;
+  add(body, boxPart(0.12, 0.1, 0.015, 1), paper, -0.13, 0.51, 0.07).rotation.z = -0.1;
+  const iron = solid(0x3a3a3c, 'iron');
+  add(body, boxPart(0.13, 0.03, 0.13, 1), iron, 0.31, 0.32, 0.26);
+  add(body, boxPart(0.1, 0.14, 0.1, 1), solid(FLAME, 'glass', 0.9), 0.31, 0.35, 0.26);
+  add(body, boxPart(0.14, 0.07, 0.14, 0.3), iron, 0.31, 0.49, 0.26);
+}
+
+const HAND_ON_STAFF = [0.29, 0.66, 0.17] as const;
+
+export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; readonly look: TravellerLook }>> = {
+  tinker: { kind: 'pedlar', look: { props: hangingPans, rightHand: [0.34, 0.5, 0.2] } },
+  lamplighter: {
+    kind: 'walker',
+    look: {
+      load: 'none', skirt: true, head: 'scarf', props: lampPole, rightHand: [0.36, 0.72, 0.2],
+      palette: { cloth: 0x77705f, under: 0x4d5260, crown: 0x8a6a4c },
+    },
+  },
+  baker: {
+    kind: 'walker',
+    look: {
+      load: 'none', head: 'cap', props: breadTray, leftHand: [-0.24, 0.6, 0.26], rightHand: [0.24, 0.6, 0.26],
+      palette: { cloth: 0x857868, under: 0x5c5348, crown: 0xada28e },
+    },
+  },
+  bigChild: { kind: 'child', look: { load: 'none', skirt: true, palette: { cloth: 0x8a8b9a, under: 0x767787 } } },
+  smallChild: {
+    kind: 'child',
+    look: { load: 'none', skirt: true, head: 'cap', rightHand: [0.25, 0.2, 0.06], palette: { cloth: 0x94866f, under: 0x7d7160 } },
+  },
+  burner: { kind: 'walker', look: { load: 'staff', beard: 0x3c342d, palette: { cloth: 0x5d5750, under: 0x3f3a36, crown: 0x3f3831, skin: 0xb08a6a } } },
+  fiddler: { kind: 'elder', look: { head: 'hat', beard: 0x9b958a, load: 'none', props: fiddleInLap, palette: { cloth: 0x66604f, crown: 0x54493a } } },
+  ferryman: { kind: 'elder', look: { head: 'hat', beard: 0x5a4a3a, load: 'none', props: boatAndOar, palette: { cloth: 0x4f6272, crown: 0x6b5d45 } } },
+  washer: {
+    kind: 'walker',
+    look: {
+      load: 'none', skirt: true, head: 'scarf', props: wetSheet, leftHand: [0.2, 0.62, 0.27], rightHand: [0.14, 0.62, 0.27],
+      palette: { cloth: 0x7d6f78, under: 0x55505c, crown: 0x4f6080 },
+    },
+  },
+  otherWasher: {
+    kind: 'walker',
+    look: {
+      load: 'none', skirt: true, head: 'scarf', leftHand: [-0.14, 0.62, 0.27], rightHand: [-0.2, 0.62, 0.27],
+      palette: { cloth: 0x6c7c74, under: 0x4c5650, crown: 0x5e4a62 },
+    },
+  },
+  bargeman: {
+    kind: 'walker',
+    look: { load: 'none', props: whistle, leftHand: [-0.03, 0.84, 0.27], rightHand: [0.03, 0.79, 0.33], palette: { cloth: 0x4f6272, under: 0x46423e, crown: 0x5a4d3c } },
+  },
+  // Pale robes, three colours: the first ones were brown, and with the sun
+  // behind them three people in black.
+  pilgrim: {
+    kind: 'walker',
+    look: { load: 'none', skirt: true, props: pilgrimStaff, rightHand: HAND_ON_STAFF, palette: { cloth: 0xb0905e, under: 0x957850, crown: 0x7a6042 } },
+  },
+  pilgrimWoman: {
+    kind: 'walker',
+    look: { load: 'none', skirt: true, head: 'scarf', props: pilgrimStaff, rightHand: HAND_ON_STAFF, palette: { cloth: 0x9aa88c, under: 0x7f8e74, crown: 0xb8a684 } },
+  },
+  oldPilgrim: {
+    kind: 'walker',
+    look: { load: 'none', skirt: true, beard: 0x9b958a, props: pilgrimStaff, rightHand: HAND_ON_STAFF, palette: { cloth: 0x9a8a9c, under: 0x7f7184, crown: 0x6a5c66 } },
+  },
+  post: {
+    kind: 'walker',
+    look: { load: 'none', props: lanternAndPost, rightHand: [0.31, 0.56, 0.26], palette: { cloth: 0x4d5a78, under: 0x3d414f, crown: 0x3a4258 } },
+  },
+  // Hooded, on her stone, with her staff: the elder as she always was.
+  teacher: { kind: 'elder', look: {} },
+};
+
+export function buildPart(globals: PainterlyGlobals, part: CastPart, seed: number): Traveller {
+  const { kind, look } = LOOKS[part];
+  const person = new Traveller(globals, kind, seed, look);
+  person.group.name = `met-${part}`;
+  return person;
+}

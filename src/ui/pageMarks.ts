@@ -6,7 +6,7 @@
  */
 
 import type { Country } from '../core/roadSign';
-import { inked, type Stroke } from './giftMark';
+import { INK_EDGE, inked, type Stroke } from './giftMark';
 
 const NONE = 'none';
 const GRASS = '#6f8a4e';
@@ -99,8 +99,9 @@ export function landMarks(country: readonly Country[], height: string): HTMLElem
   return row;
 }
 
-export function instrumentMark(id: string, size: string): SVGSVGElement {
-  return inked(INSTRUMENT_PICTURES[id] ?? LUTE, size);
+/** Edged for the night at the fire, or `onPaper` for the case's pale page. */
+export function instrumentMark(id: string, size: string, onPaper = false): SVGSVGElement {
+  return inked(INSTRUMENT_PICTURES[id] ?? LUTE, size, size, undefined, onPaper ? INK_EDGE : undefined);
 }
 
 export function postcardMark(size: string): SVGSVGElement {

@@ -26,17 +26,14 @@
  * **negative**. So:
  *
  * - a listener at a **positive** bearing (the camera's own side) projects to
- *   the **left** of the frame, which is where the staff ribbon lives, and
+ *   the **left** of the frame, and
  * - a listener at a **negative** bearing projects to the **right**, into the
  *   half of the frame that has nothing in it.
  *
  * That is the whole of what was wrong before. The old slot list ran
  * `[-0.62, 0.72, -1.15, 1.25]` with the comment "left of the road first: that
  * is the side of the frame the camera's own offset leaves empty" — the
- * reasoning was right and the sign was not. Measured through the live camera
- * at 1600x900, the busking staff ribbon occupies x 0.128..0.406 and y
- * 0.341..0.691 of the frame, and the two positive slots put listeners at
- * x 0.16 and x 0.10 — inside it, with staff lines drawn across their faces.
+ * reasoning was right and the sign was not.
  *
  * The second failure is quieter and cost a whole listener: the bard himself
  * sits at x 0.60, and the projection is compressed enough that **every**
@@ -50,8 +47,6 @@
  * measured projection rather than by feel, so that every slot is
  *
  * - inside the frame with a margin,
- * - clear of the staff ribbon's screen share (the worst corner of the worst
- *   slot lands at x 0.47 and the ribbon ends at 0.406),
  * - clear of the bard's own column (x 0.57..0.64), and
  * - at a *different distance* from its neighbours, so the group has depth
  *   instead of being a chorus line.
@@ -72,9 +67,9 @@ export interface StagedSpot {
 /**
  * Where the busk's listeners stand, in the order the crowd model counts.
  *
- * Index 0 is the first to have stopped and the last who would ever leave, so
- * it gets the plainest spot; the last entry is the first to drift away, so it
- * gets the one the frame can most afford to lose. A two-person crowd is
+ * Index 0 has stopped before a note is played, so it gets the plainest spot;
+ * the last entry is the last to come over, so it gets the one the frame can
+ * most afford to wait for. A two-person crowd is
  * therefore one either side of the bard (on a wide screen; a tall one uses
  * `BUSK_LISTENER_SLOTS_TALL` below), and each further listener widens the
  * arc rather than rearranging it.
@@ -82,51 +77,46 @@ export interface StagedSpot {
  * The screen positions in the table are the figure's feet, measured through
  * the live busking camera at 1600x900 with the rig posed and settled and the
  * jitter below applied — the numbers a shipped frame actually produced, not
- * the ones the centres would produce. The bard's own feet land at x 0.60 and
- * the staff ribbon ends at 0.406, which are the two things every row has to
- * clear.
+ * the ones the centres would produce. The bard's own feet land at x 0.60, which
+ * every row has to clear. The staff lies along the foot, under all of them.
  *
  * | # | bearing | radius | feet x | feet y | reads as                    |
  * | - | ------- | ------ | ------ | ------ | --------------------------- |
  * | 0 |  -0.95  |  3.40  |  0.70  |  0.64  | nearest, right of the bard  |
  * | 1 |  -0.20  |  3.30  |  0.48  |  0.62  | in front of him, frame left |
  * | 2 |  -1.35  |  2.90  |  0.82  |  0.70  | downstage, largest in frame |
- * | 3 |  -1.05  |  4.60  |  0.77  |  0.60  | a second rank, further off  |
+ * | 3 |   0.25  |  3.70  |  0.34  |  0.59  | far left, a step further off |
  *
- * Slot 3 sits between 0 and 2 horizontally on purpose. It is a metre and a
- * half further back, so it reads as somebody standing *behind* the front two
- * rather than beside them — which is what turns four figures into a small
- * crowd instead of four figures.
+ * Slot 3 stood between 0 and 2, a metre and a half behind them, until run 470:
+ * in some orders its face was behind their packs and staffs. It balances the
+ * other side of the bard now. `tools/busk-faces.mjs` counts hidden faces.
  */
 export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
   { bearing: -0.95, radius: 3.4 },
   { bearing: -0.2, radius: 3.3 },
   { bearing: -1.35, radius: 2.9 },
-  { bearing: -1.05, radius: 4.6 },
+  { bearing: 0.25, radius: 3.7 },
 ];
 
 /**
  * The same four listeners on a screen held upright (tasks 337 and 336).
  *
- * On a tall screen the staff ribbon fills the frame left of the bard at chest
- * height, and no distance lifts a listener out of that band. The only open
- * ground is his right, so the whole crowd stands there. "One either side" is
- * the wide frame's rule; the portrait frame's left half belongs to the notes
- * the player is reading.
+ * Two each side of the bard, and a different distance off. Until run 470 all
+ * four stood to his right, in a third of the frame, with the left half empty,
+ * and one face in eight was behind somebody's hat, cart or staff. Now none is, in
+ * any order of who stands where (`tools/busk-faces.mjs`).
  *
- * The portrait busk camera looks up the lane from most of the way behind him
- * (`CameraRig`, `busking.tall`), so these stand ahead of him rather than out
- * to his side, which also turns their faces to the player. The first two are
- * side by side in front; the later two are a second and third rank, seen
- * between and over them. Live x on 390x844: 0.70, 0.91, 0.84, 0.79 (bard
- * 0.53). `buskFrame.test.ts` sweeps both tall viewports, eight road headings
- * and every jitter corner.
+ * All are ahead of him, so their faces are turned to the player. Slots 1
+ * and 3 are close to the middle of the road: `stepAside` clears them. Slot 1 is
+ * the nearer of the two because the pedlar's cart, in slot 3, hid a child there.
+ * `buskFrame.test.ts` sweeps both tall viewports, eight road headings and every
+ * jitter corner. Slot 0 stands wide enough that a tablet's bard doesn't hide the elder (run 495).
  */
 export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
-  { bearing: -0.54, radius: 2.5 },
-  { bearing: -0.81, radius: 2.5 },
-  { bearing: -0.56, radius: 4.1 },
-  { bearing: -0.48, radius: 5.4 },
+  { bearing: -0.55, radius: 2.5 },
+  { bearing: 0.04, radius: 2.6 },
+  { bearing: -0.67, radius: 3.6 },
+  { bearing: 0.28, radius: 2.9 },
 ];
 
 /**
@@ -134,7 +124,7 @@ export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
  * wider, 1 on a phone held upright), which table the busk stands its crowd
  * on. Chosen once, when the crowd gathers; a phone turned mid-busk keeps the
  * crowd where it stood. The threshold sits between a 4:3 tablet held sideways
- * (0.36, where the wide frame still has room left of the ribbon) and one held
+ * (0.36, where the wide frame still has room left of the bard) and one held
  * upright (0.88). Both tables are the same length, so a crowd's size never
  * depends on the device.
  */
@@ -151,16 +141,14 @@ export function buskListenerSlots(tallness: number): readonly StagedSpot[] {
  * radius drawn independently over a 1.8 m range, which meant a slot's screen
  * position varied by more than the gap between two slots — an arrangement
  * that is only true on average is not an arrangement. At these amounts the
- * worst corner of every slot is still clear of the ribbon, of the bard's
+ * worst corner of every slot is still clear of the bard's
  * column and of the frame edge; see `roadStaging.test.ts`, which sweeps them.
  */
 export const BUSK_SLOT_JITTER = { bearing: 0.07, radius: 0.25 } as const;
 
 /**
- * Half that on a tall screen, where the crowd shares the third of the frame
- * right of the bard and the full wander stands one listener in another. The
- * other way to part them is to turn the camera further into the crowd, which
- * costs the notes a quarter or more of their travel on screen (run 419).
+ * Half that on a tall screen, where two people share the third of the frame
+ * either side of the bard and the full wander stands one in another.
  */
 export const BUSK_SLOT_JITTER_TALL = { bearing: 0.035, radius: 0.125 } as const;
 export function buskSlotJitter(tallness: number): { bearing: number; radius: number } {
@@ -252,14 +240,35 @@ export function nextDogTrailRadius(
 }
 
 /**
+ * How far off an animal stands on this screen, given the distance it keeps on a
+ * wide one. On a phone held upright it comes about a third nearer (run 465): a
+ * fox six metres off was 45 px tall there, and the camera's turn did not reach
+ * it until 2 s into a 5 s stop. Never nearer than a person stands.
+ */
+export function animalRadius(wideRadius: number, tallness: number): number {
+  return Math.max(MEETING_RADIUS[0], wideRadius * (1 - 0.35 * tallness));
+}
+
+/**
+ * Where a company of `count` stands, given the bearing drawn for one. Two or
+ * three abreast are up to 1.4 m wide and reach away from the bard, so at the far
+ * end of the band the last of them left a phone's frame (run 467): they keep to
+ * the near end.
+ */
+export function companyBearing(bearing: number, count: number): number {
+  return count > 1 ? Math.max(bearing, MEETING_BEARING[1] - 0.1) : bearing;
+}
+
+/**
  * How far one step of the sight-line search moves a met creature (task 302).
  *
  * Run 383's occlusion measure found 5 of 38 meetings hidden — a deer behind
  * a broadleaf tree, an owl behind the wayside cairn, a cat in a grass tuft:
  * in the frame, and not seen. The placement now tries a short list of spots
  * near the one it drew and stands the creature at the first the camera can
- * see. A bearing step turns it toward the road ahead (toward bearing 0, the
- * side of the frame the encounter camera already looks into); a radius step
+ * see. A bearing step turns it toward the far half of `MEETING_BEARING`, so it
+ * stays where every screen's frame was tested: until run 465 it always turned
+ * toward the road, which on a phone held upright is behind the bard. A radius step
  * brings it closer, which shortens the sight line past whatever stood in it.
  */
 export const SIGHT_STEP = { bearing: 0.15, radius: 0.9 } as const;
@@ -269,15 +278,16 @@ export const SIGHT_MIN_RADIUS = 2.6;
 /**
  * The spots to try, in order: the drawn spot first, so a clear meeting is
  * exactly the meeting it always was, then a bearing step and a pull-in, each
- * alone and together, then a second bearing step. Never past the road's
- * centre line (bearing keeps its sign) and never inside `SIGHT_MIN_RADIUS`.
+ * alone and together, then a second bearing step. Never out of the band
+ * and never inside `SIGHT_MIN_RADIUS`.
  */
 export function sightCandidates(spot: StagedSpot): StagedSpot[] {
-  const toward = spot.bearing < 0 ? 1 : -1;
-  const turn = (k: number): number => {
-    const b = spot.bearing + toward * SIGHT_STEP.bearing * k;
-    return Math.sign(b) === Math.sign(spot.bearing) ? b : spot.bearing;
-  };
+  const side = spot.bearing < 0 ? -1 : 1;
+  const [far, close] = [-MEETING_BEARING[0], -MEETING_BEARING[1]];
+  const off = Math.abs(spot.bearing);
+  const outward = off < (far + close) / 2 ? 1 : -1;
+  const turn = (k: number): number =>
+    side * Math.max(close, Math.min(far, off + outward * SIGHT_STEP.bearing * k));
   const near = Math.max(SIGHT_MIN_RADIUS, Math.min(spot.radius, spot.radius - SIGHT_STEP.radius));
   const out: StagedSpot[] = [];
   const add = (bearing: number, radius: number): void => {
@@ -313,4 +323,50 @@ export function clearestSpot(
     }
   }
   return best;
+}
+
+/**
+ * The person already waiting at a busk is stood there from this far off, so that
+ * they walk into view with the road and are never seen to appear (M36, run 468).
+ */
+export const WAITING_SEEN_M = 130;
+
+/** They call him over between these distances, in metres still to walk. */
+const HAIL_FROM_M = 64;
+const HAIL_TO_M = 9;
+/** One wave, and then one rest as long: about two and a half seconds each. */
+const HAIL_BOUT_M = 5.5;
+
+/** How high the waiting person's hands are, with `toGo` metres left to walk. */
+export function hailing(toGo: number): number {
+  if (toGo > HAIL_FROM_M || toGo < HAIL_TO_M) return 0;
+  return Math.floor((HAIL_FROM_M - toGo) / HAIL_BOUT_M) % 2 === 0 ? 1 : 0;
+}
+
+/**
+ * How much bigger than life they are drawn with `toGo` metres left. A person
+ * 45 m off is 30 px tall on a phone, and a wave at that size is nothing. Life
+ * size well before he is near enough to compare them with himself.
+ */
+export function farFigureScale(toGo: number): number {
+  const t = Math.max(0, Math.min(1, (toGo - 10) / 35));
+  return 1 + 0.6 * t * t * (3 - 2 * t);
+}
+
+/** How long a crowd goes on waving after the bard sets off. */
+export const FAREWELL_SEC = 4;
+/** They are taken off the road once he is this far past, behind the camera. */
+export const FAREWELL_GONE_M = 7;
+/** Nobody stands nearer to the middle of the road than this while he walks by. */
+const WALK_PAST_M = 1.25;
+const STEP_ASIDE_MPS = 0.9;
+
+/**
+ * Where across the road somebody stands as the bard leaves, one frame on.
+ * `right` is metres to his right. Whoever is in his way steps back to the verge.
+ */
+export function stepAside(right: number, dt: number): number {
+  const side = right < 0 ? -1 : 1;
+  const off = Math.abs(right);
+  return off >= WALK_PAST_M ? right : side * Math.min(WALK_PAST_M, off + STEP_ASIDE_MPS * dt);
 }

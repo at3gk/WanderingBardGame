@@ -1,16 +1,14 @@
 // How long before its beat can a note be seen? (run 419, task 336.)
 //
 // The core mechanic is tapping as a note reaches the barline, so the time a
-// note is on screen before it gets there is the player's whole warning. The
-// lane lives in the world and each phase has its own camera, so a camera
-// change can quietly spend that warning: run 417's portrait busk did.
+// note is on screen before it gets there is the player's whole warning. A
+// clef, a key or a new layout can quietly spend that warning.
 //
 // Poses each phase at each stop on every viewport, waits SETTLE_MS, then
 // walks a note's flight (TRAVEL_MS, the same path the live notes take)
 // through the live camera and reports:
 //   lead   ms before the beat from which the whole head stays in the frame;
 //   run    width of screen that stretch covers, in CSS px;
-//   lane   lane length as a share of the full lane (0.4 is its hard floor);
 //   head   a full-size head's width at the barline, CSS px;
 //   bar    the barline's x, 0..1 of the width.
 // Fails (exit 1) when any lead is under MIN_LEAD ms (default 1500).
@@ -65,7 +63,6 @@ function probe(TRAVEL_MS) {
     phase: stage.journey.phase,
     lead,
     run: Math.abs(at(lead).x - bar.x),
-    lane: n.flat ? 1 : n.builtLengthStep / 20, // the flat staff is never shortened
     head: bar.half,
     bar: bar.x / w,
   };
@@ -87,7 +84,7 @@ async function measure([name, { width, height, ...rest }]) {
       const bad = r.phase !== phase ? `phase ${r.phase}` : r.lead < MIN_LEAD ? `lead ${r.lead} < ${MIN_LEAD}` : '';
       if (bad) fails.push(`${name} ${phase} s=${s}`);
       console.log(
-        `${name.padEnd(16)} ${phase.padEnd(8)} s=${String(s).padEnd(6)} lead ${String(r.lead).padStart(4)} ms  run ${r.run.toFixed(0).padStart(3)} px  lane ${r.lane.toFixed(2)}  head ${r.head.toFixed(0)} px  bar ${r.bar.toFixed(2)}  ${bad ? 'FAIL ' + bad : 'ok'}`,
+        `${name.padEnd(16)} ${phase.padEnd(8)} s=${String(s).padEnd(6)} lead ${String(r.lead).padStart(4)} ms  run ${r.run.toFixed(0).padStart(3)} px  head ${r.head.toFixed(0)} px  bar ${r.bar.toFixed(2)}  ${bad ? 'FAIL ' + bad : 'ok'}`,
       );
       if (process.env.SHOTS === '1') await page.screenshot({ path: `lead-${phase}-${s}-${name}.png` });
       await ctx.close();

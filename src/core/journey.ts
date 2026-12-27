@@ -28,13 +28,9 @@
  * has never seen (half-written, from a crashed tab, from a schema that has
  * since changed). Banking eagerly makes those cases uninteresting.
  *
- * Those four fields are deliberately the exact shape of `UnlockProgress` in
- * `instruments.ts`, so a `JourneyState` can be handed straight to
- * `unlockedInstruments()`. They are not imported here: this module is the
- * spine of the game and must stay loadable — and testable — without the
- * instrument catalogue, the road generator, or anything else behind it.
- * The structural match is checked by the caller's own types, not by an
- * import that would make the dependency run the wrong way.
+ * The instrument catalogue is not imported here: this module is the spine of the
+ * game and must stay loadable, and testable, without it, the road generator, or
+ * anything else behind it.
  *
  * Pure apart from `saveJourney`/`loadJourney`, which are the only functions
  * that touch a browser global and which degrade to doing nothing when
@@ -94,6 +90,12 @@ export interface JourneyState {
   visited: string[];
   /** Ids of the songs really played on this road, in order. The fire reads them back (M10). */
   tunes: string[];
+  /**
+   * Who was met lately, by encounter id, the oldest first. Unlike `visited` it
+   * outlives the day (run 497): the road held it in memory only, so one meeting
+   * in four of a first week was with somebody just met. Never shown or counted.
+   */
+  met: string[];
 
   /**
    * Which leg of this calendar day's walking this is. 0 is the shared daily
@@ -164,6 +166,8 @@ export const MAX_JOURNAL_ENTRIES = 80;
 const MAX_VISITED = 256;
 const MAX_UNLOCKED = 64;
 const MAX_TUNES = 32;
+/** About five days of meetings. */
+export const MET_REMEMBERED = 8;
 
 export const PHASES: readonly Phase[] = Object.freeze<Phase[]>([
   'waking',
@@ -271,6 +275,7 @@ export function createJourney(dayKey: string, roadLengthM: number): JourneyState
     songChoice: null,
     visited: [],
     tunes: [],
+    met: [],
     legIndex: 0,
     rehearsed: false,
     totalMetres: 0,
@@ -437,6 +442,7 @@ export function startNextLeg(state: object): JourneyState {
     songChoice: previous.songChoice,
     visited: [],
     tunes: [],
+    met: previous.met.slice(),
     legIndex,
     // A new fire, a new asking.
     rehearsed: false,
@@ -452,6 +458,14 @@ export function startNextLeg(state: object): JourneyState {
 // ---------------------------------------------------------------------------
 // Things that happen along the way
 // ---------------------------------------------------------------------------
+
+/** Remember who was just met, so the next few meetings are with somebody else. */
+export function noteMet(state: object, encounterId: string): JourneyState {
+  const next = normalize(state);
+  if (typeof encounterId !== 'string' || encounterId === '') return next;
+  next.met = [...next.met.filter((id) => id !== encounterId), encounterId].slice(-MET_REMEMBERED);
+  return next;
+}
 
 /**
  * Append a journal line.
@@ -599,6 +613,7 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
     songChoice: previous.songChoice,
     visited: [],
     tunes: [],
+    met: previous.met.slice(),
     // Every dawn is the shared daily road, however far last night's moonlit
     // walking went. The communal first leg is the appointment worth keeping.
     legIndex: 0,
@@ -656,6 +671,8 @@ interface Stored {
   visited: string[];
   /** Absent in saves from before run 431, which reads as none. */
   tunes?: string[];
+  /** Absent in saves from before run 497, which reads as nobody. */
+  met?: string[];
   metres: number;
   earned: number;
   encounters: number;
@@ -708,6 +725,7 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
       ...(j.rehearsed ? { rh: 1 as const } : {}),
       visited: j.visited,
       tunes: j.tunes,
+      met: j.met,
       metres: round(j.totalMetres, 1),
       earned: round(j.totalCoins, 2),
       encounters: Math.round(j.totalEncounters),
@@ -826,6 +844,7 @@ export function loadJourney(dayKey: string, nowMs?: number): JourneyState | null
       rehearsed: parsed.rh === 1,
       visited: parsed.visited,
       tunes: parsed.tunes,
+      met: parsed.met,
       totalMetres: parsed.metres,
       totalCoins: parsed.earned,
       totalEncounters: parsed.encounters,
@@ -901,6 +920,7 @@ function normalize(input: unknown): JourneyState {
       typeof raw.songChoice === 'string' && raw.songChoice !== '' ? raw.songChoice : null,
     visited: stringList(raw.visited, MAX_VISITED),
     tunes: stringList(raw.tunes, MAX_TUNES),
+    met: stringList(raw.met, MET_REMEMBERED),
     legIndex: Math.max(0, Math.floor(finiteOr(raw.legIndex, 0))),
     rehearsed: raw.rehearsed === true,
     totalMetres: Math.max(0, finiteOr(raw.totalMetres, 0)),

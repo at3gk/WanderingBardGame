@@ -31,10 +31,9 @@ try {
       const st = window.bard.stage;
       const stop = st.road.stops.find((x) => x.kind === "encounter");
       st.pose({ s: stop.s - 0.5 });
-      const before = st.journey;
+      const before = { ...st.journey, met: [] };
       // This road's own seeds rarely give anything: look for one that does.
       for (let seed = FIRST; seed < 4000; seed++) {
-        st.metToday.length = 0;
         st.journey = before; // or the search itself earns a drum
         st.currentStop = { ...stop, seed };
         st.setPhase("encounter");

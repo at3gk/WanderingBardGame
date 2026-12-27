@@ -11,8 +11,8 @@
  *   and the brush TAIL curled round the feet, pale-tipped. Its life is
  *   an occasional slow head-turn aside: the pretending, staged.
  * - The CAT ("on a garden wall, tail going, deciding whether you are
- *   worth getting up for"): a small loaf — the most compact silhouette
- *   in the game — whose life is the tail, going. The tail is the only
+ *   worth getting up for"): sat up on a bit of wall that comes with it, and
+ *   stays when the bard goes. Its life is the tail, going. The tail is the only
  *   part that moves at all, which is the entire character.
  *
  * - The DOG ("a grey-muzzled dog walks you to the end of his street and
@@ -20,7 +20,7 @@
  *   fox and the deer, which is the size the line needs — an animal with
  *   a job. Two marks carry him. The EARS hang DOWN, which is the whole
  *   difference from the fox at forty pixels (the fox's point up), and
- *   the MUZZLE is pale grey against a warm-brown coat, because the line
+ *   the MUZZLE is paler than his grey coat, because the line
  *   named that detail before the model existed. His life is the tail:
  *   a wag that arrives every six seconds, swings twice, and stops. An
  *   old dog's acknowledgment, not a puppy's greeting.
@@ -31,44 +31,20 @@
  * accent, not a rival.
  */
 
-import { Group, Mesh, type BufferGeometry, type ShaderMaterial } from 'three';
-import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
+import { Group, Mesh, type ShaderMaterial } from 'three';
+import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
-
-function solidFactory(globals: PainterlyGlobals, materials: ShaderMaterial[]) {
-  return (color: number, rim = 0.4, shadowDepth = 0.6) => {
-    const material = createPainterlyMaterial(globals, {
-      color,
-      surface: 'fur',
-      colorVariant: 0xf0e0cc,
-      grain: 0.3,
-      grainScale: 1.8,
-      rim,
-      rimPower: 2.1,
-      bandSoftness: 0.09,
-      flatShading: true,
-      swayAttribute: false,
-      sway: 0,
-      shadowDepth,
-    });
-    materials.push(material);
-    return material;
-  };
-}
-
-function adder(parent: Group) {
-  return (geometry: BufferGeometry, material: ShaderMaterial, x: number, y: number, z: number) => {
-    const mesh = new Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    parent.add(mesh);
-    return mesh;
-  };
-}
+import { adder, GLANCE, glance, solidFactory } from './creatureParts';
 
 /** What RoadStage needs of any staged creature. The deer satisfies it too. */
 export interface StagedCreature {
   group: Group;
+  /** What it sits on and leaves behind when it goes, if anything. */
+  perch?: Group;
+  /** How far it is turned inside its group, to be met in profile; it leaves bill first. */
+  sideOn?: number;
+  /** Set by the stage: false when it is stood, true once the bard walks on. */
+  leaving?: boolean;
   setHeading(heading: number): void;
   update(dt: number): void;
   dispose(): void;
@@ -92,30 +68,35 @@ export class Fox implements StagedCreature {
 
     // Seated: haunches a low wide box, chest a taller narrow one leaning
     // back onto them — the sitting-dog triangle, read in one glance.
-    add(boxPart(0.2, 0.2, 0.24, 0.85), coat, 0, 0, -0.05);
-    const chest = add(boxPart(0.14, 0.3, 0.15, 0.78), coat, 0, 0.16, 0.08);
+    add(boxPart(0.24, 0.2, 0.26, 0.8), coat, 0, 0, -0.05);
+    const chest = add(boxPart(0.16, 0.32, 0.16, 0.76), coat, 0, 0.16, 0.08);
     chest.rotation.x = -0.28;
+    // The white bib (run 486): it faces whoever it is listening to, and it is
+    // the lightest thing in the grass.
+    const bib = add(boxPart(0.1, 0.27, 0.03, 0.9), cream, 0, 0.18, 0.158);
+    bib.rotation.x = -0.28;
     // Front legs: two straight sticks down from the chest.
-    const legGeo = boxPart(0.045, 0.24, 0.045, 0.85);
-    add(legGeo, dark, -0.05, 0, 0.13);
-    add(legGeo, dark, 0.05, 0, 0.13);
-    // The brush, curled round the feet: a fat tapered box lying on the
-    // ground, pale at the tip. The one mark no other silhouette has.
-    const brush = add(boxPart(0.09, 0.34, 0.09, 0.6), coat, 0.14, 0.03, 0.02);
-    brush.rotation.z = Math.PI / 2 - 0.25;
-    brush.rotation.y = 0.9;
-    add(boxPart(0.08, 0.09, 0.08, 0.7), cream, 0.28, 0.035, 0.14);
+    const legGeo = boxPart(0.05, 0.24, 0.05, 0.85);
+    add(legGeo, dark, -0.05, 0, 0.14);
+    add(legGeo, dark, 0.05, 0, 0.14);
+    // The brush, curled out and round toward the feet, its pale tip on the end
+    // of it: until run 486 it ran the other way and the tip lay in the grass alone.
+    const brush = add(boxPart(0.1, 0.3, 0.1, 1.25), coat, 0.08, 0.06, -0.06);
+    brush.rotation.set(0, -0.75, -Math.PI / 2 + 0.06);
+    const tip = adder(brush)(boxPart(0.12, 0.12, 0.12, 0.3), cream, 0, 0.3, 0);
+    tip.name = 'brush-tip';
 
-    // Head on its pivot: small, with the pointed muzzle and TALL ears.
+    // Head on its pivot: a wide-cheeked wedge, a pointed muzzle and TALL ears.
     this.headPivot.position.set(0, 0.44, 0.14);
     const headAdd = adder(this.headPivot);
-    headAdd(boxPart(0.13, 0.12, 0.14, 0.8), coat, 0, 0, 0);
-    headAdd(boxPart(0.06, 0.09, 0.06, 0.55), cream, 0, -0.02, 0.1);
-    const earGeo = boxPart(0.05, 0.13, 0.03, 0.35);
-    const earL = headAdd(earGeo, coat, -0.05, 0.09, -0.01);
-    earL.rotation.z = 0.3;
-    const earR = headAdd(earGeo, coat, 0.05, 0.09, -0.01);
-    earR.rotation.z = -0.3;
+    headAdd(boxPart(0.19, 0.14, 0.15, 0.8), coat, 0, 0, 0);
+    for (const side of [-1, 1]) {
+      headAdd(boxPart(0.06, 0.07, 0.03, 0.7), cream, side * 0.062, 0, 0.072);
+      headAdd(boxPart(0.026, 0.032, 0.012, 0.9), dark, side * 0.045, 0.082, 0.07);
+      headAdd(boxPart(0.075, 0.16, 0.04, 0.2), coat, side * 0.062, 0.125, -0.01).rotation.z = side * -0.2;
+    }
+    headAdd(boxPart(0.07, 0.065, 0.12, 0.6), cream, 0, 0, 0.12);
+    headAdd(boxPart(0.034, 0.03, 0.02, 0.8), dark, 0, 0.045, 0.165);
     this.group.add(this.headPivot);
   }
 
@@ -147,6 +128,9 @@ export class Fox implements StagedCreature {
 
 export class Dog implements StagedCreature {
   readonly group = new Group();
+  readonly sideOn = GLANCE;
+  leaving = false;
+  private readonly headPivot = new Group();
   private readonly body = new Group();
   private readonly tail = new Group();
   private readonly materials: ShaderMaterial[] = [];
@@ -157,12 +141,12 @@ export class Dog implements StagedCreature {
     this.phase = (seed % 71) * 0.47;
     this.group.name = 'dog';
     const solid = solidFactory(globals, this.materials);
-    // Warm brown, and the line's own detail: a muzzle in pale grey. The
-    // grey is the only cool value on him, so it reads as age rather than
-    // as a second coat colour.
-    const coat = solid(0x7d5a3e, 0.45);
-    const under = solid(0x4e3a2a, 0.32);
-    const grey = solid(0xaea79c, 0.6, 0.72);
+    // Grey, because the words over the road say "a grey dog" (he was brown
+    // until run 494), and paler still at the muzzle, where age shows first.
+    const coat = solid(0x9a9490, 0.45);
+    const under = solid(0x5b5552, 0.32);
+    const grey = solid(0xe2ddd2, 0.6, 0.72);
+    const dark = solid(0x241c1a, 0.2);
     const add = adder(this.body);
 
     // Standing: four columns, in the darker tone so the body reads as a
@@ -182,18 +166,24 @@ export class Dog implements StagedCreature {
     add(boxPart(0.19, 0.2, 0.44, 0.86), coat, 0, 0.31, -0.05);
     add(boxPart(0.21, 0.26, 0.2, 0.8), coat, 0, 0.29, 0.14);
 
-    // Head: squarish, low-slung — no deer neck. Grey muzzle stepped
-    // forward of it.
-    add(boxPart(0.15, 0.15, 0.18, 0.85), coat, 0, 0.55, 0.22);
-    add(boxPart(0.095, 0.09, 0.11, 0.8), grey, 0, 0.57, 0.36);
+    // A grey chest, for the same dusk the fox's bib is for (run 494).
+    add(boxPart(0.13, 0.19, 0.03, 0.85), grey, 0, 0.31, 0.235);
 
-    // The ears HANG. Two small boxes rotated past horizontal so they fall
-    // beside the head — the one mark that says dog and not fox at range.
-    const earGeo = boxPart(0.045, 0.13, 0.035, 0.5);
-    const earL = add(earGeo, under, -0.075, 0.67, 0.22);
-    earL.rotation.z = 2.6;
-    const earR = add(earGeo, under, 0.075, 0.67, 0.22);
-    earR.rotation.z = -2.6;
+    // Head: squarish, low-slung, no deer neck, turned to the bard. Grey muzzle
+    // and brows, a black nose, two eyes.
+    this.headPivot.name = 'head';
+    this.headPivot.position.set(0, 0.53, 0.2);
+    const headAdd = adder(this.headPivot);
+    headAdd(boxPart(0.2, 0.18, 0.18, 0.88), coat, 0, 0, 0);
+    headAdd(boxPart(0.12, 0.095, 0.13, 0.82), grey, 0, 0.005, 0.14);
+    headAdd(boxPart(0.05, 0.04, 0.03, 0.9), dark, 0, 0.07, 0.2);
+    for (const side of [-1, 1]) {
+      headAdd(boxPart(0.034, 0.04, 0.015, 0.9), dark, side * 0.055, 0.105, 0.085);
+      headAdd(boxPart(0.045, 0.016, 0.015, 0.9), grey, side * 0.055, 0.153, 0.082);
+      // The ears HANG: the one mark that says dog and not fox at range.
+      headAdd(boxPart(0.045, 0.15, 0.09, 0.6), under, side * 0.115, 0.03, -0.01).rotation.z = side * 0.14;
+    }
+    this.body.add(this.headPivot);
 
     // A plain tail — no brush — held low and relaxed, on its own pivot so
     // the wag can swing the whole thing.
@@ -201,6 +191,9 @@ export class Dog implements StagedCreature {
     const tailMesh = adder(this.tail)(boxPart(0.05, 0.24, 0.05, 0.62), coat, 0, 0, 0);
     tailMesh.rotation.x = -2.3;
     this.body.add(this.tail);
+    this.body.scale.setScalar(1.12);
+    this.body.rotation.y = GLANCE;
+    this.headPivot.rotation.y = -GLANCE;
     this.group.add(this.body);
   }
 
@@ -211,6 +204,7 @@ export class Dog implements StagedCreature {
   update(dt: number): void {
     this.elapsed += dt;
     const t = this.elapsed + this.phase;
+    glance(this.headPivot, this.leaving, dt);
     this.body.position.y = Math.sin(t * 0.8) * 0.005;
     // The wag, rationed. A six-second clock; the tail is live for the
     // first 30% of it (1.8 s) and dead still for the other 4.2. Inside
@@ -234,6 +228,9 @@ export class Dog implements StagedCreature {
   }
 }
 
+/** How high the cat's garden wall stands. */
+export const CAT_WALL_M = 0.52;
+
 export class Cat implements StagedCreature {
   readonly group = new Group();
   private readonly tail = new Group();
@@ -245,28 +242,42 @@ export class Cat implements StagedCreature {
     this.phase = (seed % 79) * 0.61;
     this.group.name = 'cat';
     const solid = solidFactory(globals, this.materials);
-    const coat = solid(0x6e6258, 0.45);
-    const dark = solid(0x453c34, 0.32);
+    const coat = solid(0x736f7c, 0.55);
+    const dark = solid(0x4d4954, 0.35);
+    const pale = solid(0xd0c9bc, 0.45);
+    const eye = solid(0xc9b45a, 0.2);
     const add = adder(this.group);
 
-    // The loaf: one rounded-ish box, paws tucked. Deliberately the
-    // smallest staged silhouette in the game.
-    add(boxPart(0.18, 0.14, 0.3, 0.8), coat, 0, 0.02, 0);
-    // Head: proportionally big, with the two small triangle ears that
-    // say cat before anything else does.
-    const head = add(boxPart(0.13, 0.12, 0.12, 0.85), coat, 0, 0.14, 0.14);
-    head.rotation.x = -0.1;
-    const earGeo = boxPart(0.045, 0.07, 0.03, 0.3);
-    const earL = add(earGeo, dark, -0.045, 0.24, 0.12);
-    earL.rotation.z = 0.25;
-    const earR = add(earGeo, dark, 0.045, 0.24, 0.12);
-    earR.rotation.z = -0.25;
-    // The tail, going: hangs off the wall-or-whatever edge behind and
-    // sways. Its own pivot so the whole thing can swing.
-    this.tail.position.set(0.07, 0.06, -0.15);
+    // The wall the line has always named (run 467). A cat in the verge was a
+    // dark lump in long grass at phone size; up here the outline has only the
+    // field behind it.
+    const stone = solid(0x857f74, 0.4, 0.6, 'stone');
+    const capping = solid(0x96907f, 0.4, 0.6, 'stone');
+    const top = CAT_WALL_M;
+    add(boxPart(0.46, top * 0.52, 0.3, 0.97), stone, -0.33, 0, 0);
+    add(boxPart(0.62, top * 0.46, 0.31, 0.98), stone, 0.24, 0, 0.005);
+    add(boxPart(0.62, top * 0.38, 0.28, 0.98), stone, -0.24, top * 0.5, 0);
+    add(boxPart(0.46, top * 0.44, 0.285, 0.97), stone, 0.32, top * 0.44, 0);
+    add(boxPart(1.2, 0.07, 0.36, 0.97), capping, 0, top - 0.07, 0);
+
+    // Sat up, seen from the front: haunches wider than the chest, a round head
+    // nearly as wide as either, and two tall ears. That is the whole of a cat.
+    add(boxPart(0.23, 0.15, 0.25, 0.86), coat, 0, top, -0.02);
+    add(boxPart(0.18, 0.2, 0.17, 0.72), coat, 0, top + 0.1, 0.02);
+    add(boxPart(0.09, 0.17, 0.03, 0.8), pale, 0, top + 0.09, 0.1);
+    for (const side of [-1, 1]) add(boxPart(0.05, 0.12, 0.06, 0.9), pale, side * 0.045, top, 0.11);
+    add(boxPart(0.19, 0.15, 0.15, 0.88), coat, 0, top + 0.28, 0.045);
+    add(boxPart(0.085, 0.055, 0.04, 0.8), pale, 0, top + 0.295, 0.12);
+    const earGeo = boxPart(0.075, 0.12, 0.04, 0.12);
+    for (const side of [-1, 1]) {
+      add(earGeo, dark, side * 0.062, top + 0.405, 0.04).rotation.z = side * -0.16;
+      add(boxPart(0.026, 0.032, 0.012, 0.9), eye, side * 0.045, top + 0.36, 0.117);
+    }
+    // The tail, going: it hangs down the face of the wall and swings.
+    this.tail.position.set(0.15, top + 0.03, 0.19);
     const tailAdd = adder(this.tail);
-    const tailMesh = tailAdd(boxPart(0.045, 0.3, 0.045, 0.6), dark, 0, -0.12, 0);
-    tailMesh.rotation.x = 0.35;
+    tailAdd(boxPart(0.05, 0.3, 0.05, 1), coat, 0, -0.29, 0);
+    tailAdd(boxPart(0.052, 0.09, 0.052, 1), dark, 0, -0.37, 0);
     this.group.add(this.tail);
   }
 

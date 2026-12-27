@@ -59,13 +59,9 @@ jobs:
           xcodebuild test-without-building -project App.xcodeproj -scheme App -destination "id=$PHONE" \
             -derivedDataPath build -only-testing:Smoke/BardSmoke/testLessMotion | grep -vE '^    t = '
           exit "${PIPESTATUS[0]}"
-      - name: Build what a phone would get, unsigned
+      - name: Build what the App Store would get, unsigned
         if: success() || failure()
-        working-directory: ios/App
-        run: |
-          xcodebuild build -project App.xcodeproj -target App -configuration Release -sdk iphoneos \
-            CODE_SIGNING_ALLOWED=NO -quiet SYMROOT="$PWD/build/phone"
-          du -sh build/phone/Release-iphoneos/App.app
+        run: sh tools/ios-archive.sh 1.1 "$RUNNER_TEMP/bard.xcarchive"
       - name: Pictures, small, for a log reader
         if: always()
         run: |

@@ -1,4 +1,4 @@
-# STATE log, runs 1-456 (archive)
+# STATE log, runs 1-497 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,148 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 498** (2026-12-26, area: first minutes). **A meeting is with somebody** (M71): four that showed
+nothing cut; weather 17 in 100, never two in five.
+
+**Run 497** (2026-12-26, area: reasons to return). **The first week, played** (M70): one instrument at a
+time to fire 10, nobody met twice in a week, new words after a busk.
+
+**Run 496** (2026-12-26, area: art and sound). **You can see what he plays** (M69): drum, harp, gurdy, bells
+held out beside him. The drum is round now.
+
+**Run 495** (2026-12-26, area: core tap-and-play feel). **A lute, not a paddle**: from behind, its neck was
+hidden by his back. It lies across him now. M67 and M68 too.
+
+**Run 494** (2026-12-26, area: first minutes). **An animal you can see at sundown** (M65): deer and
+dog side-on, with faces; the dog is grey, as told.
+
+**Run 493** (2026-12-26, area: art and sound, twice now). **A forest you walk through** (M64) **and a clear view** (M66): the
+same trees, now at the roadside; the frame costs the same.
+
+**Run 492** (2026-12-26, area: art and sound). **The bard has hair** (M63), and the first-time review:
+weakest were his head from behind (a dark plank), a forest with few trees, and small dim animals (M64, M65).
+
+**Run 491** (2026-12-26, area: first minutes). **No slab in the opening sky** (M61): on 7 days of 12 the
+frame cut off a big tree. Trees near the start now shrink to fit.
+
+**Run 490** (2026-12-26, area: first minutes). **The fire's line fits a tiny phone sideways** (M54, M60): the
+staff gives the words room.
+
+**Run 489** (2026-12-26, area: art and sound). **No lit patch on his neck** (M59): his
+collar was wound inside out. The pale dashes on his hair went too.
+
+**Run 488** (2026-12-26, area: art and sound). **Far trees sink into the hill**
+(M58): they glowed all day.
+
+**Run 487** (2026-12-26, area: learning). **Another line each night** (M57): the fire never asks for the note just
+written, or a line from the last few nights.
+
+**Run 486** (2026-12-26, area: first minutes). **You can see which animal you met** (M56): the marker stone
+stands 4 to 5 m before the meeting, animals have the people's light, fox redrawn, small birds on a post.
+
+**Run 485** (2026-12-26, area: reasons to return). **A village has houses** (M55): four or five
+cottages by the lane, windows lit from late afternoon, so the fire's promise is kept. 3 draws, no new program.
+
+**Run 484** (2026-12-26, area: art, and the review). **A puddle is water** (M53): it thins into its rut
+and fills as you near it. Weakest three, two days at 360x740: (1) white pebbles and striped boards in
+the ruts, *done*; (2) a village with no house (M55); (3) a fox lost against a dark stone (M56).
+
+**Run 483** (2026-12-26, area: first minutes). **Words on the smallest phones** (M52): under the purse,
+not beside it, at 320 px wide.
+
+**Run 482** (2026-12-26, area: art and sound). **A puddle lies in its rut** (M50): a long streak, not a
+plate across it, which was the saucer over his hat. Store pictures now wait for the water.
+
+**Run 481** (2026-12-26, area: reasons to return). **The sign shows today's new tune** (M51): the
+songbook's picture on a scrap of paper (`tuneScrap`), on the sign and tonight's page.
+
+**Run 480** (2026-12-26, area: first minutes). **A child who can't read can choose a tune** (M49): a
+drawn picture for each of the 19, and for each instrument in the case.
+
+**Run 479** (2026-12-26, area: store readiness). **The Android check sees the game** (M44):
+93 of 143 looks failed while the emulator drew, none of 84 with the picture held. The game had no fault. Playing found M49, M50.
+
+**Run 478** (2026-12-26, area: performance, twice now). **Medium makes the first tap too** (M48): 5.1 to
+4.5 s in the lab, low 4.1. Seven shader programs come after the first note.
+
+**Run 477** (2026-12-26, area: performance). **The first tap has room again** (M47). Low 5.06 to 4.3-4.6 s,
+medium 5.6 to 5.1 (M48). Shaders ship without comments; three programs merged. Pictures match.
+
+**Run 476** (2026-12-26, area: first minutes). **A drumming child sees who they met** (M45). Tapping on
+no longer ends a meeting (5 to 7 s), a busk's thanks (3) or tonight's page (4). Pause, then tap: you go.
+
+**Run 475** (2026-12-25, area: tap feel). **Every touch is felt** (M43). One tap in five met nothing at
+a gentle pace, one in two when drummed. Now a pale silent ring opens under every thumb.
+
+**Run 474** (2026-12-25, area: art, and the review). **A willow is a tree** (M46). The weakest three,
+at 360x740: (1) riverside, half the first walk, lined with giant buckets; (2) a tap on nothing (M43);
+(3) a drumming child loses a meeting in 2.3 s (M45). *Done:* (1), and the fire names the day's first tune.
+
+**Run 473** (2026-12-25, area: art). **People look glad** (M41). Mouths turn up. Seated heads
+stay on necks. Leaving no longer costs the note just past (`pickUp`).
+
+**Run 472** (2026-12-25, area: tap feel). **The band comes in on the bar** (M42). Its layers
+entered a beat early. A tap that hits nothing gets no answer: M43.
+
+**Run 471** (2026-12-25, area: art and sound). **Hear them join** (M37). Whoever comes to a busk adds a stamp,
+a clap or a hum, and is seen doing it. Their faces look cross up close: M41.
+
+**Run 470** (2026-12-25, area: first minutes). **A crowd you can count** (M40). Two each side of the bard, and
+the pedlar's arm off his own face. Store busk pictures redrawn.
+
+**Run 469** (2026-12-25, area: art and sound). **Faces you can see against the sun** (M39). People met and
+the bard get light on the side the camera sees; his red cloak had been navy in the shade.
+
+**Run 468** (2026-12-25, area: first minutes). **You see the busk coming** (M36). The first listener waits
+on the road and waves; they used to appear as he stopped. *Also:* the crowd, which vanished, waves him off.
+
+**Run 467** (2026-12-25, area: art and sound). **Who you meet is who the words say** (M38).
+A cast for each of 12 meetings, a wall for the cat, three lines rewritten to fit.
+
+**Run 466** (2026-12-25, area: tap feel). **He stays in sight when the tune comes back** (M35).
+The first note after a stop was also due 0.5 s after the staff appeared: unplayable.
+*Done:* the camera first, then the staff, then a note that crosses all of it.
+
+**Run 465** (2026-12-25, area: first minutes). **Somebody to meet on a first walk** (M34).
+Half were weather, so a child saw nobody. *Done:* the first is always a person or animal. Animals were tiny and late into frame,
+so they stand nearer. *Left:* M38.
+
+**Run 464** (2026-12-25, area: first minutes). **The review, and a busk that fills up.** The weakest
+three: (1) a busk opened on its whole crowd and lost it to anyone still learning; (2) half of all first meetings are weather (M34);
+(3) he is hidden by the staff just after a stop (M35). *Done:* (1). One person waits, another
+comes every five notes played, nobody leaves.
+
+**Run 463** (2026-12-25, area: store). **M33: the iPhone's signed upload, one button.**
+Every pull request builds the upload's archive and checks inside it.
+"Send iPhone app to TestFlight" signs and sends it once four secrets exist, and names any missing.
+*Not known:* whether Apple takes it. Also: a stale
+app copy no longer replaces a newer walk (`appShelf.ts`).
+
+**Run 462** (2026-12-25, area: store). **M20: a release build for Google Play.** Actions now makes the
+shrunk app a shop would get, plays that very build on an emulator beside the test app, and signs
+Play's bundle once the human adds an upload key. `docs/store/release.md` has the evidence for each
+line of "Done means" and the human's list in order. *Not known:* whether Play accepts it.
+
+**Run 461** (2026-12-25, area: tablets). **M31: pages sized to a tablet.** Everything made of words
+fills a big screen.
+
+**Run 460** (2026-12-25, area: performance). **The Android app draws the bard, trees and grass.** It had drawn no
+plants ever, and no bard since run 432: its driver draws nothing for a shader holding a constant array. **M32** too: the old lane is out, 1,400 lines.
+
+**Run 459** (2026-12-25, area: store). **M27: privacy, in the app.** The songbook's last row
+opens the policy on the same page: scrolled by a thumb or "Read on", and Back returns to the row.
+One copy of the words, `public/privacy.html`, read by `core/privacyWords.ts`; no link can be followed.
+
+**Run 458** (2026-12-25, area: tap feel). **M30: a staff you can read sideways.** Every screen now
+has the flat staff. On a wide one it lies along the foot with its clef: 385 px of run on a phone
+held sideways (was 62), 711 on a desktop (was 116), lines 17.5 px apart. The sound switch moved to
+the left corner there and the case stands on it. Banner and wide store pictures redrawn with it.
+
+**Run 457** (2026-12-25, area: store). **M19: the store pictures.** A new mark, the bard's hat
+with a note for a feather (`tools/mark.mjs`), on every icon and both opening screens. 27
+screenshots and Play's banner from the real game are in `docs/store/pictures`. Not seen: the
+new icon and opening screens on any phone.
 
 **Run 456** (2026-12-25, area: onboarding). **M29: a first fire a child can read.** Tonight's
 page leads with drawings: a row of fires ending in the festival's tent, with tonight's catching

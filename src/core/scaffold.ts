@@ -97,6 +97,8 @@ export interface PositionState {
 
 export interface ScaffoldState {
   positions: Record<number, PositionState>;
+  /** The last few lines the fire asked for (`rememberLine` in `core/fireLine.ts`), the oldest first. */
+  lines?: string[];
 }
 
 export function createScaffold(): ScaffoldState {

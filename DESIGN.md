@@ -45,6 +45,9 @@ fully offline. The web version is the demo and the test build.
   confirm it, so until one has, we say "designed to teach", not "teaches".
 - They have a tune of their own choosing that they are learning, or one the
   family added.
+- An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
+- They keep meeting somebody else: nobody they have just met comes again for eight meetings.
+  A meeting is with a person or an animal at least eight times in ten (run 498).
 
 ### How it really teaches
 
@@ -60,7 +63,7 @@ Little Lamb* can tap it blind. So v1.0 rests on two things together:
    short line of the tune just walked, to find by thumb. It can be skipped, it
    is never marked, and a wrong note only sounds. **Shown, then asked** (run
    434): a dot shows a place the first time, and when it comes back only its name
-   is given.
+   is given. Another line each night (run 487).
 
 No new mechanic. Both exist today; v1.0 makes the first legible and brings the
 second to where players already are.
@@ -320,8 +323,8 @@ Three more, set later the same day watching the build:
    something is anticipation, not surprise.
 8. **Stakes, not failure.** The human floated *"perhaps the ability to
    fail."* Resolved as: *moments* can be failed — a side quest can be
-   missed, a crowd can drift away from a poorly-kept busk, an opportunity
-   can pass — but the walk itself never fails and nothing is ever taken
+   missed, an opportunity can pass, a busk nobody plays draws nobody (since
+   run 464 a crowd only ever gathers; it used to drift away) — but the walk itself never fails and nothing is ever taken
    away. This keeps real consequence (what you play determines what the
    road gives you) without reintroducing the anxiety the pedagogy section
    forbids: a child can lose a chance, never progress.
@@ -705,11 +708,186 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
-- 2026-12-27 (run 457) — **the game has a face.** The old icon was two circles and said
-  nothing about music or a bard. The new one is a note in his hat, on the road at dusk, with
-  the hat's feather for the note's flag: a child can name both halves. Store pictures come
-  from the running game, never a mock-up, with one short line of words where there is room.
-  CUT: the old mark, and a store picture of a meeting (the cat in it was too small to find).
+- 2026-12-27 (run 499) — **the morning after a new instrument.** It was found at the fire, named there once, and then only a small
+  mark in the corner knew. Now the sign on the road from that fire holds it out: its picture and "Try the Reed Flute", in the
+  place of the day's new tune, because one new thing is what gets read. One touch and it is in his hands, plays three
+  notes going up, and the tune's first note waits. A tap on the note instead walks on as before, and it isn't offered again
+  after that road's start. Walking on the same night gets the sign too, or a player who does that would never see it.
+  Rejected: putting it in his hands unasked, as a drum in place of the lute takes the tune away.
+
+- 2026-12-26 (run 498) — **a meeting is with somebody.** Four meetings in ten were weather: the bard stopped, words came up and nobody
+  was there, sometimes twice running. CUT: the four that put nothing at all in the picture (far bells, the still hour, rain in the
+  treetops, the otter under the water), with the two gifts only they gave. After a meeting of weather or lights the next four are with somebody, so
+  weather is 17 in 100 and a change. The uncommon and rare weights went up to keep their old share. Rejected: standing a passer-by in the
+  rain, whom the words would not mention.
+
+- 2026-12-26 (run 497) — **the first week, played.** Days 1 to 3 of two weeks, one save each, on the old build: a steady player had four of
+  the six instruments by the second fire (two at that one fire) and a fifth at the third, then nothing to find for the rest of the way.
+  Each had its own currency (metres, coins, meetings, fires), so none could be paced. Now each has a fire: 1, 2, 4, 7, 10. What is
+  already in a case stays. The road also forgot who it had sent when the app closed, so a week of ten meetings had 2.4 repeats; it
+  remembers eight, and keeps the day's shared meeting unless it is one of those. The words after a busk turn over too. CUT: the unlock rules in
+  four currencies and the nominal day that estimated them. Rejected: showing which fires have something (a progress teaser).
+
+- 2026-12-26 (run 496) — **you can see what he plays.** The drum, harp, hurdy-gurdy and bells shared one carry, with his
+  strumming arm lying along each. Each now has its own, held out beside him: a hand in the middle of the drum's skin, on the harp's
+  strings and on the gurdy's keys, the bells held up by the handle and rung. At a busk they come down, clear of the
+  child's face. An instrument is what a player walks days to earn, so it has to look like itself. CUT: the square drum, now
+  round with a pale skin, and the shared carry. Rejected: the lute's carry for the gurdy, which hid the box.
+
+- 2026-12-26 (run 495) — **a lute, not a paddle.** The walk is watched from straight behind, and there the lute's neck ran up
+  behind his back: a round face on the end of an arm. It now lies across him, bowl and strings out on one side, pegbox at
+  the far shoulder, a hand on each, and is drawn half as big again in his hands as on his back. It swings round his side
+  on the way, where it used to pass through the cloak. CUT: the turn of the shoulders while he plays the lute walking.
+  Rejected: the same carry for the drum, harp, gurdy and bells, which all read worse in it.
+
+- 2026-12-26 (run 494) — **an animal you can see at sundown.** The deer and the dog were met head-on: a brown box on two
+  legs, no eyes, the deer's muzzle a dark patch. They now stand side-on with the head turned to the bard, look ahead as
+  they leave, and have eyes, a nose and a pale chest. At dusk 37% of the deer stands clear of the grass, from 6%. By day a
+  lighter coat is nearer the grass in lightness, and colour and the face carry it. The dog is grey, because the words say so. The heron and cat are lighter. CUT: the brown
+  dog. Rejected: more light on animals, which would make them glow beside the people.
+
+- 2026-12-26 (run 493) — **a forest you walk through.** An upright phone sees ten degrees either side, and the forest's
+  trees were spread like a field's, most of them past forty metres: a meadow with pines on the horizon. The same trees now
+  crowd the lane, and stand back at stops so nobody is hidden. A view keeps the road ahead of it clear of trees. CUT: trees
+  that stood across a view. Rejected: more trees, which a phone would pay for and an upright screen would never show.
+
+- 2026-12-26 (run 492) — **the bard has hair.** The walk is spent looking at the back of his head, and it was a flat dark
+  board with bare skin round the sides. Now it is one mesh of six locks from ear to ear, chestnut, over the collar; each
+  fold takes its own light. It stops at the ear, so his face at the fire stays clear. CUT: the two hair boxes. Store
+  pictures redrawn.
+
+- 2026-12-26 (run 490) — **the fire's line fits the smallest phone held sideways.** With big words the way back spilled out
+  of its button. The staff there is now narrower, by just what the words beside it need, and a long title goes before the
+  hint can reach the sound switch. CUT: the case, songbook and purse behind any still staff; they looked pressable and
+  were not. Rejected: smaller type, which is what the player asked not to have.
+
+- 2026-12-26 (run 487) — **the fire asks for another line each night.** Played as a month, three things were wrong.
+  "Where is C?" came straight after C had been written, up to four times: no question at all, and it counted as knowing C.
+  The dot now stays for a note repeated at once, and the words say "C again". A child whose letters come slowly was asked
+  the same line three nights running (1 fire in 10 repeated the last): the last four are remembered and wait. The page's words showed
+  through the staff being read: CUT while it is up. A tune that opens on one note over and over is asked from its next line.
+  Rejected: one tap filling in all the repeats, because playing them is the tune.
+- 2026-12-26 (run 486) — **you can see which animal you met.** The colours were never the fault (they measured far apart);
+  size and company were. A 2.9 m marker stone was put within 1.6 m of the stop, at the elbow of a half-metre fox: he now
+  passes it 4 to 5 m before. Owl, nightingale and kingfisher were 42, 21 and 23 px tall, so they are drawn larger than
+  life on a fence post that stays when they fly, the last two in profile. This overrides "the nightingale is hidden": a
+  child told of a bird should find it. CUT: four copies of the fur material. Rejected: a closer camera for animals, a
+  second shot to keep framed on every screen.
+
+- 2026-12-26 (run 484) — **a puddle is only water where water can stand.** It was a whole mirror to a hard edge: a white
+  pebble at 30 m, a striped board at 5, and one was in almost every frame of a first walk. It now thins through damp
+  earth into its rut, hardly ripples, and is not there past 26 m, so it seems to fill as you come. CUT: repainting water
+  with the hour, 250 lines that had reached no pixel since the mirror came. Tried and rejected: giving the river back the
+  palette colour that code meant for it, which washed out its ripples and depth.
+
+- 2026-12-26 (run 480) — **the songbook has pictures.** Its tunes were names only, so the child this is for could not
+  choose one. Each has a drawing of the thing the song is known by, in the hand of the gifts at the fire, edged in ink
+  because the page is pale. Choosing by thumb is still one press. Rejected: playing each tune as it is touched, a
+  second press before the walk; pictures on the grown-ups' rows (import, saves, quality), which would call a child there.
+
+- 2026-12-26 (run 478) — **what the first note doesn't need comes after it.** Occlusion, smoothing, motion blur, light
+  shafts and the water of the puddles are built once the road is on screen, one at a time over half a second, and eased in
+  over 1.2 s; the puddles fill from the floor of the rut. First tap on medium 5.1 to 4.5 s. This takes back run 477's
+  "rejected: hiding puddles": where a phone can build shaders in the background it now does, and the first note waits
+  for the thumb, so the hitch has nowhere to hurt. A river is always there. Rejected: shadows late (they would pop).
+
+- 2026-12-26 (run 477) — **the first note comes half a second sooner.** Our shaders were shipped with all their
+  comments, 50 kB of a 350 kB first visit; the build takes them out. The stones, the cloak and the sky's light
+  capture each had a shader program that differed from another only by a flag, and now share it. Nothing looks
+  different. Rejected: hiding puddles until the tune starts, which moves the hitch into the first notes.
+
+- 2026-12-26 (run 476) — **a stop waits for a breath.** A child tapping on through a meeting ended it 1.4 s in, and
+  folded tonight's page, or walked on past the fire, 0.9 s after it opened. Now a tap answers only after a pause of
+  1.2 s, or as the second since one; a thumb that never pauses waits for the stop to end by itself (5 to 7 s; the page
+  listens to everyone after 4). The first meeting of a journey is guarded for 2.4 s, not 1.4. Rejected: a longer guard
+  for all, which makes a reader wait for a child's sake, and a button to go on, which is words and one more thing.
+
+- 2026-12-25 (run 475) — **every touch is felt.** A tap that met no note did nothing at all, on purpose. Counted over
+  a minute each: 18% of taps at a gentle pace, 38% when brisk, 54% when drummed, up to six in a row. Now a pale
+  ring opens where the thumb lands. It is the same for a hit, because a ring only on the empty taps would mark a mistake;
+  what a note adds is still the sound and the gold. Rejected: a sound (it would put the tune where it is
+  not), and the bard looking round (too small and too late to answer a thumb).
+
+- 2026-12-25 (run 474) — **a willow hangs in points, not in a skirt.** Its closed curtain was a cure for
+  a tree that looked like an elephant, and on a phone it looked like a bucket. It is wider and rounder now, with a
+  clear trunk and locks of many lengths. A riverside frame costs about 7% more triangles and no more draws.
+  The fire's list of tunes keeps the day's first one: it had dropped the tune the crowd came for.
+
+- 2026-12-25 (run 471) — **a tune starts alone and ends with company, to the ear too.** Each person who comes
+  to a busk adds a part: a foot on the strong beats, hands on the others, a low voice, a high one (a child's).
+  Foot and hands keep going when the player stops, so the place can be found again; the voices hum only notes
+  that were played. Each moves when heard, which overturns the old rule that nobody in a crowd nods in time.
+
+- 2026-12-25 (run 469) — **the camera's side of a person is never black.** It stands behind the bard and
+  people face him, so all afternoon it saw only shade: a cheek against its eyes was 1.1 to 1.5 to 1, and is
+  now 1.7 or better at every hour. The bard has the same light, a little less, because once they had it he was the
+  darkest thing in his own picture. Rejected: turning people to the sun (they would look away from him), and
+  paler clothes (tried in run 467; shade ate them too).
+
+- 2026-12-25 (run 467) — **who you meet is who the words say.** The walker was drawn by chance,
+  so "He speaks to you" stood a woman and three pilgrims were one. Each meeting has its own
+  people now, each with one large thing that says who they are. Three lines were rewritten
+  to what the road can show: the children come down to the gate, the bargeman is ashore, the
+  night post is on foot. Rejected: building a house, a barge and a horse for one line each.
+
+- 2026-12-25 (run 468) — **a busk is a place, not an event.** Its first listener stands on the road from
+  130 m off and calls the bard over, and the crowd stays to wave him off. Far off they are drawn up to
+  1.6 times life size, because a wave 30 px tall cannot be seen. CUT: people appearing and vanishing at a busk.
+- 2026-12-25 (run 466) — **a tune that starts by itself lets you see its first note coming.** It
+  used to begin half a second before that note was due, after every stop, so the first thing a
+  child met on walking on was a miss. The camera now climbs back first, the staff arrives after
+  it, and the note crosses the whole paper. It costs about three quiet seconds a stop.
+  Rejected: making that note wait at the barline, as on opening the game. It would stop the
+  bard dead just as he sets off.
+
+- 2026-12-25 (run 465) — **the first meeting of a journey is somebody you can see.** Weather is
+  lovely to a player who reads; to a new one it is the bard stopping for no reason, and it was
+  half of all first meetings. One meeting in a lifetime leaves the shared day, and only when the day's
+  own is not a body. On an upright phone every animal stands about a third nearer, all journey long.
+  Rejected: a faster camera turn, which brings them in sooner but whips the road round.
+
+- 2026-12-25 (run 463) — **the iPhone app reaches TestFlight by one button, pressed by the human.**
+  Apple holds the certificate, so no Mac is needed and there is none to lose. Rejected: sending
+  every merge there, as Android's test app is; an upload to somebody's Apple account is theirs to
+  start.
+
+- 2026-12-25 (run 462) — **the shop's build is the one that gets played.** Shrinking an app can
+  quietly break the parts the game reaches by name (saves, the tick, files), and until now only
+  the unshrunk test app was ever run. Gradle holds no release key, so an unsigned build is all
+  anybody can make by accident. Rejected: a key made for the human in Actions. A key whose only
+  copy is in a log is no key.
+
+- 2026-12-25 (run 461) — **a tablet gets the phone's pages, drawn larger.** Past a 600 px short
+  side, everything made of words is scaled to the screen: 1.24 on the smallest iPad, 1.72 on the
+  biggest. Rejected: a tablet layout for each page, which is five more layouts to keep right.
+  Tonight's page goes above the fire on any upright screen, as on a phone. On a phone held
+  sideways a new instrument or gift keeps its picture, beside the road's name; it was dropped.
+
+- 2026-12-25 (run 460) — **CUT: the last of the staff that stood in the world**, code, tests and
+  tools. Nothing on screen changes. The busking crowd keeps its own places on a tall screen: they
+  were made to clear that staff, but the shot from behind the bard needs them anyway. The same run
+  found the Android app drawing an empty road, and fixed it; its check now looks at the picture.
+
+- 2026-12-25 (run 459) — **the privacy policy can be read in the game**, from the last row of
+  the songbook. Apple asks for it inside the app, and a children's game may not link out, so
+  addresses are written as plain text. It is the web page's own words, never a second copy.
+  Rejected: a corner mark or a settings screen for it (the bottom row takes nothing more).
+
+- 2026-12-25 (run 458) — **one staff on every screen.** CUT: the lane that ran up the road on
+  wide screens. Held sideways, a phone gave it 62 px of run with bent lines; a desktop gave it
+  116. It was a handsome idea that could not be read, and reading is the point. The flat staff
+  now lies along the foot there, as a sheet with two ends, because a note crossing the whole
+  width would go three times as fast as on the phone held upright. The switch gives up the
+  bottom middle for it. Rejected: the staff above the corner marks (it covers the bard) and
+  keeping the lane for desktops only (two staves to look after, and the worse one on the demo).
+
+- 2026-12-25 (run 457) — **the mark is the bard's hat, with a note for its feather.** The old
+  one, a ring and a dot, said nothing about a bard or music and looked like a record button.
+  The hat is what you follow down the road, and a cream note on red still reads at 29 px. One
+  drawing makes every icon and both opening screens. Store screenshots are the game as it is.
+  Rejected: captions over them (they would need translating, and the staff with its letters
+  says it) and a night scene (nearly black at the size a shopper sees).
+
 - 2026-12-25 (run 456) — **the fire is told in pictures, and words are their captions.** The
   page was six sentences for a player who may not read. Now the road to the festival is the
   first and widest thing on it, tonight's fire catches while you watch, and the end is a lit
@@ -1808,3 +1986,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   nothing about a line that was not played, and shows no count. NOTHING CUT.
 - 2026-12-25 (run 453) — The store listing says "designed to teach", never "teaches",
   and a test holds it to that. The privacy policy is a page of the web demo. NOTHING CUT.
+- 2026-12-25 (run 464) — A busk's crowd gathers and never leaves: one person waits, and
+  another comes over for every five notes played. It used to open full and thin out while
+  the player warmed up, which emptied the road on every beginner. Playing well still pays
+  more and thickens the band. CUT: listeners leaving and coming back, and the lines about it.
+- 2026-12-25 (run 470) — A busk's listeners stand two each side of the bard, so every face
+  can be seen. CUT: the rule that on a phone the whole crowd stands to his right.
+- 2026-12-26 (run 485) — Every village stretch has a few cottages by the lane, and their
+  windows light in the evening. The fire draws a cottage for tomorrow's village, and a promise a
+  child can see kept is a reason to come back. A meeting and a view stay clear of them. NOTHING CUT.

@@ -84,13 +84,13 @@ function probe(sweep) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, any = false;
     notesGroup.updateMatrixWorld(true);
     notesGroup.traverse((o) => {
-      if (!o.isMesh || !o.visible) return;
+      if (o !== stage.notes.ribbon) return; // the paper is the staff's box
       const p = o.geometry.attributes.position;
       if (!p) return;
       const step = Math.max(1, Math.floor(p.count / 300));
       for (let i = 0; i < p.count; i += step) {
         const v = new V3(p.getX(i), p.getY(i), p.getZ(i));
-        o.localToWorld(v);
+        stage.notes.laneToWorld(o.localToWorld(v));
         v.project(camera);
         if (v.z > 1) continue;
         any = true;

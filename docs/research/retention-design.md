@@ -15,6 +15,15 @@ unreachable, that is said instead of papered over.
 > **Read again in run 444** (recommendations and rejected list). Nothing overturned.
 > What playing showed weak now is the first leg, not a missing reason to return.
 
+> **Read again in run 464.** One thing in the game broke its own competence finding: a busk's
+> crowd left while a beginner played. Measured, a player landing 35% of the notes lost 2.9
+> listeners of 4. A consequence a beginner always meets is a grade, however softly it is
+> drawn. It now only gathers.
+
+> **Read again in run 484.** Its first recommendation is a glimpse of tomorrow. The fire's page
+> draws a cottage for a village road, and the village had none near the lane: anticipation
+> the next day doesn't keep is worse than none. ROADMAP M55.
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at
@@ -511,6 +520,9 @@ instruments / encounters / idle busking.
    unlock change how the walk *sounds* (capability, like feathers, not
    inventory), and let the game be complete-feeling before the last one.
    Builds on: instruments. Size: already on the roadmap; no new task.
+   (Run 497: played, the arc was over by the third fire of thirteen. It is
+   now fires 1, 2, 4, 7 and 10. A pace estimated from a "nominal day" was
+   never checked against a played one.)
 
 ## Rejected on principle
 

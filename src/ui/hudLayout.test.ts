@@ -142,6 +142,19 @@ describe('hudChrome', () => {
     expect(short.journal.left + short.journal.width).toBeLessThanOrEqual(short.coins.left);
   });
 
+  it('never squeezes the words beside the purse on the smallest phones (M52)', () => {
+    for (const [width, height] of [[320, 568], [320, 480], [360, 560], [568, 320], [480, 320]] as const) {
+      for (const text of [1, 1.5]) {
+        const { journal, coins } = hudChrome({ width, height, text });
+        const what = `${width}x${height} at ${text}`;
+        expect(journal.width, what).toBeGreaterThanOrEqual(220);
+        expect(overlaps(journal, coins), what).toBe(false);
+        // Held upright it has the whole width; held sideways it stays by the purse.
+        expect(journal.top >= coins.top + coins.height, what).toBe(height > width);
+      }
+    }
+  });
+
   it('leaves the middle of the screen empty', () => {
     // The whole point of the chrome is that it is not a dashboard. A box
     // that reaches the centre of a 16:9 screen is covering the scenery,
@@ -330,10 +343,7 @@ describe('tonightsPageBox (task 290: the page keeps off the fire)', () => {
   // (tools/camp-page.mjs) at each profile's resting camera.
   const at = (width: number, height: number) => hudChrome({ width, height });
 
-  it('keeps the usual column when nothing is in its way (tablet, desktop)', () => {
-    const tablet = at(820, 1180);
-    const usual = tonightsPageBox(tablet, 820, 1180, 246, []);
-    expect(tonightsPageBox(tablet, 820, 1180, 246, [{ x: 371, y: 666 }, { x: 537, y: 657 }])).toEqual(usual);
+  it('keeps the usual column when nothing is in its way (desktop)', () => {
     const desktop = at(1280, 720);
     const placed = tonightsPageBox(desktop, 1280, 720, 246, [{ x: 601, y: 418 }, { x: 763, y: 382 }]);
     expect(placed.width).toBe(PAGE_MAX_WIDTH);
@@ -359,6 +369,16 @@ describe('tonightsPageBox (task 290: the page keeps off the fire)', () => {
     expect(footY).toBeGreaterThan(chrome.journal.top + chrome.journal.height);
     expect(placed.width).toBeGreaterThan(300);
     expect(placed.left + placed.width).toBeLessThanOrEqual(390);
+  });
+
+  it('lays it above the fire on a tablet held upright, clear of the buttons (run 461)', () => {
+    // An 820x1180 tablet, in the pixels its pages are laid out in.
+    const chrome = at(600, 863);
+    const placed = tonightsPageBox(chrome, 600, 863, 300, [{ x: 271, y: 487 }, { x: 393, y: 481 }]);
+    expect(863 - placed.bottom).toBeLessThanOrEqual(481 - PAGE_HEAD_CLEAR);
+    expect(863 - placed.bottom).toBeLessThan(campOfferBox(chrome).top);
+    expect(placed.width).toBe(PAGE_MAX_WIDTH);
+    expect(placed.maxHeight).toBeGreaterThan(300);
   });
 
   it('a point below the page foot (the flame under a short page) is not in the way', () => {

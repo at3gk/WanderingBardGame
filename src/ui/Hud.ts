@@ -31,6 +31,7 @@ import type { GiftPicture, GiftShown } from '../core/gifts';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
 import type { FireOffer, TomorrowRoad } from '../core/campfirePage';
+import { pageScale, pageViewport } from './bigScreen';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
 import {
   campDoorBox,
@@ -41,9 +42,12 @@ import {
   PAGE_MAX_WIDTH,
   tonightsPageBox,
 } from './hudLayout';
-import { menuHeading, MenuPage, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
+import privacyPage from '../../public/privacy.html?raw';
+import { passagesOf } from '../core/privacyWords';
+import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
 import { giftMark } from './giftMark';
 import { instrumentMark, landMarks, postcardMark } from './pageMarks';
+import { tuneMark, tuneScrap } from './tuneMarks';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
 /**
@@ -66,6 +70,8 @@ const MARK_OPACITY = 0.9;
 const ATTENTION_SEC = 3.5;
 /** How long a page that has just opened ignores taps. */
 const PAGE_ARRIVING_MS = 900;
+/** And for this long to a thumb that has not stopped since the tune (core/drumming.ts). */
+const PAGE_DRUMMED_MS = 4000;
 /** How long a journal line stays up if nobody replaces it. */
 const DEFAULT_HOLD_SEC = 7.5;
 /** What the case can hold: an instrument's id and what it is called. */
@@ -119,8 +125,9 @@ export interface PageMoment {
 /** Tonight's page, composed by `core/campfirePage.ts`. */
 export interface PageContent {
   title: string;
-  /** What was played today. */
+  /** What was played today, and the ids of those tunes. */
   played?: string;
+  tunes?: string[];
   moments: PageMoment[];
   festival: string;
   /** The way to the festival as a row of fires, for a reader too young for the line. */
@@ -170,6 +177,8 @@ function pageInk(dayFraction: number): string {
 /** The row that hands the tunes back to the road. */
 const WANDER_ROW_LABEL = 'Any tune, as we go';
 const BOOK_HEADING = 'Which tune shall we walk to?';
+/** The last row of the book, and the top of the page it opens (M27). */
+const PRIVACY_LABEL = 'Privacy';
 const CASE_HEADING = 'Which instrument shall we play?';
 /** The row that opens the MIDI file picker (task 177 piece 4's last slice). */
 const IMPORT_SONG_LABEL = 'Import a song ♪';
@@ -259,6 +268,8 @@ export class Hud {
   /** The solid page the case and the songbook are both read on (M11). */
   private readonly menuPage: MenuPage;
   private menu: 'case' | 'book' | null = null;
+  /** The privacy words, while the book is open at them. */
+  private privacy: HTMLElement | null = null;
   private menuCb: ((open: boolean) => void) | null = null;
   private readonly journalBox: HTMLDivElement;
   private readonly journalLine: HTMLParagraphElement;
@@ -277,6 +288,7 @@ export class Hud {
   /** When the page went up (performance.now ms). See `isPageArriving`. */
   private pageShownAt = 0;
   /** Where the fire and the seated bard are on screen (task 290); the page keeps off them. */
+  private pageTitle: HTMLElement | null = null;
   private pageAvoid: readonly ScreenPoint[] = [];
   /** The points the page was last laid out against, so a settling camera relays it only when they really move. */
   private pageAvoidUsed: readonly ScreenPoint[] = [];
@@ -331,7 +343,7 @@ export class Hud {
 
   private readonly onResize = () => this.resize();
 
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement, private readonly stillDrumming: () => boolean = () => false) {
     this.root = element('div', {
       position: 'fixed',
       inset: '0',
@@ -429,6 +441,7 @@ export class Hud {
     // --- the sound switch ---------------------------------------------------
     this.soundBox = element('div', {
       position: 'fixed',
+      pointerEvents: 'auto',
       zIndex: '6',
       display: 'flex',
       alignItems: 'center',
@@ -674,11 +687,6 @@ export class Hud {
     return this.chrome;
   }
 
-  /** The part of the screen clear of notches and gesture bars. */
-  get safeBox(): HudBox {
-    return this.chrome.safe;
-  }
-
   /**
    * Called when the player presses tonight's road into a postcard. Same
    * contract again: no handler, no row. The postcard is a file operation
@@ -741,7 +749,9 @@ export class Hud {
    * must not fold it, or walk on, before anybody has seen it.
    */
   get isPageArriving(): boolean {
-    return this.pageShown && performance.now() - this.pageShownAt < PAGE_ARRIVING_MS;
+    if (!this.pageShown) return false;
+    const upMs = performance.now() - this.pageShownAt;
+    return upMs < (this.stillDrumming() ? PAGE_DRUMMED_MS : PAGE_ARRIVING_MS);
   }
 
   /**
@@ -789,7 +799,7 @@ export class Hud {
       return row;
     };
 
-    line(page.title, { fontSize: '1.2em', lineHeight: '1.3', color: INK });
+    this.pageTitle = line(page.title, { fontSize: '1.2em', lineHeight: '1.3', color: INK });
     // First, and as wide as the page: how far it is to the festival is the one
     // thing here that a child asks about (run 456). Empty means no festival line
     // at all: the other bookmark's page (task 157) reads pages, never progress.
@@ -802,7 +812,7 @@ export class Hud {
       }
       line(page.festival, { marginTop: page.fires ? '2px' : '6px', color: INK });
     }
-    if (page.played) drawn(lineGlyph(), page.played, { marginTop: '10px', color: INK });
+    if (page.played) drawn(tuneScrap(page.tunes ?? [], '1.7em'), page.played, { marginTop: '10px', color: INK });
 
     this.pageMoments = page.moments.flatMap((moment) => {
       const picture = moment.gift
@@ -877,7 +887,9 @@ export class Hud {
         cursor: 'pointer',
       });
       press.append(postcardMark('2em'), POSTCARD_ROW_LABEL);
-      const pressPostcard = () => this.postcardCb?.();
+      const pressPostcard = () => {
+        if (!this.isPageArriving) this.postcardCb?.();
+      };
       press.addEventListener('pointerdown', (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -903,7 +915,9 @@ export class Hud {
         cursor: 'pointer',
       });
       other.textContent = "Turn to the other bookmark's page.";
-      const turnToOther = () => this.otherPageCb?.();
+      const turnToOther = () => {
+        if (!this.isPageArriving) this.otherPageCb?.();
+      };
       other.addEventListener('pointerdown', (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -937,9 +951,12 @@ export class Hud {
     this.soundCb = cb;
   }
 
-  /** The practice staff is up: the switch steps off its lowest note. */
+  /** A still staff is up: the switch steps off its lowest note, and the other marks go. */
   setPractising(on: boolean): void {
     this.practising = on;
+    // The fire glows through the still staff; words and marks would only cross it.
+    const under = [this.pageBox, this.campDoor, this.campOffer, this.coinsBox, this.instrumentBox, this.songBox];
+    for (const node of under) node.style.visibility = on ? 'hidden' : '';
     this.placeSound();
   }
 
@@ -1108,9 +1125,9 @@ export class Hud {
    * nothing that is tapped: the next tap plays the waiting note and puts it
    * away, so coming back costs no tap at all.
    */
-  showSign(sign: RoadSign, door?: SignDoor): void {
+  showSign(sign: RoadSign, door?: SignDoor, take?: () => void): void {
     this.sign?.putAway();
-    this.sign = new RoadSignBoard(this.root, sign, door);
+    this.sign = new RoadSignBoard(this.root, sign, door, take);
     this.sign.layout(this.chrome);
     // Told now, so the words about it need not be.
     this.coinsAttention = ATTENTION_SEC * 2;
@@ -1136,6 +1153,7 @@ export class Hud {
    */
   closeTop(): boolean {
     if (this.dismissSheet) this.dismissSheet();
+    else if (this.privacy) this.readPrivacy(false);
     else if (this.menu) this.closeMenu();
     else if (this.pageShown) this.hidePage();
     else return false;
@@ -1169,8 +1187,7 @@ export class Hud {
    * fire. The height it is placed by is measured at the usual width.
    */
   private layoutPage(): void {
-    const width = window.innerWidth || 0;
-    const height = window.innerHeight || 0;
+    const { width, height } = pageViewport();
     // 17 even on a phone: this is the one thing in the game meant to be read
     // sitting still, and often aloud.
     this.pageBox.style.fontSize = type(this.chrome.compact ? 17 : 18);
@@ -1221,7 +1238,18 @@ export class Hud {
         beside.append(picture);
       }
       shrink(16, 15);
-      pictures.forEach(hide);
+      // Last, on a phone held sideways: the row goes, and its pictures move up
+      // beside the road's name, which costs the page no line (run 461).
+      for (const row of pictures) {
+        if (fits() || row.style.display === 'none') continue;
+        row.style.display = 'none';
+        for (const picture of row.querySelectorAll('svg')) {
+          const small = picture.cloneNode(true) as SVGElement;
+          small.dataset.tucked = '';
+          Object.assign(small.style, { height: '1.4em', width: 'auto', marginLeft: '0.5em', verticalAlign: '-0.35em' });
+          this.pageTitle?.append(small);
+        }
+      }
     }
     this.pageAvoidUsed = this.pageAvoid;
   }
@@ -1340,7 +1368,7 @@ export class Hud {
     style.width = '';
     const words = document.createRange();
     words.selectNodeContents(this.journalLine.lastChild ?? this.journalLine);
-    const rows = Array.from(words.getClientRects(), (row) => row.width);
+    const rows = Array.from(words.getClientRects(), (row) => row.width / pageScale());
     if (rows.length > 0) style.width = `${Math.ceil(Math.max(...rows)) + 2}px`;
   }
 
@@ -1406,8 +1434,7 @@ export class Hud {
   /** Re-measure and re-place. Cheap enough to call on every resize event. */
   resize(): void {
     const insets = this.readInsets();
-    const width = window.innerWidth || 0;
-    const height = window.innerHeight || 0;
+    const { width, height } = pageViewport();
     this.chrome = hudChrome({ width, height, insets, text: TEXT_SCALE });
 
     place(this.coinsBox, this.chrome.coins);
@@ -1438,7 +1465,7 @@ export class Hud {
   /** What the open case lists: every instrument in it, the one in hand marked. */
   private caseMenu(): HTMLElement[] {
     const rows = this.caseEntries.map((entry) => {
-      const row = menuRow(entry.name, { now: entry.id === this.heldId });
+      const row = menuRow(entry.name, { now: entry.id === this.heldId, picture: instrumentMark(entry.id, MENU_PICTURE, true) });
       onPress(row, () => {
         this.closeMenu();
         if (entry.id !== this.heldId) this.chosen?.(entry.id);
@@ -1454,9 +1481,10 @@ export class Hud {
     const book = this.menu === 'book';
     this.menuPage.show(
       {
-        heading: book ? BOOK_HEADING : CASE_HEADING,
+        heading: this.privacy ? PRIVACY_LABEL : book ? BOOK_HEADING : CASE_HEADING,
         side: book ? 'right' : 'left',
         rows: book ? this.bookMenu() : this.caseMenu(),
+        ...(this.privacy && { reading: { words: this.privacy, back: () => this.readPrivacy(false) } }),
       },
       this.chrome,
       fresh,
@@ -1468,6 +1496,7 @@ export class Hud {
     const already = this.menu !== null;
     this.putSignAway();
     this.menu = which;
+    this.privacy = null;
     this.letGoAsk = null;
     this.drawMenu(true);
     this.showMenuState();
@@ -1479,6 +1508,7 @@ export class Hud {
     const corner = this.menu === 'book' ? this.songBox : this.instrumentBox;
     const hadFocus = this.menuPage.hasFocus;
     this.menu = null;
+    this.privacy = null;
     // A question left open when the book folds is a keep.
     this.letGoAsk = null;
     this.menuPage.hide();
@@ -1528,12 +1558,12 @@ export class Hud {
    * comes up under the first row (task 239, `orderBookRows`).
    */
   private bookMenu(): HTMLElement[] {
-    const wander = menuRow(WANDER_ROW_LABEL, { now: this.pinnedSongId === null });
+    const wander = menuRow(WANDER_ROW_LABEL, { now: this.pinnedSongId === null, picture: tuneMark(null, MENU_PICTURE) });
     onPress(wander, () => this.takeSong(null));
     const door = (label: string, act: (() => void) | null): HTMLElement | null => {
       if (!act) return null;
       // Practising the tune in hand is the reading itself, so it is not the quiet kind.
-      const row = menuRow(label, { soft: label !== PRACTISE_LABEL });
+      const row = menuRow(label, { soft: label !== PRACTISE_LABEL, picture: null });
       onPress(row, () => {
         this.closeMenu();
         act();
@@ -1548,7 +1578,18 @@ export class Hud {
       this.pinnedSongId !== null && this.freePlayLabel === PRACTISE_LABEL,
     );
     for (const setup of this.setupDoors()) rows.push(door(setup.label, setup.open)!);
+    const privacy = menuRow(PRIVACY_LABEL, { soft: true, picture: null });
+    onPress(privacy, () => this.readPrivacy(true));
+    rows.push(privacy);
     return rows;
+  }
+
+  /** Open the book at the privacy words, or turn back to the page that led there. */
+  private readPrivacy(open: boolean): void {
+    const hadFocus = this.menuPage.hasFocus;
+    this.privacy = open ? menuReading(passagesOf(privacyPage)) : null;
+    this.drawMenu();
+    if (hadFocus) this.menuPage.focusFirst();
   }
 
   private takeSong(id: string | null): void {
@@ -1578,7 +1619,10 @@ export class Hud {
         this.letGoAsk = null;
         this.letGoCb?.(entry.id);
       });
-      row.append(fixed(before), menuWords(entry.name), fixed(after), yes);
+      const name = menuWords(entry.name);
+      // One line, so the quotation marks stand against it.
+      if (TEXT_SCALE === 1) Object.assign(name.style, { display: 'block', whiteSpace: 'nowrap' });
+      row.append(fixed(before), name, fixed(after), yes);
       onPress(row, () => {
         this.letGoAsk = null;
         this.drawMenu();
@@ -1586,7 +1630,7 @@ export class Hud {
       return row;
     }
 
-    const row = menuRow(entry.name, { now: entry.id === this.pinnedSongId });
+    const row = menuRow(entry.name, { now: entry.id === this.pinnedSongId, picture: tuneMark(entry.id, MENU_PICTURE) });
     row.setAttribute('aria-label', entry.keyName ? `${entry.name}, in ${entry.keyName}` : entry.name);
     const after = (text: string) => {
       const span = element('span', { flex: '0 0 auto', marginLeft: '8px', fontSize: type(15), color: PAGE_INK_SOFT });
@@ -1627,11 +1671,12 @@ export class Hud {
   private readInsets(): Partial<SafeAreaInsets> {
     try {
       const style = window.getComputedStyle(this.probe);
+      const scale = pageScale();
       return {
-        top: parseFloat(style.paddingTop) || 0,
-        right: parseFloat(style.paddingRight) || 0,
-        bottom: parseFloat(style.paddingBottom) || 0,
-        left: parseFloat(style.paddingLeft) || 0,
+        top: (parseFloat(style.paddingTop) || 0) / scale,
+        right: (parseFloat(style.paddingRight) || 0) / scale,
+        bottom: (parseFloat(style.paddingBottom) || 0) / scale,
+        left: (parseFloat(style.paddingLeft) || 0) / scale,
       };
     } catch {
       // A detached or display:none probe measures as zero, which is exactly

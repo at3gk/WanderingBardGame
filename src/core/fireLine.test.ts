@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LINES_REMEMBERED,
   LINE_MAX_NOTES,
   LINE_START,
   dotShown,
   fireLine,
   helpLine,
+  isAgain,
   lineFound,
   lineFoundLine,
+  lineKey,
   lineTap,
   mostUsefulLine,
   nameWasEnough,
+  rememberLine,
 } from './fireLine';
 import { BOOK_TWO_SONGS, HOT_CROSS_BUNS, MARY_HAD_A_LITTLE_LAMB, ODE_TO_JOY, SONGS } from './songs';
 import type { Song } from './song';
@@ -42,7 +46,14 @@ describe('fireLine', () => {
   });
 
   it('shows a place first and asks for it after', () => {
-    expect(mary.map((n) => n.asked)).toEqual([false, false, false, true, true, true, true]);
+    expect(mary.map((n) => n.asked)).toEqual([false, false, false, true, true, false, false]);
+  });
+
+  it('never asks for the note that was just written', () => {
+    for (const song of [...SONGS, ...BOOK_TWO_SONGS]) {
+      const line = fireLine(song, () => true);
+      line.forEach((note, i) => expect(note.asked, `${song.title} ${i}`).toBe(!isAgain(i, line)));
+    }
   });
 
   it('asks straight away for a place whose letter has faded', () => {
@@ -113,6 +124,22 @@ describe('mostUsefulLine', () => {
     // Low F, which no opening in the book asks for.
     const best = mostUsefulLine(SONGS, nothing, only(3));
     expect(best?.line.some((note) => note.asked && note.step === 3)).toBe(true);
+  });
+
+  it('leaves the last fires\' lines until the others have had a turn', () => {
+    let lately: string[] = [];
+    const asked = Array.from({ length: 6 }, () => {
+      const { line } = mostUsefulLine([ODE_TO_JOY, MARY_HAD_A_LITTLE_LAMB], nothing, () => 0, lately)!;
+      lately = rememberLine(lately, line);
+      return lineKey(line);
+    });
+    asked.slice(1).forEach((line, i) => expect(line).not.toBe(asked[i]));
+    expect(lately.length).toBeLessThanOrEqual(LINES_REMEMBERED);
+  });
+
+  it('still has a line when the tune is one note over and over', () => {
+    const drone: Song = { id: 'x', title: 'x', beatsPerBar: 4, notes: Array.from({ length: 6 }, () => ({ semitone: 0, beats: 1 })) };
+    expect(mostUsefulLine([drone], nothing, () => 0)?.line).toHaveLength(6);
   });
 
   it('can ask for every place from middle C to the G above the staff', () => {

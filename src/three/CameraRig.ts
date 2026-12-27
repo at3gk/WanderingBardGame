@@ -63,7 +63,7 @@ export type CameraMood =
 
 /**
  * The encounter's camera for what was met. A meeting with nobody stood (rain
- * in low sun, mist, seed-fluff, an otter under the water) takes
+ * in low sun, mist, seed-fluff) takes
  * `encounterUnstood`: the encounter's framing without its tall-screen turn
  * (task 305). Run 388 shot those on a phone held upright: the `tall` answer
  * swung the look ~1.1 rad toward the meeting side and stood the bard at the
@@ -129,7 +129,12 @@ export function tallFrame(
  */
 const ON_SCREEN: TallFraming = Object.freeze({ side: 1, lookYaw: 1, distance: 0 });
 
-/** `tallAim` for the shots with the staff across them. Seen, not derived. */
+/**
+ * Metres off `lookHeight` in the two shots with the staff across them. It tips
+ * the view down, which carries the bard up the picture: the staff is a sheet
+ * across his knees, and the lute in his hands was behind it (run 454 on tall
+ * screens, run 458 on all). Seen, not derived.
+ */
 const WITH_STAFF_AIM_M = -0.3;
 
 interface MoodFraming {
@@ -164,14 +169,6 @@ interface MoodFraming {
    * the crowd at once (task 335) — see `tallFrame`.
    */
   tall?: TallFraming;
-  /**
-   * Metres added to `lookHeight` at full tallness. Negative tips the view down,
-   * which carries the bard up the picture. The phone's staff is a sheet across
-   * his waist, and the lute in his hands was behind it (run 454): the two shots
-   * that have both use this. Separate from `tall`, so a framing can keep the
-   * general rule for its side.
-   */
-  tallAim?: number;
   fov: number;
   /** Seconds for the position to close most of the gap to its goal. */
   positionSmoothing: number;
@@ -290,8 +287,7 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     // of his hat, so this is a camera walking behind him rather than one
     // riding above him.
     height: 1.85,
-    lookHeight: 0.95,
-    tallAim: WITH_STAFF_AIM_M,
+    lookHeight: 0.95 + WITH_STAFF_AIM_M,
     lead: 2.4,
     // Was 2.4. `WorldStreamer.LANDMARK_VIEW_BIAS` is measured from this
     // number and this framing — it is the one the player is in while a
@@ -318,8 +314,7 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
   busking: {
     distance: 3.9,
     height: 1.9,
-    lookHeight: 1.1,
-    tallAim: WITH_STAFF_AIM_M,
+    lookHeight: 1.1 + WITH_STAFF_AIM_M,
     lead: 1.6,
     side: 2.7,
     lookYaw: 0,
@@ -327,21 +322,14 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     positionSmoothing: 0.75,
     targetSmoothing: 1.0,
     drift: 0.11,
-    // Small: the staff is a *readable object* in this framing and the
-    // listeners are arranged around a camera that is assumed to be where
+    // Small: the listeners are arranged around a camera that is assumed to be where
     // `side` puts it. Two degrees is all the life this shot needs.
     sway: 0.035,
-    // On a tall screen the busk is its own shot (task 335): three things have
-    // to share a portrait lens, the notes left of the bard, the bard, and the
-    // crowd right of him. The general rule stood close and lost the crowd off
-    // the right edge. Run 417 swung out and turned the look 0.8 rad into the
-    // crowd, which held them and pushed the staff off the *left* edge: a note
-    // was in view 1040 ms before its beat, not the full 1800, at half the
-    // size (`tools/note-lead.mjs`, run 419). The notes are the game, so this
-    // shot is swept from them: most of the way behind him, looking up the
-    // lane, with the crowd stood ahead of him to fit
-    // (`BUSK_LISTENER_SLOTS_TALL`). Closer or less turned draws everything
-    // bigger but leaves no room for two listeners side by side.
+    // On a tall screen the busk is its own shot (task 335): the crowd fell
+    // off the right edge under the general rule. So it is shot from most of the
+    // way behind him, with the crowd stood ahead of him, two each
+    // side (`BUSK_LISTENER_SLOTS_TALL`). Closer draws everything bigger but
+    // leaves no room for two side by side.
     tall: { side: 0.6, lookYaw: 1, distance: 2, turn: -0.2 },
   },
   // In on the fire, low, wide-ish. This is the one moment the game asks you
@@ -940,7 +928,7 @@ export class CameraRig {
     const aim = subject.heading + onScreen.lookYaw;
     out.set(
       subject.position.x + Math.sin(aim) * framing.lead,
-      subject.position.y + this.lookHeightOf(framing),
+      subject.position.y + framing.lookHeight,
       subject.position.z + Math.cos(aim) * framing.lead,
     );
     return this.goalFov(framing.fov);
@@ -969,19 +957,12 @@ export class CameraRig {
     return blendFraming(this.onScreen(this.fromFraming), this.onScreen(to), t);
   }
 
-  /** The height looked at, on this screen. See `tallAim`. */
-  private lookHeightOf(framing: MoodFraming): number {
-    return framing.lookHeight + (framing.tallAim ?? 0) * MathUtils.clamp(this.tallness, 0, 1);
-  }
-
   /** A framing resolved for this screen's aspect. See `tallFrame`. */
   private onScreen(framing: MoodFraming): MoodFraming {
     if (framing.tall === ON_SCREEN) return framing;
     return {
       ...framing,
       ...tallFrame(framing, this.sideNarrow, this.tallness),
-      lookHeight: this.lookHeightOf(framing),
-      tallAim: 0,
       tall: ON_SCREEN,
     };
   }
@@ -1063,7 +1044,7 @@ export class CameraRig {
     const aim = subject.heading + onScreen.lookYaw;
     this.scratchTarget.set(
       subject.position.x + Math.sin(aim) * framing.lead,
-      subject.position.y + this.lookHeightOf(framing),
+      subject.position.y + framing.lookHeight,
       subject.position.z + Math.cos(aim) * framing.lead,
     );
 

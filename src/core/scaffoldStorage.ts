@@ -1,3 +1,4 @@
+import { LINES_REMEMBERED } from './fireLine';
 import { bookmarkKey } from './profiles';
 import { beginSession, createScaffold, decayForDaysAway, ScaffoldState, SESSION_GAIN_CAP } from './scaffold';
 
@@ -48,6 +49,8 @@ interface Stored {
    * `setLabelStyle`'s own comment).
    */
   l?: 'solfege';
+  /** The last few lines found at the fire, so tonight's is another (run 487). */
+  f?: string[];
 }
 
 /**
@@ -145,6 +148,8 @@ export function loadScaffold(nowMs: number = Date.now()): ScaffoldState {
       if (Number.isFinite(found) && Number(found) > 0) state.positions[Number(step)].found = Math.floor(Number(found));
     }
 
+    if (Array.isArray(parsed.f)) state.lines = parsed.f.filter((line) => typeof line === 'string').slice(-LINES_REMEMBERED);
+
     songChoice = typeof parsed.s === 'string' ? parsed.s : null;
 
     songWalks = {};
@@ -197,6 +202,7 @@ export function saveScaffold(state: ScaffoldState, force = false, nowMs: number 
     if (Object.keys(g).length > 0) record.g = g;
     if (songChoice) record.s = songChoice;
     if (Object.keys(songWalks).length > 0) record.w = songWalks;
+    if (state.lines?.length) record.f = state.lines;
     if (labelStyle === 'solfege') record.l = 'solfege';
     store.setItem(bookmarkKey(KEY), JSON.stringify(record));
   } catch {

@@ -44,7 +44,6 @@ function probe() {
   const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   const at = (arr, p) => arr.sort((a, b) => a - b)[Math.floor(p * (arr.length - 1))];
   const px = (v) => { v.project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; };
-  if (!n.flat) return { error: 'this frame has no flat staff' };
   cam.updateMatrixWorld(true);
   const full = grab();
   n.glyphs.visible = false; const bare = grab(); n.glyphs.visible = true;
@@ -52,14 +51,17 @@ function probe() {
   const out = { head: Infinity, letter: Infinity, rule: Infinity, notes: 0 };
   const cell = n.glyphMaterial.uniforms.uSize.value;
   const pos = n.aPos.array, scale = n.aScale.array, alpha = n.aAlpha.array, letter = n.aLetter.array, pale = n.aPale.array;
-  const barX = px(new V3(n.pathX[0], n.middleY, n.pathZ[0]).applyMatrix4(cam.matrixWorld));
+  const barX = px(new V3(n.flat.barX - n.flat.tailM, n.flat.middleY, -n.flat.depth).applyMatrix4(cam.matrixWorld));
+  // Where the paper is at full strength. A wide screen's ends before the edge (run 458).
+  const last = px(new V3(n.flat.barX + n.flat.arcM * 0.85, n.flat.middleY, -n.flat.depth).applyMatrix4(cam.matrixWorld))[0];
+  const reach = Math.min(W * 0.88, last);
   for (let i = 0; i < alpha.length; i++) {
     if (alpha[i] < 0.05) continue;
     const p = new V3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
     const e = p.clone(); e.x += cell * scale[i] * (28 / 128); 
     const [x, y] = px(p.applyMatrix4(cam.matrixWorld)), [ex] = px(e.applyMatrix4(cam.matrixWorld));
     const rx = ex - x, ry = rx * 0.75;
-    if (x < barX[0] + rx * 1.3 || x + rx > W * 0.88 || pale[i] > 0) continue; // answered, or still sliding in
+    if (x < barX[0] + rx * 1.3 || x + rx > reach || pale[i] > 0) continue; // answered, or still sliding in
     const a = [], b = [];
     for (let dy = -ry * 0.8; dy <= ry * 0.8; dy++) for (let dx = -rx * 0.8; dx <= rx * 0.8; dx++) {
       if ((dx / rx) ** 2 + (dy / ry) ** 2 > 0.64) continue;
@@ -71,14 +73,14 @@ function probe() {
     if (letter[i] > 0.95) out.letter = Math.min(out.letter, ratio(at(a, 0.97), head));
   }
   // Rules: dark lines found down columns of the bare staff, between the outer two.
-  const stepM = 0.082 * n.notationScale; // STEP_M in SongNotes.ts
+  const stepM = 0.082; // STEP_M in SongNotes.ts
   const ys = [];
   for (const step of [2, 4, 6, 8, 10]) {
-    const v = new V3(n.pathX[3], n.middleY + (step - 6) * stepM, n.pathZ[3]);
+    const v = new V3(n.flat.barX, n.flat.middleY + (step - 6) * stepM, -n.flat.depth);
     ys.push(px(v.applyMatrix4(cam.matrixWorld))[1]);
   }
   const gap = (ys[0] - ys[4]) / 4, rules = [];
-  for (let x = W * 0.3; x < W * 0.8; x += 7) for (const y of ys) {
+  for (let x = Math.max(W * 0.3, barX[0] + 8); x < Math.min(W * 0.8, reach); x += 7) for (const y of ys) {
     let dark = 1; for (let d = -1.5; d <= 1.5; d += 0.5) dark = Math.min(dark, lum(bare, x, y + d));
     rules.push(ratio(dark, lum(bare, x, y + (y === ys[0] ? -1 : 1) * gap / 2)));
   }
@@ -99,7 +101,6 @@ for (const day of HOURS) {
     }, [s, day]);
     await page.waitForTimeout(1500);
     const r = await page.evaluate(probe);
-    if (r.error) throw new Error(r.error);
     notes += r.notes;
     for (const k in worst) worst[k] = Math.min(worst[k], r[k]);
     if (process.env.SHOTS === '1' && s === POSES[0]) await page.screenshot({ path: `staff-${day}.png` });

@@ -26,7 +26,9 @@ import {
   staysOnRoad,
   noteFestival,
   noteRehearsal,
+  noteMet,
   noteTune,
+  MET_REMEMBERED,
   recordEntry,
   saveJourney,
   startNewDay,
@@ -1086,5 +1088,20 @@ describe('noteTune (run 431: the fire names what was played)', () => {
     expect(j.tunes).toEqual(['a', 'b']);
     expect(startNewDay(j, '2030-01-01').tunes).toEqual([]);
     expect(startNextLeg(enterPhase(j, 'resting')).tunes).toEqual([]);
+  });
+});
+
+describe('noteMet (run 497: the road remembers who it sent)', () => {
+  it('keeps the last few in order, past the end of the day and the app', () => {
+    installStorage(memoryStorage());
+    let j = createJourney('2026-12-26', 600);
+    for (let i = 0; i < MET_REMEMBERED + 3; i++) j = noteMet(j, `m${i}`);
+    expect(j.met).toHaveLength(MET_REMEMBERED);
+    j = noteMet(noteMet(j, 'm5'), '');
+    expect(j.met.at(-1)).toBe('m5');
+    expect(new Set(j.met).size).toBe(MET_REMEMBERED);
+    saveJourney(j, true);
+    expect(loadJourney('2026-12-27')?.met).toEqual(j.met);
+    expect(startNextLeg({ ...j, phase: 'resting' }).met).toEqual(j.met);
   });
 });

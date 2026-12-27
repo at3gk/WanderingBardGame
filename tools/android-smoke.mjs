@@ -5,10 +5,12 @@
 //
 //     node tools/android-smoke.mjs path/to/app-debug.apk
 //
+// A file with "release" in its name is checked as the shop's build (emulator only).
+//
 // Aeroplane mode goes on before the first launch, because the app has to work
 // offline from the start. The page is read through the debug build's WebView
 // devtools socket, so this checks the installed app and not a browser copy.
-// The walk, the icon and the launch screen are printed to the log as base64 JPEG between
+// The last screenshot is printed to the log as base64 JPEG between
 // SHOT-BEGIN and SHOT-END, for runs that can read logs but not artifacts.
 //
 // An emulator draws in software: this says nothing about speed, heat, sound
@@ -18,7 +20,11 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
 const APK = process.argv[2];
-const PKG = 'io.github.at3gk.wanderingbard.debug';
+// The release build (run 462) is the same app without the ".debug", and is as closed as
+// it will be on a phone: its page can be read here only because an emulator's own
+// Android is a developer build, where every web view may be debugged.
+const RELEASE = /release/.test(APK ?? '');
+const PKG = `io.github.at3gk.wanderingbard${RELEASE ? '' : '.debug'}`;
 const ACTIVITY = `${PKG}/io.github.at3gk.wanderingbard.MainActivity`;
 const PORT = 9333;
 const SAVE_KEY = 'wb.journey.v1';
@@ -164,8 +170,8 @@ async function connect(pid) {
 }
 
 /** What is on the glass, bars and all, scaled down by the page itself. */
-const glass = () => adb('exec-out', 'screencap', '-p').toString('base64');
-async function shot(run, file, png = glass()) {
+async function shot(run, file) {
+  const png = adb('exec-out', 'screencap', '-p').toString('base64');
   const jpeg = await run(`(async () => {
     const img = new Image();
     img.src = 'data:image/png;base64,${png}';
@@ -183,6 +189,8 @@ async function shot(run, file, png = glass()) {
 adb('install', '-r', APK);
 const dump = shell(`dumpsys package ${PKG}`);
 check(!dump.includes('android.permission.INTERNET'), 'the app does not ask for the internet');
+console.log(dump.match(/versionCode=.*|versionName=.*/g)?.join(' '));
+check(/\bDEBUGGABLE\b/.test(dump) !== RELEASE, RELEASE ? 'the release build is closed to debuggers' : 'this is the test build');
 shell('settings put secure immersive_mode_confirmations confirmed');
 shell('cmd connectivity airplane-mode enable');
 
@@ -223,6 +231,17 @@ check(
   `the road fills the screen (${page.size} of ${page.screen}, web view ${page.webview})`,
 );
 
+const HOME = 3;
+const BACK = 4;
+const key = (code) => shell(`input keyevent ${code}`);
+// Android tells an app it is hidden once the home screen has drawn, and an emulator's
+// first drawing of that takes 5 to 7 s (run 479; 2 to 4 after, 9 on the slowest).
+// Once now, untimed and before the first note, to keep most of that out of what follows.
+key(HOME);
+await until('the home screen', 60_000, () => app.run('document.hidden'));
+shell(`am start -W -n ${ACTIVITY}`);
+await until('the game to be back', 60_000, () => app.run('!document.hidden'));
+
 // For the log (M12): the screen rate asked for, and what the game made of this device.
 console.log(shell(`dumpsys window windows | grep -m1 -o 'preferredRefreshRate=[0-9.]*' || true`) || 'no refresh rate listed');
 console.log(await app.run('bard.stage.qualityLabel()'));
@@ -249,10 +268,26 @@ check(touches === 6, `six taps on the glass reach the game as six (${touches})`)
 console.log(`before: ${await app.run('bard.describe()')}`);
 const picture = await shot(app.run, 'android-walk.jpg');
 
+// Is everybody in the picture? (run 460) Until run 460 this app drew a road with
+// no trees, and since run 432 no bard, and every check here passed. So
+// each is hidden for one still, and the picture has to change without it.
+const seen = await app.run(`(() => {
+  const { app, stage } = bard, el = app.renderer.domElement;
+  const c = document.createElement('canvas'); c.width = 195; c.height = 433;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const still = () => { app.renderFrame(stage.scene, stage.camera); g.drawImage(el, 0, 0, 195, 433); return g.getImageData(0, 0, 195, 433).data; };
+  const without = (parts) => { const was = still(); parts.forEach((o) => (o.visible = false)); const now = still();
+    parts.forEach((o) => (o.visible = true)); let n = 0;
+    for (let i = 0; i < was.length; i += 4) if (Math.abs(was[i] - now[i]) + Math.abs(was[i + 1] - now[i + 1]) + Math.abs(was[i + 2] - now[i + 2]) > 24) n++;
+    return n; };
+  const planted = []; stage.scene.traverse((o) => { if (o.isInstancedMesh && o.visible) planted.push(o); });
+  return { bard: without([stage.bard.group]), planted: without(planted), meshes: planted.length };
+})()`);
+console.log(JSON.stringify(seen));
+check(seen.bard > 200, `the bard is in the picture (${seen.bard} of 84435 points change without him)`);
+check(seen.planted > 200, `so are the trees and grass (${seen.planted} points)`);
+
 // --- interruptions (M6): each one for real, not faked in the page ----------
-const HOME = 3;
-const BACK = 4;
-const key = (code) => shell(`input keyevent ${code}`);
 const front = () => shell('dumpsys activity activities | grep -m1 -i topResumedActivity || true').includes(PKG);
 const state = () => app.run(`(() => { const s = bard.stage; return {
   hidden: document.hidden, audio: s.ctx?.state, misses: s.performance?.misses, hits: s.performance?.hits,
@@ -270,7 +305,9 @@ const tapGlass = () => shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.
 
 await attempt('another app', async () => {
   key(HOME);
-  await until('the game to be hidden', 10_000, async () => (await state()).hidden);
+  const pressed = Date.now();
+  await until('the game to be hidden', 20_000, async () => (await state()).hidden);
+  console.log(`hidden ${Date.now() - pressed} ms after the home button`);
   await sleep(1000);
   const gone = await state();
   console.log(JSON.stringify(gone));
@@ -291,6 +328,9 @@ await attempt('another app', async () => {
   });
   check(true, 'another app: one tap goes on, with sound');
 });
+
+// Had that failed, the game would still be away, and everything below would fail with it.
+if (!front()) shell(`am start -W -n ${ACTIVITY}`);
 
 await attempt('headphones out', async () => {
   // Only the system may say this; the emulator image lets a test be root.
@@ -424,37 +464,28 @@ await attempt('less motion', async () => {
   check(true, 'less motion: "remove animations" reaches the camera, with the game open');
 });
 await attempt('a screen reader', async () => {
-  // What Android itself hands to TalkBack. The web view only starts building
-  // its half once somebody asks, so the first look can come back empty.
+  // What Android itself hands to TalkBack. Every look turns accessibility on afresh
+  // and gives Android about a second to list its windows. An emulator drawing the road
+  // in software often needs longer, and the look then finds "null root node" though the
+  // game has the focus (M44, run 479). So the picture is held while it looks: the names
+  // are in the page, not in the picture. The web view also builds its half only once
+  // somebody asks, so the first look can still come back without them.
+  await app.run('bard.app.stop()');
   const seen = await until('the names', 60_000, () => {
-    const said = shell('uiautomator dump /sdcard/seen.xml && cat /sdcard/seen.xml');
+    const said = shell('rm -f /sdcard/seen.xml; uiautomator dump /sdcard/seen.xml && cat /sdcard/seen.xml');
     return said.includes('Songbook') && said;
+  }).catch((error) => {
+    const windows = shell("dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp'; dumpsys accessibility | grep -E 'Window Id' || true");
+    throw new Error(`${error.message}\n${windows}`);
   });
+  await app.run('bard.app.start()');
   const names = ['The road. Tap in time', 'Sound', 'Songbook'];
   const missing = names.filter((name) => !seen.includes(name));
   check(missing.length === 0, `a screen reader is told the road, the sound switch and the book ${missing.join(', ')}`);
 });
 app.close();
 
-// The icon as the phone cuts it, and the launch screen (run 457). For looking at,
-// so a phone too slow or too quick to be caught at it fails nothing.
-const pictures = [picture];
-try {
-  shell(`am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`);
-  await sleep(4000);
-  const icon = glass();
-  shell(`am force-stop ${PKG}`);
-  shell(`am start -n ${ACTIVITY}`);
-  await sleep(300);
-  const splash = glass();
-  app = await launch();
-  pictures.push(await shot(app.run, 'android-icon.jpg', icon), await shot(app.run, 'android-splash.jpg', splash));
-  app.close();
-} catch (error) {
-  console.log(`no pictures of the icon: ${error.message}`);
-}
-
-for (const each of pictures) console.log(`SHOT-BEGIN\n${each.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
+console.log(`SHOT-BEGIN\n${picture.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
 if (problems.length) {
   console.error(`\n${problems.length} problem(s)`);
   process.exit(1);

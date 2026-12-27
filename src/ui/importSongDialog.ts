@@ -230,6 +230,7 @@ export class ImportSongDialog {
     const overlay = element('div', {
       position: 'fixed',
       inset: '0',
+      pointerEvents: 'auto',
       zIndex: '6',
       display: 'flex',
       alignItems: 'center',

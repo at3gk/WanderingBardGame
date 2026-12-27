@@ -203,6 +203,12 @@ export interface PainterlyOptions {
   receiveShadow?: boolean;
   /** How dark a shadowed surface goes, 0..1. Cosy games do not use black. */
   shadowDepth?: number;
+  /**
+   * Light thrown back up at the side the camera sees, 0 for none (M39, run 469).
+   * For people met on the road: they face the bard, the camera stands behind him,
+   * and all afternoon the sun is behind them, so their faces were in full shade.
+   */
+  fill?: number;
   /** Softening applied to the light bands. 0 = hard cel edges. */
   bandSoftness?: number;
   side?: Side;
@@ -317,6 +323,11 @@ uniform vec3 uWindDirection;
   attribute vec3 color;
   varying vec3 vVertexColor;
 #endif
+#ifdef PAINTERLY_WATER
+  // x: how much water stands here, 0 at a puddle's rim. y: 1 on a puddle, 0 on a river.
+  attribute vec2 aFilm;
+  varying vec2 vFilm;
+#endif
 #ifdef PAINTERLY_GROUND_TONES
   attribute vec3 aToneLo;
   attribute vec3 aToneHi;
@@ -376,8 +387,6 @@ float noise31(vec3 p) {
   // Looked up here, not per pixel. A face never mixes two materials, so the
   // interpolated values are constant across it.
   attribute float aMatter;
-  const vec4 MATTER[MATTER_ROWS] = vec4[MATTER_ROWS](MATTER_LIGHT);
-  const vec2 MATTER_MAP[MATTER_ROWS] = vec2[MATTER_ROWS](MATTER_DETAIL);
   varying vec4 vMatter;
   varying vec2 vMatterMap;
 #endif
@@ -386,13 +395,9 @@ void main() {
   #ifdef PAINTERLY_SHARED
     // 0 is the material's own surface; the table starts at 1 (matterId).
     int matterId = uHasMatter > 0.5 ? int(aMatter + 0.5) : 0;
-    if (matterId > 0) {
-      vMatter = MATTER[matterId - 1];
-      vMatterMap = MATTER_MAP[matterId - 1];
-    } else {
-      vMatter = vec4(uRoughness, uMetalness, uF0, uRelief);
-      vMatterMap = vec2(uDetailLayer, uDetailScale);
-    }
+    vMatter = vec4(uRoughness, uMetalness, uF0, uRelief);
+    vMatterMap = vec2(uDetailLayer, uDetailScale);
+    MATTER_LOOKUP
   #endif
   vec3 transformed = position;
   vec3 objectNormal = normal;
@@ -449,6 +454,9 @@ void main() {
     vVertexColor = uHasColor > 0.5 ? color : vec3(1.0);
   #elif defined(PAINTERLY_VERTEX_COLORS)
     vVertexColor = color;
+  #endif
+  #ifdef PAINTERLY_WATER
+    vFilm = aFilm;
   #endif
   #ifdef PAINTERLY_GROUND_TONES
     vToneLo = aToneLo;
@@ -989,6 +997,12 @@ const FRAGMENT = /* glsl */ `
  * with the chroma gain in shadows.
  */
 #define SHADOW_GAIN_CAP 0.55
+/**
+ * The two halves of a figure's fill (M39, run 469): sunlight thrown back up off
+ * the ground, and what is left when there is no sun to throw.
+ */
+#define FILL_OF_SUN 0.30
+#define FILL_AT_NIGHT 0.06
 /*
  * How far the haze is pushed away from its own grey axis before it is mixed
  * into the picture — and the reason STATE.md item 10 survived the fix that
@@ -1336,6 +1350,7 @@ uniform float uRimPower;
 uniform float uBaseShade;
 uniform float uBaseShadeHeight;
 uniform float uShadowDepth;
+uniform float uFill;
 uniform float uBandSoftness;
 uniform float uExposure;
 uniform float uOpacity;
@@ -1606,11 +1621,16 @@ float figureShadow(vec3 at, vec3 normal) {
 }
 
 #ifdef PAINTERLY_WATER
+#define PUDDLE_STILL 0.6
+#define PUDDLE_DAMP 0.14
+#define PUDDLE_NEAR_M 10.0
+#define PUDDLE_FAR_M 26.0
 uniform highp sampler2D uPrevColor;
 uniform highp sampler2D uPrevDepth;
 uniform mat4 uPrevViewProjection;
 uniform vec2 uPrevDepthRow;
 uniform float uReflections;
+varying vec2 vFilm;
 
 /*
  * March the reflected ray through last frame's depth. Steps grow, so the
@@ -1670,6 +1690,10 @@ void main() {
   if (reliefFade > 0.001 && M_RELIEF > 0.0) {
     vec2 matter;
     vec3 gradient = sampleDetail(vDetailPosition * M_SCALE, vDetailNormal, matter);
+    #ifdef PAINTERLY_WATER
+      // Nothing ripples a puddle: a river's waves on it were stripes.
+      gradient *= 1.0 - PUDDLE_STILL * vFilm.y;
+    #endif
     N = bumpNormal(N, gradient * M_RELIEF * reliefFade);
     roughness += (matter.x - 0.5) * 2.0 * reliefFade;
     cavity = mix(1.0, matter.y, reliefFade);
@@ -2266,6 +2290,19 @@ void main() {
   color += rimColor * (0.35 + albedo * 0.65) * fresnel * uRim
     * (0.3 + 0.7 * sunWrap) * (1.0 + lowSun * RIM_LOW_SUN);
 
+  // --- fill --------------------------------------------------------------
+  // What a painter calls the reflector: see PainterlyOptions.fill. Only where
+  // the sun does not reach and only toward the camera, so a lit figure is
+  // untouched and a shaded one keeps its sides darker than its front. Nearly
+  // white, because the shade it lands in is the sky's blue-green and skin lit
+  // by that alone is not skin.
+  if (uFill > 0.0) {
+    vec3 fillHue = mix(vec3(1.0), warmKey, 0.35);
+    float toCamera = clamp(dot(Ng, V), 0.0, 1.0);
+    float level = dot(uSunColor, LUMA_W) * FILL_OF_SUN + FILL_AT_NIGHT;
+    color += albedo * fillHue * uFill * level * toCamera * (1.0 - sunAmount);
+  }
+
   // --- specular ----------------------------------------------------------
   // abs: leaves and blades are double sided and share one normal.
   float ndv = max(abs(dot(N, V)), 0.03);
@@ -2497,6 +2534,16 @@ void main() {
     / max(1.0 + MIE_G * MIE_G - 2.0 * MIE_G * mu, 1e-3), 1.5);
   fogTint += uSunColor * mie * MIE_STRENGTH * smoothstep(-0.12, 0.08, uSunDirection.y)
     * (0.35 + 0.65 * lowSun);
+  // What rises past the horizon stands in front of the hills painted on the
+  // sky (nearRidge in sky.ts), which are half the sky's brightness, so its haze
+  // is that hill's colour, sun side and glow included. With the sky's own, far
+  // trees glowed on the hill (run 488). Run far-trees.mjs after changing either.
+  vec3 hill = mix(mix(uHorizonColor, uFogColor, 0.36) * 0.48, uGroundBounce, 0.20);
+  float hillToSun = max(dot(normalize(V.xz + vec2(1e-5)), -normalize(L.xz + vec2(1e-5))), 0.0);
+  hill = mix(hill, uSunColor, 0.22 * hillToSun * hillToSun);
+  hill += uSunColor * pow(max(mu, 0.0), 6.0) * 0.16;
+  float overHill = smoothstep(-0.05, -0.01, -V.y);
+  fogTint = mix(fogTint, hill, overHill);
   vec3 hazed = mix(color, fogTint, fogAmount);
 
   // See FOG_HUE_LEAD and FOG_CHROMA. The value of the distance is whatever
@@ -2509,12 +2556,26 @@ void main() {
   float hazedLuma = dot(hazed, LUMA);
   float airLuma = dot(fogTint, LUMA);
   float hazeDepth = clamp(fogAmount * (1.0 / 0.60), 0.0, 1.0);
-  vec3 airChroma = (fogTint - airLuma) * FOG_CHROMA;
+  // The hill is too dark for ACES to take its colour, so it is owed none back.
+  vec3 airChroma = (fogTint - airLuma) * mix(FOG_CHROMA, 1.0, overHill);
   color = max(vec3(0.0), hazedLuma + mix(hazed - hazedLuma, airChroma, hazeDepth * FOG_HUE_LEAD));
 
   float painterlyAlpha = uOpacity;
   #ifdef USE_FADE_ATTRIBUTE
     painterlyAlpha *= vFade * vFade;
+  #endif
+  #ifdef PAINTERLY_WATER
+    // A puddle runs out into the earth of its rut instead of ending at an edge,
+    // and far off, where all it can show is a white fleck of sky, it has not
+    // filled yet (run 484). A river is water from bank to bank.
+    float ragged = vFilm.x + (noise31f(vWorldPosition * 4.0) - 0.5) * 0.2;
+    float mirrors = smoothstep(0.1, 0.45, ragged);
+    float stands = mix(smoothstep(0.0, 0.2, ragged) * PUDDLE_DAMP, 1.0, mirrors);
+    // Between the water and the dry road the earth is only wet, which is dark.
+    color *= mix(1.0, mirrors / max(stands, 0.02), vFilm.y);
+    stands *= 1.0 - smoothstep(PUDDLE_NEAR_M, PUDDLE_FAR_M, viewDepth);
+    painterlyAlpha *= mix(1.0, stands, vFilm.y);
+    if (painterlyAlpha < 0.02) discard;
   #endif
   gl_FragColor = vec4(color, painterlyAlpha);
 
@@ -2527,19 +2588,21 @@ void main() {
 }
 `;
 
-/** The surface table as GLSL, in `matterId` order from 1. */
-function matterTable(): Record<string, string | number> {
-  const rows = SURFACE_NAMES.map((name) => SURFACES[name]);
+/**
+ * The surface table as GLSL, in `matterId` order from 1. Branches, never a
+ * constant array: Android's emulator draws nothing at all, and reports no
+ * error, for a vertex shader that holds one, so from run 423 the app had no
+ * trees and from run 432 no bard (run 460, `tools/android-smoke.mjs`).
+ */
+function matterTable(): Record<string, string> {
   const glsl = (x: number) => x.toFixed(4);
-  return {
-    MATTER_ROWS: rows.length,
-    MATTER_LIGHT: rows
-      .map((s) => `vec4(${[s.roughness, s.metalness, s.f0, s.relief].map(glsl).join(', ')})`)
-      .join(', '),
-    MATTER_DETAIL: rows
-      .map((s) => `vec2(${glsl(DETAIL_LAYERS.indexOf(s.detail))}, ${glsl(s.detailScale)})`)
-      .join(', '),
-  };
+  const rows = SURFACE_NAMES.map((name, i) => {
+    const s = SURFACES[name];
+    const light = [s.roughness, s.metalness, s.f0, s.relief].map(glsl).join(', ');
+    const map = [DETAIL_LAYERS.indexOf(s.detail), s.detailScale].map(glsl).join(', ');
+    return `if (matterId == ${i + 1}) { vMatter = vec4(${light}); vMatterMap = vec2(${map}); }`;
+  });
+  return { MATTER_LOOKUP: rows.join(' else ') };
 }
 
 /**
@@ -2571,6 +2634,7 @@ export function createPainterlyMaterial(
     groundTones = 0,
     receiveShadow = true,
     shadowDepth = 0.35,
+    fill = 0,
     bandSoftness = 0.07,
     side = FrontSide,
     alphaTest = 0,
@@ -2630,6 +2694,7 @@ export function createPainterlyMaterial(
         uBaseShadeHeight: { value: baseShadeHeight },
         uFogScale: { value: fogScale },
         uShadowDepth: { value: shadowDepth },
+        uFill: { value: fill },
         uBandSoftness: { value: bandSoftness },
         uOpacity: { value: 1 },
         uRoughness: { value: matter.roughness },

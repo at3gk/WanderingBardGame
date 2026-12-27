@@ -2,12 +2,12 @@
 // run 443): does anything spill out of its button, off the screen or onto its
 // neighbour?
 //
-// TEXT=1.5 (default here), VIEWPORTS=360x740,844x390, ONLY=<screen>, SHOTS=dir.
+// TEXT=1.5 (default here), VIEWPORTS=320x568,360x740,844x390, ONLY=<screen>, SHOTS=dir.
 // About 25 s a size. Needs `vite preview` on 4173. Exits 1 on failure.
 process.env.TEXT ??= '1.5';
 const { launch, BASE_URL } = await import('./browser.mjs');
 
-const SIZES = (process.env.VIEWPORTS ?? '360x740,844x390').split(',').map((v) => v.split('x').map(Number));
+const SIZES = (process.env.VIEWPORTS ?? '320x568,360x740,844x390').split(',').map((v) => v.split('x').map(Number));
 const SHOTS = process.env.SHOTS;
 let failed = 0;
 
@@ -110,7 +110,7 @@ const SCREENS = {
   fire: () => {
     const st = window.bard.stage;
     st.journey = {
-      ...st.journey, coins: 31, totalMetres: 1e5, totalCoins: 60, campfires: 2, tunes: ['mary', 'twinkle', 'buns'],
+      ...st.journey, coins: 31, totalCoins: 60, campfires: 9, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: ['mary', 'twinkle', 'buns'],
       journal: [
         { s: 1, dayFraction: 0.3, kind: 'busk', line: 'The square filled up. Somebody danced, and somebody else pretended that they had not.' },
         { s: 2, dayFraction: 0.5, kind: 'encounter', line: 'A tinker walked a while beside you and told you which bridge to be kind to.' },

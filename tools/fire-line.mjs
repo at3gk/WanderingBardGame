@@ -4,6 +4,7 @@
 // opening of Mary Had a Little Lamb, on three phone screens. Checks:
 //  - the offer and the way on are both 48 px or more, on top, and apart;
 //  - a place is shown with a dot first, and given by name only when it returns;
+//  - the same note again keeps its dot, and says so;
 //  - two taps elsewhere bring the dot back, and so does tapping the name;
 //  - every place on the staff is on screen, 26 px or more from the next, and
 //    clear of the button and the sound switch where a thumb would aim;
@@ -20,6 +21,8 @@ const PROFILES = [
   ['small', 360, 740],
   ['portrait', 390, 844],
   ['landscape', 844, 390],
+  ['tablet', 1032, 1376],
+  ['tablet-wide', 1180, 820],
 ].filter(([name]) => !process.env.ONLY || process.env.ONLY === name);
 const browser = await launch();
 let failed = 0;
@@ -42,7 +45,9 @@ for (const [name, width, height] of PROFILES) {
   const state = () =>
     page.evaluate(() => {
       const s = window.bard.stage.lineScreen;
-      return s && { ...s.progress, dot: s.dot.style.display !== 'none', disc: s.disc.textContent, hint: s.hint.textContent, steps: s.opts.line.map((l) => l.step), staff: s.staff };
+      // A tablet's pages are drawn larger (ui/bigScreen.ts): places in the glass's pixels.
+      const k = s && s.root.getBoundingClientRect().height / s.root.clientHeight;
+      return s && { ...s.progress, dot: s.dot.style.display !== 'none', disc: s.disc.textContent, hint: s.hint.textContent, steps: s.opts.line.map((l) => l.step), staff: { bottomY: s.staff.bottomY * k, stepGap: s.staff.stepGap * k } };
     });
   const stepY = (st, step) => st.staff.bottomY - (step + 1) * st.staff.stepGap;
   const tapStep = async (step) => page.touchscreen.tap(width / 2, stepY(await state(), step));
@@ -77,7 +82,7 @@ for (const [name, width, height] of PROFILES) {
     for (let i = 0; i < 14; i++) {
       const y = y0 - i * gap;
       for (const x of [-0.42, -0.2, 0, 0.2, 0.42]) {
-        const px = innerWidth / 2 + x * s.staffWidth();
+        const px = innerWidth / 2 + x * s.staffWidth() * (s.root.getBoundingClientRect().width / s.root.clientWidth);
         const hit = document.elementFromPoint(px, y);
         if (!hit || s.leave.contains(hit) || s.disc.contains(hit) || window.bard.stage.hud.soundBox.contains(hit) || y > innerHeight) out.push(i - 1);
       }
@@ -116,7 +121,12 @@ for (const [name, width, height] of PROFILES) {
     await page.waitForFunction(() => window.bard.stage.lineScreen, null, { timeout: 5000 });
   }
   st = await state();
-  for (const step of st.steps.slice(st.index)) await tapStep(step);
+  for (const step of st.steps.slice(st.index)) {
+    const now = await state();
+    const again = now.index > 0 && now.steps[now.index - 1] === step;
+    check(!again || (now.dot && now.hint === `${now.disc} again`), `a note straight after itself was asked for: ${now.hint}`);
+    await tapStep(step);
+  }
   if (SHOTS) await page.waitForTimeout(1500);
   await shot();
   await page.waitForFunction(() => !window.bard.stage.lineScreen, null, { timeout: 15000 }).catch(() => bad.push('never went back'));
@@ -136,6 +146,7 @@ for (const [name, width, height] of PROFILES) {
     const s = window.bard.stage;
     for (const step of [0, 1, 2, 4, 5]) s.scaffold.positions[step] = { strength: 20, peak: 20, band: 1, gained: 0, cap: 11, found: 1 };
     delete s.scaffold.positions[3];
+    s.scaffold.lines = [];
     s.journey = { ...s.journey, campfires: 6, tunes: ['oldman'] };
     s.lineAnswered = false;
     s.openTonightsPage();
@@ -151,6 +162,8 @@ for (const [name, width, height] of PROFILES) {
   for (const step of st.steps) await tapStep(step);
   const kept = await page.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('wb.learn'))[1]).p[3]);
   check(kept?.[3] === 1, `finding F was not saved: ${kept}`);
+  const next = await page.evaluate(() => window.bard.stage.lineFor().line.map((l) => l.step).join(' '));
+  check(next !== st.steps.join(' '), 'the next fire asks for the same line');
   if (bad.length) failed++;
   console.log(`${bad.length ? `FAILED (${bad.join('; ')})` : 'ok    '} ${name.padEnd(10)} places ${st.staff.stepGap.toFixed(1)} px apart, buttons ${Math.round(offer.w)} + ${Math.round(door.w)} px`);
   await ctx.close();

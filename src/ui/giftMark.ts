@@ -12,6 +12,8 @@ import type { GiftPicture } from '../core/gifts';
 export type Stroke = readonly [d: string, fill: string, edge?: string, width?: number];
 
 const EDGE = '#f6e9cf';
+/** What stands in for the pale edge on paper as pale as itself: the songbook and the case. */
+export const INK_EDGE = '#4a3340';
 const NONE = 'none';
 
 /** A long, bowed quill with two splits in the vane, so it is never a leaf. */
@@ -147,13 +149,7 @@ const PICTURES: Readonly<Record<GiftPicture, readonly Stroke[]>> = {
     ['M13.6 31 L34.5 31 L36 42 L12 42 Z', '#54607a'],
     ['M24 8 L24 41', NONE, '#f0d6b8', 1.6],
   ],
-  bell: [
-    ['M24 8 C33 9 34 18 35 26 C36 31 39 33 41 36 L7 36 C9 33 12 31 13 26 C14 18 15 9 24 8 Z', '#d9a94c'],
-    ['M20 37 C20 43 28 43 28 37 Z', '#8a5f2c'],
-    ['M19 17 C18 21 18 25 17 29', NONE, '#f9e3ad', 2.2],
-  ],
   star: [['M24 4 L29 18 L44 19 L32 28 L36 43 L24 34 L12 43 L16 28 L4 19 L19 18 Z', '#ffe6a3']],
-  moon: [['M30 6 C18 7 9 15 10 27 C11 38 22 44 34 40 C24 36 19 29 20 21 C21 14 25 9 30 6 Z', '#e9e4cf']],
   green: [
     ['M6 14 C13 7 18 19 25 13 C32 7 36 16 42 11 L42 34 C36 38 32 30 25 36 C18 41 13 30 6 36 Z', '#5fc48a'],
     ['M13 14 L13 31 M21 17 L21 35 M30 13 L30 31 M37 15 L37 33', NONE, '#d2f7dc', 1.8],
@@ -169,7 +165,7 @@ export function giftMark(picture: GiftPicture, size: string): SVGSVGElement {
 }
 
 /** One drawing in this hand: strokes laid on a box, at a CSS size. */
-export function inked(strokes: readonly Stroke[], width: string, height = width, viewBox = '0 0 48 48'): SVGSVGElement {
+export function inked(strokes: readonly Stroke[], width: string, height = width, viewBox = '0 0 48 48', paleEdge = EDGE): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', viewBox);
@@ -180,7 +176,7 @@ export function inked(strokes: readonly Stroke[], width: string, height = width,
     for (const [name, value] of Object.entries({
       d,
       fill,
-      stroke: edge ?? EDGE,
+      stroke: !edge || edge === EDGE ? paleEdge : edge,
       'stroke-width': String(width ?? 1.6),
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',

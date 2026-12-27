@@ -7,6 +7,8 @@
  * up a dot shows it, and when it comes back only its *name* is given and the
  * player finds the place. That is reading, and recalling is what makes it
  * stick. A place whose letter the walk has already faded is asked straight away.
+ * The same note again straight after is never asked: its answer is the note just
+ * written (run 487), so the dot stays and the thumb plays on.
  *
  * Nothing is marked. A note that isn't the one only sounds, and a second one
  * brings the dot back. Whether a name was enough does quietly set how soon that
@@ -80,24 +82,44 @@ function lineOf(song: Song, [from, to]: Phrase, known: (step: number) => boolean
     }
     const step = key ? spellInKey(note.semitone, key).step : staffStepAt(note.semitone);
     if (step === null || step < FREE_PLAY_LOW_STEP || step > FREE_PLAY_HIGH_STEP) continue;
-    line.push({ step, semitone: note.semitone, beats: note.beats, asked: seen.has(step) || known(step) });
+    line.push({ step, semitone: note.semitone, beats: note.beats, asked: line.at(-1)?.step !== step && (seen.has(step) || known(step)) });
     seen.add(step);
   }
   return line.length >= 2 ? line : [];
 }
 
 /**
- * The tune's opening line. `known` says whether the walk has already faded the
- * letter off a place. Empty when there is not enough of a tune to find.
+ * The tune's opening line, or the first after it that asks for something: some
+ * tunes open on one note over and over. `known` says whether the walk has
+ * already faded the letter off a place. Empty when there is not enough of a
+ * tune to find.
  */
 export function fireLine(song: Song, known: (step: number) => boolean = () => false): LineNote[] {
-  const [opening] = phrases(song);
-  return opening ? lineOf(song, opening, known) : [];
+  const lines = phrases(song).map((phrase) => lineOf(song, phrase, known));
+  return lines.find(asksSomething) ?? lines[0] ?? [];
+}
+
+const asksSomething = (line: readonly LineNote[]) => line.some((note) => note.asked);
+
+/** How many fires back a line is remembered, so the next ones ask for another. */
+export const LINES_REMEMBERED = 4;
+
+/** What makes two lines the same to somebody finding them: the places, in order. */
+export function lineKey(line: readonly LineNote[]): string {
+  return line.map((note) => note.step).join(' ');
+}
+
+/** `lately` with tonight's line added, the oldest first. */
+export function rememberLine(lately: readonly string[], line: readonly LineNote[]): string[] {
+  const key = lineKey(line);
+  return [...lately.filter((one) => one !== key), key].slice(-LINES_REMEMBERED);
 }
 
 /**
  * Of all the lines in tonight's tunes, the one that asks for the place this
- * player knows least; the earlier one when nothing is between them.
+ * player knows least; the earlier one when nothing is between them. A line from
+ * the last few fires waits until the others have had their turn (run 487): a
+ * child whose letters are slow to come was asked the same one three nights running.
  *
  * Openings alone never ask for low F, and hardly ever for A or B, in the whole
  * songbook (run 437). `reading` is `readingOf` in `core/scaffold.ts`.
@@ -106,19 +128,30 @@ export function mostUsefulLine(
   songs: readonly Song[],
   known: (step: number) => boolean,
   reading: (step: number) => number,
+  lately: readonly string[] = [],
 ): { song: Song; line: LineNote[] } | null {
   let best: { song: Song; line: LineNote[] } | null = null;
   let weakest = Infinity;
+  let recent = Infinity;
   for (const song of songs) {
     for (const phrase of phrases(song)) {
       const line = lineOf(song, phrase, known);
+      if (!asksSomething(line)) continue;
       const least = Math.min(...line.filter((note) => note.asked).map((note) => reading(note.step)));
-      if (line.length === 0 || (best && least >= weakest)) continue;
+      const last = lately.indexOf(lineKey(line)); // -1 is not lately; then the longest ago
+      if (last > recent || (last === recent && least >= weakest)) continue;
       best = { song, line };
       weakest = least;
+      recent = last;
     }
   }
-  return best;
+  if (best) return best;
+  // Nothing to ask for in any of them: a line to play through all the same.
+  for (const song of songs) {
+    const line = fireLine(song, known);
+    if (line.length > 0) return { song, line };
+  }
+  return null;
 }
 
 export interface LineProgress {
@@ -177,4 +210,9 @@ export function nameWasEnough(
 /** Tonight's page, once the line is found. Never says how. */
 export function lineFoundLine(title: string): string {
   return `You found a line of ${title} on the staff.`;
+}
+
+/** The same place as the note just written: its dot is up because nothing is being asked. */
+export function isAgain(index: number, line: readonly LineNote[]): boolean {
+  return index > 0 && line[index]?.step === line[index - 1].step;
 }

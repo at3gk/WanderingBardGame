@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   SIGHT_MIN_RADIUS,
   SIGHT_STEP,
+  MEETING_BEARING,
+  MEETING_RADIUS,
+  animalRadius,
   clearestSpot,
   sightCandidates,
   type StagedSpot,
@@ -13,22 +16,30 @@ describe('sightCandidates (task 302)', () => {
     expect(sightCandidates(spot)[0]).toEqual(spot);
   });
 
-  it('steps the bearing toward the road and pulls the radius in', () => {
-    const c = sightCandidates({ bearing: -1, radius: 7 });
+  it('steps toward the far half of the band, never out of the tested frame', () => {
+    const [far, near] = MEETING_BEARING;
+    for (let b = far; b <= near; b += 0.01) {
+      for (const s of sightCandidates({ bearing: b, radius: 5 })) {
+        expect(s.bearing).toBeGreaterThanOrEqual(far - 1e-9);
+        expect(s.bearing).toBeLessThanOrEqual(near + 1e-9);
+      }
+    }
+  });
+
+  it('steps the bearing in and pulls the radius in', () => {
+    const c = sightCandidates({ bearing: -1.15, radius: 7 });
     expect(c.length).toBe(6);
     for (const s of c) {
-      expect(s.bearing).toBeGreaterThanOrEqual(-1);
-      expect(s.bearing).toBeLessThan(0);
       expect(s.radius).toBeLessThanOrEqual(7);
       expect(s.radius).toBeGreaterThanOrEqual(SIGHT_MIN_RADIUS);
     }
-    expect(c).toContainEqual({ bearing: -1 + SIGHT_STEP.bearing, radius: 7 });
-    expect(c).toContainEqual({ bearing: -1, radius: 7 - SIGHT_STEP.radius });
+    expect(c).toContainEqual({ bearing: -1.15 + SIGHT_STEP.bearing, radius: 7 });
+    expect(c).toContainEqual({ bearing: -1.15, radius: 7 - SIGHT_STEP.radius });
   });
 
   it('mirrors for a spot on the left', () => {
     const c = sightCandidates({ bearing: 1, radius: 5 });
-    for (const s of c) expect(s.bearing).toBeLessThanOrEqual(1);
+    for (const s of c) expect(s.bearing).toBeGreaterThan(0);
   });
 
   it('never stands anyone inside the minimum radius', () => {
@@ -42,8 +53,18 @@ describe('sightCandidates (task 302)', () => {
   });
 });
 
+describe('animalRadius (run 465)', () => {
+  it('leaves a wide screen alone and comes nearer on a phone held upright', () => {
+    for (const r of [3.5, 5, 7, 9]) {
+      expect(animalRadius(r, 0)).toBe(r);
+      expect(animalRadius(r, 1)).toBeLessThan(r);
+      expect(animalRadius(r, 1)).toBeGreaterThanOrEqual(MEETING_RADIUS[0]);
+    }
+  });
+});
+
 describe('clearestSpot (task 302)', () => {
-  const c: StagedSpot[] = sightCandidates({ bearing: -1, radius: 7 });
+  const c: StagedSpot[] = sightCandidates({ bearing: -1.15, radius: 7 });
 
   it('returns the first clear spot, asking no further', () => {
     const asked: StagedSpot[] = [];

@@ -34,13 +34,22 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D, type ShaderMaterial } from 'three';
 import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
 import type { SurfaceName } from '../render/surfaces';
-import { boxPart, faceMarkGeometry } from './Bard';
+import { boxPart, faceMarkGeometry, smileGeometry } from './Bard';
 
 /** Move a colour's value without moving its hue. */
 function scaleHex(hex: number, k: number): number {
   const ch = (shift: number) => Math.min(255, Math.round(((hex >> shift) & 0xff) * k)) << shift;
   return ch(16) | ch(8) | ch(0);
 }
+
+/**
+ * Light on the side the camera sees (`fill` in painterly.ts; M39, run 469). The
+ * face gets more than the clothes: it is what says somebody is there.
+ */
+const FACE_FILL = 1.3;
+/** Where the seated elder's head joins her neck, metres up. */
+const ELDER_NECK_Y = 0.67;
+const PERSON_FILL = 0.8;
 
 export type TravellerKind = 'walker' | 'elder' | 'child' | 'pedlar';
 
@@ -52,7 +61,7 @@ export const TRAVELLER_KINDS: readonly TravellerKind[] = [
   'pedlar',
 ];
 
-interface TravellerPalette {
+export interface TravellerPalette {
   /** The main garment. The largest area on the figure and the one that reads. */
   cloth: number;
   /** Legs, or a skirt. Always darker than `cloth` so the figure has a base. */
@@ -170,7 +179,7 @@ const PALETTES: Record<TravellerKind, TravellerPalette> = {
  * critique reported these as "armless cones". Built hanging, the rotation
  * means what it says and `aimLimb` can solve it.
  */
-function hangingLimb(width: number, length: number, depth: number, taper: number): BufferGeometry {
+export function hangingLimb(width: number, length: number, depth: number, taper: number): BufferGeometry {
   const geometry = boxPart(width, length, depth, taper, taper);
   const position = geometry.attributes.position as BufferAttribute;
   for (let i = 0; i < position.count; i++) position.setY(i, -position.getY(i));
@@ -237,7 +246,7 @@ interface FreeArm {
 }
 
 /** A flat-ish low-poly disc, for cart wheels. Eight sides is plenty at this size. */
-function wheelGeometry(radius: number, thickness: number): BufferGeometry {
+export function wheelGeometry(radius: number, thickness: number): BufferGeometry {
   const sides = 8;
   const verts: number[] = [];
   const half = thickness / 2;
@@ -259,6 +268,39 @@ function wheelGeometry(radius: number, thickness: number): BufferGeometry {
   return geometry;
 }
 
+/** What a look's own props are built with. */
+export interface PropKit {
+  readonly palette: TravellerPalette;
+  /** Everything that leans and breathes with the figure. */
+  readonly body: Group;
+  /** The head; its origin is the chin of a standing figure, the ground of a seated one. */
+  readonly head: Group;
+  solid(color: number, surface?: SurfaceName, glow?: number): ShaderMaterial;
+  add(parent: Group, geometry: BufferGeometry, material: ShaderMaterial, x: number, y: number, z: number): Mesh;
+}
+
+type Point = readonly [number, number, number];
+
+/**
+ * How somebody met differs from the figure of that kind who comes to a busk
+ * (M38, run 467): their colours, their hat, and what they carry. A busk's
+ * crowd passes none, and is exactly who it was.
+ */
+export interface TravellerLook {
+  readonly palette?: Partial<TravellerPalette>;
+  /** A long skirt or robe over the legs. Standing figures only. */
+  readonly skirt?: boolean;
+  /** `scarf` is a cloth tied over the hair, `cap` a hat with no brim. An elder with none keeps her hood. */
+  readonly head?: 'hat' | 'scarf' | 'cap';
+  readonly beard?: number;
+  /** What of the kind's own load to keep. `staff` is the walker's staff without his pack. */
+  readonly load?: 'own' | 'staff' | 'none';
+  readonly leftHand?: Point;
+  readonly rightHand?: Point;
+  /** Builds the rest. What it returns, if anything, is called every frame with the time. */
+  readonly props?: (kit: PropKit) => ((t: number) => void) | void;
+}
+
 export class Traveller {
   readonly group = new Group();
 
@@ -266,15 +308,14 @@ export class Traveller {
 
   private readonly body = new Group();
   private readonly headPivot = new Group();
+  private readonly mouth: Mesh;
   private readonly materials: ShaderMaterial[] = [];
 
   /**
    * Where the constructor left the body's forward tilt and the head's height,
    * so run 132's listening posture can be added *on top of* a kind's built-in
    * pose rather than overwriting it. Only the elder has a non-zero lean (she
-   * is built hunched at 0.12), and only the standing kinds have a headPivot
-   * lifted off the floor — the elder's head parts carry their own absolute
-   * heights, so her pivot sits at zero and a bob still works from there.
+   * is built hunched at 0.12).
    */
   private baseLeanX = 0;
   private baseHeadY = 0;
@@ -287,20 +328,28 @@ export class Traveller {
   /** Thanks at the end of a busk (run 436): what was asked for, and what shows. */
   private cheerTarget = 0;
   private cheerShown = 0;
+  /** Keeping time at a busk (run 471): hands up to clap, and how lately a beat fell. */
+  private clapTarget = 0;
+  private clapShown = 0;
+  private beatShown = 0;
   /** The hands that are free to go up. The walker keeps one on his staff. */
   private readonly freeArms: FreeArm[] = [];
 
-  constructor(globals: PainterlyGlobals, kind: TravellerKind, seed = 0) {
+  private propsUpdate: ((t: number) => void) | null = null;
+
+  constructor(globals: PainterlyGlobals, kind: TravellerKind, seed = 0, look: TravellerLook = {}) {
     this.kind = kind;
     this.phase = (seed % 97) * 0.647;
     this.group.name = `traveller-${kind}`;
 
-    const palette = PALETTES[kind];
+    const palette: TravellerPalette = { ...PALETTES[kind], ...look.palette };
+    const load = look.load ?? 'own';
     const solid = (
       color: number,
       rim = 0.4,
       shadowDepth = 0.55,
       surface: SurfaceName = 'cloth',
+      glow = 0,
     ) => {
       const material = createPainterlyMaterial(globals, {
         surface,
@@ -314,9 +363,12 @@ export class Traveller {
         flatShading: true,
         swayAttribute: false,
         sway: 0,
+        emissive: color,
+        emissiveStrength: glow,
         // The same lifted shadow floor the bard's head uses. These figures
         // are small in frame and a crushed-black one is a hole, not a person.
         shadowDepth,
+        fill: surface === 'skin' ? FACE_FILL : PERSON_FILL,
       });
       this.materials.push(material);
       return material;
@@ -372,14 +424,16 @@ export class Traveller {
       const torso = add(boxPart(0.24, 0.44, 0.22, 1.55, 1.5), cloth, 0, 0.6, 0.02);
       torso.rotation.x = Math.PI;
       const lap = add(boxPart(0.4, 0.14, 0.4, 0.86), under, 0, 0.16, 0.09);
-      const neck = add(boxPart(0.11, 0.09, 0.11, 1), skin, 0, 0.6, 0.02);
       // Hooded, and only the face shows. Left bare, the head was a skin-
       // coloured box as wide as the shoulders with white hair on top, and at
       // three metres from the busking camera that is not an old woman — it is
       // a pale lump, and the brightest thing on its side of the frame. A hood
       // keeps the top of the silhouette in cloth and lets the face be the one
       // small light note it should be.
-      const head = add(boxPart(0.185, 0.19, 0.18, 0.86), crown, 0, 0.67, 0.01);
+      const hooded = !look.head;
+      // The hood takes the neck too: bare, it read as a second chin (run 473).
+      const neck = add(boxPart(0.11, 0.09, 0.11, 1), hooded ? crown : skin, 0, 0.6, 0.02);
+      const head = add(boxPart(0.185, 0.19, 0.18, 0.86), hooded ? crown : skin, 0, 0.67, 0.01);
       /**
        * The face is the elder's ONE light note, and it was not reading.
        *
@@ -407,8 +461,19 @@ export class Traveller {
       const eyes = [-1, 1].map((side) =>
         add(faceMarkGeometry(0.028, 0.019, 0.014), gaze, side * 0.024, 0.786, 0.127),
       );
-      const mouth = add(faceMarkGeometry(0.032, 0.011, 0.012), gaze, 0, 0.751, 0.126);
+      const mouth = (this.mouth = add(smileGeometry(0.054, 0.01, 0.011, 0.012), gaze, 0, 0.75, 0.126));
       this.headPivot.add(head, face, mouth, ...eyes);
+      mouth.name = 'mouth';
+      for (const eye of eyes) eye.name = 'eye';
+      if (!hooded) {
+        this.headPivot.add(
+          add(boxPart(0.2, 0.1, 0.2, 0.8), crown, 0, 0.83, 0),
+          add(boxPart(0.36, 0.022, 0.33, 1), crown, 0, 0.825, 0.01),
+        );
+      }
+      if (look.beard !== undefined) {
+        this.headPivot.add(add(boxPart(0.1, 0.12, 0.07, 1.25), solid(look.beard, 0.4), 0, 0.62, 0.1));
+      }
       // The staff. Everything else about this figure is horizontal — a low
       // wide triangle is the whole idea — and a shape made only of horizontals
       // has nothing that reads at distance except its width, which is the one
@@ -462,7 +527,14 @@ export class Traveller {
           handDrop: 0.036,
         });
       }
-      this.body.add(stone, torso, lap, neck, staff, ...hands, this.headPivot);
+      // Everything above is placed from the ground; her head turns at the neck. Turned
+      // about the ground, looking up at the bard slid it 15 cm off her shoulders (run 473).
+      for (const part of this.headPivot.children) part.position.y -= ELDER_NECK_Y;
+      this.headPivot.position.y = ELDER_NECK_Y;
+      neck.name = 'neck';
+      head.name = 'head';
+      this.body.add(stone, torso, lap, neck, ...hands, this.headPivot);
+      if (load !== 'none') this.body.add(staff);
       // Leaning forward toward whatever she is listening to.
       this.body.rotation.x = 0.12;
     } else {
@@ -484,6 +556,11 @@ export class Traveller {
         add(legGeo, under, -0.088 * tall, 0, 0),
         add(legGeo, under, 0.088 * tall, 0, 0),
       );
+      if (look.skirt) {
+        // Wide at the hem and in at the waist: with a scarf, the outline that
+        // says a woman at forty pixels, where a face says nothing.
+        this.body.add(add(boxPart(0.42 * tall, hip * 0.98, 0.36 * tall, 0.52), under, 0, 0.05 * tall, 0));
+      }
       // Narrow at the waist and broad at the shoulders, and narrower at the
       // waist than the legs are wide. That last part is the point: it puts a
       // notch in the outline at the hip, which is the only thing that tells
@@ -515,7 +592,7 @@ export class Traveller {
        *
        * And each kind gets one gesture, aimed at a real point on a real prop
        * rather than dialled: the walker leans a hand on his staff, the child
-       * has one hand up, the pedlar shades his eyes to watch. A person who
+       * has one hand up, the pedlar rests one on his load. A person who
        * has *stopped and turned to something* is what a listener looks like,
        * and none of these figures had a single line of that.
        */
@@ -534,7 +611,7 @@ export class Traveller {
         const hand = add(handGeo, skin, at[0], at[1] - 0.039 * tall, at[2]);
         hand.castShadow = false;
         this.body.add(arm, hand);
-        if (kind === 'walker' && side === 1) return;
+        if (kind === 'walker' && side === 1 && load !== 'none') return;
         this.freeArms.push({
           arm,
           hand,
@@ -551,7 +628,7 @@ export class Traveller {
       // the rest. See each kind's own note for what it is holding.
       let leftTarget: readonly [number, number, number] = [-0.34 * tall, shoulder - 0.5, 0.06];
       let rightTarget: readonly [number, number, number] = [0.34 * tall, shoulder - 0.5, 0.06];
-      if (kind === 'walker') {
+      if (kind === 'walker' && load !== 'none') {
         // Halfway up the staff, which leans in at 0.16 rad off vertical from
         // a foot at x 0.33 — so at hip height it has come in to x 0.25. The
         // hand meets it there rather than the staff being a post he happens
@@ -565,12 +642,13 @@ export class Traveller {
         // a child points.
         rightTarget = [0.42 * tall, shoulder + 0.42, 0.3 * tall];
       } else if (kind === 'pedlar') {
-        // A hand up at the brow, watching. He is the one kind whose hands
-        // are otherwise busy — and the barrow's grip is half a metre past
-        // the end of his reach anyway, so a hand *on* it was never available
-        // without rebuilding the cart.
-        rightTarget = [-0.045, shoulder + 0.2, 0.13];
+        // A hand on the load, as a man stands who has stopped pushing it. It was up
+        // at his brow until run 470, which put his own sleeve across his
+        // mouth for whoever he was facing. The grip itself is out of his reach.
+        rightTarget = [0.44, 0.66, -0.06];
       }
+      leftTarget = look.leftHand ?? leftTarget;
+      rightTarget = look.rightHand ?? rightTarget;
       reach(-1, leftTarget);
       reach(1, rightTarget);
 
@@ -656,19 +734,38 @@ export class Traveller {
       // A mouth, on the same argument the bard's got one: two dots and a beak
       // reads as a face at a glance and as a mask on inspection, and the busk
       // audience is the one set of figures a player has time to inspect. The
-      // same lozenge, laid on its side and kept narrower than the eye span.
-      const mouth = add(
-        faceMarkGeometry(headSize * 0.19, headSize * 0.055, headSize * 0.04),
+      // same dark, turned up at the ends and as wide as the eyes are apart:
+      // short and straight it read as a frown (run 473).
+      const mouth = (this.mouth = add(
+        smileGeometry(headSize * 0.42, headSize * 0.06, headSize * 0.09, headSize * 0.04),
         gaze,
         0,
-        headSize * 0.3,
+        headSize * 0.28,
         headSize * 0.462,
-      );
+      ));
       this.headPivot.position.y = shoulder + 0.06 * tall;
-      this.headPivot.add(head, hair, brim, nose, mouth, ...eyes);
+      this.headPivot.add(head, nose, mouth, ...eyes);
+      mouth.name = 'mouth';
+      for (const eye of eyes) eye.name = 'eye';
+      if (look.head === 'scarf') {
+        // Over the top, down both cheeks and tied behind: cloth all round the face.
+        const scarf = add(boxPart(headSize * 1.16, headSize * 0.42, headSize * 1.1, 0.8), crown, 0, headSize * 0.8, -0.012);
+        const back = add(boxPart(headSize * 1.2, headSize * 1.05, headSize * 0.62, 0.96), crown, 0, -headSize * 0.12, -headSize * 0.24);
+        const tail = add(boxPart(headSize * 0.5, headSize * 0.7, headSize * 0.16, 0.6), crown, 0, -headSize * 0.55, -headSize * 0.58);
+        this.headPivot.add(scarf, back, tail);
+      } else if (look.head === 'cap') {
+        this.headPivot.add(add(boxPart(headSize * 1.1, headSize * 0.5, headSize * 1.04, 1.22), crown, 0, headSize * 0.84, -0.008));
+      } else {
+        this.headPivot.add(hair, brim);
+      }
+      if (look.beard !== undefined) {
+        this.headPivot.add(
+          add(boxPart(headSize * 0.62, headSize * 0.5, headSize * 0.34, 1.35), solid(look.beard, 0.4), 0, -headSize * 0.24, headSize * 0.34),
+        );
+      }
       this.body.add(this.headPivot);
 
-      if (kind === 'walker') {
+      if (kind === 'walker' && load === 'own') {
         // A tall pack, and a bedroll lashed across the top of it that stands
         // clear above the head.
         //
@@ -685,7 +782,9 @@ export class Traveller {
         const roll = add(boxPart(0.36, 0.13, 0.15, 1), under, 0, hip + 0.72, -0.12);
         roll.rotation.z = 0.13;
         this.body.add(pack, roll);
+      }
 
+      if (kind === 'walker' && load !== 'none') {
         // A walking staff, and the point of it is that it is on ONE side.
         //
         // Measured before it existed: reduced to twenty pixels the walker is
@@ -713,7 +812,7 @@ export class Traveller {
         // The hand that goes out to meet it is solved above, in `reach`.
       }
 
-      if (kind === 'child') {
+      if (kind === 'child' && load === 'own') {
         // A satchel slung across, hanging well outside the body box, and the
         // strap that explains it. This is the only part of the child that
         // leaves the silhouette, and it is deliberately too big for the
@@ -734,7 +833,7 @@ export class Traveller {
         this.body.add(satchel, strap);
       }
 
-      if (kind === 'pedlar') {
+      if (kind === 'pedlar' && load === 'own') {
         // The cart is the silhouette. It sits beside and slightly behind, so
         // the figure keeps its own outline and the two together read as a
         // wider, busier shape than anything else on the road.
@@ -780,6 +879,19 @@ export class Traveller {
       }
     }
 
+    this.propsUpdate =
+      look.props?.({
+        palette,
+        body: this.body,
+        head: this.headPivot,
+        solid: (color, surface = 'cloth', glow = 0) => solid(color, 0.4, 0.6, surface, glow),
+        add: (parent, geometry, material, x, y, z) => {
+          const mesh = add(geometry, material, x, y, z);
+          parent.add(mesh);
+          return mesh;
+        },
+      }) ?? null;
+
     this.group.add(this.body);
     this.baseLeanX = this.body.rotation.x;
     this.baseHeadY = this.headPivot.position.y;
@@ -795,25 +907,53 @@ export class Traveller {
     this.attention = Math.min(1, Math.max(0, attention));
   }
 
-  /** Arms up and a hop, 0 to 1. Zero puts them straight back to listening. */
-  setCheer(cheer: number): void {
+  /**
+   * Arms up and a hop, 0 to 1. Zero puts them straight back to listening, or
+   * lets them down over half a second when `gently`, for somebody in view.
+   */
+  setCheer(cheer: number, gently = false): void {
     this.cheerTarget = Math.min(1, Math.max(0, cheer));
-    if (this.cheerTarget === 0 && this.cheerShown > 0) {
+    if (this.cheerTarget === 0 && this.cheerShown > 0 && !gently) {
       this.cheerShown = 0;
       this.liftArms(0, 0);
     }
   }
 
+  /** Both hands free to clap with. */
+  get handsFree(): boolean {
+    return this.freeArms.length === 2;
+  }
+
+  /** Hands brought up in front, ready to clap, or let down again. */
+  setClapping(clapping: boolean): void {
+    this.clapTarget = clapping && this.handsFree ? 1 : 0;
+  }
+
+  /** The beat this person has just stamped, clapped or hummed. */
+  onBeat(): void {
+    this.beatShown = 1;
+  }
+
   private liftArms(up: number, wave: number): void {
+    // The smile widens as the arms go up, and comes back with them.
+    this.mouth.scale.set(1 + up * 0.2, 1 + up * 0.7, 1);
+    // Palms apart between claps, together on one.
+    const palms = 0.035 + 0.15 * (1 - this.beatShown);
     for (const free of this.freeArms) {
       const side = Math.sign(free.shoulder[0]);
+      const ready = this.clapShown;
+      const from = [
+        free.rest[0] + (side * palms - free.rest[0]) * ready,
+        free.rest[1] + (free.shoulder[1] - free.length * 0.5 - free.rest[1]) * ready,
+        free.rest[2] + (free.shoulder[2] + free.length * 0.8 - free.rest[2]) * ready,
+      ];
       const at = aimLimb(
         free.arm,
         free.shoulder,
         [
-          free.rest[0] + (free.up[0] + side * wave - free.rest[0]) * up,
-          free.rest[1] + (free.up[1] - free.rest[1]) * up,
-          free.rest[2] + (free.up[2] - free.rest[2]) * up,
+          from[0] + (free.up[0] + side * wave - from[0]) * up,
+          from[1] + (free.up[1] - from[1]) * up,
+          from[2] + (free.up[2] - from[2]) * up,
         ],
         free.length,
       );
@@ -848,8 +988,18 @@ export class Traveller {
     this.elapsed += dt;
     const t = this.elapsed + this.phase;
     const breathe = Math.sin(t * 1.1);
+    this.propsUpdate?.(t);
     this.body.position.y = breathe * 0.008;
-    if (this.cheerTarget > 0) {
+    if (this.cheerTarget === 0 && this.cheerShown > 0 && this.cheerShown < 0.02) this.setCheer(0);
+    this.beatShown *= Math.exp(-dt * 9);
+    const moved = this.clapTarget - this.clapShown;
+    this.clapShown += Math.sign(moved) * Math.min(Math.abs(moved), dt * 3);
+    // Dips on their own beat. She is sitting down, so hers is all in the nod.
+    if (this.kind !== 'elder') this.body.position.y -= this.beatShown * 0.022;
+    if (this.cheerTarget === 0 && this.cheerShown === 0 && (this.clapShown > 0 || moved !== 0)) {
+      this.liftArms(0, 0);
+    }
+    if (this.cheerTarget > 0 || this.cheerShown > 0) {
       // Ease in, each at their own moment, so a crowd is not a chorus line.
       this.cheerShown += (this.cheerTarget - this.cheerShown) * Math.min(1, dt * (5 + (this.phase % 3)));
       this.liftArms(this.cheerShown, Math.sin(t * 11) * 0.09);
@@ -918,8 +1068,8 @@ export class Traveller {
     this.headPivot.position.y =
       this.baseHeadY + Math.sin(t * 0.61 + 2.1) * 0.010 * this.attention;
     // A nod, on a slower cycle than the rock so the two do not lock into one
-    // bob. Nothing here is on the beat: the music is the bard's, and a crowd
-    // nodding in time with it would read as choreography.
+    // bob. Only `beatShown` is on the beat, and only for somebody who is heard on
+    // it (run 471): a sound with nobody seen making it belongs to nobody.
     //
     // The first term is the head-UP tilt of a person attending to something,
     // and run 132 took it from 0.06 to 0.22 — 3.4 degrees to 12.6. The old
@@ -932,7 +1082,8 @@ export class Traveller {
     this.headPivot.rotation.x =
       -this.attention * 0.22 +
       Math.sin(t * 0.83) * 0.012 +
-      Math.sin(t * 1.37 + this.phase * 0.6) * 0.05 * this.attention;
+      Math.sin(t * 1.37 + this.phase * 0.6) * 0.05 * this.attention +
+      this.beatShown * 0.16;
   }
 
   dispose(): void {

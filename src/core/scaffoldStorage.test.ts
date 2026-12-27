@@ -148,3 +148,22 @@ describe('places found by name (run 437)', () => {
     expect(back.positions[2].strength).toBe(1);
   });
 });
+
+describe('the lines the fire has asked for (run 487)', () => {
+  it('come back after the game is closed', () => {
+    installStorage(memoryStorage());
+    const state = createScaffold();
+    state.lines = ['2 1 0', '4 2 4'];
+    saveScaffold(state, true, NOW);
+    expect(loadScaffold(NOW + 86_400_000).lines).toEqual(['2 1 0', '4 2 4']);
+  });
+
+  it('are nothing in an older save, and rubbish is dropped', () => {
+    const store = memoryStorage();
+    installStorage(store);
+    store.map.set(LEARN_KEY, JSON.stringify({ v: 1, t: NOW, p: {} }));
+    expect(loadScaffold(NOW).lines).toBeUndefined();
+    store.map.set(LEARN_KEY, JSON.stringify({ v: 1, t: NOW, p: {}, f: [3, null, '2 1 0'] }));
+    expect(loadScaffold(NOW).lines).toEqual(['2 1 0']);
+  });
+});

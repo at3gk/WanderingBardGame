@@ -1,0 +1,50 @@
+name: Send iPhone app to TestFlight
+
+# Only ever runs when the human presses "Run workflow". It signs the iPhone app and
+# uploads it to their own App Store Connect, where only they can see it. It does not
+# submit anything for sale. Steps and secrets: docs/store/release.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+
+jobs:
+  testflight:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Are the four secrets there?
+        env:
+          MISSING: >-
+            ${{ secrets.APPLE_TEAM_ID == '' && 'APPLE_TEAM_ID' || '' }}
+            ${{ secrets.APPLE_KEY_ID == '' && 'APPLE_KEY_ID' || '' }}
+            ${{ secrets.APPLE_ISSUER_ID == '' && 'APPLE_ISSUER_ID' || '' }}
+            ${{ secrets.APPLE_KEY == '' && 'APPLE_KEY' || '' }}
+        run: |
+          missing=$(echo $MISSING)
+          [ -z "$missing" ] && exit 0
+          echo "::error::Nothing was sent. Add these secrets first: $missing. See docs/store/release.md."
+          exit 1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # the Capacitor CLI refuses anything older
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:app
+      - run: npx cap sync ios
+      # The attempt is in the number because Apple refuses one it has seen before.
+      - run: sh tools/ios-archive.sh "${{ github.run_number }}.${{ github.run_attempt }}" "$RUNNER_TEMP/bard.xcarchive"
+      - name: Sign it and send it
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
+          KEY: ${{ secrets.APPLE_KEY }}
+        run: sh tools/ios-send.sh "$RUNNER_TEMP/bard.xcarchive"
