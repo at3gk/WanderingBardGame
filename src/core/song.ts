@@ -72,6 +72,8 @@ export interface SongBeat extends Beat {
   semitone: number;
   beats: number;
   rest?: true;
+  /** The first of a bar: the staff draws a bar line in front of it (run 503). */
+  opensBar?: true;
 }
 
 /** Total length of one repetition, in beats. */
@@ -97,12 +99,15 @@ export function songDurationMs(song: Song, bpm: number): number {
  */
 export function expandSong(song: Song, bpm: number, startTimeMs = 0, indexOffset = 0): SongBeat[] {
   const interval = beatIntervalMs(bpm);
+  const pickup = song.pickupBeats ?? 0;
   let cursorBeats = 0;
   return song.notes.map((note, i) => {
     const hitTimeMs = startTimeMs + interval * (1 + cursorBeats);
+    const bars = (cursorBeats - pickup) / song.beatsPerBar;
     cursorBeats += note.beats;
     const placed: SongBeat = { index: indexOffset + i, hitTimeMs, semitone: note.semitone, beats: note.beats };
     if (note.rest) placed.rest = true;
+    if (Math.abs(bars - Math.round(bars)) < 1e-6) placed.opensBar = true;
     return placed;
   });
 }

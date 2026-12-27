@@ -288,6 +288,25 @@ const BAR_HALF_STEPS = 0.17;
 const INK_SOFT_STEPS = 0.05;
 
 /**
+ * The thin lines between bars (run 503). Each comes along with the first note of
+ * its bar, this far in front of it: clear of that head, and of an eighth's tail
+ * on the note before.
+ *
+ * It must never be taken for the line the notes are tapped at. That one is
+ * thick and still. These are as thin as a rule, and are gone well before they
+ * get there: a line meeting a line just ahead of the note would say "now" too soon.
+ */
+const BAR_LINE_BEFORE_M = 0.15;
+/** How far an eighth's tail reaches right of its head: a quick tune on a narrow phone pushes the line closer. */
+const TAIL_REACH_M = 0.165;
+/** But never nearer than this to the head it belongs to. The tail's tip may touch it first. */
+const BAR_LINE_NEAREST_M = 0.115;
+const BAR_LINE_FADES_M = 0.62;
+const BAR_LINE_GONE_M = 0.3;
+/** More than a phone or a wide screen can hold at once: the shortest bar is three beats. */
+const MAX_BAR_LINES = 3;
+
+/**
  * The paper.
  *
  * A previous shape of this file stood a strip of pale manuscript behind the
@@ -586,6 +605,8 @@ interface LiveNote {
    * is both the new-player default and the pre-pedagogy behaviour.
    */
   revealLeadMs: number;
+  /** How long after the note before it, when a bar line stands between them; or null. */
+  barAfterMs: number | null;
 }
 
 export interface SongNotesOptions {
@@ -639,6 +660,10 @@ export class SongNotes {
   private readonly ribbon: Mesh;
   private readonly ribbonMaterial: ShaderMaterial;
   private ribbonGeometry = new BufferGeometry();
+  private readonly barLines: Mesh;
+  private readonly barLineGeometry = new BufferGeometry();
+  private readonly barLinePos = dynamic(MAX_BAR_LINES * 8, 3);
+  private readonly barLineAlpha = dynamic(MAX_BAR_LINES * 8, 1);
   /** The printed extent the current geometry was built for, in steps. */
   private printedLow = LINE_STEPS[0];
   private printedHigh = LINE_STEPS[LINE_STEPS.length - 1];
@@ -788,6 +813,29 @@ export class SongNotes {
     };
     this.group.add(this.ribbon);
     this.buildRibbon();
+
+    // --- the bar lines --------------------------------------------------
+    // The paper's own material, so there is no new program to compile.
+    const barInk = new Color(PAPER);
+    const barColors = new Float32Array(MAX_BAR_LINES * 24);
+    const barIndex: number[] = [];
+    for (let v = 0; v < MAX_BAR_LINES * 8; v++) {
+      barColors.set([barInk.r * RULE_INK[0], barInk.g * RULE_INK[1], barInk.b * RULE_INK[2]], v * 3);
+      // Four columns of two: soft, ink, ink, soft.
+      if (v % 8 < 6 && v % 2 === 0) barIndex.push(v, v + 2, v + 3, v, v + 3, v + 1);
+    }
+    this.barLineGeometry.setAttribute('position', this.barLinePos);
+    this.barLineGeometry.setAttribute('aColor', new BufferAttribute(barColors, 3));
+    this.barLineGeometry.setAttribute('aAlpha', this.barLineAlpha);
+    this.barLineGeometry.setIndex(barIndex);
+    this.barLines = new Mesh(this.barLineGeometry, this.ribbonMaterial);
+    this.barLines.frustumCulled = false;
+    this.barLines.visible = false;
+    // Over the paper, under the clef and the notes.
+    this.barLines.renderOrder = 10.2;
+    this.barLines.name = 'song-bar-lines';
+    this.barLines.layers.set(NOTATION_LAYER);
+    this.group.add(this.barLines);
 
     // --- the glyphs -----------------------------------------------------
     this.glyphGeometry = new InstancedBufferGeometry();
@@ -1123,6 +1171,7 @@ export class SongNotes {
     this.placeClef();
     this.harvest(nowMs);
     this.writeGlyphs(nowMs);
+    this.writeBarLines(nowMs);
     this.updateLight();
     this.sparkMaterial.uniforms.uNow.value = this.fxMs / 1000;
   }
@@ -1137,6 +1186,7 @@ export class SongNotes {
     this.ringGeometry.dispose();
     this.ringMaterial.dispose();
     this.sparkMaterial.dispose();
+    this.barLineGeometry.dispose();
     this.ribbonGeometry.dispose();
     this.ribbonMaterial.dispose();
     this.atlas.dispose();
@@ -1294,7 +1344,12 @@ export class SongNotes {
       if (beat.hitTimeMs + PAST_MS > nowMs) {
         this.live.set(
           beat.index,
-          makeLive(beat, this.revealLeads?.[this.cursor] ?? TRAVEL_TIME_MS, this.stepOf(beat)),
+          makeLive(
+            beat,
+            this.beats[this.cursor - 1],
+            this.revealLeads?.[this.cursor] ?? TRAVEL_TIME_MS,
+            this.stepOf(beat),
+          ),
         );
       }
       this.cursor++;
@@ -1430,6 +1485,35 @@ export class SongNotes {
     this.aAlpha.needsUpdate = true;
     this.aPale.needsUpdate = true;
     this.aLetter.needsUpdate = true;
+  }
+
+  /** The bar lines, each in front of the first note of its bar. */
+  private writeBarLines(nowMs: number): void {
+    let n = 0;
+    for (const note of this.live.values()) {
+      if (n >= MAX_BAR_LINES || note.barAfterMs === null) continue;
+      const line = barLineAt(scrollProgress(note, nowMs, TRAVEL_TIME_MS), this.flat.arcM, note.barAfterMs);
+      if (!line) continue;
+      const half = this.flat.lineHalf * STEP_M;
+      const soft = half + INK_SOFT_STEPS * STEP_M;
+      const top = (LINE_STEPS[LINE_STEPS.length - 1] - MIDDLE_STEP + this.flat.lineHalf) * STEP_M;
+      // By heart, the lines leave the paper with the heads.
+      const ink = line.alpha * INK_ALPHA * this.headFade;
+      for (const [c, dx] of [-soft, -half, half, soft].entries()) {
+        for (let r = 0; r < 2; r++) {
+          const v = n * 8 + c * 2 + r;
+          this.barLinePos.setXYZ(v, line.arc + dx, r === 0 ? -top : top, 0);
+          this.barLineAlpha.setX(v, c === 1 || c === 2 ? ink : 0);
+        }
+      }
+      n++;
+    }
+    this.barLines.visible = n > 0;
+    if (n === 0) return;
+    this.barLines.position.copy(this.ribbon.position);
+    this.barLineGeometry.setDrawRange(0, n * 18);
+    this.barLinePos.needsUpdate = true;
+    this.barLineAlpha.needsUpdate = true;
   }
 
   /** Where a note is, in metres from the barline: before it, then a short drift past. */
@@ -1791,6 +1875,21 @@ export function flatEnvelope(progress: number): { alpha: number; scale: number }
 }
 
 /**
+ * Where the bar line in front of a note stands, in metres before the barline,
+ * and how present it is; null when it is not to be seen. See `BAR_LINE_BEFORE_M`.
+ */
+export function barLineAt(
+  progress: number,
+  arcM: number,
+  afterMs = Infinity,
+): { arc: number; alpha: number } | null {
+  const room = (afterMs / TRAVEL_TIME_MS) * arcM - TAIL_REACH_M;
+  const arc = arcM * (1 - progress) - clamp(room, BAR_LINE_NEAREST_M, BAR_LINE_BEFORE_M);
+  const alpha = smoothstep(BAR_LINE_GONE_M, BAR_LINE_FADES_M, arc) * flatEnvelope(progress).alpha;
+  return alpha > 0.004 ? { arc, alpha } : null;
+}
+
+/**
  * Which of two notes is drawn first, and so underneath.
  *
  * The glyphs write no depth, so where two heads overlap the later one drawn
@@ -2102,7 +2201,12 @@ export function restCellFor(beats: number): number {
   return FIRST_REST_CELL + valueIndex(beats);
 }
 
-function makeLive(beat: SongBeat, revealLeadMs: number, step: number | null): LiveNote {
+function makeLive(
+  beat: SongBeat,
+  before: SongBeat | undefined,
+  revealLeadMs: number,
+  step: number | null,
+): LiveNote {
   // The step arrives spelt (SongNotes.stepOf): through the key for a Book
   // Two song, naturals-only for Book One — where an accidental still answers
   // null, and guessing a spelling for one would be worse than drawing a
@@ -2117,6 +2221,8 @@ function makeLive(beat: SongBeat, revealLeadMs: number, step: number | null): Li
     state: 'travelling',
     changedMs: 0,
     revealLeadMs,
+    // A tune's very first bar has no line in front of it, as printed.
+    barAfterMs: beat.opensBar && before ? beat.hitTimeMs - before.hitTimeMs : null,
   };
 }
 
@@ -2132,6 +2238,12 @@ function quadPositions(): BufferAttribute {
     ]),
     3,
   );
+}
+
+function dynamic(count: number, size: number): BufferAttribute {
+  const attribute = new BufferAttribute(new Float32Array(count * size), size);
+  attribute.setUsage(DynamicDrawUsage);
+  return attribute;
 }
 
 function instanced(count: number, size: number): InstancedBufferAttribute {

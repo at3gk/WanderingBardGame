@@ -708,6 +708,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 503) — **bars on the staff.** Notes had their lengths but nothing said how they add up. A thin line now
+  comes in front of each bar's first note, a pickup gets its line after it, and a tune's very first bar has none, as
+  printed. The danger was a second line to tap at: these are as thin as a staff line, and fade out before they reach the
+  thick still one, because two lines meeting just ahead of the note would say "now" too soon. By heart they leave with the
+  heads. Rejected: a time signature (a number to read, on paper that has no room); lines on the fire's still staff, where
+  notes are found one by one and nothing is counted. NOTHING CUT.
+
 - 2026-12-27 (run 502, a review) — **words on paper.** Played as a newcomer: the first minutes, a busk, a meeting, a view, the fire,
   a second day, the songbook. The three weakest: (1) words and coins stood on blurred black smudges, on nearly every
   frame and in the store's pictures, while everything else one reads here is paper; (2) a meeting gives the thumb nothing to do

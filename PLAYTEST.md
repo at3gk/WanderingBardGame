@@ -17,6 +17,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   quality to Low (last page of the songbook) and say whether that fixed it.
 - [ ] **Long notes** (run 501, 1 minute). Some notes on the staff are open now, not filled in: they last twice as long.
   Can you still read the letter inside at arm's length? Does a child ask why, or wait for the next one without asking?
+- [ ] **Bar lines** (run 503, 1 minute). Thin lines now come along with the notes. Does a child ever tap when one of
+  them moves, instead of when the note reaches the thick line?
 - [ ] **His hair** (run 492, 10 seconds). Look at the bard from behind as he walks. Does it look like hair?
 - [ ] **Did it feel you?** (run 475, 1 minute). Let a child drum on the road. Does the pale ring under the
   thumb please, distract, or go unseen? Do they start tapping for rings instead of notes?
