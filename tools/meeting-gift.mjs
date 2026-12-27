@@ -47,8 +47,9 @@ try {
     if (!met) continue;
     await page.touchscreen.tap(width / 2, height * 0.7);
     check(await page.evaluate(() => window.bard.stage.journey.phase === "encounter"), "a tap meant for the tune does not walk past it");
-    // Game time, not wall time: a software-drawn frame is slow.
-    await page.waitForFunction((hold) => window.bard.stage.holdSec < hold - 2.6, met.hold, { timeout: 60000 });
+    // Game time, not wall time: a software-drawn frame is slow. Two seconds on, the camera is round.
+    const from = await page.evaluate(() => window.bard.stage.app.globals.uTime.value);
+    await page.waitForFunction((t) => window.bard.stage.app.globals.uTime.value > t + 2, from, { timeout: 60000 });
     const box = await page.evaluate(() => {
       const hud = window.bard.stage.hud;
       const range = document.createRange();
@@ -63,12 +64,12 @@ try {
     );
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/gift-${width}x${height}.png` });
     check(met.hold <= 8, "the stop is short");
-    await page.touchscreen.tap(width / 2, height * 0.7);
+    await page.waitForFunction(() => window.bard.stage.journey.phase === "walking", null, { timeout: 60000 }).catch(() => {});
     const after = await page.evaluate(() => {
       const st = window.bard.stage;
       return { phase: st.journey.phase, gift: Boolean(st.hud.giftBox && st.hud.journalBox.style.opacity !== "0") };
     });
-    check(after.phase === "walking" && !after.gift, `then a tap walks on, and the gift goes (${after.phase})`);
+    check(after.phase === "walking" && !after.gift, `then he walks on, and the gift goes (${after.phase})`);
     await page.evaluate(() => {
       const st = window.bard.stage;
       st.setPhase("resting");

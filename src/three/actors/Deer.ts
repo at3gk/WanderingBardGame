@@ -26,7 +26,7 @@
 import { Group, Mesh, type ShaderMaterial } from 'three';
 import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
-import { adder, GLANCE, glance, solidFactory } from './creatureParts';
+import { adder, GLANCE, glance, Heard, solidFactory } from './creatureParts';
 import type { StagedCreature } from './SmallCreatures';
 
 /** Russet, light enough to stand off night grass (M65, run 494). */
@@ -38,6 +38,7 @@ const DARK = 0x2a1d18;
 
 export class Deer implements StagedCreature {
   readonly group = new Group();
+  readonly heard = new Heard();
   readonly sideOn = GLANCE;
   leaving = false;
   private readonly body = new Group();
@@ -133,6 +134,7 @@ export class Deer implements StagedCreature {
    */
   update(dt: number): void {
     this.elapsed += dt;
+    this.heard.update(dt);
     glance(this.headPivot, this.leaving, dt);
     const t = this.elapsed + this.phase;
     this.body.position.y = Math.sin(t * 0.9) * 0.006;
@@ -142,8 +144,10 @@ export class Deer implements StagedCreature {
     const cycle = (t * 0.19) % 1;
     const flick = cycle < 0.042 ? Math.sin((cycle / 0.042) * Math.PI) : 0;
     const which = Math.floor(t * 0.19) % 2 === 0;
-    this.earLeft.rotation.x = which ? flick * 0.5 : 0;
-    this.earRight.rotation.x = which ? 0 : flick * 0.5;
+    // It holds still through the verse; only the ears take the notes.
+    const heard = this.heard.shown * 0.7;
+    this.earLeft.rotation.x = Math.max(heard, which ? flick * 0.5 : 0);
+    this.earRight.rotation.x = Math.max(heard, which ? 0 : flick * 0.5);
   }
 
   dispose(): void {

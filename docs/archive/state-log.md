@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 503** (2026-12-27, area: learning). **Bars on the staff** (M76): a thin line before each
+bar's first note, gone before the line to tap at.
+
 **Run 502** (2026-12-27, area: art, and the review). **Words on paper**: line, purse and sign lie on the
 songbook's cream, not on black smudges. The roadmap has the rest of the review.
 

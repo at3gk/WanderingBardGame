@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **503**. Next review: run **512**.
+Run counter: **504**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2038 tests; 1.03 MB of JS.
+- Live on the web. 2067 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M74, M78 or M77. M12: a phone.
+M74 or M77. M12: a phone.
 
 ## Needs human playtest
 
@@ -99,8 +99,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - A new full-screen thing must be closable from `RoadStage.back()`.
-- The day turns at midnight **UTC**, tea time in America. `staysOnRoad` keeps a
-  walk left under 4 hours ago on its own road.
+- The day turns at midnight **UTC**. `staysOnRoad` keeps a walk left under 4 hours ago on its road.
 
 **Words**
 - Words over the road, the purse and the sign lie on `ui/paper.ts` (run 502), tinted by the sky. A gift
@@ -112,17 +111,15 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A meeting (run 441) is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
-- The first meeting of a journey, and the four after one of weather, are somebody seen (`wantsCompany`,
-  run 498): the shared roll if it is, else drawn again. A new meeting must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
+- The first meeting of a journey, and four after weather, are somebody seen (`wantsCompany`, run 498). A new meeting must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
-- A long animal stands side-on, face to the bard (`GLANCE`).
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look.
+  look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Then run `HOURS=0.6,0.95 who-is-met.mjs`.
-- Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
-  they were meant for notes. A new kind of stop must set it, or answer them as a view does.
-- A drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
-  breath does, or the next. Run `drumming.mjs`.
+- At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
+  stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Run `meeting-tune.mjs`.
+- Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
+  (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
   the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
   own; places in `viewStaging.ts`). Nothing there is judged. What it looks
@@ -149,7 +146,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
   A tap puts it away *and* plays the note. None at the fire.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
-  (`newlyFound`, run 499), at night too. Never put it in his hands unasked.
+  (`newlyFound`, run 499), at night too. Never put in his hands unasked.
   Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
@@ -224,5 +221,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 503** (2026-12-27, area: learning). **Bars on the staff** (M76): a thin line before each
-bar's first note, gone before the line to tap at.
+**Run 504** (2026-12-27, area: first minutes). **A meeting you can play for** (M78): each tap plays on,
+the note is seen going over, and they join in: pans, whistle, a nod, ears.

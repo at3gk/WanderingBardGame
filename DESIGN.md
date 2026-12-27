@@ -2025,3 +2025,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-26 (run 485) — Every village stretch has a few cottages by the lane, and their
   windows light in the evening. The fire draws a cottage for tomorrow's village, and a promise a
   child can see kept is a reason to come back. A meeting and a view stay clear of them. NOTHING CUT.
+- 2026-12-27 (run 504) — A meeting is played for: each tap is the next note of the tune the walk
+  broke off, and whoever is met joins in with what they have. CUT: a tap to leave a meeting. A line
+  played to its end leaves, and so does not tapping, in the same five seconds as before.

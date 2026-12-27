@@ -25,6 +25,23 @@ export function glance(head: Object3D, leaving: boolean, dt: number): void {
   head.rotation.y += (to - head.rotation.y) * Math.min(1, dt * 4);
 }
 
+/** Something it does once for every note it hears (run 504): up at once, and gone in a third of a second. */
+export class Heard {
+  /** 1 on the note, 0 when it is over. */
+  shown = 0;
+  /** -1 and 1 by turns, for an animal that has two sides to do it with. */
+  side = 1;
+
+  note(): void {
+    this.shown = 1;
+    this.side = -this.side;
+  }
+
+  update(dt: number): void {
+    this.shown *= Math.exp(-dt * 6);
+  }
+}
+
 /** Makes coats, and puts each in `materials` for the animal to dispose of. */
 export function solidFactory(globals: PainterlyGlobals, materials: ShaderMaterial[]) {
   // The travellers' own lifted floor: small in frame and often met at dusk, a

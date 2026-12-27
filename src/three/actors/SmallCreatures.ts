@@ -34,7 +34,7 @@
 import { Group, Mesh, type ShaderMaterial } from 'three';
 import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
-import { adder, GLANCE, glance, solidFactory } from './creatureParts';
+import { adder, GLANCE, glance, Heard, solidFactory } from './creatureParts';
 
 /** What RoadStage needs of any staged creature. The deer satisfies it too. */
 export interface StagedCreature {
@@ -46,12 +46,15 @@ export interface StagedCreature {
   /** Set by the stage: false when it is stood, true once the bard walks on. */
   leaving?: boolean;
   setHeading(heading: number): void;
+  /** What it does once for each note played to it (core/meetingTune.ts). */
+  readonly heard: Heard;
   update(dt: number): void;
   dispose(): void;
 }
 
 export class Fox implements StagedCreature {
   readonly group = new Group();
+  readonly heard = new Heard();
   private readonly headPivot = new Group();
   private readonly materials: ShaderMaterial[] = [];
   private elapsed = 0;
@@ -106,6 +109,7 @@ export class Fox implements StagedCreature {
 
   update(dt: number): void {
     this.elapsed += dt;
+    this.heard.update(dt);
     const t = this.elapsed + this.phase;
     // Breath.
     this.group.position.y += 0;
@@ -115,6 +119,8 @@ export class Fox implements StagedCreature {
     const cycle = (t * 0.11) % 1;
     const aside = cycle < 0.3 ? Math.sin((cycle / 0.3) * Math.PI) : 0;
     this.headPivot.rotation.y = aside * 0.55;
+    // A note, and the head cocks: it was listening after all.
+    this.headPivot.rotation.z = this.heard.shown * this.heard.side * 0.34;
   }
 
   dispose(): void {
@@ -128,6 +134,7 @@ export class Fox implements StagedCreature {
 
 export class Dog implements StagedCreature {
   readonly group = new Group();
+  readonly heard = new Heard();
   readonly sideOn = GLANCE;
   leaving = false;
   private readonly headPivot = new Group();
@@ -203,6 +210,7 @@ export class Dog implements StagedCreature {
 
   update(dt: number): void {
     this.elapsed += dt;
+    this.heard.update(dt);
     const t = this.elapsed + this.phase;
     glance(this.headPivot, this.leaving, dt);
     this.body.position.y = Math.sin(t * 0.8) * 0.005;
@@ -217,6 +225,8 @@ export class Dog implements StagedCreature {
     } else {
       this.tail.rotation.y = 0;
     }
+    // And one beat of it for every note.
+    this.tail.rotation.y += this.heard.shown * this.heard.side * 0.6;
   }
 
   dispose(): void {
@@ -233,6 +243,7 @@ export const CAT_WALL_M = 0.52;
 
 export class Cat implements StagedCreature {
   readonly group = new Group();
+  readonly heard = new Heard();
   private readonly tail = new Group();
   private readonly materials: ShaderMaterial[] = [];
   private elapsed = 0;
@@ -287,11 +298,14 @@ export class Cat implements StagedCreature {
 
   update(dt: number): void {
     this.elapsed += dt;
+    this.heard.update(dt);
     const t = this.elapsed + this.phase;
     // The tail goes — a slow figure-of-sway, never still, never fast.
     // It is the entire performance ("deciding whether you are worth
     // getting up for"), so it is the only motion the cat makes.
-    this.tail.rotation.z = Math.sin(t * 1.7) * 0.35 + Math.sin(t * 0.6) * 0.15;
+    // A note flicks it.
+    this.tail.rotation.z =
+      (Math.sin(t * 1.7) * 0.35 + Math.sin(t * 0.6) * 0.15) * (1 - this.heard.shown) + this.heard.shown * this.heard.side * 0.8;
   }
 
   dispose(): void {
