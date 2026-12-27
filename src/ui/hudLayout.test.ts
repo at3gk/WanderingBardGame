@@ -255,7 +255,7 @@ describe('hudChrome', () => {
 // The paged songbook (task 165)
 // ---------------------------------------------------------------------------
 
-import { bookPage, orderBookRows } from './hudLayout';
+import { bookPage, chapterPage, orderBookRows } from './hudLayout';
 
 describe('bookPage', () => {
   const rows = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
@@ -278,6 +278,28 @@ describe('bookPage', () => {
       for (let p = 0; p < pages; p++) seen.push(...bookPage(rows, cap, p).shown);
       expect(seen).toEqual(rows);
     }
+  });
+});
+
+describe('chapterPage (M79)', () => {
+  const book = [
+    { heading: 'tunes', rows: ['a', 'b', 'c'] },
+    { heading: 'keeping', rows: ['x', 'y', 'z'] },
+  ];
+
+  it('starts each chapter on its own page, under its own heading, and comes round again', () => {
+    const at = (page: number) => chapterPage(book, 2, page);
+    expect(at(0)).toEqual({ heading: 'tunes', shown: ['a', 'b'], pages: 4 });
+    expect(at(1)).toEqual({ heading: 'tunes', shown: ['c'], pages: 4 });
+    expect(at(2)).toEqual({ heading: 'keeping', shown: ['x', 'y'], pages: 4 });
+    expect(at(3).shown).toEqual(['z']);
+    expect(at(4)).toEqual(at(0));
+  });
+
+  it('never mixes two on a page that has room for both', () => {
+    expect(chapterPage(book, 8, 0).shown).toEqual(['a', 'b', 'c']);
+    expect(chapterPage(book, 8, 1).shown).toEqual(['x', 'y', 'z']);
+    expect(chapterPage([], 8, 0)).toEqual({ heading: '', shown: [], pages: 1 });
   });
 });
 

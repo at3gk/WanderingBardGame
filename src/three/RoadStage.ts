@@ -866,10 +866,10 @@ export class RoadStage implements Stage {
     this.hud.setSetupDoors(() => {
       const other: 0 | 1 = activeBookmark() === 1 ? 0 : 1;
       return [
-        { label: BOOKMARK_NAMES[other], open: () => this.switchBookmark(other) },
-        { label: 'Save a copy of my walk', open: () => this.keepsake('save') },
-        { label: 'Bring back a saved walk', open: () => this.keepsake('restore') },
-        { label: this.qualityLabel(), open: () => this.cycleQuality() },
+        { label: BOOKMARK_NAMES[other], picture: other === 0 ? 'firstBookmark' : 'secondBookmark', open: () => this.switchBookmark(other) },
+        { label: 'Save a copy of my walk', picture: 'save', open: () => this.keepsake('save') },
+        { label: 'Bring back a saved walk', picture: 'restore', open: () => this.keepsake('restore') },
+        { label: this.qualityLabel(), picture: 'quality', open: () => this.cycleQuality() },
       ];
     });
     // The other bookmark's page (task 157 piece 3): offered only when the

@@ -708,6 +708,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 508) — **the songbook's last page** (M79). "Which tune shall we walk to?" stood over the saved copy and the
+  privacy words, and those rows had a gap where every tune has a picture, so they looked switched off. Now the book has two
+  chapters: the tunes, with "Make a song" and "Import a song", and then "Looking after your walk", always on a page of its
+  own, so a child choosing a tune is not a row away from restoring a save. Each of these rows has a picture and full ink. CUT:
+  the ♪ after "Make", "Import" and "Practise", because at the end of a row that note means "the one in use".
+
 - 2026-12-27 (run 507) — **the fire's page on paper** (M77). The last words on a black smudge: worst when the fire comes by
   day, where a pale ink lay on a grey cloud. Now it is the songbook's paper, dimmer at night, and so is the slip a gift is
   held out on, so everything read is one paper and only buttons are dark. Each moment keeps the colour of the hour it

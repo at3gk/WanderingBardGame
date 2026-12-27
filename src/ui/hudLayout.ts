@@ -313,10 +313,10 @@ export function menuPageLayout(chrome: HudChrome, count: number, side: 'left' | 
 
 /**
  * Where the free-play door sits in the open book (task 239). Wandering, it
- * comes last ("Make a song ♪"), so paging to it never bumps a song off the
+ * comes last ("Make a song"), so paging to it never bumps a song off the
  * first page. While a tune is pinned and can be practised, the door is
  * about *that* tune, so it sits right under the wander row at the top of
- * page one — a child holding a tune finds "Practise this tune ♪" without
+ * page one — a child holding a tune finds "Practise this tune" without
  * turning a page. Pure so the order is a unit test, not a screenshot.
  */
 export function orderBookRows<T>(
@@ -349,6 +349,23 @@ export function bookPage<T>(
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const p = ((Math.trunc(page) % pages) + pages) % pages;
   return { shown: rows.slice(p * size, p * size + size), pages };
+}
+
+/**
+ * The same over chapters (M79): each starts on a page of its own, under its own
+ * heading, so the tunes and the book's keeping never share one.
+ */
+export function chapterPage<T>(
+  chapters: readonly { heading: string; rows: readonly T[] }[],
+  capacity: number,
+  page: number,
+): { heading: string; shown: T[]; pages: number } {
+  const all = chapters.flatMap(({ heading, rows }) => {
+    const { pages } = bookPage(rows, capacity, 0);
+    return Array.from({ length: pages }, (_, p) => ({ heading, shown: bookPage(rows, capacity, p).shown }));
+  });
+  if (all.length === 0) return { heading: '', shown: [], pages: 1 };
+  return { ...bookPage(all, 1, page).shown[0], pages: all.length };
 }
 
 /** Whether a box could be tapped fairly by a thumb. */
