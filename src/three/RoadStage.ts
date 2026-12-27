@@ -1283,6 +1283,7 @@ export class RoadStage implements Stage {
     const view = this.viewTune;
     if (!view) return;
     this.bard.pluck(1);
+    this.world.pushSails();
     this.sound(note, MELODY_GAIN);
     const { from, to } = birdPath(view.played - 1, view.notes.length, birdHeight(view.notes, note.semitone));
     this.flock.send(this.ahead(from, true), this.ahead(to, false));
@@ -3675,6 +3676,7 @@ export class RoadStage implements Stage {
   private updateFields(dt: number): void {
     const biome = biomeAt(this.road, this.journey.s);
     const shape = dayShape(this.shownDayFraction);
+    this.world.turnSails(dt);
     this.world.lightWindows(smoothstep(0.62, 0.8, this.shownDayFraction));
     const own: Record<AirField, number> = {
       fluff: biome === 'village' ? shape.daylight * 0.85 : 0,

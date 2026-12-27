@@ -1,19 +1,17 @@
 # STATE
 
-Run counter: **499**. Next review: run **502**.
-
-Older: `docs/archive/state-log.md`.
+Run counter: **500**. Next review: run **502**.
 
 ## Where things stand
 
-- Live on the web. 2022 tests; 1.03 MB of JS.
+- Live on the web. 2026 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M75 or M73. M12 needs a phone.
+Another area, then M74 or M75. M12 needs a phone.
 
 ## Needs human playtest
 
@@ -77,7 +75,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Calling `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. Run `staff-return.mjs`.
-- Blooms run on `SongNotes.fxMs`.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts`
@@ -123,19 +120,20 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Taps are ignored for the first moment of a meeting or a busk's end (`holdGuardSec`):
   they were meant for notes. A new kind of stop must set it, or answer them as a view does.
 - A drumming thumb doesn't end a stop (`core/drumming.ts`, run 476): a tap after a 1.2 s
-  breath does, or the next. Ask it only where the wait ends by itself. Run `drumming.mjs`.
+  breath does, or the next. Run `drumming.mjs`.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
   the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
-  own; places in `viewStaging.ts`). Nothing there is judged. Run `view-stop.mjs`.
+  own; places in `viewStaging.ts`). Nothing there is judged. What it looks
+  at is `world/viewPlace.ts` (run 500): each note pushes a mill's sails. Run `view-stop.mjs`.
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
 - A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
 - A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). Then run `busk-faces.mjs` (40 s).
-- The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Then the crowd waves him off (`waveOff`). Run `busk-ahead.mjs`.
+- The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Run `busk-ahead.mjs`.
 - Who was met lately is `journey.met` (run 497): the shared roll, unless just met. Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
-- A new random draw moves the shared days. Tag shaders `/* glsl */`.
+- A new random draw moves the shared days.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion (run 451): a camera move goes through `setMood`, which cuts when
@@ -211,7 +209,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   written in `build.gradle` and the Xcode project, and a test says they match.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
 - Never change `android/app/debug.keystore` or the app id: updates would be refused.
-- Melodies: checked public domain only.
 
 ## In this container
 
@@ -219,10 +216,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`), then look.
-- Trust draws, not times. Run `npm test` alone, no browser.
+- Trust draws, not times.
+- Melodies: checked public domain only.
+- `git fetch origin main` alone: a missing branch beside it stops both.
 - A PR must be up to date with main. Confirm its auto-merge and the deploy.
 
 ## Recent runs
 
-**Run 499** (2026-12-27, area: reasons to return). **The morning after a new instrument** (M72): the next road's
-sign holds it out; taken, it plays three notes.
+**Run 500** (2026-12-27, area: reasons to return). **A view worth stopping for** (M73): a windmill, a
+tower or a castle, by land.

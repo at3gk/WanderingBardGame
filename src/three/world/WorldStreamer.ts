@@ -75,6 +75,8 @@ import {
   waysideCairnGeometry,
   type LandmarkOptions,
 } from './geometry';
+import { viewPlaces, type ViewPlace } from './viewPlace';
+import { MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
 
 /**
@@ -2187,6 +2189,11 @@ export class WorldStreamer {
   private readonly dressings: StopDressingSite[];
 
   private readonly cottages: CottageSite[];
+  private readonly viewPlaces: ViewPlace[];
+  /** The windmill's, while its chunk stands. They turn; nothing else in the world does. */
+  private sails: Mesh | null = null;
+  private sailSpin = 0;
+  private sailAngle = 0;
   private readonly villages = new Map<number, { walls: BufferGeometry; lamps: BufferGeometry }>();
   private lampsLit = 0;
 
@@ -2211,6 +2218,11 @@ export class WorldStreamer {
     this.riverWidthSeed = subSeed(road.seed, 'river/width');
     this.dressings = stopDressingSites(road);
     this.cottages = cottageSites(road);
+    this.viewPlaces = viewPlaces(road, (x, z) => {
+      const river = this.riverAt(z);
+      const at = sampleRoad(road, z);
+      return river.strength > 0 && Math.abs((x - at.x) * Math.cos(at.heading) - river.u) < river.reach + 1;
+    }, this.cottages);
 
     // Three materials for the whole world. Vertex and instance colours carry
     // every difference between a village oak and a riverside willow, which
@@ -2966,7 +2978,7 @@ export class WorldStreamer {
       meshes.push(mesh);
     }
 
-    for (const mesh of this.buildCottages(index)) {
+    for (const mesh of [...this.buildCottages(index), ...this.buildViewPlace(index)]) {
       group.add(mesh);
       meshes.push(mesh);
     }
@@ -4414,22 +4426,75 @@ export class WorldStreamer {
       shapes = this.shapeVillage(last);
       this.villages.set(last.village, shapes);
     }
-    // One instance each: instanced is the program the stones already use.
-    const one = (geometry: BufferGeometry, material: ShaderMaterial, name: string): InstancedMesh => {
-      const mesh = new InstancedMesh(geometry, material, 1);
-      mesh.setMatrixAt(0, new Matrix4());
-      mesh.setColorAt(0, this.scratchColor.setHex(0xffffff));
-      mesh.position.set(last.x, last.y, last.z);
-      mesh.name = `${name}-${index}`;
-      mesh.computeBoundingSphere();
-      return mesh;
-    };
-    const walls = one(shapes.walls, this.houseMaterial, 'cottage');
+    const walls = this.standOne(shapes.walls, this.houseMaterial, `cottage-${index}`, last);
     walls.castShadow = this.castShadows;
     walls.receiveShadow = this.castShadows;
-    const lamps = one(shapes.lamps, this.windowMaterial, 'cottagelamp');
+    const lamps = this.standOne(shapes.lamps, this.windowMaterial, `cottagelamp-${index}`, last);
     lamps.visible = this.lampsLit > 0;
     return [walls, lamps];
+  }
+
+  /** One of a shape. Instanced, because that is the program the stones already use. */
+  private standOne(
+    geometry: BufferGeometry,
+    material: ShaderMaterial,
+    name: string,
+    at: { x: number; y: number; z: number },
+  ): InstancedMesh {
+    const mesh = new InstancedMesh(geometry, material, 1);
+    mesh.setMatrixAt(0, new Matrix4());
+    mesh.setColorAt(0, this.scratchColor.setHex(0xffffff));
+    mesh.position.set(at.x, at.y, at.z);
+    mesh.name = name;
+    mesh.computeBoundingSphere();
+    return mesh;
+  }
+
+  /** What the day's view looks at (`viewPlace.ts`): one draw, its lit windows, and a mill's sails. */
+  private buildViewPlace(index: number): InstancedMesh[] {
+    const place = this.viewPlaces.find((each) => Math.floor(each.s / CHUNK_LENGTH) === index);
+    if (!place) return [];
+    const { kind } = place;
+    const walls = this.standOne(
+      cachedGeometry(`viewplace:${kind}`, () => viewPlaceGeometry(kind)), this.houseMaterial, `viewplace-${index}`, place,
+    );
+    walls.castShadow = this.castShadows;
+    walls.receiveShadow = this.castShadows;
+    // `cottagelamp` is the name `lightWindows` looks for.
+    const lamps = this.standOne(
+      cachedGeometry(`viewplacelamps:${kind}`, () => viewPlaceLampGeometry(kind)), this.windowMaterial, `cottagelamp-${index}`, place,
+    );
+    lamps.visible = this.lampsLit > 0;
+    const meshes = [walls, lamps];
+    if (kind === 'windmill') {
+      const hub = new Vector3(MILL_HUB.x, MILL_HUB.y, MILL_HUB.z)
+        .multiplyScalar(place.scale)
+        .applyAxisAngle(this.upAxis, place.rotation)
+        .add(this.scratchPos.set(place.x, place.y, place.z));
+      const sails = this.standOne(cachedGeometry('millsails', millSailsGeometry), this.houseMaterial, `sails-${index}`, hub);
+      sails.rotation.order = 'YXZ';
+      sails.rotation.z = this.sailAngle;
+      this.sails = sails;
+      meshes.push(sails);
+    }
+    for (const mesh of meshes) {
+      mesh.rotation.y = place.rotation;
+      mesh.scale.setScalar(place.scale);
+    }
+    return meshes;
+  }
+
+  /** A note played at the view: the mill feels it. */
+  pushSails(): void {
+    this.sailSpin = Math.min(2.2, this.sailSpin + 0.55);
+  }
+
+  /** The sails always turn a little, and fall back to that after a push. */
+  turnSails(dt: number): void {
+    if (!this.sails) return;
+    this.sailSpin *= Math.exp(-dt / 1.6);
+    this.sailAngle = (this.sailAngle - dt * (0.35 + this.sailSpin)) % (Math.PI * 2);
+    this.sails.rotation.z = this.sailAngle;
   }
 
   /** One village's houses about its last one. */
@@ -4502,7 +4567,8 @@ export class WorldStreamer {
         (site) =>
           within(site, site.radius) || (site.meeting && within(site.meeting, MEETING_GROUND_M.radius)),
       ) ||
-      this.cottages.some((site) => within(site, site.radius) || within(site.garden, site.radius))
+      this.cottages.some((site) => within(site, site.radius) || within(site.garden, site.radius)) ||
+      this.viewPlaces.some((place) => within(place, place.radius))
     );
   }
 
@@ -4515,6 +4581,7 @@ export class WorldStreamer {
       if (mesh.name.startsWith('terrain-') || mesh.name.startsWith('river-')) {
         mesh.geometry.dispose();
       }
+      if (mesh === this.sails) this.sails = null;
       if (mesh instanceof InstancedMesh) mesh.dispose();
     }
     chunk.meshes.length = 0;
