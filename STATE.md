@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **514**. Next review: run **522**.
+Run counter: **515**. Next review: run **522**.
 
 ## Where things stand
 
-- Live on the web. 2119 tests; 1.03 MB of JS.
-- Android test app, rebuilt by each push that changes code:
+- Live on the web. 2124 tests; 1.03 MB of JS.
+- Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators only.
+  Emulators only
 
 ## Next
 
-M85. Then play a first week and fill the list.
+M86.
 
 ## Needs human playtest
 
@@ -26,7 +26,7 @@ PLAYTEST.md (Round 8).
 `docs/store/release.md` is the list, in order: play it on a phone, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
 - iPhone, later: the same file, "The iPhone" (Apple account, four secrets, one button).
-- Close #446, #409.
+- Close #446, #409
 
 ## Know before touching
 
@@ -93,7 +93,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
-- With no sound the tune runs on the game's clock (`tuneAnchorSec` is NaN), and
+- Without sound the tune runs on the game clock (`tuneAnchorSec` is NaN), and
   goes back by itself (`audio/soundWatch.ts`). Never trust `ctx.state` alone.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
@@ -112,7 +112,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
+  look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Run `meeting-tune.mjs`.
@@ -132,7 +132,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A new random draw moves shared days.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion: a camera move goes through `setMood`, which cuts when
-  `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
+  `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
 - Every font size goes through `type(px)` in `ui/textScale.ts`: the phone's
   own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
@@ -220,5 +220,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 514** (2026-12-27, area: art and sound). **Nobody cut in half** (M84). The camera closes in as he
-leaves a busk; listeners hung in the edge of the picture for up to 2.3 s. Now 0.6 s at most.
+**Run 515** (2026-12-27, area: mobile features). **Less motion, with the game open** (M85). The iPhone check failed in
+runs 512 to 514, unrecorded: its own fault. Read `ios.yml` too. The lamplighter wears blue: brown read as a beard.
