@@ -449,14 +449,25 @@ await attempt('a call', async () => {
   await until('silence', 10_000, async () => (await state()).audio === 'suspended');
   check(true, 'a call: the game is silent during it');
   adb('emu', 'gsm', 'cancel', '5551234');
+  // Over for the phone's sound too: until then the app is right to stay silent, and a
+  // tap 2 s after hanging up could be answered and then hushed again (run 512).
+  await until('the call to end', 30_000, () => {
+    const modes = shell('dumpsys audio').match(/setMode\(MODE_[A-Z_]+/g) ?? [];
+    return /mCallState=0/.test(shell('dumpsys telephony.registry')) && (modes.at(-1) ?? 'MODE_NORMAL').endsWith('MODE_NORMAL');
+  }).catch(() => console.log('hung up, but the phone still says there is a call'));
   await sleep(2000);
   if (!front()) shell(`am start -W -n ${ACTIVITY}`);
   await until('the waiting note', 60_000, async () => {
     const now = await state();
     return !now.hidden && now.ringing;
   });
+  await phone('hung up');
   tapGlass();
-  await until('sound', 20_000, async () => (await state()).audio === 'running');
+  await until('sound', 20_000, async () => (await state()).audio === 'running').catch(async (error) => {
+    await phone('after the tap');
+    console.log(JSON.stringify(await state()), shell("dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp' || true"));
+    throw error;
+  });
   check(true, 'a call: afterwards a tap goes on');
 });
 shell('cmd connectivity airplane-mode enable');
