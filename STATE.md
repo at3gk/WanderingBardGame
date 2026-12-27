@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **516**. Next review: run **522**.
+Run counter: **517**. Next review: run **522**.
 
 ## Where things stand
 
-- Live on the web. 2120 tests; 1.03 MB of JS.
+- Live on the web. 2110 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M87.
+M88 (art).
 
 ## Needs human playtest
 
@@ -145,6 +145,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
   (`newlyFound`, run 499), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
   The songbook's own last page (`keepingMenu`) has the rest, Privacy last.
+- After four notes, what was left in the case (`core/caseLeft.ts`, run 517), one a leg. Run `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
 
@@ -153,13 +154,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - Three marks, 48 px each: case, sound, songbook (`hudChrome`). Add none. On a wide screen the switch is
   in the left corner under the case, as the staff has the middle (run 458). The case
-  is not drawn while it would hold one thing (a new player).
+  is hidden while it holds one thing.
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
   opens with its first note waiting.
   Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`; the picture's own page, `picture-quality.mjs`.
-- The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
 - `practiceLayout` places the practice buttons. Run `practice.mjs`.
 
 - The purse keeps from day to day and opens the cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
@@ -220,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 516** (2026-12-27, area: reasons to return). **A coin for the tune** (M86).
+**Run 517** (2026-12-27, area: reasons to return). **What was left in the case** (M87).

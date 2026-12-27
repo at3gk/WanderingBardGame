@@ -64,7 +64,7 @@ import { JournalSlot, type JournalChange } from './journalSlot';
 const MEMENTO_MARK = '✽';
 
 /** From the line coming up to the gift being held out. */
-const GIFT_DELAY_MS = 1100;
+const GIFT_DELAY_SEC = 1.1;
 
 /** Where the purse rests: quieter than when it has just changed, still readable (run 450). */
 const IDLE_OPACITY = 0.85;
@@ -589,8 +589,7 @@ export class Hud {
 
   /** The middle of the purse's coin, for one on its way there. */
   get purseAt(): Glass {
-    const { left, top, width, height } = (this.coinsTag.querySelector('svg') ?? this.coinsTag).getBoundingClientRect();
-    return { x: (left + width / 2) / pageScale(), y: (top + height / 2) / pageScale() };
+    return middleOf(this.coinsTag.querySelector('svg') ?? this.coinsTag);
   }
 
   /** Coins that were seen to land here. */
@@ -1277,7 +1276,7 @@ export class Hud {
    * Put a line in the journal.
    *
    * The line is written by whoever knows what happened —
-   * `describeIdleYield`, `performanceSummary`, an encounter's own text. This
+   * `performanceSummary`, an encounter's own text. This
    * class never composes prose; a UI layer that starts writing sentences is
    * a UI layer that will eventually disagree with the game about what
    * occurred.
@@ -1306,9 +1305,11 @@ export class Hud {
 
   /**
    * A gift, held up under the line that is on the card: the picture, and its
-   * short name. It belongs to that line and leaves with it.
+   * short name. It belongs to that line and leaves with it. At a meeting it
+   * waits for the camera to turn: first who, then what they gave. `walking`:
+   * at once, and on a phone held sideways beside the words, not over the bard.
    */
-  showGift(gift: GiftShown): void {
+  showGift(gift: GiftShown, walking = false): void {
     this.dropGift();
     const box = element('div', {
       position: 'absolute',
@@ -1330,9 +1331,21 @@ export class Hud {
       textAlign: 'center',
     });
     box.append(this.giftSlip, giftMark(gift.picture, '64px'), document.createTextNode(gift.name));
+    const { width, height } = pageViewport();
+    if (walking && width > height) {
+      const words = this.journalLine;
+      const room = (): number => this.journalBox.offsetLeft + words.offsetLeft - 20;
+      const wanted = parseFloat(type(132));
+      // The words stand in the middle: where they leave the picture no room, they take two rows.
+      if (room() < wanted) words.style.width = `${Math.ceil(words.offsetWidth * 0.6)}px`;
+      const wide = Math.min(wanted, room());
+      Object.assign(box.style, { top: '0', left: `${words.offsetLeft}px`, width: `${wide}px`, marginTop: '0', marginLeft: `${-14 - wide}px` });
+    } else if (walking && TEXT_SCALE > 1) {
+      // Two rows of big words above it already: its name goes beside it, or it hides his hat.
+      Object.assign(box.style, { flexDirection: 'row', justifyContent: 'center', gap: '10px', width: type(164), marginLeft: `-${type(82)}`, padding: '4px 0', marginTop: '14px' });
+    }
     this.journalBox.appendChild(box);
     this.giftBox = box;
-    // After the camera has turned: first who, then what they gave.
     const still = wantsCalm();
     box.animate?.(
       [
@@ -1340,8 +1353,13 @@ export class Hud {
         { opacity: 1, transform: still ? 'none' : 'translateY(2px) scale(1.06)', offset: 0.7 },
         { opacity: 1, transform: 'none' },
       ],
-      { duration: 520, delay: GIFT_DELAY_MS, easing: 'ease-out', fill: 'backwards' },
+      { duration: 520, delay: (walking ? 0.35 : GIFT_DELAY_SEC) * 1000, easing: 'ease-out', fill: 'backwards' },
     );
+  }
+
+  /** The middle of the picture held up, in the page's own pixels. */
+  get giftAt(): Glass {
+    return middleOf(this.giftBox?.querySelector('svg') ?? this.journalBox);
   }
 
   private dropGift(): void {
@@ -1982,6 +2000,12 @@ export function lineGlyph(): SVGSVGElement {
   }
   svg.append(lines, head);
   return svg;
+}
+
+/** The middle of something on the glass, in the page's own pixels. */
+function middleOf(node: Element): Glass {
+  const { left, top, width, height } = node.getBoundingClientRect();
+  return { x: (left + width / 2) / pageScale(), y: (top + height / 2) / pageScale() };
 }
 
 function setDoor(node: HTMLElement, open: boolean): void {
