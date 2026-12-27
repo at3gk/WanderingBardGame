@@ -219,4 +219,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 511** (2026-12-27, area: art and sound). **By moonlight** (M82): a moon, a night you can see in, and no noon at midnight. M83: the check is gentler.
+**Run 511** (2026-12-27, area: art and sound). **By moonlight** (M82): a moon, light to see by, no noon at midnight. M83: gentler check.
