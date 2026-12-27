@@ -1,8 +1,8 @@
 /**
  * Normal and roughness maps, generated in code.
  *
- * The no-binary-assets rule stands, so these are built at boot from tileable
- * noise: one texture array, one layer per kind of matter. Each texel packs
+ * The no-binary-assets rule stands, so these are built from tileable
+ * noise just after the first frames: one texture array, one layer per kind of matter. Each texel packs
  *
  *   R,G  the height field's gradient (the tangent-space normal's slope)
  *   B    roughness offset, 0.5 = none
@@ -130,8 +130,11 @@ const ROUGHNESS_SWING: Record<DetailLayer, number> = {
   water: 0,
 };
 
-/** One layer's texels. Exported for the tests. */
-export function buildDetailLayer(layer: DetailLayer, size = DETAIL_SIZE): Uint8Array {
+/** Rows between two rests: under a millisecond on a phone. */
+const ROWS_AT_ONCE = 2;
+
+/** One layer's texels, resting as it goes so that a frame can be drawn. */
+function* layerInSteps(layer: DetailLayer, size: number): Generator<void, Uint8Array, void> {
   const heights = new Float32Array(size * size);
   let mean = 0;
   for (let y = 0; y < size; y++) {
@@ -140,6 +143,7 @@ export function buildDetailLayer(layer: DetailLayer, size = DETAIL_SIZE): Uint8A
       heights[y * size + x] = h;
       mean += h;
     }
+    if (y % ROWS_AT_ONCE === 0) yield;
   }
   mean /= size * size;
 
@@ -163,15 +167,51 @@ export function buildDetailLayer(layer: DetailLayer, size = DETAIL_SIZE): Uint8A
       out[i + 2] = byte(127.5 - h * 2 * swing * 127.5);
       out[i + 3] = byte(255 * Math.min(1, 1 + Math.min(0, h) * 1.6));
     }
+    if (y % ROWS_AT_ONCE === 0) yield;
   }
   return out;
 }
 
-export function createDetailTexture(anisotropy = 1): DataArrayTexture {
-  const stride = DETAIL_SIZE * DETAIL_SIZE * 4;
+/** One layer's texels in one go. Exported for the tests. */
+export function buildDetailLayer(layer: DetailLayer, size = DETAIL_SIZE): Uint8Array {
+  const steps = layerInSteps(layer, size);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/**
+ * The maps, made between frames (run 506). They took a phone a quarter of a
+ * second in front of the first picture, and the first picture is whole without
+ * them: they are the grain in a stone, not the stone.
+ */
+export class DetailMaker {
+  private readonly steps: Generator<void, DataArrayTexture, void>;
+  private made: DataArrayTexture | null = null;
+
+  constructor(anisotropy = 1, size = DETAIL_SIZE) {
+    this.steps = textureInSteps(anisotropy, size);
+  }
+
+  /** Work for about `budgetMs`, Infinity for all of it. The texture once it is done. */
+  work(budgetMs: number, now: () => number = () => performance.now()): DataArrayTexture | null {
+    const until = now() + budgetMs;
+    while (!this.made) {
+      const step = this.steps.next();
+      if (step.done) this.made = step.value;
+      else if (now() >= until) break;
+    }
+    return this.made;
+  }
+}
+
+function* textureInSteps(anisotropy: number, size: number): Generator<void, DataArrayTexture, void> {
+  const stride = size * size * 4;
   const data = new Uint8Array(stride * DETAIL_LAYERS.length);
-  DETAIL_LAYERS.forEach((layer, i) => data.set(buildDetailLayer(layer), i * stride));
-  const texture = new DataArrayTexture(data, DETAIL_SIZE, DETAIL_SIZE, DETAIL_LAYERS.length);
+  for (let i = 0; i < DETAIL_LAYERS.length; i++) {
+    data.set(yield* layerInSteps(DETAIL_LAYERS[i], size), i * stride);
+  }
+  const texture = new DataArrayTexture(data, size, size, DETAIL_LAYERS.length);
   texture.format = RGBAFormat;
   texture.type = UnsignedByteType;
   texture.wrapS = RepeatWrapping;

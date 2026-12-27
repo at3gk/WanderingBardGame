@@ -117,7 +117,12 @@ async function measure(page) {
       .filter((m) => m.name.startsWith('boot:'))
       .sort((a, b) => a.startTime - b.startTime)
       .map((m, i, all) => [m.name.slice(5), Math.round(m.startTime), Math.round(m.startTime - (i ? all[i - 1].startTime : 0))]);
-    return { ...window.__firstTap, js, kb: Math.round(kb / 1024), marks: boot };
+    // App.linkEarly's programs are used again by the real materials. One used
+    // once was linked for nothing, and its twin after it (run 506).
+    const wasted = window.bard.app.renderer.info.programs
+      .filter((p) => /DETAIL_SLOPE_RANGE/.test(p.cacheKey) && !/PAINTERLY_WATER|USE_FADE/.test(p.cacheKey))
+      .filter((p) => p.usedTimes < 2).length;
+    return { ...window.__firstTap, wasted, js, kb: Math.round(kb / 1024), marks: boot };
   });
 }
 
@@ -153,10 +158,12 @@ const f = (n) => (n === null ? '—' : `${(n / 1000).toFixed(2)}s`);
 console.log('viewport  profile      visit  kB    js      boot    frame   hit     links');
 let over = false;
 let many = false;
+let wasted = false;
 for (const r of rows) {
   for (const [visit, m] of [['first', r.cold], ['return', r.warm]]) {
     console.log(`${r.viewport.padEnd(9)} ${r.profile.padEnd(12)} ${visit.padEnd(6)} ${String(m.kb).padEnd(5)} ${f(m.js).padEnd(7)} ${f(m.boot).padEnd(7)} ${f(m.frame).padEnd(7)} ${f(m.hit).padEnd(7)} ${m.links}`);
     if (m.links > LINKS_OK) many = true;
+    if (m.wasted) wasted = true;
     if (visit === 'first' && m.hit > 5000) over = true;
   }
   if (process.env.MARKS) {
@@ -170,4 +177,5 @@ for (const r of rows) {
 }
 console.log(over ? 'OVER 5 s on a first visit — queue a fix with the breakdown.' : 'Every first visit credited a tap inside 5 s.');
 if (many) console.log(`More than ${LINKS_OK} shader programs before the first note: see the header.`);
-process.exitCode = over || many ? 1 : 0;
+if (wasted) console.log('A program linked early matches nothing drawn: make it as the real one is (App.linkEarly).');
+process.exitCode = over || many || wasted ? 1 : 0;

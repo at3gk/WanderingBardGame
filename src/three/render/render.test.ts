@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Bard, twoSided } from '../actors/Bard';
 import { Sky } from '../sky';
 import { createPainterlyGlobals, createPainterlyMaterial } from '../painterly';
-import { buildDetailLayer, DETAIL_SIZE } from './detailMaps';
+import { buildDetailLayer, DETAIL_SIZE, DetailMaker } from './detailMaps';
 import { isCameraCut, JITTER_PHASES, jitterAt, POST_BY_TIER, shutterFraction, SHUTTER_S } from './postSettings';
 import { DETAIL_LAYERS, matterId, SURFACE_NAMES, SURFACES, type SurfaceName } from './surfaces';
 import { buskPitchGeometry, fallenLogGeometry, grassTuftGeometry, shrubGeometry, treeGeometry, waysideCairnGeometry } from '../world/geometry';
@@ -183,5 +183,27 @@ describe('post settings', () => {
     const low = POST_BY_TIER.low;
     expect(low.temporal || low.reflections).toBe(false);
     expect(low.aoSamples + low.contactSteps + low.motionBlurTaps + low.shaftTaps).toBe(0);
+  });
+});
+
+describe('grain made between frames (run 506)', () => {
+  it('stops when its time is up and ends with the same maps', () => {
+    const size = 16;
+    const maker = new DetailMaker(1, size);
+    let clock = 0;
+    let frames = 1;
+    // Every look at the clock is a millisecond later, so 3 ms is a few rows.
+    while (!maker.work(3, () => clock++)) frames += 1;
+    expect(frames).toBeGreaterThan(10);
+
+    const texels = maker.work(0)!.image.data as Uint8Array;
+    DETAIL_LAYERS.forEach((layer, i) => {
+      const stride = size * size * 4;
+      expect(texels.slice(i * stride, (i + 1) * stride), layer).toEqual(buildDetailLayer(layer, size));
+    });
+  });
+
+  it('can be finished at once, for a still', () => {
+    expect(new DetailMaker(1, 16).work(Infinity)).not.toBeNull();
   });
 });

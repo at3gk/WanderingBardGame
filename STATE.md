@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **505**. Next review: run **512**.
+Run counter: **506**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2074 tests; 1.03 MB of JS.
+- Live on the web. 2076 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M80 or M77. M12: a phone.
+M77 or M79. M12: a phone.
 
 ## Needs human playtest
 
@@ -36,7 +36,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
-- The first half second is drawn plain (`render/lateStart.ts`), stills never.
+- The first half second is drawn plain (`render/lateStart.ts`), stills never. Surface grain is made after it
+  (`DetailMaker`). `App.linkEarly` must make its materials as the ground's and plants' are (`first-tap.mjs` says).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Every water mesh needs `aFilm`: where a puddle runs out.
 - What moves must live under `actors`, or its shadow updates only
@@ -222,5 +223,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 505** (2026-12-27, area: reasons to return). **What the purse is for** (M74): savings that keep, and
-five cloaks to buy with them.
+**Run 506** (2026-12-27, area: performance). **Back under five seconds** (M80). Lab, first visit: low 4.1 to
+3.8 s, medium 4.4 to 4.0. What is left: 2 s download, 0.7 s shader building.
