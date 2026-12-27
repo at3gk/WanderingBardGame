@@ -247,6 +247,8 @@ check(!dump.includes('android.permission.INTERNET'), 'the app does not ask for t
 console.log(dump.match(/versionCode=.*|versionName=.*/g)?.join(' '));
 check(/\bDEBUGGABLE\b/.test(dump) !== RELEASE, RELEASE ? 'the release build is closed to debuggers' : 'this is the test build');
 shell('settings put secure immersive_mode_confirmations confirmed');
+// Android's own windows move at once, which spares the emulator; the game's setting is as sold.
+shell('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 1');
 shell('cmd connectivity airplane-mode enable');
 
 // A first launch is the one a new player gets, so it is worth repeating:
@@ -548,9 +550,17 @@ check(left.s > 0 && Math.abs(again.s - left.s) < 0.2, 'being killed two seconds 
 
 // --- somebody who needs less motion, or the screen read out (M17) ----------
 await attempt('less motion', async () => {
+  // From the next opening. A web view does not pass it on to a page already open (M85):
+  // this check said it did until run 512, because the setting had been on all along.
+  check((await app.run('bard.stage.rig.calm')) === false, 'less motion: not until it is asked for');
   shell('settings put global animator_duration_scale 0');
+  await sleep(3000);
+  console.log(`with the game open: ${await app.run('bard.stage.rig.calm')}`);
+  app.close();
+  shell(`am force-stop ${PKG}`);
+  app = await launch();
   await until('the camera to be told', 20_000, () => app.run('bard.stage.rig.calm === true'));
-  check(true, 'less motion: "remove animations" reaches the camera, with the game open');
+  check(true, 'less motion: "remove animations" reaches the camera at the next opening');
 });
 await attempt('a screen reader', async () => {
   // What Android itself hands to TalkBack. Every look turns accessibility on afresh
