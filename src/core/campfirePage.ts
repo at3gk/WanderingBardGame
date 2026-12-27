@@ -17,6 +17,7 @@
  * month comes back the same number of campfires from the gate.
  */
 
+import { FIRE_SKY_LINES, fireSky } from './fireSky';
 import { giftToldIn, type GiftPicture } from './gifts';
 import { IDLE_JOURNAL_KIND } from './idle';
 import { INSTRUMENTS } from './instruments';
@@ -306,18 +307,20 @@ export function campfirePage(
   // The welcome takes a moment's room rather than adding one, and is that
   // night's story, so the page stays what a child gets read at a real fire.
   const room = returned ? PAGE_MOMENTS_MAX - 1 : PAGE_MOMENTS_MAX;
+  // What stands in the sky is that night's story too. It never costs a found thing its row.
+  const sky = fireSky(state);
   // The coming-back line is left out: the welcome above already says it.
   const kept = keepMoments(
     journal.filter((entry) => entry && entry.kind !== IDLE_JOURNAL_KIND),
     room,
-    returned ? 0 : PAGE_STORIES_MAX,
+    returned || sky ? 0 : PAGE_STORIES_MAX,
   );
   const tunes = tunesNamed(today);
   const played = tunes.length > 0;
   const lived: CampfirePageLine[] =
     kept.length > 0
       ? kept.map(pageLine)
-      : returned || played
+      : returned || played || sky
         ? []
         : [{ text: QUIET_LINE, dayFraction: state.dayFraction, kind: 'note' }];
 
@@ -326,6 +329,7 @@ export function campfirePage(
   const moments: CampfirePageLine[] = returned
     ? [{ text: welcomeLine(state.dayKey), dayFraction: returned.dayFraction, kind: WELCOME_KIND }, ...lived]
     : lived;
+  if (sky) moments.push({ text: FIRE_SKY_LINES[sky], dayFraction: state.dayFraction, kind: 'sky', gift: sky });
 
   const page: CampfirePage = {
     title: roadNameText ?? "Tonight's page",

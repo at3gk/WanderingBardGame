@@ -346,20 +346,6 @@ export const ENCOUNTERS: EncounterDef[] = [
     biomes: [ANY_BIOME],
   },
   {
-    id: 'moon-ring',
-    kind: 'weather',
-    rarity: 'rare',
-    name: 'Ring Around the Moon',
-    line: 'A ring stands around the moon. Road wisdom says weather; tonight it only says look up.',
-    said: 'A ring stands around the moon. Look up.',
-    biomes: [ANY_BIOME],
-    // Narrowed from 0.75 (task 314): a ring round a day moon does not read,
-    // and at 0.75 the sun is still high. From 0.85 the sun is at the ridge
-    // and the stars have begun (`skyStateAt` starness > 0.1), so the moon
-    // has a sky to stand in.
-    window: [0.85, 1],
-  },
-  {
     id: 'night-post',
     kind: 'traveller',
     rarity: 'rare',
@@ -379,20 +365,6 @@ export const ENCOUNTERS: EncounterDef[] = [
     said: 'Nine hares sit in a circle, and do not explain.',
     biomes: ['village', 'forest'],
     window: [0, 0.3],
-  },
-  {
-    id: 'green-light',
-    kind: 'weather',
-    rarity: 'wondrous',
-    name: 'The Green Light',
-    line: 'A green light stands in the north for a while, moving the way slow water moves.',
-    said: 'A green light stands in the north, moving like slow water.',
-    biomes: [ANY_BIOME],
-    // Narrowed from 0.8 (task 315), as the moon ring was: the curtain is
-    // drawn mixed into the sky, and over a gold horizon (0.86, looked at on
-    // a landscape phone) it was a faint tint you had to hunt for; from 0.88
-    // it reads plainly on both phones, and the stars have begun.
-    window: [0.88, 1],
   },
   {
     id: 'unseasonal-snow',
@@ -459,10 +431,8 @@ export const GIFTS: Record<EncounterKind, readonly string[]> = {
     'seed-fluff still in your hatband come morning',
     'the smell of rain kept in your coat for a day',
     'a leaf pressed flat into your songbook by the weather',
-    'frost-lace peeled off the songbook in one piece',
     'a coat damp to the knee and nowhere else',
     'a wish you are keeping to yourself',
-    'a green you will not find in any paint',
     'cold fingertips and nobody who will believe you',
   ],
 };
@@ -505,8 +475,6 @@ export const ENCOUNTER_GIFTS: Readonly<Record<string, readonly string[]>> = {
   'seed-fluff': ['seed-fluff still in your hatband come morning'],
   'knee-mist': ['a coat damp to the knee and nowhere else'],
   'first-star': ['a wish you are keeping to yourself'],
-  'moon-ring': ['frost-lace peeled off the songbook in one piece'],
-  'green-light': ['a green you will not find in any paint'],
   'unseasonal-snow': ['cold fingertips and nobody who will believe you'],
 };
 
@@ -1208,26 +1176,10 @@ const MEETING_AIR: Record<string, Partial<Record<AirField, number>> | null> = {
   'seed-fluff': { fluff: 1, tide: 1 },
   'knee-mist': { mist: 1 },
   'sun-shower': { rain: 1 },
-  // The three sky lines (task 311, run 394, looked at by posing the last
-  // encounter stop at dayFractions 0.70-0.95, phone portrait and landscape).
-  // Windows match `journey.dayFraction`, which on a day leg runs 0.22-0.9,
-  // and the settled meeting shot keeps a quarter (portrait) to a third
-  // (landscape) of the frame for sky, so there is room to draw in. What
-  // the sky has: stars only, `starness` 0 until 0.82 and 0.45 at 0.9; no
-  // moon, no aurora. None of the three is particle air; each needs a sky
-  // uniform, queued as 313-315.
   // "The first star arrives": the field shows specks only from ~0.88, and as
   // a field, not one star arriving. Drawn in the sky, not the air (task 313):
   // see `meetingSky`. The window now opens at 0.78.
   'first-star': {},
-  // "A ring stands around the moon": no moon is drawn at any hour, so the
-  // meeting draws its own, with its halo, in the sky (task 314, see
-  // `meetingSky`). The window now opens at 0.85.
-  'moon-ring': {},
-  // "A green light stands in the north": nothing green was drawn, so the
-  // meeting draws a low curtain over the horizon the shot looks out to (task
-  // 315, see `meetingSky`). The window now opens at 0.88.
-  'green-light': {},
   'unseasonal-snow': { snow: 1 },
 };
 
@@ -1243,18 +1195,14 @@ export const MEETING_AIR_PENDING: readonly string[] = MEETING_AIR_IDS.filter(
  * What a sky meeting draws on the dome itself while it is met (task 313).
  * Separate from the air above because it is one thing in one place, not a
  * field of motes: the stage hands it to the sky, which puts it in the
- * settled meeting shot's upper sky and fades it in and back out.
+ * settled meeting shot's upper sky and fades it in and back out. The ringed
+ * moon and the green light were meetings too, at hours nothing is ever met;
+ * since run 509 they stand over the fire (`fireSky.ts`).
  */
-export type MeetingSky = 'star' | 'moon' | 'green';
+export type MeetingSky = 'star';
 
 const MEETING_SKY: Record<string, MeetingSky> = {
   'first-star': 'star',
-  // A moon with its 22-degree halo (task 314). The game has no moon on any
-  // other night; this one is the meeting's, and leaves with it.
-  'moon-ring': 'moon',
-  // A low green curtain on the horizon past the bard (task 315). "North" is
-  // where the shot looks: the game shows no compass, so that is honest.
-  'green-light': 'green',
 };
 
 export function meetingSky(def: EncounterDef): MeetingSky | null {

@@ -11,11 +11,12 @@
 
 import { GIFTS, giftSentence } from './encounters';
 
+/** `moon` and `green` are not given: they stand over the fire (`fireSky.ts`), and lie on its page like the rest. */
 export type GiftPicture =
   | 'bread' | 'coin' | 'string' | 'signpost' | 'pear' | 'letter' | 'buckle' | 'candle' | 'bun'
   | 'paperBird' | 'charcoal' | 'peg' | 'apple' | 'badge' | 'feather' | 'greyFeather' | 'blueFeather'
   | 'snail' | 'greyFur' | 'redFur' | 'brownFur' | 'pinecone' | 'scale' | 'stick' | 'wingCase'
-  | 'stone' | 'fluff' | 'raindrop' | 'leaf' | 'frost' | 'coat' | 'star' | 'green' | 'mitten';
+  | 'stone' | 'fluff' | 'raindrop' | 'leaf' | 'moon' | 'coat' | 'star' | 'green' | 'mitten';
 
 export interface GiftShown {
   readonly picture: GiftPicture;
@@ -55,10 +56,8 @@ const SHOWN: Readonly<Record<string, GiftShown>> = {
   'seed-fluff still in your hatband come morning': { picture: 'fluff', name: 'a bit of seed-fluff' },
   'the smell of rain kept in your coat for a day': { picture: 'raindrop', name: 'the smell of rain' },
   'a leaf pressed flat into your songbook by the weather': { picture: 'leaf', name: 'a pressed leaf' },
-  'frost-lace peeled off the songbook in one piece': { picture: 'frost', name: 'frost-lace' },
   'a coat damp to the knee and nowhere else': { picture: 'coat', name: 'a damp coat' },
   'a wish you are keeping to yourself': { picture: 'star', name: 'a wish' },
-  'a green you will not find in any paint': { picture: 'green', name: 'a green' },
   'cold fingertips and nobody who will believe you': { picture: 'mitten', name: 'cold fingertips' },
 };
 

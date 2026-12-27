@@ -942,6 +942,12 @@ Run 388 (task 305): with `SHOTS=1` the nothing-stood meetings (weather,
 unstaged lines) wait `WAIT_MS` too, so their settled frame is shot.
 Needs `vite preview` on 4173.
 
+## `fire-sky.mjs`
+
+The ringed moon and the green light over fires 3 and 5 (run 509), on five screens: there before the
+page opens, clear of the page and the purse, pictured on the page, still there after a reload or a
+turn of the phone, and absent at an ordinary fire. `SHOTS=1`, `ONLY=<screen>`, `OUT=<dir>`. 80 s.
+
 ## `camp-page.mjs`
 
 Tonight's page on seven screens, with a full day behind it: opens promptly, fits,

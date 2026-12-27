@@ -46,6 +46,7 @@ fully offline. The web version is the demo and the test build.
 - They have a tune of their own choosing that they are learning, or one the
   family added.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
+  Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
 - They keep meeting somebody else: nobody they have just met comes again for eight meetings.
   A meeting is with a person or an animal at least eight times in ten (run 498).
 
@@ -707,6 +708,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-27 (run 509) — **a sky over some fires** (M75). A ringed moon and a green light were drawn for meetings at hours
+  no meeting is held, on day roads or night ones, so nobody ever saw them. Now they stand over the fire, where it is dark and
+  the player is sitting still: fires 3, 5, 8 and 11, then every third. Those are fires with no instrument, so more nights
+  have one new thing. It rises for four seconds before the page opens, and is that night's story on it, with a picture. Counted
+  by fires, not by date or chance: nobody misses one by staying away, and nothing hints at the next. The moon is rounder and its ring
+  softer; a thin ring round a dot looked like a button. Rejected: moving a meeting to an earlier hour (no dark to draw on),
+  and the shared day's seed (a night somebody else saw is a night you missed). CUT: both meetings, and their two gifts.
 
 - 2026-12-27 (run 508) — **the songbook's last page** (M79). "Which tune shall we walk to?" stood over the saved copy and the
   privacy words, and those rows had a gap where every tune has a picture, so they looked switched off. Now the book has two

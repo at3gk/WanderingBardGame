@@ -636,13 +636,13 @@ uniform vec2 uTomorrowDir;
  * meetingSky and three/meetingStar.ts for where it is put. */
 uniform vec4 uMeetingStar;
 
-/* The moon-ring meeting's moon (task 314): xyz a unit direction from the eye,
+/* The fire's ringed moon (task 314, core/fireSky.ts): xyz a unit direction from the eye,
  * w how far it has arrived; uMeetingMoonRing the halo's angular radius in
  * radians (three/meetingStar.ts's moonHaloRadius). */
 uniform vec4 uMeetingMoon;
 uniform float uMeetingMoonRing;
 
-/* The green-light meeting's light (task 315): xz a horizontal unit bearing
+/* The fire's green light (task 315, core/fireSky.ts): xz a horizontal unit bearing
  * (where the settled shot looks past the bard; three/meetingStar.ts's
  * greenLightDirection), w how far it has arrived. */
 uniform vec4 uMeetingGreen;
@@ -1127,12 +1127,12 @@ void main() {
 
   /*
    * The ringed moon (task 314). The game has no moon on any other night;
-   * this one comes and goes with the meeting. A pale disc a quarter of the
-   * ring's radius (the ring is drawn to fit the free sky, so the disc keeps
+   * this one stands over some fires (core/fireSky.ts). A pale disc two fifths of
+   * the ring's radius (the ring is drawn to fit the free sky, so the disc keeps
    * its proportion to it), a soft glow, and the halo: a band at that radius,
    * warmer on its inner edge as a real 22-degree halo is, with the sky just
-   * inside it a shade darker. Faint on purpose: the line is written over
-   * part of it, and it has to stay a ring you look up to find, not a target.
+   * inside it a shade darker. Soft and faint on purpose: a thin bright
+   * line round a small dot read as a button beside the purse (run 509).
    */
   if (uMeetingMoon.w > 0.001) {
     // Measured on the image plane, not as an angle: the moon stands near
@@ -1148,13 +1148,13 @@ void main() {
     float ang = (vd.z < 0.0 && vm.z < 0.0) ? length(pd - pm) : 1e3;
     float amt = uMeetingMoon.w * (1.0 - ridge);
     float R = tan(uMeetingMoonRing);
-    float inside = smoothstep(R, R * 0.8, ang) * smoothstep(R * 0.3, R * 0.6, ang);
+    float inside = smoothstep(R, R * 0.8, ang) * smoothstep(R * 0.4, R * 0.65, ang);
     color *= 1.0 - 0.14 * inside * amt;
-    float d = (ang - R) / (R * 0.09);
+    float d = (ang - R) / (R * 0.15);
     float band = exp(-d * d);
     vec3 ringCol = mix(vec3(1.0, 0.8, 0.66), vec3(0.86, 0.9, 1.0), smoothstep(-1.0, 1.5, d));
-    color += ringCol * band * 0.3 * amt;
-    float rd = R * 0.24;
+    color += ringCol * band * 0.17 * amt;
+    float rd = R * 0.38;
     float disc = smoothstep(rd, rd * 0.85, ang);
     // A hint of the maria, so it is a moon and not a lamp.
     float mare = 0.88 + 0.12 * vnoise((pd - pm) / rd * 1.6);
@@ -1334,7 +1334,7 @@ export class Sky {
   }
 
   /**
-   * The moon-ring meeting's moon (task 314): a unit direction from the eye,
+   * The fire's ringed moon (task 314): a unit direction from the eye,
    * how far it has arrived (0..1) and the halo's angular radius in radians.
    */
   setMeetingMoon(x: number, y: number, z: number, amount: number, ringRadius: number): void {
@@ -1343,7 +1343,7 @@ export class Sky {
   }
 
   /**
-   * The green-light meeting's light (task 315): a horizontal bearing from the
+   * The fire's green light (task 315): a horizontal bearing from the
    * eye and how far it has arrived (0..1).
    */
   setMeetingGreen(x: number, z: number, amount: number): void {

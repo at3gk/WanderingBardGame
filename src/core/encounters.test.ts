@@ -962,9 +962,8 @@ describe('a gift belongs to its meeting (task 324)', () => {
     expect(gifted).toBeGreaterThan(100);
   });
 
-  it('keeps the old mismatches out: no fish scale from the hares, no frost-lace from the green light', () => {
+  it('keeps the old mismatches out: no fish scale from the hares, no pinecone from the heron', () => {
     expect(ENCOUNTER_GIFTS['hares-meeting']).not.toContain('a fish scale the size of a thumbnail');
-    expect(ENCOUNTER_GIFTS['green-light']).not.toContain('frost-lace peeled off the songbook in one piece');
     expect(ENCOUNTER_GIFTS['standing-heron']).not.toContain('a pinecone opened by a fire long ago');
   });
 
@@ -1062,7 +1061,7 @@ describe('meetingAir (task 307)', () => {
     expect(MEETING_AIR_IDS).not.toContain('glow-beetles');
   });
 
-  it('leaves no weather line undrawn: the three sky lines are drawn in the sky (tasks 311, 313-315)', () => {
+  it('leaves no weather line undrawn: the first star is drawn in the sky (task 313)', () => {
     expect([...MEETING_AIR_PENDING]).toEqual([]);
   });
 
@@ -1070,8 +1069,8 @@ describe('meetingAir (task 307)', () => {
     expect([...CREATURE_PENDING]).toEqual([]);
   });
 
-  it('draws one star for the first star, a ringed moon for the moon ring, a green curtain for the green light, and nothing on anyone else\'s (tasks 313-315)', () => {
-    const want: Record<string, string> = { 'first-star': 'star', 'moon-ring': 'moon', 'green-light': 'green' };
+  it('draws one star for the first star, and nothing on anyone else\'s (task 313)', () => {
+    const want: Record<string, string> = { 'first-star': 'star' };
     for (const def of ENCOUNTERS) {
       expect(meetingSky(def)).toBe(want[def.id] ?? null);
     }

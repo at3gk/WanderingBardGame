@@ -139,9 +139,11 @@ const PICTURES: Readonly<Record<GiftPicture, readonly Stroke[]>> = {
     ['M9 38 C7 21 19 8 41 7 C42 27 30 41 13 37 Z', '#c97b34'],
     ['M7 43 L34 14 M18 31 L18 20 M25 24 L26 14 M18 31 L30 31 M25 24 L36 23', NONE, '#f3cf90', 1.8],
   ],
-  frost: [
-    ['M24 5 L24 43 M7.5 14.5 L40.5 33.5 M40.5 14.5 L7.5 33.5', NONE, '#e2f3fa', 2.4],
-    ['M19 9 L24 14 L29 9 M19 39 L24 34 L29 39 M8 21 L15 19 L13 12 M40 27 L33 29 L35 36 M40 21 L33 19 L35 12 M8 27 L15 29 L13 36', NONE, '#e2f3fa', 2],
+  // On a scrap of its own night, so that a pale ring shows on pale paper.
+  moon: [
+    ['M5 8 L43 5 L44 42 L6 44 Z', '#3f3a63'],
+    ['M24 10 A14.5 14.5 0 1 1 23.9 10 Z', NONE, '#f1dfcf', 2.2],
+    ['M24 18.5 A6 6 0 1 1 23.9 18.5 Z', '#f6f0d8'],
   ],
   coat: [
     ['M18 7 L30 7 L41 17 L36 24 L33 21 L36 42 L12 42 L15 21 L12 24 L7 17 Z', '#8d5a48'],
