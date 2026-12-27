@@ -616,7 +616,8 @@ Headless SwiftShader: load and boot cost only, never frame rate.
 `BARD_URL` points it at the other one; `TIER=medium` is what most phones get.
 
 The `links` column counts shader programs linked before that first hit, and the
-tool fails over a budget (run 432). `TIER=medium` picks a quality tier.
+tool fails over a budget (run 432), or when a program linked early
+(`App.linkEarly`, run 506) turns out to match nothing on the road. `TIER=medium` picks a quality tier.
 
 `MARKS=1 node tools/first-tap.mjs` also prints the game's own boot marks
 (task 261, `src/core/bootMarks.ts`): `main`, `app`, each step of

@@ -721,6 +721,13 @@ export class FinishingPass {
     return strength * sunUp;
   }
 
+  /** Start linking a scene's programs as this chain will draw them. Does not wait. */
+  compileFor(renderer: WebGLRenderer, scene: Scene, camera: Camera): void {
+    renderer.setRenderTarget(this.enabled ? this.scenes[0] : null);
+    renderer.compile(scene, camera);
+    renderer.setRenderTarget(null);
+  }
+
   /**
    * Task 263: link every program the first frame will need before it is
    * drawn. Programs are keyed by whether they draw to a target (no tone

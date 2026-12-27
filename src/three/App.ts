@@ -17,7 +17,9 @@ import {
   Clock,
   Color,
   DirectionalLight,
-  type Mesh,
+  BoxGeometry,
+  InstancedMesh,
+  Mesh,
   type Object3D,
   PCFSoftShadowMap,
   PerspectiveCamera,
@@ -26,9 +28,9 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { createPainterlyGlobals, type PainterlyGlobals } from './painterly';
+import { createFoliageMaterial, createPainterlyGlobals, createPainterlyMaterial, type PainterlyGlobals } from './painterly';
 import { FinishingPass, type LateScenery } from './finishing';
-import { createDetailTexture } from './render/detailMaps';
+import { DetailMaker } from './render/detailMaps';
 import { ENV_MAX_LOD, EnvironmentLight } from './render/environment';
 import { FigureShadow, snapToTexels, SunShadowClock } from './render/figureShadow';
 import { NOTATION_LAYER } from './render/notationPass';
@@ -45,6 +47,12 @@ import { settleWithin, type Settled } from '../core/settle';
  * reports ready costs a moment, not the road.
  */
 export const WARM_UP_TIMEOUT_MS = 2500;
+
+/** The grain of surfaces is made from this frame on (run 506), this long in each. */
+const DETAIL_FROM_FRAME = 4;
+const DETAIL_BUDGET_MS = 4;
+/** Seconds for it to come up once it is made, so that nothing pops. */
+const DETAIL_EASE_S = 1.2;
 
 /** Anything the app can run. Stages own their own content and disposal. */
 export interface Stage {
@@ -325,6 +333,9 @@ export class App {
   /** The live HDR capture of the sky that lights every material. */
   readonly environment: EnvironmentLight;
 
+  /** Makes the surfaces' grain once a note can be tapped; null when it is all there. */
+  private detail: DetailMaker | null;
+
   /** Null on the tier without shadow maps. */
   private readonly figureShadow: FigureShadow | null;
   private readonly sunShadowClock = new SunShadowClock();
@@ -385,10 +396,9 @@ export class App {
     this.globals.uEnvMap.value = this.environment.texture;
     this.globals.uEnvMaxLod.value = ENV_MAX_LOD;
     const { anisotropy, detailReachM } = POST_BY_TIER[quality.tier];
-    this.globals.uDetailMap.value = createDetailTexture(
+    this.detail = new DetailMaker(
       Math.min(anisotropy, this.renderer.capabilities.getMaxAnisotropy()),
     );
-    this.globals.uDetailAmount.value = 1;
     this.globals.uDetailReach.value = detailReachM;
 
     this.figureShadow = quality.shadows ? new FigureShadow(this.globals) : null;
@@ -431,9 +441,30 @@ export class App {
     this.sun.shadow.normalBias = 0.06;
     this.sun.shadow.bias = -0.0004;
 
+    this.linkEarly();
+
     window.addEventListener('resize', this.onResize);
     window.addEventListener('orientationchange', this.onResize);
     document.addEventListener('visibilitychange', this.onVisibility);
+  }
+
+  /**
+   * Hand the browser the world's three big shader programs now, so that it
+   * links them while the road is being built instead of after (run 506).
+   * Nothing here waits. The real materials find them by their text, so these
+   * must be made the way those are: `links` in first-tap.mjs goes up if not.
+   */
+  private linkEarly(): void {
+    const scene = new Scene();
+    scene.add(this.sun);
+    const shape = new BoxGeometry();
+    const thing = createPainterlyMaterial(this.globals);
+    // What grows on the road is seen from both sides.
+    const many = new InstancedMesh(shape, createFoliageMaterial(this.globals), 1);
+    many.setColorAt(0, new Color());
+    const ground = createPainterlyMaterial(this.globals, { surface: 'soil', vertexColors: true, groundTones: 1 });
+    scene.add(new Mesh(shape, ground), new Mesh(shape, thing), many);
+    this.finishing.compileFor(this.renderer, scene, new PerspectiveCamera());
   }
 
   setStage(stage: Stage): void {
@@ -540,6 +571,17 @@ export class App {
     this.finishing.render(this.renderer, stage.scene, stage.camera);
     // The first draws are where every material's shader gets compiled.
     if (n <= 4) bootMark(`frame${n}-draw`);
+    if (n >= DETAIL_FROM_FRAME) this.bringDetail(DETAIL_BUDGET_MS, frameDt / DETAIL_EASE_S);
+  }
+
+  /** Make a little more of the grain, or show a little more of it. */
+  private bringDetail(budgetMs: number, more: number): void {
+    if (!this.detail) return;
+    const { uDetailMap, uDetailAmount } = this.globals;
+    if (!uDetailMap.value) uDetailMap.value = this.detail.work(budgetMs);
+    if (!uDetailMap.value) return;
+    uDetailAmount.value = Math.min(1, uDetailAmount.value + Math.min(more, 0.1));
+    if (uDetailAmount.value === 1) this.detail = null;
   }
 
   /**
@@ -552,6 +594,11 @@ export class App {
    * an object and reads back sees it gone. More `samples` buy smoother edges.
    */
   renderFrame(scene: Scene, camera: PerspectiveCamera, samples = 1): void {
+    if (this.detail) {
+      this.globals.uDetailMap.value ??= this.detail.work(Infinity);
+      this.globals.uDetailAmount.value = 1;
+      this.detail = null;
+    }
     this.lightFromSky();
     this.castShadows(0, true);
     this.finishing.render(this.renderer, scene, camera, samples);

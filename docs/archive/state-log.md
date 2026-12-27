@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 505** (2026-12-27, area: reasons to return). **What the purse is for** (M74): savings that keep, and
+five cloaks to buy with them.
+
 **Run 504** (2026-12-27, area: first minutes). **A meeting you can play for** (M78): each tap plays on,
 the note is seen going over, and they join in: pans, whistle, a nod, ears.
 
