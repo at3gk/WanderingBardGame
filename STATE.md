@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **515**. Next review: run **522**.
+Run counter: **516**. Next review: run **522**.
 
 ## Where things stand
 
-- Live on the web. 2124 tests; 1.03 MB of JS.
+- Live on the web. 2120 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M86.
+M87.
 
 ## Needs human playtest
 
@@ -94,7 +94,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
 - Without sound the tune runs on the game clock (`tuneAnchorSec` is NaN), and
-  goes back by itself (`audio/soundWatch.ts`). Never trust `ctx.state` alone.
+  goes back by itself (`audio/soundWatch.ts`). `ctx.state` alone can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - A new full-screen thing must be closable from `RoadStage.back()`.
@@ -115,7 +115,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
-  stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Run `meeting-tune.mjs`.
+  stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Some travellers
+  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs`, and with `PAY=1`.
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
@@ -129,7 +130,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
-- A new random draw moves shared days.
+- A new random draw moves shared days (use a `subSeed` of its own).
 - A busk ends in `finishBusk`: about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
@@ -174,7 +175,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
-  Keep both.
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, it drops the story, the rest line, type size, then a gift's name, and a picture
   last (`Hud.layoutPage`). A row there is `flex`: never reset its `display` to ''.
@@ -220,5 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 515** (2026-12-27, area: mobile features). **Less motion, with the game open** (M85). The iPhone check failed in
-runs 512 to 514, unrecorded: its own fault. Read `ios.yml` too. The lamplighter wears blue: brown read as a beard.
+**Run 516** (2026-12-27, area: reasons to return). **A coin for the tune** (M86).

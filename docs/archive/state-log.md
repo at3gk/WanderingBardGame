@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 515** (2026-12-27, area: mobile features). **Less motion, with the game open** (M85). The iPhone check failed in
+runs 512 to 514, unrecorded: its own fault. Read `ios.yml` too. The lamplighter wears blue: brown read as a beard.
+
 **Run 514** (2026-12-27, area: art and sound). **Nobody cut in half** (M84). The camera closes in as he
 leaves a busk; listeners hung in the edge of the picture for up to 2.3 s. Now 0.6 s at most.
 

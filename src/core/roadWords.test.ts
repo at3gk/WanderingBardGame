@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROAD_LINE_WORDS, readingHoldSec, wordCount } from '../ui/readingHold';
 import { letGoFarewell } from './customSongs';
-import { ENCOUNTERS, resolveAsk, rollAsk } from './encounters';
+import { ENCOUNTERS } from './encounters';
 import { idleWords } from './idle';
 import { closingWords, createBuskCrowd, createPerformance, performanceSummary, thanksFor } from './performance';
 
@@ -59,14 +59,8 @@ describe('words on the road', () => {
     expect(new Set(ENCOUNTERS.map((d) => d.said)).size).toBe(ENCOUNTERS.length);
   });
 
-  it('keeps every request, its ending, the welcome and the farewell short', () => {
+  it('keeps the welcome and the farewell short', () => {
     const lines = [letGoFarewell('Hush')];
-    for (const def of ENCOUNTERS) {
-      for (let seed = 0; seed < 40; seed++) {
-        const ask = rollAsk(seed, def);
-        if (ask) lines.push(ask.line, resolveAsk(ask, 0).said, resolveAsk(ask, 8).said);
-      }
-    }
     for (let coins = 0; coins <= 70; coins++) {
       lines.push(idleWords({ coins, delight: 3, elapsedMs: 1e7, cappedAtMs: null }));
     }

@@ -46,6 +46,8 @@ import privacyPage from '../../public/privacy.html?raw';
 import { passagesOf } from '../core/privacyWords';
 import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress } from './menuPage';
 import { DUSK_PAPER, PAGE_INK, PAGE_INK_QUIET, PAGE_INK_SOFT, paperOutside, paperSlip, skyInk } from './paper';
+import { coinMark } from './coinMark';
+import type { Glass } from './driftNote';
 import { giftMark, INK_EDGE } from './giftMark';
 import { CLOAKS, costOf, FIRST_CLOAK, cloakById, type Cloak } from '../core/cloaks';
 import type { PictureChoice } from '../core/pictureChoice';
@@ -583,6 +585,22 @@ export class Hud {
     this.resize();
     window.addEventListener('resize', this.onResize);
     window.addEventListener('orientationchange', this.onResize);
+  }
+
+  /** The middle of the purse's coin, for one on its way there. */
+  get purseAt(): Glass {
+    const { left, top, width, height } = (this.coinsTag.querySelector('svg') ?? this.coinsTag).getBoundingClientRect();
+    return { x: (left + width / 2) / pageScale(), y: (top + height / 2) / pageScale() };
+  }
+
+  /** Coins that were seen to land here. */
+  coinsLand(coins: number): void {
+    this.setCoins(coins);
+    this.nudgePurse();
+  }
+
+  private nudgePurse(): void {
+    this.coinsTag.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-in-out' });
   }
 
   /** Today's takings. Fractional coins are the economy's business, not the player's. */
@@ -1529,7 +1547,7 @@ export class Hud {
 
   private showPurse(): void {
     if (wantsCalm()) return;
-    this.coinsTag.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-in-out' });
+    this.nudgePurse();
   }
 
   /** The page is only ever drawn while it is up. */
@@ -1766,42 +1784,6 @@ export class Hud {
       return {};
     }
   }
-}
-
-/**
- * The coin.
- *
- * Drawn as a path with none of its arcs quite matching, so it reads as
- * something inked by hand in a margin rather than as an icon. Inline SVG
- * rather than a glyph because there is no font here to take one from.
- */
-function coinMark(): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 22 22');
-  svg.setAttribute('width', '18');
-  svg.setAttribute('height', '18');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.style.flex = '0 0 auto';
-  svg.style.opacity = '0.9';
-
-  const rim = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  // Four asymmetric arcs. A perfect circle here is instantly a UI icon.
-  rim.setAttribute(
-    'd',
-    'M11 2.2 C15.6 2.1 19.9 5.9 19.8 11.2 C19.7 16.1 15.9 19.9 10.8 19.8 C6.1 19.7 2.2 15.8 2.3 10.9 C2.4 6.2 6.3 2.3 11 2.2 Z',
-  );
-  rim.setAttribute('fill', '#e3ab45');
-  rim.setAttribute('stroke', '#6b431c');
-  rim.setAttribute('stroke-width', '1.7');
-  rim.setAttribute('stroke-linecap', 'round');
-
-  const face = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  face.setAttribute('d', 'M8.4 11.4 C9.6 8.6 12.6 8.4 13.8 10.6 C12.9 13.6 9.6 13.9 8.4 11.4 Z');
-  face.setAttribute('fill', '#6b431c');
-
-  svg.appendChild(rim);
-  svg.appendChild(face);
-  return svg;
 }
 
 /**

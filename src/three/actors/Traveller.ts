@@ -31,7 +31,7 @@
  * Local +Z is forward, matching `Bard` and the road's heading convention.
  */
 
-import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D, type ShaderMaterial } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Group, Mesh, Vector3, type Object3D, type ShaderMaterial } from 'three';
 import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
 import type { SurfaceName } from '../render/surfaces';
 import { boxPart, faceMarkGeometry, smileGeometry } from './Bard';
@@ -895,6 +895,12 @@ export class Traveller {
     this.group.add(this.body);
     this.baseLeanX = this.body.rotation.x;
     this.baseHeadY = this.headPivot.position.y;
+  }
+
+  /** How far over the ground the top of the hat is, whatever else they carry. */
+  get headTop(): number {
+    this.group.updateWorldMatrix(true, true);
+    return new Box3().setFromObject(this.headPivot).max.y - this.group.getWorldPosition(new Vector3()).y;
   }
 
   /** Face a heading, in the same convention the road uses. */

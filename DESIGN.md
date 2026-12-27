@@ -709,6 +709,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 516) — **a coin for the tune** (M86). One traveller in three asked for "the next few notes", in words, over the
+  walk's staff once they were behind him; eight notes later a sentence said whether it had gone well. A child who cannot read
+  never knew. Now a traveller who pays holds up a coin while they stand there. It hops and grows with each note, and when the
+  line is done it goes to the purse with a ring, and their arms go up. Half a line costs nothing: the coin is put away and
+  nobody says so. Never at a meeting with a gift: one new thing at a time. Rejected: a coin at every meeting (then the
+  tune is a price, and people stop being company), and a speech bubble. CUT: the request, its two endings, its journal line.
+
 - 2026-12-27 (run 513) — **the tune goes at your pace**. A person who sees a note reach the line and then taps, half a second
   or more behind, was given the *next* note, as the nearer one: most taps sounded something they were not looking at, every
   other note went by, and letters faded for it. The meter stayed full, so the bard never stopped and the tune never waited. Now

@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **A coin for the tune** (run 516, 2 minutes). Some people he meets have a coin over their head. Say nothing to a child.
+  Do they keep tapping to get it? Do they try to tap the coin itself? When nobody holds one, do they still play?
 - [ ] **At a child's pace** (run 513, 3 minutes). Give the phone to somebody who has never played, best a child, and say nothing.
   Watch the first busk (about 100 s in). If they are slow, does each note now wait for them, and can you hear the tune? If you
   play in time yourself, does the tune ever stop for you when it should not?
