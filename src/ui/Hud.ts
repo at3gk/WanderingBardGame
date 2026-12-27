@@ -49,6 +49,7 @@ import { DUSK_PAPER, PAGE_INK, PAGE_INK_QUIET, PAGE_INK_SOFT, paperOutside, pape
 import { giftMark, INK_EDGE } from './giftMark';
 import { CLOAKS, costOf, FIRST_CLOAK, cloakById, type Cloak } from '../core/cloaks';
 import { cloakMark, instrumentMark, landMarks, postcardMark } from './pageMarks';
+import { doorMark, type DoorPicture } from './doorMarks';
 import { tuneMark, tuneScrap } from './tuneMarks';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
@@ -146,15 +147,22 @@ export interface PageContent {
   walkOn?: string;
 }
 
+/** A row of the book that is not a tune, and its picture. */
+export interface BookDoor extends SignDoor {
+  picture: DoorPicture;
+}
+
 /** The row that hands the tunes back to the road. */
 const WANDER_ROW_LABEL = 'Any tune, as we go';
 const BOOK_HEADING = 'Which tune shall we walk to?';
+/** The book's last page: whose walk this is, its copy, the picture (M79). */
+const KEEPING_HEADING = 'Looking after your walk';
 /** The last row of the book, and the top of the page it opens (M27). */
 const PRIVACY_LABEL = 'Privacy';
 const CLOAK_HEADING = 'What shall he wear?';
 const CASE_HEADING = 'Which instrument shall we play?';
 /** The row that opens the MIDI file picker (task 177 piece 4's last slice). */
-const IMPORT_SONG_LABEL = 'Import a song ♪';
+const IMPORT_SONG_LABEL = 'Import a song';
 
 /**
  * The page's second door: press today's road into a small painted card. It
@@ -269,14 +277,14 @@ export class Hud {
   private otherPageCb: (() => void) | null = null;
   private freePlayCb: (() => void) | null = null;
   /**
-   * What the free-play row says: "Make a song ♪", or "Practise this tune ♪"
+   * What the free-play row says: "Make a song", or "Practise this tune"
    * while the pinned tune will open as practice (task 238). The host
    * decides via `freePlayRowLabel`; the HUD only shows it.
    */
   private freePlayLabel: string = MAKE_A_SONG_LABEL;
   private importMidiCb: (() => void) | null = null;
   private letGoCb: ((id: string) => void) | null = null;
-  private setupDoors: () => readonly SignDoor[] = () => [];
+  private setupDoors: () => readonly BookDoor[] = () => [];
   /** The Your songs row currently asking "let … go?", and when it asked (performance.now ms). */
   private letGoAsk: { id: string; at: number } | null = null;
 
@@ -618,7 +626,7 @@ export class Hud {
   /**
    * The songbook, and which tune is pinned for the walk (null while
    * wandering). `freePlayLabel` names the ladder row (task 238); hosts that
-   * omit it keep "Make a song ♪".
+   * omit it keep "Make a song".
    */
   setSongbook(entries: readonly SongEntry[], pinnedId: string | null, freePlayLabel?: string): void {
     this.freePlayLabel =
@@ -704,7 +712,7 @@ export class Hud {
   }
 
   /** The rows at the very back of the songbook: whose book it is, and the picture. */
-  setSetupDoors(doors: () => readonly SignDoor[]): void {
+  setSetupDoors(doors: () => readonly BookDoor[]): void {
     this.setupDoors = doors;
   }
 
@@ -1483,10 +1491,14 @@ export class Hud {
     const cloaks = this.menu === 'cloaks';
     this.menuPage.show(
       {
-        heading: this.privacy ? PRIVACY_LABEL : book ? BOOK_HEADING : cloaks ? CLOAK_HEADING : CASE_HEADING,
         side: book ? 'right' : 'left',
-        rows: book ? this.bookMenu() : cloaks ? this.cloakMenu() : this.caseMenu(),
-        ...(this.privacy && { reading: { words: this.privacy, back: () => this.readPrivacy(false) } }),
+        chapters: book
+          ? [
+              { heading: BOOK_HEADING, rows: this.bookMenu() },
+              { heading: KEEPING_HEADING, rows: this.keepingMenu() },
+            ]
+          : [cloaks ? { heading: CLOAK_HEADING, rows: this.cloakMenu() } : { heading: CASE_HEADING, rows: this.caseMenu() }],
+        ...(this.privacy && { reading: { heading: PRIVACY_LABEL, words: this.privacy, back: () => this.readPrivacy(false) } }),
       },
       this.chrome,
       fresh,
@@ -1568,28 +1580,31 @@ export class Hud {
   private bookMenu(): HTMLElement[] {
     const wander = menuRow(WANDER_ROW_LABEL, { now: this.pinnedSongId === null, picture: tuneMark(null, MENU_PICTURE) });
     onPress(wander, () => this.takeSong(null));
-    const door = (label: string, act: (() => void) | null): HTMLElement | null => {
-      if (!act) return null;
-      // Practising the tune in hand is the reading itself, so it is not the quiet kind.
-      const row = menuRow(label, { soft: label !== PRACTISE_LABEL, picture: null });
-      onPress(row, () => {
-        this.closeMenu();
-        act();
-      });
-      return row;
-    };
-    const rows = orderBookRows<HTMLElement>(
+    const practising = this.freePlayLabel === PRACTISE_LABEL;
+    return orderBookRows<HTMLElement>(
       wander,
       this.songEntries.map((entry) => this.songRow(entry)),
-      door(this.freePlayLabel, this.freePlayCb),
-      door(IMPORT_SONG_LABEL, this.importMidiCb),
-      this.pinnedSongId !== null && this.freePlayLabel === PRACTISE_LABEL,
+      this.freePlayCb && this.door({ label: this.freePlayLabel, picture: practising ? 'practise' : 'make', open: this.freePlayCb }),
+      this.importMidiCb && this.door({ label: IMPORT_SONG_LABEL, picture: 'bringTune', open: this.importMidiCb }),
+      this.pinnedSongId !== null && practising,
     );
-    for (const setup of this.setupDoors()) rows.push(door(setup.label, setup.open)!);
-    const privacy = menuRow(PRIVACY_LABEL, { soft: true, picture: null });
+  }
+
+  /** The book's last page, for whoever looks after it. */
+  private keepingMenu(): HTMLElement[] {
+    const privacy = menuRow(PRIVACY_LABEL, { picture: doorMark('privacy', MENU_PICTURE) });
     onPress(privacy, () => this.readPrivacy(true));
-    rows.push(privacy);
-    return rows;
+    return [...this.setupDoors().map((door) => this.door(door)), privacy];
+  }
+
+  /** A row that puts the book away and opens something. */
+  private door({ label, picture, open }: BookDoor): HTMLElement {
+    const row = menuRow(label, { picture: doorMark(picture, MENU_PICTURE) });
+    onPress(row, () => {
+      this.closeMenu();
+      open();
+    });
+    return row;
   }
 
   /** Open the book at the privacy words, or turn back to the page that led there. */

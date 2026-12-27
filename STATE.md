@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **507**. Next review: run **512**.
+Run counter: **508**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2077 tests; 1.03 MB of JS.
+- Live on the web. 2081 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on emulators.
 
 ## Next
 
-M79 (mobile features) or M75.
+M75 (reasons to return) or M81.
 
 ## Needs human playtest
 
@@ -146,7 +146,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   A tap puts it away *and* plays the note. None at the fire.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
   (`newlyFound`, run 499), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
-  Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
+  The songbook's own last page (`keepingMenu`) has the rest, Privacy last.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
 
@@ -160,7 +160,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
   opens with its first note waiting. A new choice goes on that page.
-  A new tune needs a picture (`ui/tuneMarks.ts`). Run `songbook.mjs`.
+  Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`.
 - The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
 - `practiceLayout` places the practice buttons. Run `practice.mjs`.
 
@@ -220,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 507** (2026-12-27, area: art). **The fire's page on paper** (M77), and gifts.
+**Run 508** (2026-12-27, area: mobile features). **The songbook's last page** (M79).

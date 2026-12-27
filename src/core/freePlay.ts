@@ -257,9 +257,9 @@ function findable(song: Song | null | undefined): { step: number; beats: number 
 }
 
 /** The songbook's door to the ladder when there is nothing to practise. */
-export const MAKE_A_SONG_LABEL = 'Make a song ♪';
+export const MAKE_A_SONG_LABEL = 'Make a song';
 /** The same door while a pinned tune will open as practice (task 238). */
-export const PRACTISE_LABEL = 'Practise this tune ♪';
+export const PRACTISE_LABEL = 'Practise this tune';
 
 /**
  * What the songbook's ladder row says (task 238). With a tune pinned the

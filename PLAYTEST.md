@@ -234,7 +234,7 @@ These questions were left in STATE.md handoffs, one per run, and were not
 here. Gathered so they are in one place. Needs a phone; a child for most.
 
 **Guided practice** (pin *Mary Had a Little Lamb*, open the songbook;
-*Practise this tune ♪* is the second row on page one):
+*Practise this tune* is the second row on page one):
 
 - [ ] Does the practice row read as belonging to the pinned tune? Does
   it bother anyone that one tune slips off page one while a tune is
@@ -259,7 +259,7 @@ practise it):
   it droned on C under thirteen C♯s. Does the drone's glide to the new
   root when the tune starts sound like a retune, not a wobble?
 
-**Making a song** (*Make a song ♪*, with no tune pinned):
+**Making a song** (*Make a song*, with no tune pinned):
 
 - [ ] Does the top line ("tap more notes — a tune needs 16", then "tap N
   more to finish the bar") read as friendly guidance, not a countdown?

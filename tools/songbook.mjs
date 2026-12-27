@@ -36,7 +36,7 @@ try {
       const words = [...n.querySelectorAll('span')];
       return { text: n.textContent, x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height,
         size: parseFloat(getComputedStyle(n).fontSize), cut: words.some((w) => w.scrollWidth > w.clientWidth + 1),
-        picture: !!n.querySelector('svg'), now: n.getAttribute('aria-current') === 'true' };
+        dialog: dialog.getAttribute('aria-label'), picture: !!n.querySelector('svg'), now: n.getAttribute('aria-current') === 'true' };
     });
   });
   const press = async (text) => {
@@ -56,9 +56,12 @@ try {
     await wait(300);
     return at;
   };
+  const choices = (rows) => rows.filter((r) => !/^(Close|Back|Turn the page|Read on)/.test(r.text));
   const readable = (rows, what) => {
     const bad = rows.filter((r) => r.h < 48 || r.w < 48 || r.size < 17 || r.cut);
     check(bad.length === 0, `${what}: ${rows.length} things to press, all 48 px, 17 px type, none cut off ${bad.map((r) => `[${r.text} ${r.w}x${r.h} ${r.size}px]`).join(' ')}`);
+    const bare = choices(rows).filter((r) => !r.picture && !/^(Yes|let)/.test(r.text));
+    check(bare.length === 0, `${what}: a picture on every row, for a child who cannot read ${bare.map((r) => r.text).join(', ')}`);
   };
   /** Tap each note as it is waited for, or just keep tapping. */
   const play = async (ms) => {
@@ -76,7 +79,6 @@ try {
   check(!!first, 'the book opens');
   readable(first, 'first page');
   check(first.find((r) => r.now)?.text.includes('Any tune'), 'it shows that the road is choosing');
-  check(first.filter((r) => !/^(Close|Turn the page)/.test(r.text)).every((r) => r.picture), 'every tune on it has a picture, for a child who cannot read');
   await shot('open');
   await wait(1000);
   const a = await road();
@@ -86,16 +88,19 @@ try {
   check(b.s - a.s < 0.05 && b.misses === a.misses && b.held > 0, `nothing goes by meanwhile (${(b.s - a.s).toFixed(2)} m, ${b.misses - a.misses} missed)`);
   let pages = 1;
   const seen = first.map((r) => r.text);
+  const keeping = [];
   for (await press('Turn the page'); pages < 9; await press('Turn the page')) {
     const rows = await read();
     if (rows[0].text === first[0].text) break;
     pages += 1;
     readable(rows, `page ${pages}`);
     await shot(`page-${pages}`);
+    if (rows[0].dialog !== first[0].dialog) keeping.push(...choices(rows).map((r) => r.text));
     seen.push(...rows.map((r) => r.text));
   }
   check(pages > 1 && pages < 9, `turning the page comes round to the first again (${pages} pages)`);
-  check(seen.some((t) => t.startsWith('Picture quality')), 'the picture setting is in there');
+  check(['The second bookmark', 'Save a copy', 'Bring back', 'Picture quality', 'Privacy'].every((t, i) => keeping[i]?.startsWith(t)) && keeping.length === 5,
+    `what looks after the walk has pages of its own, with no tune on them (${keeping.join(', ')})`);
 
   // The privacy words (M27): the last row of the book, read here and nowhere else.
   check(seen.filter((t) => !/^(Close|Turn the page)/.test(t)).at(-1) === 'Privacy', 'Privacy is the last thing in the book');
