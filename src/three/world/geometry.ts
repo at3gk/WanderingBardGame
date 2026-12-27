@@ -75,13 +75,13 @@ function setMatter(geometry: BufferGeometry, id: number): void {
 }
 
 /** Say what a part is made of, for a mesh that merges several materials. */
-function made(surface: SurfaceName, geometry: BufferGeometry): BufferGeometry {
+export function made(surface: SurfaceName, geometry: BufferGeometry): BufferGeometry {
   setMatter(geometry, matterId(surface));
   return geometry;
 }
 
 /** Merge geometries that all share the same attribute set. */
-function mergeGeometries(parts: BufferGeometry[]): BufferGeometry {
+export function mergeGeometries(parts: BufferGeometry[]): BufferGeometry {
   // three ships a BufferGeometryUtils for this, but it lives under
   // examples/jsm and pulls in a surprising amount for what is, in our case,
   // always a handful of non-indexed geometries with identical attributes.
@@ -109,7 +109,7 @@ function mergeGeometries(parts: BufferGeometry[]): BufferGeometry {
   return out;
 }
 
-function fromPositions(verts: number[]): BufferGeometry {
+export function fromPositions(verts: number[]): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(verts), 3));
   return geometry;
@@ -157,7 +157,7 @@ export function outwardFraction(geometry: BufferGeometry): number {
 }
 
 /** Paint a uniform colour into a geometry's vertex colours. */
-function paint(geometry: BufferGeometry, hex: number, jitter = 0, rand?: Rand): BufferGeometry {
+export function paint(geometry: BufferGeometry, hex: number, jitter = 0, rand?: Rand): BufferGeometry {
   const position = geometry.attributes.position as BufferAttribute;
   const colors = new Float32Array(position.count * 3);
   const r = ((hex >> 16) & 0xff) / 255;
@@ -2641,7 +2641,7 @@ function puffPlane(
  * arrives indexed and centred on its own origin, and both would have to be
  * undone before it could be merged with anything else here.
  */
-function box(w: number, h: number, d: number): BufferGeometry {
+export function box(w: number, h: number, d: number): BufferGeometry {
   const x = w * 0.5;
   const z = d * 0.5;
   const quad = (
@@ -2689,7 +2689,7 @@ function pyramid(halfWidth: number, height: number, baseY: number): BufferGeomet
   ]);
 }
 
-function taperedCylinder(
+export function taperedCylinder(
   topRadius: number,
   bottomRadius: number,
   height: number,
@@ -2766,12 +2766,12 @@ function coneAt(radius: number, height: number, segments: number, baseY: number,
   return fromPositions(verts);
 }
 
-function translateY(geometry: BufferGeometry, dy: number): void {
+export function translateY(geometry: BufferGeometry, dy: number): void {
   const position = geometry.attributes.position as BufferAttribute;
   for (let i = 0; i < position.count; i++) position.setY(i, position.getY(i) + dy);
 }
 
-function translateXZ(geometry: BufferGeometry, dx: number, dz: number): void {
+export function translateXZ(geometry: BufferGeometry, dx: number, dz: number): void {
   const position = geometry.attributes.position as BufferAttribute;
   for (let i = 0; i < position.count; i++) {
     position.setX(i, position.getX(i) + dx);
@@ -2804,7 +2804,7 @@ function shearX(geometry: BufferGeometry, slope: number): void {
   }
 }
 
-function rotateY(geometry: BufferGeometry, angle: number): void {
+export function rotateY(geometry: BufferGeometry, angle: number): void {
   const position = geometry.attributes.position as BufferAttribute;
   const c = Math.cos(angle);
   const s = Math.sin(angle);

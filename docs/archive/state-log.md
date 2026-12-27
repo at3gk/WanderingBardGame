@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 499** (2026-12-27, area: reasons to return). **The morning after a new instrument** (M72): the next road's
+sign holds it out; taken, it plays three notes.
+
 **Run 498** (2026-12-26, area: first minutes). **A meeting is with somebody** (M71): four that showed
 nothing cut; weather 17 in 100, never two in five.
 

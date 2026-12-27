@@ -708,6 +708,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 500) — **a view has something to look at.** Ten days of views were one picture: road, haze, birds. Now
+  one big thing stands on the skyline, by land: a windmill over a village, a tall tower in a wood, a castle by the
+  river. Each is told by its outline, windows lit toward evening, and it is seen coming from the road before. A note
+  played at the view gives the mill's sails a push. No words, nothing to collect. It is always the same kind for the
+  same land, so a child can come to expect it. Three views in sixty have no room for one and keep their birds.
+  Rejected: a different object every day, which is a collection by another name. NOTHING CUT.
+
 - 2026-12-27 (run 499) — **the morning after a new instrument.** It was found at the fire, named there once, and then only a small
   mark in the corner knew. Now the sign on the road from that fire holds it out: its picture and "Try the Reed Flute", in the
   place of the day's new tune, because one new thing is what gets read. One touch and it is in his hands, plays three
