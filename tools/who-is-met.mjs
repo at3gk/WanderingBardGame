@@ -37,7 +37,7 @@ function animalTall() {
   const drift = st.creatureDrift && st.creatures.get(st.creatureDrift.figure);
   if (!drift) return null;
   let [low, high] = [1, 0];
-  drift.group.traverse((o) => {
+  drift.group.traverseVisible((o) => {
     if (!o.isMesh) return;
     o.geometry.computeBoundingBox();
     const b = o.geometry.boundingBox;

@@ -40,7 +40,7 @@ export interface StagedCreature {
   group: Group;
   /** What it sits on and leaves behind when it goes, if anything. */
   perch?: Group;
-  /** How far it is turned inside its group, to be met in profile; it leaves bill first. */
+  /** How far it is turned inside its group, to be met in profile, if it ever sets off. */
   sideOn?: number;
   /** Set by the stage: false when it is stood, true once the bard walks on. */
   leaving?: boolean;

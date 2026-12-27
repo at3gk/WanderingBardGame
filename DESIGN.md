@@ -709,6 +709,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 520) — **nobody slides away** (M91). When the bard walked on, the deer and the fox turned their backs in
+  one frame and slid off on stiff legs, and the birds did the same through the air, without wings. CUT: leaving, for every
+  animal whose line says it does not go. The deer holds still, the fox pretends to rest, the heron takes no notice, and he
+  walks away from them as he does from the cat and the hares. The owl, the nightingale and the kingfisher have wings, and go
+  up the side of the road ahead, where the camera is turning to look. Rejected: giving the deer and the fox the dog's
+  walk (they are out of the frame in a second), and birds crossing the road (they ended in the corner of a tall phone).
 - 2026-12-27 (run 518) — **the grey dog is a dog** (M88). Pale wool over thin black legs and a hanging tail was a sheep. He is
   one grey from back to paw now, with a drawn-up waist, a long muzzle, a tail that stands up and a blue collar, since the
   line says he has a street. His head stops short of the bard, because a muzzle pointed at you is a dot. All nine animals

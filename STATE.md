@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **519**. Next review: run **522**.
+Run counter: **520**. Next review: run **522**.
 
 ## Where things stand
 
-- Live on the web. 2111 tests; 1.03 MB of JS.
+- Live on the web. 2122 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M90 (art and sound), or M91.
+M90 (art and sound). Not core feel.
 
 ## Needs human playtest
 
@@ -109,11 +109,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A meeting is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs`.
-- The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
+- The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
-- The grey dog goes along, then sits (`core/escort.ts`). A tall phone's free road is 0.8 m left, 3 m on. Run `dog-walks.mjs`.
+  look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
+- The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`.
+  Birds fly (`core/birdFlight.ts`), others stay: `animal-leaves.mjs`.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Some travellers
@@ -219,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 519** (2026-12-27, area: core feel). **The dog walks with him** (M89) for a line, wags to it, then sits.
+**Run 520** (2026-12-27, area: core feel). **Nobody slides away** (M91): birds have wings now.

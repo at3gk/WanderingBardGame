@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Box3 } from 'three';
+import { Box3, Vector3, type Object3D } from 'three';
 import { createPainterlyGlobals } from '../painterly';
 import { Kingfisher, Nightingale, Owl } from './Birds';
 import { PERCH_M } from './creatureParts';
@@ -15,6 +15,34 @@ describe('the small birds (run 486)', () => {
       let inside = false;
       bird.group.traverse((o) => (inside ||= o === bird.perch));
       expect(inside).toBe(false);
+      bird.dispose();
+    });
+
+    it(`${Bird.name} has wings in the air and none on the post (run 520)`, () => {
+      const bird = new Bird(createPainterlyGlobals(), 5);
+      const wings: Object3D[] = [];
+      bird.group.traverse((o) => { if (o.name === 'wing') wings.push(o); });
+      expect(wings).toHaveLength(2);
+      bird.update(0.1);
+      expect(wings.some((w) => w.visible)).toBe(false);
+      bird.leaving = true;
+      const tips: number[] = [];
+      for (let i = 0; i < 60; i++) {
+        bird.update(1 / 60);
+        bird.group.updateMatrixWorld(true);
+        if (i > 20) tips.push(new Box3().setFromObject(wings[1]).getCenter(new Vector3()).y);
+      }
+      expect(wings.every((w) => w.visible)).toBe(true);
+      // They beat: up past the shoulder and down past it.
+      expect(Math.max(...tips) - Math.min(...tips)).toBeGreaterThan(0.2);
+      // Both the same way at once, or it rolls.
+      const [a, b] = wings.map((w) => new Box3().setFromObject(w));
+      expect(Math.abs(a.max.y - b.max.y)).toBeLessThan(0.02);
+      // Met again another day, it sits.
+      bird.leaving = false;
+      bird.update(1 / 60);
+      expect(wings.some((w) => w.visible)).toBe(false);
+      bird.group.updateMatrixWorld(true);
       bird.dispose();
     });
   }

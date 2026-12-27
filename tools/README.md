@@ -1165,6 +1165,14 @@ to its end walks on, not too soon, and that somebody only watching waits no long
 `ID=<encounter ids>` (only those of today's lands can come), `GAP=ms`, `VIEWPORT`,
 `SHOTS=dir`. About 8 s each.
 
+## `animal-leaves.mjs`
+
+What each animal does when the bard walks on (run 520): birds on the wing, inside
+the frame and above the staff while the camera comes round; everybody else not
+moved a centimetre. `SHOTS=dir` keeps a strip of each with a close-up, `ONLY=id,id`,
+`VIEWPORT=844x390`. About 35 s for all six. Run it after a change to the walk's
+camera, `core/birdFlight.ts` or a bird's body.
+
 ## `dog-walks.mjs`
 
 Does the grey dog go along with the bard? (M89, run 519) Meets him in a village, plays on in
