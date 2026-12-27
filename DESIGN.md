@@ -2066,3 +2066,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-27 (run 504) — A meeting is played for: each tap is the next note of the tune the walk
   broke off, and whoever is met joins in with what they have. CUT: a tap to leave a meeting. A line
   played to its end leaves, and so does not tapping, in the same five seconds as before.
+- 2026-12-27 (run 511) — A road walked on into the night has the moon it is named for, crossing the
+  sky as the road goes by, and a night light enough to see the bard in. The clock steps over
+  midnight; it used to run the sky back through noon. NOTHING CUT.

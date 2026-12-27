@@ -59,6 +59,10 @@ import {
   greenLightDirection,
   moonDirection,
   moonHaloRadius,
+  ROAD_MOON_EASE_SEC,
+  roadMoonAmount,
+  roadMoonDirection,
+  ROAD_MOON_SIZE,
 } from './meetingStar';
 import { Sky, applyTimeOfDay, skyStateAt } from './sky';
 import { LAND_KEYS } from './landKey';
@@ -178,6 +182,7 @@ import {
   peekJournal,
   type JourneyState,
   type Phase,
+  towardHour,
 } from '../core/journey';
 import {
   instrumentById,
@@ -587,6 +592,11 @@ export class RoadStage implements Stage {
   private readonly metStarDir = new Vector3(0, 1, 0);
   private readonly metStarEye = new Vector3();
   private readonly metStarLook = new Vector3();
+  /** The moon over a road by moonlight, and the leg it was hung for. */
+  private readonly roadMoonDir = new Vector3(0, 1, 0);
+  private readonly scratchMoon = new Vector3();
+  private roadMoonRing = 0.3;
+  private roadMoonLeg = 0;
   /**
    * The busk's crowd as individuals (core/performance's `BuskCrowd`), and
    * where each of them is standing. `listenerSlots` is ordered the way the
@@ -1118,8 +1128,7 @@ export class RoadStage implements Stage {
     // constant is long on purpose: the light should change at the pace of
     // an afternoon, and a player who notices the sun moving is watching the
     // wrong thing.
-    const target = this.journey.dayFraction;
-    this.shownDayFraction += (target - this.shownDayFraction) * Math.min(1, dt * 0.9);
+    this.shownDayFraction = towardHour(this.shownDayFraction, this.journey.dayFraction, Math.min(1, dt * 0.9));
 
     this.world.update(this.journey.s);
     this.campfire?.update(dt, this.app.globals.uTime.value);
@@ -1504,6 +1513,8 @@ export class RoadStage implements Stage {
     const found = newlyFound(this.journey) !== null || this.journey.campfires === CLOAK_FIRE;
     if (found) this.tuneOpened = false;
     this.setPhase('walking');
+    // At dusk again, even from a fire that burned until dawn.
+    this.shownDayFraction = this.journey.dayFraction;
     // The new road starts elsewhere in world space: cut to it rather than
     // fly across the gap. The resting→walking blend still settles it.
     this.rig.cut();
@@ -2719,6 +2730,39 @@ export class RoadStage implements Stage {
     this.metStar = true;
   }
 
+  /**
+   * The moon a road walked on into the night is named for (M82, run 511). It keeps
+   * its place in the walk's real shot, whose camera trails him and so looks lower than
+   * the settled one, but slowly: a bend or the camera's breath moves under it. At a stop
+   * the bard stands and it stays where it was, and the camera turns away or toward it.
+   */
+  private hangRoadMoon(starness: number, dt: number): void {
+    const cam = this.rig.camera;
+    const walking = this.rig.currentMood === 'walking';
+    const leg = this.journey.legIndex;
+    const fresh = this.roadMoonLeg !== leg;
+    if (walking || fresh) {
+      let fov = cam.fov;
+      const eye = this.metStarEye;
+      const look = this.metStarLook;
+      if (walking) {
+        eye.copy(cam.position);
+        cam.getWorldDirection(look).add(eye);
+      } else {
+        // Opened again at a stop: the walk's shot from here is the nearest guess.
+        this.rig.settledPosition('walking', this.subject, eye);
+        fov = this.rig.settledLook('walking', this.subject, look);
+      }
+      const d = roadMoonDirection(eye, look, fov, cam.aspect, this.journey.s / Math.max(1, this.road.lengthM));
+      const keep = fresh ? 0 : Math.exp(-dt / ROAD_MOON_EASE_SEC);
+      this.roadMoonDir.multiplyScalar(keep).addScaledVector(this.scratchMoon.set(d.x, d.y, d.z), 1 - keep).normalize();
+      this.roadMoonRing = moonHaloRadius(fov, cam.aspect) * ROAD_MOON_SIZE;
+      this.roadMoonLeg = leg;
+    }
+    const m = this.roadMoonDir;
+    this.sky.setMeetingMoon(m.x, m.y, m.z, roadMoonAmount(starness), this.roadMoonRing, 0);
+  }
+
   private placeMeeting(met: EncounterDef): void {
     const rand = mulberry32(
       subSeed(this.currentStop ? this.currentStop.seed : this.road.seed, 'meeting'),
@@ -3776,14 +3820,16 @@ export class RoadStage implements Stage {
     const biome = biomeAt(this.road, this.journey.s);
     const shape = dayShape(this.shownDayFraction);
     this.world.turnSails(dt);
-    this.world.lightWindows(smoothstep(0.62, 0.8, this.shownDayFraction));
+    // Both last over midnight, where the hour starts again from 0 (run 511).
+    const hour = this.shownDayFraction;
+    this.world.lightWindows(Math.max(smoothstep(0.62, 0.8, hour), 1 - smoothstep(0.02, 0.08, hour)));
     const own: Record<AirField, number> = {
       fluff: biome === 'village' ? shape.daylight * 0.85 : 0,
       leaf: biome === 'forest' ? 0.75 : 0,
       dust: shape.twilight * 0.8,
       // Dusk, and not a moment before. A firefly at noon is a bug in both
       // senses; the ramp starts after the light has properly gone amber.
-      firefly: smoothstep(0.8, 0.88, this.shownDayFraction),
+      firefly: Math.max(smoothstep(0.8, 0.88, hour), 1 - smoothstep(0.08, 0.16, hour)),
       tide: 0,
       mist: 0,
       rain: 0,
@@ -4188,7 +4234,7 @@ export class RoadStage implements Stage {
     const kind = this.metSkyKind;
     const shown = this.metStarShown;
     this.sky.setMeetingStar(sd.x, sd.y, sd.z, kind === 'star' ? shown : 0);
-    this.sky.setMeetingMoon(sd.x, sd.y, sd.z, kind === 'moon' ? shown : 0, this.metMoonRing);
+    if (this.journey.legIndex < 1) this.sky.setMeetingMoon(sd.x, sd.y, sd.z, kind === 'moon' ? shown : 0, this.metMoonRing);
     this.sky.setMeetingGreen(sd.x, sd.z, kind === 'green' ? shown : 0);
 
     // The journal card takes its wash from the sky it is floating in. It is
@@ -4205,6 +4251,7 @@ export class RoadStage implements Stage {
     this.rig.update(this.subject, frameDt, (x, z) => terrainHeight(this.road, x, z));
     this.app.aimSunAt(this.subject.position);
     this.sky.mesh.position.copy(this.rig.camera.position);
+    if (this.journey.legIndex >= 1) this.hangRoadMoon(state.starness, frameDt);
   }
 
   resize(width: number, height: number): void {

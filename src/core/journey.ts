@@ -248,6 +248,17 @@ export function dayFractionAt(s: number, roadLengthM: number, legIndex = 0): num
 }
 
 /**
+ * The hour on show, moved `share` (0..1) of the way to the hour it is, by the short
+ * way round the clock. Straight across, a night walk's step past midnight (0.999 to
+ * 0.001) ran the sky back through sunset, noon and morning in three seconds (run 511).
+ */
+export function towardHour(shown: number, hour: number, share: number): number {
+  let gap = hour - shown;
+  gap -= Math.round(gap);
+  return (((shown + gap * share) % 1) + 1) % 1;
+}
+
+/**
  * Whether the campfire at the end of the road has been reached. Does not
  * itself end the day — sitting down is `enterPhase(state, 'resting')`, and
  * keeping the two apart is what lets a player linger at the last vista.

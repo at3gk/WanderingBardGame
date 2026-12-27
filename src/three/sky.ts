@@ -97,8 +97,10 @@ export const SKY_KEYS: SkyKey[] = [
     // Lifted from 0.62 alongside the drop in AMBIENT_STRENGTH. The night
     // keys are lit by the sky and by one fire, so a cut to the ambient term
     // comes off them undiluted where the daylight keys barely feel it; this
-    // hands that back at the only three hours that needed it.
-    exposure: 0.73,
+    // hands that back at the only three hours that needed it. Then from 0.73
+    // (run 511): only a road walked by moonlight reaches this hour, and on it
+    // the bard and the road could hardly be seen.
+    exposure: 1.45,
     starness: 1,
     cloudiness: 0.30,
   },
@@ -641,6 +643,8 @@ uniform vec4 uMeetingStar;
  * radians (three/meetingStar.ts's moonHaloRadius). */
 uniform vec4 uMeetingMoon;
 uniform float uMeetingMoonRing;
+/* 1 with its ring (the fire), 0 without (a road by moonlight, run 511). */
+uniform float uMeetingMoonHalo;
 
 /* The fire's green light (task 315, core/fireSky.ts): xz a horizontal unit bearing
  * (where the settled shot looks past the bard; three/meetingStar.ts's
@@ -1126,8 +1130,8 @@ void main() {
   }
 
   /*
-   * The ringed moon (task 314). The game has no moon on any other night;
-   * this one stands over some fires (core/fireSky.ts). A pale disc two fifths of
+   * The moon (task 314): ringed over some fires (core/fireSky.ts), plain over
+   * a road walked by moonlight (run 511). A pale disc two fifths of
    * the ring's radius (the ring is drawn to fit the free sky, so the disc keeps
    * its proportion to it), a soft glow, and the halo: a band at that radius,
    * warmer on its inner edge as a real 22-degree halo is, with the sky just
@@ -1149,11 +1153,11 @@ void main() {
     float amt = uMeetingMoon.w * (1.0 - ridge);
     float R = tan(uMeetingMoonRing);
     float inside = smoothstep(R, R * 0.8, ang) * smoothstep(R * 0.4, R * 0.65, ang);
-    color *= 1.0 - 0.14 * inside * amt;
+    color *= 1.0 - 0.14 * inside * amt * uMeetingMoonHalo;
     float d = (ang - R) / (R * 0.15);
     float band = exp(-d * d);
     vec3 ringCol = mix(vec3(1.0, 0.8, 0.66), vec3(0.86, 0.9, 1.0), smoothstep(-1.0, 1.5, d));
-    color += ringCol * band * 0.17 * amt;
+    color += ringCol * band * 0.17 * amt * uMeetingMoonHalo;
     float rd = R * 0.38;
     float disc = smoothstep(rd, rd * 0.85, ang);
     // A hint of the maria, so it is a moon and not a lamp.
@@ -1224,6 +1228,7 @@ export class Sky {
     uMeetingStar: IUniform<Vector4>;
     uMeetingMoon: IUniform<Vector4>;
     uMeetingMoonRing: IUniform<number>;
+    uMeetingMoonHalo: IUniform<number>;
     uMeetingGreen: IUniform<Vector4>;
   };
 
@@ -1248,6 +1253,7 @@ export class Sky {
       uMeetingStar: { value: new Vector4(0, 1, 0, 0) },
       uMeetingMoon: { value: new Vector4(0, 1, 0, 0) },
       uMeetingMoonRing: { value: 0.3 },
+      uMeetingMoonHalo: { value: 1 },
       uMeetingGreen: { value: new Vector4(0, 0, 1, 0) },
     };
 
@@ -1337,9 +1343,10 @@ export class Sky {
    * The fire's ringed moon (task 314): a unit direction from the eye,
    * how far it has arrived (0..1) and the halo's angular radius in radians.
    */
-  setMeetingMoon(x: number, y: number, z: number, amount: number, ringRadius: number): void {
+  setMeetingMoon(x: number, y: number, z: number, amount: number, ringRadius: number, halo = 1): void {
     this.uniforms.uMeetingMoon.value.set(x, y, z, Math.min(1, Math.max(0, amount)));
     this.uniforms.uMeetingMoonRing.value = ringRadius;
+    this.uniforms.uMeetingMoonHalo.value = halo;
   }
 
   /**

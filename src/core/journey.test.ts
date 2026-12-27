@@ -16,6 +16,7 @@ import {
   chooseSong,
   createJourney,
   dayFractionAt,
+  towardHour,
   earn,
   enterPhase,
   festivalReached,
@@ -1104,5 +1105,21 @@ describe('noteMet (run 497: the road remembers who it sent)', () => {
     saveJourney(j, true);
     expect(loadJourney('2026-12-27')?.met).toEqual(j.met);
     expect(startNextLeg({ ...j, phase: 'resting' }).met).toEqual(j.met);
+  });
+});
+
+describe('towardHour (run 511)', () => {
+  it('steps over midnight, never back through the day', () => {
+    let shown = 0.998;
+    for (let i = 0; i < 200; i++) {
+      shown = towardHour(shown, 0.004, 0.015);
+      expect(shown > 0.99 || shown < 0.01).toBe(true);
+    }
+    expect(shown).toBeCloseTo(0.004, 2);
+  });
+
+  it('eases as before by day', () => {
+    expect(towardHour(0.4, 0.5, 0.5)).toBeCloseTo(0.45, 9);
+    expect(towardHour(0.4, 0.5, 1)).toBeCloseTo(0.5, 9);
   });
 });

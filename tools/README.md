@@ -954,6 +954,13 @@ The ringed moon and the green light over fires 3 and 5 (run 509), on five screen
 page opens, clear of the page and the purse, pictured on the page, still there after a reload or a
 turn of the phone, and absent at an ordinary fire. `SHOTS=1`, `ONLY=<screen>`, `OUT=<dir>`. 80 s.
 
+## `moonlit-road.mjs`
+
+The moon over a road walked by moonlight (run 511), on four screens and at six places down the
+road: whole, on the screen, clear of the sign, the card and the purse, and crossing an upright
+phone. Also that midnight shows no daylight. `SHOTS=1`, `ONLY=<screen>`, `OUT=<dir>`. 75 s, or
+two at a time with `ONLY`.
+
 ## `camp-page.mjs`
 
 Tonight's page on seven screens, with a full day behind it: opens promptly, fits,
