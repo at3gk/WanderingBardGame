@@ -5970,3 +5970,5 @@ still needs a human:
 **Run 518** (2026-12-27, area: art and sound). **The dog is a dog** (M88). Heron, hares too.
 
 **Run 519** (2026-12-27, area: core feel). **The dog walks with him** (M89) for a line, wags to it, then sits.
+
+**Run 520** (2026-12-27, area: core feel). **Nobody slides away** (M91): birds have wings now.

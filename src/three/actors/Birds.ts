@@ -28,7 +28,7 @@ import { Group, Mesh, type ShaderMaterial } from 'three';
 import type { PainterlyGlobals } from '../painterly';
 import type { FlyingBird } from '../../core/birdFlight';
 import { boxPart } from './Bard';
-import { Heard, PERCH_M, adder, perchPost, solidFactory } from './creatureParts';
+import { Heard, PERCH_M, adder, perchPost, roundPart, solidFactory } from './creatureParts';
 import type { StagedCreature } from './SmallCreatures';
 
 /**
@@ -39,6 +39,9 @@ import type { StagedCreature } from './SmallCreatures';
 const OWL_SCALE = 1.5;
 const NIGHTINGALE_SCALE = 2.8;
 const KINGFISHER_SCALE = 2.4;
+
+/** How far the nightingale's breast is lifted on its post; in the air it lies level. */
+const POISE = 0.6;
 
 /** The two songbirds are seen from the side, where a bird's outline is. */
 const SIDE_ON = 1.15;
@@ -82,8 +85,10 @@ export abstract class Bird implements StagedCreature {
   protected readonly materials: ShaderMaterial[] = [];
   /** 0 on the post, 1 on the wing. */
   protected air = 0;
-  /** Drawn up out of sight in the air. */
-  protected readonly legs: Mesh[] = [];
+  /** Legs and folded wings: seen on the post only. */
+  protected readonly sat: Mesh[] = [];
+  /** A fanned tail: seen in the air only. */
+  protected readonly flown: Mesh[] = [];
   private readonly wings: Group[] = [];
   private beat = 0;
   private held: Air | null = null;
@@ -120,7 +125,8 @@ export abstract class Bird implements StagedCreature {
     this.body.rotation.x = held.tip * this.air;
     // It looks where it is going.
     this.headPivot.rotation.x = -held.tip * this.air;
-    for (const leg of this.legs) leg.visible = !this.leaving;
+    for (const part of this.sat) part.visible = !this.leaving;
+    for (const part of this.flown) part.visible = this.leaving;
     const lift = (0.2 + Math.cos(this.beat) * held.reach) * this.air + (1 - this.air) * 1.2;
     this.wings.forEach((wing, i) => {
       wing.visible = this.leaving;
@@ -167,15 +173,19 @@ export class Owl extends Bird {
     // A round-shouldered mass with no legs, which is the mark itself: a perched
     // owl's feet vanish into its own feathers. Pale down the front, folded wings
     // darker at the sides (run 486: all one brown, it was part of its post).
-    add(boxPart(0.21, 0.26, 0.18, 0.95, 0.9), coat, 0, 0, 0);
-    add(boxPart(0.13, 0.2, 0.03, 1.05), face, 0, 0.02, 0.083);
-    for (const side of [-1, 1]) add(boxPart(0.035, 0.22, 0.15, 1), wing, side * 0.112, 0.02, -0.01);
+    // Round, and drawn in to a fanned tail: from behind, going, it was a crate (run 521).
+    add(roundPart([[0, 0.06], [0.05, 0.1], [0.13, 0.118], [0.21, 0.112], [0.27, 0.085]], 1, 0.86), coat, 0, 0, 0);
+    add(roundPart([[0.012, 0.04], [0.06, 0.072], [0.14, 0.084], [0.23, 0.07]], 0.95, 0.5), face, 0, 0, 0.066);
+    for (const side of [-1, 1]) this.sat.push(add(boxPart(0.035, 0.22, 0.15, 1), wing, side * 0.106, 0.02, -0.015));
+    const fan = add(boxPart(0.17, 0.13, 0.02, 0.5), wing, 0, -0.1, -0.03);
+    fan.visible = false;
+    this.flown.push(fan);
 
     // Head on its own pivot, wider than the body and straight on top of it:
     // owls have next to no neck, and no other animal here is that shape.
     this.headPivot.position.set(0, 0.25, 0.01);
     const headAdd = adder(this.headPivot);
-    headAdd(boxPart(0.25, 0.17, 0.18, 0.86), coat, 0, 0, 0);
+    headAdd(roundPart([[-0.01, 0.09], [0.03, 0.126], [0.1, 0.13], [0.15, 0.108], [0.18, 0.06]], 1, 0.76), coat, 0, 0, 0);
 
     // The face: two pale discs side by side with a dark eye in each and a small
     // bill between. It looks straight at the bard, and nobody else does.
@@ -219,8 +229,7 @@ export class Owl extends Bird {
  * design axis the owl set: smallest and dullest bird in the game rather
  * than the boldest, thin visible LEGS rather than none, a head turned
  * three-quarter AWAY rather than the direct forward stare, and its one
- * life signature is a throat pulse standing in for the song itself (there
- * is no audio channel to give it here) rather than a considering head-tilt.
+ * life signature is its bill, open on each note it gives back.
  * The one colour accent it keeps is a warm rufous tail held cocked up, the
  * one field mark a real nightingale actually carries.
  */
@@ -229,6 +238,8 @@ export class Nightingale extends Bird {
   readonly perch: Group;
   readonly sideOn = SIDE_ON;
   private readonly tail = new Group();
+  private readonly upper = new Group();
+  private readonly lower = new Group();
   private readonly throat: Mesh;
   private elapsed = 0;
   private readonly phase: number;
@@ -238,56 +249,78 @@ export class Nightingale extends Bird {
     this.phase = (seed % 67) * 0.71;
     this.group.name = 'nightingale';
     const solid = solidFactory(globals, this.materials);
-    const coat = solid(0x8a6846, 0.42);
-    const pale = solid(0xcdb99a, 0.5, 0.68);
-    const rufous = solid(0x9c4a2c, 0.4);
+    const coat = solid(0x9a6a40, 0.42);
+    const folded = solid(0x6b432a, 0.36);
+    const pale = solid(0xf0dfbf, 0.5, 0.78);
+    const rufous = solid(0xb4502a, 0.45);
     const dark = solid(0x241a12, 0.18, 0.4);
+    const gape = solid(0xf0a63c, 0.3, 0.8);
     const add = adder(this.body);
 
-    // Small and plain on thin legs, stood side-on so its outline is a songbird's
-    // (run 486): seen from the front it was a brown brick. The pale throat is
-    // where the pulse (the "song") plays out.
-    const belly = add(boxPart(0.1, 0.1, 0.19, 0.8, 0.7), pale, 0, 0.06, 0.01);
-    belly.rotation.x = -0.18;
-    const back = add(boxPart(0.11, 0.09, 0.2, 0.6, 0.72), coat, 0, 0.1, -0.005);
-    back.rotation.x = -0.18;
-    this.throat = add(boxPart(0.066, 0.06, 0.05, 0.85), pale, 0, 0.145, 0.105);
-    const legGeo = boxPart(0.014, 0.07, 0.014, 0.9);
-    for (const side of [-1, 1]) this.legs.push(add(legGeo, dark, side * 0.025, 0, 0.02));
+    // An egg stood on thin legs with its breast up (run 521: two boxes and a
+    // thorn were a brick with a thorn). Built along the bird's own length, tail
+    // to breast, then tipped back: `+z` in there is its underside.
+    const trunk = new Group();
+    trunk.position.set(0, 0.078, -0.085);
+    trunk.rotation.x = Math.PI / 2 - POISE;
+    const trunkAdd = adder(trunk);
+    trunkAdd(roundPart([[0, 0.022], [0.05, 0.047], [0.11, 0.06], [0.16, 0.058], [0.205, 0.04], [0.225, 0.02]]), coat, 0, 0, 0);
+    // The pale front, standing a little proud of the coat all the way down.
+    trunkAdd(roundPart([[0.035, 0.016], [0.075, 0.042], [0.125, 0.055], [0.17, 0.053], [0.21, 0.034]]), pale, 0, 0, 0.017);
+    for (const side of [-1, 1]) {
+      const wing = trunkAdd(boxPart(0.014, 0.15, 0.036, 1, 1.9), folded, side * 0.055, 0.015, -0.014);
+      wing.rotation.z = side * -0.06;
+      this.sat.push(wing);
+    }
+    this.body.add(trunk);
+    const legGeo = boxPart(0.014, 0.085, 0.014, 0.9);
+    for (const side of [-1, 1]) this.sat.push(add(legGeo, dark, side * 0.025, 0, 0.005));
 
-    // Head up and bill lifted: singing.
-    add(boxPart(0.082, 0.08, 0.09, 0.78), coat, 0, 0.18, 0.09);
-    const beak = add(boxPart(0.024, 0.05, 0.024, 0.2), dark, 0, 0.215, 0.13);
-    beak.rotation.x = 1.15;
-    for (const side of [-1, 1]) add(boxPart(0.01, 0.02, 0.02, 0.9), dark, side * 0.039, 0.215, 0.105);
+    // A small round head with a big eye, ringed pale as the real one's is.
+    this.headPivot.position.set(0, 0.188, 0.075);
+    const headAdd = adder(this.headPivot);
+    headAdd(roundPart([[-0.012, 0.03], [0.012, 0.045], [0.045, 0.046], [0.07, 0.032], [0.08, 0.014]], 0.92, 1.06), coat, 0, 0, 0);
+    this.throat = headAdd(roundPart([[-0.03, 0.018], [-0.008, 0.032], [0.016, 0.03], [0.026, 0.02]]), pale, 0, 0, 0.018);
+    for (const side of [-1, 1]) {
+      headAdd(boxPart(0.008, 0.023, 0.024, 0.8), pale, side * 0.0365, 0.021, 0.016);
+      headAdd(boxPart(0.008, 0.017, 0.018, 0.9), dark, side * 0.039, 0.024, 0.016);
+    }
+    // Two halves to the bill, and orange inside: shut it is dark, singing it is open.
+    this.upper.position.set(0, 0.03, 0.042);
+    this.lower.position.set(0, 0.026, 0.042);
+    adder(this.upper)(boxPart(0.026, 0.05, 0.018, 0.25), dark, 0, 0, 0);
+    adder(this.lower)(boxPart(0.022, 0.044, 0.012, 0.3), gape, 0, 0, 0);
+    this.headPivot.add(this.upper, this.lower);
+    this.body.add(this.headPivot);
 
     // The tail: warm rufous, held COCKED UP rather than trailing flat —
     // the one colour accent on an otherwise deliberately plain bird, and
     // the field mark a real nightingale actually carries.
-    this.tail.position.set(0, 0.11, -0.08);
-    adder(this.tail)(boxPart(0.06, 0.17, 0.025, 1.2), rufous, 0, 0, 0);
+    this.tail.position.set(0, 0.085, -0.075);
+    adder(this.tail)(boxPart(0.042, 0.17, 0.018, 1.6, 0.8), rufous, 0, 0, 0);
     this.body.add(this.tail);
-    this.wing(coat, rufous, { span: 0.2, chord: 0.11, up: 0.15, front: 0.02, tip: 0, lie: Math.PI / 2, rate: 5, reach: 0.9 });
+    this.wing(coat, rufous, { span: 0.22, chord: 0.11, up: 0.15, front: 0.02, tip: POISE, lie: Math.PI / 2 - POISE, rate: 5, reach: 0.9 });
     this.group.add(onPerch(this.body, NIGHTINGALE_SCALE, SIDE_ON));
     this.perch = perchPost(globals, this.materials);
   }
 
   /**
-   * Almost no motion, same restraint as the owl — but the one gesture is
-   * different in kind, not just timing: a throat pulse (the breast box
-   * scaling) standing in for the song, on a clock fast enough to read as
-   * phrasing rather than breathing, with the tail giving one slow
-   * cock-and-settle in time with it, echoing the real bird's own habit.
+   * Hearing and singing look different (run 521): the player's note only flicks
+   * the tail, and the bill opens for its own, so who is singing is plain. Head
+   * back, throat out, bill wide. Between notes it breathes.
    */
   update(dt: number): void {
     this.elapsed += dt;
     this.heard.update(dt);
     const t = this.elapsed + this.phase;
     this.fly(dt);
-    const pulse = 1 + Math.max(0, Math.sin(t * 1.3)) * 0.22 + this.heard.shown * 0.4;
-    this.throat.scale.set(pulse, pulse, pulse);
+    const sung = Math.min(1, this.heard.sung * 1.6) * (1 - this.air);
+    this.throat.scale.setScalar(1 + Math.max(0, Math.sin(t * 1.3)) * 0.06 + sung * 0.2);
+    this.headPivot.rotation.x -= 0.1 * (1 - this.air) + sung * 0.4;
+    this.upper.rotation.x = Math.PI / 2 - sung * 0.3;
+    this.lower.rotation.x = Math.PI / 2 + sung * 0.5;
     // Cocked on the post, out behind in the air.
-    this.tail.rotation.x = -0.75 + Math.sin(t * 1.3) * 0.12 - this.heard.shown * 0.5 - this.air * 0.75;
+    this.tail.rotation.x = -0.85 + Math.sin(t * 1.3) * 0.08 + this.heard.shown * 0.4 - this.air * (0.72 + POISE);
     this.body.position.y = Math.sin(t * 0.7) * 0.003;
   }
 }
@@ -356,7 +389,7 @@ export class Kingfisher extends Bird {
 
     // Legs: short, stubby, coral-red, barely load-bearing.
     const legGeo = boxPart(0.02, 0.035, 0.02, 0.9);
-    for (const side of [-1, 1]) this.legs.push(add(legGeo, leg, side * 0.025, 0, 0.02));
+    for (const side of [-1, 1]) this.sat.push(add(legGeo, leg, side * 0.025, 0, 0.02));
 
     this.wing(back, back, { span: 0.19, chord: 0.1, up: 0.1, front: -0.03, tip: 1.3, lie: 0, rate: 7, reach: 0.8 });
     this.body.add(this.headPivot);
