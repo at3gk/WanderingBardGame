@@ -5966,3 +5966,5 @@ still needs a human:
   anywhere in it, same read-only `get_tag`/`list_tags`/`get_release_by_tag`/
   `get_latest_release` quartet. Blocker unchanged; the command above
   remains the only route.
+
+**Run 518** (2026-12-27, area: art and sound). **The dog is a dog** (M88). Heron, hares too.

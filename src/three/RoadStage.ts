@@ -78,6 +78,7 @@ import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
 import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
 import { buildPart } from './actors/meetingLooks';
+import { beginEscort, CRAB, type Escort, looksBack, stepEscort } from '../core/escort';
 import { castFor, type CastPart } from '../core/meetingCast';
 import { type MeetingVoice, meetingLine, meetingPart, MEETING_PATIENCE_MS, MeetingTune } from '../core/meetingTune';
 import { Deer } from './actors/Deer';
@@ -113,13 +114,11 @@ import {
   homewardSpeed,
   stepAside,
   WAITING_SEEN_M,
-  DOG_ESCORT_DISTANCE_M,
   animalRadius,
   MEETING_BEARING,
   companyBearing,
   MEETING_RADIUS,
   clearestSpot,
-  nextDogTrailRadius,
   sightCandidates,
   withinBand,
   type StagedSpot,
@@ -446,8 +445,8 @@ export class RoadStage implements Stage {
     angle: number;
     radius: number;
     departing: boolean;
-    /** `journey.s` at the moment departure began — the escort dog's own. */
-    departedAtS?: number;
+    /** The grey dog's own way of leaving (core/escort.ts), once he has set out. */
+    escort?: Escort;
   } | null = null;
   private readonly shown: Traveller[] = [];
   private readonly actors = new Group();
@@ -507,6 +506,7 @@ export class RoadStage implements Stage {
   private readonly subject = { position: new Vector3(), heading: 0 };
   private readonly avoidScratch = new Vector3();
   private readonly sample: RoadSample = { s: 0, x: 0, y: 0, heading: 0 };
+  private readonly escortSample: RoadSample = { s: 0, x: 0, y: 0, heading: 0 };
   /**
    * How far the bard's *figure* is turned off the road, and how far it has
    * actually got.
@@ -1098,7 +1098,7 @@ export class RoadStage implements Stage {
     // actually left, only silently snapping to its next encounter's spot
     // (or a different species' stale ghost staying visible in the
     // background) whenever `placeMeeting` next repositioned it.
-    this.updateCreature(dt);
+    this.updateCreature(dt, travelled);
     this.updateWaiting(dt);
     this.updateFarewell(dt);
 
@@ -1931,8 +1931,10 @@ export class RoadStage implements Stage {
     this.bard.pluck(judgement === 'perfect' ? 1 : 0.75);
     this.sound(beat);
     touchTick();
-    if (this.tuneMode === 'walk') this.answerLine(beat);
-    else if (this.tuneMode === 'busk') this.crowdHums(beat);
+    if (this.tuneMode === 'walk') {
+      this.answerLine(beat);
+      if (this.creatureDrift?.escort) this.creatures.get(this.creatureDrift.figure)?.heard.note();
+    } else if (this.tuneMode === 'busk') this.crowdHums(beat);
   }
 
   /**
@@ -2956,16 +2958,13 @@ export class RoadStage implements Stage {
    * The staged creature's stillness, and its unhurried leaving: a slow
    * walk out along its own bearing, gone a few metres later.
    *
-   * The escort dog is the one exception (task 186 piece 3): his own line
-   * is a walk ("to the end of his street"), so he keeps pace at the
-   * meeting's own radius, facing the road ahead, until `DOG_ESCORT_DISTANCE_M`
-   * is behind the bard — only then does he drop into the same falling-behind
-   * every other creature starts immediately.
+   * The grey dog is the one exception: his line is a walk, so he goes along
+   * (`updateEscort`).
    *
    * The hares (task 320) are the other: their line has them not scatter, so
    * the circle stays sat and is hidden once `HARES_GONE_M` behind.
    */
-  private updateCreature(dt: number): void {
+  private updateCreature(dt: number, travelled: number): void {
     // A bird's post stays where the bird was met, long after the bird.
     if (this.perch && this.perch.position.distanceTo(this.subject.position) > HARES_GONE_M) {
       this.perch.visible = false;
@@ -2989,6 +2988,10 @@ export class RoadStage implements Stage {
       }
       return;
     }
+    if (creature instanceof Dog) {
+      this.updateEscort(creature, dt, travelled);
+      return;
+    }
     const DEPART_SPEED = 0.8;
     // A bird leaves the way a bird leaves: one push and it is gone, well
     // before a walking pace would carry it clear of the frame. Every
@@ -3004,20 +3007,7 @@ export class RoadStage implements Stage {
     // pace.
     const KINGFISHER_DEPART_SPEED = 6.4;
     const GONE_M = 11;
-    let heading = this.creatureDrift.angle;
-    if (this.creatureDrift.figure === 'dog') {
-      if (this.creatureDrift.departedAtS === undefined) {
-        this.creatureDrift.departedAtS = this.journey.s;
-      }
-      const walked = this.journey.s - this.creatureDrift.departedAtS;
-      this.creatureDrift.radius = nextDogTrailRadius(
-        this.creatureDrift.radius,
-        walked,
-        dt,
-        DEPART_SPEED,
-      );
-      if (walked < DOG_ESCORT_DISTANCE_M) heading = this.subject.heading;
-    } else if (this.creatureDrift.figure === 'kingfisher') {
+    if (this.creatureDrift.figure === 'kingfisher') {
       this.creatureDrift.radius += KINGFISHER_DEPART_SPEED * dt;
     } else if (
       this.creatureDrift.figure === 'owl' ||
@@ -3033,14 +3023,65 @@ export class RoadStage implements Stage {
     const z = this.subject.position.z + Math.cos(angle) * radius;
     creature.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
     // Leaving, it faces out along its own bearing, exactly as a departing
-    // listener does — except the escort dog, still walking, who faces
-    // where the bard is walking until he stops covering ground. A bird met
-    // side-on is turned back, to fly bill-first rather than sideways.
-    creature.setHeading(heading - (creature.sideOn ?? 0));
+    // listener does. A bird met side-on is turned back, to fly bill-first
+    // rather than sideways.
+    creature.setHeading(angle - (creature.sideOn ?? 0));
     if (radius > GONE_M) {
       creature.group.visible = false;
       this.creatureDrift = null;
     }
+  }
+
+  /** The grey dog, going along with him to the end of his street (core/escort.ts). */
+  private updateEscort(dog: Dog, dt: number, travelled: number): void {
+    const drift = this.creatureDrift;
+    if (!drift || dt <= 0) return;
+    const at = dog.group.position;
+    const side = this.escortSample;
+    if (!drift.escort) {
+      // Where he stands, told as a place along the road and across it.
+      let s = at.z;
+      let right = 0;
+      for (let i = 0; i < 4; i++) {
+        sampleRoad(this.road, s, side);
+        right = (side.x - at.x) * Math.cos(side.heading) + (at.z - s) * Math.sin(side.heading);
+        s = at.z - Math.sin(side.heading) * right;
+      }
+      drift.escort = beginEscort(right, s - this.journey.s);
+    }
+    const escort = drift.escort;
+    // Not the one they met at, which can still be a step ahead.
+    const stop = nextStop(this.road, this.journey.s + ARRIVE_RADIUS + 1);
+    stepEscort(escort, dt, travelled, stop ? stop.s - this.journey.s : Infinity);
+
+    let nose = dog.group.rotation.y + dog.sideOn;
+    const turn = (to: number, rate: number): void => {
+      nose += Math.atan2(Math.sin(to - nose), Math.cos(to - nose)) * Math.min(1, dt * rate);
+    };
+    const { position } = this.subject;
+    const toBard = Math.atan2(position.x - at.x, position.z - at.z);
+    dog.sitting = escort.stage === 'sat';
+    if (dog.sitting) {
+      dog.ground = 0;
+      // He turns round to see him by, and then only his head follows.
+      if (escort.forward > 2) turn(toBard, 5);
+      const look = Math.atan2(Math.sin(toBard - nose), Math.cos(toBard - nose));
+      dog.look = Math.max(-1.3, Math.min(1.3, look));
+      if (escort.forward < -HARES_GONE_M) {
+        dog.group.visible = false;
+        this.creatureDrift = null;
+      }
+    } else {
+      sampleRoad(this.road, this.journey.s + escort.forward, side);
+      const x = side.x - Math.cos(side.heading) * escort.right;
+      const z = side.s + Math.sin(side.heading) * escort.right;
+      dog.ground = Math.hypot(x - at.x, z - at.z);
+      if (dog.ground > 0.15 * dt) turn(Math.atan2(x - at.x, z - at.z) - (escort.stage === 'beside' ? CRAB : 0), 7);
+      // Over the shoulder the bard is behind.
+      dog.look = looksBack(escort, this.pace < 0.05) ? -1.55 : 0;
+      at.set(x, roadSurfaceHeight(this.road, x, z), z);
+    }
+    dog.setHeading(nose - dog.sideOn);
   }
 
   // --- meetings and camp -------------------------------------------------

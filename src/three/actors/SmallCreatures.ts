@@ -33,7 +33,7 @@
 import { Group, Mesh, type ShaderMaterial } from 'three';
 import type { PainterlyGlobals } from '../painterly';
 import { boxPart } from './Bard';
-import { adder, GLANCE, glance, Heard, solidFactory } from './creatureParts';
+import { adder, GLANCE, Heard, solidFactory } from './creatureParts';
 
 /** What RoadStage needs of any staged creature. The deer satisfies it too. */
 export interface StagedCreature {
@@ -131,6 +131,15 @@ export class Fox implements StagedCreature {
   }
 }
 
+/** The top of the dog's legs, and how far forward his shoulders are. */
+const HIP_M = 0.36;
+const SHOULDER_Z = 0.17;
+/** Ground covered in one full round of his legs. */
+const STRIDE_M = 0.95;
+/** Sitting: how far his back tips up, and how far his hind legs fold under him. */
+const SIT_TIP = 0.62;
+const HIND_FOLD = 1.25;
+
 /** How far the dog's head comes round: short of the bard, or his muzzle is a dot. */
 const DOG_LOOK = GLANCE - 0.5;
 
@@ -139,6 +148,19 @@ export class Dog implements StagedCreature {
   readonly heard = new Heard();
   readonly sideOn = GLANCE;
   leaving = false;
+  /** Once he goes with the bard (`core/escort.ts`): metres covered since the last frame, */
+  ground = 0;
+  /** which way he looks, as a turn from his own nose, */
+  look = 0;
+  /** and whether he has sat down. */
+  sitting = false;
+  private stride = 0;
+  private gait = 0;
+  private sat = 0;
+  /** Everything that tips up when he sits: all but his forelegs. */
+  private readonly torso = new Group();
+  private readonly forelegs: Group[] = [];
+  private readonly hindlegs: Group[] = [];
   private readonly headPivot = new Group();
   private readonly body = new Group();
   private readonly tail = new Group();
@@ -159,7 +181,14 @@ export class Dog implements StagedCreature {
     const dark = solid(0x241c1a, 0.2);
     const collar = solid(0x2f6fa8, 0.4);
     const brass = solid(0xe0b64a, 0.4);
-    const add = adder(this.body);
+    // The torso turns about his shoulders; what is put on it is still measured
+    // from the ground under him.
+    this.torso.position.set(0, HIP_M, SHOULDER_Z);
+    const frame = new Group();
+    frame.position.set(0, -HIP_M, -SHOULDER_Z);
+    this.torso.add(frame);
+    this.body.add(this.torso);
+    const add = adder(frame);
 
     // Legs the body's own colour, thick at the top and set under its corners,
     // with a pale paw put forward.
@@ -168,11 +197,21 @@ export class Dog implements StagedCreature {
     const thigh = boxPart(0.075, 0.2, 0.12, 1, 1.25);
     const paw = boxPart(0.07, 0.045, 0.1, 0.85);
     for (const side of [-1, 1]) {
-      add(foreleg, coat, side * 0.07, 0, 0.17);
-      add(paw, grey, side * 0.07, 0, 0.19);
-      add(hock, coat, side * 0.075, 0, -0.26);
-      add(thigh, coat, side * 0.075, 0.17, -0.22);
-      add(paw, grey, side * 0.075, 0, -0.24);
+      const fore = new Group();
+      fore.position.set(side * 0.07, HIP_M, SHOULDER_Z);
+      const foreAdd = adder(fore);
+      foreAdd(foreleg, coat, 0, -HIP_M, 0);
+      foreAdd(paw, grey, 0, -HIP_M, 0.02);
+      this.body.add(fore);
+      this.forelegs.push(fore);
+      const hind = new Group();
+      hind.position.set(side * 0.075, HIP_M, -0.22);
+      const hindAdd = adder(hind);
+      hindAdd(hock, coat, 0, -HIP_M, -0.04);
+      hindAdd(thigh, coat, 0, 0.17 - HIP_M, 0);
+      hindAdd(paw, grey, 0, -HIP_M, -0.02);
+      frame.add(hind);
+      this.hindlegs.push(hind);
     }
 
     // A deep chest and a waist drawn up behind it: what a dog has between its
@@ -202,7 +241,7 @@ export class Dog implements StagedCreature {
       // The ears HANG: the one mark that says dog and not fox at range.
       headAdd(boxPart(0.035, 0.15, 0.095, 1.2, 0.6), ear, side * 0.098, 0.005, -0.015).rotation.z = side * 0.16;
     }
-    this.body.add(this.headPivot);
+    frame.add(this.headPivot);
 
     // The tail is UP, and bends: a sheep's hangs. On its own pivot, so that
     // the wag can swing the whole of it.
@@ -211,8 +250,9 @@ export class Dog implements StagedCreature {
     const tailAdd = adder(this.tail);
     tailAdd(boxPart(0.055, 0.17, 0.055, 0.85), coat, 0, 0, 0).rotation.x = -0.75;
     tailAdd(boxPart(0.046, 0.16, 0.046, 0.5), grey, 0, 0.115, -0.11).rotation.x = -0.1;
-    this.body.add(this.tail);
+    frame.add(this.tail);
     this.body.scale.setScalar(1.12);
+    // Turned first and tipped after, so that he sits along his own length.
     this.body.rotation.y = GLANCE;
     this.headPivot.rotation.y = -DOG_LOOK;
     this.group.add(this.body);
@@ -226,8 +266,16 @@ export class Dog implements StagedCreature {
     this.elapsed += dt;
     this.heard.update(dt);
     const t = this.elapsed + this.phase;
-    glance(this.headPivot, this.leaving, dt, DOG_LOOK);
-    this.body.position.y = Math.sin(t * 0.8) * 0.005;
+    if (!this.leaving) {
+      this.ground = 0;
+      this.look = 0;
+      this.sitting = false;
+      this.sat = 0;
+    }
+    const to = this.leaving ? this.look : -DOG_LOOK;
+    this.headPivot.rotation.y += (to - this.headPivot.rotation.y) * Math.min(1, dt * 5);
+    this.step(dt);
+    this.body.position.y = Math.sin(t * 0.8) * 0.005 + Math.abs(Math.sin(this.stride)) * 0.022 * this.gait;
     // The wag, rationed. A six-second clock; the tail is live for the
     // first 30% of it (1.8 s) and dead still for the other 4.2. Inside
     // the burst: two full swings under a sine envelope, so it starts and
@@ -241,6 +289,23 @@ export class Dog implements StagedCreature {
     }
     // And one beat of it for every note.
     this.tail.rotation.z += this.heard.shown * this.heard.side * 0.6;
+  }
+
+  /** Legs, by the ground he covers: a trot, one foreleg with the other side's hind leg. And sitting. */
+  private step(dt: number): void {
+    const speed = dt > 0 ? this.ground / dt : 0;
+    this.gait += (Math.min(1, speed / 1.6) - this.gait) * Math.min(1, dt * 8);
+    this.stride += this.ground * (Math.PI * 2 / STRIDE_M);
+    this.sat += ((this.sitting ? 1 : 0) - this.sat) * Math.min(1, dt * 5);
+    const swing = Math.sin(this.stride) * 0.55 * this.gait;
+    this.torso.rotation.x = -SIT_TIP * this.sat;
+    this.forelegs.forEach((leg, i) => {
+      leg.rotation.x = i ? swing : -swing;
+    });
+    this.hindlegs.forEach((leg, i) => {
+      // His haunches come down with the torso, and the paws go out in front of them.
+      leg.rotation.x = (i ? -swing : swing) - this.sat * (HIND_FOLD - SIT_TIP);
+    });
   }
 
   dispose(): void {

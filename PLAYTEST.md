@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **The dog comes too** (run 519, 1 minute, when a village has him). A grey dog trots beside the bard for a while, then sits
+  down. Does a child notice his tail goes with their notes? Do they look at him so much that they miss notes?
 - [ ] **What animal is that?** (run 518, 1 minute). When an animal stands by the road, cover the words and ask a child what
   it is. Most wanted: the grey dog, the heron, the ring of hares, the small brown bird on a post.
 - [ ] **What was in the case?** (run 517, 1 minute). Play to a fire, close the game, and hand it over the next day. After the

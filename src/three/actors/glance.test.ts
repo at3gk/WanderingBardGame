@@ -52,4 +52,41 @@ describe('a long animal met on the road (run 494)', () => {
     expect(tail.max.y).toBeGreaterThan(Math.max(...back.map((p) => p.high)) + 0.15);
     dog.dispose();
   });
+
+  it('trots on his own legs, and sits down on his haunches when he has come far enough (run 519)', () => {
+    const dog = new Dog(createPainterlyGlobals(), 5);
+    const reach = () => {
+      dog.group.updateMatrixWorld(true);
+      return new Box3().setFromObject(dog.group);
+    };
+    dog.leaving = true;
+    const lengths: number[] = [];
+    for (let i = 0; i < 90; i++) {
+      dog.ground = 2.2 / 60;
+      dog.update(1 / 60);
+      const box = reach();
+      lengths.push(box.max.z - box.min.z);
+      // His feet stay about the ground: neither wading nor flying.
+      expect(Math.abs(box.min.y)).toBeLessThan(0.06);
+    }
+    expect(Math.max(...lengths) - Math.min(...lengths)).toBeGreaterThan(0.03);
+
+    const tailUp = () => dog.group.getObjectByName('tail')!.getWorldPosition(new Vector3()).y;
+    const headUp = () => dog.group.getObjectByName('head')!.getWorldPosition(new Vector3()).y;
+    reach();
+    const [tail, head] = [tailUp(), headUp()];
+    dog.ground = 0;
+    dog.sitting = true;
+    for (let i = 0; i < 120; i++) dog.update(1 / 60);
+    expect(Math.abs(reach().min.y)).toBeLessThan(0.08);
+    expect(tailUp()).toBeLessThan(tail - 0.15);
+    expect(headUp()).toBeGreaterThan(head - 0.05);
+
+    // Met again another day, he is on his feet.
+    dog.leaving = false;
+    dog.update(1 / 60);
+    reach();
+    expect(tailUp()).toBeGreaterThan(tail - 0.05);
+    dog.dispose();
+  });
 });
