@@ -10,7 +10,7 @@
 // Aeroplane mode goes on before the first launch, because the app has to work
 // offline from the start. The page is read through the debug build's WebView
 // devtools socket, so this checks the installed app and not a browser copy.
-// The last screenshot is printed to the log as base64 JPEG between
+// The screenshot of the walk is printed to the log as base64 JPEG between
 // SHOT-BEGIN and SHOT-END, for runs that can read logs but not artifacts.
 //
 // An emulator draws in software: this says nothing about speed, heat, sound
@@ -63,8 +63,11 @@ function check(ok, what) {
 /** What the phone's own log says about the app going away. */
 function deathNotes() {
   const lines = adb('logcat', '-d', '-v', 'time').toString().split('\n');
-  const telling = /FATAL|AndroidRuntime|Fatal signal|am_kill|am_proc_died|am_crash|Killing \d+|Force stopping|has died|renderer.*(gone|crash)|lowmemorykiller|chromium.*(FATAL|ERROR)/i;
-  return lines.filter((l) => telling.test(l)).slice(-40).join('\n');
+  const telling = /ANR in|Reason:|Input dispatching|FATAL|AndroidRuntime|Fatal signal|am_kill|am_proc_died|am_crash|Killing \d+|Force stopping|has died|renderer.*(gone|crash)|lowmemorykiller|chromium.*(FATAL|ERROR)/i;
+  const told = lines.filter((l) => telling.test(l) && !l.includes('org.chromium.net')).slice(-25).join('\n');
+  // Killed "after error" is an app that stopped answering (run 510): Android's reason, and what it was doing.
+  const stuck = shell(`dumpsys activity lastanr | grep -v '^ *$' | head -25; su 0 sh -c 'f=$(ls -t /data/anr/anr_* | head -1); grep -m1 -A30 "^.main. prio" $f' 2>&1 || true`);
+  return `${told}\n${stuck}`;
 }
 
 /**
@@ -267,6 +270,7 @@ check(touches === 6, `six taps on the glass reach the game as six (${touches})`)
 
 console.log(`before: ${await app.run('bard.describe()')}`);
 const picture = await shot(app.run, 'android-walk.jpg');
+console.log(`SHOT-BEGIN\n${picture.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
 
 // Is everybody in the picture? (run 460) Until run 460 this app drew a road with
 // no trees, and since run 432 no bard, and every check here passed. So
@@ -497,7 +501,6 @@ await attempt('a screen reader', async () => {
 });
 app.close();
 
-console.log(`SHOT-BEGIN\n${picture.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
 if (problems.length) {
   console.error(`\n${problems.length} problem(s)`);
   process.exit(1);
