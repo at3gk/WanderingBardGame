@@ -550,12 +550,20 @@ check(left.s > 0 && Math.abs(again.s - left.s) < 0.2, 'being killed two seconds 
 
 // --- somebody who needs less motion, or the screen read out (M17) ----------
 await attempt('less motion', async () => {
-  // From the next opening. A web view does not pass it on to a page already open (M85):
-  // this check said it did until run 512, because the setting had been on all along.
+  // A web view does not pass it on to a page already open (run 512), so the game asks
+  // the shell as it comes back (M85): on, off again, and at the next opening.
+  const seen = async (scale, calm, what) => {
+    key(HOME);
+    await until('the game to be hidden', 20_000, async () => (await state()).hidden);
+    shell(`settings put global animator_duration_scale ${scale}`);
+    shell(`am start -W -n ${ACTIVITY}`);
+    await until(what, 30_000, () => app.run(`!document.hidden && bard.stage.rig.calm === ${calm}`));
+    check(true, `less motion: ${what}, with the game open`);
+  };
   check((await app.run('bard.stage.rig.calm')) === false, 'less motion: not until it is asked for');
+  await seen(0, true, '"remove animations" turned on reaches the camera');
+  await seen(1, false, 'turned off again, the camera moves again');
   shell('settings put global animator_duration_scale 0');
-  await sleep(3000);
-  console.log(`with the game open: ${await app.run('bard.stage.rig.calm')}`);
   app.close();
   shell(`am force-stop ${PKG}`);
   app = await launch();

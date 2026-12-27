@@ -215,7 +215,9 @@ final class BardSmoke: XCTestCase {
             } catch {
                 last = error
             }
-            Thread.sleep(forTimeInterval: 0.3)
+            // Not Thread.sleep: XCTest hears that the app's `state` has changed on this
+            // thread, and a sleeping one never does (runs 512 to 514 failed on it).
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
         }
         throw Trouble(description: "timed out waiting for \(what). \(last.map { "\($0)" } ?? "")")
     }

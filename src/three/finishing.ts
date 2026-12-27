@@ -66,6 +66,7 @@ import type { PainterlyGlobals } from './painterly';
 import { LateStart } from './render/lateStart';
 import { NOTATION_LAYER } from './render/notationPass';
 import { isCameraCut, JITTER_PHASES, jitterAt, shutterFraction, type PostSettings } from './render/postSettings';
+import { wantsCalm } from '../core/calm';
 import {
   BLOOM_DOWN_FRAGMENT,
   BLOOM_UP_FRAGMENT,
@@ -189,17 +190,12 @@ export class FinishingPass {
   private readonly forward = new Vector3();
   private readonly sun = new Vector3();
   private readonly depthRow = new Vector2();
-  private readonly calmMotion: MediaQueryList | null;
 
   constructor(
     renderer: WebGLRenderer,
     private readonly post: PostSettings,
     private readonly globals: PainterlyGlobals,
   ) {
-    this.calmMotion =
-      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null;
     this.enabled =
       renderer.extensions.has('EXT_color_buffer_float') ||
       renderer.extensions.has('EXT_color_buffer_half_float');
@@ -602,7 +598,7 @@ export class FinishingPass {
     motion.tResolved.value = into.texture;
     motion.uSharpen.value = SHARPEN * eased;
     motion.uShutter.value =
-      still || !this.hasPrevious || this.calmMotion?.matches ? 0 : shutterFraction(frameDt);
+      still || !this.hasPrevious || wantsCalm() ? 0 : shutterFraction(frameDt);
     this.draw(renderer, this.passes.motion, this.resolved);
 
     // --- notation, sharp
