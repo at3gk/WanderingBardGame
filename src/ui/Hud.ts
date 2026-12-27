@@ -206,6 +206,7 @@ export class Hud {
   private readonly coinsSlip = paperSlip('-6px -10px');
   private readonly lineSlip = paperSlip('-9px -12px');
   private readonly pageSlip = paperSlip('2px 8px 0');
+  private readonly giftSlip = paperSlip('0');
   private readonly coinsValue: HTMLSpanElement;
   private readonly instrumentBox: HTMLDivElement;
   private readonly songBox: HTMLDivElement;
@@ -1283,9 +1284,7 @@ export class Hud {
       lineHeight: '1.3',
       textAlign: 'center',
     });
-    const slip = paperSlip('0');
-    slip.style.background = this.paper;
-    box.append(slip, giftMark(gift.picture, '64px'), document.createTextNode(gift.name));
+    box.append(this.giftSlip, giftMark(gift.picture, '64px'), document.createTextNode(gift.name));
     this.journalBox.appendChild(box);
     this.giftBox = box;
     // After the camera has turned: first who, then what they gave.
@@ -1358,6 +1357,7 @@ export class Hud {
     this.lineSlip.style.background = this.paper;
     this.coinsSlip.style.background = this.paper;
     this.pageSlip.style.background = this.paper;
+    this.giftSlip.style.background = this.paper;
     this.sign?.setPaper(this.paper);
   }
 
