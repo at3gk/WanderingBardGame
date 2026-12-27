@@ -214,7 +214,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`). Trust draws, not times.
+- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`).
 - Melodies: checked public domain only.
 - Fetch `main` alone.
 - A PR must be up to date with main. Confirm merge and deploy.
