@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **517**. Next review: run **522**.
+Run counter: **518**. Next review: run **522**.
 
 ## Where things stand
 
-- Live on the web. 2110 tests; 1.03 MB of JS.
+- Live on the web. 2111 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M88 (art).
+M89 (core feel).
 
 ## Needs human playtest
 
@@ -112,7 +112,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
+  look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Some travellers
@@ -152,16 +152,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row** (runs 433, 435)
 - Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Lay out
   by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks, 48 px each: case, sound, songbook (`hudChrome`). Add none. On a wide screen the switch is
-  in the left corner under the case, as the staff has the middle (run 458). The case
-  is hidden while it holds one thing.
+- Three marks, 48 px each: case (hidden while it holds one thing), sound, songbook (`hudChrome`). Add none.
+  On a wide screen the switch is in the left corner under the case.
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
   opens with its first note waiting.
   Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`; the picture's own page, `picture-quality.mjs`.
 - `practiceLayout` places the practice buttons. Run `practice.mjs`.
-
 - The purse keeps from day to day and opens the cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
   It opens once the case does. Run `cloaks.mjs`.
 
@@ -220,4 +218,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 517** (2026-12-27, area: reasons to return). **What was left in the case** (M87).
+**Run 518** (2026-12-27, area: art and sound). **The dog is a dog** (M88). Heron, hares too.

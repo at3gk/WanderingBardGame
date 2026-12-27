@@ -388,12 +388,15 @@ export class Heron implements StagedCreature {
     add(legGeo, leg, -0.035, 0, 0.0);
     add(legGeo, leg, 0.035, 0, 0.02);
 
-    // Body: a long, slightly hunched wedge, tail end lower than the chest.
-    const torso = add(boxPart(0.17, 0.2, 0.4, 0.7, 0.75), grey, 0, LEG_H - 0.04, -0.03);
-    torso.rotation.x = -0.18;
-    // The folded wings: darker grey over the back, the plumes trailing.
-    const wings = add(boxPart(0.18, 0.08, 0.36, 0.6), wing, 0, LEG_H + 0.12, -0.08);
-    wings.rotation.x = -0.22;
+    // Body: a teardrop, deep at the breast and drawn to a point over the tail
+    // (run 518: one box as deep behind as before was a table on two legs).
+    const breast = add(boxPart(0.17, 0.2, 0.2, 0.72, 0.8), grey, 0, LEG_H - 0.03, 0.05);
+    breast.rotation.x = 0.12;
+    const rear = add(boxPart(0.17, 0.34, 0.17, 0.35, 0.3), grey, 0, LEG_H + 0.09, 0.02);
+    rear.rotation.x = -Math.PI / 2 - 0.3;
+    // The folded wing over it, darker, its plumes trailing past the tail.
+    const wings = add(boxPart(0.185, 0.42, 0.11, 0.3, 0.3), wing, 0, LEG_H + 0.135, 0.06);
+    wings.rotation.x = -Math.PI / 2 - 0.24;
 
     // The neck in two segments: the lower one leaning forward off the
     // chest, the upper one leaning back, so the head sits over the

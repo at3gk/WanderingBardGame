@@ -8,7 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M88 | art and sound | **The grey dog looks like a sheep.** Pale woolly body, thin black legs, blunt tail (day 2, 360x740). Give him a dog's outline: long muzzle, tail up, legs the body's colour. Then stand the other animals beside their names (`who-is-met.mjs`) and ask of each what a child would call it. |
+| M89 | core feel | **The dog walks with him.** The line says "a grey dog walks you to the end of his street", and he is out of the picture a second after the walk goes on (seen run 518, 360x740). Let him trot beside the bard, in frame and clear of the staff, for a line or so of the tune, then sit and watch him go. One tail beat a note, as at the meeting. No other animal follows. |
+| M90 | art and sound | **The nightingale at dusk.** Of the nine animals it is the one still hard to name: brown on brown, a square head, a bill like a thorn (`who-is-met.mjs`, 0.85). A rounder breast, a paler front, an open bill on the note it sings. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 522) is a first-time-player review that reorders this
