@@ -11,7 +11,7 @@ Run counter: **512**. Next review: run **522**.
 
 ## Next
 
-M84. First see that main's Android job is green, or the test app stays old.
+M84. First see that main's Android job is green (else the test app stays old).
 
 ## Needs human playtest
 
@@ -215,7 +215,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Play: `play-stretch.mjs`, `week.mjs`. Melodies: public domain only.
+- Play: `week.mjs`. Melodies: public domain only.
 - A PR must be up to date with main. Confirm merge and deploy.
 
 ## Recent runs
