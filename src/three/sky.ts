@@ -433,8 +433,12 @@ export const SKY_KEYS: SkyKey[] = [
     // from S0.226 to S0.300 at held luminance and left at that value: this is
     // the key 10-tablet is posed under, and it was the frame that proved
     // darkening a horizon darkens the whole distance with it. See morning.
-    horizon: 0xf8dcad,
-    sun: 0xffe2ac,
+    // Run 512: the same light turned from hue 38 to 22. This hour is every
+    // view's, and the chroma put back after the tone mapper pushed the old
+    // yellow on to lemon clouds, mustard haze and sour grass. Its sun and fog
+    // moved with it, luma pinned on all three: one atmosphere, not two.
+    horizon: 0xfbd6bf,
+    sun: 0xffdebc,
     bounce: 0x8b8452,
     // Rotated warm, L194.2 to L194.4 and S0.105 to S0.271. Afternoon's fog
     // was as neutral as noon's while sitting under a warm horizon, so the
@@ -443,7 +447,7 @@ export const SKY_KEYS: SkyKey[] = [
     // Second step with morning's (wave 13), mirrored warm, then walked
     // back with it (wave 14): settled at ×1.3, 0xd2c299 → 0xd7c28d, luma
     // pinned, S0.271 → 0.344.
-    fog: 0xd7c28d,
+    fog: 0xdabea9,
     // Same correction, mirrored: the afternoon sun has crossed over, so it
     // goes further round rather than back. Tried at 0.27 and put back; see
     // the note under morning.

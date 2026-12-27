@@ -709,6 +709,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 512) — **no lemon sky**, found by the first-time review. Every view falls at about 0.67 of the day, and
+  that hour's horizon, sun and haze were a yellow that the sky's own colour correction pushed on to lemon clouds, mustard
+  hills and sour grass: the ugliest minutes of the day at its best picture. All three turned toward apricot at the same
+  brightness, so the staff and words read as before (3.7 to 1 at worst). Rejected: weakening the correction, which every
+  other hour is tuned to. The Android check also waits for a settled emulator now; it had kept two runs' work from the test app.
+
 - 2026-12-27 (run 510) — **choosing the picture** (M81). One row stepped through Auto, Low, Medium and High, and restarted the
   game at each step without a word, so a tap looked like a crash and Auto to High took three. Now the row opens a page: the
   four, each with a picture and what it is like to live with (smooth, shadows, trees, battery), the one in use marked, and a
