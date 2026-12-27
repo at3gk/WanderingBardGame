@@ -4,7 +4,9 @@
 //
 // CASES (default all): two, the second day; ten, a player with nothing new to
 // learn; mid, a walk left halfway an hour ago; eve, the festival's day; family,
-// a second bookmark that has a journey; fresh, an unwalked second bookmark.
+// a second bookmark that has a journey; fresh, an unwalked second bookmark;
+// found, foundfam and night, the road after a fire that gave an instrument (M72): the next
+// morning, the same with a second bookmark, and straight on from the fire.
 //
 // Usage: npm run build && npx vite preview &  node tools/day-two.mjs
 // VIEWPORT=390x844 for one screen (default 360x740, 390x844, 844x390; about
@@ -13,7 +15,7 @@
 import { launch, BASE_URL } from './browser.mjs';
 
 const SCREENS = (process.env.VIEWPORT ?? '360x740,390x844,844x390').split(',');
-const ONLY = (process.env.CASES ?? 'two,ten,mid,eve,family,fresh').split(',');
+const ONLY = (process.env.CASES ?? 'two,ten,mid,eve,family,fresh,found,foundfam,night').split(',');
 const SHOTS = process.env.SHOTS;
 const DAY = 86_400_000;
 const at = (ms) => new Date(Date.now() - ms);
@@ -33,7 +35,11 @@ function save(awayMs, legs, mid) {
 const SONGS = ['mary', 'twinkle', 'ode', 'buns', 'row', 'macdonald', 'london', 'frere', 'jingle', 'oldman', 'spider', 'mulberry'];
 const carried = (awayMs) => ({ 'wb.learn.v1': { v: 1, t: at(awayMs).getTime(), p: {}, w: Object.fromEntries(SONGS.map((id) => [id, 3])) } });
 const second = (records) => Object.fromEntries(Object.entries(records).map(([k, v]) => [`${k}.b1`, v]));
+const holding = (records, ...ids) => ({ ...records, 'wb.journey.v1': { ...records['wb.journey.v1'], unlocked: ['lute', ...ids] } });
 const CASES = {
+  found: holding(save(DAY, 1), 'reed-flute'),
+  foundfam: { ...holding(save(DAY, 7), 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'), ...second(save(2 * DAY, 5)) },
+  night: holding(save(0, 2), 'reed-flute', 'hand-drum'),
   two: save(DAY, 1),
   ten: { ...save(2 * DAY, 9), ...carried(2 * DAY) },
   mid: save(3_600_000, 3, true),
@@ -64,6 +70,10 @@ try {
       await page.goto(BASE_URL);
       await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
       await page.waitForTimeout(1800);
+      if (name === 'night') {
+        await page.evaluate(() => window.bard.stage.walkOn());
+        await page.waitForTimeout(3500);
+      }
       const shot = (n) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}-${screen}-${n}.png` });
       await shot(1);
       const read = () => page.evaluate(() => {
@@ -71,7 +81,8 @@ try {
         const rect = (n) => { const r = n.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
         const sign = s.hud.sign?.box ?? null;
         const words = sign && [...sign.children].slice(1);
-        const door = sign?.querySelector('[role=button]');
+        const door = sign?.querySelector('[role=button]:not([data-offer])');
+        const offer = sign?.querySelector('[data-offer]');
         return {
           up: s.hud.isSignUp,
           rows: words?.map((n) => n.textContent) ?? [],
@@ -80,6 +91,8 @@ try {
           coins: rect(s.hud.coinsValue),
           tune: sign?.querySelector('[data-tunes] svg')?.getBoundingClientRect().height ?? 0,
           door: door && { ...rect(door), label: door.textContent },
+          offer: offer && { ...rect(offer), id: offer.dataset.offer },
+          held: s.journey.instrumentId,
           hits: s.performance?.hits ?? 0,
           waiting: !!s.wait.beat,
           journal: s.hud.journalBox.style.opacity !== '0' ? s.hud.journalLine.textContent : '',
@@ -93,13 +106,26 @@ try {
       check(!before.wide && before.box.left >= 0 && before.box.right <= width, 'the sign fits');
       check(before.box.bottom < height * (height > width ? 0.45 : 0.62), `the sign stays off the staff (foot at ${(before.box.bottom / height).toFixed(2)})`);
       check(before.coins.bottom <= before.box.top + 1 || before.coins.left >= before.box.right, 'the purse is clear of it');
-      const wants = { mid: /kept your place/, eve: /festival/, fresh: /Tap the note/, two: /New today/, ten: / today\./, family: /New today/ }[name];
+      const wants = { mid: /kept your place/, eve: /festival/, fresh: /Tap the note/, two: /New today/, ten: / today\./, family: /New today/, found: /^Try the Reed Flute$/, foundfam: /^Try the Hurdy-Gurdy$/, night: /^Try the Hand Drum$/ }[name];
       check(wants.test(before.rows[1]), 'it says what is true of this walk');
       check(/New today/.test(before.rows[1]) ? before.tune >= 30 : before.tune === 0, `a new tune is drawn, and only then (${Math.round(before.tune)} px)`);
-      check(!!before.door === (name === 'family' || name === 'fresh'), 'a bookmark is offered only to a family');
+      check(!!before.door === (name === 'family' || name === 'fresh' || name === 'foundfam'), 'a bookmark is offered only to a family');
       if (before.door) check(before.door.bottom - before.door.top >= 48, 'the bookmark is a thumb tall');
       if (before.door) check(height > width || (before.door.left > width * 0.5 && before.door.right <= width && before.door.top >= before.coins.bottom), 'the bookmark is clear of the note and the purse');
 
+      check(!!before.offer === /found|night/.test(name), 'an instrument is held out only after the fire that gave it');
+      if (before.offer) {
+        const { left, right, top, bottom, id } = before.offer;
+        check(bottom - top >= 48 && left >= 0 && right <= width && (!before.door || bottom <= before.door.top || right <= before.door.left), 'its button is a thumb tall and clear of the bookmark');
+        // Taken in the morning, walked past at night.
+        if (name !== 'night') {
+          await page.touchscreen.tap((left + right) / 2, (top + bottom) / 2);
+          await page.waitForTimeout(900);
+          const taken = await read();
+          await shot('taken');
+          check(taken.held === id && !taken.up && taken.waiting && taken.hits === 0, `one touch puts it in his hands, and the first note waits (${taken.held})`);
+        }
+      }
       await page.touchscreen.tap(width / 2, height * 0.62);
       await page.waitForTimeout(900);
       const after = await read();

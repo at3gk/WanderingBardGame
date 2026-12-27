@@ -239,7 +239,7 @@ import { campfirePage, fireOffer, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
 import { postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
-import { roadSign } from '../core/roadSign';
+import { newlyFound, roadSign } from '../core/roadSign';
 import { giftShown } from '../core/gifts';
 import { Attention } from '../core/attention';
 import { askedByName, encounter, passedBy, readingOf, supportFor } from '../core/scaffold';
@@ -293,6 +293,10 @@ const ANSWER_CALL_SEC = 0.3;
  * not leave, so they are let go only once they are a few pixels in the fog.
  */
 const HARES_GONE_M = 30;
+
+/** Three notes going up, played by an instrument as it is taken in hand (run 499). */
+const TRY_OUT: readonly number[] = [0, 4, 7];
+const TRY_OUT_GAP_SEC = 0.22;
 
 /**
  * The songbook's written tempo, before the instrument bends it.
@@ -891,16 +895,10 @@ export class RoadStage implements Stage {
     // newcomer it is one line said at the trailhead; somebody with a road behind
     // them, or beside a bookmark that has one, gets the sign (M15). Not at the
     // fire, where tonight's page says all of it.
-    const other: 0 | 1 = activeBookmark() === 1 ? 0 : 1;
     const setting = this.journey.s < 50;
     if (this.journey.phase !== 'resting') {
-      if (this.journey.totalMetres > 0 || hasJourneyRecord(other)) {
-        this.hud.showSign(
-          roadSign(this.journey, this.road, allSongWalks(), setting),
-          hasJourneyRecord(other)
-            ? { label: BOOKMARK_NAMES[other], open: () => this.switchBookmark(other) }
-            : undefined,
-        );
+      if (this.journey.totalMetres > 0 || hasJourneyRecord(activeBookmark() === 1 ? 0 : 1)) {
+        this.showSign(setting);
       } else if (setting) {
         this.sayRoadAside();
         if (welcomeBack) this.hud.sayAfter(welcomeBack, 5);
@@ -1411,13 +1409,34 @@ export class RoadStage implements Stage {
 
     this.world.update(this.journey.s);
     this.syncSubject();
+    // An instrument found at this fire is held out on the road from it, tonight as
+    // tomorrow; the first note waits while that is looked at.
+    const found = newlyFound(this.journey) !== null;
+    if (found) this.tuneOpened = false;
     this.setPhase('walking');
     // The new road starts elsewhere in world space: cut to it rather than
     // fly across the gap. The resting→walking blend still settles it.
     this.rig.cut();
     // The moonlit road introduces itself the way the morning's did.
-    this.hud.say(`${roadName(this.road.seed)}, by moonlight.`, 6);
+    if (found) this.showSign(true);
+    else this.hud.say(`${roadName(this.road.seed)}, by moonlight.`, 6);
     if (!this.restoring) saveJourney(this.journey, true);
+  }
+
+  /** The road's sign, with whatever may be pressed on it. */
+  private showSign(setting: boolean): void {
+    const other: 0 | 1 = activeBookmark() === 1 ? 0 : 1;
+    const sign = roadSign(this.journey, this.road, allSongWalks(), setting);
+    this.hud.showSign(
+      sign,
+      hasJourneyRecord(other)
+        ? { label: BOOKMARK_NAMES[other], open: () => this.switchBookmark(other) }
+        : undefined,
+      () => {
+        this.hud.putSignAway();
+        if (sign.offer) this.takeOut(sign.offer);
+      },
+    );
   }
 
   /** The streamed world for the current road, added to the scene. */
@@ -3053,6 +3072,9 @@ export class RoadStage implements Stage {
     this.hud.setInstrument(instrument.name);
     this.refreshCase();
     saveJourney(this.journey, true);
+    // What it sounds like, before a note of the tune is asked for.
+    this.startAudio();
+    TRY_OUT.forEach((semitone, i) => this.playPitch(semitone, i * TRY_OUT_GAP_SEC));
     if (this.tuneMode === 'walk') {
       this.closeWalkTune();
       // A tune chosen from a page opens as the first one did: its first note waits.

@@ -1125,9 +1125,9 @@ export class Hud {
    * nothing that is tapped: the next tap plays the waiting note and puts it
    * away, so coming back costs no tap at all.
    */
-  showSign(sign: RoadSign, door?: SignDoor): void {
+  showSign(sign: RoadSign, door?: SignDoor, take?: () => void): void {
     this.sign?.putAway();
-    this.sign = new RoadSignBoard(this.root, sign, door);
+    this.sign = new RoadSignBoard(this.root, sign, door, take);
     this.sign.layout(this.chrome);
     // Told now, so the words about it need not be.
     this.coinsAttention = ATTENTION_SEC * 2;

@@ -45,7 +45,7 @@ fully offline. The web version is the demo and the test build.
   confirm it, so until one has, we say "designed to teach", not "teaches".
 - They have a tune of their own choosing that they are learning, or one the
   family added.
-- An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week.
+- An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
 - They keep meeting somebody else: nobody they have just met comes again for eight meetings.
   A meeting is with a person or an animal at least eight times in ten (run 498).
 
@@ -707,6 +707,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-27 (run 499) — **the morning after a new instrument.** It was found at the fire, named there once, and then only a small
+  mark in the corner knew. Now the sign on the road from that fire holds it out: its picture and "Try the Reed Flute", in the
+  place of the day's new tune, because one new thing is what gets read. One touch and it is in his hands, plays three
+  notes going up, and the tune's first note waits. A tap on the note instead walks on as before, and it isn't offered again
+  after that road's start. Walking on the same night gets the sign too, or a player who does that would never see it.
+  Rejected: putting it in his hands unasked, as a drum in place of the lute takes the tune away.
 
 - 2026-12-26 (run 498) — **a meeting is with somebody.** Four meetings in ten were weather: the bard stopped, words came up and nobody
   was there, sometimes twice running. CUT: the four that put nothing at all in the picture (far bells, the still hour, rain in the
