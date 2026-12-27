@@ -26,6 +26,7 @@
 
 import { Group, Mesh, type ShaderMaterial } from 'three';
 import type { PainterlyGlobals } from '../painterly';
+import type { FlyingBird } from '../../core/birdFlight';
 import { boxPart } from './Bard';
 import { Heard, PERCH_M, adder, perchPost, solidFactory } from './creatureParts';
 import type { StagedCreature } from './SmallCreatures';
@@ -52,21 +53,107 @@ function onPerch(body: Group, scale: number, sideOn = 0): Group {
   return seat;
 }
 
-export class Owl implements StagedCreature {
+/** How a bird holds itself in the air, and how it beats its wings. */
+interface Air {
+  /** One wing from shoulder to tip, and front to back, at the bird's own size. */
+  span: number;
+  chord: number;
+  /** Where the shoulders are, up the body and in front of its middle. */
+  up: number;
+  front: number;
+  /** How far the body tips forward from how it sits, and how far that leaves it from level. */
+  tip: number;
+  lie: number;
+  /** Beats a second, and how far each goes. */
+  rate: number;
+  reach: number;
+}
+
+/** A bird that goes when the bard does. It has wings only in the air: sitting, they are part of its coat. */
+export abstract class Bird implements StagedCreature {
+  abstract readonly kind: FlyingBird;
+  abstract readonly sideOn: number;
+  abstract readonly perch: Group;
   readonly group = new Group();
   readonly heard = new Heard();
+  leaving = false;
+  protected readonly body = new Group();
+  protected readonly headPivot = new Group();
+  protected readonly materials: ShaderMaterial[] = [];
+  /** 0 on the post, 1 on the wing. */
+  protected air = 0;
+  /** Drawn up out of sight in the air. */
+  protected readonly legs: Mesh[] = [];
+  private readonly wings: Group[] = [];
+  private beat = 0;
+  private held: Air | null = null;
+
+  /** Puts wings on. A pair of tapered boards, hung at the shoulders along the body's own length. */
+  protected wing(material: ShaderMaterial, tipped: ShaderMaterial, held: Air): void {
+    this.held = held;
+    const frame = new Group();
+    frame.position.set(0, held.up, held.front);
+    frame.rotation.x = held.lie;
+    for (const side of [-1, 1]) {
+      const hinge = new Group();
+      hinge.name = 'wing';
+      const arm = new Group();
+      arm.rotation.z = side * -Math.PI / 2;
+      const inner = held.span * 0.6;
+      const add = adder(arm);
+      add(boxPart(held.chord, inner, 0.018, 0.92), material, 0, 0, 0);
+      add(boxPart(held.chord * 0.92, held.span - inner, 0.016, 0.45), tipped, 0, inner, 0);
+      hinge.add(arm);
+      hinge.visible = false;
+      this.wings.push(hinge);
+      frame.add(hinge);
+    }
+    this.body.add(frame);
+  }
+
+  /** Off the post and beating, or sat again with its wings put away. */
+  protected fly(dt: number): void {
+    const { held } = this;
+    if (!held) return;
+    this.air = this.leaving ? Math.min(1, this.air + dt * 5) : 0;
+    this.beat = this.leaving ? this.beat + dt * held.rate * Math.PI * 2 : 0;
+    this.body.rotation.x = held.tip * this.air;
+    // It looks where it is going.
+    this.headPivot.rotation.x = -held.tip * this.air;
+    for (const leg of this.legs) leg.visible = !this.leaving;
+    const lift = (0.2 + Math.cos(this.beat) * held.reach) * this.air + (1 - this.air) * 1.2;
+    this.wings.forEach((wing, i) => {
+      wing.visible = this.leaving;
+      wing.rotation.y = i ? lift : -lift;
+    });
+  }
+
+  abstract update(dt: number): void;
+
+  setHeading(heading: number): void {
+    this.group.rotation.y = heading;
+  }
+
+  dispose(): void {
+    for (const material of this.materials) material.dispose();
+    this.materials.length = 0;
+    for (const root of [this.group, this.perch]) {
+      root.traverse((child) => {
+        if (child instanceof Mesh) child.geometry.dispose();
+      });
+    }
+  }
+}
+
+export class Owl extends Bird {
+  readonly kind = 'owl';
   readonly perch: Group;
-  // `group.position` is owned by RoadStage (the ground-height snap in
-  // placeMeeting/updateCreature); the breathing bob has to move something
-  // *inside* it instead, the same way the fox bobs its head pivot and the
-  // dog bobs its body sub-group rather than their own outer group.
-  private readonly body = new Group();
-  private readonly headPivot = new Group();
-  private readonly materials: ShaderMaterial[] = [];
+  readonly sideOn = 0;
   private elapsed = 0;
   private readonly phase: number;
 
   constructor(globals: PainterlyGlobals, seed = 0) {
+    super();
     this.phase = (seed % 73) * 0.59;
     this.group.name = 'owl';
     const solid = solidFactory(globals, this.materials);
@@ -99,13 +186,10 @@ export class Owl implements StagedCreature {
     }
     headAdd(boxPart(0.028, 0.042, 0.03, 1.4), bill, 0, 0.02, 0.105);
 
+    this.wing(wing, face, { span: 0.56, chord: 0.24, up: 0.12, front: -0.02, tip: 1.25, lie: 0, rate: 2.4, reach: 0.6 });
     this.body.add(this.headPivot);
     this.group.add(onPerch(this.body, OWL_SCALE));
     this.perch = perchPost(globals, this.materials);
-  }
-
-  setHeading(heading: number): void {
-    this.group.rotation.y = heading;
   }
 
   /**
@@ -119,18 +203,9 @@ export class Owl implements StagedCreature {
     this.elapsed += dt;
     this.heard.update(dt);
     const t = this.elapsed + this.phase;
-    this.headPivot.rotation.z = Math.sin(t * 0.42) * 0.22 * (1 - this.heard.shown) + this.heard.shown * this.heard.side * 0.42;
+    this.fly(dt);
+    this.headPivot.rotation.z = Math.sin(t * 0.42) * 0.22 * (1 - this.heard.shown) * (1 - this.air) + this.heard.shown * this.heard.side * 0.42;
     this.body.position.y = Math.sin(t * 0.85) * 0.004;
-  }
-
-  dispose(): void {
-    for (const material of this.materials) material.dispose();
-    this.materials.length = 0;
-    for (const root of [this.group, this.perch]) {
-      root.traverse((child) => {
-        if (child instanceof Mesh) child.geometry.dispose();
-      });
-    }
   }
 }
 
@@ -149,19 +224,17 @@ export class Owl implements StagedCreature {
  * The one colour accent it keeps is a warm rufous tail held cocked up, the
  * one field mark a real nightingale actually carries.
  */
-export class Nightingale implements StagedCreature {
-  readonly group = new Group();
-  readonly heard = new Heard();
+export class Nightingale extends Bird {
+  readonly kind = 'nightingale';
   readonly perch: Group;
   readonly sideOn = SIDE_ON;
-  private readonly body = new Group();
   private readonly tail = new Group();
   private readonly throat: Mesh;
-  private readonly materials: ShaderMaterial[] = [];
   private elapsed = 0;
   private readonly phase: number;
 
   constructor(globals: PainterlyGlobals, seed = 0) {
+    super();
     this.phase = (seed % 67) * 0.71;
     this.group.name = 'nightingale';
     const solid = solidFactory(globals, this.materials);
@@ -180,8 +253,7 @@ export class Nightingale implements StagedCreature {
     back.rotation.x = -0.18;
     this.throat = add(boxPart(0.066, 0.06, 0.05, 0.85), pale, 0, 0.145, 0.105);
     const legGeo = boxPart(0.014, 0.07, 0.014, 0.9);
-    add(legGeo, dark, -0.025, 0, 0.02);
-    add(legGeo, dark, 0.025, 0, 0.02);
+    for (const side of [-1, 1]) this.legs.push(add(legGeo, dark, side * 0.025, 0, 0.02));
 
     // Head up and bill lifted: singing.
     add(boxPart(0.082, 0.08, 0.09, 0.78), coat, 0, 0.18, 0.09);
@@ -195,12 +267,9 @@ export class Nightingale implements StagedCreature {
     this.tail.position.set(0, 0.11, -0.08);
     adder(this.tail)(boxPart(0.06, 0.17, 0.025, 1.2), rufous, 0, 0, 0);
     this.body.add(this.tail);
+    this.wing(coat, rufous, { span: 0.2, chord: 0.11, up: 0.15, front: 0.02, tip: 0, lie: Math.PI / 2, rate: 5, reach: 0.9 });
     this.group.add(onPerch(this.body, NIGHTINGALE_SCALE, SIDE_ON));
     this.perch = perchPost(globals, this.materials);
-  }
-
-  setHeading(heading: number): void {
-    this.group.rotation.y = heading;
   }
 
   /**
@@ -214,20 +283,12 @@ export class Nightingale implements StagedCreature {
     this.elapsed += dt;
     this.heard.update(dt);
     const t = this.elapsed + this.phase;
+    this.fly(dt);
     const pulse = 1 + Math.max(0, Math.sin(t * 1.3)) * 0.22 + this.heard.shown * 0.4;
     this.throat.scale.set(pulse, pulse, pulse);
-    this.tail.rotation.x = -0.75 + Math.sin(t * 1.3) * 0.12 - this.heard.shown * 0.5;
+    // Cocked on the post, out behind in the air.
+    this.tail.rotation.x = -0.75 + Math.sin(t * 1.3) * 0.12 - this.heard.shown * 0.5 - this.air * 0.75;
     this.body.position.y = Math.sin(t * 0.7) * 0.003;
-  }
-
-  dispose(): void {
-    for (const material of this.materials) material.dispose();
-    this.materials.length = 0;
-    for (const root of [this.group, this.perch]) {
-      root.traverse((child) => {
-        if (child instanceof Mesh) child.geometry.dispose();
-      });
-    }
   }
 }
 
@@ -248,18 +309,15 @@ export class Nightingale implements StagedCreature {
  * is also the one silhouette slot the owl (no legs) and nightingale (long
  * legs, cocked tail) had not already claimed.
  */
-export class Kingfisher implements StagedCreature {
-  readonly group = new Group();
-  readonly heard = new Heard();
+export class Kingfisher extends Bird {
+  readonly kind = 'kingfisher';
   readonly perch: Group;
   readonly sideOn = SIDE_ON;
-  private readonly body = new Group();
-  private readonly headPivot = new Group();
-  private readonly materials: ShaderMaterial[] = [];
   private elapsed = 0;
   private readonly phase: number;
 
   constructor(globals: PainterlyGlobals, seed = 0) {
+    super();
     this.phase = (seed % 61) * 0.83;
     this.group.name = 'kingfisher';
     const solid = solidFactory(globals, this.materials);
@@ -298,16 +356,12 @@ export class Kingfisher implements StagedCreature {
 
     // Legs: short, stubby, coral-red, barely load-bearing.
     const legGeo = boxPart(0.02, 0.035, 0.02, 0.9);
-    add(legGeo, leg, -0.025, 0, 0.02);
-    add(legGeo, leg, 0.025, 0, 0.02);
+    for (const side of [-1, 1]) this.legs.push(add(legGeo, leg, side * 0.025, 0, 0.02));
 
+    this.wing(back, back, { span: 0.19, chord: 0.1, up: 0.1, front: -0.03, tip: 1.3, lie: 0, rate: 7, reach: 0.8 });
     this.body.add(this.headPivot);
     this.group.add(onPerch(this.body, KINGFISHER_SCALE, SIDE_ON));
     this.perch = perchPost(globals, this.materials);
-  }
-
-  setHeading(heading: number): void {
-    this.group.rotation.y = heading;
   }
 
   /**
@@ -320,18 +374,9 @@ export class Kingfisher implements StagedCreature {
     this.elapsed += dt;
     this.heard.update(dt);
     const t = this.elapsed + this.phase;
-    this.headPivot.rotation.x = Math.max(0, Math.sin(t * 2.4)) * 0.16 + this.heard.shown * 0.4;
+    this.fly(dt);
+    this.headPivot.rotation.x += Math.max(0, Math.sin(t * 2.4)) * 0.16 * (1 - this.air) + this.heard.shown * 0.4;
     this.body.position.y = Math.sin(t * 1.1) * 0.003;
-  }
-
-  dispose(): void {
-    for (const material of this.materials) material.dispose();
-    this.materials.length = 0;
-    for (const root of [this.group, this.perch]) {
-      root.traverse((child) => {
-        if (child instanceof Mesh) child.geometry.dispose();
-      });
-    }
   }
 }
 
@@ -355,7 +400,6 @@ export class Kingfisher implements StagedCreature {
 export class Heron implements StagedCreature {
   readonly group = new Group();
   readonly heard = new Heard();
-  readonly sideOn = Math.PI / 2;
   /** Turned a quarter so the bird stands side-on to whoever it "faces". */
   private readonly body = new Group();
   private readonly headPivot = new Group();

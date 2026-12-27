@@ -5968,3 +5968,5 @@ still needs a human:
   remains the only route.
 
 **Run 518** (2026-12-27, area: art and sound). **The dog is a dog** (M88). Heron, hares too.
+
+**Run 519** (2026-12-27, area: core feel). **The dog walks with him** (M89) for a line, wags to it, then sits.

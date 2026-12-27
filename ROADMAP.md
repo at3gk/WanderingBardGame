@@ -8,8 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M90 | art and sound | **The nightingale at dusk.** Of the nine animals it is the one still hard to name: brown on brown, a square head, a bill like a thorn (`who-is-met.mjs`, 0.85). A rounder breast, a paler front, an open bill on the note it sings. |
-| M91 | core feel | **Nobody slides away.** The dog has legs that walk (run 519). The fox and the deer still leave on stiff ones, gliding (`updateCreature`, `DEPART_SPEED`). Look at the first two seconds after walking on at 360x740; if it shows, give them the dog's step, or let the fox stay sat as the cat does. |
+| M90 | art and sound | **The nightingale at dusk.** Of the nine animals it is the one still hard to name: brown on brown, a square head, a bill like a thorn (`who-is-met.mjs`, 0.85). A rounder breast, a paler front, an open bill on the note it sings. It flies now (run 520), so look at it from behind as well; the owl's square rump shows there too. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 522) is a first-time-player review that reorders this

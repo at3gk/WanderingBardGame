@@ -78,13 +78,14 @@ import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
 import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
 import { buildPart } from './actors/meetingLooks';
+import { FLOWN_SEC, flightAt } from '../core/birdFlight';
 import { beginEscort, CRAB, type Escort, looksBack, stepEscort } from '../core/escort';
 import { castFor, type CastPart } from '../core/meetingCast';
 import { type MeetingVoice, meetingLine, meetingPart, MEETING_PATIENCE_MS, MeetingTune } from '../core/meetingTune';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
 import { Flock } from './actors/Flock';
-import { Heron, Kingfisher, Nightingale, Owl } from './actors/Birds';
+import { Bird, Heron, Kingfisher, Nightingale, Owl } from './actors/Birds';
 import { Hares } from './actors/Hares';
 import { activeBookmark, setActiveBookmark } from '../core/profiles';
 import { Campfire } from './scenes/Campfire';
@@ -302,10 +303,11 @@ const ANSWER_CLEAR_M = 18;
 /** The birds call once the player's own note has been heard. */
 const ANSWER_CALL_SEC = 0.3;
 /**
- * How far behind the bard the hares' circle stays drawn (task 320): they do
- * not leave, so they are let go only once they are a few pixels in the fog.
+ * How far behind the bard an animal that does not leave stays drawn (the hares,
+ * task 320; all but the dog and the birds, run 520): let go only once it is a
+ * few pixels in the fog.
  */
-const HARES_GONE_M = 30;
+const STAYS_M = 30;
 
 /** Three notes going up, played by an instrument as it is taken in hand (run 499). */
 const TRY_OUT: readonly number[] = [0, 4, 7];
@@ -433,18 +435,16 @@ export class RoadStage implements Stage {
    * The staged creatures (task 186), built lazily the first time each is
    * met — most walks meet none, and unused quadrupeds are not worth their
    * triangles at boot. One drift record serves whoever is currently
-   * stood: `departing` flips when the walk resumes and the animal leaves
-   * without hurrying — which is the deer line, staged, and the kind exit
-   * for all of them.
+   * stood: `departing` flips when the walk resumes (`updateCreature`).
    */
   private readonly creatures = new Map<string, StagedCreature>();
   /** The post the last bird sat on, while it is still near enough to see. */
   private perch: Group | null = null;
   private creatureDrift: {
     figure: string;
-    angle: number;
-    radius: number;
     departing: boolean;
+    /** A bird's: where along and beside the road its post stands, and how long it has been up. */
+    flight?: { s: number; right: number; sec: number };
     /** The grey dog's own way of leaving (core/escort.ts), once he has set out. */
     escort?: Escort;
   } | null = null;
@@ -2939,8 +2939,6 @@ export class RoadStage implements Stage {
       if (this.perch) this.perch.visible = true;
       this.creatureDrift = {
         figure,
-        angle: this.subject.heading + spot.bearing,
-        radius: spot.radius,
         departing: false,
       };
       bearing = spot.bearing;
@@ -2955,18 +2953,17 @@ export class RoadStage implements Stage {
   }
 
   /**
-   * The staged creature's stillness, and its unhurried leaving: a slow
-   * walk out along its own bearing, gone a few metres later.
+   * The staged creature's stillness, and what it does when the bard walks on.
    *
-   * The grey dog is the one exception: his line is a walk, so he goes along
-   * (`updateEscort`).
-   *
-   * The hares (task 320) are the other: their line has them not scatter, so
-   * the circle stays sat and is hidden once `HARES_GONE_M` behind.
+   * Only what can really go does (M91, run 520): a bird flies (`updateFlight`), and
+   * the grey dog comes along (`updateEscort`), because his line is a walk. The
+   * deer holds still, the fox pretends to rest, the heron does not care, the cat
+   * did not get up and the hares do not scatter. Until then most of them
+   * slid away on stiff legs.
    */
   private updateCreature(dt: number, travelled: number): void {
     // A bird's post stays where the bird was met, long after the bird.
-    if (this.perch && this.perch.position.distanceTo(this.subject.position) > HARES_GONE_M) {
+    if (this.perch && this.perch.position.distanceTo(this.subject.position) > STAYS_M) {
       this.perch.visible = false;
       this.perch = null;
     }
@@ -2976,60 +2973,56 @@ export class RoadStage implements Stage {
     creature.leaving = this.creatureDrift.departing;
     creature.update(dt);
     if (!this.creatureDrift.departing) return;
-    // The hares "do not scatter": the circle stays sat where it was and the
-    // bard walks away from it. The cat did not get up, and his wall cannot. Hidden once well behind, past reading size.
-    if (this.creatureDrift.figure === 'hares' || this.creatureDrift.figure === 'cat') {
-      const p = creature.group.position;
-      const dx = p.x - this.subject.position.x;
-      const dz = p.z - this.subject.position.z;
-      if (dx * dx + dz * dz > HARES_GONE_M * HARES_GONE_M) {
-        creature.group.visible = false;
-        this.creatureDrift = null;
-      }
-      return;
-    }
     if (creature instanceof Dog) {
       this.updateEscort(creature, dt, travelled);
       return;
     }
-    const DEPART_SPEED = 0.8;
-    // A bird leaves the way a bird leaves: one push and it is gone, well
-    // before a walking pace would carry it clear of the frame. Every
-    // ground animal drifts at the same walking-away speed; the owl was the
-    // first departure that is a flight and not a walk, and the nightingale
-    // shares it rather than getting its own — both exits are a flight, the
-    // difference between the two birds is in the meeting, not the leaving.
-    const BIRD_DEPART_SPEED = 3.2;
-    // The kingfisher gets its own, faster still — its line is the leaving
-    // ("goes downstream like a thrown stone"), not a considered pose held
-    // and then abandoned, so the exit itself has to read as the fastest
-    // thing in the family, not just another flight at the owl/nightingale's
-    // pace.
-    const KINGFISHER_DEPART_SPEED = 6.4;
-    const GONE_M = 11;
-    if (this.creatureDrift.figure === 'kingfisher') {
-      this.creatureDrift.radius += KINGFISHER_DEPART_SPEED * dt;
-    } else if (
-      this.creatureDrift.figure === 'owl' ||
-      this.creatureDrift.figure === 'nightingale' ||
-      this.creatureDrift.figure === 'heron'
-    ) {
-      this.creatureDrift.radius += BIRD_DEPART_SPEED * dt;
-    } else {
-      this.creatureDrift.radius += DEPART_SPEED * dt;
+    if (creature instanceof Bird) {
+      this.updateFlight(creature, dt);
+      return;
     }
-    const { angle, radius } = this.creatureDrift;
-    const x = this.subject.position.x + Math.sin(angle) * radius;
-    const z = this.subject.position.z + Math.cos(angle) * radius;
-    creature.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
-    // Leaving, it faces out along its own bearing, exactly as a departing
-    // listener does. A bird met side-on is turned back, to fly bill-first
-    // rather than sideways.
-    creature.setHeading(angle - (creature.sideOn ?? 0));
-    if (radius > GONE_M) {
+    // Everybody else stays where they are, and it is the bard who leaves.
+    if (creature.group.position.distanceTo(this.subject.position) > STAYS_M) {
       creature.group.visible = false;
       this.creatureDrift = null;
     }
+  }
+
+  /** A bird, up off its post and away over the road ahead (core/birdFlight.ts). */
+  private updateFlight(bird: Bird, dt: number): void {
+    const drift = this.creatureDrift;
+    if (!drift || dt <= 0) return;
+    const at = bird.group.position;
+    drift.flight ??= { ...this.placeOnRoad(at.x, at.z), sec: 0 };
+    const { flight } = drift;
+    flight.sec += dt;
+    if (flight.sec > FLOWN_SEC) {
+      bird.group.visible = false;
+      this.creatureDrift = null;
+      return;
+    }
+    const { on, right, up } = flightAt(bird.kind, flight.right, flight.sec);
+    const side = sampleRoad(this.road, flight.s + on, this.escortSample);
+    const x = side.x - Math.cos(side.heading) * right;
+    const z = side.s + Math.sin(side.heading) * right;
+    // It comes round as it goes: it had its side to the bard.
+    const nose = bird.group.rotation.y + bird.sideOn;
+    const to = Math.atan2(x - at.x, z - at.z) - nose;
+    bird.setHeading(nose + Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 9) - bird.sideOn);
+    at.set(x, roadSurfaceHeight(this.road, x, z) + up, z);
+  }
+
+  /** A place on the ground told as metres along the road, and to the right of it. */
+  private placeOnRoad(x: number, z: number): { s: number; right: number } {
+    const side = this.escortSample;
+    let s = z;
+    let right = 0;
+    for (let i = 0; i < 4; i++) {
+      sampleRoad(this.road, s, side);
+      right = (side.x - x) * Math.cos(side.heading) + (z - s) * Math.sin(side.heading);
+      s = z - Math.sin(side.heading) * right;
+    }
+    return { s, right };
   }
 
   /** The grey dog, going along with him to the end of his street (core/escort.ts). */
@@ -3039,14 +3032,7 @@ export class RoadStage implements Stage {
     const at = dog.group.position;
     const side = this.escortSample;
     if (!drift.escort) {
-      // Where he stands, told as a place along the road and across it.
-      let s = at.z;
-      let right = 0;
-      for (let i = 0; i < 4; i++) {
-        sampleRoad(this.road, s, side);
-        right = (side.x - at.x) * Math.cos(side.heading) + (at.z - s) * Math.sin(side.heading);
-        s = at.z - Math.sin(side.heading) * right;
-      }
+      const { s, right } = this.placeOnRoad(at.x, at.z);
       drift.escort = beginEscort(right, s - this.journey.s);
     }
     const escort = drift.escort;
@@ -3067,7 +3053,7 @@ export class RoadStage implements Stage {
       if (escort.forward > 2) turn(toBard, 5);
       const look = Math.atan2(Math.sin(toBard - nose), Math.cos(toBard - nose));
       dog.look = Math.max(-1.3, Math.min(1.3, look));
-      if (escort.forward < -HARES_GONE_M) {
+      if (escort.forward < -STAYS_M) {
         dog.group.visible = false;
         this.creatureDrift = null;
       }

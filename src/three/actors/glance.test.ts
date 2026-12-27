@@ -19,19 +19,22 @@ function headTurn(group: Object3D): number {
 describe('a long animal met on the road (run 494)', () => {
   // The dog looks a little past the bard, so that his long muzzle shows (run 518).
   for (const [Animal, off] of [[Deer, 0.05], [Dog, 0.55]] as const) {
-    it(`${Animal.name} stands side-on with its face to the bard, and looks ahead as it goes`, () => {
+    it(`${Animal.name} stands side-on with its face to the bard`, () => {
       const animal = new Animal(createPainterlyGlobals(), 5);
       for (let i = 0; i < 60; i++) animal.update(1 / 30);
       expect(Math.abs(headTurn(animal.group))).toBeLessThan(off);
-      expect(animal.sideOn).toBeGreaterThan(0.6);
-      // The stage turns it back by `sideOn` when it leaves: head and body then agree.
-      animal.leaving = true;
-      animal.setHeading(-animal.sideOn);
-      for (let i = 0; i < 90; i++) animal.update(1 / 30);
-      expect(Math.abs(headTurn(animal.group))).toBeLessThan(0.05);
       animal.dispose();
     });
   }
+
+  it('looks where he is going as he sets off: head and body agree', () => {
+    const dog = new Dog(createPainterlyGlobals(), 5);
+    dog.leaving = true;
+    dog.setHeading(-dog.sideOn);
+    for (let i = 0; i < 90; i++) dog.update(1 / 30);
+    expect(Math.abs(headTurn(dog.group))).toBeLessThan(0.05);
+    dog.dispose();
+  });
 
   it('stands a dog, not a sheep: legs of his back\'s colour, and his tail above it (run 518)', () => {
     const dog = new Dog(createPainterlyGlobals(), 5);

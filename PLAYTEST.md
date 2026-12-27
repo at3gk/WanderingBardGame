@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **Off it goes** (run 520, 1 minute, when he meets an owl, a small brown bird or a kingfisher). As the bard walks on it
+  takes off up the road. Does a child watch it go? Does it make them miss the first note?
 - [ ] **The dog comes too** (run 519, 1 minute, when a village has him). A grey dog trots beside the bard for a while, then sits
   down. Does a child notice his tail goes with their notes? Do they look at him so much that they miss notes?
 - [ ] **What animal is that?** (run 518, 1 minute). When an animal stands by the road, cover the words and ask a child what
