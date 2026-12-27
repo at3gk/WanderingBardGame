@@ -94,7 +94,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
 - Without sound the tune runs on the game clock (`tuneAnchorSec` is NaN), and
-  goes back by itself (`audio/soundWatch.ts`). Never trust `ctx.state` alone.
+  goes back by itself (`audio/soundWatch.ts`). `ctx.state` alone can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - A new full-screen thing must be closable from `RoadStage.back()`.
@@ -130,7 +130,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
-- A new random draw moves shared days.
+- A new random draw moves shared days (use a `subSeed` of its own).
 - A busk ends in `finishBusk`: about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
@@ -175,7 +175,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
-  Keep both.
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, it drops the story, the rest line, type size, then a gift's name, and a picture
   last (`Hud.layoutPage`). A row there is `flex`: never reset its `display` to ''.
@@ -221,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 516** (2026-12-27, area: reasons to return). **A coin for the tune** (M86). `tools/phone-mix.mjs` measures the coin too.
+**Run 516** (2026-12-27, area: reasons to return). **A coin for the tune** (M86).
