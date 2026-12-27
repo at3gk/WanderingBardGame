@@ -8,6 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
+| M83 | mobile features | **The app that stopped answering.** Run 510: in both Android jobs of one push, Android killed the app as Home was pressed ("user request after error"); the same game passed both on the next push. Cause unknown. The check now prints Android's reason and the main thread (`deathNotes`): look for it in every Android log, and rule out the game before blaming the emulator. |
 | M82 | art and sound | **By moonlight, with no moon.** Walking on from the fire is called "by moonlight" and its sky has none. The fire's ringed moon is drawn already: see whether a plain one can hang over a night road, clear of the staff and the marks, before the dawn. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 

@@ -11,7 +11,7 @@ Run counter: **510**. Next review: run **512**.
 
 ## Next
 
-M82 (art and sound).
+M83 if an Android log has caught it, else M82.
 
 ## Needs human playtest
 
@@ -220,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 510** (2026-12-27, area: mobile features). **Choosing the picture** (M81): four on one page, one restart. An iOS check "cancelled" at 15 min with no steps got no Mac.
+**Run 510** (2026-12-27, area: mobile features). **Choosing the picture** (M81): four on one page, one restart. Android froze in 2 jobs of 4: M83.
