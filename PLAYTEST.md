@@ -54,6 +54,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   fire press the postcard: does your phone offer the places you would send it?
 - [ ] **Words in the sun** (runs 450, 502, 1 minute). Outdoors, or by a bright window: can you read
   the words in the sky and the number of coins? In a dark room, is their paper too bright?
+- [ ] **A cloak** (run 505, 1 minute). After your first fire, tap the coins, top right. Is it clear what they buy? Hand it
+  to a child: do they choose one, and mind when one costs too much?
 - [ ] **Less motion** (run 451, 1 minute). Only if swinging cameras bother someone at home:
   turn on "Remove animations" in the phone's accessibility settings. The view now jumps at a
   stop instead of turning. Better, or just abrupt?

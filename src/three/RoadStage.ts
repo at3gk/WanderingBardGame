@@ -159,6 +159,7 @@ import {
   canEnter,
   chooseInstrument,
   chooseSong,
+  wearCloak,
   createJourney,
   earn,
   enterPhase,
@@ -241,7 +242,8 @@ import { campfirePage, fireOffer, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
 import { postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
-import { newlyFound, roadSign } from '../core/roadSign';
+import { cloakById } from '../core/cloaks';
+import { CLOAK_FIRE, newlyFound, roadSign } from '../core/roadSign';
 import { giftShown } from '../core/gifts';
 import { Attention } from '../core/attention';
 import { askedByName, encounter, passedBy, readingOf, supportFor } from '../core/scaffold';
@@ -811,6 +813,7 @@ export class RoadStage implements Stage {
     this.scene.add(this.actors);
 
     this.bard.setInstrument(this.instrument());
+    this.bard.setCloak(cloakById(this.journey.cloakId));
     this.bard.setPose('walking', 0);
     bootMark('bard');
 
@@ -850,6 +853,7 @@ export class RoadStage implements Stage {
     this.hud.setInstrument(this.instrument().name);
     this.hud.onMenu((open) => this.holdForMenu(open));
     this.hud.onInstrumentChosen((id) => this.takeOut(id));
+    this.hud.onCloakChosen((id) => this.wear(id));
     this.hud.onSongChosen((id) => this.pinSong(id));
     this.hud.onPostcard(() => this.pressPostcard());
     this.hud.onWalkOn(() => this.walkOn());
@@ -1489,7 +1493,8 @@ export class RoadStage implements Stage {
     this.syncSubject();
     // An instrument found at this fire is held out on the road from it, tonight as
     // tomorrow; the first note waits while that is looked at.
-    const found = newlyFound(this.journey) !== null;
+    // So is the first cloak, on its own road.
+    const found = newlyFound(this.journey) !== null || this.journey.campfires === CLOAK_FIRE;
     if (found) this.tuneOpened = false;
     this.setPhase('walking');
     // The new road starts elsewhere in world space: cut to it rather than
@@ -1513,6 +1518,7 @@ export class RoadStage implements Stage {
       () => {
         this.hud.putSignAway();
         if (sign.offer) this.takeOut(sign.offer);
+        else if (sign.cloak) this.hud.openCloaks();
       },
     );
   }
@@ -3129,6 +3135,20 @@ export class RoadStage implements Stage {
         .map((id) => ({ id, name: instrumentById(id).name })),
       this.journey.instrumentId,
     );
+    this.hud.setCloaks(this.journey.cloakId, this.journey.cloaks);
+  }
+
+  /** Put a cloak on, bought if need be. It is seen at once: the page has closed. */
+  private wear(id: string): void {
+    const before = this.journey;
+    this.journey = wearCloak(before, id);
+    if (this.journey.cloakId === before.cloakId) return;
+    this.bard.setCloak(cloakById(id));
+    this.hud.setCoins(this.journey.coins);
+    this.refreshCase();
+    saveJourney(this.journey, true);
+    this.startAudio();
+    TRY_OUT.forEach((semitone, i) => this.playPitch(semitone, i * TRY_OUT_GAP_SEC));
   }
 
   /**

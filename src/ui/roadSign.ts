@@ -3,7 +3,8 @@ import type { RoadSign } from '../core/roadSign';
 import { bindRowActivation, fireRow, INK } from './Hud';
 import { PAGE_INK, paperSlip } from './paper';
 import type { HudChrome } from './hudLayout';
-import { instrumentMark } from './pageMarks';
+import { CLOAKS } from '../core/cloaks';
+import { cloakMark, instrumentMark } from './pageMarks';
 import { tuneScrap } from './tuneMarks';
 
 /** Something on the sign that is pressed: whose journey this is, or what was found last night. */
@@ -87,10 +88,10 @@ export class RoadSignBoard {
       bindRowActivation(node, true, open);
       return node;
     };
-    if (sign.offer && take) {
+    if ((sign.offer || sign.cloak) && take) {
       // In the place of the line, as it is the one new thing today.
-      const node = press({ label: sign.line, open: take }, instrumentMark(sign.offer, '2em'));
-      node.dataset.offer = sign.offer;
+      const node = press({ label: sign.line, open: take }, sign.offer ? instrumentMark(sign.offer, '2em') : cloakMark(CLOAKS[1]!, '2em'));
+      node.dataset.offer = sign.offer ?? 'cloak';
       // The longest name with the largest words still fits the narrowest phone.
       Object.assign(node.style, { margin: '6px 0 8px', padding: '0 16px 0 11px', gap: '8px', fontSize: `min(${type(17)}, 6.8vw)` });
     } else {

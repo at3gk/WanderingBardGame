@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **504**. Next review: run **512**.
+Run counter: **505**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2067 tests; 1.03 MB of JS.
+- Live on the web. 2074 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M74 or M77. M12: a phone.
+M80 or M77. M12: a phone.
 
 ## Needs human playtest
 
@@ -60,7 +60,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The walk and busk aim low (`WITH_STAFF_AIM_M`), so his hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
-  Then `INSTRUMENT=<id> busk-faces.mjs` for each.
+  Then `INSTRUMENT=<id> busk-faces.mjs`.
 - A note's length is drawn by `core/noteShape.ts` (run 501). Open heads keep a cream middle.
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
@@ -68,7 +68,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
-- Every touch on the road raises one ring (`ui/touchRing.ts`). Run `touch-ring.mjs`.
+- Each touch on the road raises one ring. Run `touch-ring.mjs`.
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -79,9 +79,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the first note crosses the whole paper. Run `staff-return.mjs`.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
-- Loudness is measured (run 439): `mix.ts` and `adaptive.ts`
-  compare like with like, `audio/output.ts` sets what is heard, each voice has a
-  `level`. After a change to a sound run `phone-mix.mjs` (25 s).
+- Loudness is measured (run 439): `mix.ts` and `adaptive.ts` compare like with like, each voice
+  has a `level`. After a change to a sound run `phone-mix.mjs` (25 s).
 
 **Learning** (run 445)
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
@@ -131,7 +130,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). Then run `busk-faces.mjs` (40 s).
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Run `busk-ahead.mjs`.
-- Who was met lately is `journey.met` (run 497): the shared roll, unless just met. Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
+- Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
 - A new random draw moves the shared days.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is marked visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
@@ -146,7 +145,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
   A tap puts it away *and* plays the note. None at the fire.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
-  (`newlyFound`, run 499), at night too. Never put in his hands unasked.
+  (`newlyFound`, run 499), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
   Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
@@ -164,6 +163,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   A new tune needs a picture (`ui/tuneMarks.ts`). Run `songbook.mjs`.
 - The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
 - `practiceLayout` places the practice buttons. Run `practice.mjs`.
+
+- The purse keeps from day to day and opens the cloaks (run 505, `core/cloaks.ts`, `Bard.setCloak`: colours only).
+  Not for a new player: it opens once the case does. Run `cloaks.mjs` (40 s).
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
@@ -186,8 +188,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (60 s, `SHOTS`), look.
-- A leg is 570-720 m (run 429). `src/core/legPace.test.ts` turns that, its
-  stops and `WALK_SPEED` into minutes.
+- A leg is 570-720 m; `legPace.test.ts` makes that minutes.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
@@ -221,5 +222,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 504** (2026-12-27, area: first minutes). **A meeting you can play for** (M78): each tap plays on,
-the note is seen going over, and they join in: pans, whistle, a nod, ears.
+**Run 505** (2026-12-27, area: reasons to return). **What the purse is for** (M74): savings that keep, and
+five cloaks to buy with them.

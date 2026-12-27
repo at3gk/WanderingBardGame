@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 504** (2026-12-27, area: first minutes). **A meeting you can play for** (M78): each tap plays on,
+the note is seen going over, and they join in: pans, whistle, a nod, ears.
+
 **Run 503** (2026-12-27, area: learning). **Bars on the staff** (M76): a thin line before each
 bar's first note, gone before the line to tap at.
 

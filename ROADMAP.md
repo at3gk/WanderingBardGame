@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M74 | reasons to return | **What is the purse for?** Coins buy nothing, and since run 497 find nothing. Give them one plain, kind use, or show them only at the fire. |
+| M80 | performance | **Back under five seconds.** `first-tap.mjs` (`QUICK=1`) sits on its 5 s budget: run 505 read 4.8 to 5.3 s, and the game before it did too. The 2 s of download can't move much; find what the 3 s after it is spent on, and put off what the first note doesn't need. |
 | M77 | art | **The fire's page on paper.** Since run 502 it is the last place where words stand on a black smudge, worst when the fire comes by day. Its pictures and faded inks are drawn for the dark, so they need an edge for paper (`INK_EDGE`). |
 | M79 | mobile features | **The songbook's last page.** "Which tune shall we walk to?" stands over Save, Bring back, Picture quality and Privacy, which have no pictures. Its own heading, and a mark each. |
 | M75 | reasons to return | **Night skies nobody sees.** The ringed moon and the green light are drawn and tested, and came up 0 times in 1500 days: their hours (0.85 and 0.88 on) fall after the last meeting stop. Give them an hour that is walked, or show them at the fire, or cut them. |

@@ -708,6 +708,15 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 505) — **what the purse is for** (M74). Coins bought nothing and went back to nought each morning, so the one
+  number on the road asked a question with no answer. Now the purse keeps, and buys a cloak and hat of another colour: five
+  of them, 120 to 440 coins, about one every day or two up to the festival. It is the largest thing on the screen that is his,
+  so a choice is seen every minute after. The road from the third fire, the first with no instrument to hold out, offers it
+  once; after that the purse opens the page, and so does the case. An older save gets back all it ever earned. Colours
+  only: no cloak plays better, none is there for a day only, none costs money, and nothing says how many are left.
+  Rejected: showing coins at the fire alone (a counter still for nothing); supper bought at the fire (a poor walk would
+  mean a poor supper, which is a mark); a green cloak (he must be found in a green country). CUT: the morning's empty purse.
+
 - 2026-12-27 (run 503) — **bars on the staff.** Notes had their lengths but nothing said how they add up. A thin line now
   comes in front of each bar's first note, a pickup gets its line after it, and a tune's very first bar has none, as
   printed. The danger was a second line to tap at: these are as thin as a staff line, and fade out before they reach the

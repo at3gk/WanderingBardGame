@@ -44,6 +44,7 @@
  * happened"; compare the fields they care about.
  */
 
+import { CLOAKS, costOf, FIRST_CLOAK } from './cloaks';
 import { bookmarkKey } from './profiles';
 
 export type Phase = 'waking' | 'walking' | 'busking' | 'encounter' | 'resting';
@@ -68,7 +69,7 @@ export interface JourneyState {
   /** Time of day, derived from `s`. See `dayFractionAt`. */
   dayFraction: number;
 
-  /** Today's takings. Reset at dawn; the lifetime figure is `totalCoins`. */
+  /** What is in the purse. Kept from day to day (run 505), and spent on cloaks; all ever earned is `totalCoins`. */
   coins: number;
   /** Today's audience delight. Reset at dawn. */
   delight: number;
@@ -76,6 +77,9 @@ export interface JourneyState {
   instrumentId: string;
   /** Every instrument the player may choose. Always contains `instrumentId`. */
   unlockedInstruments: string[];
+  /** The cloak he is wearing, and those bought (`core/cloaks.ts`). The first is never listed. */
+  cloakId: string;
+  cloaks: string[];
   /**
    * The song pinned for the walk, or null to wander the songbook's rotation.
    *
@@ -272,6 +276,8 @@ export function createJourney(dayKey: string, roadLengthM: number): JourneyState
     delight: 0,
     instrumentId: DEFAULT_INSTRUMENT_ID,
     unlockedInstruments: [DEFAULT_INSTRUMENT_ID],
+    cloakId: FIRST_CLOAK.id,
+    cloaks: [],
     songChoice: null,
     visited: [],
     tunes: [],
@@ -439,6 +445,8 @@ export function startNextLeg(state: object): JourneyState {
     delight: previous.delight,
     instrumentId: previous.instrumentId,
     unlockedInstruments: previous.unlockedInstruments.slice(),
+    cloakId: previous.cloakId,
+    cloaks: previous.cloaks.slice(),
     songChoice: previous.songChoice,
     visited: [],
     tunes: [],
@@ -528,12 +536,11 @@ export function noteTune(state: object, songId: string): JourneyState {
 /**
  * Take payment for a performance or a gift.
  *
- * Adds to today's purse and to the lifetime total in the same step, because
+ * Adds to the purse and to the lifetime total in the same step, because
  * those two must never disagree — see the file header on eager banking.
  * Negative and non-finite amounts are ignored rather than clamped into
- * something: there is no way to lose coins in this game, so a negative
- * payout is a caller's arithmetic bug, and if spending is ever added it
- * should arrive as its own function that says so.
+ * something: coins only ever leave by `wearCloak`, so a negative payout is a
+ * caller's arithmetic bug.
  */
 export function earn(state: object, coins: number, delight = 0): JourneyState {
   const next = normalize(state);
@@ -567,6 +574,22 @@ export function chooseInstrument(state: object, instrumentId: string): JourneySt
 }
 
 /**
+ * Put a cloak on, paying for it the first time. Without the coins, or with an
+ * id nobody sells, nothing changes.
+ */
+export function wearCloak(state: object, cloakId: string): JourneyState {
+  const next = normalize(state);
+  const cloak = CLOAKS.find(({ id }) => id === cloakId);
+  if (!cloak) return next;
+  const cost = costOf(cloak, next.cloaks);
+  if (cost > next.coins) return next;
+  next.coins -= cost;
+  if (cost > 0) next.cloaks = next.cloaks.concat(cloak.id);
+  next.cloakId = cloak.id;
+  return next;
+}
+
+/**
  * Pin one song for the walk, or hand the rotation back with `null`.
  *
  * Unlike `chooseInstrument` there is no unlock list to check against — every
@@ -589,8 +612,8 @@ export function chooseSong(state: object, songId: string | null): JourneyState {
  *
  * Kept and reset by the same rule everywhere: anything that describes *this
  * road* is reset, anything that describes *this bard* is kept. So the walk,
- * the day's purse, the itinerary and the journal go; the lifetime totals, the
- * instrument in hand and the case of unlocked instruments stay.
+ * the itinerary and the journal go; the purse, the lifetime totals, the
+ * instrument in hand, the case and the cloaks stay.
  *
  * Unconditional — it does not check whether the day has actually changed.
  * The comparison belongs to the caller that knows which day it is asking
@@ -604,10 +627,12 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
     phase: 'waking',
     s: 0,
     dayFraction: DAWN_FRACTION,
-    coins: 0,
+    coins: previous.coins,
     delight: 0,
     instrumentId: previous.instrumentId,
     unlockedInstruments: previous.unlockedInstruments.slice(),
+    cloakId: previous.cloakId,
+    cloaks: previous.cloaks.slice(),
     // The song being learnt describes the bard, not the road: repetition
     // across days is the whole mechanism, so a new dawn keeps the choice.
     songChoice: previous.songChoice,
@@ -660,6 +685,9 @@ interface Stored {
   delight: number;
   instrument: string;
   unlocked: string[];
+  /** Absent in saves from before run 505, whose purse was emptied each morning. */
+  cloak?: string;
+  cloaks?: string[];
   /** Pinned song id, or null while wandering. Absent in pre-v0.8 saves, which reads as null. */
   song?: string | null;
   /** Which leg of the day this walk is. Absent in pre-v1.0 saves, which reads as 0 — the shared road. */
@@ -720,6 +748,8 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
       delight: round(j.delight, 2),
       instrument: j.instrumentId,
       unlocked: j.unlockedInstruments,
+      cloak: j.cloakId,
+      cloaks: j.cloaks,
       song: j.songChoice,
       leg: j.legIndex,
       ...(j.rehearsed ? { rh: 1 as const } : {}),
@@ -835,10 +865,13 @@ export function loadJourney(dayKey: string, nowMs?: number): JourneyState | null
       phase: parsed.phase,
       s: parsed.s,
       dayFraction: parsed.f,
-      coins: parsed.coins,
+      // A purse from before coins bought anything gets back all it ever held.
+      coins: Array.isArray(parsed.cloaks) ? parsed.coins : Math.max(finiteOr(parsed.coins, 0), finiteOr(parsed.earned, 0)),
       delight: parsed.delight,
       instrumentId: parsed.instrument,
       unlockedInstruments: parsed.unlocked,
+      cloakId: parsed.cloak,
+      cloaks: parsed.cloaks,
       songChoice: parsed.song,
       legIndex: parsed.leg,
       rehearsed: parsed.rh === 1,
@@ -903,6 +936,7 @@ function normalize(input: unknown): JourneyState {
   }
 
   const s = Math.max(0, finiteOr(raw.s, 0));
+  const cloaks = stringList(raw.cloaks, MAX_UNLOCKED);
 
   return {
     dayKey: typeof raw.dayKey === 'string' ? raw.dayKey : '',
@@ -916,6 +950,8 @@ function normalize(input: unknown): JourneyState {
     delight: Math.max(0, finiteOr(raw.delight, 0)),
     instrumentId,
     unlockedInstruments: unlocked,
+    cloakId: typeof raw.cloakId === 'string' && cloaks.includes(raw.cloakId) ? raw.cloakId : FIRST_CLOAK.id,
+    cloaks,
     songChoice:
       typeof raw.songChoice === 'string' && raw.songChoice !== '' ? raw.songChoice : null,
     visited: stringList(raw.visited, MAX_VISITED),

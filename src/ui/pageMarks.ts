@@ -5,6 +5,7 @@
  * who does not read words yet.
  */
 
+import type { Cloak } from '../core/cloaks';
 import type { Country } from '../core/roadSign';
 import { INK_EDGE, inked, type Stroke } from './giftMark';
 
@@ -102,6 +103,25 @@ export function landMarks(country: readonly Country[], height: string): HTMLElem
 /** Edged for the night at the fire, or `onPaper` for the case's pale page. */
 export function instrumentMark(id: string, size: string, onPaper = false): SVGSVGElement {
   return inked(INSTRUMENT_PICTURES[id] ?? LUTE, size, size, undefined, onPaper ? INK_EDGE : undefined);
+}
+
+const hex = (colour: number) => `#${colour.toString(16).padStart(6, '0')}`;
+
+/** A cloak under its hat, in their own colours. */
+export function cloakMark({ cloth, hat }: Cloak, size: string, onPaper = false): SVGSVGElement {
+  return inked(
+    [
+      ['M18 17 C14 24 10 34 8 43 C18 46 30 46 40 43 C38 34 34 24 30 17 Z', hex(cloth)],
+      ['M20 24 C18 31 17 37 17 43 M28 24 C30 31 31 37 31 43', NONE, 'rgba(40, 24, 30, 0.4)', 1.6],
+      ['M16 13 C17 4 22 2 26 3 C31 4 32 8 33 13 Z', hex(hat)],
+      ['M5 14 C15 10 34 10 44 13 C40 20 12 21 5 14 Z', hex(hat)],
+      ['M17 12 C22 14 28 14 32.5 12', NONE, '#e0b463', 2.6],
+    ],
+    size,
+    size,
+    undefined,
+    onPaper ? INK_EDGE : undefined,
+  );
 }
 
 export function postcardMark(size: string): SVGSVGElement {
