@@ -109,6 +109,7 @@ import {
   FAREWELL_SEC,
   farFigureScale,
   hailing,
+  homewardSpeed,
   stepAside,
   WAITING_SEEN_M,
   DOG_ESCORT_DISTANCE_M,
@@ -628,8 +629,8 @@ export class RoadStage implements Stage {
   private crowdShown = 0;
   /** Whoever is stood at the busk ahead, seen from down the road (run 468). */
   private waiting: { person: Traveller; stopId: string; tall: boolean } | null = null;
-  /** A busk's crowd after the busk: they stay, and wave him off. */
-  private readonly farewell: Traveller[] = [];
+  /** A busk's crowd after the busk: they wave, and go home. */
+  private readonly farewell: Array<{ person: Traveller; gone: number; turned: number }> = [];
   private farewellSec = 0;
   /** How warmly the last busk was thanked. Nobody waves at a tune that never sounded. */
   private thanks = 0;
@@ -2561,9 +2562,9 @@ export class RoadStage implements Stage {
     this.waiting.person.update(dt);
   }
 
-  /** Leave these people stood where they are, waving. An empty list sends everybody home. */
+  /** Leave these people on the road, waving. An empty list takes everybody off it. */
   private waveOff(crowd: readonly Traveller[]): void {
-    for (const person of this.farewell) {
+    for (const { person } of this.farewell) {
       person.group.visible = false;
       person.setCheer(0);
     }
@@ -2571,33 +2572,52 @@ export class RoadStage implements Stage {
     for (const person of crowd) {
       person.group.visible = true;
       person.setCheer(this.thanks);
-      this.farewell.push(person);
+      this.farewell.push({ person, gone: 0, turned: 0 });
     }
     this.farewellSec = FAREWELL_SEC;
   }
 
-  /** They turn to watch him go by, and are gone once they are behind the camera. */
+  /**
+   * They set off home, out from the road, as he sets off along it. The elder sits
+   * where she is and watches him go by. Gone once they are behind the camera.
+   */
   private updateFarewell(dt: number): void {
     if (this.farewell.length === 0) return;
     this.farewellSec -= dt;
     const { position, heading } = this.subject;
     const sin = Math.sin(heading);
     const cos = Math.cos(heading);
+    const since = FAREWELL_SEC - this.farewellSec;
     let near = false;
-    for (const person of this.farewell) {
+    for (const leaver of this.farewell) {
+      const { person } = leaver;
       const at = person.group.position;
       const dx = at.x - position.x;
       const dz = at.z - position.z;
       const forward = dx * sin + dz * cos;
       const right = -dx * cos + dz * sin;
       if (forward > -FAREWELL_GONE_M) near = true;
-      const moved = stepAside(right, dt) - right;
+      let moved = stepAside(right, dt) - right;
+      let turned = 0;
+      if (person.kind !== 'elder') {
+        const side = right < 0 ? -1 : 1;
+        const speed = homewardSpeed(since, leaver.gone);
+        leaver.gone += speed * dt;
+        moved = side * Math.max(Math.abs(moved), speed * dt);
+        // Turned the way they go, by the shorter way round from facing him.
+        const toHim = Math.atan2(-dx, -dz);
+        const home = Math.atan2(-cos * side, sin * side);
+        const turn = Math.atan2(Math.sin(home - toHim), Math.cos(home - toHim));
+        leaver.turned += ((speed > 0 ? 1 : 0) - leaver.turned) * Math.min(1, dt * 6);
+        turned = turn * leaver.turned;
+      }
       if (moved !== 0) {
         at.x -= cos * moved;
         at.z += sin * moved;
-        at.y = roadSurfaceHeight(this.road, at.x, at.z);
+        const steps = Math.abs(Math.sin(leaver.gone * 4.2)) * 0.06;
+        at.y = roadSurfaceHeight(this.road, at.x, at.z) + steps;
       }
-      person.setHeading(Math.atan2(-dx, -dz));
+      person.setHeading(Math.atan2(-dx, -dz) + turned);
       if (this.farewellSec <= 0) person.setCheer(0, true);
       person.update(dt);
     }

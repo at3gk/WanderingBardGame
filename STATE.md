@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **513**. Next review: run **522**.
+Run counter: **514**. Next review: run **522**.
 
 ## Where things stand
 
-- Live on the web. 2118 tests; 1.03 MB of JS.
+- Live on the web. 2119 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M84, then M85.
+M85. Then play a first week and fill the list.
 
 ## Needs human playtest
 
@@ -39,8 +39,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first half second is drawn plain (`render/lateStart.ts`), stills never. Surface grain is made after it
   (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Water needs `aFilm`.
-- What moves must live under `actors`, or its shadow lags.
+- Water needs `aFilm`. What moves must live under `actors`, or its shadow lags.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky key's yellow comes out yellower: past hue 35 it is lemon (run 512).
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
@@ -81,7 +80,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts` compare like with like, each voice
-  has a `level`. After a change to a sound run `phone-mix.mjs`.
+  has a `level`. Then run `phone-mix.mjs`.
 
 **Learning**
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
@@ -103,8 +102,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Words**
 - All words lie on `ui/paper.ts` (runs 502, 507), tinted by the sky; only buttons are dark. Pictures there
-  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. After a change to them, the marks or the sky run `word-contrast.mjs` (`SIGN=1`).
-- The journal has one waiting slot (`sayAfter`). Two sent together replace each other.
+  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. Changed: `word-contrast.mjs` (`SIGN=1`).
+- The journal has one waiting slot (`sayAfter`).
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
 - A meeting is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
@@ -128,7 +127,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
 - A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). Run `busk-faces.mjs`.
-- The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Run `busk-ahead.mjs`.
+- The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
 - A new random draw moves shared days.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
@@ -185,10 +184,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the evening must hold past 0. Run `moonlit-road.mjs`.
 
 **The road**
-- A leg's first picture shows whole trees (`openingTreeFit`). After changing trees or the walk's camera run `opening-frame.mjs`.
+- A leg's first picture shows whole trees (`openingTreeFit`). After trees or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
-- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (`SHOTS`), look.
+- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh. Run `village.mjs` (`SHOTS`), look.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
@@ -216,10 +215,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Play: `week.mjs`. Melodies: public domain only.
+- Play: `week.mjs`. Melodies: public domain.
 - A PR must be up to date with main. Confirm merge and deploy.
 
 ## Recent runs
 
-**Run 513** (2026-12-27, area: core feel). **The tune goes at your pace**: tapping half a second
-late sounded the next note.
+**Run 514** (2026-12-27, area: art and sound). **Nobody cut in half** (M84). The camera closes in as he
+leaves a busk; listeners hung in the edge of the picture for up to 2.3 s. Now 0.6 s at most.

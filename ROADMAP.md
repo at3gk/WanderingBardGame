@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M84 | art and sound | **Nobody cut in half.** As he walks away from a busk the nearest listeners stand half out of the frame for a second or two (days 1 and 5, 360x740). They could step back, turn to go or fade before the edge takes them. Look with `busk-faces.mjs` and the `busk-after` picture of `week.mjs`. |
 | M85 | mobile features | **"Remove animations", with the game open.** On Android the setting only reaches the camera at the next opening (run 512, both builds). Let the shell read it as the game comes back to the screen and tell the page, as it does the text size; then `core/calm.ts` believes either. The Android check already prints "with the game open". |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 

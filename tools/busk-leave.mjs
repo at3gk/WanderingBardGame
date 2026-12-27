@@ -1,0 +1,109 @@
+// Is anybody left cut in half as he walks away from a busk? (M84, run 514.)
+//
+// Stands each day's busk crowd (two to four, by the day), sends him off, and steps the game by hand at 30 frames a second, so a slow
+// machine sees what a phone does. For each listener it measures how much of their
+// width the side of the frame leaves: "cut" is the time between 10% and 90%.
+// Fails when somebody is cut for longer than MAX_CUT seconds (0.8), when anybody walks through
+// the bard, or when somebody is gone from sight in one frame.
+//
+// Usage: npm run build && npx vite preview &  node tools/busk-leave.mjs
+// ONLY=360x740 for one screen, DAYS=2026-12-27 for one day's crowd. SHOTS=<dir> writes a picture every
+// EVERY (0.5) seconds.
+import { launch, BASE_URL } from './browser.mjs';
+
+const SCREENS = (process.env.ONLY ?? '360x740,390x844,820x1180,844x390,1600x900').split(',');
+const DAYS = (process.env.DAYS ?? '2026-12-27,2026-12-28,2026-12-29,2026-12-30').split(',');
+const MAX_CUT = Number(process.env.MAX_CUT ?? 0.8);
+const SECONDS = Number(process.env.FOR ?? 6);
+const EVERY = Number(process.env.EVERY ?? 0.5);
+const { SHOTS } = process.env;
+let failed = false;
+
+/** Everybody still on the road, as shares of the frame, after `n` steps of 1/30 s. */
+function step([n, draw]) {
+  const { app, stage: st } = window.bard;
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    app.frame(1 / 30, draw && k === n - 1);
+    st.camera.updateMatrixWorld(true);
+    out.push(window.__crowd.map((p) => {
+      if (!p.group.visible) return null;
+      p.group.updateMatrixWorld(true);
+      let [x0, x1, y0, y1, behind] = [9, -9, 9, -9, false];
+      const v = st.camera.position.clone();
+      p.group.traverse((o) => {
+        if (!o.isMesh || !o.visible || !o.castShadow) return;
+        o.geometry.boundingBox ?? o.geometry.computeBoundingBox();
+        const { min, max } = o.geometry.boundingBox;
+        for (let c = 0; c < 8; c++) {
+          v.set(c & 1 ? max.x : min.x, c & 2 ? max.y : min.y, c & 4 ? max.z : min.z).applyMatrix4(o.matrixWorld).project(st.camera);
+          if (v.z > 1) behind = true;
+          x0 = Math.min(x0, (v.x + 1) / 2);
+          x1 = Math.max(x1, (v.x + 1) / 2);
+          y0 = Math.min(y0, (1 - v.y) / 2);
+          y1 = Math.max(y1, (1 - v.y) / 2);
+        }
+      });
+      const b = st.subject.position;
+      const off = Math.hypot(p.group.position.x - b.x, p.group.position.z - b.z);
+      const seen = behind ? 0 : Math.max(0, Math.min(1, x1) - Math.max(0, x0)) / (x1 - x0);
+      return { kind: p.kind, x0, x1, y0, y1, seen, off };
+    }));
+  }
+  return out;
+}
+
+const browser = await launch();
+await Promise.all(SCREENS.map(async (screen) => {
+  const [width, height] = screen.split('x').map(Number);
+  for (const day of DAYS) {
+    const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => { failed = true; console.log('PAGEERROR', e.message); });
+    await page.clock.setFixedTime(new Date(`${day}T15:00:00Z`));
+    await page.goto(BASE_URL);
+    await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
+    await page.evaluate(() => {
+      const { app, stage: st } = window.bard;
+      app.stop();
+      st.hud.putSignAway();
+      // The day's own busk, and its own crowd, done with.
+      const stop = st.road.stops.find((o) => o.kind === 'busk');
+      st.currentStop = stop;
+      st.journey = { ...st.journey, visited: [...st.journey.visited, stop.id] };
+      st.pose({ s: stop.s - 3, phase: 'busking', dayFraction: 0.5 });
+      window.__crowd = st.listenerSlots.map((l) => l.person);
+      st.thanks = 1;
+      st.setPhase('walking');
+      // A full stride: nobody here plays, and a tune nobody plays stops him.
+      Object.defineProperty(st, 'pace', { get: () => 1, set: () => {} });
+    });
+    const frames = [];
+    const chunk = Math.round(EVERY * 30);
+    for (let t = 0; t < SECONDS * 30; t += chunk) {
+      frames.push(...(await page.evaluate(step, [chunk, !!SHOTS])));
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-${screen}-${day}-${String(((t + chunk) / 30).toFixed(1)).padStart(4, '0')}.png` });
+    }
+    const lines = [];
+    for (let i = 0; i < frames[0].length; i++) {
+      const mine = frames.map((f) => f[i]);
+      const first = mine.find(Boolean);
+      const cut = mine.filter((m) => m && m.seen > 0.1 && m.seen < 0.9).length / 30;
+      const nearest = Math.min(...mine.filter(Boolean).map((m) => m.off));
+      const last = mine.findLast(Boolean);
+      const popped = mine.some((m, k) => k > 0 && !m && mine[k - 1] && mine[k - 1].seen > 0.02);
+      const bad = [];
+      if (cut > MAX_CUT) bad.push('CUT');
+      if (nearest < 0.7) bad.push('WALKED THROUGH');
+      if (popped) bad.push('VANISHED');
+      if (bad.length) failed = true;
+      const widest = Math.max(...mine.filter((m) => m && m.seen > 0.1 && m.seen < 0.9).map((m) => m.x1 - m.x0), 0);
+      lines.push(`${first.kind} cut ${cut.toFixed(1)} s, ${Math.round(widest * 100)}% wide, near ${nearest.toFixed(1)} m${last.seen > 0.02 ? ', still there at the end' : ''}${bad.length ? ` ${bad.join(' ')}` : ''}`);
+    }
+    console.log(`${screen.padEnd(9)} ${day} ${lines.join(' | ')}`);
+    await ctx.close();
+  }
+}));
+await browser.close();
+console.log(failed ? 'FAIL' : 'ok: nobody is left cut in half');
+process.exit(failed ? 1 : 0);
