@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 501** (2026-12-27, area: learning). **A long note looks long**: the walk, the fire and practice
+drew every note as a quarter. Now open heads, tails, dots, true rests.
+
 **Run 500** (2026-12-27, area: reasons to return). **A view worth stopping for** (M73): a windmill, a
 tower or a castle, by land.
 

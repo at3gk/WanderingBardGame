@@ -50,8 +50,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **A saved walk** (run 449, 2 minutes). Songbook, last page: "Save a copy of my walk".
   Could you tell where it went? Does "Bring back a saved walk" find it again? Then at the
   fire press the postcard: does your phone offer the places you would send it?
-- [ ] **Words in the sun** (run 450, 1 minute). Outdoors, or by a bright window: can you read
-  the words in the sky and the number of coins? Is the dark shade behind them too heavy?
+- [ ] **Words in the sun** (runs 450, 502, 1 minute). Outdoors, or by a bright window: can you read
+  the words in the sky and the number of coins? In a dark room, is their paper too bright?
 - [ ] **Less motion** (run 451, 1 minute). Only if swinging cameras bother someone at home:
   turn on "Remove animations" in the phone's accessibility settings. The view now jumps at a
   stop instead of turning. Better, or just abrupt?

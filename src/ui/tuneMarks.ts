@@ -7,7 +7,7 @@
  */
 
 import { INK_EDGE as INK, inked, type Stroke } from './giftMark';
-import { PAPER } from './menuPage';
+import { PAPER } from './paper';
 
 const NONE = 'none';
 const WATER = '#6fa9cc';

@@ -708,6 +708,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 502, a review) — **words on paper.** Played as a newcomer: the first minutes, a busk, a meeting, a view, the fire,
+  a second day, the songbook. The three weakest: (1) words and coins stood on blurred black smudges, on nearly every
+  frame and in the store's pictures, while everything else one reads here is paper; (2) a meeting gives the thumb nothing to do
+  (M78); (3) the coins are for nothing (M74). The first is mended: the line, the purse and the road's sign are slips of the
+  songbook's own paper, with a little of the sky in it, dimmer at night. Words measure 6.5 to 1 or better at every hour. A gift
+  hangs under its line on the dark of the fire's buttons, because half the gifts are as pale as paper. CUT: the shade that
+  took the sky's colour, and its shadows round every letter. LEFT: the fire's page (M77).
+
 - 2026-12-27 (run 501) — **a long note looks long.** "Note values" (2b, below) has said since v0.3 that they are drawn
   correctly. The 3D staff never drew them: every note was a filled quarter, on the walk, at the fire and in practice, so
   half of what a line of music says was printed wrong. Now a half note is open, an eighth has a tail, dots are there,

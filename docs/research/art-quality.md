@@ -677,6 +677,11 @@ the panels are not asking for fur).
   including props. A proxy shape without the props cannot find this
   fault and would pass a fix that leaves it in place.
 
+- **2026-12-27 (run 502): what is read shares one surface.** Measured contrast (run 450) made the words legible and left them
+  ugly: a blurred dark patch passes 4.5 to 1 and still looks like a fault on every frame. The songbook's paper passed with more to
+  spare and was already in the game. A number says a thing can be read, not that it belongs. (Retention's recommendations and
+  rejected list were read again the same run: nothing overturned.)
+
 ## Source access notes
 
 Reached directly (fetched): adamgryu's effects thread (ThreadReader)

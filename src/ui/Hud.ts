@@ -44,7 +44,8 @@ import {
 } from './hudLayout';
 import privacyPage from '../../public/privacy.html?raw';
 import { passagesOf } from '../core/privacyWords';
-import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress, PAGE_INK_SOFT } from './menuPage';
+import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress } from './menuPage';
+import { DUSK_PAPER, PAGE_INK, PAGE_INK_SOFT, paperOutside, paperSlip } from './paper';
 import { giftMark } from './giftMark';
 import { instrumentMark, landMarks, postcardMark } from './pageMarks';
 import { tuneMark, tuneScrap } from './tuneMarks';
@@ -210,44 +211,9 @@ export const INK = '#f0e2c6';
 // defer to the world) now comes from the wash's quiet instead.
 const INK_SOFT = 'rgba(240, 226, 198, 0.84)';
 
-/**
- * What sits behind the words over the road: the sky gone quiet behind them.
- *
- * One flat tone, blurred so it has no edge, fitted to the words. It used to be a
- * radial smudge over the whole card, which had faded to nothing by the ends of
- * a line: 2.3 to 1 at noon, where words need 4.5 (run 450). The tone is this
- * sky's own colour, darkened, and never a grey; the brighter the sky, the more
- * of it. Channels are 0..1. After a change here run `tools/word-contrast.mjs`.
- */
-function shade(r: number, g: number, b: number): string {
-  const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  const alpha = 0.5 + 0.28 * Math.max(0, Math.min(1, (luma - 0.15) / 0.4));
-  const tone = (v: number, floor: number) => Math.round(floor + 32 * Math.max(0, Math.min(1, v)));
-  return `rgba(${tone(r, 14)}, ${tone(g, 10)}, ${tone(b, 14)}, ${alpha.toFixed(2)})`;
-}
-
-/** The shade itself, to go first inside the thing it stands behind (which must be `isolation: isolate`). */
-function shadeBox(): HTMLElement {
-  return element('span', {
-    position: 'absolute',
-    inset: '-9px -14px',
-    zIndex: '-1',
-    borderRadius: '14px',
-    background: DUSK_SHADE,
-    filter: 'blur(9px)',
-    pointerEvents: 'none',
-  });
-}
-
-/** Before the sky has said anything: a warm dusk, not a grey. */
-const DUSK_SHADE = shade(0.6, 0.4, 0.4);
-
 /** Behind a mark at the foot of the screen, which stands on grass or road and not on sky. */
 const MARK_SHADE =
   'radial-gradient(50% 50% at 50% 50%, rgba(30, 20, 28, 0.66) 0%, rgba(30, 20, 28, 0.6) 62%, rgba(30, 20, 28, 0) 100%)';
-
-/** The corners' text shadow: the journal's two-layer, not the old single. */
-const CORNER_SHADOW = '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 12px rgba(20, 14, 18, 0.7)';
 
 /** The offer's words, short enough for half a phone's width. */
 const OFFER_LABEL: Readonly<Record<FireOffer, string>> = { line: 'Find the tune', heart: 'Play by heart' };
@@ -258,10 +224,12 @@ export class Hud {
   private readonly root: HTMLDivElement;
   private readonly probe: HTMLDivElement;
   private readonly coinsBox: HTMLDivElement;
-  /** The coin and its number, and the shade that fits them. */
+  /** The coin and its number, and the slip of paper that fits them. */
   private readonly coinsTag: HTMLDivElement;
-  private readonly coinsShade = shadeBox();
-  private readonly lineShade = shadeBox();
+  /** The colour of the paper outdoors just now. */
+  private paper = DUSK_PAPER;
+  private readonly coinsSlip = paperSlip('-6px -10px');
+  private readonly lineSlip = paperSlip('-9px -12px');
   private readonly coinsValue: HTMLSpanElement;
   private readonly instrumentBox: HTMLDivElement;
   private readonly songBox: HTMLDivElement;
@@ -383,7 +351,8 @@ export class Hud {
       alignItems: 'center',
       justifyContent: 'flex-end',
       transition: 'opacity 900ms ease',
-      textShadow: CORNER_SHADOW,
+      color: PAGE_INK,
+      textShadow: 'none',
       // Weight, not size: wave 16 called the counter "thin cream with no
       // weight" — the one persistent stat should hold its line without
       // growing into a badge.
@@ -397,7 +366,7 @@ export class Hud {
       position: 'relative',
       isolation: 'isolate',
     });
-    this.coinsTag.append(this.coinsShade, coinMark());
+    this.coinsTag.append(this.coinsSlip, coinMark());
     this.coinsValue = element('span', { letterSpacing: '0.02em' });
     this.coinsValue.textContent = '0';
     this.coinsTag.appendChild(this.coinsValue);
@@ -489,7 +458,7 @@ export class Hud {
       padding: '0 6px',
       position: 'relative',
       isolation: 'isolate',
-      // Two even lines, and a shade no wider than they are.
+      // Two even lines, and paper no wider than they are.
       textWrap: 'balance',
       fontStyle: 'italic',
       // 500, not the face's default 400: the mobile lens's exact word was
@@ -499,9 +468,8 @@ export class Hud {
       // Three lines have to fit in the sky at any size.
       lineHeight: TEXT_SCALE > 1 ? '1.3' : '1.5',
       textAlign: 'center',
-      // Two shadows: a tight one for edge contrast and a wide soft one that
-      // does the work when the line falls over a bright sky.
-      textShadow: '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 14px rgba(20, 14, 18, 0.7)',
+      color: PAGE_INK,
+      textShadow: 'none',
     });
     // Read aloud as it is written, for somebody who has their phone read to them.
     this.journalLine.setAttribute('role', 'status');
@@ -1128,6 +1096,7 @@ export class Hud {
   showSign(sign: RoadSign, door?: SignDoor, take?: () => void): void {
     this.sign?.putAway();
     this.sign = new RoadSignBoard(this.root, sign, door, take);
+    this.sign.setPaper(this.paper);
     this.sign.layout(this.chrome);
     // Told now, so the words about it need not be.
     this.coinsAttention = ATTENTION_SEC * 2;
@@ -1316,7 +1285,11 @@ export class Hud {
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      background: 'radial-gradient(50% 50% at 50% 50%, rgba(44, 30, 30, 0.78) 0%, rgba(44, 30, 30, 0.6) 55%, rgba(44, 30, 30, 0) 100%)',
+      // The dark of the fire's own buttons: half the gifts are as pale as paper.
+      marginTop: '16px',
+      borderRadius: '12px',
+      background: 'rgba(43, 28, 34, 0.9)',
+      color: INK,
       fontStyle: 'italic',
       fontWeight: '500',
       fontSize: type(15),
@@ -1357,7 +1330,7 @@ export class Hud {
   private showJournalLine(line: string): void {
     this.putSignAway();
     this.dropGift();
-    this.journalLine.replaceChildren(this.lineShade, line);
+    this.journalLine.replaceChildren(this.lineSlip, line);
     this.fitLine();
     this.journalBox.style.opacity = '1';
   }
@@ -1381,8 +1354,8 @@ export class Hud {
   /**
    * Tell the card what colour the sky is.
    *
-   * Takes the world's current horizon colour, in 0..1 channels; `shade` does
-   * the darkening.
+   * Takes the world's current horizon colour, in 0..1 channels; `paperOutside`
+   * mixes it into the paper.
    *
    * The string is only rebuilt when the colour has actually moved a step,
    * because assigning `style.background` is a style recalculation and the
@@ -1393,9 +1366,10 @@ export class Hud {
     const key = (quantise(r) << 16) | (quantise(g) << 8) | quantise(b);
     if (key === this.toneKey) return;
     this.toneKey = key;
-    const now = shade(quantise(r) / 60, quantise(g) / 60, quantise(b) / 60);
-    this.lineShade.style.background = now;
-    this.coinsShade.style.background = now;
+    this.paper = paperOutside(quantise(r) / 60, quantise(g) / 60, quantise(b) / 60);
+    this.lineSlip.style.background = this.paper;
+    this.coinsSlip.style.background = this.paper;
+    this.sign?.setPaper(this.paper);
   }
 
   /** Take the card down early, when the moment it described has passed. */
@@ -1708,15 +1682,14 @@ function coinMark(): SVGSVGElement {
     'd',
     'M11 2.2 C15.6 2.1 19.9 5.9 19.8 11.2 C19.7 16.1 15.9 19.9 10.8 19.8 C6.1 19.7 2.2 15.8 2.3 10.9 C2.4 6.2 6.3 2.3 11 2.2 Z',
   );
-  rim.setAttribute('fill', 'none');
-  rim.setAttribute('stroke', '#e6c98a');
+  rim.setAttribute('fill', '#e3ab45');
+  rim.setAttribute('stroke', '#6b431c');
   rim.setAttribute('stroke-width', '1.7');
   rim.setAttribute('stroke-linecap', 'round');
 
   const face = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   face.setAttribute('d', 'M8.4 11.4 C9.6 8.6 12.6 8.4 13.8 10.6 C12.9 13.6 9.6 13.9 8.4 11.4 Z');
-  face.setAttribute('fill', '#e6c98a');
-  face.setAttribute('opacity', '0.75');
+  face.setAttribute('fill', '#6b431c');
 
   svg.appendChild(rim);
   svg.appendChild(face);
@@ -1847,7 +1820,7 @@ const CATCH_DELAY_MS = 900;
  * `wide` fills the page. `catching` lights the newest fire in front of you,
  * which is how somebody who can't read learns that a fire is a night.
  */
-export function fireRow(lit: number, total: number, { wide = false, catching = false } = {}): SVGSVGElement {
+export function fireRow(lit: number, total: number, { wide = false, catching = false, onPaper = false } = {}): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const step = 18;
   const tent = 34;
@@ -1874,9 +1847,9 @@ export function fireRow(lit: number, total: number, { wide = false, catching = f
     const x = i * step + step / 2;
     const flame = `M${x} 7c1 4 5 6 5 10a5 5 0 0 1-10 0c0-3 3-4 5-10z`;
     const tonight = catching && i === lit - 1;
-    if (i >= lit || tonight) ink(flame, 'none', 'rgba(240, 226, 198, 0.6)');
+    if (i >= lit || tonight) ink(flame, 'none', onPaper ? 'rgba(56, 39, 43, 0.6)' : 'rgba(240, 226, 198, 0.6)');
     if (i >= lit) continue;
-    const fire = ink(flame, '#ffb454', '#ffd9a0');
+    const fire = ink(flame, onPaper ? '#f08a24' : '#ffb454', onPaper ? '#7a3d12' : '#ffd9a0');
     if (!tonight) continue;
     // It grows from its foot, a little too far, and settles.
     fire.style.transformBox = 'fill-box';

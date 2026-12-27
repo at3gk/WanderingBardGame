@@ -90,8 +90,9 @@ async function measure([withInk, without, scale]) {
     }
     // No ink found is a mark that cannot be seen at all.
     if (most < 12 || !fg.length || !bg.length) { out[name] = 1; continue; }
-    const f = at(fg, 0.5), b = at(bg, 0.9);
-    out[name] = f > b ? (f + 0.05) / (b + 0.05) : 1;
+    // Pale marks on the dark, or dark ink on paper (run 502): the worst of what lies round them.
+    const f = at(fg, 0.5), b = at(bg, f > at(bg, 0.5) ? 0.9 : 0.1);
+    out[name] = (Math.max(f, b) + 0.05) / (Math.min(f, b) + 0.05);
   }
   return out;
 }
