@@ -73,7 +73,7 @@ function deathNotes() {
   phoneStuck ||= lines.some((l) => /ActivityManager.*ANR in system\b/.test(l));
   const told = lines.filter((l) => telling.test(l) && !l.includes('org.chromium.net')).slice(-25).join('\n');
   // Killed "after error" is an app that stopped answering (run 510): Android's reason, and what it was doing.
-  const stuck = shell(`dumpsys activity lastanr | grep -v '^ *$' | head -25; su 0 sh -c 'f=$(ls -t /data/anr/anr_* | head -1); grep -m1 -A30 "^.main. prio" $f' 2>&1 || true`);
+  const stuck = shell(`dumpsys activity lastanr | grep -v '^ *$' | head -25; su 0 sh -c 'f=$(ls -t /data/anr/anr_* | head -1); ls -l /data/anr | tail -3; grep -m1 -A30 "^.main. prio" $f' 2>&1 || true`);
   return `${told}\n${stuck}`;
 }
 
@@ -198,8 +198,7 @@ async function shot(run, file) {
 
 /**
  * A freshly booted emulator spends its first minutes updating itself. The app opened into
- * that took 5 to 10 s to leave the screen, against 3 s later on, and past that Android
- * kills it (runs 510 to 512). So wait for a quiet phone, and say how long it took.
+ * that took 5 to 10 s to leave the screen, against 3 s later on (run 512). So wait for a quiet phone, and say how long it took.
  */
 async function settle() {
   const read = () => shell('head -1 /proc/stat').split(/\s+/).slice(1).map(Number);
@@ -218,6 +217,28 @@ async function settle() {
   console.log(`the phone was ${quiet < 3 ? 'still busy' : 'quiet'} after ${Math.round((Date.now() - began) / 1000)} s (${Math.round(busy * 100)}% busy)`);
 }
 
+/**
+ * Android ends an app that leaves a touch unanswered for 5 s. An emulator drawing this
+ * road in software on two cores comes near that by itself, and in runs 510 to 512 it
+ * was past it five times, once in Android's own process. This is Android's own setting
+ * for a slow device. It is read as the system starts, so the system starts again. Never
+ * on a real phone: there 5 s is a fault to hear about.
+ */
+async function patience() {
+  if (shell('getprop ro.kernel.qemu; getprop ro.boot.qemu').split(/\s+/)[0] !== '1') return;
+  if (shell('getprop ro.hw_timeout_multiplier') === '') {
+    shell('su 0 setprop ro.hw_timeout_multiplier 6');
+    shell('su 0 setprop sys.boot_completed 0');
+    shell('su 0 stop');
+    await sleep(2000);
+    shell('su 0 start');
+    await until('Android to start again', 180_000, () => shell('getprop sys.boot_completed') === '1' && /package:/.test(shell('pm path android')));
+    shell('input keyevent 82');
+  }
+  console.log(`Android waits ${shell('getprop ro.hw_timeout_multiplier') || 1} times as long as on a phone`);
+}
+
+await patience();
 adb('install', '-r', APK);
 shell(`pm clear ${PKG}`); // a second go at the check (exit 75, below) is a first launch too
 await settle();
