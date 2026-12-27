@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 517** (2026-12-27, area: reasons to return). **What was left in the case** (M87).
+
 **Run 516** (2026-12-27, area: reasons to return). **A coin for the tune** (M86).
 
 **Run 515** (2026-12-27, area: mobile features). **Less motion, with the game open** (M85). The iPhone check failed in

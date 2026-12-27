@@ -28,6 +28,7 @@ import { boxPart } from './Bard';
 import { Heard, solidFactory } from './creatureParts';
 import type { StagedCreature } from './SmallCreatures';
 import { mulberry32 } from '../../core/rng';
+import { mergeGeometries } from '../world/geometry';
 
 export const HARE_COUNT = 9;
 /** The ring's mean radius, metres. Wide enough to read as a ring at 6 m. */
@@ -59,12 +60,26 @@ export class Hares implements StagedCreature {
       return g;
     };
     // Seated hare facing +z: a haunch loaf, a raised chest, a small head.
-    const haunch = geo(boxPart(0.17, 0.17, 0.26, 0.75));
-    const chest = geo(boxPart(0.12, 0.2, 0.12, 0.8));
-    const head = geo(boxPart(0.09, 0.09, 0.12, 0.8));
-    const ear = geo(boxPart(0.035, 0.17, 0.02, 0.6));
-    const tip = geo(boxPart(0.026, 0.04, 0.018, 0.5));
-    const scut = geo(boxPart(0.06, 0.06, 0.04, 0.7));
+    // A narrow chest under a head as wide, and ears longer than the head
+    // (run 518: all of one width, each was a stack of boxes). One mesh a
+    // colour and hare: nine of everything is a lot to ask of a phone.
+    const at = (g: BufferGeometry, x: number, y: number, z: number, tiltX = 0, tiltZ = 0) =>
+      g.rotateX(tiltX).rotateZ(tiltZ).translate(x, y, z);
+    const joined = (parts: BufferGeometry[]) => geo(mergeGeometries(parts));
+    const body = joined([
+      at(boxPart(0.19, 0.17, 0.25, 0.62), 0, 0, -0.03),
+      at(boxPart(0.11, 0.2, 0.11, 0.62), 0, 0.1, 0.07, -0.2),
+      at(boxPart(0.105, 0.1, 0.13, 0.78), 0, 0.27, 0.11),
+    ]);
+    const pales = joined([
+      at(boxPart(0.065, 0.13, 0.02, 0.8), 0, 0.12, 0.128, -0.2),
+      at(boxPart(0.06, 0.045, 0.03, 0.85), 0, 0.275, 0.18),
+      at(boxPart(0.085, 0.085, 0.05, 0.7), 0, 0.06, -0.17),
+    ]);
+    const eyes = joined([-1, 1].map((side) => at(boxPart(0.012, 0.026, 0.026, 0.9), side * 0.05, 0.315, 0.12)));
+    // The pair on one pivot, so that a flick moves them together.
+    const earPair = joined([-1, 1].map((side) => at(boxPart(0.045, 0.175, 0.022, 0.55), side * 0.022, 0, 0, 0, side * -0.12)));
+    const tips = joined([-1, 1].map((side) => at(boxPart(0.032, 0.045, 0.026, 0.4), side * 0.04, 0.15, 0, 0, side * -0.12)));
 
     const rand = mulberry32(seed ^ 0x4a7e5);
     const step = (Math.PI * 2) / HARE_COUNT;
@@ -77,27 +92,18 @@ export class Hares implements StagedCreature {
       hare.rotation.y = angle + Math.PI + (rand() - 0.5) * 0.5;
       const scale = 0.9 + rand() * 0.2;
       hare.scale.setScalar(scale);
-      const add = (g: BufferGeometry, m: ShaderMaterial, x: number, y: number, z: number, parent: Group = hare) => {
+      const add = (g: BufferGeometry, m: ShaderMaterial, parent: Group) => {
         const mesh = new Mesh(g, m);
-        mesh.position.set(x, y, z);
         mesh.castShadow = true;
         parent.add(mesh);
-        return mesh;
       };
-      add(haunch, coat, 0, 0, -0.03);
-      const c = add(chest, coat, 0, 0.1, 0.07);
-      c.rotation.x = -0.2;
-      add(head, coat, 0, 0.27, 0.11);
-      add(scut, pale, 0, 0.06, -0.17);
-      // Ears on one pivot so a flick moves the pair together.
+      add(body, coat, hare);
+      add(pales, pale, hare);
+      add(eyes, dark, hare);
       const ears = new Group();
-      ears.position.set(0, 0.34, 0.08);
-      const left = add(ear, coat, -0.022, 0, 0, ears);
-      left.rotation.z = 0.12;
-      const right = add(ear, coat, 0.022, 0, 0, ears);
-      right.rotation.z = -0.12;
-      add(tip, dark, -0.04, 0.155, 0, ears).rotation.z = 0.12;
-      add(tip, dark, 0.04, 0.155, 0, ears).rotation.z = -0.12;
+      ears.position.set(0, 0.35, 0.08);
+      add(earPair, coat, ears);
+      add(tips, dark, ears);
       ears.rotation.x = -0.15;
       hare.add(ears);
       this.group.add(hare);

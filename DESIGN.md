@@ -709,6 +709,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 518) — **the grey dog is a dog** (M88). Pale wool over thin black legs and a hanging tail was a sheep. He is
+  one grey from back to paw now, with a drawn-up waist, a long muzzle, a tail that stands up and a blue collar, since the
+  line says he has a street. His head stops short of the bard, because a muzzle pointed at you is a dot. All nine animals
+  were stood beside their names: the heron's body was a table on two legs (now a teardrop to a point) and each hare a stack
+  of boxes (now a head, a bib and an eye, in fewer draws than before). The nightingale is next (M90); the rest read.
 - 2026-12-27 (run 517) — **what was left in the case** (M87). Coming back, the purse was fuller and nothing said why. The
   journal wrote "forty-four coins and a pressed flower" every day, and the fire that night told of some other thing. Now,
   four notes into the walk, one picture is held up (a button, a sleeping cat, a paper boat; thirteen, one a leg to the

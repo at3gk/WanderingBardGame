@@ -18,10 +18,9 @@
  * - The DOG ("a grey-muzzled dog walks you to the end of his street and
  *   no further") stands, four-square, village-street sized: between the
  *   fox and the deer, which is the size the line needs — an animal with
- *   a job. Two marks carry him. The EARS hang DOWN, which is the whole
- *   difference from the fox at forty pixels (the fox's point up), and
- *   the MUZZLE is paler than his grey coat, because the line
- *   named that detail before the model existed. His life is the tail:
+ *   a job. The EARS hang DOWN (the fox's point up); the MUZZLE is long
+ *   and pale; the legs are the body's grey, the tail is up, and he wears
+ *   a collar (run 518: without those he was a sheep). His life is the tail:
  *   a wag that arrives every six seconds, swings twice, and stops. An
  *   old dog's acknowledgment, not a puppy's greeting.
  *
@@ -132,6 +131,9 @@ export class Fox implements StagedCreature {
   }
 }
 
+/** How far the dog's head comes round: short of the bard, or his muzzle is a dot. */
+const DOG_LOOK = GLANCE - 0.5;
+
 export class Dog implements StagedCreature {
   readonly group = new Group();
   readonly heard = new Heard();
@@ -148,59 +150,71 @@ export class Dog implements StagedCreature {
     this.phase = (seed % 71) * 0.47;
     this.group.name = 'dog';
     const solid = solidFactory(globals, this.materials);
-    // Grey, because the words over the road say "a grey dog" (he was brown
-    // until run 494), and paler still at the muzzle, where age shows first.
-    const coat = solid(0x9a9490, 0.45);
-    const under = solid(0x5b5552, 0.32);
+    // Grey, because the words over the road say "a grey dog". One grey from back
+    // to paw (run 518): pale wool over thin black legs was a sheep. Paler only
+    // at the muzzle, the chest and the toes, where age shows first.
+    const coat = solid(0x77737a, 0.45);
+    const ear = solid(0x4c484f, 0.32);
     const grey = solid(0xe2ddd2, 0.6, 0.72);
     const dark = solid(0x241c1a, 0.2);
+    const collar = solid(0x2f6fa8, 0.4);
+    const brass = solid(0xe0b64a, 0.4);
     const add = adder(this.body);
 
-    // Standing: four columns, in the darker tone so the body reads as a
-    // mass over them — the deer's value-break rule.
-    const legGeo = boxPart(0.055, 0.32, 0.055, 0.85);
-    for (const [lx, lz] of [
-      [-0.085, 0.17],
-      [0.085, 0.17],
-      [-0.085, -0.19],
-      [0.085, -0.19],
-    ] as const) {
-      add(legGeo, under, lx, 0, lz);
+    // Legs the body's own colour, thick at the top and set under its corners,
+    // with a pale paw put forward.
+    const foreleg = boxPart(0.062, 0.36, 0.07, 1.15);
+    const hock = boxPart(0.055, 0.2, 0.06, 1.1);
+    const thigh = boxPart(0.075, 0.2, 0.12, 1, 1.25);
+    const paw = boxPart(0.07, 0.045, 0.1, 0.85);
+    for (const side of [-1, 1]) {
+      add(foreleg, coat, side * 0.07, 0, 0.17);
+      add(paw, grey, side * 0.07, 0, 0.19);
+      add(hock, coat, side * 0.075, 0, -0.26);
+      add(thigh, coat, side * 0.075, 0.17, -0.22);
+      add(paw, grey, side * 0.075, 0, -0.24);
     }
 
-    // Body along +Z, with the CHEST a deeper box than the haunches: the
-    // working-dog outline, heavy at the front, light behind.
-    add(boxPart(0.19, 0.2, 0.44, 0.86), coat, 0, 0.31, -0.05);
-    add(boxPart(0.21, 0.26, 0.2, 0.8), coat, 0, 0.29, 0.14);
+    // A deep chest and a waist drawn up behind it: what a dog has between its
+    // legs and a sheep has not.
+    add(boxPart(0.17, 0.15, 0.36, 0.86, 1), coat, 0, 0.34, -0.12);
+    add(boxPart(0.19, 0.25, 0.22, 0.84), coat, 0, 0.26, 0.13);
+    add(boxPart(0.12, 0.2, 0.03, 0.85), grey, 0, 0.27, 0.238);
 
-    // A grey chest, for the same dusk the fox's bib is for (run 494).
-    add(boxPart(0.13, 0.19, 0.03, 0.85), grey, 0, 0.31, 0.235);
+    // A neck, and somebody's collar round it: he lives in this street.
+    const neck = add(boxPart(0.13, 0.2, 0.14, 0.88), coat, 0, 0.44, 0.17);
+    neck.rotation.x = 0.35;
+    const band = add(boxPart(0.15, 0.045, 0.16, 0.98), collar, 0, 0.51, 0.196);
+    band.rotation.x = 0.35;
+    add(boxPart(0.04, 0.045, 0.02, 0.8), brass, 0, 0.455, 0.275);
 
-    // Head: squarish, low-slung, no deer neck, turned to the bard. Grey muzzle
-    // and brows, a black nose, two eyes.
+    // Head: narrow, with a LONG muzzle, held a little off the bard so that its
+    // length can be seen (`DOG_LOOK`).
     this.headPivot.name = 'head';
-    this.headPivot.position.set(0, 0.53, 0.2);
+    this.headPivot.position.set(0, 0.6, 0.25);
     const headAdd = adder(this.headPivot);
-    headAdd(boxPart(0.2, 0.18, 0.18, 0.88), coat, 0, 0, 0);
-    headAdd(boxPart(0.12, 0.095, 0.13, 0.82), grey, 0, 0.005, 0.14);
-    headAdd(boxPart(0.05, 0.04, 0.03, 0.9), dark, 0, 0.07, 0.2);
+    headAdd(boxPart(0.16, 0.15, 0.17, 0.86), coat, 0, 0, 0);
+    headAdd(boxPart(0.09, 0.085, 0.2, 0.84), grey, 0, 0, 0.17);
+    headAdd(boxPart(0.05, 0.042, 0.035, 0.9), dark, 0, 0.055, 0.262);
     for (const side of [-1, 1]) {
-      headAdd(boxPart(0.034, 0.04, 0.015, 0.9), dark, side * 0.055, 0.105, 0.085);
-      headAdd(boxPart(0.045, 0.016, 0.015, 0.9), grey, side * 0.055, 0.153, 0.082);
+      headAdd(boxPart(0.034, 0.04, 0.015, 0.9), dark, side * 0.046, 0.088, 0.079);
+      headAdd(boxPart(0.04, 0.014, 0.015, 0.9), grey, side * 0.046, 0.132, 0.076);
       // The ears HANG: the one mark that says dog and not fox at range.
-      headAdd(boxPart(0.045, 0.15, 0.09, 0.6), under, side * 0.115, 0.03, -0.01).rotation.z = side * 0.14;
+      headAdd(boxPart(0.035, 0.15, 0.095, 1.2, 0.6), ear, side * 0.098, 0.005, -0.015).rotation.z = side * 0.16;
     }
     this.body.add(this.headPivot);
 
-    // A plain tail — no brush — held low and relaxed, on its own pivot so
-    // the wag can swing the whole thing.
-    this.tail.position.set(0, 0.44, -0.26);
-    const tailMesh = adder(this.tail)(boxPart(0.05, 0.24, 0.05, 0.62), coat, 0, 0, 0);
-    tailMesh.rotation.x = -2.3;
+    // The tail is UP, and bends: a sheep's hangs. On its own pivot, so that
+    // the wag can swing the whole of it.
+    this.tail.name = 'tail';
+    this.tail.position.set(0, 0.46, -0.28);
+    const tailAdd = adder(this.tail);
+    tailAdd(boxPart(0.055, 0.17, 0.055, 0.85), coat, 0, 0, 0).rotation.x = -0.75;
+    tailAdd(boxPart(0.046, 0.16, 0.046, 0.5), grey, 0, 0.115, -0.11).rotation.x = -0.1;
     this.body.add(this.tail);
     this.body.scale.setScalar(1.12);
     this.body.rotation.y = GLANCE;
-    this.headPivot.rotation.y = -GLANCE;
+    this.headPivot.rotation.y = -DOG_LOOK;
     this.group.add(this.body);
   }
 
@@ -212,7 +226,7 @@ export class Dog implements StagedCreature {
     this.elapsed += dt;
     this.heard.update(dt);
     const t = this.elapsed + this.phase;
-    glance(this.headPivot, this.leaving, dt);
+    glance(this.headPivot, this.leaving, dt, DOG_LOOK);
     this.body.position.y = Math.sin(t * 0.8) * 0.005;
     // The wag, rationed. A six-second clock; the tail is live for the
     // first 30% of it (1.8 s) and dead still for the other 4.2. Inside
@@ -221,12 +235,12 @@ export class Dog implements StagedCreature {
     const cycle = (t / 6) % 1;
     if (cycle < 0.3) {
       const p = cycle / 0.3;
-      this.tail.rotation.y = Math.sin(p * Math.PI) * Math.sin(p * Math.PI * 4) * 0.5;
+      this.tail.rotation.z = Math.sin(p * Math.PI) * Math.sin(p * Math.PI * 4) * 0.5;
     } else {
-      this.tail.rotation.y = 0;
+      this.tail.rotation.z = 0;
     }
     // And one beat of it for every note.
-    this.tail.rotation.y += this.heard.shown * this.heard.side * 0.6;
+    this.tail.rotation.z += this.heard.shown * this.heard.side * 0.6;
   }
 
   dispose(): void {

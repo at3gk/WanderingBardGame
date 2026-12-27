@@ -43,7 +43,7 @@ describe('Hares', () => {
 
   it('seats each hare low with its ears the tallest part: about 0.4-0.6 m', () => {
     for (const hare of built().group.children) {
-      const size = new Box3().setFromObject(hare).getSize(new Vector3());
+      const size = new Box3().setFromObject(hare, true).getSize(new Vector3());
       expect(size.y).toBeGreaterThan(0.4);
       expect(size.y).toBeLessThan(0.6);
     }

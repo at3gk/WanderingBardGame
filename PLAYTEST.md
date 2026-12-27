@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **What animal is that?** (run 518, 1 minute). When an animal stands by the road, cover the words and ask a child what
+  it is. Most wanted: the grey dog, the heron, the ring of hares, the small brown bird on a post.
 - [ ] **What was in the case?** (run 517, 1 minute). Play to a fire, close the game, and hand it over the next day. After the
   first few notes a picture comes up. Does a child stop to look at it, and do they tell you about it afterwards?
 - [ ] **A coin for the tune** (run 516, 2 minutes). Some people he meets have a coin over their head. Say nothing to a child.
