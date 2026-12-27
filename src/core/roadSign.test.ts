@@ -3,7 +3,8 @@ import { wordCount } from '../ui/readingHold';
 import { createJourney, FESTIVAL_LEGS, type JourneyState } from './journey';
 import { biomeAt, generateRoad } from './road';
 import { roadName } from './roadName';
-import { countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newTuneOn, roadSign } from './roadSign';
+import { INSTRUMENTS } from './instruments';
+import { countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
 import { dailySeed } from './rng';
 import { rotationPass, songForPass } from './songChoice';
 import { SONGS } from './songs';
@@ -73,6 +74,26 @@ describe('the road sign (M15)', () => {
     expect(roadSign(bard({ totalMetres: 300, campfires: 4 }), road, {}, true).fires).toEqual({ lit: 4, total: 13 });
     expect(roadSign(bard({ totalMetres: 300, campfires: 40 }), road, {}, true).fires?.lit).toBe(13);
     expect(roadSign(bard({ totalMetres: 300, campfires: 14, festivals: 1 }), road, {}, true).fires).toBeUndefined();
+  });
+
+  it('holds out what the last fire gave, on the road from that fire only', () => {
+    const road = roadOf(0);
+    const given: string[] = [];
+    for (let campfires = 0; campfires <= FESTIVAL_LEGS + 3; campfires++) {
+      const unlockedInstruments = INSTRUMENTS.filter((i) => i.fire <= campfires).map((i) => i.id);
+      const walker = bard({ totalMetres: 640 * campfires + 1, campfires, unlockedInstruments });
+      const sign = roadSign(walker, road, {}, true);
+      if (!sign.offer) continue;
+      given.push(sign.offer);
+      const found = INSTRUMENTS.find((i) => i.id === sign.offer)!;
+      expect(found.fire).toBe(campfires);
+      expect(sign.line).toContain(found.name);
+      expect(sign.tune).toBeUndefined();
+      expect(newlyFound({ ...walker, instrumentId: found.id })).toBeNull();
+      expect(newlyFound({ ...walker, unlockedInstruments: ['lute'] })).toBeNull();
+      expect(roadSign({ ...walker, s: 300 }, road, {}, false).offer).toBeUndefined();
+    }
+    expect(given).toEqual(INSTRUMENTS.slice(1).map((i) => i.id));
   });
 
   it('never measures the time away or what was missed', () => {

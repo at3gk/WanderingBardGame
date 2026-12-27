@@ -1,19 +1,19 @@
 # STATE
 
-Run counter: **498**. Next review: run **502**.
+Run counter: **499**. Next review: run **502**.
 
 Older: `docs/archive/state-log.md`.
 
 ## Where things stand
 
-- Live on the web. 2021 tests; 1.03 MB of JS.
+- Live on the web. 2022 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M72, the morning after a new instrument. M12 needs a phone.
+M75 or M73. M12 needs a phone.
 
 ## Needs human playtest
 
@@ -147,8 +147,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Coming back** (run 438)
 - No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
-  A tap puts it away *and* plays the note. Nobody back at the fire gets one.
-- Its one button is the other bookmark, and only if that one has a journey.
+  A tap puts it away *and* plays the note. None at the fire.
+- Its buttons: the other bookmark, if that has a journey; and what the last fire gave
+  (`newlyFound`, run 499), at night too. Never put it in his hands unasked.
   Whose book it is, the saved copy and the picture quality, then Privacy, end the songbook.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
@@ -177,7 +178,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
-  Keep both, or the page folds unseen.
+  Keep both.
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, it drops the story, the rest line, type size, then a gift's name, and a picture
   last (`Hud.layoutPage`). A row there is `flex`: never reset its `display` to ''.
@@ -223,5 +224,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 498** (2026-12-26, area: first minutes). **A meeting is with somebody** (M71): four that showed
-nothing cut; weather 17 in 100, never two in five.
+**Run 499** (2026-12-27, area: reasons to return). **The morning after a new instrument** (M72): the next road's
+sign holds it out; taken, it plays three notes.

@@ -11,6 +11,7 @@
  * Pure: no DOM, no storage, no clock.
  */
 
+import { INSTRUMENTS, type InstrumentId } from './instruments';
 import { FESTIVAL_LEGS, legsToFestival, type JourneyState } from './journey';
 import { biomeAt, type DailyRoad } from './road';
 import { roadName } from './roadName';
@@ -21,6 +22,8 @@ export interface RoadSign {
   line: string;
   /** The id of the tune the line is about, so its picture can be drawn beside it. */
   tune?: string;
+  /** The instrument found at the last fire, held out. The line is then what its button says. */
+  offer?: InstrumentId;
   /** The way to the festival, once a fire has been reached and until it is played. */
   fires?: { lit: number; total: number };
 }
@@ -71,6 +74,18 @@ export function newTuneOn(
   return null;
 }
 
+/**
+ * What the last fire gave, on the one road that starts from it, or null when it
+ * is already in his hands. Offered and never put there: a drum in place of the
+ * lute, unasked, takes the tune away (M72, run 499). It isn't kept anywhere that
+ * somebody walked past it, because the next fire moves on by itself.
+ */
+export function newlyFound(journey: JourneyState): { id: InstrumentId; name: string } | null {
+  const { campfires, unlockedInstruments, instrumentId } = journey;
+  const found = INSTRUMENTS.find((i) => i.fire > 0 && i.fire === campfires);
+  return found && found.id !== instrumentId && unlockedInstruments.includes(found.id) ? found : null;
+}
+
 export function roadSign(
   journey: JourneyState,
   road: DailyRoad,
@@ -88,9 +103,13 @@ export function roadSign(
   } else if (journey.festivals === 0 && legsToFestival(journey) === 1) {
     sign.line = FESTIVAL_TONIGHT_LINE;
   } else {
+    const found = newlyFound(journey);
     const tune = newTuneOn(road, journey.campfires, journey.songChoice, walks);
     const country = andList(countryOf(road));
-    if (tune) {
+    if (found) {
+      sign.line = `Try the ${found.name}`;
+      sign.offer = found.id;
+    } else if (tune) {
       sign.line = `New today: ${tune.title}`;
       sign.tune = tune.id;
     } else if (country) {

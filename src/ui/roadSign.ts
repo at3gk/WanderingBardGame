@@ -2,9 +2,10 @@ import { type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { bindRowActivation, fireRow, INK } from './Hud';
 import type { HudChrome } from './hudLayout';
+import { instrumentMark } from './pageMarks';
 import { tuneScrap } from './tuneMarks';
 
-/** The one thing on the sign that is pressed: whose journey this is. */
+/** Something on the sign that is pressed: whose journey this is, or what was found last night. */
 export interface SignDoor {
   label: string;
   open: () => void;
@@ -16,7 +17,8 @@ const DOOR_HEIGHT = 48;
 /**
  * The road's sign, up in the sky where the journal speaks (M15, run 438).
  * Taps go straight through it to the road, except on the bookmark, which is
- * there only when somebody else keeps a journey on this phone.
+ * there only when somebody else keeps a journey on this phone, and on the
+ * instrument the last fire gave (M72, run 499).
  */
 export class RoadSignBoard {
   private readonly box: HTMLDivElement;
@@ -24,7 +26,7 @@ export class RoadSignBoard {
   private readonly door: HTMLDivElement | null = null;
   private gone = false;
 
-  constructor(parent: HTMLElement, sign: RoadSign, door?: SignDoor) {
+  constructor(parent: HTMLElement, sign: RoadSign, door?: SignDoor, take?: () => void) {
     this.box = div({
       position: 'absolute',
       display: 'flex',
@@ -52,16 +54,14 @@ export class RoadSignBoard {
     // every style is a very short transition, and a measurement reads the old one.
     this.name = row({ transition: 'none', lineHeight: '1.25', letterSpacing: '0.02em' });
     this.name.textContent = sign.name;
-    const line = row({ display: 'flex', alignItems: 'center', gap: '9px', marginTop: sign.tune ? '4px' : '0', fontSize: type(17), lineHeight: '1.4' });
-    if (sign.tune) line.appendChild(tuneScrap([sign.tune], '2em'));
-    line.appendChild(document.createTextNode(sign.line));
-    if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total));
-    if (door) {
+    /** A thing on the sign that is pressed. A finger on it is not a note. */
+    const press = ({ label, open }: SignDoor, picture?: SVGSVGElement): HTMLDivElement => {
       const node = row({
         transition: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        gap: '9px',
         boxSizing: 'border-box',
         height: `${DOOR_HEIGHT}px`,
         whiteSpace: 'nowrap',
@@ -75,15 +75,29 @@ export class RoadSignBoard {
         pointerEvents: 'auto',
         touchAction: 'none',
       });
-      node.textContent = door.label;
+      if (picture) node.appendChild(picture);
+      node.appendChild(document.createTextNode(label));
       node.addEventListener('pointerdown', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        door.open();
+        open();
       });
-      bindRowActivation(node, true, door.open);
-      this.door = node;
+      bindRowActivation(node, true, open);
+      return node;
+    };
+    if (sign.offer && take) {
+      // In the place of the line, as it is the one new thing today.
+      const node = press({ label: sign.line, open: take }, instrumentMark(sign.offer, '2em'));
+      node.dataset.offer = sign.offer;
+      // The longest name with the largest words still fits the narrowest phone.
+      Object.assign(node.style, { margin: '6px 0 8px', padding: '0 16px 0 11px', gap: '8px', fontSize: `min(${type(17)}, 6.8vw)` });
+    } else {
+      const line = row({ display: 'flex', alignItems: 'center', gap: '9px', marginTop: sign.tune ? '4px' : '0', fontSize: type(17), lineHeight: '1.4' });
+      if (sign.tune) line.appendChild(tuneScrap([sign.tune], '2em'));
+      line.appendChild(document.createTextNode(sign.line));
     }
+    if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total));
+    if (door) this.door = press(door);
     parent.appendChild(this.box);
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {

@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 498** (2026-12-26, area: first minutes). **A meeting is with somebody** (M71): four that showed
+nothing cut; weather 17 in 100, never two in five.
+
 **Run 497** (2026-12-26, area: reasons to return). **The first week, played** (M70): one instrument at a
 time to fire 10, nobody met twice in a week, new words after a busk.
 
