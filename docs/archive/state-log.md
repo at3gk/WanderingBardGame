@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 510** (2026-12-27, area: mobile features). **Choosing the picture** (M81): four on one page, one restart. Android froze in 2 jobs of 4: M83.
+
 **Run 509** (2026-12-27, area: reasons to return). **A sky over some fires** (M75): fires 3, 5, 8, 11, then every third.
 
 **Run 508** (2026-12-27, area: mobile features). **The songbook's last page** (M79).

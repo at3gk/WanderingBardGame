@@ -39,6 +39,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   fire catch light?
 - [ ] **Look up** (run 509, 1 minute, at the third fire). Before the page opens a ringed moon comes up over the fire.
   Does a child see it by themselves, or only once the page says so? Do they take it for a button?
+- [ ] **By moonlight** (run 511, 2 minutes). At a fire, choose to walk on. Can you see the road and the bard
+  in the dark, outdoors or in a lit room? Does a child notice the moon has moved?
 - [ ] **Sideways** (run 458, 1 minute). Turn the phone on its side and play a verse. Can you read
   the letters at arm's length? Do the notes come too fast? Does a thumb cover the staff?
 - [ ] **On a tablet** (run 461, 2 minutes). If you have one, open the web version on it, then the

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **510**. Next review: run **512**.
+Run counter: **511**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2089 tests; 1.03 MB of JS.
+- Live on the web. 2094 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on emulators.
 
 ## Next
 
-M83 if an Android log has caught it, else M82.
+The first-time-player review (512). M83 if an Android log has caught it.
 
 ## Needs human playtest
 
@@ -39,9 +39,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first half second is drawn plain (`render/lateStart.ts`), stills never. Surface grain is made after it
   (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Every water mesh needs `aFilm`: where a puddle runs out.
-- What moves must live under `actors`, or its shadow updates only
-  twice a second (run 422).
+- Every water mesh needs `aFilm`.
+- What moves must live under `actors`, or its shadow lags.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
@@ -84,7 +83,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Learning**
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
-  eight taps on nothing. Never show this. Run `who-learns.mjs`.
+  eight taps on nothing. Never shown. Run `who-learns.mjs`.
 - A note that goes by takes back one of today's steps (`passedBy`, run 447), only while
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
@@ -103,14 +102,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Words**
 - All words lie on `ui/paper.ts` (runs 502, 507), tinted by the sky; only buttons are dark. Pictures there
   are edged in ink (`INK_EDGE`). The journal lies over the fire's page. After a change to them, the marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1`).
-- The journal has one waiting slot (`sayAfter`). Two lines sent together
-  replace each other unless one waits.
+- The journal has one waiting slot (`sayAfter`). Two sent together replace each other.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
 - A meeting is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
-- The first meeting of a journey, and four after weather, are somebody seen (`wantsCompany`, run 498). A new meeting must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
+- The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
@@ -131,8 +129,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Run `busk-ahead.mjs`.
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
 - A new random draw moves the shared days.
-- A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
-  one short line, about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
+- A busk ends in `finishBusk`: about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
@@ -182,6 +179,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   last (`Hud.layoutPage`). A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - A moon or green light stands over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
+- A night road has a plain moon (`hangRoadMoon`, run 511). Its hour wraps at midnight: whatever is keyed to
+  the evening must hold past 0. Run `moonlit-road.mjs`.
 
 **The road**
 - A leg's first picture shows whole trees (`openingTreeFit`). After changing trees or the walk's camera run `opening-frame.mjs`.
@@ -220,4 +219,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 510** (2026-12-27, area: mobile features). **Choosing the picture** (M81): four on one page, one restart. Android froze in 2 jobs of 4: M83.
+**Run 511** (2026-12-27, area: art and sound). **By moonlight** (M82): a moon, a night you can see in, and no noon at midnight. M83: the check is gentler.

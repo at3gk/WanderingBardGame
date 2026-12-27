@@ -275,17 +275,21 @@ console.log(`SHOT-BEGIN\n${picture.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
 // Is everybody in the picture? (run 460) Until run 460 this app drew a road with
 // no trees, and since run 432 no bard, and every check here passed. So
 // each is hidden for one still, and the picture has to change without it.
-const seen = await app.run(`(() => {
+// It hands the phone back between stills (run 511): drawn in one go they held the
+// app for 6 to 16 s, and one of the two apps Android killed for not answering
+// (run 510) died inside that, before Home was ever pressed.
+const seen = await app.run(`(async () => {
+  const rest = () => new Promise((done) => setTimeout(done, 300));
   const { app, stage } = bard, el = app.renderer.domElement;
   const c = document.createElement('canvas'); c.width = 195; c.height = 433;
   const g = c.getContext('2d', { willReadFrequently: true });
   const still = () => { app.renderFrame(stage.scene, stage.camera); g.drawImage(el, 0, 0, 195, 433); return g.getImageData(0, 0, 195, 433).data; };
-  const without = (parts) => { const was = still(); parts.forEach((o) => (o.visible = false)); const now = still();
-    parts.forEach((o) => (o.visible = true)); let n = 0;
+  const without = async (parts) => { await rest(); const was = still(); await rest(); parts.forEach((o) => (o.visible = false)); const now = still();
+    parts.forEach((o) => (o.visible = true)); await rest(); let n = 0;
     for (let i = 0; i < was.length; i += 4) if (Math.abs(was[i] - now[i]) + Math.abs(was[i + 1] - now[i + 1]) + Math.abs(was[i + 2] - now[i + 2]) > 24) n++;
     return n; };
   const planted = []; stage.scene.traverse((o) => { if (o.isInstancedMesh && o.visible) planted.push(o); });
-  return { bard: without([stage.bard.group]), planted: without(planted), meshes: planted.length };
+  return { bard: await without([stage.bard.group]), planted: await without(planted), meshes: planted.length };
 })()`);
 console.log(JSON.stringify(seen));
 check(seen.bard > 200, `the bard is in the picture (${seen.bard} of 84435 points change without him)`);

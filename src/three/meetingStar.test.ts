@@ -11,6 +11,9 @@ import {
   moonHaloRadius,
   moonScreen,
   MOON_HALO_RADIUS,
+  roadMoonAmount,
+  roadMoonDirection,
+  roadMoonScreen,
 } from './meetingStar';
 import { skyStateAt } from './sky';
 import { fireSky } from '../core/fireSky';
@@ -194,5 +197,33 @@ describe('the green light (task 315)', () => {
     const d = greenLightDirection({ x: 0, y: 5, z: 0 }, { x: 0, y: 0, z: 0 });
     expect([d.x, d.y, d.z].every(Number.isFinite)).toBe(true);
     expect(Math.hypot(d.x, d.z)).toBeCloseTo(1, 6);
+  });
+});
+
+describe('the moon of a road by moonlight (M82, run 511)', () => {
+  const night = (share: number) => skyStateAt(dayFractionAt(share, 1, 1));
+
+  it('is whole from the first step to the small hours, and gone by sunrise', () => {
+    for (const share of [0, 0.25, 0.5, 0.75]) expect(roadMoonAmount(night(share).starness)).toBeGreaterThan(0.95);
+    expect(roadMoonAmount(night(1).starness)).toBeLessThan(roadMoonAmount(night(0.9).starness));
+    expect(roadMoonAmount(skyStateAt(0.28).starness)).toBe(0);
+  });
+
+  it('crosses an upright screen from left to right, and lands where it was asked', () => {
+    const eye = new Vector3(1, 2.3, -4);
+    const look = new Vector3(0, 1.2, 2.4);
+    let last = -1;
+    for (const share of [0, 0.5, 1]) {
+      const at = roadMoonScreen(0.46, share);
+      const p = project(camera(eye, look, 48, 0.46), roadMoonDirection(eye, look, 48, 0.46, share));
+      expect(p.x).toBeCloseTo(at.x, 3);
+      expect(p.y).toBeCloseTo(at.y, 3);
+      expect(at.x).toBeGreaterThan(last);
+      last = at.x;
+    }
+  });
+
+  it('lights a night a bard can be seen in: only this road is ever out at that hour', () => {
+    expect(night(0.32).exposure).toBeGreaterThan(1.15);
   });
 });

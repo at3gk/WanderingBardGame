@@ -63,7 +63,7 @@ export const MEETING_STAR_MIN_ELEVATION = (9 * Math.PI) / 180;
  * The world direction (unit, from the eye) that projects to `ndc` in a
  * perspective camera at `eye` looking at `target` with vertical field of
  * view `fovDeg` and width/height `aspect`, then lifted to at least
- * `MEETING_STAR_MIN_ELEVATION`. Up is world +y, as three's `lookAt` assumes.
+ * `minElevation`. Up is world +y, as three's `lookAt` assumes.
  */
 export function meetingStarDirection(
   eye: Vec3Like,
@@ -71,6 +71,7 @@ export function meetingStarDirection(
   fovDeg: number,
   aspect: number,
   ndc: { x: number; y: number } = meetingStarScreens(aspect)[0],
+  minElevation = MEETING_STAR_MIN_ELEVATION,
 ): Vec3Like {
   let fx = target.x - eye.x;
   let fy = target.y - eye.y;
@@ -101,10 +102,10 @@ export function meetingStarDirection(
   dy /= dl;
   dz /= dl;
 
-  const minY = Math.sin(MEETING_STAR_MIN_ELEVATION);
+  const minY = Math.sin(minElevation);
   if (dy < minY) {
     const flat = Math.hypot(dx, dz) || 1;
-    const keep = Math.cos(MEETING_STAR_MIN_ELEVATION) / flat;
+    const keep = Math.cos(minElevation) / flat;
     dx *= keep;
     dz *= keep;
     dy = minY;
@@ -189,6 +190,43 @@ export function moonHaloRadius(fovDeg: number, aspect: number): number {
   // Radius in NDC-y units: shorter side / height, times the share, times 2.
   const ndc = 2 * (isTallTablet(aspect) ? MOON_HALO_TABLET : MOON_HALO_SCREEN) * Math.min(1, aspect);
   return Math.min(MOON_HALO_RADIUS, Math.atan(ndc * tanV));
+}
+
+/**
+ * The plain moon of a road walked by moonlight (M82, run 511): where it stands on
+ * the walk's shot, `night` of the way (0..1) down the road. On a phone held
+ * upright it crosses the strip above the journal's card as the road goes by, and
+ * stops short of the purse. On a wide screen the card has the middle and the purse
+ * the corner, so it keeps to the one gap between them.
+ */
+export function roadMoonScreen(aspect: number, night: number): { x: number; y: number } {
+  if (aspect >= 1) return { x: WIDE_SPOTS[0].x, y: 0.84 };
+  return { x: -0.42 + 0.72 * Math.min(1, Math.max(0, night)), y: TALL_SPOTS[0].y };
+}
+
+export function roadMoonDirection(
+  eye: Vec3Like,
+  target: Vec3Like,
+  fovDeg: number,
+  aspect: number,
+  night: number,
+): Vec3Like {
+  return meetingStarDirection(eye, target, fovDeg, aspect, roadMoonScreen(aspect, night), ROAD_MOON_MIN_ELEVATION);
+}
+
+/** With no ring to leave room for, its disc is drawn this much larger than the fire's. */
+export const ROAD_MOON_SIZE = 1.4;
+
+/** How slowly it follows the walk's camera, seconds. */
+export const ROAD_MOON_EASE_SEC = 1;
+
+/** The walk's camera shows only about 9 degrees of sky, so the moon may stand lower than the star. */
+const ROAD_MOON_MIN_ELEVATION = (4 * Math.PI) / 180;
+
+/** How much of it is there: whole from dusk, paling as the stars do, gone by sunrise. */
+export function roadMoonAmount(starness: number): number {
+  const t = Math.min(1, Math.max(0, starness / 0.4));
+  return t * t * (3 - 2 * t);
 }
 
 /**
