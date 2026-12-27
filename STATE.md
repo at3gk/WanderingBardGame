@@ -102,7 +102,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Words**
 - All words lie on `ui/paper.ts` (runs 502, 507), tinted by the sky; only buttons are dark. Pictures there
-  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. Changed: `word-contrast.mjs` (`SIGN=1`).
+  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
 - The journal has one waiting slot (`sayAfter`).
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
@@ -200,14 +200,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). `android-smoke.mjs` exits 75, and is asked once more, when
-  the emulator froze; there Android waits 6 times as long (run 512). Neither is required, so open app
+  the emulator froze. Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
-- Never change `android/app/debug.keystore` or the app id.
+- Never change `debug.keystore` or the app id.
 
 ## In this container
 
@@ -215,8 +215,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Melodies: public domain.
-- A PR must be up to date with main. Confirm merge and deploy.
+- A PR must be up to date with main.
 
 ## Recent runs
 
-**Run 519** (2026-12-27, area: core feel). **The dog walks with him** (M89) for a line of the tune, wags to it, then sits and is walked past.
+**Run 519** (2026-12-27, area: core feel). **The dog walks with him** (M89) for a line, wags to it, then sits.
