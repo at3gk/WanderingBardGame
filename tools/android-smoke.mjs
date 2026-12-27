@@ -5,6 +5,9 @@
 //
 //     node tools/android-smoke.mjs path/to/app-debug.apk
 //
+// Exit 1: the app failed. Exit 75: something failed after the emulator's own Android stopped
+// answering, so android.yml asks once more on the same, by now settled, emulator.
+//
 // A file with "release" in its name is checked as the shop's build (emulator only).
 //
 // Aeroplane mode goes on before the first launch, because the app has to work
@@ -55,6 +58,9 @@ async function until(what, ms, probe) {
 }
 
 const problems = [];
+// Android's own system process stopped answering: whatever failed after that says nothing
+// about the app (run 512). `launch` clears the log, so it is noted when a connection drops.
+let phoneStuck = false;
 function check(ok, what) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
   if (!ok) problems.push(what);
@@ -64,6 +70,7 @@ function check(ok, what) {
 function deathNotes() {
   const lines = adb('logcat', '-d', '-v', 'time').toString().split('\n');
   const telling = /ANR in|Reason:|Input dispatching|FATAL|AndroidRuntime|Fatal signal|am_kill|am_proc_died|am_crash|Killing \d+|Force stopping|has died|renderer.*(gone|crash)|lowmemorykiller|chromium.*(FATAL|ERROR)/i;
+  phoneStuck ||= lines.some((l) => /ActivityManager.*ANR in system\b/.test(l));
   const told = lines.filter((l) => telling.test(l) && !l.includes('org.chromium.net')).slice(-25).join('\n');
   // Killed "after error" is an app that stopped answering (run 510): Android's reason, and what it was doing.
   const stuck = shell(`dumpsys activity lastanr | grep -v '^ *$' | head -25; su 0 sh -c 'f=$(ls -t /data/anr/anr_* | head -1); grep -m1 -A30 "^.main. prio" $f' 2>&1 || true`);
@@ -189,7 +196,31 @@ async function shot(run, file) {
   return jpeg;
 }
 
+/**
+ * A freshly booted emulator spends its first minutes updating itself. The app opened into
+ * that took 5 to 10 s to leave the screen, against 3 s later on, and past that Android
+ * kills it (runs 510 to 512). So wait for a quiet phone, and say how long it took.
+ */
+async function settle() {
+  const read = () => shell('head -1 /proc/stat').split(/\s+/).slice(1).map(Number);
+  const began = Date.now();
+  let quiet = 0;
+  let busy = 1;
+  let was = read();
+  while (quiet < 3 && Date.now() - began < 120_000) {
+    await sleep(3000);
+    const now = read();
+    const spent = now.map((n, i) => n - was[i]);
+    was = now;
+    busy = 1 - (spent[3] + spent[4]) / spent.slice(0, 8).reduce((a, b) => a + b, 0);
+    quiet = busy < 0.3 ? quiet + 1 : 0;
+  }
+  console.log(`the phone was ${quiet < 3 ? 'still busy' : 'quiet'} after ${Math.round((Date.now() - began) / 1000)} s (${Math.round(busy * 100)}% busy)`);
+}
+
 adb('install', '-r', APK);
+shell(`pm clear ${PKG}`); // a second go at the check (exit 75, below) is a first launch too
+await settle();
 const dump = shell(`dumpsys package ${PKG}`);
 check(!dump.includes('android.permission.INTERNET'), 'the app does not ask for the internet');
 console.log(dump.match(/versionCode=.*|versionName=.*/g)?.join(' '));
@@ -378,7 +409,13 @@ await attempt('a call', async () => {
   const connected = async () => {
     adb('emu', 'gsm', 'accept', '5551234');
     await sleep(3000);
-    return /mCallState=2/.test(shell('dumpsys telephony.registry'));
+    if (!/mCallState=2/.test(shell('dumpsys telephony.registry'))) return false;
+    // The app hears of a call from the phone's sound going into call mode. That can come
+    // seconds after the line says "answered", so the game's 10 s start there (run 512).
+    return until('call mode', 40_000, () => /mMode=MODE_(?!NORMAL)|setMode\(MODE_(?!NORMAL)/.test(shell('dumpsys audio'))).catch(() => {
+      console.log('answered, but the phone never went into call mode');
+      return false;
+    });
   };
   for (let tries = 1; !(await connected()); tries++) {
     if (tries === 3) throw new Error('the emulator dropped the call three times, so nothing was tested');
@@ -506,7 +543,7 @@ await attempt('a screen reader', async () => {
 app.close();
 
 if (problems.length) {
-  console.error(`\n${problems.length} problem(s)`);
-  process.exit(1);
+  console.error(`\n${problems.length} problem(s)${phoneStuck ? ', after Android itself stopped answering: worth one more go' : ''}`);
+  process.exit(phoneStuck ? 75 : 1);
 }
 console.log('\nThe app opens offline, takes taps, sits out interruptions and keeps its save.');
