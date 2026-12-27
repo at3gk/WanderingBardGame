@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **508**. Next review: run **512**.
+Run counter: **509**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2081 tests; 1.03 MB of JS.
+- Live on the web. 2086 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on emulators.
 
 ## Next
 
-M75 (reasons to return) or M81.
+M81 (mobile features) or M82.
 
 ## Needs human playtest
 
@@ -43,7 +43,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - What moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
+- How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs`.
@@ -62,14 +62,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   Then `INSTRUMENT=<id> busk-faces.mjs`.
-- A note's length is drawn by `core/noteShape.ts` (run 501). Open heads keep a cream middle.
+- A note's length is drawn by `core/noteShape.ts` (run 501).
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
 - Staff, note or sky colours changed: run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
-- A touch on the road raises one ring: `touch-ring.mjs`.
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -83,14 +82,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts` compare like with like, each voice
   has a `level`. After a change to a sound run `phone-mix.mjs` (25 s).
 
-**Learning** (run 445)
+**Learning**
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never show this. Run `who-learns.mjs`.
 - A note that goes by takes back one of today's steps (`passedBy`, run 447), only while
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
 
-**Interruptions** (that block in `RoadStage.ts`)
+**Interruptions**
 - `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
@@ -108,7 +107,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   time, so two lines sent together replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
-- A meeting (run 441) is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
+- A meeting is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
 - The first meeting of a journey, and four after weather, are somebody seen (`wantsCompany`, run 498). A new meeting must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
@@ -134,10 +133,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A new random draw moves the shared days.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
   one short line, about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
-- Less motion (run 451): a camera move goes through `setMood`, which cuts when
+- Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
-- Every font size goes through `type(px)` in `ui/textScale.ts` (run 443): the phone's
+- Every font size goes through `type(px)` in `ui/textScale.ts`: the phone's
   own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
   `HudChrome.text`. Restyle then measure needs `transition: 'none'`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
@@ -182,6 +181,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Too long, it drops the story, the rest line, type size, then a gift's name, and a picture
   last (`Hud.layoutPage`). A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
+- A moon or green light stands over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
 
 **The road**
 - A leg's first picture shows whole trees (`openingTreeFit`). After changing trees or the walk's camera run `opening-frame.mjs`.
@@ -220,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 508** (2026-12-27, area: mobile features). **The songbook's last page** (M79).
+**Run 509** (2026-12-27, area: reasons to return). **A sky over some fires** (M75): fires 3, 5, 8, 11, then every third.

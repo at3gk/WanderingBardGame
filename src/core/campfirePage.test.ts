@@ -92,7 +92,7 @@ describe('festivalLine', () => {
 describe('campfirePage', () => {
   it('tells one story of the day, however many there were', () => {
     const lines = Array.from({ length: PAGE_MOMENTS_MAX + 4 }, (_, i) => `moment ${i}`);
-    const page = campfirePage(atFire(3, lines));
+    const page = campfirePage(atFire(4, lines));
     // One story in words, the newest. The rest of the page is drawn (run 456).
     expect(page.moments.map((m) => m.text)).toEqual([`moment ${PAGE_MOMENTS_MAX + 3}`]);
   });
@@ -170,7 +170,7 @@ describe('mementos on the page', () => {
     // ago, when it was written down (`leavesMemento`). All this pins is that
     // the word survives the trip to the fire, since the mark is drawn from
     // it and a dropped `kind` would fail silently as a page with no flowers.
-    let j = atFire(3);
+    let j = atFire(4);
     j = recordEntry(j, { kind: 'busk', line: 'a square, and a hat that filled' });
     j = recordEntry(j, { kind: MEMENTO_KIND, line: 'nine hares sat in a circle' });
     const kinds = campfirePage(j).moments.map((m) => m.kind);
@@ -211,8 +211,8 @@ describe('campfirePage — the welcome back', () => {
 
   it('takes a moment’s room rather than making the page longer', () => {
     const lines = Array.from({ length: PAGE_MOMENTS_MAX + 4 }, (_, i) => `moment ${i}`);
-    expect(campfirePage(returnedToFire(3, lines)).moments).toHaveLength(1);
-    expect(campfirePage(atFire(3, lines)).moments).toHaveLength(1);
+    expect(campfirePage(returnedToFire(4, lines)).moments).toHaveLength(1);
+    expect(campfirePage(atFire(4, lines)).moments).toHaveLength(1);
   });
 
   it('carries the sky the return happened under', () => {
@@ -313,7 +313,7 @@ describe('campfirePage — the evening in three things (run 431)', () => {
   });
 
   it('never drops something found, however much came after it', () => {
-    let j = recordEntry(atFire(3), { kind: UNLOCK_KIND, line: 'A Reed Flute travels with you now.' });
+    let j = recordEntry(atFire(4), { kind: UNLOCK_KIND, line: 'A Reed Flute travels with you now.' });
     for (let i = 0; i < 6; i++) j = recordEntry(j, { kind: 'busk', line: `moment ${i}` });
     const texts = campfirePage(j).moments.map((m) => m.text);
     expect(texts).toEqual(['A Reed Flute travels with you now.', 'moment 5']);

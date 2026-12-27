@@ -236,6 +236,7 @@ import {
   type EncounterDef,
   type MeetingSky,
 } from '../core/encounters';
+import { fireSky, type FireSky } from '../core/fireSky';
 import { describeIdleYield, idleWords, idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
 import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
 import { campfirePage, fireOffer, UNLOCK_KIND,
@@ -374,6 +375,8 @@ const PHASE_TO_MOOD: Record<Phase, CameraMood> = {
 
 /** The camera takes 1.6 s to settle on the fire; the page opens as it lands. */
 const CAMP_PAGE_WAIT_SEC = 2;
+/** The same on a night with something in the sky: long enough to see it arrive. A tap still opens the page at once. */
+const CAMP_SKY_WAIT_SEC = 4;
 /** Taps this soon after sitting down were meant for the last notes. */
 const CAMP_TAP_DEAF_SEC = 0.8;
 /** Notes landed in one go before a tune counts as played. */
@@ -570,12 +573,14 @@ export class RoadStage implements Stage {
   /** The air the current meeting lifts (task 307); null when nobody is met. */
   private metAir: Partial<Record<AirField, number>> | null = null;
   /**
-   * The sky meeting's one thing (task 313 the first star, 314 the ringed
-   * moon, 315 the green light): wanted while met, and shown. The kind outlives the meeting so
+   * The one thing in the sky: a meeting's first star (task 313), or the fire's ringed moon or
+   * green light (run 509): wanted while there, and shown. The kind outlives the moment so
    * what arrived is what fades out.
    */
   private metStar = false;
-  private metSkyKind: MeetingSky = 'star';
+  private metSkyKind: MeetingSky | FireSky = 'star';
+  /** What stands over tonight's fire, or null (`core/fireSky.ts`). */
+  private campSky: FireSky | null = null;
   private metMoonRing = 0.3;
   private metStarShown = 0;
   private readonly metStarDir = new Vector3(0, 1, 0);
@@ -1228,6 +1233,7 @@ export class RoadStage implements Stage {
     // updateFields lets it settle rather than vanish.
     this.metAir = null;
     this.metStar = false;
+    this.campSky = null;
     this.holdSec = 0;
     this.meetingTune = null;
     // Square back onto the road by default. The two moments that turn him off
@@ -1253,7 +1259,7 @@ export class RoadStage implements Stage {
       // the setMood above, so the blend starts from the same place.
       if (!meetingFigureFor(met)) this.rig.setMood(encounterMood(false), 1.6);
       const skyThing = meetingSky(met);
-      if (skyThing) this.placeMeetingStar(met, skyThing);
+      if (skyThing) this.placeInSky(encounterMood(meetingFigureFor(met) !== null), skyThing);
       this.fadeLayers();
     }
     // The deer leaves when the walk resumes — without hurrying, which is
@@ -2690,12 +2696,11 @@ export class RoadStage implements Stage {
    * where the frame is already pointed.
    */
   /**
-   * Put the first star in the sky of the shot the meeting will settle into
+   * Put the first star, or the fire's moon or green light, in the sky of the shot the stop will settle into
    * (task 313): asked of the rig's settled view, not the camera's current
    * one, which is still mid-blend from walking when this runs.
    */
-  private placeMeetingStar(met: EncounterDef, kind: MeetingSky): void {
-    const mood = encounterMood(meetingFigureFor(met) !== null);
+  private placeInSky(mood: CameraMood, kind: MeetingSky | FireSky): void {
     const eye = this.rig.settledPosition(mood, this.subject, this.metStarEye);
     const fov = this.rig.settledLook(mood, this.subject, this.metStarLook);
     // The sun where the meeting's sky has it: the shown hour, not the clock.
@@ -3042,6 +3047,7 @@ export class RoadStage implements Stage {
     // (run 431): two readings of one day, the useful one second.
     this.hud.clearSay();
     this.campPageWaitSec = 0;
+    this.campSky = isFestivalEve(this.journey) ? null : fireSky(this.journey);
   }
 
   /**
@@ -3057,7 +3063,7 @@ export class RoadStage implements Stage {
       return;
     }
     this.campPageWaitSec += dt;
-    if (this.campPageWaitSec >= CAMP_PAGE_WAIT_SEC) this.openTonightsPage();
+    if (this.campPageWaitSec >= (this.campSky ? CAMP_SKY_WAIT_SEC : CAMP_PAGE_WAIT_SEC)) this.openTonightsPage();
   }
 
   private openTonightsPage(): void {
@@ -4185,6 +4191,8 @@ export class RoadStage implements Stage {
     // The first star arrives over a few seconds while met and goes the same
     // way after (task 313). Linear, like tomorrow's road, so a posed frame is
     // fully there inside the settle the screenshot tools wait out.
+    // Placed afresh each frame at the fire, where a phone may be turned while it is up.
+    if (this.campSky) this.placeInSky('resting', this.campSky);
     const starStep = frameDt * MEETING_STAR_RATE;
     const starWanted = this.metStar ? 1 : 0;
     this.metStarShown = Math.max(

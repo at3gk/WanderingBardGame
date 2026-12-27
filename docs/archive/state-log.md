@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 508** (2026-12-27, area: mobile features). **The songbook's last page** (M79).
+
 **Run 507** (2026-12-27, area: art). **The fire's page on paper** (M77), and gifts.
 
 **Run 506** (2026-12-27, area: performance). **Back under five seconds** (M80): 3.8 s low, 4.0 medium.
