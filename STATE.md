@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **521**. Next review: run **522**.
+Run counter: **522**. Next review: run **532**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **521**. Next review: run **522**.
 
 ## Next
 
-The review: refill the roadmap.
+M92, the festival you can see. Not art again next run: 521 and 522 both were.
 
 ## Needs human playtest
 
@@ -184,6 +184,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the evening must hold past 0. Run `moonlit-road.mjs`.
 
 **The road**
+- The lane is two worn tracks with grass between (run 522): `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
+  at evening. Then run `staff-contrast.mjs`, `first-puddles.mjs`.
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
@@ -220,4 +222,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 521** (2026-12-27, area: art and sound). **The nightingale is a bird** (M90): round, and it opens its bill to sing. Owl round too.
+**Run 522** (2026-12-27, area: art, and the review). **A lane, not two trenches**: the ruts were the largest, darkest thing
+in every walking frame. The other two weakest: M92, M93 (it redraws the store pictures too; they show the old road).

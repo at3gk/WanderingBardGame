@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **The lane** (run 522, 30 seconds). The road is two worn tracks with grass between them now. Does it look like a country lane? Is
+  anything on it still too dark outdoors?
 - [ ] **Off it goes** (run 520, 1 minute, when he meets an owl, a small brown bird or a kingfisher). As the bard walks on it
   takes off up the road. Does a child watch it go? Does it make them miss the first note?
 - [ ] **The dog comes too** (run 519, 1 minute, when a village has him). A grey dog trots beside the bard for a while, then sits

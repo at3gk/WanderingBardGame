@@ -682,6 +682,13 @@ the panels are not asking for fur).
   spare and was already in the game. A number says a thing can be read, not that it belongs. (Retention's recommendations and
   rejected list were read again the same run: nothing overturned.)
 
+- **2026-12-27, a mark tuned on a wide frame is a different size on a phone
+  (run 522).** The ruts were deepened twice on landscape frames, where they were
+  thin lines at the foot. Upright, the same ruts cover a third of the picture and
+  were its darkest value, under the hero. "One dark near-field anchor" holds, but
+  the bard is that anchor; check which shape is darkest at 360x740.
+  (Recommendations and rejected lists read again: nothing overturned.)
+
 ## Source access notes
 
 Reached directly (fetched): adamgryu's effects thread (ThreadReader)

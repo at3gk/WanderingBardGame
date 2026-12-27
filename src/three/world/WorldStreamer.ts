@@ -161,24 +161,29 @@ export const RUT_HALF = 0.42;
 /**
  * How deep the worn rut is cut into the carriageway, metres.
  *
- * The arithmetic that sets it, because the obvious instinct is to make it
- * bigger and the obvious instinct is wrong twice over.
- *
- * What a rut is for here is a *normal*, not a hole. The profile below is a
- * raised cosine, so its steepest wall has slope `pi * depth / (2 * half)` =
- * 0.26 at 7 cm, which tilts the ground 14.7 degrees away from flat — enough
- * to move a fragment across one of the shader's diffuse band edges, which is
- * how a low-poly world shows form at all. Doubling the depth would double
- * the tilt and start reading as a trench dug across the country rather than
- * as a lane two carts a day have worn.
- *
- * And it must stay small next to what walks on it. The bard walks the crown
- * (`FOOTFALL_HALF` = 0.29 m either side of the centreline) and the ruts
- * start at 0.57, so his feet never enter one — but the camera does pass over
- * them, and a 7 cm dip under a camera 1.9 m up is invisible as a *bump* and
- * visible only as shading, which is exactly the division of labour wanted.
+ * A rut is here for its *normal*, not as a hole: the raised cosine below is
+ * steepest at `pi * depth / (2 * half)`, a slope of 0.08, about 5 degrees.
+ * At the old 7 cm (15 degrees) a low sun put a whole wall into the shader's
+ * darkest band, for the length of the road. Looked at from the bard's shoulder
+ * at six hours (run 522), 3.5 cm still did that at evening; this does not.
+ * The bard walks the crown (`FOOTFALL_HALF`) and never enters one.
  */
-export const RUT_DEPTH_M = 0.07;
+export const RUT_DEPTH_M = 0.022;
+
+/**
+ * The lane's colours across (run 522): two worn tracks with grass between them.
+ *
+ * The ruts were 58 per cent black-brown and 7 cm deep, chosen when the near
+ * frame needed a dark mark. On an upright phone that made them the largest and
+ * darkest thing on screen, two trenches under a bard who is meant to be on a
+ * pleasant walk. The grass is the structure now, and the tracks only a shade
+ * deeper than the earth they are worn in.
+ */
+const RUT_SHADE = 0.2;
+/** How much of the meadow is in the middle strip, and where it is full and gone. */
+const CROWN_GREEN = 0.7;
+const CROWN_GRASS = 0.45;
+const CROWN_EDGE = RUT_CENTRE - RUT_HALF * 0.5;
 
 /** The steepest a bedded prop is laid over, as a slope. tan(30 deg). */
 const BEDDED_MAX_SLOPE = 0.577;
@@ -212,7 +217,7 @@ export function rutDrop(u: number): number {
  * `terrainHeight` stays the one authority on the landform and is what places
  * the bard, the camera and everything off the road. This is that plus the
  * rut, and it is what anything standing on the carriageway has to use — a
- * figure who stops in a wheel rut is otherwise standing 7 cm above the ground
+ * figure who stops in a wheel rut is otherwise standing a little above the ground
  * the player can see under their boots.
  *
  * The lateral offset is taken as the horizontal distance from the centreline,
@@ -267,12 +272,12 @@ const NEAR_OFFSETS = [
   // first version left out. A raised cosine has zero slope at its floor and
   // zero slope at both lips — those are exactly the three places a rut's
   // shading has nothing to say — so a ribbon sampled only there carries a
-  // 7 cm dip in its positions and a dead flat normal everywhere, and renders
+  // dip in its positions and a dead flat normal everywhere, and renders
   // as ground that is not there. Measured off the live scene before the walls
   // went in: every column across the carriageway reported the same 5.3 degree
   // normal tilt, in the build with the rut and in the build without it, while
-  // the positions differed by the full 7 cm. The walls are where the slope
-  // reaches its maximum, 0.26, and they are the whole feature.
+  // the positions differed by the full depth. The walls are where the slope
+  // reaches its maximum, and they are the whole feature.
   RUT_CENTRE - RUT_HALF,
   RUT_CENTRE - RUT_HALF * 0.5,
   RUT_CENTRE,
@@ -441,7 +446,7 @@ const STONE_BAND: [number, number] = [RUT_CENTRE + RUT_HALF, SHOULDER - 0.35];
  *
  * The band used to be the whole rut, and that was right while the rut was a
  * stripe of paint on flat ground. Now that it is a shape, a puddle placed
- * halfway up a wall would be a level surface on a 15-degree slope: buried on
+ * halfway up a wall would be a level surface on a slope: buried on
  * one side, in the air on the other. Water finds the bottom.
  */
 const RUT_FLOOR_BAND: [number, number] = [RUT_CENTRE - 0.12, RUT_CENTRE + 0.12];
@@ -3066,7 +3071,6 @@ export class WorldStreamer {
       const shadeColor = mixColor(palette.grassShade, blendPalette.grassShade, bandBlend);
       const dryColor = mixColor(palette.grassDry, blendPalette.grassDry, bandBlend);
       const roadColor = mixColor(palette.road, blendPalette.road, bandBlend);
-      const shoulderColor = mixColor(palette.roadShoulder, blendPalette.roadShoulder, bandBlend);
       const bankColor = mixColor(palette.bank, blendPalette.bank, bandBlend);
       /*
        * The travelled earth changes colour along its length (task 166's
@@ -3181,11 +3185,12 @@ export class WorldStreamer {
           // dark mark available in the one part of the picture that most needs
           // one — and they are structure rather than speckle, which is the
           // whole distinction the grass work in this file rests on.
-          const rut = Math.abs(absU - ROAD_HALF_WIDTH * 0.58);
-          if (rut < 0.42) track = mixColor(track, 0x2a1d12, 0.58 * (1 - rut / 0.42));
-          // A crown down the middle, where nothing drives and the grass
-          // has not quite given up.
-          if (absU < 0.7) track = mixColor(track, shoulderColor, 0.35 * (1 - absU / 0.7));
+          const rut = Math.abs(absU - RUT_CENTRE);
+          if (rut < RUT_HALF) track = mixColor(track, 0x2a1d12, RUT_SHADE * (1 - rut / RUT_HALF));
+          // Grass down the middle, where no wheel goes.
+          if (absU < RUT_CENTRE) {
+            track = mixColor(track, meadowAt(x, z, y), CROWN_GREEN * smoothstep(CROWN_EDGE, CROWN_GRASS, absU));
+          }
           return track;
         };
 

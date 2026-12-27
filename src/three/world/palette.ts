@@ -85,9 +85,8 @@ export interface BiomePalette {
    */
   grassShade: number;
   grassDry: number;
-  /** Packed earth of the road itself, and its worn shoulder. */
+  /** Packed earth of the road itself. */
   road: number;
-  roadShoulder: number;
   rock: number;
   trunk: number;
   /** Canopy colours; instances draw from a spread between these. */
@@ -251,7 +250,6 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
     // colour decision). 0xb19065 → 0xbb8f55, S 0.43 → 0.55; the value
     // break the paragraph above defends is untouched by construction.
     road: 0xbb8f55,
-    roadShoulder: 0xa39b6c,
     /*
      * A cool slate, where this was a warm grey-tan (0xbcb39d).
      *
@@ -336,7 +334,6 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
     // Chroma 1.35 about luma with the village's (wave 15's road-colour-
     // hole family): 0x8f785d → 0x967752, S 0.35 → 0.45.
     road: 0x967752,
-    roadShoulder: 0x6c7f50,
     rock: 0x8b9490,
     trunk: 0x655344,
     // Same correction as village, at forest's own scale: 0x4c7f47 measured
@@ -389,7 +386,6 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
     // Chroma 1.35 about luma with the village's (wave 15's road-colour-
     // hole family): 0x9b8870 → 0xa18767, S 0.28 → 0.36.
     road: 0xa18767,
-    roadShoulder: 0x84957b,
     rock: 0xa2a8ae,
     trunk: 0x746459,
     // Darkened three times: from 0x6c9a76 / 0x9ac093 because the willows were
