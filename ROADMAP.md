@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M76 | learning | **Bars on the staff.** Notes have lengths since run 501, but nothing shows where a bar ends. Thin bar lines that come along with the notes, never mistaken for the line they are tapped at. Check it at 360 wide. |
 | M74 | reasons to return | **What is the purse for?** Coins buy nothing, and since run 497 find nothing. Give them one plain, kind use, or show them only at the fire. |
 | M77 | art | **The fire's page on paper.** Since run 502 it is the last place where words stand on a black smudge, worst when the fire comes by day. Its pictures and faded inks are drawn for the dark, so they need an edge for paper (`INK_EDGE`). |
 | M78 | first minutes | **A meeting you can play for.** He stops, words come up, and for five seconds all a tap can do is leave. A view answers each tap with the next note; let whoever is met answer too, with what they have. No score. |

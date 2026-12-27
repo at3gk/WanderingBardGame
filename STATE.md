@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **502**. Next review: run **512**.
+Run counter: **503**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2035 tests; 1.03 MB of JS.
+- Live on the web. 2038 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M76, then M74 or M77. M12: a phone.
+M74, M78 or M77. M12: a phone.
 
 ## Needs human playtest
 
@@ -49,7 +49,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `Auto` starts on Low for cheap chips, or after a slow walk.
 
 **Camera and staff**
-- One staff (runs 427, 458), the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
+- One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
   level, barline at the left, notes from the right, always drawn over the world. Two layouts,
   and `core/frameShape.ts` says which: edge to edge under the bard, or on a frame wider than
   1.2 a sheet along the foot between the corner marks. `placeStaff` stands it on
@@ -62,6 +62,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   Then `INSTRUMENT=<id> busk-faces.mjs` for each.
 - A note's length is drawn by `core/noteShape.ts` (run 501). Open heads keep a cream middle.
+  Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
 - After a change to staff, note or sky colours run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
@@ -218,10 +219,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`). Trust draws, not times.
 - Melodies: checked public domain only.
-- `git fetch origin main` alone.
+- Fetch `main` alone.
 - A PR must be up to date with main. Confirm merge and deploy.
 
 ## Recent runs
 
-**Run 502** (2026-12-27, area: art, and the review). **Words on paper**: line, purse and sign lie on the
-songbook's cream, not on black smudges. The roadmap has the rest of the review.
+**Run 503** (2026-12-27, area: learning). **Bars on the staff** (M76): a thin line before each
+bar's first note, gone before the line to tap at.

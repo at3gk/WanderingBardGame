@@ -26,6 +26,7 @@ import { Color } from 'three';
 import {
   FLOOR_WARMTH,
   PAINTERLY_CONSTANTS,
+  barLineAt,
   cellFor,
   flatEnvelope,
   FLAT_BORN_PAST_M,
@@ -47,11 +48,11 @@ import {
 } from './SongNotes';
 import { createPainterlyGlobals, createPainterlyMaterial } from '../painterly';
 import { BOOK_TWO_SONGS, SONGS } from '../../core/songs';
-import { songKey } from '../../core/song';
+import { expandSong, songKey, songLengthBeats } from '../../core/song';
 import { spellInKey, staffStepAt } from '../../core/notation';
 import { TRAVEL_TIME_MS, beatIntervalMs } from '../../core/beats';
 import { INSTRUMENTS } from '../../core/instruments';
-import { NOTE_VALUES } from '../../core/noteShape';
+import { HEAD_RX, NOTE_VALUES } from '../../core/noteShape';
 import { SUPPORT_LEAD_MS } from '../../core/scaffold';
 
 /**
@@ -626,5 +627,61 @@ describe('note values in the atlas (run 501)', () => {
   it('draws a step past the range as the same letter, an octave in', () => {
     expect(cellFor(13, 2)).toBe(cellFor(6, 2));
     expect(cellFor(-3, 1)).toBe(cellFor(4, 1));
+  });
+});
+
+describe('bar lines (run 503)', () => {
+  const songs = [...SONGS, ...BOOK_TWO_SONGS];
+  const FOV = 50;
+  const SHAPES = [360 / 740, 390 / 844, 844 / 390];
+  /** Half a head, in metres of arc, and an eighth's tail, which reaches a space right of its head. */
+  const HEAD_M = HEAD_RX * 2 * 0.082;
+  const TAIL_M = 0.164;
+  /** Three pixels at 360 wide: what the tip may lap in the tightest tune, three flats on the quickest instrument. */
+  const TIP_M = 0.024;
+
+  it('stands in front of the first note of every bar, and nowhere else', () => {
+    for (const song of songs) {
+      const pickup = song.pickupBeats ?? 0;
+      const interval = beatIntervalMs(BASE_BPM);
+      const opened = expandSong(song, BASE_BPM).filter((b) => b.opensBar);
+      const expected: number[] = [];
+      for (let at = pickup; at < songLengthBeats(song); at += song.beatsPerBar) expected.push(at);
+      expect(opened.map((b) => Math.round((b.hitTimeMs / interval - 1) * 100) / 100), song.id).toEqual(expected);
+    }
+  });
+
+  it('touches neither the note after it nor the one before', () => {
+    const fastest = Math.max(...INSTRUMENTS.map((i) => i.tempoFeel));
+    for (const song of songs) {
+      const beats = expandSong(song, BASE_BPM * fastest);
+      beats.forEach((beat, i) => {
+        if (!beat.opensBar || i === 0) return;
+        for (const aspect of SHAPES) {
+          const staff = flatStaff(aspect, FOV, Math.abs(songKey(song)?.fifths ?? 0))!;
+          const gapMs = beat.hitTimeMs - beats[i - 1].hitTimeMs;
+          const line = barLineAt(0.3, staff.arcM, gapMs)!;
+          const after = staff.arcM * 0.7 - line.arc;
+          const before = (gapMs / TRAVEL_TIME_MS) * staff.arcM - after;
+          expect(after, song.id).toBeGreaterThan(HEAD_M);
+          expect(before, song.id).toBeGreaterThan(beats[i - 1].beats === 0.5 ? TAIL_M - TIP_M : HEAD_M);
+        }
+      });
+    }
+  });
+
+  it('is gone before it reaches the line the notes are tapped at', () => {
+    for (const aspect of SHAPES) {
+      const { arcM } = flatStaff(aspect, FOV)!;
+      let seen = 0;
+      for (let p = 0; p <= 1.4; p += 0.005) {
+        const line = barLineAt(p, arcM);
+        if (!line) continue;
+        seen = Math.max(seen, line.alpha);
+        // Two heads clear of it, at the least.
+        expect(line.arc).toBeGreaterThan(HEAD_M * 2);
+      }
+      expect(seen).toBeGreaterThan(0.85);
+    }
   });
 });

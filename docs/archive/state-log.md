@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 502** (2026-12-27, area: art, and the review). **Words on paper**: line, purse and sign lie on the
+songbook's cream, not on black smudges. The roadmap has the rest of the review.
+
 **Run 501** (2026-12-27, area: learning). **A long note looks long**: the walk, the fire and practice
 drew every note as a quarter. Now open heads, tails, dots, true rests.
 
