@@ -1165,6 +1165,13 @@ to its end walks on, not too soon, and that somebody only watching waits no long
 `ID=<encounter ids>` (only those of today's lands can come), `GAP=ms`, `VIEWPORT`,
 `SHOTS=dir`. About 8 s each.
 
+## `dog-walks.mjs`
+
+Does the grey dog go along with the bard? (M89, run 519) Meets him in a village, plays on in
+time, and follows him on the glass: inside the frame, above the staff, not behind the bard, for
+14 s at least, legs going, a wag for the notes, and sat at the end. `VIEWPORTS`, `SHOTS=dir`,
+`SCALE=2`. About 40 s each.
+
 ## `drumming.mjs`
 
 Does a child who never stops tapping still see who they met, and the fire? (M45, run 476)

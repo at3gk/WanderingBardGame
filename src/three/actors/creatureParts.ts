@@ -19,9 +19,9 @@ export const COAT_FILL = 1.1;
  */
 export const GLANCE = 0.95;
 
-/** Holds the head round toward the bard (by `look`) while it is met, and straight once it goes. */
-export function glance(head: Object3D, leaving: boolean, dt: number, look = GLANCE): void {
-  const to = leaving ? 0 : -look;
+/** Holds the head round toward the bard while it is met, and straight once it goes. */
+export function glance(head: Object3D, leaving: boolean, dt: number): void {
+  const to = leaving ? 0 : -GLANCE;
   head.rotation.y += (to - head.rotation.y) * Math.min(1, dt * 4);
 }
 

@@ -2104,3 +2104,5 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-27 (run 511) — A road walked on into the night has the moon it is named for, crossing the
   sky as the road goes by, and a night light enough to see the bard in. The clock steps over
   midnight; it used to run the sky back through noon. NOTHING CUT.
+- 2026-12-27 (run 519) — The grey dog does what his line says: he walks beside the bard for a line of the
+  tune, wagging to it, then sits and is left behind. CUT: his old exit, a held distance out of the frame.

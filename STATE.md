@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **518**. Next review: run **522**.
+Run counter: **519**. Next review: run **522**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **518**. Next review: run **522**.
 
 ## Next
 
-M89 (core feel).
+M90 (art and sound), or M91.
 
 ## Needs human playtest
 
@@ -41,7 +41,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water needs `aFilm`. What moves must live under `actors`, or its shadow lags.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- A sky key's yellow comes out yellower: past hue 35 it is lemon (run 512).
+- A sky key's hue past 35 is lemon (run 512).
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -102,7 +102,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Words**
 - All words lie on `ui/paper.ts` (runs 502, 507), tinted by the sky; only buttons are dark. Pictures there
-  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. Changed: `word-contrast.mjs` (`SIGN=1`).
+  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
 - The journal has one waiting slot (`sayAfter`).
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
@@ -113,6 +113,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
+- The grey dog goes along, then sits (`core/escort.ts`). A tall phone's free road is 0.8 m left, 3 m on. Run `dog-walks.mjs`.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Some travellers
@@ -199,23 +200,23 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). `android-smoke.mjs` exits 75, and is asked once more, when
-  the emulator froze; there Android waits 6 times as long (run 512). Neither is required, so open app
+  the emulator froze. Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
-- Never change `android/app/debug.keystore` or the app id.
+- Never change `debug.keystore` or the app id.
 
 ## In this container
 
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Play: `week.mjs`. Melodies: public domain.
-- A PR must be up to date with main. Confirm merge and deploy.
+- Melodies: public domain.
+- A PR must be up to date with main.
 
 ## Recent runs
 
-**Run 518** (2026-12-27, area: art and sound). **The dog is a dog** (M88). Heron, hares too.
+**Run 519** (2026-12-27, area: core feel). **The dog walks with him** (M89) for a line, wags to it, then sits.
