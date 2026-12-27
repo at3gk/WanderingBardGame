@@ -35,9 +35,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   material's own surface (run 423).
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
-  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
+  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - The first half second is drawn plain (`render/lateStart.ts`), stills never. Surface grain is made after it
-  (`DetailMaker`). `App.linkEarly` must make its materials as the ground's and plants' are (`first-tap.mjs` says).
+  (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Every water mesh needs `aFilm`: where a puddle runs out.
 - What moves must live under `actors`, or its shadow updates only
@@ -223,5 +223,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 506** (2026-12-27, area: performance). **Back under five seconds** (M80). Lab, first visit: low 4.1 to
-3.8 s, medium 4.4 to 4.0. What is left: 2 s download, 0.7 s shader building.
+**Run 506** (2026-12-27, area: performance). **Back under five seconds** (M80): 3.8 s low, 4.0 medium.
