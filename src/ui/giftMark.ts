@@ -1,7 +1,7 @@
 /**
  * The gifts, drawn (M22, run 441). Which gift is which picture is decided in
  * `core/gifts.ts`; this file is only paths, inked by hand on a 48-unit square
- * in the same manner as the coin and the lute: a fill, a light edge, and
+ * in the same manner as the coin and the lute: a fill, an ink edge, and
  * nothing quite symmetrical. A gift that is no thing at all (a wish, a quiet)
  * gets the thing it came from.
  */
@@ -12,7 +12,7 @@ import type { GiftPicture } from '../core/gifts';
 export type Stroke = readonly [d: string, fill: string, edge?: string, width?: number];
 
 const EDGE = '#f6e9cf';
-/** What stands in for the pale edge on paper as pale as itself: the songbook and the case. */
+/** What stands in for the pale edge on paper as pale as itself. */
 export const INK_EDGE = '#4a3340';
 const NONE = 'none';
 
@@ -23,11 +23,10 @@ const feather = (vane: string): readonly Stroke[] => [
   ['M13 37 C21 28 28 19 37 9', NONE, '#4a3a3c', 1.8],
 ];
 
-/** A pinch of hair: loose strands, held together at one end. */
+/** A pinch of hair: one lock, swept to the side and ragged at the tips. */
 const fur = (hair: string, tip: string): readonly Stroke[] => [
-  ['M23 41 C13 33 8 24 7 12 M24 41 C17 31 14 20 16 7 M24 41 C22 29 22 17 25 5 M25 41 C27 30 30 18 34 8 M25 41 C31 33 37 25 41 15', NONE, hair, 4.6],
-  ['M23 39 C15 32 11 24 10 16 M24 39 C19 30 17 21 18 12 M25 39 C28 30 31 21 34 13', NONE, tip, 1.4],
-  ['M18 38 C21 35 28 35 31 38 C32 44 17 44 18 38 Z', hair],
+  ['M11 41 C5 29 8 14 19 4 C19 8 20 11 21 14 C25 9 30 6 36 4 C34 8 33 11 33 14 C37 12 41 11 45 12 C41 15 39 19 38 22 C40 22 42 23 44 25 C36 33 27 40 17 45 Z', hair],
+  ['M13 35 C12 27 13 20 16 14 M17 37 C18 28 23 20 28 14 M21 38 C25 31 30 25 36 20', NONE, tip, 2],
 ];
 
 const PICTURES: Readonly<Record<GiftPicture, readonly Stroke[]>> = {
@@ -161,7 +160,7 @@ const PICTURES: Readonly<Record<GiftPicture, readonly Stroke[]>> = {
 };
 
 export function giftMark(picture: GiftPicture, size: string): SVGSVGElement {
-  return inked(PICTURES[picture], size);
+  return inked(PICTURES[picture], size, size, undefined, INK_EDGE);
 }
 
 /** One drawing in this hand: strokes laid on a box, at a CSS size. */
@@ -171,7 +170,14 @@ export function inked(strokes: readonly Stroke[], width: string, height = width,
   svg.setAttribute('viewBox', viewBox);
   svg.setAttribute('aria-hidden', 'true');
   Object.assign(svg.style, { width, height, flex: 'none', pointerEvents: 'none' });
-  for (const [d, fill, edge, width] of strokes) {
+  // A thing made of thread (a string, frost, a seed's fluff) has no fill to carry
+  // an edge, so on paper it gets a wider line of ink beneath it.
+  const firstSolid = paleEdge === EDGE ? 0 : strokes.findIndex(([, fill]) => fill !== NONE);
+  const threads = firstSolid < 0 ? strokes : strokes.slice(0, firstSolid);
+  const under = threads
+    .filter(([, , edge]) => edge && edge !== EDGE)
+    .map(([d, , , width]): Stroke => [d, NONE, paleEdge, (width ?? 1.6) + 2.4]);
+  for (const [d, fill, edge, width] of [...under, ...strokes]) {
     const path = document.createElementNS(ns, 'path');
     for (const [name, value] of Object.entries({
       d,

@@ -45,8 +45,8 @@ import {
 import privacyPage from '../../public/privacy.html?raw';
 import { passagesOf } from '../core/privacyWords';
 import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress } from './menuPage';
-import { DUSK_PAPER, PAGE_INK, PAGE_INK_SOFT, paperOutside, paperSlip } from './paper';
-import { giftMark } from './giftMark';
+import { DUSK_PAPER, PAGE_INK, PAGE_INK_QUIET, PAGE_INK_SOFT, paperOutside, paperSlip, skyInk } from './paper';
+import { giftMark, INK_EDGE } from './giftMark';
 import { CLOAKS, costOf, FIRST_CLOAK, cloakById, type Cloak } from '../core/cloaks';
 import { cloakMark, instrumentMark, landMarks, postcardMark } from './pageMarks';
 import { tuneMark, tuneScrap } from './tuneMarks';
@@ -146,36 +146,6 @@ export interface PageContent {
   walkOn?: string;
 }
 
-/**
- * Ink for a moment, tinted by the sky it happened under: moonlight blue
- * through dawn rose, day cream, golden amber, dusk, and back to moonlight.
- * The page's one indulgence — a day read back in its own light — and cheap,
- * because the journal already stamps every entry with its `dayFraction`
- * precisely so a recap could do this (journey.ts said so before any recap
- * existed).
- */
-const PAGE_INK_STOPS: ReadonlyArray<readonly [number, readonly [number, number, number]]> = [
-  [0.0, [174, 184, 216]],
-  [0.22, [240, 203, 166]],
-  [0.5, [240, 226, 198]],
-  [0.82, [243, 198, 143]],
-  [0.95, [217, 163, 160]],
-  [1.0, [174, 184, 216]],
-];
-
-function pageInk(dayFraction: number): string {
-  const f = Number.isFinite(dayFraction) ? Math.min(1, Math.max(0, dayFraction)) : 0.5;
-  for (let i = 1; i < PAGE_INK_STOPS.length; i++) {
-    const [f1, c1] = PAGE_INK_STOPS[i];
-    if (f > f1) continue;
-    const [f0, c0] = PAGE_INK_STOPS[i - 1];
-    const t = f1 === f0 ? 0 : (f - f0) / (f1 - f0);
-    const ch = (k: 0 | 1 | 2) => Math.round(c0[k] + (c1[k] - c0[k]) * t);
-    return `rgb(${ch(0)}, ${ch(1)}, ${ch(2)})`;
-  }
-  return INK;
-}
-
 /** The row that hands the tunes back to the road. */
 const WANDER_ROW_LABEL = 'Any tune, as we go';
 const BOOK_HEADING = 'Which tune shall we walk to?';
@@ -235,6 +205,7 @@ export class Hud {
   private paper = DUSK_PAPER;
   private readonly coinsSlip = paperSlip('-6px -10px');
   private readonly lineSlip = paperSlip('-9px -12px');
+  private readonly pageSlip = paperSlip('2px 8px 0');
   private readonly coinsValue: HTMLSpanElement;
   private readonly instrumentBox: HTMLDivElement;
   private readonly songBox: HTMLDivElement;
@@ -483,7 +454,6 @@ export class Hud {
     // Read aloud as it is written, for somebody who has their phone read to them.
     this.journalLine.setAttribute('role', 'status');
     this.journalBox.appendChild(this.journalLine);
-    this.root.appendChild(this.journalBox);
 
     // --- tonight's page ---------------------------------------------------
     //
@@ -501,6 +471,8 @@ export class Hud {
       justifyContent: 'flex-end',
       boxSizing: 'border-box',
       padding: '14px 22px',
+      isolation: 'isolate',
+      color: PAGE_INK,
       opacity: '0',
       transition: 'opacity 700ms ease',
       pointerEvents: 'none',
@@ -525,6 +497,8 @@ export class Hud {
       this.hidePage();
     });
     this.root.appendChild(this.pageBox);
+    // Over the page: "the postcard is pressed" is said while the page is up.
+    this.root.appendChild(this.journalBox);
 
     // The way on. A lit button and not another line of prose, where the thumb
     // already is. Beside it, unlit, the fire's one offer: the same size and
@@ -757,28 +731,19 @@ export class Hud {
   showPage(page: PageContent): void {
     this.pageShown = true;
     this.pageShownAt = performance.now();
+    // A line from before the page would lie across its first words.
+    this.clearSay();
     this.pageBox.replaceChildren();
     this.pageBox.setAttribute('aria-hidden', 'false');
     // The purse is part of the evening; let it be seen.
     this.coinsAttention = ATTENTION_SEC * 2;
 
-    // Behind the words, one soft dark shape. The radial wash the page used to
-    // share with the journal faded to nothing at its ends, which is where the
-    // first and last lines are. Blurred so it still has no edge.
-    this.pageBox.appendChild(
-      element('div', {
-        position: 'absolute',
-        inset: '2px -6px',
-        background: 'rgba(30, 20, 28, 0.74)',
-        filter: 'blur(14px)',
-        pointerEvents: 'none',
-      }),
-    );
+    // The same paper as everything else there is to read (run 507).
+    this.pageBox.appendChild(this.pageSlip);
 
-    const shadow = '0 1px 2px rgba(20, 14, 18, 0.85)';
     const rows: HTMLElement[] = [];
     const line = (text: string, style: Style): HTMLElement => {
-      const row = element('div', { position: 'relative', textShadow: shadow, ...style });
+      const row = element('div', { position: 'relative', ...style });
       row.appendChild(document.createTextNode(text));
       rows.push(row);
       return row;
@@ -793,7 +758,7 @@ export class Hud {
       return row;
     };
 
-    this.pageTitle = line(page.title, { fontSize: '1.2em', lineHeight: '1.3', color: INK });
+    this.pageTitle = line(page.title, { fontSize: '1.2em', lineHeight: '1.3' });
     // First, and as wide as the page: how far it is to the festival is the one
     // thing here that a child asks about (run 456). Empty means no festival line
     // at all: the other bookmark's page (task 157) reads pages, never progress.
@@ -801,31 +766,31 @@ export class Hud {
       if (page.fires) {
         const { lit, total } = page.fires;
         const row = line('', { marginTop: '4px' });
-        row.replaceChildren(fireRow(lit, total, { wide: true, catching: lit > this.firesSeen }));
+        row.replaceChildren(fireRow(lit, total, { wide: true, onPaper: true, catching: lit > this.firesSeen }));
         this.firesSeen = lit;
       }
-      line(page.festival, { marginTop: page.fires ? '2px' : '6px', color: INK });
+      line(page.festival, { marginTop: page.fires ? '2px' : '6px' });
     }
-    if (page.played) drawn(tuneScrap(page.tunes ?? [], '1.7em'), page.played, { marginTop: '10px', color: INK });
+    if (page.played) drawn(tuneScrap(page.tunes ?? [], '1.7em'), page.played, { marginTop: '10px' });
 
     this.pageMoments = page.moments.flatMap((moment) => {
       const picture = moment.gift
         ? giftMark(moment.gift, '2.3em')
         : moment.instrument
-          ? instrumentMark(moment.instrument, '2.8em')
+          ? instrumentMark(moment.instrument, '2.8em', true)
           : null;
       if (picture) {
-        const row = drawn(picture, moment.text, { marginTop: '6px', color: pageInk(moment.dayFraction) });
+        const row = drawn(picture, moment.text, { marginTop: '6px', color: skyInk(moment.dayFraction) });
         row.dataset.kept = moment.gift ? 'gift' : 'found';
         if (!moment.more) return row;
-        const color = pageInk(moment.dayFraction);
+        const color = skyInk(moment.dayFraction);
         return [row, line(moment.more, { marginTop: '4px', fontStyle: 'italic', fontSize: '0.94em', color })];
       }
       const row = line(moment.text, {
         marginTop: '6px',
         fontStyle: 'italic',
         fontSize: '0.94em',
-        color: pageInk(moment.dayFraction),
+        color: skyInk(moment.dayFraction),
       });
       // A memento is the same row with a small thing pressed at its edge —
       // the page's own ink, a shade faded, the way a kept flower is. It says
@@ -846,11 +811,11 @@ export class Hud {
 
     if (page.tomorrow) {
       const { text, country } = page.tomorrow;
-      drawn(landMarks(country, '2em'), text, { marginTop: '8px', color: INK });
+      drawn(landMarks(country, '2em'), text, { marginTop: '8px' });
     }
-    if (page.invitation) line(page.invitation, { marginTop: '8px', fontStyle: 'italic', color: INK });
+    if (page.invitation) line(page.invitation, { marginTop: '8px', fontStyle: 'italic' });
     this.pageRest = null;
-    if (page.rest) this.pageRest = line(page.rest, { marginTop: '8px', fontSize: '0.94em', color: INK_SOFT });
+    if (page.rest) this.pageRest = line(page.rest, { marginTop: '8px', fontSize: '0.94em', color: PAGE_INK_QUIET });
 
     const door = page.walkOn && this.walkOnCb ? page.walkOn : '';
     this.campDoor.textContent = door;
@@ -876,8 +841,7 @@ export class Hud {
         // A thumb tall, without taking more of the page than its words do.
         minHeight: '48px',
         margin: '-2px 0 -12px',
-        color: INK_SOFT,
-        textShadow: shadow,
+        color: PAGE_INK_QUIET,
         cursor: 'pointer',
       });
       press.append(postcardMark('2em'), POSTCARD_ROW_LABEL);
@@ -904,8 +868,7 @@ export class Hud {
         fontStyle: 'italic',
         fontSize: '0.85em',
         lineHeight: '1.45',
-        color: INK_SOFT,
-        textShadow: shadow,
+        color: PAGE_INK_QUIET,
         cursor: 'pointer',
       });
       other.textContent = "Turn to the other bookmark's page.";
@@ -1311,19 +1274,18 @@ export class Hud {
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      // The dark of the fire's own buttons: half the gifts are as pale as paper.
       marginTop: '16px',
-      borderRadius: '12px',
-      background: 'rgba(43, 28, 34, 0.9)',
-      color: INK,
+      isolation: 'isolate',
+      color: PAGE_INK,
       fontStyle: 'italic',
       fontWeight: '500',
       fontSize: type(15),
       lineHeight: '1.3',
       textAlign: 'center',
-      textShadow: '0 1px 2px rgba(20, 14, 18, 0.85)',
     });
-    box.append(giftMark(gift.picture, '64px'), document.createTextNode(gift.name));
+    const slip = paperSlip('0');
+    slip.style.background = this.paper;
+    box.append(slip, giftMark(gift.picture, '64px'), document.createTextNode(gift.name));
     this.journalBox.appendChild(box);
     this.giftBox = box;
     // After the camera has turned: first who, then what they gave.
@@ -1395,6 +1357,7 @@ export class Hud {
     this.paper = paperOutside(quantise(r) / 60, quantise(g) / 60, quantise(b) / 60);
     this.lineSlip.style.background = this.paper;
     this.coinsSlip.style.background = this.paper;
+    this.pageSlip.style.background = this.paper;
     this.sign?.setPaper(this.paper);
   }
 
@@ -1939,7 +1902,7 @@ export function fireRow(lit: number, total: number, { wide = false, catching = f
   }
   // The tent: striped, a pennant on its pole, and a light on inside.
   const x = width - tent / 2;
-  const edge = '#f0e2c6';
+  const edge = onPaper ? INK_EDGE : '#f0e2c6';
   ink(`M${x} 7V0l7 2.4l-7 2.4`, '#ffb454', edge, 1);
   ink(`M${x} 6C${x - 3} 11 ${x - 9} 13 ${x - 14} 14L${x - 12} 24H${x + 12}L${x + 14} 14C${x + 9} 13 ${x + 3} 11 ${x} 6Z`, '#c4574a', edge, 1.1);
   ink(`M${x} 7C${x - 1} 11 ${x - 4} 13 ${x - 7} 14.5L${x - 6} 23.5H${x + 6}L${x + 7} 14.5C${x + 4} 13 ${x + 1} 11 ${x} 7Z`, '#f3dcae', 'none');
