@@ -146,7 +146,7 @@ import { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
 import { settingOffPace } from '../core/settingOff';
 import { STAFF_BACK_SEC, tuneLeadSec } from '../core/staffReturn';
-import { TuneWait } from '../core/tuneWait';
+import { OutOfStep, TuneWait } from '../core/tuneWait';
 import { dayKey, legRoadKey, legSeed, mulberry32, randRange, subSeed } from '../core/rng';
 import {
   biomeAt,
@@ -330,6 +330,9 @@ const WELCOME_AFTER_MS = 30 * 60_000;
 
 /** How long a note waits before three words are said about it. */
 const HINT_AFTER_MS = 2500;
+
+/** A clap this soon after a waited-for note is heard as being on it. */
+const WITH_THE_NOTE_SEC = 0.08;
 
 /**
  * Roughly how long a busk should last, in milliseconds.
@@ -572,6 +575,7 @@ export class RoadStage implements Stage {
   private hintUp = false;
   /** The note standing at the barline until it is tapped (core/tuneWait.ts). */
   private readonly wait = new TuneWait();
+  private readonly outOfStep = new OutOfStep();
   /** The session's first tune opens with its first note already waiting. */
   private tuneOpened = false;
   /** Set by `pose`: a posed stage has nobody to wait for. */
@@ -1057,7 +1061,9 @@ export class RoadStage implements Stage {
         this.halted = stopped;
         this.bard.setPose(stopped ? 'playing' : 'walking', 0.8);
         // He has stopped, so the tune does too: the next note waits.
-        if (stopped && !this.wait.beat && !this.posed) this.wait.begin(this.beats, this.tuneNowMs());
+        if (stopped && !this.wait.beat && !this.posed) {
+          this.wait.begin(this.beats, this.tuneNowMs(), this.performance?.noteIndex);
+        }
       }
       this.settingOffSec += dt;
       const stride = this.pace * settingOffPace(this.settingOffSec);
@@ -1795,10 +1801,19 @@ export class RoadStage implements Stage {
     for (const index of missed) {
       this.notes.soften(index);
       if (!playing) continue;
+      this.outOfStep.wentBy();
       const beat = this.beats.find((b) => b.index === index);
       const step = beat && !beat.rest ? staffStepAt(beat.semitone) : null;
       if (step !== null) passedBy(this.scaffold, step);
     }
+    this.followIfLost();
+  }
+
+  /** Somebody is looking for the notes and finding them too late: go at their pace. */
+  private followIfLost(): void {
+    if (!this.outOfStep.lost || this.wait.beat || this.posed) return;
+    this.outOfStep.forget();
+    this.wait.follow(this.beats, this.tuneNowMs(), this.performance?.noteIndex);
   }
 
   private playNote(lagMs: number): void {
@@ -1818,14 +1833,21 @@ export class RoadStage implements Stage {
     const touchedMs = globalThis.performance.now() - lagMs;
     if (!beat) {
       // Before the tune has begun there is nothing on the staff to have missed.
-      if (now >= 0) this.attention.stray(touchedMs);
+      if (now >= 0 && this.attention.stray(touchedMs)) {
+        this.outOfStep.tapped(false);
+        this.followIfLost();
+      }
       return;
     }
 
     const judgement = judge(beat, now);
     applyJudgement(performance, judgement, this.judgingConfig(), { beatIndex: beat.index });
 
-    if (this.attention.hit(judgement, touchedMs)) {
+    // A note that stood waiting was not late for the tune, but it was still
+    // being looked for, and it would have waited for anybody's tap.
+    const found = this.wait.foundLate ? 'late' : judgement;
+    this.outOfStep.tapped(found === 'perfect' || found === 'good');
+    if (this.attention.hit(found, touchedMs)) {
       const step = staffStepAt(beat.semitone);
       if (step !== null) {
         encounter(this.scaffold, step);
@@ -1847,6 +1869,7 @@ export class RoadStage implements Stage {
     }
 
     this.wait.played(this.beats, beat.index);
+    this.followIfLost();
     if (performance.hits >= TUNE_PLAYED_HITS && !this.journey.tunes.includes(this.playingId)) {
       this.journey = noteTune(this.journey, this.playingId);
     }
@@ -2024,11 +2047,18 @@ export class RoadStage implements Stage {
     const destination = this.musicBus ?? this.master;
     const audible = ctx && destination && Number.isFinite(this.tuneAnchorSec);
     // Sent to the audio clock a little early, and shown when it is heard.
-    const sentTo = now + this.heardOffsetMs + CROWD_AHEAD_SEC * 1000;
+    // Never past a note that is waiting: they clap when it is played, not at it.
+    const held = this.wait.beat;
+    const sentTo = Math.min(
+      now + this.heardOffsetMs + CROWD_AHEAD_SEC * 1000,
+      held ? held.hitTimeMs - 1 : Number.POSITIVE_INFINITY,
+    );
     for (; this.crowdBeats[this.crowdSounded]?.atMs <= sentTo; this.crowdSounded++) {
       const beat = this.crowdBeats[this.crowdSounded];
       if (!audible) continue;
-      const at = this.tuneAnchorSec + beat.atMs / 1000;
+      let at = this.tuneAnchorSec + beat.atMs / 1000;
+      // With a tune that is following somebody, on the note as they play it.
+      if (this.wait.beat && ctx.currentTime - at < WITH_THE_NOTE_SEC) at = Math.max(at, ctx.currentTime);
       // A clap after the beat is worse than none.
       if (at < ctx.currentTime) continue;
       for (const { part, joinsMs } of this.listenerSlots) {
@@ -2162,6 +2192,9 @@ export class RoadStage implements Stage {
    */
   private tuneNowOrHeld(dt: number): number {
     const now = this.tuneNowMs();
+    // The walk can wait all day. A busk has an end, and must get there even if
+    // the phone has been put down.
+    if (this.tuneMode !== 'walk' && this.wait.abandoned && !this.hud.isMenuOpen) this.wait.giveUp();
     if (this.wait.tick(now, dt * 1000)) {
       this.tuneSimMs = now;
       this.anchorToSimClock();
@@ -2199,6 +2232,9 @@ export class RoadStage implements Stage {
     this.heardOffsetMs = heardOffsetSec(this.ctx) * 1000;
     this.tuneAnchorSec =
       this.ctx && !this.soundWatch.stopped ? this.ctx.currentTime + leadSec : Number.NaN;
+    this.outOfStep.forget();
+    // They needed the last tune to wait, so this one does until they don't.
+    if (this.wait.following && !this.posed) this.wait.follow(this.beats, Number.NEGATIVE_INFINITY);
   }
 
   /**
