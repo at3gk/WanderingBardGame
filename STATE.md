@@ -43,7 +43,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - What moves must live under `actors`, or its shadow updates only
   twice a second (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
+- How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs`.
@@ -82,7 +82,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts` compare like with like, each voice
   has a `level`. After a change to a sound run `phone-mix.mjs` (25 s).
 
-**Learning** (run 445)
+**Learning**
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never show this. Run `who-learns.mjs`.
 - A note that goes by takes back one of today's steps (`passedBy`, run 447), only while
