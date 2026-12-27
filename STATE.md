@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **511**. Next review: run **512**.
+Run counter: **512**. Next review: run **522**.
 
 ## Where things stand
 
 - Live on the web. 2094 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Only ever run on emulators.
+  Only run on emulators.
 
 ## Next
 
-The first-time-player review (512). M83 if an Android log has caught it.
+M84. First see that main's Android job is green (else the test app stays old).
 
 ## Needs human playtest
 
@@ -39,9 +39,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first half second is drawn plain (`render/lateStart.ts`), stills never. Surface grain is made after it
   (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Every water mesh needs `aFilm`.
+- Water needs `aFilm`.
 - What moves must live under `actors`, or its shadow lags.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
+- A sky key's yellow comes out yellower: past hue 35 it is lemon (run 512).
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -64,7 +65,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's length is drawn by `core/noteShape.ts` (run 501).
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
-- Staff, note or sky colours changed: run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
+- Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
@@ -79,7 +80,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
 - Loudness is measured (run 439): `mix.ts` and `adaptive.ts` compare like with like, each voice
-  has a `level`. After a change to a sound run `phone-mix.mjs` (25 s).
+  has a `level`. After a change to a sound run `phone-mix.mjs`.
 
 **Learning**
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
@@ -101,13 +102,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Words**
 - All words lie on `ui/paper.ts` (runs 502, 507), tinted by the sky; only buttons are dark. Pictures there
-  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. After a change to them, the marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1`).
+  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. After a change to them, the marks or the sky run `word-contrast.mjs` (`SIGN=1`).
 - The journal has one waiting slot (`sayAfter`). Two sent together replace each other.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
 - A meeting is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
-  tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs` (30 s).
+  tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs`.
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
@@ -128,11 +129,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Run `busk-ahead.mjs`.
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
-- A new random draw moves the shared days.
+- A new random draw moves shared days.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so. Anything pressed needs a role, a name and `aria-hidden` while
-  faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
+  faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
 - Every font size goes through `type(px)` in `ui/textScale.ts`: the phone's
   own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
@@ -155,13 +156,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
-  opens with its first note waiting. A new choice goes on that page.
+  opens with its first note waiting.
   Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`; the picture's own page, `picture-quality.mjs`.
 - The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
 - `practiceLayout` places the practice buttons. Run `practice.mjs`.
 
-- The purse keeps from day to day and opens the cloaks (run 505, `core/cloaks.ts`, `Bard.setCloak`: colours only).
-  It opens once the case does. Run `cloaks.mjs` (40 s).
+- The purse keeps from day to day and opens the cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
+  It opens once the case does. Run `cloaks.mjs`.
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
@@ -186,26 +187,26 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A leg's first picture shows whole trees (`openingTreeFit`). After changing trees or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
-- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (60 s, `SHOTS`), look.
-- A leg is 570-720 m; `legPace.test.ts` makes that minutes.
+- Houses (`cottageSites`) keep clear of stops and views. A village is one mesh, held by its last house's chunk. Run `village.mjs` (`SHOTS`), look.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
 - A file goes out through `core/phoneFiles.ts` (run 449), never a download link. A new
   save key belongs in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
-  Run `keepsake.mjs` (70 s).
+  Run `keepsake.mjs`.
 
 **The app**
 - Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, redraw the
   store pictures (`store-shots.mjs`, a set at a time; `ipad` 15 min).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
-  logs hold screenshots as base64 (SHOT-BEGIN). Neither is required, so open app
+  logs hold screenshots as base64 (SHOT-BEGIN). `android-smoke.mjs` exits 75, and is asked once more, when
+  the emulator froze; there Android waits 6 times as long (run 512). Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
-- The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 is
-  written in `build.gradle` and the Xcode project, and a test says they match.
+- The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
+  in `build.gradle` and the Xcode project.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
 - Never change `android/app/debug.keystore` or the app id.
 
@@ -214,9 +215,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`). Melodies: public domain only.
+- Play: `week.mjs`. Melodies: public domain only.
 - A PR must be up to date with main. Confirm merge and deploy.
 
 ## Recent runs
 
-**Run 511** (2026-12-27, area: art and sound). **By moonlight** (M82): a moon, light to see by, no noon at midnight. M83: gentler check.
+**Run 512** (2026-12-27, area: art, and the review). **No lemon sky** (every view's hour), and the test app gets
+out again (M83; stuck at 509 by its check). The third weakest is M84.

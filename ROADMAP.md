@@ -8,10 +8,11 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M83 | mobile features | **The app that stopped answering.** Run 510: in both Android jobs of one push, Android killed the app ("user request after error"). Run 511 read the logs: one of the two died *before* Home was pressed, inside the check's own picture test, which held the app for 6 to 16 s in one go. That test now hands the phone back between stills. If ten runs of the Android job go by without it, delete this; if it returns, `deathNotes` prints the reason and the main thread. |
+| M84 | art and sound | **Nobody cut in half.** As he walks away from a busk the nearest listeners stand half out of the frame for a second or two (days 1 and 5, 360x740). They could step back, turn to go or fade before the edge takes them. Look with `busk-faces.mjs` and the `busk-after` picture of `week.mjs`. |
+| M85 | mobile features | **"Remove animations", with the game open.** On Android the setting only reaches the camera at the next opening (run 512, both builds). Let the shell read it as the game comes back to the screen and tell the page, as it does the text size; then `core/calm.ts` believes either. The Android check already prints "with the game open". |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
-Every tenth run (next: 512) is a first-time-player review that reorders this
+Every tenth run (next: 522) is a first-time-player review that reorders this
 table. It is not a task in it.
 
 Tasks 1-341 and the reasons for them: `docs/archive/roadmap-tasks-1-341.md`.

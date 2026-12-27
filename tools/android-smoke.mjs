@@ -5,6 +5,9 @@
 //
 //     node tools/android-smoke.mjs path/to/app-debug.apk
 //
+// Exit 1: the app failed. Exit 75: something failed after the emulator's own Android stopped
+// answering, so android.yml asks once more on the same, by now settled, emulator.
+//
 // A file with "release" in its name is checked as the shop's build (emulator only).
 //
 // Aeroplane mode goes on before the first launch, because the app has to work
@@ -55,6 +58,9 @@ async function until(what, ms, probe) {
 }
 
 const problems = [];
+// Android's own system process stopped answering: whatever failed after that says nothing
+// about the app (run 512). `launch` clears the log, so it is noted when a connection drops.
+let phoneStuck = false;
 function check(ok, what) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
   if (!ok) problems.push(what);
@@ -64,9 +70,10 @@ function check(ok, what) {
 function deathNotes() {
   const lines = adb('logcat', '-d', '-v', 'time').toString().split('\n');
   const telling = /ANR in|Reason:|Input dispatching|FATAL|AndroidRuntime|Fatal signal|am_kill|am_proc_died|am_crash|Killing \d+|Force stopping|has died|renderer.*(gone|crash)|lowmemorykiller|chromium.*(FATAL|ERROR)/i;
+  phoneStuck ||= lines.some((l) => /ActivityManager.*ANR in system\b/.test(l));
   const told = lines.filter((l) => telling.test(l) && !l.includes('org.chromium.net')).slice(-25).join('\n');
   // Killed "after error" is an app that stopped answering (run 510): Android's reason, and what it was doing.
-  const stuck = shell(`dumpsys activity lastanr | grep -v '^ *$' | head -25; su 0 sh -c 'f=$(ls -t /data/anr/anr_* | head -1); grep -m1 -A30 "^.main. prio" $f' 2>&1 || true`);
+  const stuck = shell(`dumpsys activity lastanr | grep -v '^ *$' | head -25; su 0 sh -c 'f=$(ls -t /data/anr/anr_* | head -1); ls -l /data/anr | tail -3; grep -m1 -A30 "^.main. prio" $f' 2>&1 || true`);
   return `${told}\n${stuck}`;
 }
 
@@ -189,12 +196,59 @@ async function shot(run, file) {
   return jpeg;
 }
 
+/**
+ * A freshly booted emulator spends its first minutes updating itself. The app opened into
+ * that took 5 to 10 s to leave the screen, against 3 s later on (run 512). So wait for a quiet phone, and say how long it took.
+ */
+async function settle() {
+  const read = () => shell('head -1 /proc/stat').split(/\s+/).slice(1).map(Number);
+  const began = Date.now();
+  let quiet = 0;
+  let busy = 1;
+  let was = read();
+  while (quiet < 3 && Date.now() - began < 120_000) {
+    await sleep(3000);
+    const now = read();
+    const spent = now.map((n, i) => n - was[i]);
+    was = now;
+    busy = 1 - (spent[3] + spent[4]) / spent.slice(0, 8).reduce((a, b) => a + b, 0);
+    quiet = busy < 0.3 ? quiet + 1 : 0;
+  }
+  console.log(`the phone was ${quiet < 3 ? 'still busy' : 'quiet'} after ${Math.round((Date.now() - began) / 1000)} s (${Math.round(busy * 100)}% busy)`);
+}
+
+/**
+ * Android ends an app that leaves a touch unanswered for 5 s. An emulator drawing this
+ * road in software on two cores comes near that by itself, and in runs 510 to 512 it
+ * was past it five times, once in Android's own process. This is Android's own setting
+ * for a slow device. It is read as the system starts, so the system starts again. Never
+ * on a real phone: there 5 s is a fault to hear about.
+ */
+async function patience() {
+  if (shell('getprop ro.kernel.qemu; getprop ro.boot.qemu').split(/\s+/)[0] !== '1') return;
+  if (shell('getprop ro.hw_timeout_multiplier') === '') {
+    shell('su 0 setprop ro.hw_timeout_multiplier 6');
+    shell('su 0 setprop sys.boot_completed 0');
+    shell('su 0 stop');
+    await sleep(2000);
+    shell('su 0 start');
+    await until('Android to start again', 180_000, () => shell('getprop sys.boot_completed') === '1' && /package:/.test(shell('pm path android')));
+    shell('input keyevent 82');
+  }
+  console.log(`Android waits ${shell('getprop ro.hw_timeout_multiplier') || 1} times as long as on a phone`);
+}
+
+await patience();
 adb('install', '-r', APK);
+shell(`pm clear ${PKG}`); // a second go at the check (exit 75, below) is a first launch too
+await settle();
 const dump = shell(`dumpsys package ${PKG}`);
 check(!dump.includes('android.permission.INTERNET'), 'the app does not ask for the internet');
 console.log(dump.match(/versionCode=.*|versionName=.*/g)?.join(' '));
 check(/\bDEBUGGABLE\b/.test(dump) !== RELEASE, RELEASE ? 'the release build is closed to debuggers' : 'this is the test build');
 shell('settings put secure immersive_mode_confirmations confirmed');
+// Android's own windows move at once, which spares the emulator; the game's setting is as sold.
+shell('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 1');
 shell('cmd connectivity airplane-mode enable');
 
 // A first launch is the one a new player gets, so it is worth repeating:
@@ -378,7 +432,13 @@ await attempt('a call', async () => {
   const connected = async () => {
     adb('emu', 'gsm', 'accept', '5551234');
     await sleep(3000);
-    return /mCallState=2/.test(shell('dumpsys telephony.registry'));
+    if (!/mCallState=2/.test(shell('dumpsys telephony.registry'))) return false;
+    // The app hears of a call from the phone's sound going into call mode. That can come
+    // seconds after the line says "answered", so the game's 10 s start there (run 512).
+    return until('call mode', 40_000, () => /mMode=MODE_(?!NORMAL)|setMode\(MODE_(?!NORMAL)/.test(shell('dumpsys audio'))).catch(() => {
+      console.log('answered, but the phone never went into call mode');
+      return false;
+    });
   };
   for (let tries = 1; !(await connected()); tries++) {
     if (tries === 3) throw new Error('the emulator dropped the call three times, so nothing was tested');
@@ -391,14 +451,25 @@ await attempt('a call', async () => {
   await until('silence', 10_000, async () => (await state()).audio === 'suspended');
   check(true, 'a call: the game is silent during it');
   adb('emu', 'gsm', 'cancel', '5551234');
+  // Over for the phone's sound too: until then the app is right to stay silent, and a
+  // tap 2 s after hanging up could be answered and then hushed again (run 512).
+  await until('the call to end', 30_000, () => {
+    const modes = shell('dumpsys audio').match(/setMode\(MODE_[A-Z_]+/g) ?? [];
+    return /mCallState=0/.test(shell('dumpsys telephony.registry')) && (modes.at(-1) ?? 'MODE_NORMAL').endsWith('MODE_NORMAL');
+  }).catch(() => console.log('hung up, but the phone still says there is a call'));
   await sleep(2000);
   if (!front()) shell(`am start -W -n ${ACTIVITY}`);
   await until('the waiting note', 60_000, async () => {
     const now = await state();
     return !now.hidden && now.ringing;
   });
+  await phone('hung up');
   tapGlass();
-  await until('sound', 20_000, async () => (await state()).audio === 'running');
+  await until('sound', 20_000, async () => (await state()).audio === 'running').catch(async (error) => {
+    await phone('after the tap');
+    console.log(JSON.stringify(await state()), shell("dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp' || true"));
+    throw error;
+  });
   check(true, 'a call: afterwards a tap goes on');
 });
 shell('cmd connectivity airplane-mode enable');
@@ -479,9 +550,17 @@ check(left.s > 0 && Math.abs(again.s - left.s) < 0.2, 'being killed two seconds 
 
 // --- somebody who needs less motion, or the screen read out (M17) ----------
 await attempt('less motion', async () => {
+  // From the next opening. A web view does not pass it on to a page already open (M85):
+  // this check said it did until run 512, because the setting had been on all along.
+  check((await app.run('bard.stage.rig.calm')) === false, 'less motion: not until it is asked for');
   shell('settings put global animator_duration_scale 0');
+  await sleep(3000);
+  console.log(`with the game open: ${await app.run('bard.stage.rig.calm')}`);
+  app.close();
+  shell(`am force-stop ${PKG}`);
+  app = await launch();
   await until('the camera to be told', 20_000, () => app.run('bard.stage.rig.calm === true'));
-  check(true, 'less motion: "remove animations" reaches the camera, with the game open');
+  check(true, 'less motion: "remove animations" reaches the camera at the next opening');
 });
 await attempt('a screen reader', async () => {
   // What Android itself hands to TalkBack. Every look turns accessibility on afresh
@@ -506,7 +585,7 @@ await attempt('a screen reader', async () => {
 app.close();
 
 if (problems.length) {
-  console.error(`\n${problems.length} problem(s)`);
-  process.exit(1);
+  console.error(`\n${problems.length} problem(s)${phoneStuck ? ', after Android itself stopped answering: worth one more go' : ''}`);
+  process.exit(phoneStuck ? 75 : 1);
 }
 console.log('\nThe app opens offline, takes taps, sits out interruptions and keeps its save.');

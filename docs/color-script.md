@@ -166,6 +166,8 @@ structure (darkest dark, lightest light, where the eye lands first)
 
 ### Afternoon (t 0.7)
 
+- **Run 512:** apricot, not yellow. It is the hour of every view.
+
 - **Mood:** the warm shoulder of the day; the first hint the light
   will end.
 - **Carries:** colour warming toward value as the sun drops (0.34
