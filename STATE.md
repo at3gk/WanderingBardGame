@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **520**. Next review: run **522**.
+Run counter: **521**. Next review: run **522**.
 
 ## Where things stand
 
-- Live on the web. 2122 tests; 1.03 MB of JS.
+- Live on the web. 2124 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M90 (art and sound). Not core feel.
+The review: refill the roadmap.
 
 ## Needs human playtest
 
@@ -36,10 +36,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
-- The first half second is drawn plain (`render/lateStart.ts`), stills never. Surface grain is made after it
+- The first half second is plain (`render/lateStart.ts`). Grain comes after it
   (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Water needs `aFilm`. What moves must live under `actors`, or its shadow lags.
+- Water needs `aFilm`. Movers live under `actors`, or their shadows lag.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky key's hue past 35 is lemon (run 512).
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
@@ -117,7 +117,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Birds fly (`core/birdFlight.ts`), others stay: `animal-leaves.mjs`.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
-  stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Some travellers
+  stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs`, and with `PAY=1`.
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
@@ -132,7 +132,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
-- A new random draw moves shared days (use a `subSeed` of its own).
+- A new random draw needs its own `subSeed`.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
@@ -196,7 +196,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `keepsake.mjs`.
 
 **The app**
-- Icons and opening screens come from `tools/mark.mjs` alone. After the look changes, redraw the
+- Icons and opening screens come from `tools/mark.mjs` alone. New look: redraw the
   store pictures (`store-shots.mjs`, a set at a time; `ipad` 15 min).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
@@ -220,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 520** (2026-12-27, area: core feel). **Nobody slides away** (M91): birds have wings now.
+**Run 521** (2026-12-27, area: art and sound). **The nightingale is a bird** (M90): round, and it opens its bill to sing. Owl round too.

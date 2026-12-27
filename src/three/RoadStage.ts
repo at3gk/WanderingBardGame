@@ -1341,7 +1341,7 @@ export class RoadStage implements Stage {
     if (step?.kind === 'pay') this.takePay();
     if (step?.kind === 'done') this.resume();
     if (step?.kind !== 'back' || !tune.backVoice) return;
-    this.metHears();
+    this.metHears(true);
     this.metPlays(tune.backVoice, step.note, true);
     this.noteAcross(step.note, true);
   }
@@ -1402,10 +1402,12 @@ export class RoadStage implements Stage {
     playMeetingVoice(ctx, destination, voice, hz, (note.beats * beatIntervalMs(this.tuneBpm)) / 1000, alone);
   }
 
-  /** Whoever is met shows that a note reached them. */
-  private metHears(): void {
+  /** Whoever is met shows that a note reached them, or is `theirs`. */
+  private metHears(theirs = false): void {
     for (const person of this.shown) person.onBeat();
-    if (this.creatureDrift) this.creatures.get(this.creatureDrift.figure)?.heard.note();
+    const animal = this.creatureDrift && this.creatures.get(this.creatureDrift.figure);
+    if (theirs) animal?.heard.sing();
+    else animal?.heard.note();
   }
 
   /** The note, seen going from the one who played it to the other. With nobody there it goes up. */
