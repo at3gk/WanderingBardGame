@@ -672,31 +672,16 @@ previously assumed (see ROADMAP task 184's own done-notes). Prints a
 per-sample table plus a worst-pair-per-viewport summary; a ratio under 1
 means the pair overlaps. Always exits 0 — a measurement tool, not a gate.
 
+## `store-shots.mjs`
+
+Takes the store's pictures from the running game into `docs/store/pictures/`
+(run 457). See its header for sizes, days and drafts. Look at every one.
+
 ## `make-icons.mjs`
 
-Not a browser check — a pure-Node build utility, ROADMAP task 171's
-instrument, with no Playwright and no `browser.mjs` dependency at all.
-Renders the favicon mark — a full-bleed square background and two
-concentric circles, deliberately *without* the rounded corners the SVG
-favicon draws (`index.html`'s inline SVG has `rect rx='6'`; the script's
-own header comment explains why the PNGs drop it: iOS composites its own
-rounded mask over `apple-touch-icon`, and the manifest's `purpose: "any
-maskable"` needs an edge-to-edge background so a masking shape can crop
-it safely) — to the three PNG icons (`icon-512.png`, `icon-192.png`,
-`apple-touch-icon.png`, all under `public/icons/`) the web app manifest
-needs so the game is installable as a home-screen app on iOS/Android —
-which matters here because an installed PWA is exempt from Safari's 7-day
-storage eviction, so these icons are part of the save-persistence chore,
-not branding. Hand-rolls its own PNG encoder over `node:zlib`'s
-`deflateSync` (no image library, no native build step) and rasterises each
-icon with 8x8 supersampling for clean anti-aliased circle edges. Output is
-byte-for-byte deterministic (no PNG timestamp chunk is written), and the
-script self-checks by reading each file back and verifying its PNG
-signature and dimensions before exiting; exits non-zero if any icon fails
-that check. Run with `node tools/make-icons.mjs` whenever the mark itself
-changes in `index.html`'s inline SVG (the two files are meant to stay in
-sync by hand — see the script's own header comment for the shared
-coordinate constants).
+Makes every icon (web, Play, iPhone, Android's two layers, the iPhone launch
+mark) from `docs/store/art/icon.svg`. The results are committed, so builds and
+CI never run it. Run it after changing the drawing.
 
 ## `heard-clock.mjs`
 

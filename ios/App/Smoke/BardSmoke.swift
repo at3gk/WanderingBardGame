@@ -139,6 +139,20 @@ final class BardSmoke: XCTestCase {
         XCTAssertEqual(try ask("bard.stage.rig.calm === true") as? Bool, true, "Reduce Motion reaches the camera")
     }
 
+    /// The icon and the launch screen, for looking at (run 457).
+    func testFace() throws {
+        try open()
+        app.terminate()
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        try picture("ios-icon")
+        let icon = home.icons["Wandering Bard"].firstMatch
+        guard icon.exists, icon.isHittable else { return print("the icon is on another page") }
+        icon.tap()
+        try picture("ios-launch")
+    }
+
     // MARK: - Tools
 
     private func open() throws {

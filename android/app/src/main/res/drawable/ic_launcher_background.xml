@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/make-icons.mjs from docs/store/art/icon.svg. Change that. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group>
+        <path android:pathData="M0,0H108V108H0Z">
+            <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="108">
+                <item android:offset="0.1" android:color="#2a2140" />
+                <item android:offset="0.45" android:color="#7d4560" />
+                <item android:offset="0.68" android:color="#f0a35c" />
+            </gradient>
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#5a3a5c" android:pathData="M0,68C14,60 26,60 38,66C54,58 78,56 108,66V108H0Z" />
+        <path android:fillColor="#2c2238" android:pathData="M0,78C24,70 44,71 60,73C78,71 94,72 108,76V108H0Z" />
+        <path android:fillColor="#c98a5b" android:pathData="M66,72.6C76,77 48,80 42,87C37,93 34,101 32,108H88C80,98 66,92 69,86C72,81 80,77 70,72.4Z" />
+    </group>
+</vector>

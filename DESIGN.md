@@ -705,6 +705,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 457) — **the game has a face.** The old icon was two circles and said
+  nothing about music or a bard. The new one is a note in his hat, on the road at dusk, with
+  the hat's feather for the note's flag: a child can name both halves. Store pictures come
+  from the running game, never a mock-up, with one short line of words where there is room.
+  CUT: the old mark, and a store picture of a meeting (the cat in it was too small to find).
 - 2026-12-25 (run 456) — **the fire is told in pictures, and words are their captions.** The
   page was six sentences for a player who may not read. Now the road to the festival is the
   first and widest thing on it, tonight's fire catches while you watch, and the end is a lit

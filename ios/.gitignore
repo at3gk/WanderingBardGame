@@ -12,6 +12,8 @@ capacitor-cordova-ios-plugins
 App/App/capacitor.config.json
 App/App/config.xml
 
-# Written by tools/make-icons.mjs, and the link by npx cap sync ios
-App/App/Assets.xcassets/AppIcon.appiconset/*.png
+# Written by npx cap sync ios
 App/CapApp-SPM/symlinks
+
+# The root ignores every PNG; these are the app's own
+!App/App/Assets.xcassets/**/*.png

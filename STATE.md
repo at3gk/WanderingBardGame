@@ -1,15 +1,15 @@
 # STATE
 
-Run counter: **456**. Next first-time-player review: run **464**.
+Run counter: **457**. Next first-time-player review: run **464**.
 
 Under 15 KB (a test checks): what is true now. When it fills up, move the
-oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-455 are there;
+oldest run entry to the top of `docs/archive/state-log.md`. Runs 1-456 are there;
 search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Where things stand
 
 - The web game is live and plays start to finish: walk, busk, meetings, camp,
-  practice, festival, Book Two. 1903 tests; about 1.11 MB of JS.
+  practice, festival, Book Two. 1904 tests; about 1.11 MB of JS.
 - The rendering pipeline is finished and never measured on a real phone.
 - There is an Android test app (run 426). Every push to main that changes more
   than notes rebuilds it at one address:
@@ -19,7 +19,7 @@ search it ("STATE.md's run-N handoff" in code means that log).
 
 ## Next
 
-Run 457: M19, the store pictures. Then M27 or M30. M12 needs question 1 below.
+Run 458: M30, then M31 (both found again while taking the store pictures).
 
 ## Needs human playtest
 
@@ -248,8 +248,7 @@ Later, not yet:
 
 ## Recent runs
 
-**Run 456** (2026-12-25, area: onboarding). **M29: a first fire a child can read.** Tonight's
-page leads with drawings: a row of fires ending in the festival's tent, with tonight's catching
-light; the gift or instrument; tomorrow's lands. A first fire was 45 words and is under 35. No
-purse until the first coin. **Also:** fixed three stale
-checks (`day-two`, `big-text`, `word-contrast`).
+**Run 457** (2026-12-27, area: store). **M19: the pictures.** A new icon everywhere: a note in
+the bard's hat, its flag the feather. It is on both launch screens. `docs/store/pictures/` has
+Play's icon, feature graphic and eight screenshots, all from the running game. **CUT:** the
+favicon's circles and the PNG encoder that drew them. **Seen:** people go black at noon (M31).

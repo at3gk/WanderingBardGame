@@ -1,4 +1,4 @@
-# STATE log, runs 1-455 (archive)
+# STATE log, runs 1-456 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,12 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 456** (2026-12-25, area: onboarding). **M29: a first fire a child can read.** Tonight's
+page leads with drawings: a row of fires ending in the festival's tent, with tonight's catching
+light; the gift or instrument; tomorrow's lands. A first fire was 45 words and is under 35. No
+purse until the first coin. **Also:** fixed three stale
+checks (`day-two`, `big-text`, `word-contrast`).
 
 **Run 455** (2026-12-25, area: learning). **M28: a treble clef** on all three staves. A note is still seen 1.56 s ahead.
 *Not done:* the sideways and desktop lane (M30). **Also:** a phone stalled for over a second

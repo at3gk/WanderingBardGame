@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The mark from index.html's favicon and tools/make-icons.mjs, in an adaptive
-     icon's 108 dp square. Launchers show the middle 72 dp, so the ring is scaled
-     to that (r = 9/32 of 72), not to the full square. -->
+<!-- Made by tools/make-icons.mjs from docs/store/art/icon.svg. Change that. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#c98a5b"
-        android:pathData="M54,33.75a20.25,20.25 0 1,0 0,40.5a20.25,20.25 0 1,0 0,-40.5z" />
-    <path
-        android:fillColor="#e8d9c0"
-        android:pathData="M54,45a9,9 0 1,0 0,18a9,9 0 1,0 0,-18z" />
+    <group android:translateX="6" android:translateY="12.5" android:scaleX="0.82" android:scaleY="0.82">
+        <path android:fillColor="#fbe9c6" android:pathData="M56.5,34H62V68H56.5Z" />
+        <path android:fillColor="#fbe9c6" android:pathData="M31,75C29,67 37,60 47,58.5C56,57 62,61 62,68C62,76 54,83 44,83.5C37,84 32,81 31,75Z" />
+        <path android:fillColor="#f3c14b" android:pathData="M65,33C80,37 87,48 82,63C80,53 74,47 62,44Z" />
+        <path android:fillColor="#a63d2f" android:pathData="M46,33C45,24 47,18 53,17C58,16 64,15.5 67,18.5C70,22 71,26 71,31Z" />
+        <path android:fillColor="#f3c14b" android:pathData="M46,33C45.6,31 45.6,30 45.8,28C54,27.5 62,26 70.3,24.5C70.8,26.5 71,28.5 71,31Z" />
+        <path android:fillColor="#d0523c" android:pathData="M33,40C31,36 39,34 46,32C56,31.5 63,30 71,27.5C79,25 87,25 87,28.5C87,32 76,36 62,38.5C48,41 35,43 33,40Z" />
+    </group>
 </vector>

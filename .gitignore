@@ -6,6 +6,8 @@ dist-app
 # so their screenshots and proof sheets land in the working tree rather than
 # wherever Playwright happened to be installed.
 *.png
+!/public/icons/*.png
+!/docs/store/pictures/*.png
 
 # Agents' throwaway measuring instruments. Waves 9-12 each built several
 # (depth probes, band histograms, glyph contrast readers) and the convention

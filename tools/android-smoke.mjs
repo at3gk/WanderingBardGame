@@ -8,7 +8,7 @@
 // Aeroplane mode goes on before the first launch, because the app has to work
 // offline from the start. The page is read through the debug build's WebView
 // devtools socket, so this checks the installed app and not a browser copy.
-// The last screenshot is printed to the log as base64 JPEG between
+// The walk, the icon and the launch screen are printed to the log as base64 JPEG between
 // SHOT-BEGIN and SHOT-END, for runs that can read logs but not artifacts.
 //
 // An emulator draws in software: this says nothing about speed, heat, sound
@@ -164,8 +164,8 @@ async function connect(pid) {
 }
 
 /** What is on the glass, bars and all, scaled down by the page itself. */
-async function shot(run, file) {
-  const png = adb('exec-out', 'screencap', '-p').toString('base64');
+const glass = () => adb('exec-out', 'screencap', '-p').toString('base64');
+async function shot(run, file, png = glass()) {
   const jpeg = await run(`(async () => {
     const img = new Image();
     img.src = 'data:image/png;base64,${png}';
@@ -436,7 +436,25 @@ await attempt('a screen reader', async () => {
 });
 app.close();
 
-console.log(`SHOT-BEGIN\n${picture.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
+// The icon as the phone cuts it, and the launch screen (run 457). For looking at,
+// so a phone too slow or too quick to be caught at it fails nothing.
+const pictures = [picture];
+try {
+  shell(`am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`);
+  await sleep(4000);
+  const icon = glass();
+  shell(`am force-stop ${PKG}`);
+  shell(`am start -n ${ACTIVITY}`);
+  await sleep(300);
+  const splash = glass();
+  app = await launch();
+  pictures.push(await shot(app.run, 'android-icon.jpg', icon), await shot(app.run, 'android-splash.jpg', splash));
+  app.close();
+} catch (error) {
+  console.log(`no pictures of the icon: ${error.message}`);
+}
+
+for (const each of pictures) console.log(`SHOT-BEGIN\n${each.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
 if (problems.length) {
   console.error(`\n${problems.length} problem(s)`);
   process.exit(1);

@@ -3,6 +3,9 @@ import privacy from '../public/privacy.html?raw';
 import listing from '../docs/store/listing.md?raw';
 import forms from '../docs/store/forms.md?raw';
 import gradle from '../android/variables.gradle?raw';
+import icon from '../docs/store/art/icon.svg?raw';
+import androidMark from '../android/app/src/main/res/drawable/ic_launcher_foreground.xml?raw';
+import androidSky from '../android/app/src/main/res/drawable/ic_launcher_background.xml?raw';
 import { BOOK_TWO_SONGS, SONGS } from './core/songs';
 
 /** The words under one heading of the listing. */
@@ -40,5 +43,15 @@ describe('the store forms', () => {
 describe('the privacy page', () => {
   it('loads nothing and runs nothing', () => {
     expect(privacy).not.toMatch(/<script|<img|<iframe|<link|@import|url\(/i);
+  });
+});
+
+describe('the icon', () => {
+  it('is the same drawing on Android as everywhere else', () => {
+    const paths = (from: string, attribute: string) =>
+      [...from.matchAll(new RegExp(` ${attribute}="(M[^"]+)"`, 'g'))].map((m) => m[1]);
+    const drawn = paths(icon, 'd');
+    expect(drawn.length).toBeGreaterThan(5);
+    expect(paths(androidSky + androidMark, 'android:pathData'), 'run tools/make-icons.mjs').toEqual(drawn);
   });
 });
