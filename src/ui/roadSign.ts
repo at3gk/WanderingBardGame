@@ -1,6 +1,7 @@
 import { type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { bindRowActivation, fireRow, INK } from './Hud';
+import { PAGE_INK, paperSlip } from './paper';
 import type { HudChrome } from './hudLayout';
 import { instrumentMark } from './pageMarks';
 import { tuneScrap } from './tuneMarks';
@@ -13,6 +14,8 @@ export interface SignDoor {
 
 const FADE_MS = 500;
 const DOOR_HEIGHT = 48;
+/** Bare paper each side of the words, px. */
+const SLIP_MARGIN = 16;
 
 /**
  * The road's sign, up in the sky where the journal speaks (M15, run 438).
@@ -22,6 +25,7 @@ const DOOR_HEIGHT = 48;
  */
 export class RoadSignBoard {
   private readonly box: HTMLDivElement;
+  private readonly slip = paperSlip('-9px 0 -11px');
   private readonly name: HTMLDivElement;
   private readonly door: HTMLDivElement | null = null;
   private gone = false;
@@ -33,18 +37,15 @@ export class RoadSignBoard {
       flexDirection: 'column',
       alignItems: 'center',
       textAlign: 'center',
-      color: INK,
-      textShadow: '0 1px 2px rgba(20, 14, 18, 0.9), 0 0 12px rgba(20, 14, 18, 0.7)',
+      isolation: 'isolate',
+      color: PAGE_INK,
+      textShadow: 'none',
       opacity: '0',
       transition: `opacity ${FADE_MS}ms ease`,
       pointerEvents: 'none',
     });
     this.box.setAttribute('role', 'status');
-    // One soft dark shape behind the words, as on tonight's page: the sky can be
-    // any brightness.
-    this.box.appendChild(
-      div({ position: 'absolute', inset: '-4px 2%', background: 'rgba(30, 20, 28, 0.78)', filter: 'blur(14px)' }),
-    );
+    this.box.appendChild(this.slip);
     const row = (style: Partial<Record<string, string>>): HTMLDivElement => {
       const node = div({ position: 'relative', ...style });
       this.box.appendChild(node);
@@ -69,6 +70,7 @@ export class RoadSignBoard {
         borderRadius: `${DOOR_HEIGHT / 2}px`,
         border: '1.5px solid rgba(243, 198, 143, 0.8)',
         background: 'rgba(43, 28, 34, 0.92)',
+        color: INK,
         fontSize: type(17),
         fontWeight: '600',
         cursor: 'pointer',
@@ -96,7 +98,7 @@ export class RoadSignBoard {
       if (sign.tune) line.appendChild(tuneScrap([sign.tune], '2em'));
       line.appendChild(document.createTextNode(sign.line));
     }
-    if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total));
+    if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total, { onPaper: true }));
     if (door) this.door = press(door);
     parent.appendChild(this.box);
     requestAnimationFrame(() =>
@@ -141,6 +143,22 @@ export class RoadSignBoard {
       const fits = Math.floor((parseFloat(style.fontSize) * (width - 2)) / wanted);
       if (fits >= plain) style.fontSize = `${fits}px`;
     }
+    // The paper is as wide as the widest thing written on it. A bookmark that
+    // stands beside it is a button of its own.
+    let widest = 0;
+    for (const node of this.box.children) {
+      if (node === this.slip || (beside && node === this.door)) continue;
+      widest = Math.max(widest, (node as HTMLElement).offsetWidth);
+    }
+    // Never to the screen's edge, nor under a bookmark that stands beside it.
+    const most = beside && this.door ? 4 : Math.max(0, Math.min(SLIP_MARGIN, journal.left - 6));
+    const side = Math.max(-most, (width - widest) / 2 - SLIP_MARGIN);
+    this.slip.style.left = this.slip.style.right = `${side}px`;
+  }
+
+  /** The colour of the paper in this light. */
+  setPaper(colour: string): void {
+    this.slip.style.background = colour;
   }
 
   putAway(): void {

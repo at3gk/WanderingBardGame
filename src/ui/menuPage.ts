@@ -2,6 +2,7 @@ import { type } from './textScale';
 import { bindRowActivation, BOOK_FACE } from './Hud';
 import { wantsCalm } from '../core/calm';
 import type { Passage } from '../core/privacyWords';
+import { PAGE_INK, PAGE_INK_SOFT, PAPER } from './paper';
 import { bookPage, menuPageLayout, type HudChrome } from './hudLayout';
 
 /**
@@ -14,9 +15,6 @@ import { bookPage, menuPageLayout, type HudChrome } from './hudLayout';
  * button at its foot, by the corner it came from, or by a tap on the road.
  */
 
-export const PAPER = '#f3e7cd';
-export const PAGE_INK = '#38272b';
-export const PAGE_INK_SOFT = '#6a5147';
 /** A shadow, not a border: a border would come out of the 48 px a thumb is promised. */
 const RULE = 'inset 0 -1px 0 rgba(90, 60, 50, 0.16)';
 

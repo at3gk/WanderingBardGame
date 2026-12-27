@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **501**. Next review: run **502**.
+Run counter: **502**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2032 tests; 1.03 MB of JS.
+- Live on the web. 2035 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators only.
+  Emulators.
 
 ## Next
 
-The review (502). M76 follows run 501. M12 needs a phone.
+M76, then M74 or M77. M12: a phone.
 
 ## Needs human playtest
 
@@ -102,8 +102,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   walk left under 4 hours ago on its own road.
 
 **Words**
-- Words over the road stand on `shade` in `Hud.ts` (run 450). After a change to them, the
-  purse, the marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1` for the sign).
+- Words over the road, the purse and the sign lie on `ui/paper.ts` (run 502), tinted by the sky. A gift
+  stays dark: its edges are pale. After a change to them, the marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1` for the sign).
 - The journal has one waiting slot (`sayAfter`). Lines hold for their reading
   time, so two lines sent together replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
@@ -205,11 +205,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   logs hold screenshots as base64 (SHOT-BEGIN). Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
-  asks for is written into it before it starts (`offer`). Checks: `ios/App/Smoke`.
+  asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 is
   written in `build.gradle` and the Xcode project, and a test says they match.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
-- Never change `android/app/debug.keystore` or the app id: updates would be refused.
+- Never change `android/app/debug.keystore` or the app id.
 
 ## In this container
 
@@ -219,9 +219,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`). Trust draws, not times.
 - Melodies: checked public domain only.
 - `git fetch origin main` alone.
-- A PR must be up to date with main. Confirm its auto-merge and the deploy.
+- A PR must be up to date with main. Confirm merge and deploy.
 
 ## Recent runs
 
-**Run 501** (2026-12-27, area: learning). **A long note looks long**: the walk, the fire and practice
-drew every note as a quarter. Now open heads, tails, dots, true rests.
+**Run 502** (2026-12-27, area: art, and the review). **Words on paper**: line, purse and sign lie on the
+songbook's cream, not on black smudges. The roadmap has the rest of the review.
