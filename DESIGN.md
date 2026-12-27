@@ -708,6 +708,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 507) — **the fire's page on paper** (M77). The last words on a black smudge: worst when the fire comes by
+  day, where a pale ink lay on a grey cloud. Now it is the songbook's paper, dimmer at night, and so is the slip a gift is
+  held out on, so everything read is one paper and only buttons are dark. Each moment keeps the colour of the hour it
+  happened under, as a dark ink: 4.5 to 1 or better on the darkest paper (a test says so). Gifts are edged in ink; a tuft of
+  fur, which on paper looked like a seashell, is redrawn as one swept lock. What the game answers at the fire ("the postcard
+  is pressed") lies on top of the page, as it had been drawn beneath it. CUT: the smudge, and the pale inks.
+
 - 2026-12-27 (run 505) — **what the purse is for** (M74). Coins bought nothing and went back to nought each morning, so the one
   number on the road asked a question with no answer. Now the purse keeps, and buys a cloak and hat of another colour: five
   of them, 120 to 440 coins, about one every day or two up to the festival. It is the largest thing on the screen that is his,

@@ -96,11 +96,11 @@ export function landMarks(country: readonly Country[], height: string): HTMLElem
   Object.assign(row.style, { display: 'flex', flex: 'none', gap: '2px' });
   row.setAttribute('role', 'img');
   row.setAttribute('aria-label', country.join(', '));
-  for (const land of country) row.appendChild(inked(LANDS[land], `calc(${height} * 1.2)`, height, '0 0 48 40'));
+  for (const land of country) row.appendChild(inked(LANDS[land], `calc(${height} * 1.2)`, height, '0 0 48 40', INK_EDGE));
   return row;
 }
 
-/** Edged for the night at the fire, or `onPaper` for the case's pale page. */
+/** Edged for a dark button, or `onPaper`. */
 export function instrumentMark(id: string, size: string, onPaper = false): SVGSVGElement {
   return inked(INSTRUMENT_PICTURES[id] ?? LUTE, size, size, undefined, onPaper ? INK_EDGE : undefined);
 }
@@ -125,5 +125,5 @@ export function cloakMark({ cloth, hat }: Cloak, size: string, onPaper = false):
 }
 
 export function postcardMark(size: string): SVGSVGElement {
-  return inked(POSTCARD, size);
+  return inked(POSTCARD, size, size, undefined, INK_EDGE);
 }

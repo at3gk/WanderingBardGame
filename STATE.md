@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **506**. Next review: run **512**.
+Run counter: **507**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2076 tests; 1.03 MB of JS.
+- Live on the web. 2077 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators.
+  Only ever run on emulators.
 
 ## Next
 
-M77 or M79.
+M79 (mobile features) or M75.
 
 ## Needs human playtest
 
@@ -102,8 +102,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The day turns at midnight **UTC**. `staysOnRoad` keeps a walk left under 4 hours ago on its road.
 
 **Words**
-- Words over the road, the purse and the sign lie on `ui/paper.ts` (run 502), tinted by the sky. A gift
-  stays dark: its edges are pale. After a change to them, the marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1` for the sign).
+- All words lie on `ui/paper.ts` (runs 502, 507), tinted by the sky; only buttons are dark. Pictures there
+  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. After a change to them, the marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1`).
 - The journal has one waiting slot (`sayAfter`). Lines hold for their reading
   time, so two lines sent together replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
@@ -121,15 +121,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
-  the next note, each note is a bird (`actors/Flock.ts`, one draw, no program of its
-  own; places in `viewStaging.ts`). Nothing there is judged. What it looks
+  the next note, each note is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
   at is `world/viewPlace.ts` (run 500): each note pushes a mill's sails. Run `view-stop.mjs`.
 - On the walk (run 448) `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
 - A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
-  notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
-- A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
-- A busk stands two people each side of him (run 470, `roadStaging.ts`). Then run `busk-faces.mjs` (40 s).
+  notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
+- A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
+- A busk stands two people each side of him (run 470, `roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Run `busk-ahead.mjs`.
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
 - A new random draw moves the shared days.
@@ -221,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 506** (2026-12-27, area: performance). **Back under five seconds** (M80): 3.8 s low, 4.0 medium.
+**Run 507** (2026-12-27, area: art). **The fire's page on paper** (M77), and gifts.

@@ -7,6 +7,8 @@
 export const PAPER = '#f3e7cd';
 export const PAGE_INK = '#38272b';
 export const PAGE_INK_SOFT = '#6a5147';
+/** Softer than `PAGE_INK`, and still readable on the paper after dark, where `PAGE_INK_SOFT` is not. */
+export const PAGE_INK_QUIET = '#513b34';
 
 /** `PAPER` again, as channels in 0..1. */
 const SHEET = [0xf3 / 255, 0xe7 / 255, 0xcd / 255] as const;
@@ -32,6 +34,32 @@ export function paperOutside(r: number, g: number, b: number): string {
 
 /** Before the sky has said anything: a warm dusk. */
 export const DUSK_PAPER = paperOutside(0.6, 0.4, 0.4);
+
+/**
+ * Ink for a moment on tonight's page, coloured by the sky it happened under:
+ * indigo at night, russet at dawn, plain ink by day, ochre in the evening, wine
+ * at dusk. All dark enough for the paper at any hour (`paper.test.ts`).
+ */
+const SKY_INKS: ReadonlyArray<readonly [number, readonly [number, number, number]]> = [
+  [0.0, [50, 60, 102]],
+  [0.22, [106, 50, 26]],
+  [0.5, [56, 39, 43]],
+  [0.82, [100, 54, 8]],
+  [0.95, [108, 42, 54]],
+  [1.0, [50, 60, 102]],
+];
+
+export function skyInk(dayFraction: number): string {
+  const f = Number.isFinite(dayFraction) ? Math.min(1, Math.max(0, dayFraction)) : 0.5;
+  for (let i = 1; i < SKY_INKS.length; i++) {
+    const [f1, c1] = SKY_INKS[i]!;
+    if (f > f1) continue;
+    const [f0, c0] = SKY_INKS[i - 1]!;
+    const t = (f - f0) / (f1 - f0);
+    return `rgb(${c0.map((v, k) => Math.round(v + (c1[k]! - v) * t)).join(', ')})`;
+  }
+  return PAGE_INK;
+}
 
 /**
  * A slip of that paper, to go first inside the words it lies behind (which must be
