@@ -4,7 +4,7 @@ import type { MeetingVoice } from '../core/meetingTune';
 import { birdPitchHz } from '../core/roadAnswer';
 import { playBirdCall } from './ambience';
 import { hum, playCrowdBeat } from './crowdPart';
-import { playVoiceNote } from './instrumentVoice';
+import { VOICE_SILENCE, playVoiceNote } from './instrumentVoice';
 
 /** An owl: nearly a pure tone, and in no hurry to begin. */
 const HOOT: InstrumentVoice = {
@@ -28,6 +28,7 @@ const HOOT: InstrumentVoice = {
 const ALONG_GAIN = 0.07;
 /** Given back on their own, there is nothing to be under. */
 const ALONE_GAIN = 0.14;
+const COIN_GAIN = 0.02;
 /** Just behind the note, as somebody who is following is. */
 const BEHIND_SEC = 0.03;
 
@@ -72,4 +73,28 @@ export function playMeetingVoice(
       playBirdCall(ctx, destination, birdPitchHz(frequencyHz), at);
       break;
   }
+}
+
+/** A coin dropping into a purse: two bright partials that do not agree, gone in a fifth of a second. */
+export function playCoin(ctx: BaseAudioContext, destination: AudioNode): void {
+  const at = ctx.currentTime + 0.01;
+  const out = ctx.createGain();
+  out.gain.value = COIN_GAIN;
+  out.connect(destination);
+  [2950, 4720].forEach((hz, i) => {
+    const ring = ctx.createOscillator();
+    ring.frequency.value = hz;
+    const fall = ctx.createGain();
+    fall.gain.setValueAtTime(0, at);
+    fall.gain.linearRampToValueAtTime(1 - i * 0.4, at + 0.003);
+    fall.gain.exponentialRampToValueAtTime(VOICE_SILENCE, at + 0.22 - i * 0.08);
+    ring.connect(fall).connect(out);
+    ring.start(at);
+    ring.stop(at + 0.24);
+    ring.onended = () => {
+      ring.disconnect();
+      fall.disconnect();
+      if (i === 0) out.disconnect();
+    };
+  });
 }

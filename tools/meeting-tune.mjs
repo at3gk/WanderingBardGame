@@ -6,10 +6,13 @@
 //   - whoever is there answers (ID=<encounter id> picks them; default a few of each sort),
 //   - a line played to its end walks on by itself, and not before 5 s,
 //   - somebody who does not touch the screen waits no longer than before.
+// PAY=1 asks for a traveller who holds up a coin (M86), PAY=0 for one who does not: the coin must reach
+// the purse for a line played, and stay away for a watcher.
 // SHOTS=dir keeps a picture of each. VIEWPORT=390x844. Under a minute.
 // Usage: npm run build && npx vite preview --port 4173 &  node tools/meeting-tune.mjs
 import { launch, BASE_URL } from './browser.mjs';
 
+const PAY = process.env.PAY;
 const IDS = (process.env.ID ?? 'pan-cart-tinker,listening-fox,answering-owl,late-washing,still-deer,knee-mist,watch').split(',');
 const GAP = Number(process.env.GAP ?? 450);
 const SHOTS = process.env.SHOTS;
@@ -24,7 +27,7 @@ for (const want of IDS) {
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage?.beats?.length, null, { timeout: 30000 });
   await page.touchscreen.tap(width / 2, height * 0.75);
-  const found = await page.evaluate((id) => {
+  const found = await page.evaluate(({ id, pay }) => {
     const st = window.bard.stage;
     const stops = st.road.stops.filter((x) => x.kind === 'encounter' || x.kind === 'crossroads');
     // Which seed meets them: asked of the real roll, and the walk then finds that stop.
@@ -43,11 +46,12 @@ for (const want of IDS) {
       const def = start();
       const frac = st.journey.dayFraction;
       st.journey = kept;
-      if (!id || def.id === id) picked = { seed: i, frac, said: def.said };
+      const pays = Boolean(st.pay);
+      if ((!id || def.id === id) && (!pay || pays === (pay === '1'))) picked = { seed: i, frac, said: def.said, pays };
     }
     st.currentStop = null;
     st.holdSec = 0;
-    st.pendingAsk = null;
+    st.dropPay();
     st.hud.clearSay();
     if (!picked) return null;
     stop.seed = picked.seed;
@@ -66,7 +70,7 @@ for (const want of IDS) {
       }
     }).observe(st.hudHost, { childList: true });
     return picked;
-  }, watch ? null : want);
+  }, { id: watch ? null : want, pay: PAY });
   if (!found) { console.log(`FAIL ${want}: no seed meets them`); failed++; await ctx.close(); continue; }
   const arrive = await page.waitForFunction(() => window.bard.stage.meetingTune && { hold: window.bard.stage.holdSec }, null, { timeout: 60000, polling: 30 });
   const { hold } = await arrive.jsonValue();
@@ -80,7 +84,13 @@ for (const want of IDS) {
     let touches = 0;
     const who = st.shown.length || Boolean(st.creatureDrift);
     let last = -1;
+    let paid = 0;
+    let held = false;
+    const purse = () => Number(st.hud.coinsValue.textContent);
+    const had = purse();
     while (st.meetingTune === tune) {
+      held ||= Boolean(document.querySelector('.held-coin'));
+      paid = Math.max(paid, purse() - had);
       const animal = st.creatureDrift && st.creatures.get(st.creatureDrift.figure);
       heard = Math.max(heard, animal ? animal.heard.shown : 0, ...st.shown.map((p) => p.beatShown));
       if (!watch && !tune.over && clock() - last >= gap / 1000) {
@@ -90,7 +100,7 @@ for (const want of IDS) {
       }
       await new Promise((r) => requestAnimationFrame(r));
     }
-    return { sec: +(clock() - t0).toFixed(1), notes: tune.notes.length, played: tune.played, heard: +heard.toFixed(2), who, walking: st.walking, touches, line: tune.notes.map((n) => n.semitone).join(' ') };
+    return { sec: +(clock() - t0).toFixed(1), notes: tune.notes.length, played: tune.played, heard: +heard.toFixed(2), who, held, paid, walking: st.walking, touches, line: tune.notes.map((n) => n.semitone).join(' ') };
   }, { gap: GAP, watch });
   let done = false;
   run.finally(() => { done = true; });
@@ -114,6 +124,9 @@ for (const want of IDS) {
     if (got.sec < 4.2) /* this clock starts up to 0.7 s late */ bad.push('over before anybody could look');
     if (got.who && got.heard < 0.2) bad.push('they did not answer');
   }
+  if (got.held !== found.pays) bad.push(found.pays ? 'no coin is held up' : 'a coin nobody owes');
+  if (found.pays && (got.paid > 0) === watch) bad.push(watch ? 'paid for nothing' : 'the coin did not reach the purse');
+  if (await page.evaluate(() => window.bard.stage.heldCoin)) bad.push('the coin was left behind');
   if (!got.walking) bad.push('did not walk on');
   failed += bad.length;
   console.log(`${bad.length ? 'FAIL' : 'ok  '} ${want} "${found.said}" ${JSON.stringify(got)} drift ${drift.length}, top ${Math.round(Math.min(...drift.flat().map((p) => p[1])))} words to ${Math.round(words)} ${bad.join('; ')}`);

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **515**. Next review: run **522**.
+Run counter: **516**. Next review: run **522**.
 
 ## Where things stand
 
-- Live on the web. 2124 tests; 1.03 MB of JS.
+- Live on the web. 2120 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M86.
+M87.
 
 ## Needs human playtest
 
@@ -115,7 +115,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
-  stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Run `meeting-tune.mjs`.
+  stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Some travellers
+  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs`, and with `PAY=1`.
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
 - A view (run 446) is `core/viewTune.ts`: the tune's last line plays itself, a tap plays
@@ -220,5 +221,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 515** (2026-12-27, area: mobile features). **Less motion, with the game open** (M85). The iPhone check failed in
-runs 512 to 514, unrecorded: its own fault. Read `ios.yml` too. The lamplighter wears blue: brown read as a beard.
+**Run 516** (2026-12-27, area: reasons to return). **A coin for the tune** (M86). `tools/phone-mix.mjs` measures the coin too.

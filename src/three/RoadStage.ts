@@ -47,6 +47,7 @@ import { pageHost, pageViewport } from '../ui/bigScreen';
 import { listenForHelperTaps } from '../ui/helperTap';
 import { TouchRing } from '../ui/touchRing';
 import { driftNote, type Glass } from '../ui/driftNote';
+import { HeldCoin } from '../ui/heldCoin';
 import { Drumming } from '../core/drumming';
 import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
@@ -229,8 +230,7 @@ import {
   encounterEntry,
   leavesMemento,
   MEMENTO_KIND,
-  resolveAsk,
-  rollAsk,
+  rollPay,
   meetingFigureFor,
   meetingAir,
   meetingSky,
@@ -238,7 +238,7 @@ import {
   type AirField,
   rollEncounter,
   wantsCompany,
-  type EncounterAsk,
+  type MeetingPay,
   type EncounterDef,
   type MeetingSky,
 } from '../core/encounters';
@@ -271,7 +271,7 @@ import { revealLeads } from '../core/reveal';
 import { keyDisplayName, staffStepAt, type KeySignature } from '../core/notation';
 import { HEADS_ALPHA, headsLevel, shownLevel, type HeadsLevel } from '../core/mastery';
 import { Ambience, dayShape, playBirdCall } from '../audio/ambience';
-import { playMeetingVoice } from '../audio/meetingPart';
+import { playCoin, playMeetingVoice } from '../audio/meetingPart';
 import {
   adaptiveDrive,
   initialAdaptiveState,
@@ -634,13 +634,10 @@ export class RoadStage implements Stage {
   private farewellSec = 0;
   /** How warmly the last busk was thanked. Nobody waves at a tune that never sounded. */
   private thanks = 0;
-  /**
-   * A traveller's request, carried from the encounter into the walk that
-   * follows and settled against its first notes. Deliberately not
-   * persisted: a reload mid-ask lets the moment go quietly, which costs
-   * nothing and claims nothing.
-   */
-  private pendingAsk: EncounterAsk | null = null;
+  /** What somebody met will give for the line, and the coin they hold up meanwhile (M86). Not saved. */
+  private pay: MeetingPay | null = null;
+  private heldCoin: HeldCoin | null = null;
+  private heldOver = 0;
 
   // --- the walk's own tune -----------------------------------------------
   private walkTune: WalkTune | null = null;
@@ -1253,6 +1250,7 @@ export class RoadStage implements Stage {
     this.campSky = null;
     this.holdSec = 0;
     this.meetingTune = null;
+    this.dropPay();
     // Square back onto the road by default. The two moments that turn him off
     // it say so below, and both are moments he is *with* somebody.
     this.facing = 0;
@@ -1270,6 +1268,10 @@ export class RoadStage implements Stage {
       const met = this.startEncounter();
       this.placeMeeting(met);
       this.meetingTune = this.tuneForMeeting(met);
+      if (this.pay && this.payer) {
+        this.heldCoin = new HeldCoin(this.hudHost);
+        this.heldOver = this.payer.headTop;
+      }
       this.metAir = meetingAir(met);
       // Nobody stood (weather, an unstaged line): no turn toward an empty
       // field on a tall screen (task 305). Called inside the same frame as
@@ -1283,10 +1285,6 @@ export class RoadStage implements Stage {
     // the line. The drift itself runs in updateDeer.
     if (phase !== 'encounter' && this.creatureDrift) this.creatureDrift.departing = true;
     if (phase === 'resting') {
-      // A request still open at the fire goes quietly with the day. No
-      // journal line: an opportunity that passed unplayed is not an event,
-      // and writing it down would make silence read as a verdict.
-      this.pendingAsk = null;
       this.makeCamp();
       this.fadeLayers();
     }
@@ -1319,16 +1317,18 @@ export class RoadStage implements Stage {
   /** The tune the walk broke off goes on at a meeting, from the note it had come to. */
   private tuneForMeeting(met: EncounterDef): MeetingTune {
     const { song, place } = this.brokeOffAt ?? { song: this.roadSong(biomeAt(this.road, this.journey.s)), place: 0 };
-    return new MeetingTune(meetingLine(song, place), meetingPart(met.id), beatIntervalMs(this.tuneBpm));
+    return new MeetingTune(meetingLine(song, place), meetingPart(met.id), beatIntervalMs(this.tuneBpm), this.pay !== null);
   }
 
   /** One frame of a meeting's tune: what they give back, and the end of a line that was played. */
   private updateMeeting(dt: number): void {
     const tune = this.meetingTune;
+    if (tune && this.heldCoin && this.payer) this.heldCoin.place(this.onGlass(this.payer.group, this.heldOver));
     if (!tune || this.hud.isMenuOpen) return;
     // A line played to its end is the end of the stop, and not before.
     if (tune.over) this.holdSec = Math.max(this.holdSec, 1);
     const step = tune.tick(dt * 1000);
+    if (step?.kind === 'pay') this.takePay();
     if (step?.kind === 'done') this.resume();
     if (step?.kind !== 'back' || !tune.backVoice) return;
     this.metHears();
@@ -1348,6 +1348,38 @@ export class RoadStage implements Stage {
     this.metHears();
     if (tune.voice) this.metPlays(tune.voice, note, false);
     this.noteAcross(note, false);
+    this.heldCoin?.note(tune.played / tune.notes.length);
+  }
+
+  /** Whoever of those met holds the coin: the one in the middle. */
+  private get payer(): Traveller | undefined {
+    return this.shown[Math.floor(this.shown.length / 2)];
+  }
+
+  /** The line is played: the coin goes to the purse, and they are glad of it. */
+  private takePay(): void {
+    const { pay, heldCoin } = this;
+    this.pay = null;
+    this.heldCoin = null;
+    if (!pay) return;
+    this.journey = earn(this.journey, pay.coins, pay.delight);
+    saveJourney(this.journey, true);
+    for (const person of this.shown) person.setCheer(0.7, true);
+    const landed = (): void => {
+      this.hud.coinsLand(this.journey.coins);
+      const destination = this.musicBus ?? this.master;
+      if (this.ctx && destination) playCoin(this.ctx, destination);
+    };
+    if (heldCoin) heldCoin.pay(this.hud.purseAt, Math.min(3, pay.coins), landed);
+    else landed();
+  }
+
+  /** The stop is over with the coin not given: back in the pocket, and nothing said. */
+  private dropPay(): void {
+    if (this.pay) this.hud.setCoins(this.journey.coins);
+    this.pay = null;
+    this.heldCoin?.putAway();
+    this.heldCoin = null;
   }
 
   private metPlays(voice: MeetingVoice, note: ViewNote, alone: boolean): void {
@@ -2305,12 +2337,6 @@ export class RoadStage implements Stage {
     this.notes.setActive(true, this.tuneOpened);
     this.bard.setWarmth(0);
 
-    if (this.pendingAsk) {
-      // The traveller's request, restated over the notes it is about. It
-      // survives interruptions (a vista, a stop) with a fresh window each
-      // time, which is the generous reading of "the next few notes".
-      this.hud.say(this.pendingAsk.line, 8);
-    }
     // The first tune of a visit opens with its first note already at the
     // barline, waiting, and the bard standing ready: the tap is what starts
     // both. Later tunes this visit arrive on their own, because the player
@@ -2373,42 +2399,8 @@ export class RoadStage implements Stage {
       this.applyHeadsAlpha();
     }
 
-    // A traveller's request rides the walk's first notes. It settles early
-    // the moment enough have landed — a request granted should not wait for
-    // the window to close — and otherwise when the window has been used up.
-    // The walk's performance is fresh each stretch, so the counts *are* the
-    // window.
-    if (this.pendingAsk) {
-      const done =
-        performance.hits >= this.pendingAsk.needed ||
-        performance.hits + performance.misses >= this.pendingAsk.notes;
-      if (done) this.settleAsk(performance.hits);
-    }
-
     this.bard.setWarmth(performance.warmth);
     this.notes.update(now);
-  }
-
-  /**
-   * Settle a traveller's request, either way.
-   *
-   * The two outcomes differ only in what is added: a granted request pays
-   * and a passed one does not, and both write one true, kind line. Nothing
-   * is subtracted anywhere — that is DESIGN.md item 8's whole contract, and
-   * `resolveAsk` (which owns the judgement) is tested to keep it.
-   */
-  private settleAsk(hits: number): void {
-    const ask = this.pendingAsk;
-    if (!ask) return;
-    this.pendingAsk = null;
-    const outcome = resolveAsk(ask, hits);
-    if (outcome.coins > 0 || outcome.delight > 0) {
-      this.journey = earn(this.journey, outcome.coins, outcome.delight);
-      this.hud.setCoins(this.journey.coins);
-    }
-    this.journey = recordEntry(this.journey, { kind: 'encounter', line: outcome.line });
-    this.hud.say(outcome.said, 5);
-    saveJourney(this.journey, true);
   }
 
   /**
@@ -2489,7 +2481,10 @@ export class RoadStage implements Stage {
 
   /** Everybody goes on their way. Called on every phase change. */
   private disperse(): void {
-    for (const person of this.shown) person.group.visible = false;
+    for (const person of this.shown) {
+      person.group.visible = false;
+      person.setCheer(0);
+    }
     this.shown.length = 0;
     this.waveOff([]);
     this.sendWaitingHome();
@@ -3055,17 +3050,15 @@ export class RoadStage implements Stage {
       kind: leavesMemento(roll) ? MEMENTO_KIND : 'encounter',
       line,
     });
-    this.hud.setCoins(this.journey.coins);
     // Here and now: a few words, and the gift as a picture (M22, run 441).
     const gift = giftShown(roll.gift);
     const words = gift ? `${roll.def.said} ${gift.name}` : roll.def.said;
     this.holdSec = encounterHoldSec(readingHoldSec(words, ENCOUNTER_HOLD_SEC));
     this.hud.say(roll.def.said, this.holdSec + 2);
     if (gift) this.hud.showGift(gift);
-    // Some travellers want something (v0.8 item 8). The request shows when
-    // the walk resumes and its tune is in the air — see `startWalkingTune`
-    // — and settles against that tune's first notes in `updateWalkTune`.
-    this.pendingAsk = rollAsk(stop ? stop.seed : this.road.seed, roll.def);
+    this.pay = rollPay(stop ? stop.seed : this.road.seed, roll);
+    // The purse fills once, when their coin gets there.
+    if (!this.pay) this.hud.setCoins(this.journey.coins);
     return roll.def;
   }
 
@@ -4329,6 +4322,7 @@ export class RoadStage implements Stage {
     this.posed = true;
     this.viewTune = null;
     this.meetingTune = null;
+    this.dropPay();
     this.flock.clear();
     this.wait.cancel();
     this.notes.setWaiting(null);

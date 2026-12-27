@@ -782,13 +782,13 @@ export function leavesMemento(roll: EncounterRoll): boolean {
 //   a place and starts being a banner.
 // - Travellers only. "They say everyone is out on Bramblegate Way" needs a
 //   speaker; a fox has no news and a rain shower cannot gossip. Same reason
-//   `rollAsk` refuses the other two kinds.
+//   `rollPay` refuses the other two kinds.
 // - Presence, never comparison. No count of who else walked it, nothing
 //   anyone else has already done, nothing to be behind on — the same rule
 //   `roadName.ts` opens with.
 //
-// On its own sub-stream (`encounter/road`) for the reason spelled out under
-// Asks: `rollEncounter`'s draw order is pinned by tests, and taking one more
+// On its own sub-stream (`encounter/road`) because
+// `rollEncounter`'s draw order is pinned by tests, and taking one more
 // number from it would have reshuffled every meeting in the game.
 
 /** How often a traveller mentions the road by name. A minority on purpose. */
@@ -837,157 +837,37 @@ export function encounterEntry(seed: number, roll: EncounterRoll, road: string |
 }
 
 // ---------------------------------------------------------------------------
-// Asks (v0.8 item 8 — stakes, not failure)
+// A coin for the tune (M86, run 516)
 // ---------------------------------------------------------------------------
 //
-// Some travellers want something: the next stretch of the tune, played with
-// care. This is the game's one missable side quest, and it is built exactly
-// on DESIGN.md's contract — the *moment* can be failed, the player cannot.
-// Play the asked notes well and the traveller pays for them; fumble them and
-// the traveller smiles, wishes you well, and the moment passes. Missing pays
-// nothing and costs nothing: no coins leave the purse, no warmth, no meter,
-// no journal scolding. The passed line is written to be true and kind at
-// once, because "you lost a chance" and "you were punished" are different
-// sentences and this module only ever says the first.
+// Some travellers hold up a coin for as long as they are met, and it is the
+// bard's once the line is played (`meetingTune.ts`). Until run 516 this was a
+// request in words, said over the walk's staff after the asker had gone: a
+// child who cannot read never knew it had been made. Now nothing is asked and
+// nothing is judged. A line left half played costs nothing: the coin goes back
+// in the pocket, and nobody says a word about it.
 //
-// Only travellers ask. A fox does not commission music and a rain shower
-// cannot, and keeping the ask on the one kind that carries money (see
-// `KIND_TILT`) means the payoff reads as what it is: a person paying a
-// musician for a request.
+// Only travellers pay: a fox has no pockets. And only one who leaves no gift,
+// so a meeting has one new thing to look at.
 //
-// Deterministic per seed, on its *own* sub-stream. `rollEncounter` draws a
-// fixed sequence from `subSeed(seed, 'encounter')`, and the realised rarity
-// shares of that stream are pinned by tests; the ask drawing from the same
-// stream would have shifted every roll in the game. `subSeed(seed,
-// 'encounter/ask')` is a different stream by construction, so adding an ask
-// to a stop changes nothing about who you meet there.
+// Drawn from its own sub-stream, so who is met does not change with it.
 
-/** How many of the walk's next notes the ask covers. About six seconds at walking tempo. */
-export const ASK_NOTES = 8;
-/** Hits (of any judgement) among those notes for the moment to land. Generous: two of eight can go astray. */
-export const ASK_NEEDED = 6;
-/** How often a traveller has an ask in them. */
-export const ASK_CHANCE = 0.35;
+/** How often a traveller with no gift holds up a coin. */
+export const PAY_CHANCE = 0.45;
 
-export interface EncounterAsk {
-  /** The window, in resolved notes of the tune that follows. */
-  notes: number;
-  /** Hits needed within the window. Always <= notes. */
-  needed: number;
-  /** The request, one diegetic line shown while the notes fly. */
-  line: string;
-  /** Paid only if the moment lands. */
+export interface MeetingPay {
   coins: number;
   delight: number;
-  /** The journal line either way. Both are kind; only one pays. */
-  fulfilledLine: string;
-  passedLine: string;
-  /** The same two, short enough to read with notes in the air. */
-  fulfilledSaid: string;
-  passedSaid: string;
 }
 
-/**
- * The writing, same rules as the encounter table: no exclamation marks, no
- * adjectives doing a noun's work. The passed lines get the extra rule from
- * DESIGN.md's pedagogy section — no-fail language everywhere. The moment
- * passes; nothing and nobody fails.
- */
-const ASK_LINES: readonly string[] = [
-  'They ask for the next few notes, just for them.',
-  'One request, they say: the next few notes, played with care.',
-  'They ask for the next few notes as they are written.',
-];
-
-/** `line` is the journal's, read at the fire; `said` is the road's (M21, run 436). */
-interface AskEnding {
-  readonly line: string;
-  readonly said: string;
-}
-
-const FULFILLED_LINES: readonly AskEnding[] = [
-  {
-    line: 'You play it true. They stand a moment with their eyes shut, then press a few coins on you.',
-    said: 'You play it true. They press coins on you.',
-  },
-  {
-    line: 'It comes out whole. They pay for it the way you pay for bread, and go on humming it.',
-    said: 'It comes out whole. They pay, and go on humming.',
-  },
-];
-
-const PASSED_LINES: readonly AskEnding[] = [
-  {
-    line: 'The tune wanders a little. They smile, wish you a good road, and walk on; the moment goes with them.',
-    said: 'They smile, and wish you a good road.',
-  },
-  {
-    line: 'It comes out a little sideways tonight. They wave anyway and take the rest of the road gently.',
-    said: 'They wave anyway, and walk on.',
-  },
-];
-
-/**
- * Whether this encounter carries an ask, and what it is. Null for most.
- *
- * The payout is drawn from the same tier profile as the encounter itself so
- * a rare traveller's request is worth more than a common one's, tilted
- * toward coins because a request honoured is a transaction, not a mood. It
- * is a *bonus* on top of the encounter's own roll — the roll was already
- * paid on meeting; the ask is the part that can be missed.
- */
-export function rollAsk(seed: number, def: EncounterDef): EncounterAsk | null {
-  if (def.kind !== 'traveller') return null;
+/** What this meeting pays for a line played to its end, or null for most. A rarer traveller pays more. */
+export function rollPay(seed: number, roll: Pick<EncounterRoll, 'def' | 'gift'>): MeetingPay | null {
+  if (roll.def.kind !== 'traveller' || roll.gift !== null) return null;
   const rand = mulberry32(subSeed(seed, 'encounter/ask'));
-  if (!chance(rand, ASK_CHANCE)) return null;
-
-  const profile = PAYOUTS[def.rarity];
+  if (!chance(rand, PAY_CHANCE)) return null;
+  const profile = PAYOUTS[roll.def.rarity];
   const value = profile.floor + profile.spread * triangular(rand);
-  const line = pick(rand, ASK_LINES);
-  const fulfilled = pick(rand, FULFILLED_LINES);
-  const passed = pick(rand, PASSED_LINES);
-  return {
-    notes: ASK_NOTES,
-    needed: ASK_NEEDED,
-    line,
-    coins: Math.max(1, Math.round(value * 1.1)),
-    delight: Math.max(1, Math.round(value * 0.7)),
-    fulfilledLine: fulfilled.line,
-    passedLine: passed.line,
-    fulfilledSaid: fulfilled.said,
-    passedSaid: passed.said,
-  };
-}
-
-export interface AskOutcome {
-  fulfilled: boolean;
-  /** Zero when the moment passed. Never negative: nothing is ever taken. */
-  coins: number;
-  delight: number;
-  /** The journal line for what happened. */
-  line: string;
-  /** What the road says about it, there and then. */
-  said: string;
-}
-
-/**
- * Settle an ask against how the asked notes went.
- *
- * Pure and total: `hits` is however many of the window's notes landed (any
- * judgement — a late note answered is a note played), and the only question
- * is whether it reached the ask's bar. A passed ask pays nothing and costs
- * nothing, and says so in the tone it happened in.
- */
-export function resolveAsk(ask: EncounterAsk, hits: number): AskOutcome {
-  const landed = Math.max(0, Math.floor(Number.isFinite(hits) ? hits : 0));
-  const fulfilled = landed >= ask.needed;
-  return {
-    fulfilled,
-    coins: fulfilled ? Math.max(0, ask.coins) : 0,
-    delight: fulfilled ? Math.max(0, ask.delight) : 0,
-    line: fulfilled ? ask.fulfilledLine : ask.passedLine,
-    said: fulfilled ? ask.fulfilledSaid : ask.passedSaid,
-  };
+  return { coins: Math.max(1, Math.round(value * 1.1)), delight: Math.max(1, Math.round(value * 0.7)) };
 }
 
 function clamp01(value: number): number {
