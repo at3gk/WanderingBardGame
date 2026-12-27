@@ -709,6 +709,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-27 (run 510) — **choosing the picture** (M81). One row stepped through Auto, Low, Medium and High, and restarted the
+  game at each step without a word, so a tap looked like a crash and Auto to High took three. Now the row opens a page: the
+  four, each with a picture and what it is like to live with (smooth, shadows, trees, battery), the one in use marked, and a
+  line saying a new one starts the game again. Taking one says "Painting the road again…" and restarts once, where he stood; one
+  that would look the same as now is kept with no restart. Rejected: changing it without a restart. Shadows, woods and
+  particles are all built for a tier at the start, and that is a lot of machinery for a thing done once. CUT: the stepping row.
+
 - 2026-12-27 (run 509) — **a sky over some fires** (M75). A ringed moon and a green light were drawn for meetings at hours
   no meeting is held, on day roads or night ones, so nobody ever saw them. Now they stand over the fire, where it is dark and
   the player is sitting still: fires 3, 5, 8 and 11, then every third. Those are fires with no instrument, so more nights

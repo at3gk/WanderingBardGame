@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **509**. Next review: run **512**.
+Run counter: **510**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2086 tests; 1.03 MB of JS.
+- Live on the web. 2089 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Only ever run on emulators.
 
 ## Next
 
-M81 (mobile features) or M82.
+M83 if an Android log has caught it, else M82.
 
 ## Needs human playtest
 
@@ -103,8 +103,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Words**
 - All words lie on `ui/paper.ts` (runs 502, 507), tinted by the sky; only buttons are dark. Pictures there
   are edged in ink (`INK_EDGE`). The journal lies over the fire's page. After a change to them, the marks or the sky run `word-contrast.mjs` (45 s; `SIGN=1`).
-- The journal has one waiting slot (`sayAfter`). Lines hold for their reading
-  time, so two lines sent together replace each other unless one waits.
+- The journal has one waiting slot (`sayAfter`). Two lines sent together
+  replace each other unless one waits.
 - A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
   fire: record the long, `say` the short.
 - A meeting is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
@@ -138,7 +138,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs` (45 s).
 - Every font size goes through `type(px)` in `ui/textScale.ts`: the phone's
   own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
-  `HudChrome.text`. Restyle then measure needs `transition: 'none'`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
+  `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back** (run 438)
 - No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
@@ -159,7 +159,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
   opens with its first note waiting. A new choice goes on that page.
-  Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`.
+  Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`; the picture's own page, `picture-quality.mjs`.
 - The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
 - `practiceLayout` places the practice buttons. Run `practice.mjs`.
 
@@ -220,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 509** (2026-12-27, area: reasons to return). **A sky over some fires** (M75): fires 3, 5, 8, 11, then every third.
+**Run 510** (2026-12-27, area: mobile features). **Choosing the picture** (M81): four on one page, one restart. Android froze in 2 jobs of 4: M83.

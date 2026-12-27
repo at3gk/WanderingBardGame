@@ -788,6 +788,12 @@ Coins buy a cloak (run 505): from the sign, by the purse and by the case; one th
 takes nothing; it is still on after a reload; a new player's purse opens nothing. 40 s a screen.
 `VIEWPORT=844x390`, `TEXT=1.5`; `SHOTS=1` draws every cloak by morning, noon and fire.
 
+## `picture-quality.mjs`
+
+How fine a picture (run 510): the four fit one page, the one in use is marked, it says beforehand that the game
+starts again, one that looks the same doesn't, another takes one restart and he stands where he stood. 45 s a
+screen. `VIEWPORT=740x360`, `TEXT=1.5`, `SHOTS=1`. Exits 1 on a failure.
+
 ## `week.mjs`
 
 Plays days in a row on one save (run 497): the sign, every stop, the fire, its line and

@@ -24,7 +24,7 @@ final class BardSmoke: XCTestCase {
         try open()
         let page = try ask("""
         (async () => ({ url: location.href, agent: navigator.userAgent, size: innerWidth + 'x' + innerHeight,
-          screen: screen.width + 'x' + screen.height, quality: bard.stage.qualityLabel(),
+          screen: screen.width + 'x' + screen.height, quality: bard.stage.pictures().find((p) => p.now).label,
           parts: ['BardShelf', 'BardTouch', 'BardText', 'BardFiles'].filter((n) => !window[n]).join() }))()
         """) as? [String: Any] ?? [:]
         print("page: \(page)")
