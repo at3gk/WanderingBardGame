@@ -57,6 +57,9 @@ final class BardSmoke: XCTestCase {
         // Another app, for real.
         _ = try ask("(() => { document.addEventListener('visibilitychange', () => { if (document.hidden) { window.__hid = (window.__hid ?? 0) + 1; window.__missed = bard.stage.performance?.misses; } }); })()")
         XCUIDevice.shared.press(.home)
+        // Counted from when it has gone, not from the button: a slow Mac took most of
+        // four seconds to leave, and the page was back before it was told (run 512).
+        try until("the app to leave the screen", 30) { app.state != .runningForeground }
         Thread.sleep(forTimeInterval: 4)
         app.activate()
         try until("the waiting note", 30) { try state()["ringing"] as? Bool == true }
