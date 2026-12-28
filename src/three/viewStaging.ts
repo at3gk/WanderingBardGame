@@ -41,3 +41,35 @@ export function answerPath(index: number, side: number): { from: Place; to: Plac
     to: { right: 0.45 - side * 0.35 + wing * rank ** 0.5 * 1.05, up: 3.5 - rank * 0.4 + wing * 0.12, forward: 12 - rank * 0.6 },
   };
 }
+
+/** Where the notes of the walk flower: far enough ahead that both sides of the lane are in an
+ * upright picture, clear of his hat, and that a verse makes a row to walk up to. */
+const BLOOM_FORWARD_M = 10.5;
+const BLOOM_VERGE_M = 1.75;
+/** The camera stands to one side of him: on the left the near verge is out of an upright picture. */
+const BLOOM_LEFT_M = 3.5;
+/** The lowest note written, and how far it is to the highest, in semitones from middle C. */
+const BLOOM_SPAN = 19;
+
+/**
+ * The clump for the `index`th note played on the walk. `u` is metres left of the
+ * lane's middle, past the ruts, by turns, the first on the right; a higher note stands taller.
+ */
+export function bloomPlace(index: number, semitone: number): { u: number; forward: number; size: number } {
+  const left = index % 2 === 1;
+  const height = Math.min(1, Math.max(0, semitone / BLOOM_SPAN));
+  return {
+    u: (left ? 1 : -1) * (BLOOM_VERGE_M + ((index * 0.618) % 1) * 0.35),
+    forward: BLOOM_FORWARD_M + (left ? BLOOM_LEFT_M : 0) + ((index * 0.382) % 1) * 0.8,
+    size: 1 + height * 0.7,
+  };
+}
+
+/** The people at a stop stand from here behind it to here past it. */
+const STOP_BEFORE_M = 2;
+const STOP_PAST_M = 7;
+
+/** Where along the road a clump opens: one that would stand among the people at a stop opens beyond them. */
+export function clearOfStops(s: number, stops: readonly { s: number }[]): number {
+  return stops.some((stop) => s > stop.s - STOP_BEFORE_M && s < stop.s + STOP_PAST_M) ? s + STOP_BEFORE_M + STOP_PAST_M : s;
+}

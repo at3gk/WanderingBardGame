@@ -24,6 +24,9 @@ unreachable, that is said instead of papered over.
 > draws a cottage for a village road, and the village had none near the lane: anticipation
 > the next day doesn't keep is worse than none. ROADMAP M55.
 
+> **Read again in run 532.** Competence is felt note by note, and the road answered only by the line.
+> It flowers for each note now (M101): legible, uncounted, and nothing is lost by missing.
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

@@ -5997,3 +5997,5 @@ people and lanterns. Wandered tunes count.
 
 **Run 530** (2026-12-28, area: reasons to return). **Whoever is met again knows him** (M97). From leg 8 half of all meetings
 were repeats, word for word.
+
+**Run 531** (2026-12-28, area: reasons to return). **Somebody in the crowd is named** (M100).

@@ -1,25 +1,24 @@
 # STATE
 
-Run counter: **531**. Next review: run **532**.
+Run counter: **532**. Next review: run **542**.
 
 ## Where things stand
 
-- Live on the web. 2201 tests; 1.03 MB of JS.
+- Live on the web. 2206 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-The first-time review: only M12 is left.
+M102, then M103. Not reasons to return again so soon.
 
 ## Needs human playtest
 
 PLAYTEST.md (Round 8).
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace. (`FIRST_SITTING_CAP`)
-3. Take a call, lock the phone, pull the headphones out: silent while you
-   are away, and back when you tap?
+3. Take a call, lock the phone, pull the headphones out: silent, and back when you tap?
 
 ## Blocked on human
 
@@ -95,7 +94,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   goes back by itself (`audio/soundWatch.ts`). `ctx.state` alone can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
-- A new full-screen thing must be closable from `RoadStage.back()`.
+- A new full-screen thing must close from `RoadStage.back()`.
 - Days turn at midnight **UTC**. `staysOnRoad` keeps a walk left under 4 hours ago on its road.
 
 **Words**
@@ -120,6 +119,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A view is `core/viewTune.ts`: the last line plays itself, a tap plays
   the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
   at is `world/viewPlace.ts` (run 500): each note pushes a mill's sails. Run `view-stop.mjs`.
+- Each note played on the walk opens flowers up ahead (`actors/Blooms.ts`, `bloomPlace`), beyond the people at a stop. Run `road-flowers.mjs`.
 - On the walk `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
 - A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
@@ -131,8 +131,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
 - A new draw: its own `subSeed`.
-- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Its words are `core/buskWords.ts` (run 531):
-  by turns about one listener, and true of them. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
+- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Its words: `core/buskWords.ts` (run 531). Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
@@ -141,7 +140,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back** (run 438)
-- No menu. A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
+- A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
   A tap puts it away *and* plays the note. None at the fire.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
   (`newlyFound`, run 499), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
@@ -156,8 +155,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Three marks, 48 px: case (once it holds two things), sound, songbook (`hudChrome`). Add none.
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
-  (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
-  opens with its first note waiting.
+  (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
   Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
 - `practiceLayout` places the practice buttons. Run `practice.mjs`.
 - The purse keeps from day to day and opens the cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
@@ -166,7 +164,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The fire** (runs 431, 434)
 - One offer at a time, beside "Walk on" (`fireOffer`): the line
   first, then by heart (`core/byHeart.ts`): the pinned tune, or one heard on three roads
-  whose letters have gone. The ink leaves as it is played. On the walk only a pinned tune fades. Run `by-heart.mjs`.
+  whose letters have gone. The ink leaves as it is played. Run `by-heart.mjs`.
 - The festival (run 523): `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
   Counted from `festivalAt`. Then `ui/choiceCard.ts`. Run `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
@@ -197,11 +195,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `keepsake.mjs`.
 
 **The app**
-- Icons and opening screens come from `tools/mark.mjs`. Store
-  pictures: `store-shots.mjs`, a set at a time (`ipad` 15 min).
+- Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs`, a set at a time (`ipad` 15 min).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
-- The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
-  logs hold screenshots as base64 (SHOT-BEGIN). `android-smoke.mjs` exits 75, and is asked once more, when
+- The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the
+  logs hold screenshots as base64. `android-smoke.mjs` exits 75, and is asked once more, when
   the emulator froze. Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
@@ -219,4 +216,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 531** (2026-12-28, area: reasons to return). **Somebody in the crowd is named** (M100).
+**Run 532** (2026-12-28, area: core feel, and the review). **The road flowers for each note** (M101). Next weakest: M102, M103.

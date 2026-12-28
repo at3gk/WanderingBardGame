@@ -72,7 +72,7 @@ import { skylightSatGate } from './skylightGate';
 import { isPrimaryContact } from './inputGesture';
 import { birdHeight, viewLine, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
 import { birdPitchHz, RoadAnswer } from '../core/roadAnswer';
-import { answerPath, birdPath } from './viewStaging';
+import { answerPath, birdPath, bloomPlace, clearOfStops } from './viewStaging';
 import { roadSurfaceHeight, TERRAIN_REACH, TRAILHEAD_M, WorldStreamer } from './world/WorldStreamer';
 import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
@@ -86,6 +86,7 @@ import { type MeetingVoice, meetingLine, MEETING_PATIENCE_MS, MeetingTune } from
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
 import { addYoung } from './actors/young';
+import { BLOOM_COLORS, Blooms } from './actors/Blooms';
 import { Flock } from './actors/Flock';
 import { Bird, Heron, Kingfisher, Nightingale, Owl } from './actors/Birds';
 import { Hares } from './actors/Hares';
@@ -307,6 +308,8 @@ import { inputLagMs } from '../core/inputLag';
 const ARRIVE_RADIUS = 4;
 /** No birds go up this close to a stop: they would still be leaving when it starts. */
 const ANSWER_CLEAR_M = 18;
+/** No note flowers this close to the end of the road. */
+const BLOOM_CAMP_M = 9;
 /** The birds call once the player's own note has been heard. */
 const ANSWER_CALL_SEC = 0.3;
 /**
@@ -486,6 +489,8 @@ export class RoadStage implements Stage {
   private readonly actors = new Group();
   /** The birds a view sends up. */
   private readonly flock: Flock;
+  private readonly blooms: Blooms;
+  private bloomed = 0;
   /** Which lines of the walk's tune the road answers, and with how many birds. */
   private readonly roadAnswer = new RoadAnswer();
   private answerSide = 1;
@@ -888,6 +893,8 @@ export class RoadStage implements Stage {
     this.actors.add(this.contact.mesh);
     this.flock = new Flock(app.globals, VIEW_MAX_NOTES);
     this.actors.add(this.flock.mesh);
+    this.blooms = new Blooms(app.globals);
+    this.actors.add(this.blooms.mesh);
     this.scene.add(this.actors);
 
     this.bard.setInstrument(this.instrument());
@@ -1180,6 +1187,7 @@ export class RoadStage implements Stage {
     this.updateView(dt);
     this.updateMeeting(dt);
     this.flock.update(dt);
+    this.blooms.update(dt);
     if (this.holdGuardSec > 0) this.holdGuardSec -= dt;
     // Not behind an open menu: the walk would start where nobody can see it.
     if (this.holdSec > 0 && !this.hud.isMenuOpen) {
@@ -1523,6 +1531,18 @@ export class RoadStage implements Stage {
     };
   }
 
+  /** A note of the walk was played: the lane flowers for it, up ahead (actors/Blooms.ts). */
+  private bloom(beat: SongBeat): void {
+    const index = this.bloomed++;
+    const { u, forward, size } = bloomPlace(index, beat.semitone);
+    const s = clearOfStops(this.journey.s + forward, this.road.stops);
+    // Not among the camp's stones.
+    if (s > this.road.lengthM - BLOOM_CAMP_M) return;
+    const x = sampleRoad(this.road, s).x + u;
+    const at = new Vector3(x, roadSurfaceHeight(this.road, x, s), s);
+    this.blooms.open(at, size, BLOOM_COLORS[index % BLOOM_COLORS.length]);
+  }
+
   /**
    * A note of the walk was played. If it ended a line, birds go up from the
    * grass ahead and call that note back (core/roadAnswer.ts).
@@ -1625,6 +1645,7 @@ export class RoadStage implements Stage {
       legSeed(key, this.journey.legIndex),
       legRoadKey(key, this.journey.legIndex),
     );
+    this.blooms.clear();
     this.scene.remove(this.world.group);
     this.world.dispose();
     this.world = this.buildWorld();
@@ -2120,6 +2141,7 @@ export class RoadStage implements Stage {
     this.sound(beat);
     touchTick();
     if (this.tuneMode === 'walk') {
+      this.bloom(beat);
       this.answerLine(beat);
       if (this.creatureDrift?.escort) this.creatures.get(this.creatureDrift.figure)?.heard.note();
     } else if (this.tuneMode === 'busk' || this.festivalPlace === 'stage') this.crowdHums(beat);
@@ -4719,6 +4741,7 @@ export class RoadStage implements Stage {
     this.meetingTune = null;
     this.dropPay();
     this.flock.clear();
+    this.blooms.clear();
     this.wait.cancel();
     this.notes.setWaiting(null);
     if (this.halted) {
@@ -4848,6 +4871,7 @@ export class RoadStage implements Stage {
     this.bard.dispose();
     this.contact.dispose();
     this.flock.dispose();
+    this.blooms.dispose();
     for (const person of this.people) person.dispose();
     this.people.length = 0;
     this.disposeMet();
