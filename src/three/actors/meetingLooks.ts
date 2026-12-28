@@ -232,3 +232,29 @@ export function buildPart(globals: PainterlyGlobals, part: CastPart, seed: numbe
   person.group.name = `met-${part}`;
   return person;
 }
+
+/** A basket on the arm, with something green out of the top. */
+function marketBasket({ body, solid, add }: PropKit): void {
+  add(body, boxPart(0.26, 0.17, 0.2, 1.2), solid(0xa07a48, 'wood'), 0.3, 0.36, 0.1);
+  add(body, boxPart(0.2, 0.12, 0.15, 0.8), solid(0x7f9a4e), 0.3, 0.52, 0.1);
+}
+
+/** Who comes the other way (run 541): plain people, none of them anybody he meets. */
+const PASSERS: readonly { readonly kind: TravellerKind; readonly look: TravellerLook }[] = [
+  {
+    kind: 'walker',
+    look: {
+      load: 'none', skirt: true, head: 'scarf', props: marketBasket, rightHand: [0.3, 0.55, 0.12],
+      palette: { cloth: 0x5f8f86, under: 0x47635f, crown: 0xd0a35a },
+    },
+  },
+  { kind: 'child', look: { load: 'none', rightHand: [0.2, 0.2, 0.06], palette: { cloth: 0x86b8d8, under: 0x6f86a8, crown: 0x8a5a34 } } },
+  { kind: 'walker', look: { load: 'none', palette: { cloth: 0x8a6fa0, under: 0x54506a, crown: 0xc4a468 } } },
+];
+
+export function buildPasser(globals: PainterlyGlobals, turn: number): Traveller {
+  const { kind, look } = PASSERS[turn % PASSERS.length];
+  const person = new Traveller(globals, kind, 31 + turn * 17, look);
+  person.group.name = 'passer-by';
+  return person;
+}

@@ -72,13 +72,14 @@ import { fogReachAt } from './fogReach';
 import { skylightSatGate } from './skylightGate';
 import { isPrimaryContact } from './inputGesture';
 import { birdHeight, viewLine, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
+import { PASSER_GONE_M, PASSER_MPS, PASSER_RIGHT_M, PASSER_RIGHT_WIDE_M, PASSER_SEEN_M, passerLooks, passerSpots, passerWaves } from '../core/passerBy';
 import { birdPitchHz, RoadAnswer } from '../core/roadAnswer';
 import { answerPath, birdPath, bloomPlace, clearOfStops } from './viewStaging';
 import { roadSurfaceHeight, TERRAIN_REACH, TRAILHEAD_M, WorldStreamer } from './world/WorldStreamer';
 import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
 import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
-import { buildPart } from './actors/meetingLooks';
+import { buildPart, buildPasser } from './actors/meetingLooks';
 import { FLOWN_SEC, flightAt } from '../core/birdFlight';
 import { beginEscort, CRAB, type Escort, looksBack, stepEscort } from '../core/escort';
 import { bringsYoung, knowsHim, metAgain, partFor } from '../core/meetingAgain';
@@ -308,6 +309,10 @@ import { inputLagMs } from '../core/inputLag';
 
 /** How close to a stop counts as arriving. */
 const ARRIVE_RADIUS = 4;
+/** So far past where a passer-by was due, they are not sent. */
+const PASSER_LATE_M = 6;
+/** How far round toward him they turn as they pass, in radians. */
+const PASSER_TURN = 0.4;
 /** No birds go up this close to a stop: they would still be leaving when it starts. */
 const ANSWER_CLEAR_M = 18;
 /** No note flowers this close to the end of the road. */
@@ -698,6 +703,10 @@ export class RoadStage implements Stage {
   /** A busk's crowd after the busk: they wave, and go home. */
   private readonly farewell: Array<{ person: Traveller; gone: number; turned: number }> = [];
   private farewellSec = 0;
+  /** Somebody coming the other way, and where on the road they are (core/passerBy.ts). */
+  private passer: { person: Traveller; s: number; waving: boolean } | null = null;
+  private passersDue: number[] = [];
+  private sinceNoteSec = Infinity;
   /** How warmly the last busk was thanked. Nobody waves at a tune that never sounded. */
   private thanks = 0;
   /** What somebody met will give for the line, and the coin they hold up meanwhile (M86). Not saved. */
@@ -1187,6 +1196,7 @@ export class RoadStage implements Stage {
     this.updateCreature(dt, travelled);
     this.updateWaiting(dt);
     this.updateFarewell(dt);
+    this.updatePasser(dt);
 
     this.updateView(dt);
     this.updateMeeting(dt);
@@ -1538,6 +1548,7 @@ export class RoadStage implements Stage {
 
   /** A note of the walk was played: the lane flowers for it, up ahead (actors/Blooms.ts). */
   private bloom(beat: SongBeat): void {
+    this.sinceNoteSec = 0;
     const index = this.bloomed++;
     const { u, forward, size } = bloomPlace(index, beat.semitone, isWideFrame(this.rig.camera.aspect));
     const s = clearOfStops(this.journey.s + forward, this.road.stops);
@@ -1723,6 +1734,8 @@ export class RoadStage implements Stage {
 
   /** One traveller of each silhouette, seeded by the current road. See `people`. */
   private buildPeople(): void {
+    this.sendPasserOff();
+    this.passersDue = passerSpots(this.road.stops);
     for (let i = 0; i < TRAVELLER_KINDS.length; i++) {
       const person = new Traveller(this.app.globals, TRAVELLER_KINDS[i], this.road.seed + i * 17);
       person.group.visible = false;
@@ -2810,6 +2823,57 @@ export class RoadStage implements Stage {
     this.waiting.person.group.scale.setScalar(farFigureScale(toGo));
     this.waiting.person.setCheer(hailing(toGo), true);
     this.waiting.person.update(dt);
+  }
+
+  /** Somebody walking the other way, who waves if there is a tune to wave at (core/passerBy.ts). */
+  private updatePasser(dt: number): void {
+    this.sinceNoteSec += dt;
+    const { s, legIndex, phase } = this.journey;
+    if (phase !== 'walking') {
+      this.sendPasserOff();
+      return;
+    }
+    // An open book hides the road, and nobody should go by behind it.
+    if (this.hud.isMenuOpen) return;
+    if (!this.passer) {
+      // A walk taken up again past the place has missed them.
+      while (this.passersDue.length > 0 && s > this.passersDue[0] + PASSER_LATE_M) this.passersDue.shift();
+      if (this.passersDue.length === 0 || s < this.passersDue[0]) return;
+      const turn = legIndex * 2 + this.passersDue.length;
+      this.passersDue.shift();
+      const person = buildPasser(this.app.globals, turn);
+      this.actors.add(person.group);
+      this.passer = { person, s: s + PASSER_SEEN_M, waving: false };
+    }
+    const { passer } = this;
+    const { person } = passer;
+    passer.s -= PASSER_MPS * dt;
+    const forward = passer.s - s;
+    if (forward < -PASSER_GONE_M) {
+      this.sendPasserOff();
+      return;
+    }
+    const { x, heading } = sampleRoad(this.road, passer.s, this.escortSample);
+    const right = isWideFrame(this.rig.camera.aspect) ? PASSER_RIGHT_WIDE_M : PASSER_RIGHT_M;
+    const px = x - Math.cos(heading) * right;
+    const pz = passer.s + Math.sin(heading) * right;
+    person.group.position.set(px, roadSurfaceHeight(this.road, px, pz), pz);
+    person.group.scale.setScalar(farFigureScale(forward));
+    const looks = passerLooks(forward);
+    person.setHeading(heading + Math.PI + looks * PASSER_TURN);
+    person.setAttention(looks * 0.5);
+    // Once begun it is kept up: a wave that stops at a long note reads as a change of mind.
+    passer.waving ||= passerWaves(forward, this.sinceNoteSec);
+    person.setCheer(passer.waving ? 1 : 0, true);
+    person.walk(PASSER_MPS * dt);
+    person.update(dt);
+  }
+
+  private sendPasserOff(): void {
+    if (!this.passer) return;
+    this.actors.remove(this.passer.person.group);
+    this.passer.person.dispose();
+    this.passer = null;
   }
 
   /** Leave these people on the road, waving. An empty list takes everybody off it. */
@@ -4905,6 +4969,7 @@ export class RoadStage implements Stage {
     this.blooms.dispose();
     for (const person of this.people) person.dispose();
     this.people.length = 0;
+    this.sendPasserOff();
     this.disposeMet();
     this.shown.length = 0;
     this.sky.dispose();

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **540**. Next review: run **541**, early.
+Run counter: **541**. Next review: run **551**.
 
 ## Where things stand
 
-- Live on the web. 2220 tests; 1.04 MB of JS.
+- Live on the web. 2223 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-The review: play as a first-time player, and fill the roadmap from it.
+M111.
 
 ## Needs human playtest
 
@@ -30,8 +30,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 ## Know before touching
 
 **Rendering**
-- A part in a merged mesh needs `made('<surface>', ...)`, or it wears the
-  material's own surface.
+- A part in a merged mesh needs `made('<surface>', ...)`.
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`). A new
   difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
@@ -46,7 +45,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs`.
-- `Auto` starts Low on cheap chips or a slow walk.
+- `Auto` starts Low on cheap chips.
 
 **Camera and staff**
 - One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -127,6 +126,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
 - A busk stands two people each side of him (`roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
+- Somebody comes the other way, twice a leg at most (`core/passerBy.ts`). Run `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
@@ -166,7 +166,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   first, then by heart (`core/byHeart.ts`): the pinned tune, or one heard on three roads
   whose letters have gone. The ink leaves as it is played. Run `by-heart.mjs`.
 - The festival: `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
-  Counted from `festivalAt`. Then `ui/choiceCard.ts`. Run `festival-end.mjs`, both with `AGAIN=1`.
+  Then `ui/choiceCard.ts`. Run `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line.
   Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
@@ -217,4 +217,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 540** (2026-12-28, area: art). **Flowers clear of the staff on a wide screen** (M109). Portrait unchanged.
+**Run 541** (2026-12-28, area: core feel, and the review). **Somebody comes the other way** (M110). Next weakest: M111, M113, M112.
