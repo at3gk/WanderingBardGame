@@ -6017,3 +6017,5 @@ were repeats, word for word.
 **Run 537** (2026-12-28, area: learning). **Darker note heads** (M107). At dusk 3.34 to 4.09 on the paper; on its side 3.03 to 3.54.
 
 **Run 538** (2026-12-28, area: learning). **The still staves on paper** (M108): the fire's line, and the practice staff.
+
+**Run 541** (2026-12-28, area: core feel, and the review). **Somebody comes the other way** (M110). Next weakest: M111, M113, M112.

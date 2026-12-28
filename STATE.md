@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **541**. Next review: run **551**.
+Run counter: **542**. Next review: run **551**.
 
 ## Where things stand
 
-- Live on the web. 2223 tests; 1.04 MB of JS.
+- Live on the web. 2227 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M111.
+M113.
 
 ## Needs human playtest
 
@@ -158,8 +158,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
   Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
 - The still staves: inks in `ui/paper.ts`. Run `practice.mjs`.
-- The purse keeps from day to day and opens the cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
-  It opens once the case does. Run `cloaks.mjs`.
+- The purse keeps from day to day and buys cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
+  It opens once the case does. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. Run `cloaks.mjs`.
 
 **The fire**
 - One offer at a time, beside "Walk on" (`fireOffer`): the line
@@ -217,4 +217,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 541** (2026-12-28, area: core feel, and the review). **Somebody comes the other way** (M110). Next weakest: M111, M113, M112.
+**Run 542** (2026-12-28, area: first minutes). **The purse shows only when it matters** (M111).

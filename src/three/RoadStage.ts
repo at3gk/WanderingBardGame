@@ -1382,6 +1382,7 @@ export class RoadStage implements Stage {
       this.meetingTune = this.tuneForMeeting(met);
       if (this.pay && this.payer) {
         this.heldCoin = new HeldCoin(this.hudHost);
+        this.hud.awaitCoins(true);
         this.heldOver = this.payer.headTop;
       }
       this.metAir = meetingAir(met);
@@ -1495,6 +1496,8 @@ export class RoadStage implements Stage {
   /** The stop is over with the coin not given: back in the pocket, and nothing said. */
   private dropPay(): void {
     if (this.pay) this.hud.setCoins(this.journey.coins);
+    // Not when it is paid and still in the air: that one lands by itself.
+    if (this.heldCoin) this.hud.awaitCoins(false);
     this.pay = null;
     this.heldCoin?.putAway();
     this.heldCoin = null;
@@ -3900,6 +3903,7 @@ export class RoadStage implements Stage {
     this.left = null;
     hud.say(left.said, LEFT_HOLD_SEC);
     hud.showGift(left, true);
+    hud.awaitCoins(true);
     this.leftCoins = window.setTimeout(
       () => flyCoins(this.hudHost, hud.giftAt, hud.purseAt, 3, this.coinLanded),
       LEFT_COINS_AFTER_MS,

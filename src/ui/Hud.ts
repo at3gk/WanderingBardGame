@@ -48,6 +48,7 @@ import { passagesOf } from '../core/privacyWords';
 import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress } from './menuPage';
 import { BUTTON_FACE, DUSK_PAPER, PAGE_INK, PAGE_INK_QUIET, PAGE_INK_SOFT, paperOutside, paperSlip, skyInk } from './paper';
 import { coinMark } from './coinMark';
+import { purseOpacity } from './purseShown';
 import type { Glass } from './driftNote';
 import { giftMark, INK_EDGE } from './giftMark';
 import { CLOAKS, costOf, FIRST_CLOAK, cloakById, type Cloak } from '../core/cloaks';
@@ -67,10 +68,6 @@ const MEMENTO_MARK = '✽';
 /** From the line coming up to the gift being held out. */
 const GIFT_DELAY_SEC = 1.1;
 
-/** Where the purse rests: quieter than when it has just changed, still readable (run 450). */
-const IDLE_OPACITY = 0.85;
-/** The purse during a busk: there is notation to read, and nothing in it to press. */
-const BUSK_OPACITY = 0.4;
 /** The marks along the bottom, when they are not the thing being used. */
 const MARK_OPACITY = 0.9;
 /** Seconds a change stays bright before easing back down. */
@@ -301,6 +298,8 @@ export class Hud {
 
   /** Seconds of brightness left on each piece. */
   private coinsAttention = 0;
+  /** A coin is held out to him, or on its way. */
+  private coinsAwaited = false;
   /** The fires already lit when the page was last open, so tonight's catches only once. */
   private firesSeen = 0;
   private readonly journal = new JournalSlot();
@@ -591,7 +590,26 @@ export class Hud {
   /** Coins that were seen to land here. */
   coinsLand(coins: number): void {
     this.setCoins(coins);
+    this.awaitCoins(false);
     this.nudgePurse();
+  }
+
+  /** A coin is held out, or about to fly: the purse is there before it is. */
+  awaitCoins(on: boolean): void {
+    if (on === this.coinsAwaited) return;
+    this.coinsAwaited = on;
+    this.applyPickable();
+  }
+
+  private get purseShown(): number {
+    return purseOpacity({
+      mode: this.mode,
+      coins: this.coins,
+      lately: this.coinsAttention > 0,
+      awaited: this.coinsAwaited,
+      sign: this.sign !== null,
+      cloaks: this.menu === 'cloaks',
+    });
   }
 
   private nudgePurse(): void {
@@ -1055,14 +1073,17 @@ export class Hud {
     this.sign.setPaper(this.paper);
     this.sign.layout(this.chrome);
     // Told now, so the words about it need not be.
-    this.coinsAttention = ATTENTION_SEC * 2;
-    this.applyOpacity();
+    this.applyPickable();
   }
 
   /** The sign has been read, or something else needs its place. */
   putSignAway(): void {
-    this.sign?.putAway();
+    if (!this.sign) return;
+    this.sign.putAway();
     this.sign = null;
+    // It goes a little after the sign does, not with it.
+    this.coinsAttention = ATTENTION_SEC;
+    this.applyPickable();
   }
 
   get isSignUp(): boolean {
@@ -1372,9 +1393,10 @@ export class Hud {
 
   update(dt: number): void {
     const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
-    const before = this.coinsAttention > 0;
-    this.coinsAttention = Math.max(0, this.coinsAttention - step);
-    if (before) this.applyOpacity();
+    if (this.coinsAttention > 0) {
+      this.coinsAttention = Math.max(0, this.coinsAttention - step);
+      if (this.coinsAttention === 0) this.applyPickable();
+    }
 
     this.applyJournal(this.journal.tick(step));
   }
@@ -1545,6 +1567,9 @@ export class Hud {
     // A question left open when the book folds is a keep.
     this.letGoAsk = null;
     this.menuPage.hide();
+    // What is left is there to be seen, and to go back to.
+    if (corner === this.coinsBox) this.coinsAttention = ATTENTION_SEC;
+    this.applyPickable();
     this.showMenuState();
     if (hadFocus) corner.focus({ preventScroll: true });
     this.menuCb?.(false);
@@ -1577,7 +1602,7 @@ export class Hud {
     for (const [node, live] of [
       [this.instrumentBox, this.pickable()],
       [this.songBox, this.bookPickable()],
-      [this.coinsBox, this.pickable() && this.coins > 0],
+      [this.coinsBox, this.pickable() && this.coins > 0 && this.purseShown > 0],
     ] as const) {
       node.style.pointerEvents = live ? 'auto' : 'none';
       node.style.cursor = live ? 'pointer' : 'default';
@@ -1586,7 +1611,7 @@ export class Hud {
       node.setAttribute('aria-hidden', String(!live));
     }
     // The count can be read where it can't be pressed.
-    this.coinsBox.setAttribute('aria-hidden', String(this.coins <= 0));
+    this.coinsBox.setAttribute('aria-hidden', String(this.purseShown === 0));
     this.applyOpacity();
   }
 
@@ -1700,13 +1725,7 @@ export class Hud {
   }
 
   private applyOpacity(): void {
-    // During a busk the corners get out of the way entirely but do not
-    // vanish: a player checking their takings mid-tune should not have to
-    // wonder whether the game has stopped keeping count.
-    const floor = this.mode === 'busking' ? BUSK_OPACITY : IDLE_OPACITY;
-    // Nothing in it is nothing to show: a nought on an empty road is a question
-    // (run 456). It comes up with the day's first coin.
-    this.coinsBox.style.opacity = this.coins === 0 && this.menu !== 'cloaks' ? '0' : String(this.coinsAttention > 0 || this.menu === 'cloaks' ? 1 : floor);
+    this.coinsBox.style.opacity = String(this.purseShown);
     // A mark that opens nothing just now is not drawn at all.
     this.instrumentBox.style.opacity = !this.pickable() ? '0' : this.menu === 'case' ? '1' : String(MARK_OPACITY);
     this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' || this.menu === 'pictures' ? '1' : String(MARK_OPACITY);

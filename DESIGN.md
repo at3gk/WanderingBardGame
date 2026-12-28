@@ -712,6 +712,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 542) — **the purse shows when it has something to say** (M111). It stood at one number for the last three
+  minutes of a leg, beside the notes, telling nobody anything. Now it comes up when it changes, when somebody holds out a
+  coin, with the sign, at the busk and at the fire, and goes a few seconds later. CUT: the purse as a door to the cloaks
+  in the middle of the walk. The case has that door all the time, and a tap where the purse was is a note again.
 - 2026-12-28 (run 539) — **store pictures in flower** (M104). All were from before the lane flowered, and one still
   showed the old dark line screen. The first is now a village road with flowers opening on both sides, and Play's
   banner shows a forest one. The fire's picture no longer shows two instruments found at once, which no player sees. Rejected:
