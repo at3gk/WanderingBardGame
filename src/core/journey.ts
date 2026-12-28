@@ -114,6 +114,11 @@ export interface JourneyState {
    * in four of a first week was with somebody just met. Never shown or counted.
    */
   met: string[];
+  /**
+   * Whose next meeting is told as somebody who knows him (`meetingAgain.ts`), by
+   * encounter id. By turns: a second meeting takes the id out again. Never shown or counted.
+   */
+  toldOnce: string[];
 
   /**
    * Which leg of this calendar day's walking this is. 0 is the shared daily
@@ -193,6 +198,8 @@ const MAX_UNLOCKED = 64;
 const MAX_TUNES = 32;
 /** About six days of meetings, at two a leg (run 525; it was 8 when a leg had one and a half). */
 export const MET_REMEMBERED = 12;
+/** More than there are people and animals to meet. */
+export const MAX_TOLD_ONCE = 48;
 
 /** More than any festival asks for (`FESTIVAL_SET_MAX`). */
 const MAX_FESTIVAL_HEARD = 8;
@@ -323,6 +330,7 @@ export function createJourney(dayKey: string, roadLengthM: number): JourneyState
     roads: {},
     hearts: [],
     met: [],
+    toldOnce: [],
     legIndex: 0,
     rehearsed: false,
     totalMetres: 0,
@@ -509,6 +517,7 @@ export function startNextLeg(state: object): JourneyState {
     roads: { ...previous.roads },
     hearts: previous.hearts.slice(),
     met: previous.met.slice(),
+    toldOnce: previous.toldOnce.slice(),
     legIndex,
     // A new fire, a new asking.
     rehearsed: false,
@@ -532,6 +541,9 @@ export function noteMet(state: object, encounterId: string): JourneyState {
   const next = normalize(state);
   if (typeof encounterId !== 'string' || encounterId === '') return next;
   next.met = [...next.met.filter((id) => id !== encounterId), encounterId].slice(-MET_REMEMBERED);
+  next.toldOnce = next.toldOnce.includes(encounterId)
+    ? next.toldOnce.filter((id) => id !== encounterId)
+    : [...next.toldOnce, encounterId].slice(-MAX_TOLD_ONCE);
   return next;
 }
 
@@ -705,6 +717,7 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
     roads: { ...previous.roads },
     hearts: previous.hearts.slice(),
     met: previous.met.slice(),
+    toldOnce: previous.toldOnce.slice(),
     // Every dawn is the shared daily road, however far last night's moonlit
     // walking went. The communal first leg is the appointment worth keeping.
     legIndex: 0,
@@ -777,6 +790,7 @@ interface Stored {
   hearts?: string[];
   /** Absent in saves from before run 497, which reads as nobody. */
   met?: string[];
+  once?: string[];
   metres: number;
   earned: number;
   encounters: number;
@@ -835,6 +849,7 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
       roads: j.roads,
       hearts: j.hearts,
       met: j.met,
+      once: j.toldOnce,
       metres: round(j.totalMetres, 1),
       earned: round(j.totalCoins, 2),
       encounters: Math.round(j.totalEncounters),
@@ -962,6 +977,8 @@ export function loadJourney(dayKey: string, nowMs?: number): JourneyState | null
       roads: parsed.roads,
       hearts: parsed.hearts,
       met: parsed.met,
+      // A save from before run 530 has only those met lately.
+      toldOnce: parsed.once ?? parsed.met,
       totalMetres: parsed.metres,
       totalCoins: parsed.earned,
       totalEncounters: parsed.encounters,
@@ -1048,6 +1065,7 @@ function normalize(input: unknown): JourneyState {
     roads: roadCounts(raw.roads, stringList(raw.known ?? raw.tunes, MAX_KNOWN)),
     hearts: stringList(raw.hearts, HEARTS_REMEMBERED),
     met: stringList(raw.met, MET_REMEMBERED),
+    toldOnce: stringList(raw.toldOnce, MAX_TOLD_ONCE),
     legIndex: Math.max(0, Math.floor(finiteOr(raw.legIndex, 0))),
     rehearsed: raw.rehearsed === true,
     totalMetres: Math.max(0, finiteOr(raw.totalMetres, 0)),

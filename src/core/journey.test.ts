@@ -1156,6 +1156,24 @@ describe('noteMet (run 497: the road remembers who it sent)', () => {
     expect(loadJourney('2026-12-27')?.met).toEqual(j.met);
     expect(startNextLeg({ ...j, phase: 'resting' }).met).toEqual(j.met);
   });
+
+  it('remembers everybody met once, long after the last few (run 530)', () => {
+    const storage = memoryStorage();
+    installStorage(storage);
+    let j = createJourney('2026-12-26', 600);
+    for (let i = 0; i < 20; i++) j = noteMet(j, `m${i}`);
+    j = noteMet(j, 'm3');
+    expect(j.toldOnce).toHaveLength(19);
+    expect(j.toldOnce).not.toContain('m3');
+    saveJourney(j, true);
+    expect(loadJourney('2026-12-27')?.toldOnce).toEqual(j.toldOnce);
+    expect(startNextLeg({ ...j, phase: 'resting' }).toldOnce).toEqual(j.toldOnce);
+    // A save from before then has only the last few: those know him.
+    const old = JSON.parse(storage.getItem(JOURNEY_STORAGE_KEY)!);
+    delete old.once;
+    storage.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(old));
+    expect(loadJourney('2026-12-27')?.toldOnce).toEqual(j.met);
+  });
 });
 
 describe('towardHour (run 511)', () => {

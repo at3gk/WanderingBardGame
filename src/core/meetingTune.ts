@@ -53,7 +53,7 @@ function lineEnd(song: Song, line: readonly number[]): number {
 /** What somebody met makes a sound with. */
 export type MeetingVoice = 'hum' | 'low hum' | 'pans' | 'fiddle' | 'whistle' | 'knock' | 'clap' | 'hoot' | 'bird';
 
-interface MeetingPart {
+export interface MeetingPart {
   /** Sounds with every note played. */
   with?: MeetingVoice;
   /** Gives the end of the line back: so many of its last notes, moved by so many semitones. */
