@@ -23,7 +23,7 @@ Walk a quiet road with a travelling bard, and play the tune as you go.
 Tap as each note reaches the line. The first one waits for you, so there is nothing to learn before you start. No menu, no name to type, no timer. A missed note simply goes by.
 
 THE ROAD
-Every day has its own road: forest, river, village, first light to dusk. Stop to play for a small crowd. Meet someone with something to say. Look out over a view and send up the birds, one note at a time. A stretch of road takes about five to seven minutes and ends at a campfire, where the day is read back to you. Then it lets you go.
+Every day has its own road: forest, river, village, first light to dusk. Flowers open along it for every note you play. Stop to play for a small crowd. Meet someone with something to say. Look out over a view and send up the birds, one note at a time. A stretch of road takes about five to seven minutes and ends at a campfire, where the day is read back to you. Then it lets you go.
 
 READING MUSIC
 The notes come along a real treble staff, each one in its true place, with its letter inside. As you meet a note more often, its letter arrives a little later, so you begin to know it before you are told. At the fire you can look for one short line of the tune yourself. There are no marks and no wrong answers, and you can always skip it.

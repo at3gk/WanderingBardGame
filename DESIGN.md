@@ -711,6 +711,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 539) — **store pictures in flower** (M104). All were from before the lane flowered, and one still
+  showed the old dark line screen. The first is now a village road with flowers opening on both sides, and Play's
+  banner shows a forest one. The fire's picture no longer shows two instruments found at once, which no player sees. Rejected:
+  words painted over the pictures. The game shows what it is without them.
 - 2026-12-28 (run 538) — **the still staves are paper** (M108). "Find the tune" and the practice staff were the last dark
   screens: pale notes on near-black, and the notation looked like nothing the walk had taught. Both are now the game's
   own sheet in its own ink, tinted by the sky. The place asked for, its name and the note sounding share one ember colour,

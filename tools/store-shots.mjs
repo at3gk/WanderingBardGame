@@ -6,8 +6,8 @@
 // miss and two runs give the same picture.
 //
 // Usage: npm run build && npx vite preview &  node tools/store-shots.mjs
-// SET=play|play-wide|iphone|ipad|feature (default all; run one at a time, about
-// a minute each). ONLY=walk,busk picks scenes. OUT=dir (default docs/store/pictures).
+// SET=play|play-wide|iphone|ipad|feature (default all; one at a time is easier to
+// watch). JOBS=3 scenes are drawn side by side. ONLY=walk,busk picks scenes. OUT=dir (default docs/store/pictures).
 // DRAFT=1 draws at a third of the size, for looking.
 // Exits 1 if a picture is blank, the wrong size, or a note was missed.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ const SETS = {
  * it. `at` runs in the page with the helpers below as `t`.
  */
 const SCENES = [
-  { name: '1-walk', day: '2026-12-24', wide: true, at: (t) => { t.pose({ s: 196 }); t.play(6); } },
+  { name: '1-walk', day: '2026-12-26', wide: true, at: (t) => { t.pose({ s: 40 }); t.play(12); } },
   { name: '2-busk', day: '2026-12-25', wide: true, at: (t) => { t.pose({ s: t.stop('busk').s, dayFraction: 0.62, phase: 'busking' }); t.play(14); } },
   { name: '3-view', day: '2026-12-26', wide: true, at: (t) => { t.pose({ s: t.stop('vista').s - 4 }); t.until(() => t.st.viewTune?.played >= t.st.viewTune?.notes.length - 1); t.step(0.6); } },
   { name: '4-meeting', day: '2026-12-26', at: (t) => { t.meet(); t.step(2.6); } },
@@ -105,9 +105,10 @@ function helpers() {
     dayBehind: () => {
       const said = [['busk', 'The square filled up. Somebody danced.'], ['memento', 'A cat decides. You come away with a tuft of grey fur.']];
       st.journey = {
-        ...st.journey, coins: 31, campfires: 2, tunes: ['twinkle', 'mary'],
+        ...st.journey, coins: 31, campfires: 2, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum'], tunes: ['twinkle', 'mary'],
         journal: said.map(([kind, line], i) => ({ s: i, dayFraction: 0.4 + i * 0.2, kind, line })),
       };
+      st.refreshCase();
       st.hud.setCoins(31);
     },
     /** Places on the staff whose letters have already faded. */
@@ -166,43 +167,51 @@ function keep(file, jpg, want) {
   console.log(`ok   ${file} ${got.join('x')} ${Math.round(jpg.length / 1024)} KB`);
 }
 
+async function draw(set, size, scene) {
+  const page = await open(scene.day, size);
+  try {
+    await page.evaluate(`(${scene.at})(window.t)`);
+    const places = await page.evaluate(() => window.__places ?? 0);
+    for (let i = 0; i < places; i++) {
+      const y = await page.evaluate((n) => {
+        const { staff, opts, root } = window.bard.stage.lineScreen;
+        const larger = root.getBoundingClientRect().height / root.clientHeight;
+        return (staff.bottomY - (opts.line[n].step + 1) * staff.stepGap) * larger;
+      }, i);
+      await page.touchscreen.tap(size[0] / 2, y);
+      await page.waitForTimeout(150);
+    }
+    await settle(page);
+    const { missed, hits } = await page.evaluate(() => ({ missed: window.__missed ?? 0, hits: window.__hits ?? null }));
+    if (missed || hits === 0) fail(`${scene.name}: ${hits} notes hit, ${missed} missed`);
+    const scale = DRAFT ? 1 : size[2];
+    keep(`${set}/${scene.name}.jpg`, await page.screenshot(jpeg), [size[0] * scale, size[1] * scale]);
+  } catch (error) {
+    fail(`${set}/${scene.name}: ${error.message}`);
+  }
+  await page.context().close();
+}
+
+const jobs = [];
 for (const [set, size] of Object.entries(SETS)) {
   if (process.env.SET && process.env.SET !== set) continue;
   mkdirSync(`${OUT}/${set}`, { recursive: true });
   for (const scene of SCENES) {
     if (ONLY && !ONLY.some((o) => scene.name.includes(o))) continue;
     if (set === 'play-wide' && !scene.wide) continue;
-    const page = await open(scene.day, size);
-    try {
-      await page.evaluate(`(${scene.at})(window.t)`);
-      const places = await page.evaluate(() => window.__places ?? 0);
-      for (let i = 0; i < places; i++) {
-        const y = await page.evaluate((n) => {
-          const { staff, opts, root } = window.bard.stage.lineScreen;
-          const larger = root.getBoundingClientRect().height / root.clientHeight;
-          return (staff.bottomY - (opts.line[n].step + 1) * staff.stepGap) * larger;
-        }, i);
-        await page.touchscreen.tap(size[0] / 2, y);
-        await page.waitForTimeout(150);
-      }
-      await settle(page);
-      const { missed, hits } = await page.evaluate(() => ({ missed: window.__missed ?? 0, hits: window.__hits ?? null }));
-      if (missed || hits === 0) fail(`${scene.name}: ${hits} notes hit, ${missed} missed`);
-      const scale = DRAFT ? 1 : size[2];
-      keep(`${set}/${scene.name}.jpg`, await page.screenshot(jpeg), [size[0] * scale, size[1] * scale]);
-    } catch (error) {
-      fail(`${set}/${scene.name}: ${error.message}`);
-    }
-    await page.context().close();
+    jobs.push(() => draw(set, size, scene));
   }
 }
+await Promise.all(Array.from({ length: Number(process.env.JOBS ?? 3) }, async () => {
+  while (jobs.length) await jobs.shift()();
+}));
 
-// Play's banner: the dusk road with the game's own words and buttons away, the
+// Play's banner: the road in flower with the game's own words and buttons away, the
 // mark and the name in the sky.
 if (!process.env.SET || process.env.SET === 'feature') {
   mkdirSync(OUT, { recursive: true });
-  const page = await open('2026-12-25', [1024, 500, 1]);
-  await page.evaluate(() => { window.t.pose({ s: 522 }); window.t.play(3); });
+  const page = await open('2026-12-24', [1024, 500, 1]);
+  await page.evaluate(() => { window.t.pose({ s: 120 }); window.t.play(12); });
   await settle(page);
   await page.evaluate((mark) => {
     for (const el of document.querySelectorAll('#game > *:not(canvas)')) el.style.display = 'none';
