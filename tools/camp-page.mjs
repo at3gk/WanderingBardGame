@@ -12,7 +12,9 @@
 //    own centre, and both buttons are off the fire and the bard, down to the ground;
 //  - a tap the instant the page opens does nothing, and a tap on the button
 //    later walks on (phone portrait only).
-// SHOTS=1 writes camp-<profile>.png (cwd). ONLY=<profile> runs one.
+// Then the first fire of all (run 545), on each: the instrument found there is
+// told in words, even on a phone held sideways (three of those are looked at).
+// SHOTS=1 writes camp-<profile>.png (cwd). ONLY=<profile> runs one, FIRST=1 only the first fires.
 //
 // Usage: npm run build && npx vite preview &  node tools/camp-page.mjs
 // Exits 1 on any failure. Before run 431 the page took 14 s to open.
@@ -23,6 +25,9 @@ const PROFILES = [
   ['phone-portrait', { width: 390, height: 844, ...phone }],
   ['phone-small', { width: 360, height: 740, ...phone }],
   ['phone-landscape', { width: 844, height: 390, ...phone }],
+  ['phone-sideways-small', { width: 740, height: 360, ...phone }],
+  ['phone-sideways-800', { width: 800, height: 360, ...phone }],
+  ['phone-sideways-old', { width: 667, height: 375, ...phone }],
   ['tablet', { width: 820, height: 1180, ...phone }],
   ['tablet-big', { width: 1032, height: 1376, ...phone }],
   ['tablet-wide', { width: 1180, height: 820, ...phone }],
@@ -30,7 +35,11 @@ const PROFILES = [
 ].filter(([name]) => !process.env.ONLY || process.env.ONLY === name);
 const browser = await launch();
 let failed = 0;
-for (const [name, { width, height, ...rest }] of PROFILES) {
+const RUNS = PROFILES.flatMap(([name, size]) => [
+  ...(process.env.FIRST === '1' ? [] : [[name, size, false]]),
+  [name, size, true],
+]);
+const runOne = async ([name, { width, height, ...rest }, first]) => {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, ...rest });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { failed++; console.log('PAGEERROR', e.message); });
@@ -38,7 +47,7 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
   await page.waitForTimeout(1200);
   const emptyPurse = await page.evaluate(() => getComputedStyle(window.bard.stage.hud.coinsBox).opacity);
-  await page.evaluate(() => {
+  await page.evaluate((first) => {
     const s = window.bard.stage;
     const lines = [
       ['busk', 'A few passers-by slowed down for the tune, and one of them stayed until the very end of it.'],
@@ -50,7 +59,9 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
       ...s.journey, coins: 31, totalCoins: 60, campfires: 9, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: ['mary', 'twinkle', 'buns'],
       journal: lines.map(([kind, line], i) => ({ s: i, dayFraction: 0.3 + i * 0.15, kind, line })),
     };
-    s.hud.setCoins(31);
+    // The first fire: one instrument in the case, and a second about to be found.
+    if (first) s.journey = { ...s.journey, coins: 5, totalCoins: 5, campfires: 0, unlockedInstruments: ['lute'] };
+    s.hud.setCoins(s.journey.coins);
     s.pose({ s: s.road.lengthM - 3 });
     // Timed in the page: a round trip here waits on a software-drawn frame.
     setInterval(() => {
@@ -68,10 +79,10 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
       s.hud.pageBox.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       window.__earlyTapKept = s.hud.isPageOpen;
     };
-  });
+  }, first);
   await page.waitForFunction(() => window.__opened, null, { timeout: 60000, polling: 100 });
   await page.waitForTimeout(3500); // the camera and the rows settle
-  if (SHOTS) await page.screenshot({ path: `camp-${name}.png` });
+  if (SHOTS) await page.screenshot({ path: `camp-${name}${first ? '-first' : ''}.png` });
   const r = await page.evaluate(() => {
     const s = window.bard.stage;
     const cam = s.camera;
@@ -105,6 +116,7 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     if (!s.hud.campDoor.contains(hit)) bad.push('button is covered');
     // A drawing is in view if it is drawn, tall enough, and inside the page.
     const seen = (sel) => [...s.hud.pageBox.querySelectorAll(sel)].filter((g) => {
+      for (let up = g; up !== s.hud.pageBox; up = up.parentElement) if (up.style.clipPath) return false;
       const o = g.getBoundingClientRect();
       return o.height >= 24 && o.top >= box.top && o.bottom <= box.bottom && o.right <= box.right;
     }).length;
@@ -115,18 +127,26 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     for (const b of [door, offer]) {
       if (b.width && box.left < b.right && b.left < box.right && box.top < b.bottom && b.top < box.bottom) bad.push('a button on the page');
     }
+    const found = s.hud.pageBox.querySelector('[data-kept="found"]');
+    const told = found ? found.offsetHeight > 0 : false;
+    const card = s.hud.pagePress?.getBoundingClientRect();
+    if (!card || card.height < 48 || card.width < 48 || !s.hud.pagePress.contains(document.elementFromPoint((card.left + card.right) / 2, (card.top + card.bottom) / 2))) bad.push('no postcard');
     const shown = s.hud.pageMoments.filter((m) => m.style.display !== 'none').length;
-    return { bad, took, shown, fire, bard, page: round(box), door: round(door) };
+    return { bad, took, shown, told, fire, bard, page: round(box), door: round(door) };
   });
   if (emptyPurse !== '0') r.bad.push('an empty purse is shown');
-  if (name === 'phone-portrait') {
+  if (first && !r.told) r.bad.push('what was found is not told');
+  if (name === 'phone-portrait' && !first) {
     await page.touchscreen.tap((r.door[0] + r.door[2]) / 2, (r.door[1] + r.door[3]) / 2);
     const leg = await page.waitForFunction(() => window.bard.stage.journey.legIndex === 1 && window.bard.stage.journey.phase === 'walking', null, { timeout: 15000 }).catch(() => null);
     if (!leg) r.bad.push('the button did not walk on');
   }
   if (r.bad.length) failed++;
-  console.log(`${r.bad.length ? `FAILED (${r.bad.join(', ')})` : 'ok    '} ${name.padEnd(16)} opened=${r.took.toFixed(1)}s moments=${r.shown} fire=${r.fire} bard=${r.bard} page=${r.page} button=${r.door}`);
+  console.log(`${r.bad.length ? `FAILED (${r.bad.join(', ')})` : 'ok    '} ${(name + (first ? ' first' : '')).padEnd(26)} told=${r.told} opened=${r.took.toFixed(1)}s moments=${r.shown} fire=${r.fire} bard=${r.bard} page=${r.page} button=${r.door}`);
   await ctx.close();
-}
+};
+// Three at a time: each draws in software, so more would slow the timed opening.
+const queue = [...RUNS];
+await Promise.all([1, 2, 3].map(async () => { while (queue.length) await runOne(queue.shift()); }));
 await browser.close();
 process.exit(failed ? 1 : 0);

@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **544**. Next review: run **551**.
+Run counter: **545**. Next review: run **551**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **544**. Next review: run **551**.
 
 ## Next
 
-M115.
+M114.
 
 ## Needs human playtest
 
@@ -171,7 +171,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
-  Too long, `Hud.layoutPage` drops things in order. A row there is `flex`: never reset its `display` to ''.
+  Too long, `Hud.layoutPage` drops things in order, the find last. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`), no tree in between (`hidesFire`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
@@ -197,7 +197,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs`; look with `DRAFT=1` first.
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the
-  logs hold screenshots as base64. iOS cancelled at 15 min: no Mac was free. `android-smoke.mjs` exits 75, and is asked once more, when
+  logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75, and is asked once more, when
   the emulator froze. Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 544** (2026-12-28, area: mobile features). **The fire shows on its side** (M112): both buttons a mark lower.
+**Run 545** (2026-12-28, area: first minutes). **On its side, the fire tells what was found** (M115).
