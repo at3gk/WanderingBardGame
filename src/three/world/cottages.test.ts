@@ -68,7 +68,8 @@ describe('cottageGeometry', () => {
   it('is cheap, and its lit panes stand just proud of the dark ones', () => {
     for (const seed of COTTAGE_SEEDS) {
       const walls = cottageGeometry({ ...paint, seed });
-      expect(walls.attributes.position.count).toBeLessThan(AO_VERTEX_BUDGET / 3);
+      // The roof's rows are 2000 of these, and are never baked.
+      expect(walls.attributes.position.count).toBeLessThan(AO_VERTEX_BUDGET / 2);
       expect(walls.attributes.aMatter).toBeDefined();
     }
     const lamps = cottageLampGeometry();
@@ -86,5 +87,20 @@ describe('cottageGeometry', () => {
     }
     expect(roofUp).toBeGreaterThanOrEqual(12);
     expect(front).toBeGreaterThan(0);
+  });
+
+  it('lays the roof in rows, face up, each piece its own shade', () => {
+    for (const cover of ['tile', 'thatch'] as const) {
+      const { position, normal, color } = cottageGeometry({ ...paint, roof: 0x808080, cover }).attributes;
+      const shades = new Set<string>();
+      for (let i = 0; i < position.count; i++) {
+        // On either slope, off the gable ends: whatever is there looks up, or out over the eaves.
+        if (color.getX(i) > 0.75 || position.getY(i) < 2.2 || Math.abs(normal.getX(i)) > 0.5) continue;
+        if (normal.getY(i) < 0.5) continue;
+        expect(normal.getZ(i) * position.getZ(i)).toBeGreaterThanOrEqual(-1e-6);
+        shades.add(color.getX(i).toFixed(3));
+      }
+      expect(shades.size, cover).toBeGreaterThan(40);
+    }
   });
 });

@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 535** (2026-12-28, area: art). **The fire is seen from 75 m** (M103).
+
 **Run 533** (2026-12-28, area: core feel). **A busk's crowd keeps coming** (M102).
 
 **Run 532** (2026-12-28, area: core feel, and the review). **The road flowers for each note** (M101). Next weakest: M102, M103.

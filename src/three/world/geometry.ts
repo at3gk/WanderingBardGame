@@ -2043,8 +2043,20 @@ export interface CottageOptions {
   stone: number;
   /** The panes by day; `cottageLampGeometry` lies over them in the evening. */
   glass: number;
+  /** What lies on the roof: rows of tiles, or straw. */
+  cover?: keyof typeof ROOF_COVERS;
   seed?: number;
 }
+
+/**
+ * Rows down a slope, pieces along it, how thick a row's lower edge is, how unevenly
+ * the pieces hang, and how much they differ in colour. A roof of one flat colour filled a
+ * quarter of a phone's picture for the whole of a busk (M105, run 536).
+ */
+const ROOF_COVERS = {
+  tile: { rows: 6, across: 10, lift: 0.1, uneven: 0.05, vary: 0.3 },
+  thatch: { rows: 3, across: 16, lift: 0.17, uneven: 0.16, vary: 0.2 },
+} as const;
 
 /** Half the length and half the depth of a cottage's walls, at scale 1. */
 export const COTTAGE_HALF_LENGTH_M = 2.8;
@@ -2087,6 +2099,54 @@ function extrudeX(outline: ReadonlyArray<readonly [number, number]>, x0: number,
     verts.push(x1, oy, oz, x1, by, bz, x1, ay, az, x0, oy, oz, x0, ay, az, x0, by, bz);
   }
   return fromPositions(verts);
+}
+
+/** Both slopes' rows of tiles or straw, each lapping the one below, on a ridge at `ridgeY` and eaves at `eave`, `eaveY`. */
+function roofCover(kind: keyof typeof ROOF_COVERS, hex: number, ridgeY: number, eave: number, eaveY: number, halfLength: number, seed: number): BufferGeometry {
+  const { rows, across, lift, uneven, vary } = ROOF_COVERS[kind];
+  const rand = mulberry32(seed);
+  const verts: number[] = [];
+  const colors: number[] = [];
+  // As `paint` reads a colour: the bytes as they are.
+  const base = [16, 8, 0].map((bits) => ((hex >> bits) & 0xff) / 255);
+  const run = Math.hypot(eave, ridgeY - eaveY);
+  // One corner: x along the house, t down the slope from 0 to 1, h out from it.
+  const corner = (side: number, x: number, t: number, h: number, shade: number): void => {
+    verts.push(x, ridgeY + (eaveY - ridgeY) * t + (h * eave) / run, side * (eave * t + (h * (ridgeY - eaveY)) / run));
+    colors.push(...base.map((c) => Math.min(1, c * shade)));
+  };
+  type Corner = [x: number, t: number, h: number, shade: number];
+  const quad = (side: number, a: Corner, b: Corner, c: Corner, d: Corner): void => {
+    const [p, q, r, s] = side > 0 ? [a, b, c, d] : [a, d, c, b];
+    for (const at of [p, q, r, p, r, s]) corner(side, ...at);
+  };
+  const width = (halfLength * 2) / across;
+  for (const side of [1, -1]) {
+    for (let row = 0; row < rows; row++) {
+      // Every other row starts half a piece along, as tiles are laid.
+      const shift = row % 2 === 0 ? 0 : 0.5;
+      const t0 = row / rows;
+      for (let i = 0; i < across + shift * 2; i++) {
+        const x0 = Math.max(-halfLength, -halfLength + (i - shift) * width);
+        const x1 = Math.min(halfLength, -halfLength + (i + 1 - shift) * width);
+        const t1 = (row + 1 + (rand() - 0.3) * uneven) / rows;
+        const shade = 1 + (rand() - 0.5) * vary;
+        // Darker under the row above, and darker still on the edge: seen from the lane, that is the row.
+        const under = shade * 0.72;
+        const edge = shade * 0.5;
+        quad(side, [x0, t0, 0.01, under], [x0, t1, lift, shade], [x1, t1, lift, shade], [x1, t0, 0.01, under]);
+        quad(side, [x0, t1, lift, edge], [x0, t1, 0, edge], [x1, t1, 0, edge], [x1, t1, lift, edge]);
+        if (x0 === -halfLength) for (const at of [[x0, t0, 0.01, edge], [x0, t1, 0, edge], [x0, t1, lift, edge]] as Corner[]) corner(side, ...at);
+        if (x1 === halfLength) for (const at of [[x1, t0, 0.01, edge], [x1, t1, lift, edge], [x1, t1, 0, edge]] as Corner[]) corner(side, ...at);
+      }
+    }
+  }
+  const cover = fromPositions(verts);
+  cover.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
+  const cap = paint(extrudeX([[-0.24, ridgeY - 0.06], [0.24, ridgeY - 0.06], [0, ridgeY + 0.2]], -halfLength - 0.04, halfLength + 0.04), hex, 0.05, rand);
+  const merged = mergeGeometries([made('wood', cover), made('wood', cap)]);
+  merged.computeVertexNormals();
+  return merged;
 }
 
 /**
@@ -2160,8 +2220,10 @@ export function cottageGeometry(options: CottageOptions): BufferGeometry {
   const merged = mergeGeometries(parts);
   merged.computeVertexNormals();
   bakeVertexAO(merged, { maxDist: 1.2, seed: 1151 });
-  addSway(merged, 0, 1, 0);
-  return merged;
+  // Laid on after the bake, which it would change nothing of: the slopes underneath do the shading.
+  const covered = mergeGeometries([merged, roofCover(options.cover ?? 'tile', options.roof, top + thick, eave, eaveY + thick, l + 0.37, 536)]);
+  addSway(covered, 0, 1, 0);
+  return covered;
 }
 
 /** The lit panes, in the cottage's own frame and just proud of the dark ones. */

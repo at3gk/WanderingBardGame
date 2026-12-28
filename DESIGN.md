@@ -711,6 +711,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 536) — **cottage roofs have tiles and thatch** (M105). On some first legs a house stands 14 m past the first
+  busk, and its roof was one flat peach slab in the corner of the picture for 45 seconds. Now rows of tiles, or straw, lap
+  down both slopes, each piece its own shade. Same draws, same shader. Rejected: moving houses away from the busk. A
+  village round the first crowd is a good picture.
 - 2026-12-28 (run 535) — **the fire is seen from far off** (M103). There was no camp until he sat down in it: the last minute
   was a dark road toward smoke with nothing under it, and the fire appeared round him. Now it is pitched, lit, from 110 m
   out. It has a glow at a distance, its light reaches the lane, no tree stands in the way, and the walk's shot turns so that

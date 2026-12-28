@@ -4536,6 +4536,7 @@ export class WorldStreamer {
           timber: mixColor(palette.trunk, 0x3a2a20, 0.25),
           stone: palette.rock,
           glass: 0x4d5f74,
+          cover: variant === 0 ? 'tile' : 'thatch',
           seed: COTTAGE_SEEDS[variant],
         }),
       );
