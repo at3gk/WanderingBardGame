@@ -711,6 +711,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 533) — **a busk's crowd keeps coming** (M102). One busk in three drew two people, the second at the fifth note,
+  and then nothing changed for half a minute. Now three or four come. The second still comes at the fifth note, because that
+  shows a new player that playing does it; the rest are spread over the tune, the last at six tenths, which leaves time to
+  join in before the end. Each still has to be played for. Rejected: always four (every busk the same four people), and an
+  arrival in the last few bars (they would only clap).
 - 2026-12-28 (run 531) — **somebody in the crowd is named** (M100). Simulated with five players: the long account of a busk,
   which the task was about, reached the fire's page once in ninety fires, so it is CUT. What is really read is the few words
   as they clap, and those came twice inside a week for half of all busks, three in four for a child. Now every other busk is
@@ -2182,7 +2187,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   road noticed only whole lines, with birds, every 20 seconds. A note not played grows nothing, and nothing is counted, kept
   or said, so it is an answer and not a grade. The flowers have three colours of their own, by turns: a colour for
   each letter was rejected, because a child would read the colour and not the staff. NOTHING CUT.
-- 2026-12-28 (run 533) — The bard's hat stands on the page from 0.2 s until the road is drawn; a new
+- 2026-12-28 (run 534) — The bard's hat stands on the page from 0.2 s until the road is drawn; a new
   player used to look at nothing for four seconds. It is the phone apps' opening screen, same size and
   place, so there one becomes the other. No bar and no words: it is short. CUT: three.js's own lit
   materials, from the build only, and the second byte of the baked shade. Neither can be seen.

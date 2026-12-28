@@ -98,8 +98,8 @@ describe('a month of busks (M100)', () => {
               .map((beat) => beat.hitTimeMs + late + ((roll() + roll() + roll()) / 1.5 - 1) * spread)
               .sort((a, b) => a - b);
             const state = createPerformance();
-            // Two to four people, in whatever order, as `buskCompany` picks them.
-            const crowd = createBuskCrowd(2 + Math.floor(roll() * 3));
+            // Three or four people, in whatever order, as `buskCompany` picks them.
+            const crowd = createBuskCrowd(3 + Math.floor(roll() * 2));
             const kinds = [...KINDS].sort(() => roll() - 0.5);
             const end = beats[beats.length - 1].hitTimeMs + lateWindowMs();
             for (let now = 0, next = 0; now < end; now += 16) {
@@ -108,7 +108,7 @@ describe('a month of busks (M100)', () => {
                 if (beat) applyJudgement(state, judge(beat, taps[next]), undefined, { beatIndex: beat.index });
               }
               tickPerformance(state, now, beats);
-              tickBuskCrowd(crowd, state.hits);
+              tickBuskCrowd(crowd, state.hits, now / beats[beats.length - 1].hitTimeMs);
             }
             const parts = crowdParts(kinds.map((kind) => ({ handsFree: kind === 'child' || kind === 'elder', child: kind === 'child' })));
             const listeners = kinds.slice(0, crowd.present).map((kind, i) => ({ kind, part: parts[i] }));

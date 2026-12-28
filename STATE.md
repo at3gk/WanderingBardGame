@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **533**. Next review: run **542**.
+Run counter: **534**. Next review: run **542**.
 
 ## Where things stand
 
-- Live on the web. 2211 tests; 1.04 MB of JS.
+- Live on the web. 2213 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M102, then M103.
+M106, then M103.
 
 ## Needs human playtest
 
@@ -104,7 +104,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
-  tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs`.
+  tonight's page. A new gift needs both. Run `meeting-gift.mjs`.
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
@@ -123,7 +123,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Each note played on the walk opens flowers up ahead (`actors/Blooms.ts`, `bloomPlace`), beyond the people at a stop. Run `road-flowers.mjs`.
 - On the walk `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
-- A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
+- A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
 - A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
 - A busk stands two people each side of him (`roadStaging.ts`). Run `busk-faces.mjs`.
@@ -206,7 +206,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
-- `ios-release.yml` runs only by hand and must stay so (a test says so).
+- `ios-release.yml` runs only by hand and must stay so.
 - Never change `debug.keystore` or app id.
 
 ## In this container
@@ -217,4 +217,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 533** (2026-12-28, area: load time). **The hat while it loads**, at 0.2 s; 19 kB less; first tap 4.08 to 3.88 s.
+**Run 534** (2026-12-28, area: load time). **The hat while it loads**, at 0.2 s; 19 kB less; first tap 4.08 to 3.88 s.

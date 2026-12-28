@@ -17,6 +17,7 @@ import {
   performanceSummary,
   pickBeat,
   streakBonus,
+  LAST_LISTENER_AT,
   tickBuskCrowd,
   tickPerformance,
 } from './performance';
@@ -796,6 +797,23 @@ describe('the crowd gathers, and nobody leaves (run 464)', () => {
   it('brings one person at a time, even after a stall', () => {
     const crowd = createBuskCrowd(4);
     expect(tickBuskCrowd(crowd, 40)).toBe(true);
+    expect(crowd.present).toBe(2);
+  });
+
+  it('spreads them over the tune, however well it is played (run 533)', () => {
+    for (const capacity of [3, 4]) {
+      const crowd = createBuskCrowd(capacity);
+      const came: number[] = [];
+      for (let n = 1; n <= 100; n++) if (tickBuskCrowd(crowd, n, n / 100)) came.push(n / 100);
+      expect(came).toHaveLength(capacity - 1);
+      expect(came[0]).toBe(NOTES_PER_LISTENER / 100);
+      expect(came[came.length - 1]).toBeCloseTo(LAST_LISTENER_AT, 1);
+    }
+  });
+
+  it('never has somebody come who was not played for', () => {
+    const crowd = createBuskCrowd(4);
+    for (let i = 0; i < 100; i++) tickBuskCrowd(crowd, NOTES_PER_LISTENER, 1);
     expect(crowd.present).toBe(2);
   });
 

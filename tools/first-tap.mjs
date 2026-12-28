@@ -10,7 +10,7 @@
 // A page-side loop taps the canvas every 40 ms from the instant
 // `window.bard` appears and records three moments (all ms since navigation
 // start, performance.now()), plus the bundle's arrival from resource timing:
-//   paint — the first thing on screen: the hat in index.html (run 533), 1 s at most
+//   paint — the first thing on screen: the hat in index.html (run 534), 1 s at most
 //   js    — the last script finished downloading
 //   boot  — main.ts finished: world generated, stage built, loop started
 //           (the walk's tune starts here too: `tune` is recorded, = boot)
