@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **535**. Next review: run **542**.
+Run counter: **536**. Next review: run **542**.
 
 ## Where things stand
 
-- Live on the web. 2215 tests; 1.04 MB of JS.
+- Live on the web. 2216 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M104, or M105.
+M104 or M107: no art.
 
 ## Needs human playtest
 
@@ -218,4 +218,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 535** (2026-12-28, area: art). **The fire is seen from 75 m** (M103).
+**Run 536** (2026-12-28, area: art). **Tiles and thatch** (M105).
