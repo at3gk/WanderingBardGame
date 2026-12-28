@@ -11,7 +11,7 @@ Run counter: **534**. Next review: run **542**.
 
 ## Next
 
-M106, then M103.
+M103.
 
 ## Needs human playtest
 
