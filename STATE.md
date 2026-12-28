@@ -11,7 +11,7 @@ Run counter: **534**. Next review: run **542**.
 
 ## Next
 
-M103. Android check failed at "the tune to go on"? Read what it prints.
+M103.
 
 ## Needs human playtest
 
