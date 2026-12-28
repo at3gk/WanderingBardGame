@@ -47,7 +47,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. What hides the road is `covered`.
   Run `frame-pace.mjs`.
-- `Auto` starts on Low for cheap chips, or after a slow walk.
+- `Auto` starts Low on cheap chips or after a slow walk.
 
 **Camera and staff**
 - One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -65,7 +65,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's length is drawn by `core/noteShape.ts` (run 501). Open heads keep a cream middle.
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
-- Staff, note or sky colours changed: run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
+- Staff, note or sky colours changed: `staff-contrast.mjs`, and with `VIEWPORT=844x390`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click, and one ring (`touch-ring.mjs`).
@@ -113,7 +113,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first meeting of a journey, and four after weather, are somebody seen (`wantsCompany`, run 498). A new meeting must show something (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
+  look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look. Long animals: side-on (`GLANCE`).
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Run `meeting-tune.mjs`.
@@ -216,7 +216,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
 - Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`). Melodies: public domain only.
-- Fetch `main` alone. A PR must be up to date with it. Confirm merge and deploy.
+- Fetch `main` alone. A PR must be up to date with it.
 
 ## Recent runs
 
