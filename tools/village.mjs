@@ -5,6 +5,8 @@
 // and says how wide the house is on the screen and what the frame costs in draws,
 // with the houses and without. Fails if most houses on the camera's
 // side are out of the picture (the others are seen from further off, or held sideways).
+// Then the wall on the side the camera sees: a cream wall in shade must not come out
+// navy (M116, run 546), so its blue may be at most 1.45 times its red by day.
 // SHOTS=<dir> writes village-<day>-<s>-<hour>.png. VIEWPORT=360x740.
 // Needs `vite preview` on 4173. About 60 s.
 import { launch, BASE_URL } from './browser.mjs';
@@ -75,10 +77,35 @@ try {
             app.renderer.info.autoReset = true;
             return n;
           };
-          return { wide: Math.max(0, r - l) / 2, near: site.u < 0, without: draws(false), with: draws(true) };
+          // The end wall that faces the camera, at spots clear of its windows.
+          const gl = app.renderer.getContext();
+          const end = Math.sign(
+            (camera.position.x - site.x) * Math.cos(site.rotation) - (camera.position.z - site.z) * Math.sin(site.rotation),
+          );
+          app.renderFrame(st.scene, camera);
+          const wall = [];
+          for (const [y, z] of [[1.2, 1.3], [1.2, -1.3], [1.8, 1.3], [1.8, -1.3], [1.5, 1.3], [1.5, -1.3]]) {
+            const x = 2.6 * end;
+            const p = new V(
+              site.x + (Math.cos(site.rotation) * x + Math.sin(site.rotation) * z) * site.scale,
+              site.y + y * site.scale,
+              site.z + (-Math.sin(site.rotation) * x + Math.cos(site.rotation) * z) * site.scale,
+            ).project(camera);
+            if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue;
+            const px = new Uint8Array(4);
+            gl.readPixels((p.x * 0.5 + 0.5) * gl.drawingBufferWidth, (p.y * 0.5 + 0.5) * gl.drawingBufferHeight, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+            wall.push([px[0], px[1], px[2]]);
+          }
+          wall.sort((a, b) => a[2] / (a[0] + 1) - b[2] / (b[0] + 1));
+          return { wall: wall[wall.length >> 1] ?? null, wide: Math.max(0, r - l) / 2, near: site.u < 0, without: draws(false), with: draws(true) };
         }, { s, hour, back: BACK });
         if (hour === HOURS[0] && r.near) { all += 1; if (r.wide > 0.08) seen += 1; }
         console.log(`  ${s.toFixed(0)} m ${r.near ? 'near side' : 'far side'} at ${hour}: ${(r.wide * 100).toFixed(0)}% of the width, draws ${r.without} -> ${r.with}`);
+        if (r.wall && r.near) {
+          const navy = hour > 0.25 && hour < 0.8 && r.wall[2] > (r.wall[0] + 1) * 1.45;
+          console.log(`    its wall is rgb ${r.wall.join(' ')}${navy ? '  NAVY' : ''}`);
+          if (navy) failed = true;
+        }
         if (SHOTS) await page.screenshot({ path: `${SHOTS}/village-${date}-${s.toFixed(0)}-${hour}.png` });
       }
     }

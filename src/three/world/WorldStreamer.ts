@@ -1893,6 +1893,13 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
  * page draws a cottage for it, and nobody ever walked past one.
  * ====================================================================== */
 
+/**
+ * Light on the shaded side of what people built (`fill` in painterly.ts; M116, run 546).
+ * Without it a cream wall was navy at noon and near black at four, and so was the
+ * busk's banner. 0.6 and the wall has no shaded side left. Not the trees: it flattens them.
+ */
+export const BUILT_FILL = 0.4;
+
 /** Between the middle of a cottage and the lane. An upright phone sees 10 degrees either side: further out is never in the picture. */
 export const COTTAGE_OFFSET_M: [number, number] = [7.4, 9.6];
 /** Along the lane from one door to the next. The rest of the band is fields. */
@@ -2449,6 +2456,7 @@ export class WorldStreamer {
       rim: 0.12,
       // A village is one mesh on a slope, so its lowest metre is not a wall's foot.
       baseShade: 0,
+      fill: BUILT_FILL,
     });
     this.houseMaterial.shadowSide = BackSide;
     this.windowMaterial = createPainterlyMaterial(globals, {
@@ -2490,6 +2498,7 @@ export class WorldStreamer {
       swayAttribute: true,
       sway: 0,
       fogScale: 0.5,
+      fill: BUILT_FILL,
     });
 
     /*
@@ -2523,6 +2532,7 @@ export class WorldStreamer {
       swayAttribute: true,
       sway: 0,
       fogScale: 0.28,
+      fill: BUILT_FILL,
     });
 
     /*
