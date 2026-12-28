@@ -158,8 +158,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
   Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
 - The still staves: inks in `ui/paper.ts`. Run `practice.mjs`.
-- The purse keeps from day to day and opens the cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
-  It opens once the case does. When it shows: `ui/purseShown.ts`; coins about to fly: `hud.awaitCoins`. Run `cloaks.mjs`.
+- The purse keeps from day to day and buys cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
+  It opens once the case does. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. Run `cloaks.mjs`.
 
 **The fire**
 - One offer at a time, beside "Walk on" (`fireOffer`): the line
@@ -217,4 +217,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 542** (2026-12-28, area: first minutes). **The purse shows when it has something to say** (M111).
+**Run 542** (2026-12-28, area: first minutes). **The purse shows only when it matters** (M111).
