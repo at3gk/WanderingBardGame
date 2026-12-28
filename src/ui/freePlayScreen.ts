@@ -90,31 +90,18 @@ import { PRACTICE_BUTTON, PRACTICE_GAP, practiceLayout, type HudBox, type HudChr
 import { onPress } from './menuPage';
 import { CLEF_ROOM, clefMark } from './clefMark';
 import { nameAside, noteMark } from './noteMark';
+import { BUTTON_FACE, BUTTON_WORDS, PAGE_EMBER, PAGE_INK, PAGE_RULE, PAPER } from './paper';
 
-const INK = '#f0e2c6';
-const STAFF_LINE_COLOR = 'rgba(240, 226, 198, 0.5)';
-/** The clef: the lines' tone, but solid, since its stroke crosses itself. */
-const CLEF_COLOR = '#94877a';
-const LEDGER_COLOR = 'rgba(240, 226, 198, 0.65)';
-/** Solid: at 95% the walk's own staff and letters showed through behind this one (run 442). */
-const BACKDROP = '#1c1419';
-const RECORD_RED = '#d1503a';
+const RECORD_RED = '#e8705a';
 
 /** The name a tune gets if none is typed: a child who can't write yet can still press Save. */
 const UNNAMED = 'My song';
-
-const BUTTON_FACE = 'rgba(43, 28, 34, 0.9)';
-const BUTTON_RULE = 'inset 0 0 0 1.5px rgba(240, 226, 198, 0.62)';
 
 const DEFAULT_HINT = 'Tap a line or a space to hear it';
 /** Practice's resting hint: the instruction, not the tune's name (titles run long on a 320px phone). */
 const PRACTICE_HINT = 'Tap the line or space by the dot';
 /** By heart's resting hint (task 235): the dot is away, the tune is the child's to find. */
 const BY_HEART_HINT = 'Find the tune by heart';
-/** The pip: a warm note head where the next note of the chosen tune is written. */
-const PIP_COLOR = '#e8b85a';
-/** The found notes written out (task 234): ink heads, a touch softer than the tapped letter. */
-const WRITTEN_COLOR = 'rgba(240, 226, 198, 0.88)';
 /** A practised note's letter sits this far above (or, near the top, below) its head, so it never covers it. */
 const PRACTICE_LABEL_LIFT = 26;
 /** From this step up, the practice letter goes under the head instead — above A5 is the hint line. */
@@ -133,6 +120,8 @@ export interface FreePlayScreenOptions {
    * it on, a wrong tap just sounds. Null/absent is plain free play.
    */
   practice?: Song | null;
+  /** The page, in the colour paper has under this sky. */
+  paper: string;
   /** Where the HUD stands, asked for again on every resize. */
   chrome: () => HudChrome;
   onClose: () => void;
@@ -187,10 +176,12 @@ export class FreePlayScreen {
       inset: '0',
       zIndex: '5',
       pointerEvents: 'auto',
-      background: BACKDROP,
+      // Solid: anything less and the walk's own staff shows through (run 442).
+      background: opts.paper,
+      boxShadow: 'inset 0 0 40px rgba(150, 105, 60, 0.28)',
       touchAction: 'none',
       font: `400 ${type(17)}/1.35 ${BOOK_FACE}`,
-      color: INK,
+      color: PAGE_INK,
       userSelect: 'none',
       WebkitUserSelect: 'none',
       WebkitTapHighlightColor: 'transparent',
@@ -241,8 +232,7 @@ export class FreePlayScreen {
       width: '22px',
       height: '16px',
       borderRadius: '50%',
-      background: PIP_COLOR,
-      boxShadow: '0 0 10px rgba(232, 184, 90, 0.55)',
+      background: PAGE_EMBER,
       pointerEvents: 'none',
       transform: 'translate(-50%, -50%) rotate(-20deg) scale(1)',
       transition: 'top 180ms ease, left 180ms ease, transform 140ms ease',
@@ -260,7 +250,8 @@ export class FreePlayScreen {
       transform: 'translate(-50%, -50%)',
       opacity: '0',
       transition: 'opacity 160ms ease',
-      textShadow: '0 1px 2px rgba(20, 14, 18, 0.85)',
+      // Off the page it can land on a line: a little paper round it.
+      textShadow: `0 0 3px ${opts.paper}, 0 0 3px ${opts.paper}, 0 0 5px ${opts.paper}`,
     });
     this.root.appendChild(this.noteLabel);
 
@@ -277,7 +268,7 @@ export class FreePlayScreen {
       // High up: a phone's keyboard takes the lower half.
       alignItems: 'flex-start',
       justifyContent: 'center',
-      background: 'rgba(0, 0, 0, 0.6)',
+      background: 'rgba(24, 16, 22, 0.5)',
     });
     this.nameScrim.addEventListener('pointerdown', (event) => {
       event.preventDefault();
@@ -286,8 +277,8 @@ export class FreePlayScreen {
 
     const panel = element('div', {
       width: 'min(320px, 84vw)',
-      background: '#241a1f',
-      border: `1px solid ${STAFF_LINE_COLOR}`,
+      background: PAPER,
+      boxShadow: '0 6px 28px rgba(20, 14, 18, 0.55)',
       borderRadius: '10px',
       padding: '18px 20px',
       textAlign: 'center',
@@ -306,9 +297,9 @@ export class FreePlayScreen {
       boxSizing: 'border-box',
       minHeight: `${PRACTICE_BUTTON}px`,
       font: `400 ${type(17)}/1.35 ${BOOK_FACE}`,
-      color: INK,
-      background: 'rgba(240, 226, 198, 0.1)',
-      border: `1px solid ${STAFF_LINE_COLOR}`,
+      color: PAGE_INK,
+      background: 'rgba(255, 255, 255, 0.4)',
+      border: `1px solid ${PAGE_RULE}`,
       borderRadius: '6px',
       padding: '8px 10px',
     } satisfies Partial<CSSStyleDeclaration>);
@@ -318,7 +309,7 @@ export class FreePlayScreen {
     panel.appendChild(this.nameInput);
 
     this.nameError = element('div', {
-      color: '#ec8a72',
+      color: '#8f2f1c',
       marginTop: '6px',
       minHeight: '23px',
     });
@@ -419,7 +410,7 @@ export class FreePlayScreen {
         top: `${freePlayStepY(mark.step, this.staff)}px`,
         fontSize: `${SIGNATURE_FONT_PX}px`,
         lineHeight: '1',
-        color: WRITTEN_COLOR,
+        color: PAGE_INK,
         // A flat's bowl, not its stem, is what sits on the line or space.
         transform: mark.glyph === '♭' ? 'translate(-50%, -68%)' : 'translate(-50%, -50%)',
       });
@@ -445,7 +436,7 @@ export class FreePlayScreen {
       const x = line.offsetX(note.column);
       this.writtenLayer.appendChild(this.noteLedgers(note.step, x));
       const beats = this.practiceBeats[this.practiceIndex - line.written.length + note.column];
-      const head = noteMark({ step: note.step, beats, color: WRITTEN_COLOR, left: `calc(50% + ${x}px)`, top: `${freePlayStepY(note.step, this.staff)}px` });
+      const head = noteMark({ step: note.step, beats, color: PAGE_INK, left: `calc(50% + ${x}px)`, top: `${freePlayStepY(note.step, this.staff)}px` });
       this.writtenLayer.appendChild(head);
     }
     const pipX = line.offsetX(line.pipColumn);
@@ -472,7 +463,7 @@ export class FreePlayScreen {
         width: '30px',
         height: '2px',
         transform: 'translate(-50%, -50%)',
-        background: LEDGER_COLOR,
+        background: PAGE_RULE,
       }));
     }
     return out;
@@ -492,20 +483,20 @@ export class FreePlayScreen {
     this.staffLayer.replaceChildren();
     const width = this.ladderWidth();
     for (const step of STAFF_LINE_STEPS) {
-      this.staffLayer.appendChild(this.ledgerMark(step, width, STAFF_LINE_COLOR));
+      this.staffLayer.appendChild(this.ledgerMark(step, width));
     }
-    this.staffLayer.appendChild(clefMark(this.staff, width, CLEF_COLOR));
+    this.staffLayer.appendChild(clefMark(this.staff, width, PAGE_RULE));
     // The short lines above and below the staff, so the outer places have
     // somewhere to aim. Practising, they belong to the column being written
     // (`renderPip`): one left in the middle of the page read as a stray.
     if (this.practising) return;
     const ledgers = [...ledgerLineSteps(FREE_PLAY_LOW_STEP), ...ledgerLineSteps(FREE_PLAY_HIGH_STEP)];
     for (const step of ledgers) {
-      this.staffLayer.appendChild(this.ledgerMark(step, Math.min(78, width * 0.3), LEDGER_COLOR));
+      this.staffLayer.appendChild(this.ledgerMark(step, Math.min(78, width * 0.3)));
     }
   }
 
-  private ledgerMark(step: number, width: number, color: string): HTMLDivElement {
+  private ledgerMark(step: number, width: number): HTMLDivElement {
     const y = freePlayStepY(step, this.staff);
     return element('div', {
       position: 'absolute',
@@ -514,7 +505,7 @@ export class FreePlayScreen {
       width: `${width}px`,
       height: '2px',
       transform: 'translate(-50%, -50%)',
-      background: color,
+      background: PAGE_RULE,
     });
   }
 
@@ -761,7 +752,7 @@ function button(text: string, press: () => void): HTMLDivElement {
     fontSize: `${17 * Math.min(TEXT_SCALE, 1.3)}px`,
     borderRadius: '24px',
     background: BUTTON_FACE,
-    boxShadow: BUTTON_RULE,
+    color: BUTTON_WORDS,
     cursor: 'pointer',
   });
   node.textContent = text;

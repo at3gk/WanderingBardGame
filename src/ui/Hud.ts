@@ -46,7 +46,7 @@ import {
 import privacyPage from '../../public/privacy.html?raw';
 import { passagesOf } from '../core/privacyWords';
 import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress } from './menuPage';
-import { DUSK_PAPER, PAGE_INK, PAGE_INK_QUIET, PAGE_INK_SOFT, paperOutside, paperSlip, skyInk } from './paper';
+import { BUTTON_FACE, DUSK_PAPER, PAGE_INK, PAGE_INK_QUIET, PAGE_INK_SOFT, paperOutside, paperSlip, skyInk } from './paper';
 import { coinMark } from './coinMark';
 import type { Glass } from './driftNote';
 import { giftMark, INK_EDGE } from './giftMark';
@@ -977,10 +977,18 @@ export class Hud {
   /** A still staff is up: the switch steps off its lowest note, and the other marks go. */
   setPractising(on: boolean): void {
     this.practising = on;
-    // The fire glows through the still staff; words and marks would only cross it.
+    // Behind a sheet of paper nothing else may be reached or half seen.
     const under = [this.pageBox, this.campDoor, this.campOffer, this.coinsBox, this.instrumentBox, this.songBox];
     for (const node of under) node.style.visibility = on ? 'hidden' : '';
     this.placeSound();
+    // On paper the switch is one more dark button, not a mark on grass.
+    this.soundBox.style.background = on ? BUTTON_FACE : MARK_SHADE;
+    this.soundBox.style.borderRadius = on ? '50%' : '';
+  }
+
+  /** What paper looks like under this sky. */
+  get paperNow(): string {
+    return this.paper;
   }
 
   private placeSound(): void {

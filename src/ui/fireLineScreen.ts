@@ -7,7 +7,10 @@
  * it belongs in front of someone at their first fire. The staff's geometry is
  * shared (`core/freePlay.ts`), so a place here is a place there.
  *
- * One gold disc says the note's name, one gold dot shows where it goes. When
+ * It is a sheet of the game's own paper held up at the fire (run 538), and the
+ * fire's light moves on its foot.
+ *
+ * One ember disc says the note's name, one ember dot shows where it goes. When
  * the name comes without the dot, finding the place is the whole game. Tapping
  * the disc is asking for help, and always gets it. When the line is all there
  * the game plays it back in its own rhythm and goes back to the fire.
@@ -51,14 +54,9 @@ import { BOOK_FACE, bindRowActivation } from './Hud';
 import { CLEF_ROOM, clefMark } from './clefMark';
 import { nameAside, noteMark } from './noteMark';
 import { pageScale } from './bigScreen';
+import { BUTTON_FACE, BUTTON_WORDS, PAGE_EMBER, PAGE_INK, PAGE_RULE } from './paper';
 import { type HudChrome, practiceSoundBox, stillStaffWidth } from './hudLayout';
 
-const INK = '#f0e2c6';
-const GOLD = '#e8b85a';
-const DARK = '#2b1c22';
-const LINE_COLOR = 'rgba(240, 226, 198, 0.62)';
-/** The clef: the lines' tone, but solid, since its stroke crosses itself. */
-const CLEF_COLOR = '#94877a';
 const DISC = 60;
 const BUTTON = 52;
 /** Shorter than this and the disc stands beside the staff, not above it. */
@@ -66,6 +64,9 @@ const SHORT_SCREEN = 480;
 /** The words beside the staff need this much, at ordinary type; the staff gives it up. */
 const SIDE_WORDS = 75;
 const SIDE_GAP = 24;
+/** The sheet's own edge, from the screen's, and past the staff's right end when it stops there. */
+const SHEET_EDGE = 8;
+const SHEET_PAST_STAFF = 16;
 /** Playing the line back: ms a beat, and the breath before and after. */
 const BEAT_MS = 520;
 const BREATH_MS = 700;
@@ -76,6 +77,8 @@ export interface FireLineOptions {
   voice: InstrumentVoice;
   /** Null when this device gave no sound: the line can still be read. */
   sound: { ctx: AudioContext; destination: AudioNode } | null;
+  /** The sheet, in the colour the fire's own page has just now. */
+  paper: string;
   /** Where the corners and the safe area are, asked for again on every resize. */
   chrome: () => HudChrome;
   /** A place was asked for by name: was the name enough? Told once a place, the first time it comes up. */
@@ -86,6 +89,7 @@ export interface FireLineOptions {
 
 export class FireLineScreen {
   private readonly root: HTMLDivElement;
+  private readonly sheet: HTMLDivElement;
   private readonly staffLayer: HTMLDivElement;
   private readonly heads: HTMLDivElement;
   private readonly asking: HTMLDivElement;
@@ -110,24 +114,39 @@ export class FireLineScreen {
       inset: '0',
       zIndex: '5',
       pointerEvents: 'auto',
-      // Thin enough that the fire still glows behind it.
-      background: 'rgba(24, 15, 20, 0.88)',
       touchAction: 'none',
       font: `400 ${type(17)}/1.35 ${BOOK_FACE}`,
-      color: INK,
+      color: PAGE_INK,
       userSelect: 'none',
       WebkitUserSelect: 'none',
     });
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
     this.root.setAttribute('aria-label', `Find the tune: ${opts.song.title}`);
+    this.sheet = box({
+      background: opts.paper,
+      borderRadius: '6px',
+      boxShadow: '0 4px 20px rgba(20, 14, 18, 0.5), inset 0 0 26px rgba(150, 105, 60, 0.22)',
+      overflow: 'hidden',
+      pointerEvents: 'none',
+    });
+    const firelight = box({
+      inset: '50% 0 0',
+      background: 'radial-gradient(75% 100% at 50% 100%, rgba(255, 170, 80, 0.55), rgba(255, 170, 80, 0))',
+      opacity: '0.85',
+    });
+    this.sheet.appendChild(firelight);
+    if (!wantsCalm()) firelight.animate?.(
+      [0.85, 0.6, 0.95, 0.7, 0.85].map((opacity) => ({ opacity })),
+      { duration: 3400, iterations: Infinity, easing: 'ease-in-out' },
+    );
     this.staffLayer = box({ inset: '0', pointerEvents: 'none' });
     this.heads = box({ inset: '0', pointerEvents: 'none' });
     this.dot = box({
       width: '22px',
       height: '16px',
       borderRadius: '50%',
-      background: GOLD,
+      background: PAGE_EMBER,
       transform: 'translate(-50%, -50%) rotate(-20deg)',
       pointerEvents: 'none',
     });
@@ -135,7 +154,7 @@ export class FireLineScreen {
     const ring = box({
       inset: '-15px -12px',
       borderRadius: '50%',
-      border: `3px solid ${GOLD}`,
+      border: `3px solid ${PAGE_EMBER}`,
     });
     this.dot.appendChild(ring);
     if (!wantsCalm()) ring.animate?.(
@@ -161,14 +180,14 @@ export class FireLineScreen {
       textAlign: 'center',
       pointerEvents: 'none',
     });
-    this.title = plain({ fontStyle: 'italic', fontSize: type(16), opacity: '0.85' });
+    this.title = plain({ fontStyle: 'italic', fontSize: type(16) });
     this.title.textContent = opts.song.title;
     this.disc = plain({
       width: `${DISC}px`,
       height: `${DISC}px`,
       borderRadius: '50%',
-      background: GOLD,
-      color: DARK,
+      background: PAGE_EMBER,
+      color: BUTTON_WORDS,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -193,14 +212,16 @@ export class FireLineScreen {
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: '26px',
-      border: `1.5px solid ${LINE_COLOR}`,
-      background: 'rgba(43, 28, 34, 0.9)',
+      border: '1.5px solid rgba(243, 198, 143, 0.8)',
+      boxShadow: '0 2px 14px rgba(20, 14, 18, 0.5)',
+      background: BUTTON_FACE,
+      color: BUTTON_WORDS,
       cursor: 'pointer',
     });
     this.leave.textContent = 'Back to the fire';
     onPress(this.leave, () => this.back());
 
-    this.root.append(this.staffLayer, this.heads, this.dot, this.name, this.asking, this.leave);
+    this.root.append(this.sheet, this.staffLayer, this.heads, this.dot, this.name, this.asking, this.leave);
     this.root.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       this.tap(freePlayStepAt((event.clientY - this.root.getBoundingClientRect().top) / pageScale(), this.staff));
@@ -245,6 +266,14 @@ export class FireLineScreen {
       bottom: `${foot + 12}px`,
       left: `${short ? safe.left + safe.width - button - 12 : safe.left + (safe.width - button) / 2}px`,
     });
+    // Upright it stops above the button, sideways beside it: the fire shows past it.
+    const staffRight = (width + this.staffWidth(width)) / 2;
+    put(this.sheet, {
+      left: `${safe.left + (short ? 0 : SHEET_EDGE)}px`,
+      top: `${safe.top + SHEET_EDGE / 2}px`,
+      right: `${short ? width - staffRight - SHEET_PAST_STAFF : width - safe.left - safe.width + SHEET_EDGE}px`,
+      bottom: `${short ? foot + SHEET_EDGE / 2 : height - practiceSoundBox(chrome).top + 4}px`,
+    });
     this.staff = short
       ? freePlayStaff(height, safe.top + 12, foot + 12)
       : freePlayStaff(height, safe.top + 152 + Math.round((TEXT_SCALE - 1) * 46), foot + BUTTON + 44);
@@ -276,7 +305,7 @@ export class FireLineScreen {
     const width = this.staffWidth();
     this.staffLayer.replaceChildren(
       ...STAFF_LINE_STEPS.map((step) => this.rule(step, 0, width)),
-      clefMark(this.staff, width, CLEF_COLOR),
+      clefMark(this.staff, width, PAGE_RULE),
     );
     for (const mark of practiceSignature(this.key).marks) {
       const glyph = this.at(mark.step, CLEF_ROOM + mark.x - width / 2, {
@@ -298,7 +327,7 @@ export class FireLineScreen {
     return this.at(step, x, {
       width: `${width}px`,
       height: '2px',
-      background: LINE_COLOR,
+      background: PAGE_RULE,
       transform: 'translate(-50%, -50%)',
     });
   }
@@ -319,7 +348,7 @@ export class FireLineScreen {
         noteMark({
           step: note.step,
           beats: note.value,
-          color: lit ? GOLD : INK,
+          color: lit ? PAGE_EMBER : PAGE_INK,
           left: `calc(50% + ${this.noteX(i)}px)`,
           top: `${freePlayStepY(note.step, this.staff)}px`,
           scale: lit ? 1.4 : 1,

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **537**. Next review: run **542**.
+Run counter: **538**. Next review: run **542**.
 
 ## Where things stand
 
-- Live on the web. 2218 tests; 1.04 MB of JS.
+- Live on the web. 2219 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M108, then M104. No art.
+M104: 537 and 538 were both learning. No art.
 
 ## Needs human playtest
 
@@ -43,7 +43,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky key's hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice (its header).
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
-  says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
+  says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs`.
 - `Auto` starts Low on cheap chips or a slow walk.
@@ -158,7 +158,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
   Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
-- `practiceLayout` places the practice buttons. Run `practice.mjs`.
+- The two still staves are paper too: inks in `ui/paper.ts`. `practiceLayout` places the practice buttons. Run `practice.mjs`.
 - The purse keeps from day to day and opens the cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
   It opens once the case does. Run `cloaks.mjs`.
 
@@ -200,7 +200,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs`, a set at a time (`ipad` 15 min).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the
-  logs hold screenshots as base64. `android-smoke.mjs` exits 75, and is asked once more, when
+  logs hold screenshots as base64. iOS `cancelled` after 15 min: no Mac was free, not a fault. `android-smoke.mjs` exits 75, and is asked once more, when
   the emulator froze. Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
@@ -218,4 +218,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 537** (2026-12-28, area: learning). **Darker note heads** (M107). At dusk 3.34 to 4.09 on the paper; on its side 3.03 to 3.54.
+**Run 538** (2026-12-28, area: learning). **The still staves on paper** (M108): the fire's line, and the practice staff.

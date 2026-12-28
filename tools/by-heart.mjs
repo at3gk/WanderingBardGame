@@ -9,7 +9,8 @@
 //  - four misses bring them back, and a few notes in time take them away again;
 //  - the page is back by itself, with the line written on it and no second offer;
 //  - left alone, or the back button: the page is back and nothing is written.
-// SHOTS=<dir> writes pictures. ONLY=small|landscape. PLAY=steady|stumble|left|back. ~60 s, the plays side by side.
+// SHOTS=<dir> writes pictures. ONLY=small|landscape. PLAY=steady|stumble|left|back. ~60 s, the plays side by side:
+// it judges timing, so on a busy machine a play can fail. Ask that one again alone, PLAY=steady.
 //
 // Usage: npm run build && npx vite preview &  node tools/by-heart.mjs
 import { launch, BASE_URL } from './browser.mjs';

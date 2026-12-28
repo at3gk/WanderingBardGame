@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M108 | learning | **The fire's line on paper.** "Find the tune" is the screen that asks, and the only dark, cold one left: pale notes on near-black, the fire hidden. Give it the staff's own paper and ink, and the sky's tint, like every other page. `fire-line.mjs`, `practice.mjs`, `by-heart.mjs`. |
 | M104 | store readiness | **Store pictures with the flowers in them.** `store-shots.mjs`; the first picture should show the road answering. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
