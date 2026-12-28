@@ -66,6 +66,7 @@ Little Lamb* can tap it blind. So v1.0 rests on two things together:
    is never marked, and a wrong note only sounds. **Shown, then asked** (run
    434): a dot shows a place the first time, and when it comes back only its name
    is given. Another line each night (run 487).
+   Then a tune heard on three roads, its letters gone, is asked for by heart, chosen or not (run 529).
 
 No new mechanic. Both exist today; v1.0 makes the first legible and brings the
 second to where players already are.
@@ -2159,3 +2160,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   and after it the next thing is never more than 68 seconds off (was 80 on an ordinary day, 156 on the worst).
   Nearly every leg now has two meetings, so whoever was met is remembered for twelve. A leg played through took 5 min 37 s.
   CUT: legs with one meeting, nearly all of them, and a view on the highest ground when that leaves a long wait beside it.
+- 2026-12-28 (run 529) — Play by heart is offered to whoever only wanders: one of today's tunes, heard on three
+  roads, when its letters have gone, and never one of the last two asked for. It starts written, its first note
+  waits, and the notes leave as they are played; a stumble brings them back for a few notes, not for good.
+  The walk keeps its notes for a wanderer, because it is where they are read. CUT: starting on an empty staff.

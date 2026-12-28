@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **528**. Next review: run **532**.
+Run counter: **529**. Next review: run **532**.
 
 ## Where things stand
 
-- Live on the web. 2139 tests; 1.03 MB of JS.
+- Live on the web. 2149 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M97, or M99.
+M97.
 
 ## Needs human playtest
 
@@ -152,7 +152,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - Three marks, 48 px each: case (once it holds two things), sound, songbook (`hudChrome`). Add none.
-  On a wide screen the switch is in the left corner under the case.
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
@@ -164,13 +163,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
-  first, then by heart when a tune is carried.
+  first, then by heart (`core/byHeart.ts`): the pinned tune, or one heard on three roads
+  whose letters have gone. The ink leaves as it is played. On the walk only a pinned tune fades. Run `by-heart.mjs`.
 - The festival (run 523): `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
   Counted from `festivalAt`. Then `ui/choiceCard.ts`. Run `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line (run 437).
-  The last four lines wait (`scaffold.lines`).
-  Change the songs, their order or the fade and `monthOfWalking.test.ts` answers.
+  Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
@@ -218,5 +217,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 528** (2026-12-28, area: reasons to return). **The festival comes round again** (M98), with other songs,
-people and lanterns. Wandered tunes count.
+**Run 529** (2026-12-28, area: learning that sticks). **By heart, for whoever only wanders** (M99). From about leg 5; it starts written.

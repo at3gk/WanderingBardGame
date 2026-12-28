@@ -1173,3 +1173,22 @@ describe('towardHour (run 511)', () => {
     expect(towardHour(0.4, 0.5, 1)).toBeCloseTo(0.5, 9);
   });
 });
+
+describe('roads a tune was played on (run 529)', () => {
+  it('counts a tune once a road, and keeps the count through a save, a leg and a day', () => {
+    installStorage(memoryStorage());
+    let j = noteTune(noteTune(createJourney(DAY, LENGTH), 'mary'), 'mary');
+    expect(j.roads).toEqual({ mary: 1 });
+    j = noteTune(startNextLeg({ ...j, phase: 'resting' }), 'mary');
+    j = noteTune(startNewDay(noteRehearsal(j, 'mary'), NEXT_DAY), 'mary');
+    expect(j.roads).toEqual({ mary: 3 });
+    expect(j.hearts).toEqual(['mary']);
+    saveJourney(j, true);
+    expect(loadJourney(NEXT_DAY)?.roads).toEqual({ mary: 3 });
+    expect(loadJourney(NEXT_DAY)?.hearts).toEqual(['mary']);
+  });
+
+  it('reads an older save as one road for each tune known', () => {
+    expect(noteTune({ ...createJourney(DAY, LENGTH), roads: undefined, known: ['ode'] }, 'buns').roads).toEqual({ ode: 1, buns: 1 });
+  });
+});

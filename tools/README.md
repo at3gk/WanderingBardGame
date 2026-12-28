@@ -982,6 +982,12 @@ keeps off the fire, the bard, the purse and the buttons, ignores a stray early t
 button is in the thumb's reach and walks on (run 431). Its pictures, the tunes played among them, are in view, and
 an empty purse is not (run 456). Exits 1 on a failure.
 
+## `by-heart.mjs`
+
+Plays a tune by heart at the fire as somebody who only wanders: the button and
+its picture, the ink leaving and coming back, the page after, and leaving it.
+`PLAY=steady|stumble|left|back`, `SHOTS=<dir>`. About a minute.
+
 ## `fire-line.mjs`
 
 The fire's one line, played with real touches on three phone screens and two tablets (run 434):
