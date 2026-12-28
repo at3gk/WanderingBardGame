@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **538**. Next review: run **542**.
+Run counter: **539**. Next review: run **542**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **538**. Next review: run **542**.
 
 ## Next
 
-M104. Not learning.
+M109.
 
 ## Needs human playtest
 
@@ -196,7 +196,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `keepsake.mjs`.
 
 **The app**
-- Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs`, a set at a time (`ipad` 15 min).
+- Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs`; look with `DRAFT=1` first.
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the
   logs hold screenshots as base64. iOS cancelled at 15 min: no Mac was free. `android-smoke.mjs` exits 75, and is asked once more, when
@@ -217,4 +217,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 538** (2026-12-28, area: learning). **The still staves on paper** (M108): the fire's line, and the practice staff.
+**Run 539** (2026-12-28, area: store readiness). **Store pictures in flower** (M104).
