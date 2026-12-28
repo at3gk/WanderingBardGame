@@ -334,6 +334,8 @@ export class Traveller {
   private beatShown = 0;
   /** The hands that are free to go up. The walker keeps one on his staff. */
   private readonly freeArms: FreeArm[] = [];
+  private applauding = false;
+  private gladShown = 0;
 
   private propsUpdate: ((t: number) => void) | null = null;
 
@@ -935,14 +937,18 @@ export class Traveller {
     this.clapTarget = clapping && this.handsFree ? 1 : 0;
   }
 
+  /** Clapping of their own accord, at their own pace, once a tune is over. A full hand only nods. */
+  setApplauding(applauding: boolean): void {
+    this.applauding = applauding;
+    this.setClapping(applauding);
+  }
+
   /** The beat this person has just stamped, clapped or hummed. */
   onBeat(): void {
     this.beatShown = 1;
   }
 
   private liftArms(up: number, wave: number): void {
-    // The smile widens as the arms go up, and comes back with them.
-    this.mouth.scale.set(1 + up * 0.2, 1 + up * 0.7, 1);
     // Palms apart between claps, together on one.
     const palms = 0.035 + 0.15 * (1 - this.beatShown);
     for (const free of this.freeArms) {
@@ -998,6 +1004,10 @@ export class Traveller {
     this.body.position.y = breathe * 0.008;
     if (this.cheerTarget === 0 && this.cheerShown > 0 && this.cheerShown < 0.02) this.setCheer(0);
     this.beatShown *= Math.exp(-dt * 9);
+    if (this.applauding) {
+      const every = 0.27 + (this.phase % 5) * 0.012;
+      if (Math.floor(t / every) !== Math.floor((t - dt) / every)) this.beatShown = 1;
+    }
     const moved = this.clapTarget - this.clapShown;
     this.clapShown += Math.sign(moved) * Math.min(Math.abs(moved), dt * 3);
     // Dips on their own beat. She is sitting down, so hers is all in the nod.
@@ -1013,6 +1023,10 @@ export class Traveller {
       const hop = this.kind === 'child' ? 0.13 : this.kind === 'elder' ? 0 : 0.045;
       this.body.position.y += Math.abs(Math.sin(t * 6.2)) * hop * this.cheerShown;
     }
+    // The smile widens as the arms go up, and while clapping, and comes back after.
+    this.gladShown += ((this.applauding ? 1 : 0) - this.gladShown) * Math.min(1, dt * 5);
+    const smile = Math.max(this.cheerShown, this.gladShown);
+    this.mouth.scale.set(1 + smile * 0.2, 1 + smile * 0.7, 1);
     /**
      * Leaning into the performance — the whole body, not the head.
      *

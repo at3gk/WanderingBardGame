@@ -564,7 +564,7 @@ export type Crowd = 'none' | 'passers-by' | 'gathering' | 'crowd' | 'square';
 
 /**
  * Warmth thresholds, named once and used by everything that describes a
- * crowd, so the closing line and the visuals never disagree about how many
+ * crowd, so the closing words and the visuals never disagree about how many
  * people were there.
  */
 const CROWD_STEPS: ReadonlyArray<{ at: number; crowd: Crowd }> = [
@@ -590,23 +590,11 @@ export interface PerformanceSummary {
   warmth: number;
   peakWarmth: number;
   crowd: Crowd;
-  /** Warm prose about how it went. Never a grade. */
-  line: string;
 }
 
 /**
- * The campfire read-back.
- *
- * There is no score here and there is not going to be one. Counts of notes
- * are facts about the evening and are fine; a ratio of those counts is an
- * assessment, and `scaffold.ts` already argues at length why this game does
- * not assess. So the summary reports what happened and then says one true,
- * kind sentence about it, keyed to the largest the crowd ever got — which is
- * the thing a busker would actually remember about a pitch.
- *
- * Deterministic: the same evening always gets the same sentence. Varying it
- * randomly would make the line decoration rather than information, and a
- * player who plays twice would learn to stop reading it.
+ * What happened, as facts. Counts are fine; a ratio of them would be a grade, and
+ * `scaffold.ts` says why there is none. The words are `buskWords.ts`.
  */
 export function performanceSummary(state: PerformanceState): PerformanceSummary {
   const hits = Math.max(0, Math.floor(finiteOr(state.hits, 0)));
@@ -623,49 +611,7 @@ export function performanceSummary(state: PerformanceState): PerformanceSummary 
     warmth: clamp01(finiteOr(state.warmth, 0)),
     peakWarmth,
     crowd: crowdFor(peakWarmth),
-    line: summaryLine(hits, misses, peakWarmth, Math.max(0, finiteOr(state.bestStreak, 0))),
   };
-}
-
-function summaryLine(hits: number, misses: number, peakWarmth: number, bestStreak: number): string {
-  if (hits + misses === 0) {
-    return 'You stood a while with the strings under your thumb and never quite began. The road waits well.';
-  }
-  if (hits === 0) {
-    return 'It never found its feet tonight. A shutter closed somewhere up the street, and that was that.';
-  }
-
-  const opening = openingLine(peakWarmth);
-
-  // At most one coda, and the generous one wins ties. A long good run is the
-  // more interesting fact about an evening than a scattering of dropped
-  // notes, and if both are true the player already knows about the notes.
-  if (bestStreak >= 16 && misses * 4 <= hits) {
-    return `${opening} There was a long stretch in the middle where the tune carried itself.`;
-  }
-  if (misses > hits) {
-    return `${opening} It wandered off the beat more than once and came back every time. That is the part worth having.`;
-  }
-  return opening;
-}
-
-const FOR_YOURSELF_LINE = 'Mostly for yourself, and for a dog who sat down to hear it out. That counts.';
-const ONE_STOPPED_LINE = 'Somebody put their bags down to listen, and that is an audience.';
-const FEW_STOPPED_LINE = 'A few people came over to see what the music was, and stayed for it.';
-
-function openingLine(peakWarmth: number): string {
-  switch (crowdFor(peakWarmth)) {
-    case 'square':
-      return "The square filled right up, and somebody's grandmother found the harmony without being asked.";
-    case 'crowd':
-      return 'A proper little crowd by the end, with coins going in while you were still playing.';
-    case 'gathering':
-      return 'A few people slowed down and then stayed, which is most of what a busker is after.';
-    case 'passers-by':
-      return 'Two travellers listened to the middle of it and went on humming the rest.';
-    default:
-      return FOR_YOURSELF_LINE;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -706,47 +652,6 @@ export function tickBuskCrowd(crowd: BuskCrowd, hits: number): boolean {
   if (finiteOr(hits, 0) < crowd.present * NOTES_PER_LISTENER) return false;
   crowd.present += 1;
   return true;
-}
-
-/**
- * The whole closing line of a busk, for the fire. The summary counts the crowd
- * by warmth; where that says nobody stopped and the road says otherwise, the
- * road is right, since the player saw them.
- */
-export function closingLine(summary: PerformanceSummary, crowd: BuskCrowd | null): string {
-  if (!crowd || crowd.present <= 0 || summary.crowd !== 'none') return summary.line;
-  const seen = crowd.present === 1 ? ONE_STOPPED_LINE : FEW_STOPPED_LINE;
-  return summary.line.replace(FOR_YOURSELF_LINE, seen);
-}
-
-const HUMMING_WORDS = ['They are humming it already.', 'That one will follow them home.', 'They will know it next time.'];
-const STAYED_WORDS = ['A few people stopped, and stayed.', 'They stayed right to the last note.', 'They were in no hurry to leave.'];
-const CROWD_WORDS = [
-  'A proper little crowd, and coins too.',
-  'They would have stayed for one more.',
-  'A crowd, and the case is heavier.',
-  'They asked if you know another one.',
-];
-const SQUARE_WORDS = ['Everybody stopped to hear you.', 'Nobody walked past while you played.', 'The whole road came over to listen.'];
-
-/**
- * What the road says when a busk ends (M21, run 436): eight words at most, read
- * while the listeners clap. `closingLine` is the whole account and goes in the
- * journal; the two must never disagree about who stopped.
- *
- * `fires` turns the words over (run 497): somebody who plays about as well each
- * day was told the very same thing after every busk of the journey.
- */
-export function closingWords(summary: PerformanceSummary, crowd: BuskCrowd | null, fires = 0): string {
-  const turn = (lines: readonly string[]) => lines[Math.max(0, Math.floor(finiteOr(fires, 0))) % lines.length];
-  if (summary.notes === 0) return 'The strings stayed quiet. The road waits well.';
-  if (summary.hits === 0) return 'The tune never found its feet today.';
-  if (crowd?.present === 1) return 'Somebody stopped to hear you.';
-  if (summary.crowd === 'none' && !crowd?.present) return 'Mostly for yourself. That counts.';
-  if (summary.crowd === 'none' || summary.crowd === 'passers-by') return turn(HUMMING_WORDS);
-  if (summary.crowd === 'gathering') return turn(STAYED_WORDS);
-  if (summary.crowd === 'crowd') return turn(CROWD_WORDS);
-  return turn(SQUARE_WORDS);
 }
 
 /**

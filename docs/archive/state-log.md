@@ -5994,3 +5994,6 @@ with the crowd still in sight: a postcard, Book Two, walk on. The next morning's
 
 **Run 528** (2026-12-28, area: reasons to return). **The festival comes round again** (M98), with other songs,
 people and lanterns. Wandered tunes count.
+
+**Run 530** (2026-12-28, area: reasons to return). **Whoever is met again knows him** (M97). From leg 8 half of all meetings
+were repeats, word for word.

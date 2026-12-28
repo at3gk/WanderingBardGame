@@ -647,7 +647,6 @@ describe('the no-fail invariant', () => {
     expect(stride(state)).toBe(1);
     expect(state.warmth).toBeGreaterThan(0);
     expect(state.coins).toBeGreaterThan(0);
-    expect(performanceSummary(state).line.length).toBeGreaterThan(0);
   });
 
   it('keeps every number in range under a long random busk', () => {
@@ -727,64 +726,10 @@ describe('performanceSummary', () => {
     return state;
   }
 
-  it('never grades: no digits, no percentage, no rank', () => {
-    const states = [played(0, 0), played(0, 5), played(3, 0), played(20, 2), played(40, 0), played(6, 30)];
-    for (const state of states) {
-      const line = performanceSummary(state).line;
-      expect(line.length).toBeGreaterThan(20);
-      expect(/[0-9%]/.test(line)).toBe(false);
-      expect(/score|grade|accuracy|rank|rating/i.test(line)).toBe(false);
-    }
-  });
-
-  it('keeps the prose plain and the typography like the rest of the game', () => {
-    const states = [played(0, 0), played(0, 5), played(3, 0), played(20, 2), played(40, 0), played(6, 30)];
-    for (const state of states) {
-      const line = performanceSummary(state).line;
-      // No cheering at the player, and nothing sold to them.
-      expect(line).not.toMatch(/!/);
-      expect(/amazing|awesome|incredible|perfect run|epic/i.test(line)).toBe(false);
-      // Plain ASCII: every other player-facing string in src uses a straight
-      // apostrophe, and one curly one here would render as an odd character
-      // beside them.
-      expect(/^[\x20-\x7e]+$/.test(line)).toBe(true);
-      expect(line.trim()).toBe(line);
-      expect(line).toMatch(/[.]$/);
-    }
-  });
-
-  it('says something different depending on how it actually went', () => {
-    const lines = new Set([
-      performanceSummary(played(0, 0)).line,
-      performanceSummary(played(0, 5)).line,
-      performanceSummary(played(3, 0)).line,
-      performanceSummary(played(40, 0)).line,
-      performanceSummary(played(6, 30)).line,
-    ]);
-    expect(lines.size).toBe(5);
-  });
-
-  it('mentions a long run only when there was one', () => {
-    expect(performanceSummary(played(40, 0)).line).toMatch(/carried itself/);
-    expect(performanceSummary(played(6, 0)).line).not.toMatch(/carried itself/);
-  });
-
-  it('is kind about a busk that wandered', () => {
-    expect(performanceSummary(played(6, 30)).line).toMatch(/came back every time/);
-  });
-
-  it('has something to say about a busk that never started', () => {
+  it('counts a busk that never started as nothing', () => {
     const summary = performanceSummary(createPerformance());
     expect(summary.notes).toBe(0);
     expect(summary.crowd).toBe('none');
-    expect(summary.line).toMatch(/never quite began/);
-  });
-
-  it('gives the same evening the same sentence every time', () => {
-    const state = played(20, 3);
-    expect(performanceSummary(state)).toEqual(performanceSummary(state));
-    const twin = played(20, 3);
-    expect(performanceSummary(twin).line).toBe(performanceSummary(state).line);
   });
 
   it('reports counts, not ratios', () => {

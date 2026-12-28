@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **530**. Next review: run **532**.
+Run counter: **531**. Next review: run **532**.
 
 ## Where things stand
 
-- Live on the web. 2204 tests; 1.03 MB of JS.
+- Live on the web. 2201 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M100, then the review.
+The first-time review: only M12 is left.
 
 ## Needs human playtest
 
@@ -19,7 +19,7 @@ PLAYTEST.md (Round 8).
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace. (`FIRST_SITTING_CAP`)
 3. Take a call, lock the phone, pull the headphones out: silent while you
-   are away, and back when you tap? (run 430)
+   are away, and back when you tap?
 
 ## Blocked on human
 
@@ -72,11 +72,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
-  It waits on, busks too, for whoever finds notes late (`follow`, `OutOfStep`, run 513). Run `slow-finder.mjs`.
+  It waits on for whoever finds notes late (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
   `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
-- A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
+- A tune that starts by itself (`core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. Run `staff-return.mjs`.
-- The sound switch (run 433) is the gain on `master`, never a stopped context:
+- The sound switch is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
 - Each voice has a measured `level`. Run `phone-mix.mjs`.
 
@@ -131,7 +131,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
 - A new draw: its own `subSeed`.
-- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`.
+- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Its words are `core/buskWords.ts` (run 531):
+  by turns about one listener, and true of them. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
@@ -196,7 +197,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `keepsake.mjs`.
 
 **The app**
-- Icons and opening screens come from `tools/mark.mjs` alone. Store
+- Icons and opening screens come from `tools/mark.mjs`. Store
   pictures: `store-shots.mjs`, a set at a time (`ipad` 15 min).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
@@ -208,7 +209,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
-- Never change `debug.keystore` or the app id.
+- Never change `debug.keystore` or app id.
 
 ## In this container
 
@@ -218,5 +219,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 530** (2026-12-28, area: reasons to return). **Whoever is met again knows him** (M97). From leg 8 half of all meetings
-were repeats, word for word.
+**Run 531** (2026-12-28, area: reasons to return). **Somebody in the crowd is named** (M100).

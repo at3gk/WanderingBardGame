@@ -198,6 +198,7 @@ import {
 import { beatIntervalMs } from '../core/beats';
 import { expandSong, songDurationMs, songKey, type Song, type SongBeat } from '../core/song';
 import { rehearsalLine } from '../core/rehearsal';
+import { buskThanks } from '../core/buskWords';
 import { byHeartTune, LeavingInk } from '../core/byHeart';
 import { BOOK_TWO_SONGS, SONGS } from '../core/songs';
 import { rotationPass, songForPass } from '../core/songChoice';
@@ -212,8 +213,6 @@ import {
 import {
   applyJudgement,
   createBuskCrowd,
-  closingLine,
-  closingWords,
   thanksFor,
   DEFAULT_PERFORMANCE_CONFIG,
   WALK_PERFORMANCE_CONFIG,
@@ -381,6 +380,8 @@ const MAX_BUSK_PASSES = 3;
 const BUSK_TAIL_MS = 1400;
 /** At a busk the crowd fills the quiet, so it comes sooner (run 436). */
 const BUSK_THANKS_AFTER_MS = 500;
+/** How long somebody has to have kept the tune company to be thanked for it. */
+const JOINED_IN_MS = 2500;
 /** How long the listeners clap before the bard walks on, unless tapped. */
 const BUSK_THANKS_SEC = 3;
 /** Taps meant for the tune's last notes must not cut the thanks off unseen. */
@@ -2275,12 +2276,15 @@ export class RoadStage implements Stage {
   }
 
   /** Whoever is there puts their arms up and claps. */
-  private thankHim(thanks: number, lengthSec: number): void {
+  private thankHim(thanks: number, lengthSec: number, named: Traveller | null = null): void {
     let clapping = 0;
     for (const slot of this.listenerSlots) {
       if (slot.away) continue;
       clapping++;
-      slot.person.setCheer(thanks);
+      // Whoever the words are about is the one to look at: they cheer, and the rest clap.
+      if (!named) slot.person.setCheer(thanks);
+      else if (slot.person === named) slot.person.setCheer(1);
+      else slot.person.setApplauding(true);
     }
     if (!this.ctx || !this.master) return;
     const seed = this.currentStop ? this.currentStop.seed : this.road.seed;
@@ -2354,11 +2358,16 @@ export class RoadStage implements Stage {
     const performance = this.performance;
     if (!performance) return;
     const summary = performanceSummary(performance);
-    const said = closingWords(summary, this.buskCrowd, this.journey.campfires);
-    this.journey = recordEntry(this.journey, {
-      kind: 'busk',
-      line: closingLine(summary, this.buskCrowd),
-    });
+    const here = this.listenerSlots.filter((slot) => !slot.away);
+    // Somebody whose bar came round only at the very end was not heard joining in.
+    const heardBy = (this.beats.at(-1)?.hitTimeMs ?? 0) - JOINED_IN_MS;
+    const { said, who } = buskThanks(
+      summary,
+      this.buskCrowd,
+      here.map(({ person, part, joinsMs }) => ({ kind: person.kind, part: joinsMs < heardBy ? part : null })),
+      this.journey.campfires,
+    );
+    this.journey = recordEntry(this.journey, { kind: 'busk', line: said });
     // Done with now: closed during the thanks, the game must not open on the
     // same busk again.
     if (this.currentStop) this.journey = visitStop(this.journey, this.currentStop.id);
@@ -2370,7 +2379,7 @@ export class RoadStage implements Stage {
     this.holdSec = readingHoldSec(said, BUSK_THANKS_SEC);
     this.holdGuardSec = BUSK_THANKS_GUARD_SEC;
     this.hud.say(said, this.holdSec);
-    this.thankHim(thanks, this.holdSec);
+    this.thankHim(thanks, this.holdSec, who === null ? null : here[who].person);
     saveJourney(this.journey, true);
   }
 
@@ -2384,7 +2393,10 @@ export class RoadStage implements Stage {
    */
   private closeBusk(): void {
     this.endBuskTune();
-    for (const slot of this.listenerSlots) slot.person.setCheer(0, true);
+    for (const slot of this.listenerSlots) {
+      slot.person.setCheer(0, true);
+      slot.person.setApplauding(false);
+    }
     this.hushApplause?.();
     this.hushApplause = null;
     this.holdGuardSec = 0;
