@@ -52,7 +52,7 @@ export interface TomorrowRoad {
  * What the fire offers. `line`: find a line of a tune on the staff
  * (`fireLine.ts`). `heart`: play the carried tune from memory (`rehearsal.ts`).
  */
-export type FireOffer = 'line' | 'heart';
+export type FireOffer = 'line' | 'heart' | 'festival';
 
 /**
  * Tonight's offer, one at a time: the line first, because finding a tune comes
@@ -83,8 +83,6 @@ export interface CampfirePage {
   tomorrow?: TomorrowRoad;
   /** The line that lets the player go: nothing is lost by stopping. */
   rest?: string;
-  /** The festival eve's asking, set by the caller. An ordinary fire asks with `offer`. */
-  invitation?: string;
   /** The fire's offer: the button beside the way on. One at a time (run 434). */
   offer?: FireOffer;
   /**

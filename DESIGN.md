@@ -38,7 +38,7 @@ fully offline. The web version is the demo and the test build.
 
 **First month.**
 - Walking about three days a week, they reach the Festival of the Long Road
-  (13 legs) and play the songs they carried.
+  (13 legs) and play the songs they carried, from its stage, to the people they met (run 523).
 - Most letters have faded from the notes they meet often.
 - They can name the notes from middle C to the G above the staff with no
   letters shown. This is the claim the whole game stands on. Only a person can
@@ -708,6 +708,16 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-28 (run 523) — **the festival can be seen** (M92). Thirteen fires led to it, and on an upright phone it was an
+  ordinary campfire under a page that told of stalls and a stage. Now he stops beside the fire, on his feet, and the lanterns,
+  the stage and two people waving are the picture for five seconds before a word. The page is short: the songs they ask for, as
+  pictures, and one button. He plays from the stage, facing the people, with the fire far behind them. The four from
+  the busks come, and up to four he met on the way (`journey.met`), eight in all; a child landing one note in three
+  sees everybody. They cheer after each song, and the question of what next waits until they have. CUT: "tap anywhere", the
+  day's stories and the postcard on that page, and the camp's smoke that night (from close by it is blots). Fixed: "Walk on"
+  after the festival only shut the sheet. Rejected: walking him up the grounds (twelve metres of sliding; a moment
+  of dark does it), and playing from the seat with people round the fire (they stood behind the staff or his hat).
 
 - 2026-12-27 (run 522) — **a lane, not two trenches**, found by the first-time review. The wheel ruts were near black and 7 cm deep,
   from a time when the near ground needed one dark mark. On an upright phone they were the largest and darkest thing in every

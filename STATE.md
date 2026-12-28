@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **522**. Next review: run **532**.
+Run counter: **523**. Next review: run **532**.
 
 ## Where things stand
 
-- Live on the web. 2124 tests; 1.03 MB of JS.
+- Live on the web. 2127 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M92. Not art: 521 and 522 were.
+M94 or M95 (first minutes).
 
 ## Needs human playtest
 
@@ -104,8 +104,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - All words lie on `ui/paper.ts`, tinted by the sky; only buttons are dark. Pictures there
   are edged in ink (`INK_EDGE`). The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
 - The journal has one waiting slot (`sayAfter`).
-- A line that can be up while notes move is 12 words at most (`roadWords.test.ts`). The journal keeps the full telling for the
-  fire: record the long, `say` the short.
+- A line that can be up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice in `encounters.ts`: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs`.
@@ -167,8 +166,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The fire** (runs 431, 434)
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
-  first, then by heart when a tune is carried. Only the festival eve still
-  starts on a tap anywhere.
+  first, then by heart when a tune is carried.
+- The festival (run 523): `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line (run 437).
   The last four lines wait (`scaffold.lines`).
@@ -220,5 +219,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 522** (2026-12-27, area: art, and the review). **A lane, not two trenches**: the ruts were the largest, darkest thing
-in every walking frame. Next weakest: M92, M93.
+**Run 523** (2026-12-28, area: reasons to return). **The festival you can see** (M92): lanterns, a button, a stage, and
+the people he met.

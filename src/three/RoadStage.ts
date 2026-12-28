@@ -107,6 +107,7 @@ import { BIOME_PALETTES, DEFAULT_PALETTE } from './world/palette';
 import {
   BUSK_FACING_OFFSET,
   buskListenerSlots,
+  festivalSlots,
   buskSlotJitter,
   FAREWELL_GONE_M,
   FAREWELL_SEC,
@@ -262,6 +263,7 @@ import {
   BOOK_TWO_JOURNAL_LINE,
   FESTIVAL_CHOICE,
   festivalArrival,
+  festivalFriends,
   festivalClosingLine,
   festivalSetList,
   FESTIVAL_LINE_HOLD_SEC,
@@ -389,6 +391,19 @@ const PHASE_TO_MOOD: Record<Phase, CameraMood> = {
   resting: 'resting',
 };
 
+/** How many are at the festival before he plays, and how many of its crowd are heard. */
+const FESTIVAL_EARLY = 2;
+const CROWD_HEARD_MAX = 4;
+/** They come sooner than to a busk: a child landing one note in three still sees them all. */
+const FESTIVAL_EAGER = 1.6;
+/** On the night of the festival he stops beside the fire: this far to its right, and short of it. */
+const EDGE_SIDE_M = 1.5;
+const EDGE_AHEAD_M = -1.5;
+const STAGE_LAMP = { ahead: 0.9, up: 2, color: 0xff9f5e, radius: 3, strength: 1.05 } as const;
+/** The festival is looked at before it is read about. */
+const FESTIVAL_PAGE_WAIT_SEC = 5;
+/** They cheer this long at the end of the set, and nothing is asked meanwhile. */
+const FESTIVAL_CHEER_SEC = 6;
 /** The camera takes 1.6 s to settle on the fire; the page opens as it lands. */
 const CAMP_PAGE_WAIT_SEC = 2;
 /** The same on a night with something in the sky: long enough to see it arrive. A tap still opens the page at once. */
@@ -536,6 +551,13 @@ export class RoadStage implements Stage {
   /** The festival's remaining set (task 163), when tonight is the festival eve. */
   private festivalQueue: Song[] | null = null;
   private festivalPlayed = 0;
+  /** Where he is on the night of the festival: at its edge, or on the stage. */
+  private festivalPlace: 'edge' | 'stage' | null = null;
+  private readonly stageAt = new Vector3();
+  /** Notes played in the songs before this one. The crowd grows by all of them. */
+  private festivalHits = 0;
+  /** Seconds left of the cheering before the festival asks what next; 0 = none. */
+  private festivalCheerSec = 0;
   /** Seconds left of the quiet between festival songs (task 282); 0 = none. */
   private festivalBreathSec = 0;
   /** Seconds since camp was made while tonight's page is still to open, or null. */
@@ -625,7 +647,8 @@ export class RoadStage implements Stage {
     /** Still up the road, and not drawn. */
     away: boolean;
     /** What they add to the tune, and from when on its clock. NaN until they are ready. */
-    part: CrowdPart;
+    /** Null in a crowd that has every part already: they are seen to keep time, and not heard. */
+    part: CrowdPart | null;
     joinsMs: number;
   }> = [];
   /** The busk's beats for the crowd to keep, and how far they are sounded and shown. */
@@ -883,7 +906,11 @@ export class RoadStage implements Stage {
     this.hud.onSongChosen((id) => this.pinSong(id));
     this.hud.onPostcard(() => this.pressPostcard());
     this.hud.onWalkOn(() => this.walkOn());
-    this.hud.onOffer((offer) => (offer === 'line' ? this.openLine() : this.startRehearsal()));
+    this.hud.onOffer((offer) => {
+      if (offer === 'line') this.openLine();
+      else if (offer === 'festival') this.takeTheStage();
+      else this.startRehearsal();
+    });
     this.hud.setSoundOn(this.soundOn);
     this.hud.onSoundSwitch((on) => this.switchSound(on));
     this.hud.onFreePlay(() => this.openFreePlay());
@@ -1003,8 +1030,23 @@ export class RoadStage implements Stage {
       // is built around it.
       const seat = this.campfire.seat;
       const anchor = this.campfire.group.position;
-      this.subject.position.set(anchor.x + seat.x, anchor.y + seat.y, anchor.z + seat.z);
-      this.subject.heading = seat.heading;
+      if (this.festivalGrounds && this.festivalPlace === 'stage') {
+        this.subject.position.copy(this.stageAt);
+        this.subject.heading = this.festivalGrounds.stageHeading;
+      } else if (this.festivalGrounds && this.festivalPlace === 'edge') {
+        // Beside the fire, on his feet, looking up the grounds at the stage.
+        const { fire } = this.campfire.layout;
+        const x = anchor.x + fire.x;
+        const z = anchor.z + fire.z;
+        const heading = Math.atan2(this.stageAt.x - x, this.stageAt.z - z);
+        const px = x - Math.cos(heading) * EDGE_SIDE_M + Math.sin(heading) * EDGE_AHEAD_M;
+        const pz = z + Math.sin(heading) * EDGE_SIDE_M + Math.cos(heading) * EDGE_AHEAD_M;
+        this.subject.position.set(px, terrainHeight(this.road, px, pz), pz);
+        this.subject.heading = Math.atan2(this.stageAt.x - px, this.stageAt.z - pz);
+      } else {
+        this.subject.position.set(anchor.x + seat.x, anchor.y + seat.y, anchor.z + seat.z);
+        this.subject.heading = seat.heading;
+      }
     } else {
       sampleRoad(this.road, this.journey.s, this.sample);
       // The road's `s` is its world Z by construction (see WorldStreamer).
@@ -1116,6 +1158,11 @@ export class RoadStage implements Stage {
       this.festivalBreathSec -= dt;
       if (this.festivalBreathSec <= 0 && this.festivalQueue?.length) this.startRehearsal();
     }
+    if (this.festivalCheerSec > 0) {
+      this.festivalCheerSec -= dt;
+      if (this.festivalCheerSec <= 0) this.showFestivalChoice();
+    }
+    if (this.festivalPlace) this.updateListeners(dt);
 
     if (this.performance) {
       if (this.tuneMode === 'busk') {
@@ -1144,6 +1191,7 @@ export class RoadStage implements Stage {
     this.world.update(this.journey.s);
     this.campfire?.update(dt, this.app.globals.uTime.value);
     this.festivalGrounds?.update(dt, this.app.globals.uTime.value);
+    if (this.festivalPlace === 'stage') this.lightTheStage();
     this.updateFields(dt);
     this.updatePageAvoid();
     this.hud.update(dt);
@@ -1663,17 +1711,11 @@ export class RoadStage implements Stage {
         if (this.campPageWaitSec > CAMP_TAP_DEAF_SEC && !this.drumming.going) this.openTonightsPage();
         return;
       }
+      if (this.festivalCheerSec > 0) return;
       if (this.hud.isPageArriving) return;
     }
-    // On the festival eve a tap is the answer to the festival's asking, and
-    // the set begins, whether or not a song is pinned. An ordinary fire asks
-    // with a button on the page (run 434), so a tap there only opens the page.
-    if (
-      this.journey.phase === 'resting' &&
-      !this.performance &&
-      isFestivalEve(this.journey) &&
-      !this.journey.rehearsed
-    ) {
+    // Between two songs of the set a tap means "go on".
+    if (this.journey.phase === 'resting' && !this.performance && this.festivalQueue) {
       this.startRehearsal();
       return;
     }
@@ -1699,6 +1741,7 @@ export class RoadStage implements Stage {
    * per fire, so the asking stays an occasion.
    */
   private startRehearsal(): void {
+    const onStage = this.festivalPlace === 'stage';
     // Raised early by a tap during the breath, or by the breath running
     // out: either way the wait is over.
     this.festivalBreathSec = 0;
@@ -1713,18 +1756,9 @@ export class RoadStage implements Stage {
     let earned: HeadsLevel;
     if (isFestivalEve(this.journey)) {
       if (!this.festivalQueue) {
-        const fallback = songForPass(this.journey.songChoice, biome, 0).id;
-        // Dedupe on the RESOLVED song: a carried id this build no longer
-        // knows (a newer build's song, a renamed one) falls back to the
-        // rotation's tune, and two unknowns must not make the festival
-        // hear the same fallback twice.
-        const resolved = new Map<string, Song>();
-        for (const id of festivalSetList(allSongWalks(), this.journey.songChoice, fallback)) {
-          const song = songForPass(id, biome, 0);
-          if (!resolved.has(song.id)) resolved.set(song.id, song);
-        }
-        this.festivalQueue = [...resolved.values()];
+        this.festivalQueue = this.festivalSongs();
         this.festivalPlayed = 0;
+        this.festivalHits = 0;
       }
       song = this.festivalQueue[0];
       const steps = new Set<number>();
@@ -1748,6 +1782,18 @@ export class RoadStage implements Stage {
     this.performance = createPerformance();
     this.tuneMode = 'rehearsal';
     this.rehearsalSong = song;
+    if (onStage) {
+      this.hushApplause?.();
+      this.hushApplause = null;
+      this.crowdBeats = crowdBeats(song, this.tuneBpm, 1);
+      this.crowdSounded = 0;
+      this.crowdShown = 0;
+      for (const slot of this.listenerSlots) {
+        slot.joinsMs = Number.NaN;
+        slot.person.setCheer(0, true);
+      }
+      this.bard.setPose('playing', 0.5);
+    }
     this.walkTune = null;
     this.anchorNewTune(tuneLeadSec(this.beats, 0));
     this.rehearsalEndMs =
@@ -1772,6 +1818,59 @@ export class RoadStage implements Stage {
     );
   }
 
+  /**
+   * On the stage the light that matters is the lamps', not the fire twelve
+   * metres off: the shader's one near light hangs over the edge of the boards,
+   * so the faces turned up to him are lit. Set after the campfire has set it.
+   */
+  private lightTheStage(): void {
+    const { uHearthPosition, uHearthColor, uHearthRadius, uHearthStrength } = this.app.globals;
+    const { heading } = this.subject;
+    uHearthPosition.value.copy(this.stageAt);
+    uHearthPosition.value.x += Math.sin(heading) * STAGE_LAMP.ahead;
+    uHearthPosition.value.z += Math.cos(heading) * STAGE_LAMP.ahead;
+    uHearthPosition.value.y += STAGE_LAMP.up;
+    uHearthColor.value.setHex(STAGE_LAMP.color);
+    uHearthRadius.value = STAGE_LAMP.radius;
+    uHearthStrength.value = STAGE_LAMP.strength;
+  }
+
+  /** The set the festival asks for. */
+  private festivalSongs(): Song[] {
+    const biome = biomeAt(this.road, this.journey.s);
+    const fallback = songForPass(this.journey.songChoice, biome, 0).id;
+    // Dedupe on the RESOLVED song: a carried id this build no longer
+    // knows (a newer build's song, a renamed one) falls back to the
+    // rotation's tune, and two unknowns must not make the festival
+    // hear the same fallback twice.
+    const resolved = new Map<string, Song>();
+    for (const id of festivalSetList(allSongWalks(), this.journey.songChoice, fallback)) {
+      const song = songForPass(id, biome, 0);
+      if (!resolved.has(song.id)) resolved.set(song.id, song);
+    }
+    return [...resolved.values()];
+  }
+
+  /**
+   * Up the grounds and on to the boards, behind a moment of dark: it is twelve
+   * metres, and he would only slide there (run 523). The first song begins as it lifts.
+   */
+  private takeTheStage(): void {
+    if (this.festivalPlace !== 'edge') return;
+    this.startAudio();
+    this.hud.hidePage();
+    const grounds = this.festivalGrounds;
+    this.hud.curtain(() => {
+      // Midnight may have struck the camp meanwhile.
+      if (!grounds || this.festivalGrounds !== grounds || this.performance) return;
+      this.festivalPlace = 'stage';
+      this.syncSubject();
+      this.rig.setMood('busking', 0);
+      this.rig.cut();
+      this.startRehearsal();
+    });
+  }
+
   private updateRehearsal(dt: number): void {
     const performance = this.performance;
     if (!performance) return;
@@ -1784,6 +1883,11 @@ export class RoadStage implements Stage {
     if (result.missed.length > 0 && this.headsEarned > 0) {
       this.passStumbles += result.missed.length;
       this.applyHeadsAlpha();
+    }
+
+    if (this.festivalPlace === 'stage') {
+      this.callOver((this.festivalHits + performance.hits) * FESTIVAL_EAGER);
+      this.crowdKeepsTime(now, performance.hits);
     }
 
     this.bard.setWarmth(performance.warmth);
@@ -1810,7 +1914,11 @@ export class RoadStage implements Stage {
     if (this.festivalQueue) {
       this.journey = recordEntry(this.journey, { kind: 'festival', line });
       this.festivalPlayed += 1;
+      this.festivalHits += performance.hits;
       this.festivalQueue.shift();
+      for (const slot of this.listenerSlots) slot.person.setClapping(false);
+      // Nobody walks thirteen roads to be met with silence.
+      this.thankHim(Math.max(0.5, thanksFor(performanceSummary(performance))), FESTIVAL_CHEER_SEC);
       if (this.festivalQueue.length > 0) {
         // A breath between songs (task 282): the line is read in quiet,
         // then the next title is raised. Raising it in the same frame
@@ -1828,8 +1936,10 @@ export class RoadStage implements Stage {
       this.notes.setHeadsAlpha(1);
       // The night the festival is performed, Book Two takes its shelf.
       this.refreshSongbook();
-      this.hud.say(closing, 16);
-      this.showFestivalChoice();
+      this.bard.setPose('walking', 0.5);
+      // Seen before it is asked about: they cheer, and the lamps burn.
+      this.hud.say('They cheered until the lanterns shook.', FESTIVAL_CHEER_SEC);
+      this.festivalCheerSec = FESTIVAL_CHEER_SEC;
       return;
     }
 
@@ -1936,7 +2046,7 @@ export class RoadStage implements Stage {
     if (this.tuneMode === 'walk') {
       this.answerLine(beat);
       if (this.creatureDrift?.escort) this.creatures.get(this.creatureDrift.figure)?.heard.note();
-    } else if (this.tuneMode === 'busk') this.crowdHums(beat);
+    } else if (this.tuneMode === 'busk' || this.festivalPlace === 'stage') this.crowdHums(beat);
   }
 
   /**
@@ -2059,10 +2169,7 @@ export class RoadStage implements Stage {
 
     // Somebody comes over every few notes played, and nobody goes (run 464).
     // The model says when; this scene only walks the figure in.
-    if (this.buskCrowd && tickBuskCrowd(this.buskCrowd, performance.hits)) {
-      const slot = this.listenerSlots[this.buskCrowd.present - 1];
-      if (slot) slot.away = false;
-    }
+    this.callOver(performance.hits);
     this.updateListeners(dt);
     this.crowdKeepsTime(now, performance.hits);
 
@@ -2083,6 +2190,27 @@ export class RoadStage implements Stage {
     this.hud.setCoins(this.journey.coins + (performance.coins - this.creditedCoins));
 
     if (now > this.buskEndMs) this.finishBusk();
+  }
+
+  /** One more comes over, if this many notes have earned it. */
+  private callOver(hits: number): void {
+    if (!this.buskCrowd || !tickBuskCrowd(this.buskCrowd, hits)) return;
+    const slot = this.listenerSlots[this.buskCrowd.present - 1];
+    if (slot) slot.away = false;
+  }
+
+  /** Whoever is there puts their arms up and claps. */
+  private thankHim(thanks: number, lengthSec: number): void {
+    let clapping = 0;
+    for (const slot of this.listenerSlots) {
+      if (slot.away) continue;
+      clapping++;
+      slot.person.setCheer(thanks);
+    }
+    if (!this.ctx || !this.master) return;
+    const seed = this.currentStop ? this.currentStop.seed : this.road.seed;
+    const plan = applausePlan(clapping, thanks, seed, lengthSec);
+    this.hushApplause = playApplause(this.ctx, this.musicBus ?? this.master, plan);
   }
 
   /**
@@ -2114,13 +2242,13 @@ export class RoadStage implements Stage {
       // A clap after the beat is worse than none.
       if (at < ctx.currentTime) continue;
       for (const { part, joinsMs } of this.listenerSlots) {
-        if (beat.atMs >= joinsMs && soundsOn(part, beat)) playCrowdBeat(ctx, destination, part, at);
+        if (part && beat.atMs >= joinsMs && soundsOn(part, beat)) playCrowdBeat(ctx, destination, part, at);
       }
     }
     for (; this.crowdBeats[this.crowdShown]?.atMs <= now; this.crowdShown++) {
       const beat = this.crowdBeats[this.crowdShown];
       for (const { part, joinsMs, person } of this.listenerSlots) {
-        if (beat.atMs >= joinsMs && soundsOn(part, beat)) person.onBeat();
+        if (beat.atMs >= joinsMs && (part ? soundsOn(part, beat) : beat.strong)) person.onBeat();
       }
     }
   }
@@ -2161,23 +2289,13 @@ export class RoadStage implements Stage {
     if (this.currentStop) this.journey = visitStop(this.journey, this.currentStop.id);
 
     const thanks = (this.thanks = thanksFor(summary));
-    let clapping = 0;
-    for (const slot of this.listenerSlots) {
-      if (slot.away) continue;
-      clapping++;
-      slot.person.setCheer(thanks);
-    }
     this.endBuskTune();
     this.bard.setPose('walking', 0.5);
     this.hud.setCoins(this.journey.coins);
     this.holdSec = readingHoldSec(said, BUSK_THANKS_SEC);
     this.holdGuardSec = BUSK_THANKS_GUARD_SEC;
     this.hud.say(said, this.holdSec);
-    if (this.ctx && this.master) {
-      const seed = this.currentStop ? this.currentStop.seed : this.road.seed;
-      const plan = applausePlan(clapping, thanks, seed, this.holdSec);
-      this.hushApplause = playApplause(this.ctx, this.musicBus ?? this.master, plan);
-    }
+    this.thankHim(thanks, this.holdSec);
     saveJourney(this.journey, true);
   }
 
@@ -2689,6 +2807,50 @@ export class RoadStage implements Stage {
   }
 
   /**
+   * The festival's crowd: the four who stop at any busk, and the people met on
+   * the way here. Two are there already, waving him in. The rest come as he plays.
+   */
+  private gatherFestival(): void {
+    const { stageHeading } = this.festivalGrounds!;
+    const friends = festivalFriends(this.journey.met).map((part, i) => {
+      let person = this.met.get(part);
+      if (!person) {
+        person = buildPart(this.app.globals, part, this.road.seed + i * 17);
+        this.met.set(part, person);
+        this.actors.add(person.group);
+      }
+      return person;
+    });
+    // Children in front, then whoever sits, and the pedlar's pack at the back.
+    const place = (person: Traveller): number => ['child', 'elder', 'walker', 'pedlar'].indexOf(person.kind);
+    const company = [...this.people, ...friends].sort((a, b) => place(a) - place(b));
+    const slots = festivalSlots(this.rig.screenTallness).map((spot, i) => ({ ...spot, person: company[i] })).filter(({ person }) => person);
+    // Whoever sits was here first: they cannot walk up.
+    const early = (person: Traveller): number => (person.kind === 'elder' ? 0 : 1);
+    slots.sort((a, b) => early(a.person) - early(b.person));
+    const here = Math.max(FESTIVAL_EARLY, slots.filter(({ person }) => early(person) === 0).length);
+    const parts = crowdParts(
+      slots.slice(0, CROWD_HEARD_MAX).map(({ person }) => ({ handsFree: person.handsFree, child: person.kind === 'child' })),
+    );
+    this.listenerSlots.length = 0;
+    slots.forEach(({ person, bearing, radius }, i) => {
+      const away = i >= here;
+      this.stand(person, bearing, radius, 1);
+      this.listenerSlots.push({
+        person,
+        angle: stageHeading + bearing,
+        radius,
+        shownRadius: away ? radius + LISTENER_COMES_FROM_M : radius,
+        away,
+        part: parts[i] ?? null,
+        joinsMs: Number.NaN,
+      });
+      if (!away) person.setCheer(0.6, true);
+    });
+    this.buskCrowd = { ...createBuskCrowd(this.listenerSlots.length), present: here };
+  }
+
+  /**
    * Walk the people who have been drawn in to their places. They come down
    * their own bearing, facing the bard, and stop. Somebody still up the road
    * is not drawn.
@@ -2701,10 +2863,11 @@ export class RoadStage implements Stage {
       slot.shownRadius -= Math.min(left, LISTENER_WALK_SPEED * dt);
       // Steps, so that he walks up and does not slide.
       const steps = left > 0.02 ? Math.abs(Math.sin(left * 4.2)) * 0.06 : 0;
-      const x = this.subject.position.x + Math.sin(slot.angle) * slot.shownRadius;
-      const z = this.subject.position.z + Math.cos(slot.angle) * slot.shownRadius;
+      const from = this.festivalPlace ? this.stageAt : this.subject.position;
+      const x = from.x + Math.sin(slot.angle) * slot.shownRadius;
+      const z = from.z + Math.cos(slot.angle) * slot.shownRadius;
       slot.person.group.position.set(x, roadSurfaceHeight(this.road, x, z) + steps, z);
-      slot.person.setHeading(slot.angle + Math.PI);
+      slot.person.setHeading(Math.atan2(this.subject.position.x - x, this.subject.position.z - z));
       slot.person.setAttention(1);
     }
   }
@@ -3155,7 +3318,13 @@ export class RoadStage implements Stage {
       this.festivalGrounds.group.position.add(anchor);
       this.scene.add(this.festivalGrounds.group);
       const centre = this.festivalGrounds.group.position;
-      this.world.addClearing(centre.x, centre.z, 11);
+      this.world.addClearing(centre.x, centre.z, 13);
+      this.festivalGrounds.stageAt(this.stageAt);
+      this.gatherFestival();
+      this.festivalPlace = 'edge';
+      this.world.showSmoke(false);
+      this.bard.setPose('walking', 0.6);
+      this.rig.setMood('festival', this.rig.isSettledIn ? 2.2 : 0);
     }
     // The bard steps from the road onto the camp's seat in this frame; the
     // camera steps with him so the walk-to-fire blend starts with him in the
@@ -3202,7 +3371,8 @@ export class RoadStage implements Stage {
       return;
     }
     this.campPageWaitSec += dt;
-    if (this.campPageWaitSec >= (this.campSky ? CAMP_SKY_WAIT_SEC : CAMP_PAGE_WAIT_SEC)) this.openTonightsPage();
+    const wait = this.festivalPlace ? FESTIVAL_PAGE_WAIT_SEC : this.campSky ? CAMP_SKY_WAIT_SEC : CAMP_PAGE_WAIT_SEC;
+    if (this.campPageWaitSec >= wait) this.openTonightsPage();
   }
 
   private openTonightsPage(): void {
@@ -3236,22 +3406,21 @@ export class RoadStage implements Stage {
       page.tunes = [this.lineFoundIn.id];
     }
 
-    // The night the long way ends, the page is the festival's (task 163,
-    // first piece): title, arrival, and an asking that stands for every
-    // arriving bard, pinned tune or not. The walk-on door comes off it —
-    // the eve's one asking is the set, and the road on is still there at
-    // every fire after.
+    // The night the long way ends, the page is the festival's (task 163):
+    // the songs they ask for, as pictures, and one button. The walk-on door
+    // comes off it: the road on is still there at every fire after. The day's
+    // stories do too, so that the lanterns are not behind them (run 523).
     if (isFestivalEve(this.journey)) {
-      const biome = biomeAt(this.road, this.journey.s);
-      const fallback = songForPass(this.journey.songChoice, biome, 0).id;
-      const setSize = festivalSetList(allSongWalks(), this.journey.songChoice, fallback).length;
-      const arrival = festivalArrival(setSize);
+      const songs = this.festivalSongs();
+      const arrival = festivalArrival(songs.map((song) => song.title));
       page.title = arrival.title;
       page.festival = arrival.festival;
-      if (!this.journey.rehearsed) page.invitation = arrival.invitation;
+      page.played = arrival.asked;
+      page.tunes = songs.map((song) => song.id);
+      page.offer = 'festival';
+      page.moments = page.moments.filter((moment) => moment.instrument);
       delete page.walkOn;
       delete page.rest;
-      delete page.offer;
       delete page.fires;
       delete page.tomorrow;
     }
@@ -3449,6 +3618,16 @@ export class RoadStage implements Stage {
     }
     this.festivalQueue = null;
     this.festivalBreathSec = 0;
+    this.festivalCheerSec = 0;
+    if (this.festivalPlace) {
+      this.festivalPlace = null;
+      this.world.showSmoke(true);
+      this.disperse();
+      this.listenerSlots.length = 0;
+      this.buskCrowd = null;
+      this.hushApplause?.();
+      this.hushApplause = null;
+    }
     if (this.festivalGrounds) {
       this.scene.remove(this.festivalGrounds.group);
       this.festivalGrounds.dispose();
@@ -3716,7 +3895,8 @@ export class RoadStage implements Stage {
           },
         },
         { label: FESTIVAL_CHOICE.songbook, onPick: () => this.hud.openBook() },
-        { label: FESTIVAL_CHOICE.walkOn },
+        // It did nothing but shut the sheet until run 523.
+        { label: FESTIVAL_CHOICE.walkOn, onPick: () => this.walkOn() },
       ],
     });
   }

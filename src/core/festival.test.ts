@@ -9,6 +9,8 @@ import {
   festivalArrival,
   festivalBreathAfter,
   festivalClosingLine,
+  festivalFriends,
+  FESTIVAL_FRIENDS_MAX,
   festivalSetList,
   isFestivalEve,
 } from './festival';
@@ -48,19 +50,19 @@ describe('festivalSetList', () => {
 });
 
 describe('the festival’s words', () => {
-  it('arrive warm, ask with a tap, and close in any direction', () => {
-    const one = festivalArrival(1);
+  it('arrive warm, name what is asked for, and close in any direction', () => {
+    const one = festivalArrival(['Mary']);
     expect(one.title).toContain('Festival of the Long Road');
-    expect(one.invitation).toContain('the song you carried');
-    expect(festivalArrival(3).invitation).toContain('the songs you carried');
+    expect(one.asked).toBe('They ask for Mary.');
+    expect(festivalArrival(['A', 'B', 'C']).asked).toBe('They ask for A, B and C.');
     expect(festivalClosingLine(1)).toContain('one song');
     expect(festivalClosingLine(3)).toContain('3 songs');
   });
 
   it('never uses verdict vocabulary', () => {
     for (const text of [
-      festivalArrival(1).festival,
-      festivalArrival(3).invitation,
+      festivalArrival(['Mary']).festival,
+      festivalArrival(['A', 'B', 'C']).asked,
       festivalClosingLine(1),
       festivalClosingLine(3),
       BOOK_TWO_JOURNAL_LINE,
@@ -85,6 +87,24 @@ describe('the festival’s words', () => {
     const keys = new Set(BOOK_TWO_SONGS.map((s) => s.key));
     expect(text).toContain(`${words[BOOK_TWO_SONGS.length]} tunes`);
     expect(text).toContain(`${words[keys.size]} true keys`);
+  });
+});
+
+describe('who comes to the festival (run 523)', () => {
+  it('is people met on the way, the latest first, and one of each', () => {
+    expect(festivalFriends(['late-baker', 'night-post'])).toEqual(['post', 'baker']);
+    expect(festivalFriends(['night-post', 'night-post'])).toEqual(['post']);
+  });
+
+  it('takes one from each meeting before a second', () => {
+    const friends = festivalFriends(['late-baker', 'upstairs-window', 'three-pilgrims']);
+    expect(friends).toHaveLength(FESTIVAL_FRIENDS_MAX);
+    expect(friends.slice(0, 3)).toEqual(['pilgrim', 'bigChild', 'baker']);
+  });
+
+  it('asks nobody who is an animal, weather, unknown, has a cart, or is the elder', () => {
+    expect(festivalFriends(['constructor', 'no-such-meeting', 'pan-cart-tinker', 'old-teacher'])).toEqual([]);
+    expect(festivalFriends([])).toEqual([]);
   });
 });
 

@@ -254,7 +254,7 @@ describe('otherBookmarkPage', () => {
     // The ethics rule enforced by shape: no festival distance (their
     // progress), no invitation, no walk-on door onto their road.
     expect(page.festival).toBe('');
-    expect(page.invitation).toBeUndefined();
+    expect(page.offer).toBeUndefined();
     expect(page.walkOn).toBeUndefined();
   });
 

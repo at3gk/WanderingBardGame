@@ -142,8 +142,6 @@ export interface PageContent {
   tomorrow?: TomorrowRoad;
   /** Said last: stopping here is fine. */
   rest?: string;
-  /** The festival eve's asking. */
-  invitation?: string;
   /** The fire's offer: the button beside the way on. */
   offer?: FireOffer;
   /** The moonlit road's door: the button at the foot of the screen. */
@@ -207,7 +205,7 @@ const MARK_SHADE =
   'radial-gradient(50% 50% at 50% 50%, rgba(30, 20, 28, 0.66) 0%, rgba(30, 20, 28, 0.6) 62%, rgba(30, 20, 28, 0) 100%)';
 
 /** The offer's words, short enough for half a phone's width. */
-const OFFER_LABEL: Readonly<Record<FireOffer, string>> = { line: 'Find the tune', heart: 'Play by heart' };
+const OFFER_LABEL: Readonly<Record<FireOffer, string>> = { line: 'Find the tune', heart: 'Play by heart', festival: 'Play for them' };
 
 /** The pages that can be held up: the case, the songbook, the cloaks, and the four pictures. */
 type Menu = 'case' | 'book' | 'cloaks' | 'pictures';
@@ -858,7 +856,6 @@ export class Hud {
       const { text, country } = page.tomorrow;
       drawn(landMarks(country, '2em'), text, { marginTop: '8px' });
     }
-    if (page.invitation) line(page.invitation, { marginTop: '8px', fontStyle: 'italic' });
     this.pageRest = null;
     if (page.rest) this.pageRest = line(page.rest, { marginTop: '8px', fontSize: '0.94em', color: PAGE_INK_QUIET });
 
@@ -869,6 +866,7 @@ export class Hud {
     if (this.offered) {
       this.campOffer.replaceChildren(OFFER_LABEL[this.offered]);
       if (this.offered === 'line') this.campOffer.prepend(lineGlyph());
+      if (this.offered === 'festival') this.campOffer.prepend(stageGlyph());
     }
     setDoor(this.campOffer, this.offered !== null);
 
@@ -877,7 +875,8 @@ export class Hud {
     // folding the page to press one would read as though the offer had
     // ended the night. Soft ink rather than full — it sits a shade quieter
     // than the road on, because it is optional in a way the road is not.
-    if (this.postcardCb && page.festival) {
+    // Not on the night of the festival, where one thing is asked.
+    if (this.postcardCb && page.festival && page.offer !== 'festival') {
       const press = element('div', {
         position: 'relative',
         display: 'flex',
@@ -946,6 +945,29 @@ export class Hud {
         for (const row of rows) row.style.opacity = '1';
       }),
     );
+  }
+
+  /** Go dark for a moment, change the scene behind it, and come back. */
+  curtain(change: () => void): void {
+    const cloth = element('div', {
+      position: 'fixed',
+      inset: '0',
+      background: '#140d12',
+      opacity: '0',
+      transition: 'opacity 320ms ease',
+      pointerEvents: 'auto',
+      zIndex: '50',
+    });
+    this.root.appendChild(cloth);
+    // Laid out once at nothing, so that there is something to fade from.
+    void cloth.offsetWidth;
+    cloth.style.opacity = '1';
+    setTimeout(() => {
+      change();
+      // A frame or two of the new place drawn before it is shown.
+      setTimeout(() => (cloth.style.opacity = '0'), 120);
+      setTimeout(() => cloth.remove(), 500);
+    }, 340);
   }
 
   /** Somebody flipped the sound switch. */
@@ -1999,6 +2021,27 @@ export function lineGlyph(): SVGSVGElement {
     head.setAttribute(name, String(value));
   }
   svg.append(lines, head);
+  return svg;
+}
+
+/** The festival's button: a small stage under a string of lamps. */
+function stageGlyph(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 30 24');
+  svg.setAttribute('aria-hidden', 'true');
+  Object.assign(svg.style, { width: '30px', height: '24px', flex: 'none' });
+  const draw = (d: string, style: Record<string, string>) => {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    for (const [name, value] of Object.entries(style)) path.setAttribute(name, value);
+    svg.append(path);
+  };
+  const wood = 'rgba(240, 226, 198, 0.85)';
+  draw('M3 21V2M27 21V2', { stroke: wood, 'stroke-width': '2', fill: 'none' });
+  draw('M3 3Q15 12 27 3', { stroke: wood, 'stroke-width': '1', fill: 'none' });
+  draw('M1 18h28v5H1z', { fill: wood });
+  for (const [x, y] of [[8, 7], [15, 9], [22, 7]]) draw(`M${x - 2} ${y}h4v4h-4z`, { fill: '#f0a83c' });
   return svg;
 }
 
