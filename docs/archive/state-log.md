@@ -5983,3 +5983,6 @@ the people he met.
 **Run 524** (2026-12-28, area: first minutes). **A lighter first picture** (M95): the day starts later, dawn is brighter.
 
 **Run 525** (2026-12-28, area: first minutes). **No long waits** (M94): the busk comes sooner, then something every 32 to 68 s.
+
+**Run 526** (2026-12-28, area: reasons to return). **What next, in pictures** (M96): after the festival a paper card asks,
+with the crowd still in sight: a postcard, Book Two, walk on. The next morning's sign holds Book Two out.

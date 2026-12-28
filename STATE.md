@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **526**. Next review: run **532**.
+Run counter: **527**. Next review: run **532**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **526**. Next review: run **532**.
 
 ## Next
 
-M98 (a second festival) or M93 (the clouds).
+M98 (a second festival).
 
 ## Needs human playtest
 
@@ -41,7 +41,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water needs `aFilm`. Movers live under `actors`, or their shadows lag.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- A sky key's hue past 35 is lemon.
+- A sky key's hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice (its header).
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -218,5 +218,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 526** (2026-12-28, area: reasons to return). **What next, in pictures** (M96): after the festival a paper card asks,
-with the crowd still in sight: a postcard, Book Two, walk on. The next morning's sign holds Book Two out.
+**Run 527** (2026-12-28, area: art, store). **No yellow clouds** (M93): evening and dawn are peach. The cause was
+`SKY_CHROMA`, not the palette. Store pictures redrawn.
