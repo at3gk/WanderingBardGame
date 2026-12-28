@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **540**. Next review: run **541**, a run early: the roadmap has run out.
+Run counter: **540**. Next review: run **541**, early.
 
 ## Where things stand
 
@@ -119,7 +119,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A view is `core/viewTune.ts`: the last line plays itself, a tap plays
   the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
   at is `world/viewPlace.ts`: each note pushes a mill's sails. Run `view-stop.mjs`.
-- Each note played on the walk opens flowers up ahead (`actors/Blooms.ts`, `bloomPlace`), beyond the people at a stop, and further out on a wide frame, clear of the paper. Run `road-flowers.mjs`.
+- Each note played on the walk opens flowers up ahead (`actors/Blooms.ts`, `bloomPlace`) past the people at a stop; on a wide frame further out, clear of the paper. Run `road-flowers.mjs`.
 - On the walk `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
@@ -218,5 +218,3 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 ## Recent runs
 
 **Run 540** (2026-12-28, area: art). **Flowers clear of the staff on a wide screen** (M109). Portrait unchanged.
-
-**Run 539** (2026-12-28, area: store readiness). **Store pictures in flower** (M104).
