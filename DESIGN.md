@@ -47,7 +47,7 @@ fully offline. The web version is the demo and the test build.
   family added.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
   Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
-- They keep meeting somebody else: nobody they have just met comes again for eight meetings.
+- They keep meeting somebody else: nobody they have just met comes again for twelve meetings (run 525).
   A meeting is with a person or an animal at least eight times in ten (run 498).
 
 ### How it really teaches
@@ -2132,3 +2132,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-28 (run 524) — The first picture of a leg is no longer its darkest. The day starts a little later
   (0.245, was 0.22), dawn lights the land more, and its light is turned from lemon to peach. The
   land's middle value went from 47 to 81 on a forest road. NOTHING CUT.
+- 2026-12-28 (run 525) — No long waits on a leg. The busk comes after 58 to 91 seconds of walking (was up to 117),
+  and after it the next thing is never more than 68 seconds off (was 80 on an ordinary day, 156 on the worst).
+  Nearly every leg now has two meetings, so whoever was met is remembered for twelve. A leg played through took 5 min 37 s.
+  CUT: legs with one meeting, nearly all of them, and a view on the highest ground when that leaves a long wait beside it.

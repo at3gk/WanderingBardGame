@@ -8,9 +8,9 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M94 | first minutes | **A shorter wait for the first meeting.** On a first leg played through, busk to first meeting took 75 s and view to second 52 s, in one framing. Look at the first leg's spacing (`road.ts`), or give the long gap something already built (a finished line answered, the waiting listener's wave). Keep a leg at 5 to 7 minutes. |
 | M93 | art, store | **Clouds that are not gold.** At 0.75 to 0.85 of the day the cloud band is a hard yellow beside a pink sky. Run 512 cured this for 0.67 and run 524 most of dawn (a little amber is left at 0.28): turn golden hour's horizon and sun the same way in `sky.ts`. Then redraw the store pictures, which also show the road and the dawn from before runs 522 and 524. |
 | M96 | reasons to return | **The end of the festival, without reading.** After the cheering, three lines of plain text on a dark veil ask what next (`showFestivalChoice`). Give it the game's paper and a picture for each door, as the case and the book have, and let the bard and the crowd be seen behind it. Is the next morning's road different for somebody who has played the festival? See with `festival-eve.mjs` and `week.mjs`. |
+| M97 | reasons to return | **Somebody new, all the way to the festival.** Since run 525 a leg nearly always has two meetings, so 26 before the festival from a table of 27. The first week stays fresh (a test says so); look at legs 8 to 13 with `week.mjs` (`FIRES=7`). If the same few come round, let a second meeting with somebody go differently (they remember him) before adding anybody. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 532) is a first-time-player review that reorders this
