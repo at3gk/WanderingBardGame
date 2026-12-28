@@ -80,10 +80,12 @@ import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
 import { buildPart } from './actors/meetingLooks';
 import { FLOWN_SEC, flightAt } from '../core/birdFlight';
 import { beginEscort, CRAB, type Escort, looksBack, stepEscort } from '../core/escort';
+import { bringsYoung, knowsHim, metAgain, partFor } from '../core/meetingAgain';
 import { castFor, type CastPart } from '../core/meetingCast';
-import { type MeetingVoice, meetingLine, meetingPart, MEETING_PATIENCE_MS, MeetingTune } from '../core/meetingTune';
+import { type MeetingVoice, meetingLine, MEETING_PATIENCE_MS, MeetingTune } from '../core/meetingTune';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
+import { addYoung } from './actors/young';
 import { Flock } from './actors/Flock';
 import { Bird, Heron, Kingfisher, Nightingale, Owl } from './actors/Birds';
 import { Hares } from './actors/Hares';
@@ -421,6 +423,10 @@ const CAMP_TAP_DEAF_SEC = 0.8;
 /** Notes landed in one go before a tune counts as played. */
 const TUNE_PLAYED_HITS = 4;
 
+/** How long, and how high, somebody who knows him waves when he stops: the camera's turn, and a look. */
+const HAIL_SEC = 3.6;
+const HAIL_CHEER = 0.85;
+
 /** Nothing on screen for tonight's page to keep off (no camp). */
 const NO_POINTS: readonly { x: number; y: number }[] = [];
 
@@ -461,6 +467,10 @@ export class RoadStage implements Stage {
    * stood: `departing` flips when the walk resumes (`updateCreature`).
    */
   private readonly creatures = new Map<string, StagedCreature>();
+  /** Whoever is met here has met him before (`meetingAgain.ts`). */
+  private knownHere = false;
+  /** How much longer they wave at him for it. */
+  private hailSec = 0;
   /** The post the last bird sat on, while it is still near enough to see. */
   private perch: Group | null = null;
   private creatureDrift: {
@@ -1143,6 +1153,10 @@ export class RoadStage implements Stage {
     this.shownFacing += (this.facing - this.shownFacing) * Math.min(1, dt * 3.2);
     this.syncSubject();
     this.bard.update(dt, travelled);
+    if (this.hailSec > 0) {
+      this.hailSec -= dt;
+      if (this.hailSec <= 0) for (const person of this.shown) person.setCheer(0, true);
+    }
     for (const person of this.shown) person.update(dt);
     // Unconditional, like the travellers just above — not nested inside
     // updateBusk (where this lived from the deer's own piece until this
@@ -1394,7 +1408,7 @@ export class RoadStage implements Stage {
   /** The tune the walk broke off goes on at a meeting, from the note it had come to. */
   private tuneForMeeting(met: EncounterDef): MeetingTune {
     const { song, place } = this.brokeOffAt ?? { song: this.roadSong(biomeAt(this.road, this.journey.s)), place: 0 };
-    return new MeetingTune(meetingLine(song, place), meetingPart(met.id), beatIntervalMs(this.tuneBpm), this.pay !== null);
+    return new MeetingTune(meetingLine(song, place), partFor(met.id, this.knownHere), beatIntervalMs(this.tuneBpm), this.pay !== null);
   }
 
   /** One frame of a meeting's tune: what they give back, and the end of a line that was played. */
@@ -1439,6 +1453,7 @@ export class RoadStage implements Stage {
     this.pay = null;
     this.heldCoin = null;
     if (!pay) return;
+    this.hailSec = 0;
     this.journey = earn(this.journey, pay.coins, pay.delight);
     saveJourney(this.journey, true);
     for (const person of this.shown) person.setCheer(0.7, true);
@@ -1475,6 +1490,7 @@ export class RoadStage implements Stage {
     const animal = this.creatureDrift && this.creatures.get(this.creatureDrift.figure);
     if (theirs) animal?.heard.sing();
     else animal?.heard.note();
+    animal?.young?.heard.note();
   }
 
   /** The note, seen going from the one who played it to the other. With nobody there it goes up. */
@@ -2678,6 +2694,7 @@ export class RoadStage implements Stage {
 
   /** Everybody goes on their way. Called on every phase change. */
   private disperse(): void {
+    this.hailSec = 0;
     for (const person of this.shown) {
       person.group.visible = false;
       person.setCheer(0);
@@ -3094,7 +3111,10 @@ export class RoadStage implements Stage {
           this.actors.add(person.group);
         }
         this.stand(person, bearing, radius, 1, side);
+        // Arms up already as the camera comes round to them.
+        if (this.knownHere) person.setCheer(HAIL_CHEER, true);
       });
+      if (this.knownHere) this.hailSec = HAIL_SEC;
     } else if (figure) {
       let creature = this.creatures.get(figure);
       if (!creature) {
@@ -3137,6 +3157,9 @@ export class RoadStage implements Stage {
       // (1.1 m in radius) is centred in the fox's band, so its near side
       // sits at the cat's distance: half-metre animals in verge grass are
       // lost behind the tufts much further out (landscape phone, run 403).
+      const young = this.knownHere && bringsYoung(met.id);
+      if (young) addYoung(creature, this.app.globals, this.road.seed);
+      if (creature.young) creature.young.group.visible = young;
       const wideRadius =
         figure === 'hares'
           ? 4.5 + rand()
@@ -3196,6 +3219,7 @@ export class RoadStage implements Stage {
     if (!creature || !creature.group.visible) return;
     creature.leaving = this.creatureDrift.departing;
     creature.update(dt);
+    creature.young?.update(dt);
     if (!this.creatureDrift.departing) return;
     if (creature instanceof Dog) {
       this.updateEscort(creature, dt, travelled);
@@ -3305,6 +3329,9 @@ export class RoadStage implements Stage {
       // Counted on the way in, so 1 is the first of the whole journey.
       { exclude: this.journey.met, company: wantsCompany(this.journey.met, this.journey.totalEncounters) },
     );
+    // Asked before it is noted: somebody met before knows him (`meetingAgain.ts`).
+    this.knownHere = knowsHim(roll.def.id, this.journey.toldOnce);
+    if (this.knownHere) roll.def = metAgain(roll.def);
     this.journey = noteMet(this.journey, roll.def.id);
     // The full telling is for the fire; it is also the one place anybody names
     // the road the day is shared on. See `encounterLine`.

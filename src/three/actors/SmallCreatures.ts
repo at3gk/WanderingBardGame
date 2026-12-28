@@ -40,6 +40,8 @@ export interface StagedCreature {
   group: Group;
   /** What it sits on and leaves behind when it goes, if anything. */
   perch?: Group;
+  /** Its young one, once it has brought one (`addYoung`). */
+  young?: StagedCreature;
   /** How far it is turned inside its group, to be met in profile, if it ever sets off. */
   sideOn?: number;
   /** Set by the stage: false when it is stood, true once the bard walks on. */
@@ -328,7 +330,8 @@ export class Cat implements StagedCreature {
   private elapsed = 0;
   private readonly phase: number;
 
-  constructor(globals: PainterlyGlobals, seed = 0) {
+  /** A kitten has no wall of its own: it sits on its mother's. */
+  constructor(globals: PainterlyGlobals, seed = 0, wall = true) {
     this.phase = (seed % 79) * 0.61;
     this.group.name = 'cat';
     const solid = solidFactory(globals, this.materials);
@@ -343,12 +346,14 @@ export class Cat implements StagedCreature {
     // field behind it.
     const stone = solid(0x857f74, 0.4, 0.6, 'stone');
     const capping = solid(0x96907f, 0.4, 0.6, 'stone');
-    const top = CAT_WALL_M;
-    add(boxPart(0.46, top * 0.52, 0.3, 0.97), stone, -0.33, 0, 0);
-    add(boxPart(0.62, top * 0.46, 0.31, 0.98), stone, 0.24, 0, 0.005);
-    add(boxPart(0.62, top * 0.38, 0.28, 0.98), stone, -0.24, top * 0.5, 0);
-    add(boxPart(0.46, top * 0.44, 0.285, 0.97), stone, 0.32, top * 0.44, 0);
-    add(boxPart(1.2, 0.07, 0.36, 0.97), capping, 0, top - 0.07, 0);
+    const top = wall ? CAT_WALL_M : 0;
+    if (wall) {
+      add(boxPart(0.46, top * 0.52, 0.3, 0.97), stone, -0.33, 0, 0);
+      add(boxPart(0.62, top * 0.46, 0.31, 0.98), stone, 0.24, 0, 0.005);
+      add(boxPart(0.62, top * 0.38, 0.28, 0.98), stone, -0.24, top * 0.5, 0);
+      add(boxPart(0.46, top * 0.44, 0.285, 0.97), stone, 0.32, top * 0.44, 0);
+      add(boxPart(1.2, 0.07, 0.36, 0.97), capping, 0, top - 0.07, 0);
+    }
 
     // Sat up, seen from the front: haunches wider than the chest, a round head
     // nearly as wide as either, and two tall ears. That is the whole of a cat.

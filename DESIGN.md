@@ -48,7 +48,7 @@ fully offline. The web version is the demo and the test build.
   family added.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
   Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
-- They keep meeting somebody else: nobody they have just met comes again for twelve meetings (run 525).
+- They keep meeting somebody else: nobody they have just met comes again for ten or more meetings (run 525), and then they know him (run 530).
   A meeting is with a person or an animal at least eight times in ten (run 498).
 
 ### How it really teaches
@@ -711,6 +711,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 530) — **whoever is met again knows him** (M97). Sixty journeys, simulated: from the eighth leg on half of
+  all meetings, later seven in ten, are with somebody met before, and they went word for word as they had the first time.
+  Now a second meeting is one. Travellers wave as he stops; the cat, fox, deer and heron have brought a young one; the owl
+  has learned to play in tune, the nightingale gives back more, the kingfisher leaves two notes, the teacher corrects
+  nothing. The words are new for all twenty-one. The third time is told as the first, and so on by turns. Weather is
+  weather. No new person, animal or system: more would only have put the same fault off by a week. Nothing counts who
+  has been met, and nothing says who has not.
 - 2026-12-28 (run 528) — **the festival comes round again** (M98). From the fourteenth fire on every page said the same
   line and nothing lay ahead. Now it is thirteen fires from each festival to the next, counted from the night it was
   really played, and the row of fires starts again. The second is not the first over: it asks for songs the last one did

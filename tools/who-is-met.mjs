@@ -7,23 +7,25 @@
 // too small to know: under MIN_TALL (60 CSS px, at 360x740), or lost against the
 // ground: under MIN_CLEAR of its pixels (0.05) at 1.5 to 1 in light. HOURS=0.6,0.95 sets the hours,
 // else the middle of the meeting's own. SHOTS=dir writes met-<id>[-<hour>].png.
+// AGAIN=1 meets each a second time: waving, with a young one, in other words (`core/meetingAgain.ts`).
 // About 40 s an hour for everybody. Needs `vite preview` on 4173.
 import { build } from "esbuild";
 import { launch, BASE_URL } from "./browser.mjs";
 
 const { outputFiles } = await build({
-  entryPoints: [new URL("../src/core/encounters.ts", import.meta.url).pathname],
+  stdin: { contents: `export * from "./encounters"; export * from "./meetingAgain";`, resolveDir: new URL("../src/core", import.meta.url).pathname },
   bundle: true,
   write: false,
   format: "esm",
 });
-const { ENCOUNTERS, meetingFigureFor } = await import(
+const { ENCOUNTERS, meetingFigureFor, metAgain } = await import(
   `data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString("base64")}`
 );
 
 const [width, height] = (process.env.VIEWPORT ?? "360x740").split("x").map(Number);
 const ONLY = process.env.ONLY?.split(",");
 const SHOTS = process.env.SHOTS;
+const AGAIN = process.env.AGAIN === "1";
 const HOURS = process.env.HOURS?.split(",").map(Number);
 const MIN_FACE = Number(process.env.MIN_FACE ?? 1.6);
 const MIN_CHEEK = Number(process.env.MIN_CHEEK ?? 0.03);
@@ -140,7 +142,7 @@ try {
     const [open, close] = def.window ?? [0.3, 0.5];
     for (const hour of HOURS ?? [(open + close) / 2]) {
     const r = await page.evaluate(
-      async ({ def, day }) => {
+      async ({ def, day, again }) => {
         const st = window.bard.stage;
         st.hud.putSignAway();
         const stop = st.road.stops.find((x) => x.kind === "encounter" || x.kind === "crossroads");
@@ -148,6 +150,7 @@ try {
         st.currentStop = stop;
         const real = st.startEncounter;
         st.startEncounter = () => {
+          st.knownHere = again;
           st.hud.say(def.said, 60);
           return def;
         };
@@ -156,13 +159,14 @@ try {
         st.holdSec = 600;
         return st.shown.length || Boolean(st.creatureDrift);
       },
-      { def, day: hour },
+      { def: AGAIN ? metAgain(def) : def, day: hour, again: AGAIN },
     );
     // The settled shot, reached in one cut; then game time, not wall time.
     await page.evaluate(() => {
       const st = window.bard.stage;
       st.rig.cut();
       st.shownFacing = st.facing;
+      if (st.hailSec > 0) st.hailSec = 600;
     });
     await page.waitForFunction(() => window.bard.stage.holdSec < 599.4, null, { timeout: 60000 });
     const at = await page.evaluate(() => {

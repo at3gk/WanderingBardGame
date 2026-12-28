@@ -26,8 +26,10 @@ if (FIRES > 0) {
   const songs = ['mary', 'twinkle', 'ode', 'buns', 'row', 'macdonald', 'london', 'frere', 'jingle', 'oldman', 'spider', 'mulberry'];
   const found = ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy', 'bells'].filter((_, i) => [0, 1, 2, 4, 7, 10][i] <= FIRES);
   const t = START - GAP * 86_400_000;
+  // About twelve people in by the seventh fire: met once each, so whoever comes round knows him.
+  const MET = ['escort-dog', 'wall-cat', 'late-baker', 'lamplighter', 'listening-fox', 'pan-cart-tinker', 'night-post', 'charcoal-burner', 'upstairs-window', 'nightingale', 'standing-heron', 'still-deer', 'ferryman-off-duty', 'three-pilgrims', 'hedge-fiddler', 'late-washing'].slice(0, 2 * FIRES);
   const save = {
-    'wb.journey.v1': { v: 1, day: new Date(t).toISOString().slice(0, 10), t, phase: 'resting', s: 600, f: 0.9, coins: 50, delight: 5, instrument: 'lute', unlocked: found, visited: [], tunes: ['mary'], metres: 630 * FIRES, earned: 90 * FIRES, encounters: 2 * FIRES, campfires: FIRES, journal: [] },
+    'wb.journey.v1': { v: 1, day: new Date(t).toISOString().slice(0, 10), t, phase: 'resting', s: 600, f: 0.9, coins: 50, delight: 5, instrument: 'lute', unlocked: found, visited: [], tunes: ['mary'], metres: 630 * FIRES, earned: 90 * FIRES, encounters: 2 * FIRES, campfires: FIRES, journal: [], met: MET.slice(-12), once: MET },
     'wb.idle.v1': { v: 1, since: t, i: 'lute', q: 0.5 },
     'wb.learn.v1': { v: 1, t, p: {}, w: Object.fromEntries(songs.slice(0, 3 * FIRES).map((id) => [id, 1])) },
   };
