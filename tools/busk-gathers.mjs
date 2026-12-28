@@ -7,7 +7,7 @@
 // goes, nobody appears out of nowhere, and they are all in the picture at the end.
 //
 // Usage: npm run build && npx vite preview &  node tools/busk-gathers.mjs
-// About 45 s. SHOTS=1 writes busk-gathers-NN.png every 4 s. VIEWPORT=390x844.
+// About 45 s. SHOTS=1 writes busk-gathers-NN.png every 4 s. VIEWPORT=390x844. DAY=2026-12-30.
 import { launch, BASE_URL } from './browser.mjs';
 
 const SHARE = Number(process.env.SHARE ?? 0.35);
@@ -20,6 +20,7 @@ const check = (what, ok, saw = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${saw === '' ? '' : ` (${saw})`}`);
 };
 page.on('pageerror', (e) => check('no page error', false, e.message));
+if (process.env.DAY) await page.clock.setFixedTime(new Date(`${process.env.DAY}T10:00:00Z`));
 await page.goto(BASE_URL);
 await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
 await page.evaluate((share) => {
@@ -59,6 +60,7 @@ await page.evaluate((share) => {
           of: st.listenerSlots.length,
           kinds: st.listenerSlots.map((l) => l.person.kind),
           over: !st.performance,
+          through: st.performance ? ((st.ctx.currentTime - st.tuneAnchorSec) * 1000) / st.beats[st.beats.length - 1].hitTimeMs : 1,
           words: st.performance ? '' : st.hud.journalLine.textContent,
         });
       }
@@ -105,6 +107,9 @@ const counts = log.map((l) => l.people);
 const last = log[log.length - 1];
 check('one person is there at the start', counts[0] === 1, `${counts[0]} of ${log[0]?.of}: ${log[0]?.kinds}`);
 check('more come as he plays', Math.max(...counts) > 1, counts.filter((c, i) => c !== counts[i - 1]).join(' then '));
+const came = log.filter((l, i) => i > 0 && l.people > log[i - 1].people).map((l) => l.through);
+check('three at least, if they were played for', last.of >= 3, last.of);
+check('and somebody is still coming past the middle', last.hits < 10 || came[came.length - 1] >= 0.55, came.map((c) => c.toFixed(2)).join(', '));
 check('nobody leaves', counts.every((c, i) => i === 0 || c >= counts[i - 1]));
 check('whoever was asked for came', last.people === Math.min(last.of, 1 + Math.floor(last.hits / 5)), `${last.hits} notes, ${last.people} people`);
 check('and is standing there for the clapping', end?.waiting === 0, end?.words);

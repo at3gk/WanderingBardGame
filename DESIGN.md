@@ -711,6 +711,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 533) — **a busk's crowd keeps coming** (M102). One busk in three drew two people, the second at the fifth note,
+  and then nothing changed for half a minute. Now three or four come. The second still comes at the fifth note, because that
+  shows a new player that playing does it; the rest are spread over the tune, the last at six tenths, which leaves time to
+  join in before the end. Each still has to be played for. Rejected: always four (every busk the same four people), and an
+  arrival in the last few bars (they would only clap).
 - 2026-12-28 (run 531) — **somebody in the crowd is named** (M100). Simulated with five players: the long account of a busk,
   which the task was about, reached the fire's page once in ninety fires, so it is CUT. What is really read is the few words
   as they clap, and those came twice inside a week for half of all busks, three in four for a child. Now every other busk is
