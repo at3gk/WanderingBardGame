@@ -4,7 +4,7 @@ import { createJourney, FESTIVAL_LEGS, type JourneyState } from './journey';
 import { biomeAt, generateRoad } from './road';
 import { roadName } from './roadName';
 import { INSTRUMENTS } from './instruments';
-import { CLOAK_FIRE, CLOAK_LINE, countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
+import { BOOK_LINE, CLOAK_FIRE, CLOAK_LINE, countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
 import { dailySeed } from './rng';
 import { rotationPass, songForPass } from './songChoice';
 import { SONGS } from './songs';
@@ -110,6 +110,15 @@ describe('the road sign (M15)', () => {
     }
     expect(said).toEqual([CLOAK_FIRE]);
     expect(INSTRUMENTS.some((i) => i.fire === CLOAK_FIRE)).toBe(false);
+  });
+
+  it('holds out Book Two on the road after the festival, until it has been opened', () => {
+    const road = roadOf(0);
+    const after = bard({ totalMetres: 8300, campfires: FESTIVAL_LEGS, festivals: 1 });
+    expect(roadSign(after, road, {}, true)).toMatchObject({ line: BOOK_LINE, book: true });
+    expect(roadSign(after, road, { 'yankee-doodle': 1 }, true).book).toBeUndefined();
+    expect(roadSign({ ...after, songChoice: 'yankee-doodle' }, road, {}, true).book).toBeUndefined();
+    expect(roadSign({ ...after, campfires: FESTIVAL_LEGS + 1 }, road, {}, true).book).toBeUndefined();
   });
 
   it('never measures the time away or what was missed', () => {

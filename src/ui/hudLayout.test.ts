@@ -19,6 +19,7 @@ import {
   tonightsPageBox,
   campDoorBox,
   campOfferBox,
+  choiceCardLayout,
   PRACTICE_GAP,
   practiceLayout,
   practiceSoundBox,
@@ -300,6 +301,21 @@ describe('chapterPage (M79)', () => {
     expect(chapterPage(book, 8, 0).shown).toEqual(['a', 'b', 'c']);
     expect(chapterPage(book, 8, 1).shown).toEqual(['x', 'y', 'z']);
     expect(chapterPage([], 8, 0)).toEqual({ heading: '', shown: [], pages: 1 });
+  });
+});
+
+describe('choiceCardLayout (run 526)', () => {
+  it('fits, clears the corner marks, and leaves the bard and the crowd in sight', () => {
+    for (const { name, viewport } of [...SCREENS, { name: 'small', viewport: { width: 360, height: 740 } }]) {
+      const chrome = hudChrome(viewport);
+      for (const [doors, above] of [[3, 0], [2, 104]] as const) {
+        const at = choiceCardLayout(chrome, doors, above);
+        expect(contains(chrome.safe, at.box), name).toBe(true);
+        for (const box of [chrome.instrument, chrome.sound, chrome.song]) expect(overlaps(at.box, box), name).toBe(false);
+        expect(at.row, name).toBeGreaterThanOrEqual(48);
+        expect(at.box.top, name).toBeGreaterThan(viewport.height * 0.45);
+      }
+    }
   });
 });
 

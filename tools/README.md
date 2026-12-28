@@ -834,6 +834,11 @@ with the seconds it had left. `SECONDS=180` untapped on the headless phone
 reached no stop (0 replaced), so runtime collisions were audited from the
 code (task 280's done-note).
 
+## `festival-end.mjs`
+
+What comes after the festival (run 526), in under a minute: the card of three pictures, each door on it, a tap on the
+road while it is up, the postcard, and the next morning's sign. `VIEWPORT=`, `TEXT=1.5`.
+
 ## `festival-lines.mjs`
 
 Task 282's check that the festival set's per-song line is read before the

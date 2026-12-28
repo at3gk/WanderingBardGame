@@ -709,6 +709,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 526) — **what next, in pictures** (M96). The cheering ended in lines of plain type on a dark veil, which
+  a child who can't read could only tap at. Now a paper card lies where the staff was, with the bard and the crowd in sight
+  above it: a postcard of this night, a new songbook, walk on. The road can be tapped too, and they cheer again. Behind the songbook,
+  F and F♯ stand on a staff, each lit as it sounds, because hearing the half step is the lesson. The book then opens at Book Two, which
+  has pages of its own. The morning after, the road's sign holds Book Two out as it does an instrument. CUT: `showSheet`, the
+  three paragraphs about Book Two, and the door to the songbook (its mark is right below). Rejected: a card in the middle of the
+  screen (it hid the people), and closing it on any tap (a drumming child would never see it).
+
 - 2026-12-28 (run 523) — **the festival can be seen** (M92). Thirteen fires led to it, and on an upright phone it was an
   ordinary campfire under a page that told of stalls and a stage. Now he stops beside the fire, on his feet, and the lanterns,
   the stage and two people waving are the picture for five seconds before a word. The page is short: the songs they ask for, as

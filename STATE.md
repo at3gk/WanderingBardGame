@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **525**. Next review: run **532**.
+Run counter: **526**. Next review: run **532**.
 
 ## Where things stand
 
-- Live on the web. 2129 tests; 1.03 MB of JS.
+- Live on the web. 2131 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M96 (the festival's end) or M93 (the clouds).
+M98 (a second festival) or M93 (the clouds).
 
 ## Needs human playtest
 
@@ -50,12 +50,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Camera and staff**
 - One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
-  level, barline at the left, notes from the right, always drawn over the world. Two layouts,
-  and `core/frameShape.ts` says which: edge to edge under the bard, or on a frame wider than
+  level, barline at the left, notes from the right, always drawn over the world. Two layouts
+  (`core/frameShape.ts`): edge to edge under the bard, or on a frame wider than
   1.2 a sheet along the foot between the corner marks. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
-- In portrait a mood without its own `tall` entry in `CameraRig.ts`
-  has its `side` halved, which has broken three shots.
+- In portrait a mood with no `tall` entry in `CameraRig.ts` has its `side` halved.
 - Camera changed: `note-lead.mjs`, `busk-frame.mjs`.
 - The walk and busk aim low (`WITH_STAFF_AIM_M`), so his hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
@@ -68,19 +67,18 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
-- Taps are judged where the finger landed and against what the ear hears
+- Taps are judged where the finger landed, against what is heard
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
   It waits on, busks too, for whoever finds notes late (`follow`, `OutOfStep`, run 513). Run `slow-finder.mjs`.
-  Calling `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
+  `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
 - A tune that starts by itself (run 466, `core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. Run `staff-return.mjs`.
 - The sound switch (run 433) is the gain on `master`, never a stopped context:
   the tune is timed by the audio clock. Send every new sound through `master`.
-- Loudness is measured (run 439): `mix.ts` and `adaptive.ts` compare like with like, each voice
-  has a `level`. Then run `phone-mix.mjs`.
+- Loudness is measured (run 439): each voice has a `level`. Then run `phone-mix.mjs`.
 
 **Learning**
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
@@ -98,7 +96,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - A new full-screen thing must be closable from `RoadStage.back()`.
-- The day turns at midnight **UTC**. `staysOnRoad` keeps a walk left under 4 hours ago on its road.
+- Days turn at midnight **UTC**. `staysOnRoad` keeps a walk left under 4 hours ago on its road.
 
 **Words**
 - All words lie on `ui/paper.ts`, tinted by the sky; only buttons are dark. Pictures there
@@ -130,9 +128,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
 - A busk stands two people each side of him (`roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
-- Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
+- Who was met lately: `journey.met`. Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
 - A new random draw needs its own `subSeed`.
-- A busk ends in `finishBusk`: about 3 s of `holdSec`. The stop is visited there. `holdSec` stands still behind an open menu. Run `busk-end.mjs`.
+- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
@@ -168,6 +166,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
   first, then by heart when a tune is carried.
 - The festival (run 523): `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
+  What next: `ui/choiceCard.ts`; a tap on the road is another cheer. Run `festival-end.mjs`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line (run 437).
   The last four lines wait (`scaffold.lines`).
@@ -219,4 +218,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 525** (2026-12-28, area: first minutes). **No long waits** (M94): the busk comes sooner, then something every 32 to 68 s.
+**Run 526** (2026-12-28, area: reasons to return). **What next, in pictures** (M96): after the festival a paper card asks,
+with the crowd still in sight: a postcard, Book Two, walk on. The next morning's sign holds Book Two out.
