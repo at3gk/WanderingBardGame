@@ -29,7 +29,7 @@
  *
  * `campfireLayout` owns the camp's ground and states its own clearances; this
  * takes them as given rather than restating them. The grounds' centre is
- * `extent + GROUNDS_GAP_M` further out along the same "straight away from the
+ * `festivalCentre`'s reach further out along the same "straight away from the
  * road" bearing the camp is built on, so everything here is outside the
  * camp's extent by construction and further from the road centreline than the
  * fire is — which is the only two rules it has to obey. Being on that bearing
@@ -67,7 +67,7 @@ import {
 } from '../painterly';
 import { DEFAULT_PALETTE, mixColor, type BiomePalette } from '../world/palette';
 import { mulberry32, randInt, randRange, subSeed, type Rand } from '../../core/rng';
-import { campfireLayout } from './campfireLayout';
+import { campfireLayout, festivalCentre } from './campfireLayout';
 
 export interface FestivalGroundsOptions {
   /** Road heading at the stop. Same convention as the camp's. */
@@ -80,18 +80,6 @@ export interface FestivalGroundsOptions {
 }
 
 // --- placement ---------------------------------------------------------
-
-/**
- * How far past the camp's own extent the grounds begin.
- *
- * `RoadStage.makeCamp` clears scrub to `extent + 1.2`, so anything inside that
- * is standing in ground the camp has already claimed. 3.4 puts the nearest
- * pole a good two metres beyond the clearing's rim — near enough that the
- * lantern lines fill the background of the resting frame, far enough that
- * nothing here is ever mistaken for part of the camp or lands between the
- * camera and the flame.
- */
-const GROUNDS_GAP_M = 3.4;
 
 /**
  * Local frame: +Z runs further away from the road, +X across it.
@@ -236,10 +224,7 @@ export class FestivalGrounds {
     // layout is a pure function of the same seed so asking it costs nothing
     // and cannot disagree with the camp that gets built.
     const layout = campfireLayout(seed, heading);
-    const away = heading + (layout.side * Math.PI) / 2;
-    const reach = layout.extent + GROUNDS_GAP_M;
-    const cx = layout.fire.x + Math.sin(away) * reach;
-    const cz = layout.fire.z + Math.cos(away) * reach;
+    const { x: cx, z: cz, away } = festivalCentre(layout);
     const cy = groundHeightAt(cx, cz);
 
     this.group.position.set(cx, cy, cz);

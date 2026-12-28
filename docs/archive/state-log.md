@@ -6003,3 +6003,5 @@ people and lanterns. Wandered tunes count.
 were repeats, word for word.
 
 **Run 531** (2026-12-28, area: reasons to return). **Somebody in the crowd is named** (M100).
+
+**Run 534** (2026-12-28, area: load time). **The hat while it loads**, at 0.2 s; 19 kB less; first tap 4.08 to 3.88 s.

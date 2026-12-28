@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **534**. Next review: run **542**.
+Run counter: **535**. Next review: run **542**.
 
 ## Where things stand
 
-- Live on the web. 2213 tests; 1.04 MB of JS.
+- Live on the web. 2215 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M103.
+M104, or M105.
 
 ## Needs human playtest
 
@@ -31,7 +31,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`, or it wears the
-  material's own surface (run 423).
+  material's own surface.
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
@@ -107,19 +107,19 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   tonight's page. A new gift needs both. Run `meeting-gift.mjs`.
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
-- Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
+- Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`.
   `animal-leaves.mjs`.
 - Figures have `fill` (a uniform): light on the shaded side. Run `HOURS=0.6,0.95 who-is-met.mjs`.
-- At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
+- At a meeting a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs`, and with `PAY=1`.
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
 - A view is `core/viewTune.ts`: the last line plays itself, a tap plays
   the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
-  at is `world/viewPlace.ts` (run 500): each note pushes a mill's sails. Run `view-stop.mjs`.
+  at is `world/viewPlace.ts`: each note pushes a mill's sails. Run `view-stop.mjs`.
 - Each note played on the walk opens flowers up ahead (`actors/Blooms.ts`, `bloomPlace`), beyond the people at a stop. Run `road-flowers.mjs`.
 - On the walk `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
@@ -128,11 +128,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
 - A busk stands two people each side of him (`roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
-- Met again (run 530): `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
+- Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
 - A new draw: its own `subSeed`.
-- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Its words: `core/buskWords.ts` (run 531). Run `busk-end.mjs`, and `PLAYED=1,3,5`.
+- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Its words: `core/buskWords.ts`. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
@@ -140,7 +140,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
-**Coming back** (run 438)
+**Coming back**
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
   A tap puts it away *and* plays the note. None at the fire.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
@@ -150,7 +150,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
 
-**The bottom row** (runs 433, 435)
+**The bottom row**
 - Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - Three marks, 48 px: case (once it holds two things), sound, songbook (`hudChrome`). Add none.
@@ -162,37 +162,38 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The purse keeps from day to day and opens the cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
   It opens once the case does. Run `cloaks.mjs`.
 
-**The fire** (runs 431, 434)
+**The fire**
 - One offer at a time, beside "Walk on" (`fireOffer`): the line
   first, then by heart (`core/byHeart.ts`): the pinned tune, or one heard on three roads
   whose letters have gone. The ink leaves as it is played. Run `by-heart.mjs`.
-- The festival (run 523): `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
+- The festival: `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
   Counted from `festivalAt`. Then `ui/choiceCard.ts`. Run `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
-  feeds the scaffold through `askedByName` only, once a place a line (run 437).
+  feeds the scaffold through `askedByName` only, once a place a line.
   Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, `Hud.layoutPage` drops things in order. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
+- The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
+  to it (`glanceToward`), no tree in between (`hidesFire`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
 - A moon or green light stands over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
-- A night road has a plain moon (`hangRoadMoon`, run 511). Its hour wraps at midnight: whatever is keyed to
-  the evening must hold past 0. Run `moonlit-road.mjs`.
+- A night road has a plain moon (`hangRoadMoon`, run 511). Its hour wraps at midnight: evening things must hold past 0. Run `moonlit-road.mjs`.
 
 **The road**
-- The lane is two worn tracks with grass between (run 522): `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
+- The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
   at evening. Then run `staff-contrast.mjs`, `first-puddles.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`, run 525).
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
-- Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
+- Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) keep clear of stops and views. Run `village.mjs`.
 
 **Saves**
 - Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
-- A file goes out through `core/phoneFiles.ts` (run 449), never a download link. A new
-  save key belongs in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
+- A file goes out through `core/phoneFiles.ts`, never a download link. A new
+  save key goes in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
   Run `keepsake.mjs`.
 
 **The app**
@@ -217,4 +218,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 534** (2026-12-28, area: load time). **The hat while it loads**, at 0.2 s; 19 kB less; first tap 4.08 to 3.88 s.
+**Run 535** (2026-12-28, area: art). **The fire is seen from 75 m** (M103).

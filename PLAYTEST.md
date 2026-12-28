@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **The fire ahead** (run 535, 1 minute, the end of any road). The campfire is seen from far off now, and the view turns toward
+  it. Say nothing. Does a child say "there's the fire"? Does the turning make anybody miss notes or feel ill?
 - [ ] **The crowd keeps coming** (run 533, 1 minute, at the busk). Three or four people come over during the tune, the last past the
   middle. Say nothing. Does a child notice them come, and think it is because of the playing?
 - [ ] **Flowers for notes** (run 532, 1 minute). Flowers open up the lane for each note played. Say nothing. Does a child notice

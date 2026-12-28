@@ -48,7 +48,7 @@ import {
 
 import { fbm1D, mulberry32, randRange, subSeed, weightedPick, type Rand } from '../../core/rng';
 import { createFoliageMaterial, createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
-import { campfireLayout, roadOffset } from '../scenes/campfireLayout';
+import { CAMP_BARE_M, campfireLayout, festivalCentre, hidesFire, roadOffset } from '../scenes/campfireLayout';
 import {
   buskPitchGeometry,
   cachedGeometry,
@@ -1774,6 +1774,8 @@ const DRESSING_SIDE = -1;
 
 /** What a stop's dressing is made of. Not the stop kind: two kinds share one. */
 const SMOKE_OPACITY = 0.52;
+const SMOKE_FULL_M = 45;
+const SMOKE_GONE_M = 20;
 
 type DressingShape = 'pitch' | 'wayside' | 'smoke';
 
@@ -2092,7 +2094,12 @@ export interface WorldStreamerOptions {
   behind?: number;
   foliageDensity?: number;
   castShadows?: boolean;
+  /** Tonight's camp is the festival's: its grounds need bare ground too. */
+  festival?: boolean;
 }
+
+/** Ground the festival's stalls and stage stand on. */
+const FESTIVAL_BARE_M = 13;
 
 export class WorldStreamer {
   readonly group = new Group();
@@ -2180,6 +2187,9 @@ export class WorldStreamer {
    * lump with one triangle of fire showing over the top. Nobody pitches a
    * camp in a thicket, and the rule that the warmest light in a frame comes
    * from the fire cannot survive an occluder.
+   *
+   * Known from the road's first metre (run 535): the camp is seen from far
+   * off now, and asking for its ground on arrival rebuilt every chunk there.
    */
   private readonly clearings: Array<{ x: number; z: number; radius: number }> = [];
 
@@ -2194,6 +2204,9 @@ export class WorldStreamer {
    * them, so the whole set costs less than one landmark's ridge hunt.
    */
   private readonly dressings: StopDressingSite[];
+
+  /** Tonight's fire: where along the road, and how far to which side. */
+  private camp: { s: number; u: number } | null = null;
 
   private readonly cottages: CottageSite[];
   private readonly viewPlaces: ViewPlace[];
@@ -2224,6 +2237,7 @@ export class WorldStreamer {
     this.riverCourseSeed = subSeed(road.seed, 'river/course');
     this.riverWidthSeed = subSeed(road.seed, 'river/width');
     this.dressings = stopDressingSites(road);
+    this.keepCampClear(options.festival ?? false);
     this.cottages = cottageSites(road);
     this.viewPlaces = viewPlaces(road, (x, z) => {
       const river = this.riverAt(z);
@@ -2669,34 +2683,24 @@ export class WorldStreamer {
     return material;
   }
 
-  /**
-   * Ask for a patch of ground to be left bare of scatter, and rebuild.
-   *
-   * Rebuilding everything currently loaded is the whole cost, and it is the
-   * right call: a clearing is asked for once a day, when the camp is made,
-   * and the chunk it falls in has certainly already been built by then.
-   * Filtering the existing instance buffers in place would mean tracking
-   * which instance is where, which is bookkeeping for a case that happens
-   * once. `lastCentre` is cleared so the very next `update` refills.
-   */
-  addClearing(x: number, z: number, radius: number): void {
-    this.clearings.push({ x, z, radius });
-    for (const [index, chunk] of this.chunks) {
-      this.disposeChunk(chunk);
-      this.chunks.delete(index);
+  /** Leave the ground tonight's camp stands on bare, and the way to it open to the eye. */
+  private keepCampClear(festival: boolean): void {
+    const stop = this.road.stops.find(({ kind }) => kind === 'campfire');
+    if (!stop) return;
+    const at = sampleRoad(this.road, stop.s);
+    const layout = campfireLayout(stop.seed, at.heading);
+    const { fire, extent } = layout;
+    this.camp = { s: stop.s, u: roadOffset(fire.x, fire.z, at.heading) };
+    // Centred on the fire, not the anchor: it burns six metres or so off the road.
+    this.clearings.push({ x: at.x + fire.x, z: roadZ(at) + fire.z, radius: extent + CAMP_BARE_M });
+    if (festival) {
+      const centre = festivalCentre(layout);
+      this.clearings.push({ x: at.x + centre.x, z: roadZ(at) + centre.z, radius: FESTIVAL_BARE_M });
     }
-    this.lastCentre = Number.NaN;
   }
 
-  /** Give the ground back, when the camp is struck. */
-  clearClearings(): void {
-    if (this.clearings.length === 0) return;
-    this.clearings.length = 0;
-    for (const [index, chunk] of this.chunks) {
-      this.disposeChunk(chunk);
-      this.chunks.delete(index);
-    }
-    this.lastCentre = Number.NaN;
+  private beforeCamp(s: number, u: number): boolean {
+    return this.camp !== null && hidesFire(this.camp.u, s - this.camp.s, u);
   }
 
   /**
@@ -3916,6 +3920,7 @@ export class WorldStreamer {
       if (
         drowned ||
         inView(this.road, s, u) ||
+        this.beforeCamp(s, u) ||
         this.inClearing(x, z) ||
         insideLandmark(landmarks, x, z) ||
         this.insideDressing(x, z)
@@ -3947,15 +3952,15 @@ export class WorldStreamer {
      * silently. Scale runs above the ordinary spread's top: a sentinel is
      * composition, and a small one is just a misplaced tree. The static
      * exclusions (river, landmarks, stop dressings) redraw the site rather
-     * than deleting it; the camp clearing is dynamic and is the one check
-     * that still simply drops the tree, so a dusk rebuild never moves one.
+     * than deleting it; the camp clearing is the one check that still simply
+     * drops the tree.
      */
     const sentinelSites = waysideSentinelSites(this.road, index, (s, u, x, z) => {
       const river = this.riverAt(s);
       const riverD = Math.abs(u - river.u);
       const y = riverShape(river, riverD, terrainHeight(this.road, x, z));
       const drowned = river.strength > 0 && riverD < river.reach && y < river.surfaceY + 0.4;
-      return drowned || inView(this.road, s, u) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
+      return drowned || inView(this.road, s, u) || this.beforeCamp(s, u) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
     });
     for (const site of sentinelSites) {
       if (this.inClearing(site.x, site.z)) continue;
@@ -4496,9 +4501,10 @@ export class WorldStreamer {
     this.sailSpin = Math.min(2.2, this.sailSpin + 0.55);
   }
 
-  /** The camp's smoke is drawn to be seen from the road. Close by, or from the festival's stage, it is blots on the sky. */
-  showSmoke(shown: boolean): void {
-    this.smokeMaterial.uniforms.uOpacity.value = shown ? SMOKE_OPACITY : 0;
+  /** The camp's smoke is drawn to be seen from far down the road. Close by it is blots on the sky, so the fire takes over. */
+  showSmoke(metres: number): void {
+    const far = Math.min(1, Math.max(0, (metres - SMOKE_GONE_M) / (SMOKE_FULL_M - SMOKE_GONE_M)));
+    this.smokeMaterial.uniforms.uOpacity.value = SMOKE_OPACITY * far;
   }
 
   /** The sails always turn a little, and fall back to that after a push. */
@@ -4561,11 +4567,8 @@ export class WorldStreamer {
   /**
    * Ground a stop's dressing or a cottage has claimed.
    *
-   * Its own list rather than `clearings`, and that is load-bearing: the camp
-   * strikes its clearing at the end of the day with `clearClearings`, and a
-   * marker that gave its ground back would find a shrub planted in front of
-   * it. This ground is a property of the seed and is claimed for the whole
-   * day, exactly as a landmark's is.
+   * This ground is a property of the seed and is claimed for the whole day,
+   * exactly as a landmark's is.
    *
    * Scanned in full rather than indexed by chunk, because it is only ever
    * asked about the few kinds big enough to hide something — shrubs, logs,
