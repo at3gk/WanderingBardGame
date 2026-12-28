@@ -1083,6 +1083,56 @@ describe('the festival ledger', () => {
   });
 });
 
+describe('the festival comes round again (M98)', () => {
+  const at = (j: JourneyState, campfires: number): JourneyState => ({ ...j, campfires });
+
+  it('thirteen fires after the one it was really played at, for ever', () => {
+    let j: JourneyState = createJourney(DAY, LENGTH);
+    for (const played of [15, 28, 41]) {
+      j = noteFestival(at(j, played), ['mary', 'mary', 'buns']);
+      expect(j.festivalHeard).toEqual(['mary', 'buns']);
+      expect([0, 1, 12, 13, 14].map((n) => legsToFestival(at(j, played + n)))).toEqual([13, 12, 1, 0, 0]);
+    }
+  });
+
+  it('is kept by the save, a new day and a new leg', () => {
+    installStorage(memoryStorage());
+    const j = noteFestival({ ...createJourney(DAY, LENGTH), phase: 'resting', campfires: 15 }, ['mary']);
+    saveJourney(j, true);
+    for (const later of [loadJourney(DAY)!, loadJourney(NEXT_DAY)!, startNextLeg(j)]) {
+      expect(later).toMatchObject({ festivalAt: 15, festivalHeard: ['mary'], campfires: 15 });
+    }
+  });
+
+  it('never finds a save from before it already there', () => {
+    for (let campfires = 13; campfires < 80; campfires++) {
+      const store = memoryStorage();
+      installStorage(store);
+      saveJourney({ ...createJourney(DAY, LENGTH), campfires, festivals: 1 }, true);
+      const raw = JSON.parse(store.getItem(JOURNEY_STORAGE_KEY) ?? '{}') as Record<string, unknown>;
+      delete raw.festAt;
+      delete raw.heard;
+      store.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(raw));
+      const left = legsToFestival(loadJourney(NEXT_DAY)!);
+      expect(left).toBeGreaterThanOrEqual(1);
+      expect(left).toBeLessThanOrEqual(FESTIVAL_LEGS);
+    }
+  });
+});
+
+describe('known (run 528: a wanderer carries tunes too)', () => {
+  it('keeps every song played, the latest last, past the day and the app', () => {
+    installStorage(memoryStorage());
+    let j = createJourney(DAY, LENGTH);
+    for (const id of ['a', 'b', 'a', '']) j = noteTune(j, id);
+    expect(j.known).toEqual(['b', 'a']);
+    j = noteTune(startNewDay(j, NEXT_DAY), 'c');
+    expect(j.tunes).toEqual(['c']);
+    saveJourney(j, true);
+    expect(loadJourney(NEXT_DAY)?.known).toEqual(['b', 'a', 'c']);
+  });
+});
+
 describe('noteTune (run 431: the fire names what was played)', () => {
   it('keeps each song once, in order, and lets a new road start empty', () => {
     let j: JourneyState = enterPhase(createJourney(DAY, LENGTH), 'walking');

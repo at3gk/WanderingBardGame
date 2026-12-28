@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M98 | reasons to return | **Something ahead after the first festival.** From the fourteenth fire on, the row of fires is gone and every page says the same line ("still humming your songs"), so whoever finished the first month has nothing to walk toward. Let the festival come round again after thirteen more: `isFestivalEve`, `festivalReached` and `legsToFestival` in `core/journey.ts` count one festival only. The fires fill again, the crowd is whoever was met since, the set may have Book Two in it. An old save past thirteen must never find itself late. |
 | M97 | reasons to return | **Somebody new, all the way to the festival.** Since run 525 a leg nearly always has two meetings, so 26 before the festival from a table of 27. The first week stays fresh (a test says so); look at legs 8 to 13 with `week.mjs` (`FIRES=7`). If the same few come round, let a second meeting with somebody go differently (they remember him) before adding anybody. |
+| M99 | learning that sticks | **By heart, for somebody who never opens the songbook.** The fire offers *Play by heart*, and the ink fades, only for a pinned tune. Most players wander and will meet neither. Let the fire offer it for the tune they have played on most roads (`journey.known` keeps only which, so it needs a count), and check it never comes before the line is easy. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 532) is a first-time-player review that reorders this

@@ -8,6 +8,9 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 527** (2026-12-28, area: art, store). **No yellow clouds** (M93): evening and dawn are peach. The cause was
+`SKY_CHROMA`, not the palette. Store pictures redrawn.
+
 **Run 521** (2026-12-27, area: art and sound). **The nightingale is a bird** (M90): round, and it opens its bill to sing. Owl round too.
 
 **Run 517** (2026-12-27, area: reasons to return). **What was left in the case** (M87).

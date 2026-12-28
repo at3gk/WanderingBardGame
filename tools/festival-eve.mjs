@@ -6,6 +6,7 @@
 // if the crowd does not grow while notes are played, or if the set never ends.
 // Usage: npm run build && npx vite preview & OUT=<dir> node tools/festival-eve.mjs
 // VIEWPORT=360x740, HITS=1 (share of notes answered), DATE=2027-01-08 (each day is another road).
+// AGAIN=1 is the second festival (M98): fires 14 to 26, other songs, other lanterns.
 // LOOK=1 stops once he is on the stage, with everybody come, and tries the ways out: a
 // reload in the middle of the set, and "Walk on" after it.
 import fs from 'node:fs';
@@ -21,6 +22,12 @@ const save = {
   'wb.journey.v1': { v: 1, day: new Date(t).toISOString().slice(0, 10), t, phase: 'resting', s: 600, f: 0.9, coins: 50, delight: 5, instrument: 'lute', unlocked: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy', 'bells'], visited: [], tunes: ['mary'], metres: 7560, earned: 1080, encounters: 18, campfires: 12, journal: [], met: ['old-teacher', 'upstairs-window', 'night-post', 'late-baker'] },
   'wb.learn.v1': { v: 1, t, p: {}, w: { mary: 6, buns: 5, row: 4 } },
 };
+const AGAIN = Boolean(process.env.AGAIN);
+if (AGAIN) {
+  Object.assign(save['wb.journey.v1'], { campfires: 25, fests: 1, festAt: 13, heard: ['mary', 'buns', 'row'], known: ['mary', 'buns', 'row', 'twinkle', 'frere', 'ode'], metres: 15100, encounters: 44, met: ['three-pilgrims', 'late-baker'] });
+  save['wb.learn.v1'].w['yankee-doodle'] = 1;
+}
+const BEFORE = AGAIN ? 1 : 0;
 const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
 await ctx.addInitScript((records) => {
@@ -62,6 +69,9 @@ await page.waitForTimeout(2500);
 await shot('page');
 let now = await state();
 console.log('at the page', JSON.stringify(now));
+const asked = await page.evaluate(() => window.bard.stage.festivalSongs().map((song) => song.id));
+console.log('they ask for', asked.join(', '));
+if (AGAIN && (asked.some((id) => ['mary', 'buns', 'row'].includes(id)) || !asked.includes('yankee-doodle'))) failed.push('the second festival asks for the first one’s songs, or for none of Book Two');
 if (now.offer !== 'festival') failed.push(`no festival button (${now.offer})`);
 const draws = () => page.evaluate(() => new Promise((done) => {
   const { info } = window.bard.app.renderer;
@@ -93,7 +103,7 @@ if (process.env.LOOK && now.offer === 'festival') {
   await page.waitForFunction(() => window.bard?.stage?.hud.isPageOpen, null, { timeout: 60000, polling: 100 });
   await page.waitForTimeout(1500);
   now = await state();
-  if (now.offer !== 'festival' || now.done > 0) failed.push(`closed in the middle of the set, the festival did not wait: ${JSON.stringify(now)}`);
+  if (now.offer !== 'festival' || now.done > BEFORE) failed.push(`closed in the middle of the set, the festival did not wait: ${JSON.stringify(now)}`);
   await shot('reopened');
   await press();
   await page.waitForFunction(() => window.bard.stage.tuneMode === 'rehearsal', null, { timeout: 5000 }).catch(() => failed.push('the set would not start again'));
@@ -135,12 +145,12 @@ if (!process.env.LOOK && now.offer === 'festival') {
   for (let k = 0; k < 40; k++) {
     await page.waitForTimeout(5000);
     now = await state();
-    if (now.done > 0) break;
+    if (now.done > BEFORE) break;
     if (k === 0 || crowds.at(-1) !== now.crowd) await shot(`set-${now.songs + 1}-crowd-${now.crowd}`);
     crowds.push(now.crowd);
   }
   console.log('crowd every 5 s', crowds.join(' '), JSON.stringify(now));
-  if (now.done < 1) failed.push('the set never ended');
+  if (now.done <= BEFORE) failed.push('the set never ended');
   if (!(Math.max(...crowds) > crowds[0])) failed.push('nobody came while the notes were played');
   for (const at of [1500, 6000]) { await page.waitForTimeout(at); await shot(`after-${at}`); }
 }

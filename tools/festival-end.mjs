@@ -5,6 +5,8 @@
 // Fails if a door does not do what it says, if a drumming thumb presses one, if the
 // bard is covered, or if the next morning does not hold out Book Two.
 // Usage: npm run build && npx vite preview & OUT=<dir> node tools/festival-end.mjs
+// AGAIN=1 is the second festival, by somebody who carries a tune from Book Two: two
+// doors, no word of the book, and fire 27 starts the row of fires again.
 // VIEWPORT=360x740. TEXT=1.5 works, as everywhere.
 import fs from 'node:fs';
 import { launch, BASE_URL } from './browser.mjs';
@@ -18,6 +20,11 @@ const save = {
   'wb.journey.v1': { v: 1, day: '2027-01-08', t, phase: 'resting', s: 600, f: 0.9, coins: 50, delight: 5, instrument: 'lute', unlocked: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy', 'bells'], visited: [], tunes: ['mary'], metres: 8200, earned: 1080, encounters: 26, campfires: 13, journal: [], met: ['old-teacher', 'upstairs-window', 'night-post', 'late-baker'] },
   'wb.learn.v1': { v: 1, t, p: {}, w: { mary: 6, buns: 5, row: 4 } },
 };
+const AGAIN = Boolean(process.env.AGAIN);
+if (AGAIN) {
+  Object.assign(save['wb.journey.v1'], { campfires: 26, fests: 1, festAt: 13, heard: ['mary', 'buns', 'row'], known: ['mary', 'twinkle'], metres: 15800 });
+  save['wb.learn.v1'].w['yankee-doodle'] = 1;
+}
 const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, acceptDownloads: true });
 await ctx.addInitScript((records) => {
@@ -105,6 +112,7 @@ expect(file, 'no postcard was made');
 expect(await cardUp(), 'the postcard put the card away');
 await page.waitForTimeout(800);
 
+if (!AGAIN) {
 await press('A new songbook');
 await shot('book-two-second-note');
 await page.waitForTimeout(1500);
@@ -121,10 +129,11 @@ expect(told === 1, `Book Two is in the journal ${told} times`);
 await page.evaluate(() => window.bard.stage.back());
 await page.waitForTimeout(1200);
 expect((await cardUp()) && (await doors()).length === 3, 'the three doors were not there after the book');
+} else expect((await doors()).length === 2, 'a carried book is still offered as new');
 await press('Walk on');
 await page.waitForTimeout(1500);
 const now = await page.evaluate(() => ({ phase: window.bard.stage.journey.phase, card: window.bard.stage.hud.isChoiceUp, festivals: window.bard.stage.journey.festivals }));
-expect(now.phase === 'walking' && !now.card && now.festivals === 1, `"Walk on" did not: ${JSON.stringify(now)}`);
+expect(now.phase === 'walking' && !now.card && now.festivals === (AGAIN ? 2 : 1), `"Walk on" did not: ${JSON.stringify(now)}`);
 await shot('walked-on');
 
 // The next morning. Closed first, or the old page would save itself as just left.
@@ -134,7 +143,26 @@ await open();
 await page.waitForTimeout(2500);
 await shot('next-morning');
 const sign = page.locator('[data-offer="book"]');
-if ((await sign.count()) !== 1) failed.push('the next morning says nothing of Book Two');
+if (AGAIN) {
+  expect((await sign.count()) === 0, 'the sign offers a book that is carried');
+  await page.evaluate(() => {
+    const st = window.bard.stage;
+    st.journey = { ...st.journey, visited: st.road.stops.map((x) => x.id).slice(0, -1) };
+    st.hud.putSignAway();
+    st.pose({ s: st.road.lengthM - 3 });
+    st.startAudio();
+  });
+  const until = Date.now() + 40_000;
+  while (Date.now() < until && !(await page.evaluate(() => window.bard.stage.hud.isPageOpen))) {
+    await page.touchscreen.tap(width / 2, height * 0.5);
+    await page.waitForTimeout(400);
+  }
+  await page.waitForTimeout(2500);
+  await shot('fire-27');
+  const words = await page.evaluate(() => { const st = window.bard.stage; const { fires, festival } = st.composeTonightsPage(); return { fires, festival, at: st.journey.campfires }; });
+  console.log('the next fire', JSON.stringify(words));
+  expect(words.at === 27 && words.fires?.lit === 1 && /comes round again/.test(words.festival), 'the way to the next festival did not start');
+} else if ((await sign.count()) !== 1) failed.push('the next morning says nothing of Book Two');
 else {
   const box = await sign.boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);

@@ -255,7 +255,7 @@ import { postcardMark } from '../ui/pageMarks';
 import { festivalPostcard, postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
 import { cloakById } from '../core/cloaks';
-import { CLOAK_FIRE, newlyFound, roadSign } from '../core/roadSign';
+import { CLOAK_FIRE, newlyFound, openedBookTwo, roadSign } from '../core/roadSign';
 import { giftShown } from '../core/gifts';
 import { Attention } from '../core/attention';
 import { askedByName, encounter, passedBy, readingOf, supportFor } from '../core/scaffold';
@@ -556,6 +556,8 @@ export class RoadStage implements Stage {
   /** The festival's remaining set (task 163), when tonight is the festival eve. */
   private festivalQueue: Song[] | null = null;
   private festivalPlayed = 0;
+  /** Its songs so far, by id. */
+  private festivalHeard: string[] = [];
   /** Where he is on the night of the festival: at its edge, or on the stage. */
   private festivalPlace: 'edge' | 'stage' | null = null;
   private readonly stageAt = new Vector3();
@@ -1768,6 +1770,7 @@ export class RoadStage implements Stage {
       if (!this.festivalQueue) {
         this.festivalQueue = this.festivalSongs();
         this.festivalPlayed = 0;
+        this.festivalHeard = [];
         this.festivalHits = 0;
       }
       song = this.festivalQueue[0];
@@ -1854,7 +1857,14 @@ export class RoadStage implements Stage {
     // rotation's tune, and two unknowns must not make the festival
     // hear the same fallback twice.
     const resolved = new Map<string, Song>();
-    for (const id of festivalSetList(allSongWalks(), this.journey.songChoice, fallback)) {
+    for (const id of festivalSetList(
+      allSongWalks(),
+      this.journey.songChoice,
+      fallback,
+      this.journey.festivalHeard,
+      BOOK_TWO_SONGS.map((song) => song.id),
+      this.journey.known,
+    )) {
       const song = songForPass(id, biome, 0);
       if (!resolved.has(song.id)) resolved.set(song.id, song);
     }
@@ -1924,6 +1934,7 @@ export class RoadStage implements Stage {
     if (this.festivalQueue) {
       this.journey = recordEntry(this.journey, { kind: 'festival', line });
       this.festivalPlayed += 1;
+      this.festivalHeard.push(song.id);
       this.festivalHits += performance.hits;
       this.festivalQueue.shift();
       for (const slot of this.listenerSlots) slot.person.setClapping(false);
@@ -1940,7 +1951,7 @@ export class RoadStage implements Stage {
       }
       const closing = festivalClosingLine(this.festivalPlayed);
       this.festivalQueue = null;
-      this.journey = noteFestival(noteRehearsal(recordEntry(this.journey, { kind: 'festival', line: closing })));
+      this.journey = noteFestival(noteRehearsal(recordEntry(this.journey, { kind: 'festival', line: closing })), this.festivalHeard);
       saveJourney(this.journey, true);
       this.notes.setActive(false);
       this.notes.setHeadsAlpha(1);
@@ -3312,7 +3323,7 @@ export class RoadStage implements Stage {
     const { fire, extent } = this.campfire.layout;
     this.world.addClearing(anchor.x + fire.x, anchor.z + fire.z, extent + 1.2);
 
-    // The thirteenth night, and the camp is pitched at the festival's rim
+    // The thirteenth night, or the thirteenth since the last festival, and the camp is pitched at the festival's rim
     // (task 163's last piece). The grounds place themselves beyond the camp's
     // own extent on the far side from the road, so nothing here needs to know
     // where they land — only that they need their own patch cleared of scrub,
@@ -3324,6 +3335,7 @@ export class RoadStage implements Stage {
         heading: at.heading,
         palette,
         groundHeightAt: (x, z) => terrainHeight(this.road, anchor.x + x, anchor.z + z) - anchor.y,
+        festivals: this.journey.festivals,
       });
       this.festivalGrounds.group.position.add(anchor);
       this.scene.add(this.festivalGrounds.group);
@@ -3422,7 +3434,7 @@ export class RoadStage implements Stage {
     // stories do too, so that the lanterns are not behind them (run 523).
     if (isFestivalEve(this.journey)) {
       const songs = this.festivalSongs();
-      const arrival = festivalArrival(songs.map((song) => song.title));
+      const arrival = festivalArrival(songs.map((song) => song.title), this.journey.festivals > 0);
       page.title = arrival.title;
       page.festival = arrival.festival;
       page.played = arrival.asked;
@@ -3812,7 +3824,7 @@ export class RoadStage implements Stage {
     const carried = this.journey.songChoice
       ? songForPass(this.journey.songChoice, biomeAt(this.road, this.journey.s), 0).title
       : null;
-    const card = onStage ? festivalPostcard() : postcardLines(roadName(this.road.seed), carried, this.journey.campfires);
+    const card = onStage ? festivalPostcard(this.journey.festivals) : postcardLines(roadName(this.road.seed), carried, this.journey.campfires);
     this.paintPostcard(frame, card);
   }
 
@@ -3887,7 +3899,10 @@ export class RoadStage implements Stage {
   private showFestivalChoice(): void {
     this.hud.showChoice(FESTIVAL_CHOICE.title, [
       { label: FESTIVAL_CHOICE.postcard, picture: postcardMark, pick: () => this.postcardOfTheCrowd() },
-      { label: FESTIVAL_CHOICE.bookTwo, picture: (size) => doorMark('bookTwo', size), pick: () => this.showBookTwo() },
+      // Nothing new to somebody who carries a tune from it already.
+      ...(openedBookTwo(this.journey, allSongWalks())
+        ? []
+        : [{ label: FESTIVAL_CHOICE.bookTwo, picture: (size: string) => doorMark('bookTwo', size), pick: () => this.showBookTwo() }]),
       { label: FESTIVAL_CHOICE.walkOn, picture: (size) => doorMark('walkOn', size), pick: () => this.walkOn() },
     ]);
   }

@@ -13,7 +13,7 @@
 
 import { CLOAKS } from './cloaks';
 import { INSTRUMENTS, type InstrumentId } from './instruments';
-import { FESTIVAL_LEGS, legsToFestival, type JourneyState } from './journey';
+import { FESTIVAL_LEGS, firesToward, legsToFestival, type JourneyState } from './journey';
 import { biomeAt, type DailyRoad } from './road';
 import { roadName } from './roadName';
 import { rotationPass, songForPass } from './songChoice';
@@ -30,7 +30,7 @@ export interface RoadSign {
   cloak?: true;
   /** The second songbook, on the road after the festival. As with `offer`. */
   book?: true;
-  /** The way to the festival, once a fire has been reached and until it is played. */
+  /** The way to the festival, once a fire has been reached since the last one. */
   fires?: { lit: number; total: number };
 }
 
@@ -72,7 +72,7 @@ export function countryOf(road: DailyRoad): Country[] {
 }
 
 /**
- * The first tune this road will play that has never been carried right through,
+ * The first tune this road will play that has never been carried,
  * or null. Asked of the same rotation the walk uses, so it is kept.
  */
 export function newTuneOn(
@@ -102,6 +102,11 @@ export function newlyFound(journey: JourneyState): { id: InstrumentId; name: str
   return found && found.id !== instrumentId && unlockedInstruments.includes(found.id) ? found : null;
 }
 
+/** Whether a tune from the second songbook has been carried, or chosen. */
+export function openedBookTwo({ songChoice, known }: JourneyState, walks: Readonly<Record<string, number>>): boolean {
+  return BOOK_TWO_SONGS.some(({ id }) => walks[id] > 0 || songChoice === id || known.includes(id));
+}
+
 export function roadSign(
   journey: JourneyState,
   road: DailyRoad,
@@ -110,17 +115,18 @@ export function roadSign(
   setting: boolean,
 ): RoadSign {
   const sign: RoadSign = { name: roadName(road.seed), line: KEPT_LINE };
-  if (journey.festivals === 0 && journey.campfires > 0) {
-    sign.fires = { lit: Math.min(FESTIVAL_LEGS, journey.campfires), total: FESTIVAL_LEGS };
+  const lit = Math.min(FESTIVAL_LEGS, firesToward(journey));
+  if (lit > 0) {
+    sign.fires = { lit, total: FESTIVAL_LEGS };
   }
   if (!setting) return sign;
   if (journey.totalMetres <= 0) {
     sign.line = FRESH_LINE;
-  } else if (journey.festivals === 0 && legsToFestival(journey) === 1) {
+  } else if (legsToFestival(journey) <= 1) {
     sign.line = FESTIVAL_TONIGHT_LINE;
   } else {
     const found = newlyFound(journey);
-    const tune = newTuneOn(road, journey.campfires, journey.songChoice, walks);
+    const tune = newTuneOn(road, journey.campfires, journey.songChoice, { ...Object.fromEntries(journey.known.map((id) => [id, 1])), ...walks });
     const country = andList(countryOf(road));
     if (found) {
       sign.line = `Try the ${found.name}`;
@@ -128,7 +134,7 @@ export function roadSign(
     } else if (journey.campfires === CLOAK_FIRE && journey.cloaks.length === 0 && journey.coins >= CLOAKS[1]!.price) {
       sign.line = CLOAK_LINE;
       sign.cloak = true;
-    } else if (journey.festivals > 0 && journey.campfires === FESTIVAL_LEGS && !BOOK_TWO_SONGS.some(({ id }) => walks[id] || journey.songChoice === id)) {
+    } else if (journey.festivals > 0 && lit === 0 && !openedBookTwo(journey, walks)) {
       sign.line = BOOK_LINE;
       sign.book = true;
     } else if (tune) {

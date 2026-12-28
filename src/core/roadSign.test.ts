@@ -73,7 +73,10 @@ describe('the road sign (M15)', () => {
     expect(roadSign(bard({ totalMetres: 300 }), road, {}, true).fires).toBeUndefined();
     expect(roadSign(bard({ totalMetres: 300, campfires: 4 }), road, {}, true).fires).toEqual({ lit: 4, total: 13 });
     expect(roadSign(bard({ totalMetres: 300, campfires: 40 }), road, {}, true).fires?.lit).toBe(13);
-    expect(roadSign(bard({ totalMetres: 300, campfires: 14, festivals: 1 }), road, {}, true).fires).toBeUndefined();
+    expect(roadSign(bard({ totalMetres: 300, campfires: 13, festivals: 1 }), road, {}, true).fires).toBeUndefined();
+    expect(roadSign(bard({ totalMetres: 300, campfires: 14, festivals: 1 }), road, {}, true).fires).toEqual({ lit: 1, total: 13 });
+    const second = bard({ totalMetres: 300, campfires: 25, festivals: 1, festivalAt: 13 });
+    expect(roadSign(second, road, {}, true)).toMatchObject({ line: FESTIVAL_TONIGHT_LINE, fires: { lit: 12, total: 13 } });
   });
 
   it('holds out what the last fire gave, on the road from that fire only', () => {
@@ -119,6 +122,15 @@ describe('the road sign (M15)', () => {
     expect(roadSign(after, road, { 'yankee-doodle': 1 }, true).book).toBeUndefined();
     expect(roadSign({ ...after, songChoice: 'yankee-doodle' }, road, {}, true).book).toBeUndefined();
     expect(roadSign({ ...after, campfires: FESTIVAL_LEGS + 1 }, road, {}, true).book).toBeUndefined();
+  });
+
+  it('calls no tune new that was played while wandering', () => {
+    const road = roadOf(0);
+    const walker = bard({ totalMetres: 900, campfires: 5 });
+    const { tune } = roadSign(walker, road, {}, true);
+    expect(tune).toBeDefined();
+    expect(roadSign({ ...walker, known: [tune!] }, road, {}, true).tune).not.toBe(tune);
+    expect(roadSign({ ...walker, known: Object.keys(ALL) }, road, {}, true).tune).toBeUndefined();
   });
 
   it('never measures the time away or what was missed', () => {

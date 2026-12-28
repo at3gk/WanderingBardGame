@@ -89,10 +89,10 @@ export function postcardLines(
 }
 
 /** The one of the festival: his back, the lanterns, and everybody who came (run 526). */
-export function festivalPostcard(): PostcardCard {
+export function festivalPostcard(festivals = 1): PostcardCard {
   return {
     title: 'The Festival of the Long Road',
-    lines: ['Thirteen campfires behind it.', 'Everybody in this picture came to hear the tunes.'],
+    lines: [festivals > 1 ? 'Thirteen more campfires behind it.' : 'Thirteen campfires behind it.', 'Everybody in this picture came to hear the tunes.'],
   };
 }
 

@@ -8,8 +8,7 @@
  * consistent with no-fail — is that the festival hears what was CARRIED,
  * as it stands: a song at the clean-staff tier is performed from memory,
  * one still wearing its ink is performed with its ink, and a player who
- * wandered the whole way is still met at the gate with the tune they
- * arrived humming. Nobody walks thirteen campfires to be told their book
+ * wandered the whole way is asked for what they played on it (run 528). Nobody walks thirteen campfires to be told their book
  * is too thin.
  */
 
@@ -43,12 +42,11 @@ export function festivalBreathAfter(lineHoldSec: number): number {
 
 /**
  * Whether tonight's fire is the festival's own: the pilgrimage has covered
- * its distance and no festival has been performed yet. (After the first
- * festival the arc belongs to the post-festival choice — ROADMAP 163's
- * later pieces — and ordinary fires resume.)
+ * its distance since the last festival. Playing it sets the count back, so
+ * ordinary fires resume, and thirteen of them later it comes round again (M98).
  */
 export function isFestivalEve(state: JourneyState): boolean {
-  return festivalReached(state) && state.festivals === 0;
+  return festivalReached(state);
 }
 
 /**
@@ -57,35 +55,53 @@ export function isFestivalEve(state: JourneyState): boolean {
  * song leads if it was carried at all — the festival opens with tonight's
  * tune. `fallback` is the id the caller would play anyway (the rotation's
  * song) so an all-wandering player still performs one.
+ *
+ * `heard` is what the last festival heard: walk counts are lifetime ones, so
+ * without it every festival would ask for the same three. `bookTwo` is the ids
+ * of the second songbook; carried at all, one of them gets the last place, or a
+ * month of the first book would keep it off the stage for good. `known` is
+ * every song really played, the latest last: they follow the counted ones, which
+ * are only the pinned.
  */
 export function festivalSetList(
   walks: Readonly<Record<string, number>>,
   pinned: string | null,
   fallback: string,
+  heard: readonly string[] = [],
+  bookTwo: readonly string[] = [],
+  known: readonly string[] = [],
 ): string[] {
-  const carried = Object.entries(walks)
+  const byCount = Object.entries(walks)
     .filter(([, n]) => typeof n === 'number' && n > 0)
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => id);
+  for (const id of [...known].reverse()) if (!byCount.includes(id)) byCount.push(id);
+  const carried = [...byCount.filter((id) => !heard.includes(id)), ...byCount.filter((id) => heard.includes(id))];
 
   if (pinned && carried.includes(pinned)) {
     carried.splice(carried.indexOf(pinned), 1);
     carried.unshift(pinned);
   }
   const set = carried.slice(0, FESTIVAL_SET_MAX);
+  const newer = carried.find((id) => bookTwo.includes(id));
+  if (newer && !set.includes(newer)) set[FESTIVAL_SET_MAX - 1] = newer;
   return set.length > 0 ? set : [fallback];
 }
 
 /** The page's title, festival line and asking, the night the long way ends. Short: the picture came first (run 523). */
-export function festivalArrival(titles: readonly string[]): {
+export function festivalArrival(titles: readonly string[], again = false): {
   title: string;
   festival: string;
   asked: string;
 } {
+  const last = titles[titles.length - 1] ?? '';
+  const all = titles.length > 1 ? `${titles.slice(0, -1).join(', ')} and ${last}` : last;
   return {
     title: 'The Festival of the Long Road',
-    festival: 'Thirteen fires, and here it is. The stage has been waiting for you.',
-    asked: titles.length === 1 ? `They ask for ${titles[0]}.` : `They ask for ${titles.slice(0, -1).join(', ')} and ${titles[titles.length - 1]}.`,
+    festival: again
+      ? 'Thirteen more fires, and here it is again, with new lanterns.'
+      : 'Thirteen fires, and here it is. The stage has been waiting for you.',
+    asked: `They ask for ${all}${last.endsWith('?') ? '' : '.'}`,
   };
 }
 
@@ -127,7 +143,7 @@ export function festivalClosingLine(songsPlayed: number): string {
 /**
  * The choice after the festival (DESIGN.md: autonomy is the design). Three
  * doors, none marked correct, each with a picture (run 526): a postcard of the
- * night, the second songbook, or the road. Copy only.
+ * night, the second songbook until a tune from it has been carried, or the road. Copy only.
  */
 export const FESTIVAL_CHOICE = {
   title: 'What next?',

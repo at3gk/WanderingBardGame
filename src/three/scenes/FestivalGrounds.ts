@@ -75,6 +75,8 @@ export interface FestivalGroundsOptions {
   /** Ground height in the camp's own (anchor-relative) frame. */
   groundHeightAt?: (x: number, z: number) => number;
   palette?: BiomePalette;
+  /** Festivals played before this one. Each has lanterns of other colours. */
+  festivals?: number;
 }
 
 // --- placement ---------------------------------------------------------
@@ -169,6 +171,15 @@ const LANTERN_METAL = 0x4a4038;
  */
 const LAMP_HUES = [0xffc25e, 0xff9448, 0xffe0a0] as const;
 const LAMP_ACCENT_MIX = 0.28;
+/**
+ * The lanterns of the festivals after the first, turn about (run 528): somebody
+ * who comes back sees at a glance that it is another year's. Gold stays in each,
+ * so the ladder still belongs to the fire. Painted as given, over white glass.
+ */
+const LATER_LAMP_HUES = [
+  [0xffc25e, 0xff6f7d, 0x6fb4ff],
+  [0xffc25e, 0x8fdc7a, 0xc48cff],
+] as const;
 
 const PHI = 1.618033988749895;
 
@@ -215,7 +226,7 @@ export class FestivalGrounds {
   readonly stageHeading: number;
 
   constructor(globals: PainterlyGlobals, seed: number, options: FestivalGroundsOptions = {}) {
-    const { heading = 0, groundHeightAt = () => 0, palette = DEFAULT_PALETTE } = options;
+    const { heading = 0, groundHeightAt = () => 0, palette = DEFAULT_PALETTE, festivals = 0 } = options;
 
     this.globals = globals;
     this.group.name = 'festival-grounds';
@@ -250,7 +261,7 @@ export class FestivalGrounds {
 
     const rand = mulberry32(subSeed(seed, 'festival/grounds'));
 
-    this.buildLanternLines(rand, palette, localGround);
+    this.buildLanternLines(rand, palette, localGround, festivals > 0 ? LATER_LAMP_HUES[(festivals - 1) % LATER_LAMP_HUES.length] : null);
     this.buildStage(rand, palette, localGround);
     this.buildStalls(rand, palette, localGround);
     this.buildPool(rand, palette, localGround);
@@ -331,6 +342,7 @@ export class FestivalGrounds {
     rand: Rand,
     palette: BiomePalette,
     localGround: (x: number, z: number) => number,
+    laterHues: readonly number[] | null,
   ): void {
     interface Segment {
       x: number;
@@ -478,9 +490,9 @@ export class FestivalGrounds {
       glassGeometry,
       this.solid({
         surface: 'glass',
-        color: 0xffc25e,
-        colorVariant: 0xffe0a8,
-        emissive: 0xffb347,
+        color: laterHues ? 0xffffff : 0xffc25e,
+        colorVariant: laterHues ? 0xffffff : 0xffe0a8,
+        emissive: laterHues ? 0xffffff : 0xffb347,
         // Higher than the camp lantern's 0.4, and it is a distance argument
         // rather than a taste one: these hang eight to fourteen metres from
         // the resting camera where the camp's own lamp sits at two, and the
@@ -503,7 +515,7 @@ export class FestivalGrounds {
       // albedo, which is what lets one draw call carry the whole warm family
       // — the same trick the campfire's coal bed uses to be bright in one
       // place and charred right beside it.
-      tint.setHex(mixColor(LAMP_HUES[hues[i]], palette.accent, LAMP_ACCENT_MIX));
+      tint.setHex(laterHues ? laterHues[hues[i]]! : mixColor(LAMP_HUES[hues[i]], palette.accent, LAMP_ACCENT_MIX));
       glassMesh.setColorAt(i, tint);
     }
     // Placed once here so the first rendered frame is not a pile of lamps at

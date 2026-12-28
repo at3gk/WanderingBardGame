@@ -39,6 +39,7 @@ fully offline. The web version is the demo and the test build.
 **First month.**
 - Walking about three days a week, they reach the Festival of the Long Road
   (13 legs) and play the songs they carried, from its stage, to the people they met (run 523).
+  It comes round again every 13 legs, with other songs and people (run 528).
 - Most letters have faded from the notes they meet often.
 - They can name the notes from middle C to the G above the staff with no
   letters shown. This is the claim the whole game stands on. Only a person can
@@ -709,6 +710,15 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 528) — **the festival comes round again** (M98). From the fourteenth fire on every page said the same
+  line and nothing lay ahead. Now it is thirteen fires from each festival to the next, counted from the night it was
+  really played, and the row of fires starts again. The second is not the first over: it asks for songs the last one did
+  not hear, with one from Book Two if any was carried, the crowd is whoever was met since, and the lanterns are rose
+  and blue, then green and violet. An older save is taken to have played every thirteen, so nobody finds it waiting or
+  past. Rejected: a calendar date (it could be missed), a longer way each time, and a prize.
+  Found while playing it: carrying was only ever counted for a *pinned* tune, so whoever wandered, which is what
+  the game does unasked, was asked for one song at the festival and told "New today" of tunes they knew. The journey
+  now keeps every song really played.
 - 2026-12-28 (run 527) — **evening clouds are peach** (M93). Between 0.75 and 0.82 of the day a hard yellow band lay under a
   pink sky. Runs 512 and 524 had turned the palette for this; the real cause was the sky's own chroma push, which ran peach
   out of red so that the tone mapper made it yellow. Warm sky now gets about half that push, at every hour, and golden hour's light is
