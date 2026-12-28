@@ -981,6 +981,47 @@ export function flowerGeometry(seed = 13): BufferGeometry {
 }
 
 /**
+ * The clump that opens for a note played (`actors/Blooms.ts`): seven flowers on
+ * their leaves. Petals wide enough to be a flower ten metres off on a phone,
+ * where the meadow's own are specks, and tipped up so a low camera sees their faces.
+ */
+export function bloomGeometry(seed = 29): BufferGeometry {
+  const rand = mulberry32(seed);
+  const parts: BufferGeometry[] = [];
+  for (let f = 0; f < 7; f++) {
+    const around = (f / 6) * Math.PI * 2 + rand() * 0.5;
+    const out = f === 6 ? 0 : 0.2 + rand() * 0.1;
+    const x = Math.cos(around) * out;
+    const z = Math.sin(around) * out;
+    const height = f === 6 ? 0.44 : 0.22 + rand() * 0.14;
+    parts.push(paint(fromPositions([
+      x - 0.014, 0, z, x, height, z, x + 0.014, 0, z,
+      x, 0, z - 0.014, x, height, z, x, 0, z + 0.014,
+    ]), 0x24401c));
+    // A leaf at its foot, leaning out.
+    const lx = Math.cos(around + 0.7), lz = Math.sin(around + 0.7);
+    parts.push(paint(fromPositions([
+      x - lz * 0.03, 0, z + lx * 0.03, x + lx * 0.13, 0.17, z + lz * 0.13, x + lz * 0.03, 0, z - lx * 0.03,
+    ]), 0x35572a));
+    const petal = 0.12 + rand() * 0.025;
+    for (let p = 0; p < 5; p++) {
+      const a = (p / 5) * Math.PI * 2 + around;
+      const nx = Math.cos(a) * petal, nz = Math.sin(a) * petal;
+      parts.push(paint(fromPositions([
+        x, height - 0.03, z,
+        x + nx - nz * 0.6, height + 0.06, z + nz + nx * 0.6,
+        x + nx + nz * 0.6, height + 0.06, z + nz - nx * 0.6,
+      ]), 0xffffff));
+    }
+  }
+  const merged = mergeGeometries(parts);
+  merged.computeVertexNormals();
+  skywardNormals(merged, 0.6);
+  addSway(merged, 0, 0.5, 0.6);
+  return merged;
+}
+
+/**
  * A clump of reeds: riverside's signature ground cover.
  *
  * Chest-high and almost vertical, which is the entire point — it is the one

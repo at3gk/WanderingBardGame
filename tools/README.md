@@ -809,6 +809,11 @@ grounds were seen, if there is no button, if nobody comes while notes are played
 is a child). `LOOK=1` (40 s) puts everybody on the ground at once, counts draws, reloads in mid-set and walks on.
 `DATE=` is another road, `VIEWPORT=` another screen, `OUT=` the pictures: look at them.
 
+## `road-flowers.mjs`
+
+Does the lane flower for each note played, in sight, and only for those (run
+532)? Three screens at once, 30 s. Exits 1 if not.
+
 ## `first-puddles.mjs`
 
 Opens the game on 14 days, three at a time (a minute), and measures each puddle in the

@@ -24,7 +24,7 @@ fully offline. The web version is the demo and the test build.
 - They are *shown* what to do: the first note waits at the barline until it is
   tapped, then the tune moves. Words may repeat this, never carry it.
 - By the end they have played one phrase of a tune they know, and heard that
-  it was them playing it.
+  it was them playing it. They see it too: the lane flowers ahead for each note (run 532).
 
 **First day.**
 - One leg takes 5 to 7 minutes and ends at a campfire, in one sitting.
@@ -2177,3 +2177,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   roads, when its letters have gone, and never one of the last two asked for. It starts written, its first note
   waits, and the notes leave as they are played; a stumble brings them back for a few notes, not for good.
   The walk keeps its notes for a wanderer, because it is where they are read. CUT: starting on an empty staff.
+- 2026-12-28 (run 532) — The road flowers for each note played on the walk, up ahead and on both sides, taller for a
+  higher note. Playing the first leg at 360x740, the staff was the only thing that answered a tap; the
+  road noticed only whole lines, with birds, every 20 seconds. A note not played grows nothing, and nothing is counted, kept
+  or said, so it is an answer and not a grade. The flowers have three colours of their own, by turns: a colour for
+  each letter was rejected, because a child would read the colour and not the staff. NOTHING CUT.
