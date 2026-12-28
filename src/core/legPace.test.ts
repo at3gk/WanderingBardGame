@@ -35,11 +35,11 @@ describe('the length of a leg', () => {
     expect(mean / 60).toBeLessThan(6.5);
   });
 
-  it('never leaves more than three minutes of plain road between two things', () => {
+  it('never leaves much more than a minute and a half of plain road before anything', () => {
     for (const road of days) {
       let last = 0;
       for (const stop of road.stops) {
-        expect((stop.s - last) / WALK_SPEED).toBeLessThan(180);
+        expect((stop.s - last) / WALK_SPEED).toBeLessThan(95);
         last = stop.s;
       }
     }

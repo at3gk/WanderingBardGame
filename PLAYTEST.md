@@ -15,6 +15,31 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **Flowers for notes** (run 532, 1 minute). Flowers open up the lane for each note played. Say nothing. Does a child notice
+  that their playing does it? Do they look at the flowers so much that they miss notes?
+- [ ] **The festival** (run 523, 5 minutes, at the thirteenth fire). Say nothing. Does a child see that this fire is different before
+  the page opens? On the stage, do they know anybody in the crowd? Do they want to play all three songs?
+- [ ] **Met again** (run 530, 2 minutes, from about the eighth fire). Somebody he met before waves, or an animal has a small one with it. Say
+  nothing. Does a child say "it's him again", or notice the kitten?
+- [ ] **By heart** (run 529, 1 minute, from about the fifth fire). After *Find the tune*, a button with a tune's picture says *Play by
+  heart*. Say nothing. When the notes fade, does a child keep going or stop? Do they want to do it again tomorrow?
+- [ ] **After the festival** (run 526, 1 minute). When the cheering ends, three pictures come up. Say nothing. Which does a child press, and do they
+  know what it was? Do they tap the crowd to hear it cheer again? Does the postcard go somewhere you can find it?
+- [ ] **The lane** (run 522, 30 seconds). The road is two worn tracks with grass between them now. Does it look like a country lane? Is
+  anything on it still too dark outdoors?
+- [ ] **Off it goes** (run 520, 1 minute, when he meets an owl, a small brown bird or a kingfisher). As the bard walks on it
+  takes off up the road. Does a child watch it go? Does it make them miss the first note?
+- [ ] **The dog comes too** (run 519, 1 minute, when a village has him). A grey dog trots beside the bard for a while, then sits
+  down. Does a child notice his tail goes with their notes? Do they look at him so much that they miss notes?
+- [ ] **What animal is that?** (run 518, 1 minute). When an animal stands by the road, cover the words and ask a child what
+  it is. Most wanted: the grey dog, the heron, the ring of hares, the small brown bird on a post.
+- [ ] **What was in the case?** (run 517, 1 minute). Play to a fire, close the game, and hand it over the next day. After the
+  first few notes a picture comes up. Does a child stop to look at it, and do they tell you about it afterwards?
+- [ ] **A coin for the tune** (run 516, 2 minutes). Some people he meets have a coin over their head. Say nothing to a child.
+  Do they keep tapping to get it? Do they try to tap the coin itself? When nobody holds one, do they still play?
+- [ ] **At a child's pace** (run 513, 3 minutes). Give the phone to somebody who has never played, best a child, and say nothing.
+  Watch the first busk (about 100 s in). If they are slow, does each note now wait for them, and can you hear the tune? If you
+  play in time yourself, does the tune ever stop for you when it should not?
 - [ ] **Long notes** (run 501, 1 minute). Some notes on the staff are open now, not filled in: they last twice as long.
   Can you still read the letter inside at arm's length? Does a child ask why, or wait for the next one without asking?
 - [ ] **Bar lines** (run 503, 1 minute). Thin lines now come along with the notes. Does a child ever tap when one of
@@ -37,6 +62,10 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **The fire, without reading** (run 456, 2 minutes). At the campfire, ask a child who can't
   read what the row of little fires is, and what happens tomorrow. Did they see tonight's
   fire catch light?
+- [ ] **Look up** (run 509, 1 minute, at the third fire). Before the page opens a ringed moon comes up over the fire.
+  Does a child see it by themselves, or only once the page says so? Do they take it for a button?
+- [ ] **By moonlight** (run 511, 2 minutes). At a fire, choose to walk on. Can you see the road and the bard
+  in the dark, outdoors or in a lit room? Does a child notice the moon has moved?
 - [ ] **Sideways** (run 458, 1 minute). Turn the phone on its side and play a verse. Can you read
   the letters at arm's length? Do the notes come too fast? Does a thumb cover the staff?
 - [ ] **On a tablet** (run 461, 2 minutes). If you have one, open the web version on it, then the
@@ -234,7 +263,7 @@ These questions were left in STATE.md handoffs, one per run, and were not
 here. Gathered so they are in one place. Needs a phone; a child for most.
 
 **Guided practice** (pin *Mary Had a Little Lamb*, open the songbook;
-*Practise this tune ♪* is the second row on page one):
+*Practise this tune* is the second row on page one):
 
 - [ ] Does the practice row read as belonging to the pinned tune? Does
   it bother anyone that one tune slips off page one while a tune is
@@ -259,7 +288,7 @@ practise it):
   it droned on C under thirteen C♯s. Does the drone's glide to the new
   root when the tune starts sound like a retune, not a wobble?
 
-**Making a song** (*Make a song ♪*, with no tune pinned):
+**Making a song** (*Make a song*, with no tune pinned):
 
 - [ ] Does the top line ("tap more notes — a tune needs 16", then "tap N
   more to finish the bar") read as friendly guidance, not a countdown?

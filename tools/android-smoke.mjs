@@ -5,12 +5,15 @@
 //
 //     node tools/android-smoke.mjs path/to/app-debug.apk
 //
+// Exit 1: the app failed. Exit 75: something failed after the emulator's own Android stopped
+// answering, so android.yml asks once more on the same, by now settled, emulator.
+//
 // A file with "release" in its name is checked as the shop's build (emulator only).
 //
 // Aeroplane mode goes on before the first launch, because the app has to work
 // offline from the start. The page is read through the debug build's WebView
 // devtools socket, so this checks the installed app and not a browser copy.
-// The last screenshot is printed to the log as base64 JPEG between
+// The screenshot of the walk is printed to the log as base64 JPEG between
 // SHOT-BEGIN and SHOT-END, for runs that can read logs but not artifacts.
 //
 // An emulator draws in software: this says nothing about speed, heat, sound
@@ -55,6 +58,9 @@ async function until(what, ms, probe) {
 }
 
 const problems = [];
+// Android's own system process stopped answering: whatever failed after that says nothing
+// about the app (run 512). `launch` clears the log, so it is noted when a connection drops.
+let phoneStuck = false;
 function check(ok, what) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
   if (!ok) problems.push(what);
@@ -63,8 +69,12 @@ function check(ok, what) {
 /** What the phone's own log says about the app going away. */
 function deathNotes() {
   const lines = adb('logcat', '-d', '-v', 'time').toString().split('\n');
-  const telling = /FATAL|AndroidRuntime|Fatal signal|am_kill|am_proc_died|am_crash|Killing \d+|Force stopping|has died|renderer.*(gone|crash)|lowmemorykiller|chromium.*(FATAL|ERROR)/i;
-  return lines.filter((l) => telling.test(l)).slice(-40).join('\n');
+  const telling = /ANR in|Reason:|Input dispatching|FATAL|AndroidRuntime|Fatal signal|am_kill|am_proc_died|am_crash|Killing \d+|Force stopping|has died|renderer.*(gone|crash)|lowmemorykiller|chromium.*(FATAL|ERROR)/i;
+  phoneStuck ||= lines.some((l) => /ActivityManager.*ANR in system\b/.test(l));
+  const told = lines.filter((l) => telling.test(l) && !l.includes('org.chromium.net')).slice(-25).join('\n');
+  // Killed "after error" is an app that stopped answering (run 510): Android's reason, and what it was doing.
+  const stuck = shell(`dumpsys activity lastanr | grep -v '^ *$' | head -25; su 0 sh -c 'f=$(ls -t /data/anr/anr_* | head -1); ls -l /data/anr | tail -3; grep -m1 -A30 "^.main. prio" $f' 2>&1 || true`);
+  return `${told}\n${stuck}`;
 }
 
 /**
@@ -186,12 +196,59 @@ async function shot(run, file) {
   return jpeg;
 }
 
+/**
+ * A freshly booted emulator spends its first minutes updating itself. The app opened into
+ * that took 5 to 10 s to leave the screen, against 3 s later on (run 512). So wait for a quiet phone, and say how long it took.
+ */
+async function settle() {
+  const read = () => shell('head -1 /proc/stat').split(/\s+/).slice(1).map(Number);
+  const began = Date.now();
+  let quiet = 0;
+  let busy = 1;
+  let was = read();
+  while (quiet < 3 && Date.now() - began < 120_000) {
+    await sleep(3000);
+    const now = read();
+    const spent = now.map((n, i) => n - was[i]);
+    was = now;
+    busy = 1 - (spent[3] + spent[4]) / spent.slice(0, 8).reduce((a, b) => a + b, 0);
+    quiet = busy < 0.3 ? quiet + 1 : 0;
+  }
+  console.log(`the phone was ${quiet < 3 ? 'still busy' : 'quiet'} after ${Math.round((Date.now() - began) / 1000)} s (${Math.round(busy * 100)}% busy)`);
+}
+
+/**
+ * Android ends an app that leaves a touch unanswered for 5 s. An emulator drawing this
+ * road in software on two cores comes near that by itself, and in runs 510 to 512 it
+ * was past it five times, once in Android's own process. This is Android's own setting
+ * for a slow device. It is read as the system starts, so the system starts again. Never
+ * on a real phone: there 5 s is a fault to hear about.
+ */
+async function patience() {
+  if (shell('getprop ro.kernel.qemu; getprop ro.boot.qemu').split(/\s+/)[0] !== '1') return;
+  if (shell('getprop ro.hw_timeout_multiplier') === '') {
+    shell('su 0 setprop ro.hw_timeout_multiplier 6');
+    shell('su 0 setprop sys.boot_completed 0');
+    shell('su 0 stop');
+    await sleep(2000);
+    shell('su 0 start');
+    await until('Android to start again', 180_000, () => shell('getprop sys.boot_completed') === '1' && /package:/.test(shell('pm path android')));
+    shell('input keyevent 82');
+  }
+  console.log(`Android waits ${shell('getprop ro.hw_timeout_multiplier') || 1} times as long as on a phone`);
+}
+
+await patience();
 adb('install', '-r', APK);
+shell(`pm clear ${PKG}`); // a second go at the check (exit 75, below) is a first launch too
+await settle();
 const dump = shell(`dumpsys package ${PKG}`);
 check(!dump.includes('android.permission.INTERNET'), 'the app does not ask for the internet');
 console.log(dump.match(/versionCode=.*|versionName=.*/g)?.join(' '));
 check(/\bDEBUGGABLE\b/.test(dump) !== RELEASE, RELEASE ? 'the release build is closed to debuggers' : 'this is the test build');
 shell('settings put secure immersive_mode_confirmations confirmed');
+// Android's own windows move at once, which spares the emulator; the game's setting is as sold.
+shell('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 1');
 shell('cmd connectivity airplane-mode enable');
 
 // A first launch is the one a new player gets, so it is worth repeating:
@@ -244,7 +301,7 @@ await until('the game to be back', 60_000, () => app.run('!document.hidden'));
 
 // For the log (M12): the screen rate asked for, and what the game made of this device.
 console.log(shell(`dumpsys window windows | grep -m1 -o 'preferredRefreshRate=[0-9.]*' || true`) || 'no refresh rate listed');
-console.log(await app.run('bard.stage.qualityLabel()'));
+console.log(await app.run('bard.stage.pictures().find((p) => p.now).label'));
 await shot(app.run, 'android-first.jpg');
 const [, w, h] = shell('wm size').match(/(\d+)x(\d+)/).map(Number);
 await app.run(`window.__taps = 0; addEventListener('pointerdown', () => window.__taps++, true)`);
@@ -267,21 +324,26 @@ check(touches === 6, `six taps on the glass reach the game as six (${touches})`)
 
 console.log(`before: ${await app.run('bard.describe()')}`);
 const picture = await shot(app.run, 'android-walk.jpg');
+console.log(`SHOT-BEGIN\n${picture.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
 
 // Is everybody in the picture? (run 460) Until run 460 this app drew a road with
 // no trees, and since run 432 no bard, and every check here passed. So
 // each is hidden for one still, and the picture has to change without it.
-const seen = await app.run(`(() => {
+// It hands the phone back between stills (run 511): drawn in one go they held the
+// app for 6 to 16 s, and one of the two apps Android killed for not answering
+// (run 510) died inside that, before Home was ever pressed.
+const seen = await app.run(`(async () => {
+  const rest = () => new Promise((done) => setTimeout(done, 300));
   const { app, stage } = bard, el = app.renderer.domElement;
   const c = document.createElement('canvas'); c.width = 195; c.height = 433;
   const g = c.getContext('2d', { willReadFrequently: true });
   const still = () => { app.renderFrame(stage.scene, stage.camera); g.drawImage(el, 0, 0, 195, 433); return g.getImageData(0, 0, 195, 433).data; };
-  const without = (parts) => { const was = still(); parts.forEach((o) => (o.visible = false)); const now = still();
-    parts.forEach((o) => (o.visible = true)); let n = 0;
+  const without = async (parts) => { await rest(); const was = still(); await rest(); parts.forEach((o) => (o.visible = false)); const now = still();
+    parts.forEach((o) => (o.visible = true)); await rest(); let n = 0;
     for (let i = 0; i < was.length; i += 4) if (Math.abs(was[i] - now[i]) + Math.abs(was[i + 1] - now[i + 1]) + Math.abs(was[i + 2] - now[i + 2]) > 24) n++;
     return n; };
   const planted = []; stage.scene.traverse((o) => { if (o.isInstancedMesh && o.visible) planted.push(o); });
-  return { bard: without([stage.bard.group]), planted: without(planted), meshes: planted.length };
+  return { bard: await without([stage.bard.group]), planted: await without(planted), meshes: planted.length };
 })()`);
 console.log(JSON.stringify(seen));
 check(seen.bard > 200, `the bard is in the picture (${seen.bard} of 84435 points change without him)`);
@@ -292,7 +354,7 @@ const front = () => shell('dumpsys activity activities | grep -m1 -i topResumedA
 const state = () => app.run(`(() => { const s = bard.stage; return {
   hidden: document.hidden, audio: s.ctx?.state, misses: s.performance?.misses, hits: s.performance?.hits,
   s: s.journey.s, saved: JSON.parse(localStorage.getItem('${SAVE_KEY}') ?? '{}').s,
-  ringing: s.notes.ring.visible, sheet: !!s.hud.dismissSheet, error: s.audioFailed,
+  ringing: s.notes.ring.visible, card: s.hud.isChoiceUp, error: s.audioFailed,
 }; })()`);
 const attempt = async (what, body) => {
   try {
@@ -370,7 +432,13 @@ await attempt('a call', async () => {
   const connected = async () => {
     adb('emu', 'gsm', 'accept', '5551234');
     await sleep(3000);
-    return /mCallState=2/.test(shell('dumpsys telephony.registry'));
+    if (!/mCallState=2/.test(shell('dumpsys telephony.registry'))) return false;
+    // The app hears of a call from the phone's sound going into call mode. That can come
+    // seconds after the line says "answered", so the game's 10 s start there (run 512).
+    return until('call mode', 40_000, () => /mMode=MODE_(?!NORMAL)|setMode\(MODE_(?!NORMAL)/.test(shell('dumpsys audio'))).catch(() => {
+      console.log('answered, but the phone never went into call mode');
+      return false;
+    });
   };
   for (let tries = 1; !(await connected()); tries++) {
     if (tries === 3) throw new Error('the emulator dropped the call three times, so nothing was tested');
@@ -383,14 +451,25 @@ await attempt('a call', async () => {
   await until('silence', 10_000, async () => (await state()).audio === 'suspended');
   check(true, 'a call: the game is silent during it');
   adb('emu', 'gsm', 'cancel', '5551234');
+  // Over for the phone's sound too: until then the app is right to stay silent, and a
+  // tap 2 s after hanging up could be answered and then hushed again (run 512).
+  await until('the call to end', 30_000, () => {
+    const modes = shell('dumpsys audio').match(/setMode\(MODE_[A-Z_]+/g) ?? [];
+    return /mCallState=0/.test(shell('dumpsys telephony.registry')) && (modes.at(-1) ?? 'MODE_NORMAL').endsWith('MODE_NORMAL');
+  }).catch(() => console.log('hung up, but the phone still says there is a call'));
   await sleep(2000);
   if (!front()) shell(`am start -W -n ${ACTIVITY}`);
   await until('the waiting note', 60_000, async () => {
     const now = await state();
     return !now.hidden && now.ringing;
   });
+  await phone('hung up');
   tapGlass();
-  await until('sound', 20_000, async () => (await state()).audio === 'running');
+  await until('sound', 20_000, async () => (await state()).audio === 'running').catch(async (error) => {
+    await phone('after the tap');
+    console.log(JSON.stringify(await state()), shell("dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp' || true"));
+    throw error;
+  });
   check(true, 'a call: afterwards a tap goes on');
 });
 shell('cmd connectivity airplane-mode enable');
@@ -447,9 +526,9 @@ await attempt('a postcard', async () => {
 });
 
 await attempt('back', async () => {
-  await app.run(`bard.stage.hud.showSheet({ title: 'Back' })`);
+  await app.run(`bard.stage.hud.showChoice('Back', [])`);
   key(BACK);
-  await until('the sheet to close', 20_000, async () => !(await state()).sheet);
+  await until('the card to close', 20_000, async () => !(await state()).card);
   check(front(), 'back: closes what is open and stays');
   key(BACK);
   await until('the game to leave', 20_000, () => !front());
@@ -471,9 +550,25 @@ check(left.s > 0 && Math.abs(again.s - left.s) < 0.2, 'being killed two seconds 
 
 // --- somebody who needs less motion, or the screen read out (M17) ----------
 await attempt('less motion', async () => {
+  // A web view does not pass it on to a page already open (run 512), so the game asks
+  // the shell as it comes back (M85): on, off again, and at the next opening.
+  const seen = async (scale, calm, what) => {
+    key(HOME);
+    await until('the game to be hidden', 20_000, async () => (await state()).hidden);
+    shell(`settings put global animator_duration_scale ${scale}`);
+    shell(`am start -W -n ${ACTIVITY}`);
+    await until(what, 30_000, () => app.run(`!document.hidden && bard.stage.rig.calm === ${calm}`));
+    check(true, `less motion: ${what}, with the game open`);
+  };
+  check((await app.run('bard.stage.rig.calm')) === false, 'less motion: not until it is asked for');
+  await seen(0, true, '"remove animations" turned on reaches the camera');
+  await seen(1, false, 'turned off again, the camera moves again');
   shell('settings put global animator_duration_scale 0');
+  app.close();
+  shell(`am force-stop ${PKG}`);
+  app = await launch();
   await until('the camera to be told', 20_000, () => app.run('bard.stage.rig.calm === true'));
-  check(true, 'less motion: "remove animations" reaches the camera, with the game open');
+  check(true, 'less motion: "remove animations" reaches the camera at the next opening');
 });
 await attempt('a screen reader', async () => {
   // What Android itself hands to TalkBack. Every look turns accessibility on afresh
@@ -497,9 +592,8 @@ await attempt('a screen reader', async () => {
 });
 app.close();
 
-console.log(`SHOT-BEGIN\n${picture.replace(/.{1,4000}/g, '$&\n')}SHOT-END`);
 if (problems.length) {
-  console.error(`\n${problems.length} problem(s)`);
-  process.exit(1);
+  console.error(`\n${problems.length} problem(s)${phoneStuck ? ', after Android itself stopped answering: worth one more go' : ''}`);
+  process.exit(phoneStuck ? 75 : 1);
 }
 console.log('\nThe app opens offline, takes taps, sits out interruptions and keeps its save.');

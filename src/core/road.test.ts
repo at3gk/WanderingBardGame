@@ -5,6 +5,7 @@ import {
   CORRIDOR_FALLOFF_M,
   CORRIDOR_HALF_WIDTH_M,
   CURVE_AMPLITUDE_M,
+  MAX_STOP_SPACING_M,
   MIN_STOP_SPACING_M,
   ROAD_MAX_LENGTH_M,
   ROAD_MIN_LENGTH_M,
@@ -438,7 +439,7 @@ describe('stops', () => {
       expect(count('vista')).toBe(1);
       // Somebody to meet on every leg, and never a crowd of them.
       expect(count('encounter') + count('crossroads')).toBeGreaterThanOrEqual(1);
-      expect(count('encounter')).toBeLessThanOrEqual(1);
+      expect(count('encounter') + count('crossroads')).toBeLessThanOrEqual(2);
       expect(count('crossroads')).toBeLessThanOrEqual(1);
     }
   });
@@ -448,7 +449,7 @@ describe('stops', () => {
     for (const r of sweep(300)) {
       expect(r.stops[0].kind).toBe('busk');
       expect(r.stops[0].s).toBeGreaterThan(115);
-      expect(r.stops[0].s).toBeLessThan(260);
+      expect(r.stops[0].s).toBeLessThan(205);
     }
   });
 
@@ -480,14 +481,29 @@ describe('stops', () => {
     busks.forEach((stop, i) => expect(stop.id).toBe(`${DAY}/busk/${i}`));
   });
 
-  it('average one and a half meetings, half of the roads having a crossroads', () => {
+  it('never leave a long wait once the crowd has been played to (M94, run 525)', () => {
+    // One leg played through had 75 seconds of plain road right after its busk; the worst day had 156.
+    for (const r of sweep(1500)) {
+      for (let i = 1; i < r.stops.length; i++) {
+        expect(r.stops[i].s - r.stops[i - 1].s).toBeLessThanOrEqual(MAX_STOP_SPACING_M);
+      }
+    }
+  });
+
+  it('nearly always have two meetings, a crossroads among them on one road in four', () => {
     // DESIGN.md's first day: one or two meetings, never a crowd of new ideas.
     const roads = sweep(300);
     const mean = (kinds: string[]): number =>
       roads.reduce((n, r) => n + r.stops.filter((s) => kinds.includes(s.kind)).length, 0) / roads.length;
-    expect(mean(['encounter', 'crossroads'])).toBeGreaterThan(1.35);
-    expect(mean(['encounter', 'crossroads'])).toBeLessThan(1.65);
-    expect(mean(['crossroads'])).toBeGreaterThan(0.35);
+    expect(mean(['encounter', 'crossroads'])).toBeGreaterThan(1.9);
+    expect(mean(['crossroads'])).toBeGreaterThan(0.2);
+  });
+
+  it('do not come in the same order every day', () => {
+    const orders = sweep(300).map((r) => r.stops.map((s) => (s.kind === 'crossroads' ? 'encounter' : s.kind)).join(' '));
+    // The view may be the first, second or third thing after the crowd.
+    for (const order of new Set(orders)) expect(orders.filter((o) => o === order).length).toBeLessThan(200);
+    expect(new Set(orders).size).toBeGreaterThanOrEqual(3);
   });
 
   it('reuse ids across roads that share a day key, which is why the two must travel together', () => {
@@ -564,6 +580,10 @@ describe('the road is the same road', () => {
   // one only asks whether it is the *same* road, and a deliberate change to
   // the generator is expected to update it in the same commit.
   //
+  // Updated a fifth time on 2026-12-28 (run 525), deliberately: the busk comes
+  // sooner and nothing after it is more than 150 m apart, so stops moved and
+  // most legs gained a meeting. The length, the bands and the ground did not.
+  //
   // Updated a fourth time on 2026-12-23, deliberately: a leg became five to
   // seven minutes long, so the length, the bands and every stop moved. The
   // ground did not: bends and hills come from their own streams.
@@ -601,9 +621,10 @@ describe('the road is the same road', () => {
       [405.8155012694923, 600, 'riverside'],
     ]);
     expect(pinned.stops.map((s) => [s.s, s.kind, s.id, s.seed])).toEqual([
-      [195.42024661414322, 'busk', '2026-07-28/busk/0', 3514572248],
-      [332.2551332331305, 'encounter', '2026-07-28/encounter/0', 1699331970],
-      [431, 'vista', '2026-07-28/vista/0', 1387528194],
+      [159.18010569177568, 'busk', '2026-07-28/busk/0', 3514572248],
+      [298.0812547897636, 'encounter', '2026-07-28/encounter/0', 1699331970],
+      [425, 'vista', '2026-07-28/vista/0', 1387528194],
+      [512.7703880320769, 'encounter', '2026-07-28/encounter/1', 1716109813],
       [600, 'campfire', '2026-07-28/campfire/0', 4175580662],
     ]);
   });

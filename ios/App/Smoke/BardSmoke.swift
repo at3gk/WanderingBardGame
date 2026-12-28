@@ -24,7 +24,7 @@ final class BardSmoke: XCTestCase {
         try open()
         let page = try ask("""
         (async () => ({ url: location.href, agent: navigator.userAgent, size: innerWidth + 'x' + innerHeight,
-          screen: screen.width + 'x' + screen.height, quality: bard.stage.qualityLabel(),
+          screen: screen.width + 'x' + screen.height, quality: bard.stage.pictures().find((p) => p.now).label,
           parts: ['BardShelf', 'BardTouch', 'BardText', 'BardFiles'].filter((n) => !window[n]).join() }))()
         """) as? [String: Any] ?? [:]
         print("page: \(page)")
@@ -57,6 +57,9 @@ final class BardSmoke: XCTestCase {
         // Another app, for real.
         _ = try ask("(() => { document.addEventListener('visibilitychange', () => { if (document.hidden) { window.__hid = (window.__hid ?? 0) + 1; window.__missed = bard.stage.performance?.misses; } }); })()")
         XCUIDevice.shared.press(.home)
+        // Counted from when it has gone, not from the button: a slow Mac took most of
+        // four seconds to leave, and the page was back before it was told (run 512).
+        try until("the app to leave the screen", 30) { app.state != .runningForeground }
         Thread.sleep(forTimeInterval: 4)
         app.activate()
         try until("the waiting note", 30) { try state()["ringing"] as? Bool == true }
@@ -212,7 +215,9 @@ final class BardSmoke: XCTestCase {
             } catch {
                 last = error
             }
-            Thread.sleep(forTimeInterval: 0.3)
+            // Not Thread.sleep: XCTest hears that the app's `state` has changed on this
+            // thread, and a sleeping one never does (runs 512 to 514 failed on it).
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
         }
         throw Trouble(description: "timed out waiting for \(what). \(last.map { "\($0)" } ?? "")")
     }

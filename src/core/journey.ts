@@ -44,6 +44,7 @@
  * happened"; compare the fields they care about.
  */
 
+import { HEARTS_REMEMBERED } from './byHeart';
 import { CLOAKS, costOf, FIRST_CLOAK } from './cloaks';
 import { bookmarkKey } from './profiles';
 
@@ -95,11 +96,29 @@ export interface JourneyState {
   /** Ids of the songs really played on this road, in order. The fire reads them back (M10). */
   tunes: string[];
   /**
+   * Every song ever really played, once each, the latest last (run 528). Walk
+   * counts are kept only for a pinned tune, so whoever wandered had carried
+   * nothing: one song at the festival, and "New today" over a tune they knew.
+   */
+  known: string[];
+  /**
+   * On how many roads each was played (run 529): `core/byHeart.ts` asks for the
+   * ones heard most. Never shown.
+   */
+  roads: Record<string, number>;
+  /** The road tunes last asked for by heart, the latest last. */
+  hearts: string[];
+  /**
    * Who was met lately, by encounter id, the oldest first. Unlike `visited` it
    * outlives the day (run 497): the road held it in memory only, so one meeting
    * in four of a first week was with somebody just met. Never shown or counted.
    */
   met: string[];
+  /**
+   * Whose next meeting is told as somebody who knows him (`meetingAgain.ts`), by
+   * encounter id. By turns: a second meeting takes the id out again. Never shown or counted.
+   */
+  toldOnce: string[];
 
   /**
    * Which leg of this calendar day's walking this is. 0 is the shared daily
@@ -125,6 +144,10 @@ export interface JourneyState {
   campfires: number;
   /** Festivals performed, lifetime. The first one is the v1.0 arc's summit. */
   festivals: number;
+  /** `campfires` as it stood when the last festival was played, 0 before the first. The next is counted from here. */
+  festivalAt: number;
+  /** The songs that festival heard, by id, so the next one asks for others first. */
+  festivalHeard: string[];
 
   /** Today's moments, oldest first. Capped — see `MAX_JOURNAL_ENTRIES`. */
   journal: JournalEntry[];
@@ -136,11 +159,14 @@ export interface JourneyState {
  * Not 0 and 1: a road that started at midnight would spend its first stretch
  * in the dark, and one that ended at midnight would spend its last stretch
  * there too, which wastes the two prettiest parts of the cycle on an empty
- * road. 0.22 is a little after five in the morning and 0.90 is a little after
- * nine at night, which puts the whole golden afternoon in the middle of the
- * walk where the busking spots are.
+ * road. 0.245 is a little before six in the morning and 0.90 is a little
+ * after nine at night, which puts the whole golden afternoon in the middle of
+ * the walk where the busking spots are.
+ *
+ * It was 0.22 until run 524: the sun was still under the hill in the one
+ * picture that waits for the first tap.
  */
-export const DAWN_FRACTION = 0.22;
+export const DAWN_FRACTION = 0.245;
 export const DUSK_FRACTION = 0.9;
 
 /**
@@ -170,8 +196,16 @@ export const MAX_JOURNAL_ENTRIES = 80;
 const MAX_VISITED = 256;
 const MAX_UNLOCKED = 64;
 const MAX_TUNES = 32;
-/** About five days of meetings. */
-export const MET_REMEMBERED = 8;
+/** About six days of meetings, at two a leg (run 525; it was 8 when a leg had one and a half). */
+export const MET_REMEMBERED = 12;
+/** More than there are people and animals to meet. */
+export const MAX_TOLD_ONCE = 48;
+
+/** More than any festival asks for (`FESTIVAL_SET_MAX`). */
+const MAX_FESTIVAL_HEARD = 8;
+
+/** Room for both songbooks and a family's shelf. */
+const MAX_KNOWN = 64;
 
 export const PHASES: readonly Phase[] = Object.freeze<Phase[]>([
   'waking',
@@ -248,6 +282,17 @@ export function dayFractionAt(s: number, roadLengthM: number, legIndex = 0): num
 }
 
 /**
+ * The hour on show, moved `share` (0..1) of the way to the hour it is, by the short
+ * way round the clock. Straight across, a night walk's step past midnight (0.999 to
+ * 0.001) ran the sky back through sunset, noon and morning in three seconds (run 511).
+ */
+export function towardHour(shown: number, hour: number, share: number): number {
+  let gap = hour - shown;
+  gap -= Math.round(gap);
+  return (((shown + gap * share) % 1) + 1) % 1;
+}
+
+/**
  * Whether the campfire at the end of the road has been reached. Does not
  * itself end the day — sitting down is `enterPhase(state, 'resting')`, and
  * keeping the two apart is what lets a player linger at the last vista.
@@ -281,7 +326,11 @@ export function createJourney(dayKey: string, roadLengthM: number): JourneyState
     songChoice: null,
     visited: [],
     tunes: [],
+    known: [],
+    roads: {},
+    hearts: [],
     met: [],
+    toldOnce: [],
     legIndex: 0,
     rehearsed: false,
     totalMetres: 0,
@@ -289,6 +338,8 @@ export function createJourney(dayKey: string, roadLengthM: number): JourneyState
     totalEncounters: 0,
     campfires: 0,
     festivals: 0,
+    festivalAt: 0,
+    festivalHeard: [],
     journal: [],
   };
 }
@@ -383,16 +434,19 @@ export function isDayComplete(state: object): boolean {
 }
 
 /** The fire has heard this leg's rehearsal. One attempt per campfire — see the field's note. */
-export function noteRehearsal(state: object): JourneyState {
+export function noteRehearsal(state: object, songId = ''): JourneyState {
   const next = normalize(state);
   next.rehearsed = true;
+  if (songId) next.hearts = [...next.hearts.filter((id) => id !== songId), songId].slice(-HEARTS_REMEMBERED);
   return next;
 }
 
-/** The festival has heard the carried songs. Banked eagerly, like every lifetime figure. */
-export function noteFestival(state: object): JourneyState {
+/** The festival has heard these songs. Banked eagerly, like every lifetime figure. */
+export function noteFestival(state: object, heard: readonly string[] = []): JourneyState {
   const next = normalize(state);
   next.festivals += 1;
+  next.festivalAt = next.campfires;
+  next.festivalHeard = stringList(heard, MAX_FESTIVAL_HEARD);
   return next;
 }
 
@@ -401,12 +455,21 @@ export function noteFestival(state: object): JourneyState {
 // ---------------------------------------------------------------------------
 
 /**
- * How many nights by the fire still stand between the bard and the
+ * Fires sat at since the last festival, or since setting out. The festival comes
+ * round again (M98, run 528), counted from the night it was really played.
+ */
+export function firesToward(state: object): number {
+  const { campfires, festivalAt } = normalize(state);
+  return campfires - festivalAt;
+}
+
+/**
+ * How many nights by the fire still stand between the bard and the next
  * Festival of the Long Road. Zero means the festival gate is in sight —
  * whether the arrival scene exists yet is the render layer's business.
  */
 export function legsToFestival(state: object): number {
-  return Math.max(0, FESTIVAL_LEGS - normalize(state).campfires);
+  return Math.max(0, FESTIVAL_LEGS - firesToward(state));
 }
 
 /** Whether the pilgrimage has covered its distance. */
@@ -450,7 +513,11 @@ export function startNextLeg(state: object): JourneyState {
     songChoice: previous.songChoice,
     visited: [],
     tunes: [],
+    known: previous.known.slice(),
+    roads: { ...previous.roads },
+    hearts: previous.hearts.slice(),
     met: previous.met.slice(),
+    toldOnce: previous.toldOnce.slice(),
     legIndex,
     // A new fire, a new asking.
     rehearsed: false,
@@ -459,6 +526,8 @@ export function startNextLeg(state: object): JourneyState {
     totalEncounters: previous.totalEncounters,
     campfires: previous.campfires,
     festivals: previous.festivals,
+    festivalAt: previous.festivalAt,
+    festivalHeard: previous.festivalHeard.slice(),
     journal: [],
   };
 }
@@ -472,6 +541,9 @@ export function noteMet(state: object, encounterId: string): JourneyState {
   const next = normalize(state);
   if (typeof encounterId !== 'string' || encounterId === '') return next;
   next.met = [...next.met.filter((id) => id !== encounterId), encounterId].slice(-MET_REMEMBERED);
+  next.toldOnce = next.toldOnce.includes(encounterId)
+    ? next.toldOnce.filter((id) => id !== encounterId)
+    : [...next.toldOnce, encounterId].slice(-MAX_TOLD_ONCE);
   return next;
 }
 
@@ -528,8 +600,11 @@ export function visitStop(state: object, stopId: string): JourneyState {
 /** Remember that a song was played on this road, by its id. Once each. */
 export function noteTune(state: object, songId: string): JourneyState {
   const next = normalize(state);
-  if (typeof songId !== 'string' || songId === '' || next.tunes.includes(songId)) return next;
+  if (typeof songId !== 'string' || songId === '') return next;
+  next.known = [...next.known.filter((id) => id !== songId), songId].slice(-MAX_KNOWN);
+  if (next.tunes.includes(songId)) return next;
   next.tunes = next.tunes.concat(songId).slice(-MAX_TUNES);
+  next.roads[songId] = Math.min(9999, (next.roads[songId] ?? 0) + 1);
   return next;
 }
 
@@ -638,7 +713,11 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
     songChoice: previous.songChoice,
     visited: [],
     tunes: [],
+    known: previous.known.slice(),
+    roads: { ...previous.roads },
+    hearts: previous.hearts.slice(),
     met: previous.met.slice(),
+    toldOnce: previous.toldOnce.slice(),
     // Every dawn is the shared daily road, however far last night's moonlit
     // walking went. The communal first leg is the appointment worth keeping.
     legIndex: 0,
@@ -648,6 +727,8 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
     totalEncounters: previous.totalEncounters,
     campfires: previous.campfires,
     festivals: previous.festivals,
+    festivalAt: previous.festivalAt,
+    festivalHeard: previous.festivalHeard.slice(),
     journal: [],
   };
 }
@@ -696,11 +777,20 @@ interface Stored {
   rh?: 1;
   /** Festivals performed, lifetime. Absent in pre-v1.0 saves, which reads as 0. */
   fests?: number;
+  /** Absent in saves from before run 528: see `lastFestivalAt`. */
+  festAt?: number;
+  heard?: string[];
   visited: string[];
   /** Absent in saves from before run 431, which reads as none. */
   tunes?: string[];
+  /** Absent in saves from before run 528, which reads as today's tunes. */
+  known?: string[];
+  /** Absent in saves from before run 529, which reads as one road for each tune known. */
+  roads?: Record<string, number>;
+  hearts?: string[];
   /** Absent in saves from before run 497, which reads as nobody. */
   met?: string[];
+  once?: string[];
   metres: number;
   earned: number;
   encounters: number;
@@ -755,12 +845,18 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
       ...(j.rehearsed ? { rh: 1 as const } : {}),
       visited: j.visited,
       tunes: j.tunes,
+      known: j.known,
+      roads: j.roads,
+      hearts: j.hearts,
       met: j.met,
+      once: j.toldOnce,
       metres: round(j.totalMetres, 1),
       earned: round(j.totalCoins, 2),
       encounters: Math.round(j.totalEncounters),
       campfires: Math.round(j.campfires),
       fests: Math.round(j.festivals),
+      festAt: j.festivalAt,
+      heard: j.festivalHeard,
       journal: j.journal.map((e): StoredEntry => [round(e.s, 1), round(e.dayFraction, 4), e.kind, e.line]),
     };
     store.setItem(bookmarkKey(JOURNEY_STORAGE_KEY), JSON.stringify(record));
@@ -877,12 +973,19 @@ export function loadJourney(dayKey: string, nowMs?: number): JourneyState | null
       rehearsed: parsed.rh === 1,
       visited: parsed.visited,
       tunes: parsed.tunes,
+      known: parsed.known,
+      roads: parsed.roads,
+      hearts: parsed.hearts,
       met: parsed.met,
+      // A save from before run 530 has only those met lately.
+      toldOnce: parsed.once ?? parsed.met,
       totalMetres: parsed.metres,
       totalCoins: parsed.earned,
       totalEncounters: parsed.encounters,
       campfires: parsed.campfires,
       festivals: parsed.fests,
+      festivalAt: parsed.festAt,
+      festivalHeard: parsed.heard,
       journal: Array.isArray(parsed.journal)
         ? parsed.journal.map((e) =>
             Array.isArray(e) ? { s: e[0], dayFraction: e[1], kind: e[2], line: e[3] } : e
@@ -937,6 +1040,8 @@ function normalize(input: unknown): JourneyState {
 
   const s = Math.max(0, finiteOr(raw.s, 0));
   const cloaks = stringList(raw.cloaks, MAX_UNLOCKED);
+  const campfires = Math.max(0, Math.floor(finiteOr(raw.campfires, 0)));
+  const festivals = Math.max(0, Math.floor(finiteOr(raw.festivals, 0)));
 
   return {
     dayKey: typeof raw.dayKey === 'string' ? raw.dayKey : '',
@@ -956,16 +1061,40 @@ function normalize(input: unknown): JourneyState {
       typeof raw.songChoice === 'string' && raw.songChoice !== '' ? raw.songChoice : null,
     visited: stringList(raw.visited, MAX_VISITED),
     tunes: stringList(raw.tunes, MAX_TUNES),
+    known: stringList(raw.known ?? raw.tunes, MAX_KNOWN),
+    roads: roadCounts(raw.roads, stringList(raw.known ?? raw.tunes, MAX_KNOWN)),
+    hearts: stringList(raw.hearts, HEARTS_REMEMBERED),
     met: stringList(raw.met, MET_REMEMBERED),
+    toldOnce: stringList(raw.toldOnce, MAX_TOLD_ONCE),
     legIndex: Math.max(0, Math.floor(finiteOr(raw.legIndex, 0))),
     rehearsed: raw.rehearsed === true,
     totalMetres: Math.max(0, finiteOr(raw.totalMetres, 0)),
     totalCoins: Math.max(0, finiteOr(raw.totalCoins, 0)),
     totalEncounters: Math.max(0, Math.floor(finiteOr(raw.totalEncounters, 0))),
-    campfires: Math.max(0, Math.floor(finiteOr(raw.campfires, 0))),
-    festivals: Math.max(0, Math.floor(finiteOr(raw.festivals, 0))),
+    campfires,
+    festivals,
+    festivalAt: festivals > 0 ? lastFestivalAt(raw.festivalAt, campfires) : 0,
+    festivalHeard: stringList(raw.festivalHeard, MAX_FESTIVAL_HEARD),
     journal: journalList(raw.journal),
   };
+}
+
+/**
+ * The fire the last festival was played at. A save from before that was written
+ * down is taken to have played one every thirteen fires, so whoever walked on
+ * past the first is always partway to the next: never at it unawares, never late.
+ */
+function lastFestivalAt(value: unknown, campfires: number): number {
+  const at = Math.floor(finiteOr(value, 0));
+  return at > 0 && at <= campfires ? at : campfires - (campfires % FESTIVAL_LEGS);
+}
+
+/** Counts for the tunes still known, so the list can't outgrow that one. */
+function roadCounts(value: unknown, known: readonly string[]): Record<string, number> {
+  const raw = asRecord(value);
+  const counts: Record<string, number> = {};
+  for (const id of known) counts[id] = Math.max(1, Math.floor(finiteOr(raw[id], 1)));
+  return counts;
 }
 
 function asRecord(value: unknown): Record<string, unknown> {

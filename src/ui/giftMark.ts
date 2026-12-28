@@ -1,7 +1,7 @@
 /**
  * The gifts, drawn (M22, run 441). Which gift is which picture is decided in
  * `core/gifts.ts`; this file is only paths, inked by hand on a 48-unit square
- * in the same manner as the coin and the lute: a fill, a light edge, and
+ * in the same manner as the coin and the lute: a fill, an ink edge, and
  * nothing quite symmetrical. A gift that is no thing at all (a wish, a quiet)
  * gets the thing it came from.
  */
@@ -12,7 +12,7 @@ import type { GiftPicture } from '../core/gifts';
 export type Stroke = readonly [d: string, fill: string, edge?: string, width?: number];
 
 const EDGE = '#f6e9cf';
-/** What stands in for the pale edge on paper as pale as itself: the songbook and the case. */
+/** What stands in for the pale edge on paper as pale as itself. */
 export const INK_EDGE = '#4a3340';
 const NONE = 'none';
 
@@ -23,11 +23,10 @@ const feather = (vane: string): readonly Stroke[] => [
   ['M13 37 C21 28 28 19 37 9', NONE, '#4a3a3c', 1.8],
 ];
 
-/** A pinch of hair: loose strands, held together at one end. */
+/** A pinch of hair: one lock, swept to the side and ragged at the tips. */
 const fur = (hair: string, tip: string): readonly Stroke[] => [
-  ['M23 41 C13 33 8 24 7 12 M24 41 C17 31 14 20 16 7 M24 41 C22 29 22 17 25 5 M25 41 C27 30 30 18 34 8 M25 41 C31 33 37 25 41 15', NONE, hair, 4.6],
-  ['M23 39 C15 32 11 24 10 16 M24 39 C19 30 17 21 18 12 M25 39 C28 30 31 21 34 13', NONE, tip, 1.4],
-  ['M18 38 C21 35 28 35 31 38 C32 44 17 44 18 38 Z', hair],
+  ['M11 41 C5 29 8 14 19 4 C19 8 20 11 21 14 C25 9 30 6 36 4 C34 8 33 11 33 14 C37 12 41 11 45 12 C41 15 39 19 38 22 C40 22 42 23 44 25 C36 33 27 40 17 45 Z', hair],
+  ['M13 35 C12 27 13 20 16 14 M17 37 C18 28 23 20 28 14 M21 38 C25 31 30 25 36 20', NONE, tip, 2],
 ];
 
 const PICTURES: Readonly<Record<GiftPicture, readonly Stroke[]>> = {
@@ -140,9 +139,11 @@ const PICTURES: Readonly<Record<GiftPicture, readonly Stroke[]>> = {
     ['M9 38 C7 21 19 8 41 7 C42 27 30 41 13 37 Z', '#c97b34'],
     ['M7 43 L34 14 M18 31 L18 20 M25 24 L26 14 M18 31 L30 31 M25 24 L36 23', NONE, '#f3cf90', 1.8],
   ],
-  frost: [
-    ['M24 5 L24 43 M7.5 14.5 L40.5 33.5 M40.5 14.5 L7.5 33.5', NONE, '#e2f3fa', 2.4],
-    ['M19 9 L24 14 L29 9 M19 39 L24 34 L29 39 M8 21 L15 19 L13 12 M40 27 L33 29 L35 36 M40 21 L33 19 L35 12 M8 27 L15 29 L13 36', NONE, '#e2f3fa', 2],
+  // On a scrap of its own night, so that a pale ring shows on pale paper.
+  moon: [
+    ['M5 8 L43 5 L44 42 L6 44 Z', '#3f3a63'],
+    ['M24 10 A14.5 14.5 0 1 1 23.9 10 Z', NONE, '#f1dfcf', 2.2],
+    ['M24 18.5 A6 6 0 1 1 23.9 18.5 Z', '#f6f0d8'],
   ],
   coat: [
     ['M18 7 L30 7 L41 17 L36 24 L33 21 L36 42 L12 42 L15 21 L12 24 L7 17 Z', '#8d5a48'],
@@ -158,10 +159,94 @@ const PICTURES: Readonly<Record<GiftPicture, readonly Stroke[]>> = {
     ['M14 33 L13 17 C13 6 29 5 31 16 L32 22 C35 16 42 18 40 24 C38 29 35 31 33 34 Z', '#8fa9c9'],
     ['M13 34 L34 34 L34 42 L13 42 Z', '#e8ddc8'],
   ],
+  button: [
+    ['M24 5 C36 5 43 14 42 25 C41 36 33 43 23 42 C12 41 5 33 6 23 C7 12 14 5 24 5 Z', '#4a7fb0'],
+    ['M24 11 C32 11 37 17 36 25 C35 32 30 37 23 36 C16 35 11 30 12 23 C13 16 17 11 24 11 Z', NONE, '#a9d0ea', 1.8],
+    ['M19 17.5 A2.6 2.6 0 1 1 18.9 17.5 Z M29 17.5 A2.6 2.6 0 1 1 28.9 17.5 Z M19 26 A2.6 2.6 0 1 1 18.9 26 Z M29 26 A2.6 2.6 0 1 1 28.9 26 Z', '#22384f', '#22384f', 1],
+  ],
+  flower: [
+    ['M24 25 C25 33 23 39 20 45', NONE, '#6f8f4a', 3],
+    ['M23 37 C28 30 35 30 39 33 C35 39 28 40 23 37 Z', '#8aa85a'],
+    ['M24 18 C18 13 19 4 24 3 C29 4 30 13 24 18 C30 12 38 13 39 18 C38 23 30 24 24 18 C30 23 31 31 26 33 C21 32 20 24 24 18 C19 24 11 26 9 21 C9 16 17 13 24 18 Z', '#c97fb0'],
+    ['M24 13.5 A4.7 4.7 0 1 1 23.9 13.5 Z', '#f3cf62'],
+  ],
+  // Asleep, curled round, with its tail over its feet.
+  cat: [
+    ['M9 20 L8 7 L17 13 C24 11 40 15 43 29 C45 39 37 43 24 43 C11 43 4 39 4 29 C4 25 6 22 9 20 Z', '#dd8b3f'],
+    ['M42 32 C38 42 24 45 15 40 C24 41 32 38 34 32', '#f0b877'],
+    ['M28 14 L26 20 M34 17 L31 23 M39 22 L35 27', NONE, '#a35a22', 2.4],
+    ['M9 26 C10 28 12 28 13 26 M18 25 C19 27 21 27 22 25', NONE, '#4a3340', 2],
+    ['M14 30 L17 30 L15.5 32 Z', '#e8a0a0', '#4a3340', 1.2],
+  ],
+  biscuit: [
+    ['M12 7 C22 3 37 8 41 20 C44 31 37 41 27 43 L25 37 L19 35 L20 28 L13 25 L15 18 L9 14 Z', '#d9a25a'],
+    ['M23 13 A1.8 1.8 0 1 1 22.9 13 Z M33 18 A1.8 1.8 0 1 1 32.9 18 Z M26 23 A1.8 1.8 0 1 1 25.9 23 Z M34 29 A1.8 1.8 0 1 1 33.9 29 Z', '#5a3420', '#5a3420', 1.6],
+    ['M7 34 L10 33 L11 36 L8 37 Z M13 40 L16 39 L16 42 Z', '#d9a25a', '#8a5a2c', 1],
+  ],
+  slowSnail: [
+    ['M4 41 C3 33 4 26 9 25 C14 25 14 31 17 34 L42 38 C45 41 43 43 40 43 L8 43 C6 43 4 43 4 41 Z', '#c9b48a'],
+    ['M7 26 L4 16 M12 26 L14 16', NONE, '#6e4a35', 2.4],
+    ['M28 9 C38 9 44 17 43 26 C42 34 36 38 29 38 C20 38 14 32 15 23 C16 15 21 9 28 9 Z', '#c4764a'],
+    ['M18 30 C24 35 37 32 36 23 C35 15 24 15 23 22 C23 28 31 28 31 23', NONE, '#6e3a26', 2.4],
+  ],
+  // By a child: a round head, the hat, the lute as a blob.
+  portrait: [
+    ['M8 5 L41 7 L39 44 L6 42 Z', '#f7efd9'],
+    ['M24 14 C29 14 31 18 30 22 C29 25 19 25 18 22 C17 18 19 14 24 14 Z', '#f2c79a', '#4a3340', 1.8],
+    ['M14 15 L34 15 L25 7 Z', '#4d8a5c', '#4a3340', 1.6],
+    ['M24 25 L24 34 L19 41 M24 34 L29 41 M24 28 L15 32 M24 28 L33 26', NONE, '#4a3340', 2],
+    ['M21 19 L21 20 M27 19 L27 20 M21.5 22 C23 23.4 25 23.4 26.5 22', NONE, '#4a3340', 1.6],
+    ['M27 28 C32 28 32 35 26 35 C21 35 21 29 27 28 Z', '#c4713a', '#4a3340', 1.4],
+  ],
+  // Tail straight up, beak open.
+  wren: [
+    ['M20 38 L18 45 M27 38 L28 45', NONE, '#6b4527', 2.2],
+    ['M34 25 L42 5 L46 9 L41 30 Z', '#7d4f2c'],
+    ['M9 14 C15 7 25 11 28 18 C34 19 42 23 41 30 C39 38 28 41 20 39 C10 36 6 24 9 14 Z', '#a8703f'],
+    ['M10 23 C12 32 18 37 26 38 C20 31 16 26 10 23 Z', '#ecd3a6', '#ecd3a6', 0.8],
+    ['M23 23 C30 21 37 25 38 31 C32 34 25 31 23 23 Z', '#7d4f2c', '#5a361d', 1.4],
+    ['M9 14 L1 9 L7 17 L2 20 L9 20 Z', '#e8b04a', '#6b4527', 1.2],
+    ['M15 14.5 A1.7 1.7 0 1 1 14.9 14.5 Z', '#2c2024', '#2c2024', 1],
+  ],
+  ribbon: [
+    ['M22 24 L10 43 L18 41 L21 46 L27 27 Z M26 24 L39 42 L31 41 L29 46 L22 27 Z', '#a83440'],
+    ['M23 22 C16 8 5 6 4 15 C3 25 13 28 23 23 Z M25 22 C31 7 43 5 44 14 C45 24 35 28 25 23 Z', '#d1495b'],
+    ['M20 18 L29 18 L29 28 L19 28 Z', '#b93a4a'],
+  ],
+  acorns: [
+    ['M4 21 L24 19 C25 30 21 38 15 41 C8 39 4 31 4 21 Z', '#c98f4a'],
+    ['M3 21 C3 12 9 10 13 10 C19 9 25 12 26 19 C19 23 10 24 3 21 Z M13 10 L12 5', '#7d5a35'],
+    ['M25 27 L43 27 C44 36 39 42 34 45 C28 42 25 35 25 27 Z', '#d9a45a'],
+    ['M24 27 C24 19 30 17 34 17 C40 17 44 20 45 27 C38 30 30 30 24 27 Z M34 17 L36 12', '#7d5a35'],
+  ],
+  boat: [
+    ['M24 6 L36 28 L12 28 Z', '#fbf4e2'],
+    ['M24 6 L25 28', NONE, '#a58a66', 1.6],
+    ['M3 25 L15 28 L33 28 L45 25 L36 40 L12 40 Z', '#eadfc4'],
+    ['M4 44 C9 41 13 46 18 44 C23 41 28 46 33 44 C38 41 41 46 45 44', NONE, '#4f8fb8', 2.6],
+  ],
+  ladybird: [
+    ['M9 18 L5 14 M7 26 L3 27 M9 35 L5 39 M39 18 L43 14 M41 26 L45 27 M39 35 L43 39', NONE, '#33262b', 2.4],
+    ['M24 4 C32 4 35 10 35 16 L13 16 C13 10 16 4 24 4 Z', '#33262b'],
+    ['M24 12 C36 12 42 20 41 29 C40 38 33 44 24 44 C15 44 8 38 7 29 C6 20 12 12 24 12 Z', '#d2402f'],
+    ['M24 12 L24 44', NONE, '#33262b', 2.2],
+    ['M16 18 A3.2 3.2 0 1 1 15.9 18 Z M32 18 A3.2 3.2 0 1 1 31.9 18 Z M14 29 A3 3 0 1 1 13.9 29 Z M34 29 A3 3 0 1 1 33.9 29 Z', '#33262b', '#33262b', 1],
+  ],
+  clover: [
+    ['M24 24 C25 32 28 39 34 45', NONE, '#4f7f3a', 3],
+    ['M24 24 C16 20 13 9 18 6 C21 4 24 7 24 10 C25 6 29 4 31 7 C34 11 31 20 24 24 Z M24 24 C30 17 41 16 43 21 C44 24 41 26 38 26 C42 27 43 31 40 33 C35 35 28 31 24 24 Z M24 24 C26 33 22 42 17 42 C14 42 13 39 14 36 C11 39 8 37 8 34 C8 29 16 25 24 24 Z M24 24 C15 27 5 25 4 20 C4 17 7 16 10 17 C7 14 8 11 11 11 C16 11 21 17 24 24 Z', '#62a24a'],
+    ['M24 24 L22 12 M24 24 L36 23 M24 24 L16 34 M24 24 L12 18', NONE, '#c4e39a', 1.6],
+  ],
+  coinRow: [
+    ['M7 29 A5 5 0 1 1 6.9 29 Z', '#e3ab45'],
+    ['M20 23 A8 8 0 1 1 19.9 23 Z', '#e3ab45'],
+    ['M36.5 16 A11 11 0 1 1 36.4 16 Z', '#e3ab45'],
+    ['M5 34 L9 34 M17 31 L23 31 M32 27 L41 27', NONE, '#7d5524', 2.2],
+  ],
 };
 
 export function giftMark(picture: GiftPicture, size: string): SVGSVGElement {
-  return inked(PICTURES[picture], size);
+  return inked(PICTURES[picture], size, size, undefined, INK_EDGE);
 }
 
 /** One drawing in this hand: strokes laid on a box, at a CSS size. */
@@ -171,7 +256,14 @@ export function inked(strokes: readonly Stroke[], width: string, height = width,
   svg.setAttribute('viewBox', viewBox);
   svg.setAttribute('aria-hidden', 'true');
   Object.assign(svg.style, { width, height, flex: 'none', pointerEvents: 'none' });
-  for (const [d, fill, edge, width] of strokes) {
+  // A thing made of thread (a string, frost, a seed's fluff) has no fill to carry
+  // an edge, so on paper it gets a wider line of ink beneath it.
+  const firstSolid = paleEdge === EDGE ? 0 : strokes.findIndex(([, fill]) => fill !== NONE);
+  const threads = firstSolid < 0 ? strokes : strokes.slice(0, firstSolid);
+  const under = threads
+    .filter(([, , edge]) => edge && edge !== EDGE)
+    .map(([d, , , width]): Stroke => [d, NONE, paleEdge, (width ?? 1.6) + 2.4]);
+  for (const [d, fill, edge, width] of [...under, ...strokes]) {
     const path = document.createElementNS(ns, 'path');
     for (const [name, value] of Object.entries({
       d,

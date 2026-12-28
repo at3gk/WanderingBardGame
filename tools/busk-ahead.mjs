@@ -101,11 +101,11 @@ async function day(d) {
     const nearest = (window.__near = { m: 99 });
     const step = () => {
       const b = st.bardPosition;
-      for (const p of st.farewell) nearest.m = Math.min(nearest.m, Math.hypot(p.group.position.x - b.x, p.group.position.z - b.z));
+      for (const { person: p } of st.farewell) nearest.m = Math.min(nearest.m, Math.hypot(p.group.position.x - b.x, p.group.position.z - b.z));
       if (st.farewell.length) requestAnimationFrame(step);
     };
     step();
-    return { n, stayed: st.farewell.filter((p) => p.group.visible).length };
+    return { n, stayed: st.farewell.filter(({ person }) => person.group.visible).length };
   });
   check(`day ${d}: the crowd stays when he sets off`, crowd.stayed === crowd.n, `${crowd.stayed} of ${crowd.n}`);
   for (const ms of [50, 50, 300]) {

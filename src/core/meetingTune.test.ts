@@ -109,6 +109,19 @@ describe('a meeting', () => {
     expect(end.at + 480).toBeGreaterThanOrEqual(MEETING_SEEN_MS);
   });
 
+  it('pays once, for a line played to its end, after anything given back', () => {
+    const kinds = (part: ReturnType<typeof meetingPart>) => {
+      const tune = new MeetingTune(line, part, BEAT, true);
+      playAll(tune, 700);
+      return run(tune, 12000).map((s) => s.kind);
+    };
+    expect(kinds({})).toEqual(['pay', 'done']);
+    expect(kinds(meetingPart('old-teacher'))).toEqual(['back', 'pay', 'done']);
+    const half = new MeetingTune(line, {}, BEAT, true);
+    half.tap();
+    expect(run(half, 20000)).toEqual([]);
+  });
+
   it('gives the end of the line back, then ends', () => {
     const tune = new MeetingTune(line, meetingPart('answering-owl'), BEAT);
     playAll(tune, 700);

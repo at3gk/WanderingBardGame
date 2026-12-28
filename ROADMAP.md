@@ -8,13 +8,13 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M77 | art | **The fire's page on paper.** Since run 502 it is the last place where words stand on a black smudge, worst when the fire comes by day. Its pictures and faded inks are drawn for the dark, so they need an edge for paper (`INK_EDGE`). |
-| M79 | mobile features | **The songbook's last page.** "Which tune shall we walk to?" stands over Save, Bring back, Picture quality and Privacy, which have no pictures. Its own heading, and a mark each. |
-| M75 | reasons to return | **Night skies nobody sees.** The ringed moon and the green light are drawn and tested, and came up 0 times in 1500 days: their hours (0.85 and 0.88 on) fall after the last meeting stop. Give them an hour that is walked, or show them at the fire, or cut them. |
-| M81 | load time | **The evening arrives after the morning.** The fire, the fair, the practice screens and the tune importer are 25 kB of the 305 a new player downloads before the first note. Fetch them once the walk is going; a game reopened at the fire, or offline, must still have them. Worth about 0.1 s on slow 4G. |
+| M102 | core feel | **A busk's crowd keeps coming.** On one leg in three only two people ever listen (`buskCompany`: 2 to 4). The second comes at the fifth note, then nothing changes for 30 s. Three at least, and somebody arriving in the busk's last third. Day 2026-12-28. |
+| M103 | art and sound | **The last minute before the fire.** From about 60 m short, the land is nearly black, the ruts are red lines and only thin smoke says a camp is near. Its glow should be seen from far off and warm the road as he comes. |
+| M104 | store readiness | **Store pictures with the flowers in them.** `store-shots.mjs`; the first picture should show the road answering. |
+| M105 | art and sound | **The roof at the first busk.** On 2026-12-28 a blank peach slab fills the top right for 45 s. Give near roofs courses, or stand no cottage that close to a busk's right. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
-Every tenth run (next: 512) is a first-time-player review that reorders this
-table. It is not a task in it.
+Every tenth run (next: 542) is a first-time-player review that reorders this
+table. It is not a task in it. M12 waits for a phone.
 
 Tasks 1-341 and the reasons for them: `docs/archive/roadmap-tasks-1-341.md`.

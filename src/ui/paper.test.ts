@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGE_INK, paperOutside } from './paper';
+import { PAGE_INK, PAGE_INK_QUIET, paperOutside, skyInk } from './paper';
 
 const lin = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
 const lum = ([r, g, b]: number[]) => 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
@@ -14,6 +14,17 @@ describe('paperOutside', () => {
           const ratio = (lum(channels(paperOutside(r, g, b))) + 0.05) / (lum(INK) + 0.05);
           expect(ratio, `${r} ${g} ${b}`).toBeGreaterThan(6);
         }
+  });
+
+  it("keeps every ink on tonight's page readable, at the hour the paper is darkest", () => {
+    const night = Math.min(
+      ...[0, 0.5, 1].flatMap((r) => [0, 0.5, 1].flatMap((g) => [0, 0.5, 1].map((b) => lum(channels(paperOutside(r, g, b)))))),
+    );
+    const hours = Array.from({ length: 101 }, (_, i) => i / 100);
+    const quiet = [1, 3, 5].map((i) => parseInt(PAGE_INK_QUIET.slice(i, i + 2), 16));
+    for (const ink of [quiet, ...hours.map((h) => channels(skyInk(h)))]) {
+      expect((night + 0.05) / (lum(ink) + 0.05), String(ink)).toBeGreaterThan(4.5);
+    }
   });
 
   it('is dimmer at night than at noon', () => {

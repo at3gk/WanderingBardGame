@@ -210,36 +210,6 @@ export function withinBand(band: readonly [number, number], t: number): number {
 }
 
 /**
- * How far the escort dog ("walks you to the end of his street and no
- * further") keeps pace before the ordinary falling-behind rate takes over.
- *
- * Every other staged creature starts drifting outward the instant the walk
- * resumes — that is the deer line, and it is a kind exit, but it is a
- * *wave-off*, not a walk. The dog's own line describes a walk, so he is the
- * only one who gets to cover ground first.
- */
-export const DOG_ESCORT_DISTANCE_M = 40;
-
-/**
- * The escort dog's next radius from the bard, one frame at a time.
- *
- * Below `DOG_ESCORT_DISTANCE_M` of ground covered since the walk resumed,
- * the radius he was met at holds exactly — no snap to a new distance, just
- * the meeting's own radius carried forward, which is what "keeping pace"
- * looks like. Past it, the same per-frame growth every other creature uses
- * takes over, starting from wherever that held radius was, so the switch
- * from walking beside to falling behind has no seam.
- */
-export function nextDogTrailRadius(
-  radius: number,
-  walkedSinceDeparture: number,
-  dt: number,
-  departSpeed: number,
-): number {
-  return walkedSinceDeparture < DOG_ESCORT_DISTANCE_M ? radius : radius + departSpeed * dt;
-}
-
-/**
  * How far off an animal stands on this screen, given the distance it keeps on a
  * wide one. On a phone held upright it comes about a third nearer (run 465): a
  * fox six metres off was 45 px tall there, and the camera's turn did not reach
@@ -361,6 +331,23 @@ export const FAREWELL_GONE_M = 7;
 const WALK_PAST_M = 1.25;
 const STEP_ASIDE_MPS = 0.9;
 
+/** A brisk step home, reached over the first moment. */
+const HOMEWARD_MPS = 1.9;
+const HOMEWARD_EASE_SEC = 0.35;
+/** Nobody walks further than this into the field. */
+const HOMEWARD_M = 5;
+
+/**
+ * How fast somebody who listened walks off, `sinceSec` after the bard set off and
+ * `gone` metres from where they stood (M84, run 514). The camera closes in on him
+ * then, and whoever stood still hung in the edge of a phone's picture, cut in half,
+ * for up to two seconds. Going home, they are through the edge in a step.
+ */
+export function homewardSpeed(sinceSec: number, gone: number): number {
+  if (gone >= HOMEWARD_M) return 0;
+  return HOMEWARD_MPS * Math.max(0, Math.min(1, sinceSec / HOMEWARD_EASE_SEC));
+}
+
 /**
  * Where across the road somebody stands as the bard leaves, one frame on.
  * `right` is metres to his right. Whoever is in his way steps back to the verge.
@@ -369,4 +356,33 @@ export function stepAside(right: number, dt: number): number {
   const side = right < 0 ? -1 : 1;
   const off = Math.abs(right);
   return off >= WALK_PAST_M ? right : side * Math.min(WALK_PAST_M, off + STEP_ASIDE_MPS * dt);
+}
+
+/**
+ * Where the festival's crowd stands (run 523): in front of the stage, off the bard's own
+ * heading. A front row of four, then a back row in its gaps. Nobody stands
+ * behind his hat, as the camera behind him sees it. Checked by `tools/festival-eve.mjs`.
+ */
+export const FESTIVAL_SLOTS_TALL: readonly StagedSpot[] = [
+  { bearing: 0.08, radius: 2.9 },
+  { bearing: -0.46, radius: 2.9 },
+  { bearing: 0.32, radius: 3.1 },
+  { bearing: -0.74, radius: 3.0 },
+  { bearing: 0.17, radius: 4.8 },
+  { bearing: -0.46, radius: 4.7 },
+  { bearing: -0.03, radius: 4.9 },
+  { bearing: -0.62, radius: 4.6 },
+];
+export const FESTIVAL_SLOTS: readonly StagedSpot[] = [
+  { bearing: -0.15, radius: 3.0 },
+  { bearing: -0.95, radius: 3.0 },
+  { bearing: 0.3, radius: 3.4 },
+  { bearing: -1.3, radius: 3.2 },
+  { bearing: 0.05, radius: 4.6 },
+  { bearing: -0.78, radius: 4.5 },
+  { bearing: 0.4, radius: 4.9 },
+  { bearing: -1.1, radius: 4.7 },
+];
+export function festivalSlots(tallness: number): readonly StagedSpot[] {
+  return tallness >= BUSK_TALL_FROM ? FESTIVAL_SLOTS_TALL : FESTIVAL_SLOTS;
 }

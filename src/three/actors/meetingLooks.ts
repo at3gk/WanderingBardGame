@@ -168,7 +168,7 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
     kind: 'walker',
     look: {
       load: 'none', skirt: true, head: 'scarf', props: lampPole, rightHand: [0.36, 0.72, 0.2],
-      palette: { cloth: 0x77705f, under: 0x4d5260, crown: 0x8a6a4c },
+      palette: { cloth: 0x6f7a94, under: 0x4d5260, crown: 0xb8935f },
     },
   },
   baker: {

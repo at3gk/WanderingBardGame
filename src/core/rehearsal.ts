@@ -12,17 +12,17 @@
  * learned and the line says so.
  */
 
-/** The journal's line for tonight's attempt. `hits` of `total` notes landed. */
-export function rehearsalLine(songTitle: string, hits: number, total: number): string {
-  const played = Math.max(0, Math.floor(Number.isFinite(hits) ? hits : 0));
-  const asked = Math.max(1, Math.floor(Number.isFinite(total) ? total : 1));
-  const share = Math.min(1, played / asked);
+/**
+ * The journal's line for tonight's attempt. `share` is how much was played with
+ * the notes gone (`LeavingInk.share`); at the festival, how much was played.
+ */
+export function rehearsalLine(songTitle: string, share: number): string {
 
   if (share >= 0.8) {
-    return `${songTitle}, whole, from memory. The fire crackled along.`;
+    return `${songTitle}, from memory. The fire crackled along.`;
   }
-  if (share >= 0.4) {
+  if (share >= 0.25) {
     return `${songTitle} found its way home, the notes helping at the turns.`;
   }
-  return `The fire heard the shape of ${songTitle}, and the notes came back to walk alongside. Tunes are learned exactly this way.`;
+  return `The fire heard the shape of ${songTitle}, and the notes stayed to help. Tunes are learned exactly this way.`;
 }

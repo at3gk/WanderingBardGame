@@ -17,11 +17,13 @@
  * month comes back the same number of campfires from the gate.
  */
 
+import { leftThing, leftToldIn } from './caseLeft';
+import { FIRE_SKY_LINES, fireSky } from './fireSky';
 import { giftToldIn, type GiftPicture } from './gifts';
 import { IDLE_JOURNAL_KIND } from './idle';
 import { INSTRUMENTS } from './instruments';
 import { MEMENTO_KIND } from './encounters';
-import { FESTIVAL_LEGS, legsToFestival, type JourneyState, type PeekedJournal } from './journey';
+import { FESTIVAL_LEGS, festivalReached, firesToward, legsToFestival, type JourneyState, type PeekedJournal } from './journey';
 import { nextDayKey, legSeed } from './rng';
 import { generateRoad } from './road';
 import { roadName } from './roadName';
@@ -48,13 +50,13 @@ export interface TomorrowRoad {
 
 /**
  * What the fire offers. `line`: find a line of a tune on the staff
- * (`fireLine.ts`). `heart`: play the carried tune from memory (`rehearsal.ts`).
+ * (`fireLine.ts`). `heart`: play a tune from memory (`byHeart.ts` says which).
  */
-export type FireOffer = 'line' | 'heart';
+export type FireOffer = 'line' | 'heart' | 'festival';
 
 /**
  * Tonight's offer, one at a time: the line first, because finding a tune comes
- * before knowing it, then by heart when a tune is carried. Leaving either one
+ * before knowing it, then by heart when there is a tune for it. Leaving either one
  * counts as an answer; the fire does not ask again.
  */
 export function fireOffer(answered: { line: boolean; heart: boolean }, carrying: boolean): FireOffer | undefined {
@@ -74,17 +76,18 @@ export interface CampfirePage {
   festival: string;
   /**
    * The same distance as a picture, for a child who does not read yet: a
-   * row of fires, the ones sat at lit. Absent once the festival is played.
+   * row of fires, the ones sat at lit. Absent on
+   * the night a festival has been played, and it starts again at the next fire.
    */
   fires?: { lit: number; total: number };
   /** Tomorrow's road, by name, with its country to be drawn. */
   tomorrow?: TomorrowRoad;
   /** The line that lets the player go: nothing is lost by stopping. */
   rest?: string;
-  /** The festival eve's asking, set by the caller. An ordinary fire asks with `offer`. */
-  invitation?: string;
   /** The fire's offer: the button beside the way on. One at a time (run 434). */
   offer?: FireOffer;
+  /** The tune a `heart` offer is about, by id, for its picture on the button. */
+  heart?: string;
   /**
    * The moonlit road's door (DESIGN.md, "The true goal": hybrid pacing) —
    * walking on past the campfire opens another leg tonight. Always offered
@@ -120,37 +123,6 @@ export const PAGE_TUNES_MAX = 3;
 
 /** The quiet-day line. A day with no moments still deserves a page. */
 const QUIET_LINE = 'A quiet road, walked the whole way.';
-
-/**
- * The welcome: tonight's page opens with what was found in the case, on a day
- * that began with a coming back (retention-design.md, recommendation 5:
- * absence becomes story, not debt). One sentence said this every night until
- * run 438, and for somebody who walks one road a visit that is every page. So
- * there are a few, a different one each day.
- *
- * None may measure. The composer knows only *that* the day held a coming back,
- * never how long the away was.
- */
-export const WELCOME_LINES: readonly string[] = [
-  'Someone left a pressed flower in your case while you were away.',
-  'A child had sorted the coins in your case by size.',
-  'There was a button in your case, shiny side up.',
-  'Somebody left half a biscuit in your case, neatly wrapped.',
-  'A wren had been sitting on the edge of your case.',
-  'Someone tucked a small drawing of you into your case.',
-  'A snail had got as far as the handle of your case.',
-  'Someone hummed your tune going past, and left you a coin.',
-  'There was a very good stick lying beside your case.',
-  'A cat had slept in your case, and left it warm.',
-  'Somebody left a ribbon in your case, the colour of your coat.',
-];
-
-/** The welcome for this day. Counted in days, so no two in a row are the same. */
-export function welcomeLine(dayKey: string): string {
-  const day = Math.floor(Date.parse(dayKey) / 86_400_000);
-  const n = WELCOME_LINES.length;
-  return WELCOME_LINES[Number.isFinite(day) ? ((day % n) + n) % n : 0];
-}
 
 /** The mark a welcome moment carries, so a caller can tell it from a lived one. */
 export const WELCOME_KIND = 'welcome';
@@ -199,20 +171,26 @@ function capital(text: string): string {
 /**
  * The festival, named for tonight.
  *
- * Three registers, one per stage of the pilgrimage:
+ * One register per stage of the pilgrimage:
  * - The first fire a bard ever sits at is the naming, in full. The row of
  *   fires under the title does the revealing (run 456); this says its name.
  * - Every later fire keeps the count warm in one short line. Distance, not
  *   time: "more fires", never "days left".
+ * - The night a festival has been played, nothing is counted. The next fire says
+ *   that it comes round again, and the count goes on from there (M98).
  * - At the gate the line goes anticipatory and stays general — the
  *   arrival itself belongs to the festival scene (ROADMAP task 163), and
  *   this line must read true whether that scene ships tomorrow or later.
  */
 export function festivalLine(state: JourneyState): string {
-  if (state.festivals > 0) return 'The Festival is still humming your songs. Every road is yours now.';
+  const since = firesToward(state);
   const remaining = legsToFestival(state);
+  if (state.festivals > 0 && since === 0) return 'The Festival is still humming your songs. Every road is yours now.';
   if (remaining === 0) {
     return 'The road hums with festival talk tonight. The gate cannot be far now.';
+  }
+  if (state.festivals > 0 && since === 1) {
+    return `The Festival comes round again. ${capital(words(remaining))} more fires.`;
   }
   if (state.campfires <= 1) {
     return `${capital(words(remaining))} fires to the Festival of the Long Road.`;
@@ -268,12 +246,26 @@ function keepMoments<T extends { kind: string; line: string }>(entries: readonly
 /** A journal entry as the page sets it. A gift is its picture and its name; the rest keep their words. */
 function pageLine(entry: { line: string; dayFraction: number; kind: string }): CampfirePageLine {
   const { line, dayFraction, kind } = entry;
+  const left = kind === IDLE_JOURNAL_KIND ? leftToldIn(line) : null;
+  if (left) return { text: left.line, dayFraction, kind, gift: left.picture };
   const gift = giftToldIn(line);
   if (gift) return { text: capital(gift.name), dayFraction, kind, gift: gift.picture };
   const found = kind === UNLOCK_KIND ? INSTRUMENTS.find((i) => line.includes(i.name)) : undefined;
   if (!found) return { text: line, dayFraction, kind };
   const text = line.replace(found.character, '').trim();
   return { text, dayFraction, kind, instrument: found.id, more: found.character };
+}
+
+/**
+ * The welcome: on a day that began with a coming back, the page opens with what
+ * was found in the case that morning (retention-design.md, recommendation 5:
+ * absence becomes story, not debt). A save from before run 517 has a line that
+ * counts hours and coins there, and is given a thing instead.
+ */
+function welcome(entry: { line: string; dayFraction: number }, campfires: number): CampfirePageLine {
+  // The fire just reached is counted already; the morning's was one fewer.
+  const { line, picture } = leftToldIn(entry.line) ?? leftThing(campfires - 1);
+  return { text: line, dayFraction: entry.dayFraction, kind: WELCOME_KIND, gift: picture };
 }
 
 /**
@@ -306,26 +298,28 @@ export function campfirePage(
   // The welcome takes a moment's room rather than adding one, and is that
   // night's story, so the page stays what a child gets read at a real fire.
   const room = returned ? PAGE_MOMENTS_MAX - 1 : PAGE_MOMENTS_MAX;
+  // What stands in the sky is that night's story too. It never costs a found thing its row.
+  // On the night of a festival the sky is the lanterns'.
+  const sky = festivalReached(state) ? null : fireSky(state);
   // The coming-back line is left out: the welcome above already says it.
   const kept = keepMoments(
     journal.filter((entry) => entry && entry.kind !== IDLE_JOURNAL_KIND),
     room,
-    returned ? 0 : PAGE_STORIES_MAX,
+    returned || sky ? 0 : PAGE_STORIES_MAX,
   );
   const tunes = tunesNamed(today);
   const played = tunes.length > 0;
   const lived: CampfirePageLine[] =
     kept.length > 0
       ? kept.map(pageLine)
-      : returned || played
+      : returned || played || sky
         ? []
         : [{ text: QUIET_LINE, dayFraction: state.dayFraction, kind: 'note' }];
 
   // Under the sky the return happened under, which is the dawn one — the
   // fire says hello about the morning, then reads the day it opened.
-  const moments: CampfirePageLine[] = returned
-    ? [{ text: welcomeLine(state.dayKey), dayFraction: returned.dayFraction, kind: WELCOME_KIND }, ...lived]
-    : lived;
+  const moments: CampfirePageLine[] = returned ? [welcome(returned, state.campfires), ...lived] : lived;
+  if (sky) moments.push({ text: FIRE_SKY_LINES[sky], dayFraction: state.dayFraction, kind: 'sky', gift: sky });
 
   const page: CampfirePage = {
     title: roadNameText ?? "Tonight's page",
@@ -335,8 +329,9 @@ export function campfirePage(
     walkOn: WALK_ON_LINE,
     rest: REST_LINE,
   };
-  if (state.festivals === 0) {
-    page.fires = { lit: Math.min(FESTIVAL_LEGS, state.campfires), total: FESTIVAL_LEGS };
+  const lit = Math.min(FESTIVAL_LEGS, firesToward(state));
+  if (lit > 0 || state.festivals === 0) {
+    page.fires = { lit, total: FESTIVAL_LEGS };
   }
   const tomorrow = tomorrowRoad(state.dayKey);
   if (tomorrow) page.tomorrow = tomorrow;

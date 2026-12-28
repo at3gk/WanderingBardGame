@@ -16,6 +16,7 @@ import {
   chooseSong,
   createJourney,
   dayFractionAt,
+  towardHour,
   earn,
   enterPhase,
   festivalReached,
@@ -1082,6 +1083,56 @@ describe('the festival ledger', () => {
   });
 });
 
+describe('the festival comes round again (M98)', () => {
+  const at = (j: JourneyState, campfires: number): JourneyState => ({ ...j, campfires });
+
+  it('thirteen fires after the one it was really played at, for ever', () => {
+    let j: JourneyState = createJourney(DAY, LENGTH);
+    for (const played of [15, 28, 41]) {
+      j = noteFestival(at(j, played), ['mary', 'mary', 'buns']);
+      expect(j.festivalHeard).toEqual(['mary', 'buns']);
+      expect([0, 1, 12, 13, 14].map((n) => legsToFestival(at(j, played + n)))).toEqual([13, 12, 1, 0, 0]);
+    }
+  });
+
+  it('is kept by the save, a new day and a new leg', () => {
+    installStorage(memoryStorage());
+    const j = noteFestival({ ...createJourney(DAY, LENGTH), phase: 'resting', campfires: 15 }, ['mary']);
+    saveJourney(j, true);
+    for (const later of [loadJourney(DAY)!, loadJourney(NEXT_DAY)!, startNextLeg(j)]) {
+      expect(later).toMatchObject({ festivalAt: 15, festivalHeard: ['mary'], campfires: 15 });
+    }
+  });
+
+  it('never finds a save from before it already there', () => {
+    for (let campfires = 13; campfires < 80; campfires++) {
+      const store = memoryStorage();
+      installStorage(store);
+      saveJourney({ ...createJourney(DAY, LENGTH), campfires, festivals: 1 }, true);
+      const raw = JSON.parse(store.getItem(JOURNEY_STORAGE_KEY) ?? '{}') as Record<string, unknown>;
+      delete raw.festAt;
+      delete raw.heard;
+      store.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(raw));
+      const left = legsToFestival(loadJourney(NEXT_DAY)!);
+      expect(left).toBeGreaterThanOrEqual(1);
+      expect(left).toBeLessThanOrEqual(FESTIVAL_LEGS);
+    }
+  });
+});
+
+describe('known (run 528: a wanderer carries tunes too)', () => {
+  it('keeps every song played, the latest last, past the day and the app', () => {
+    installStorage(memoryStorage());
+    let j = createJourney(DAY, LENGTH);
+    for (const id of ['a', 'b', 'a', '']) j = noteTune(j, id);
+    expect(j.known).toEqual(['b', 'a']);
+    j = noteTune(startNewDay(j, NEXT_DAY), 'c');
+    expect(j.tunes).toEqual(['c']);
+    saveJourney(j, true);
+    expect(loadJourney(NEXT_DAY)?.known).toEqual(['b', 'a', 'c']);
+  });
+});
+
 describe('noteTune (run 431: the fire names what was played)', () => {
   it('keeps each song once, in order, and lets a new road start empty', () => {
     let j: JourneyState = enterPhase(createJourney(DAY, LENGTH), 'walking');
@@ -1104,5 +1155,58 @@ describe('noteMet (run 497: the road remembers who it sent)', () => {
     saveJourney(j, true);
     expect(loadJourney('2026-12-27')?.met).toEqual(j.met);
     expect(startNextLeg({ ...j, phase: 'resting' }).met).toEqual(j.met);
+  });
+
+  it('remembers everybody met once, long after the last few (run 530)', () => {
+    const storage = memoryStorage();
+    installStorage(storage);
+    let j = createJourney('2026-12-26', 600);
+    for (let i = 0; i < 20; i++) j = noteMet(j, `m${i}`);
+    j = noteMet(j, 'm3');
+    expect(j.toldOnce).toHaveLength(19);
+    expect(j.toldOnce).not.toContain('m3');
+    saveJourney(j, true);
+    expect(loadJourney('2026-12-27')?.toldOnce).toEqual(j.toldOnce);
+    expect(startNextLeg({ ...j, phase: 'resting' }).toldOnce).toEqual(j.toldOnce);
+    // A save from before then has only the last few: those know him.
+    const old = JSON.parse(storage.getItem(JOURNEY_STORAGE_KEY)!);
+    delete old.once;
+    storage.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(old));
+    expect(loadJourney('2026-12-27')?.toldOnce).toEqual(j.met);
+  });
+});
+
+describe('towardHour (run 511)', () => {
+  it('steps over midnight, never back through the day', () => {
+    let shown = 0.998;
+    for (let i = 0; i < 200; i++) {
+      shown = towardHour(shown, 0.004, 0.015);
+      expect(shown > 0.99 || shown < 0.01).toBe(true);
+    }
+    expect(shown).toBeCloseTo(0.004, 2);
+  });
+
+  it('eases as before by day', () => {
+    expect(towardHour(0.4, 0.5, 0.5)).toBeCloseTo(0.45, 9);
+    expect(towardHour(0.4, 0.5, 1)).toBeCloseTo(0.5, 9);
+  });
+});
+
+describe('roads a tune was played on (run 529)', () => {
+  it('counts a tune once a road, and keeps the count through a save, a leg and a day', () => {
+    installStorage(memoryStorage());
+    let j = noteTune(noteTune(createJourney(DAY, LENGTH), 'mary'), 'mary');
+    expect(j.roads).toEqual({ mary: 1 });
+    j = noteTune(startNextLeg({ ...j, phase: 'resting' }), 'mary');
+    j = noteTune(startNewDay(noteRehearsal(j, 'mary'), NEXT_DAY), 'mary');
+    expect(j.roads).toEqual({ mary: 3 });
+    expect(j.hearts).toEqual(['mary']);
+    saveJourney(j, true);
+    expect(loadJourney(NEXT_DAY)?.roads).toEqual({ mary: 3 });
+    expect(loadJourney(NEXT_DAY)?.hearts).toEqual(['mary']);
+  });
+
+  it('reads an older save as one road for each tune known', () => {
+    expect(noteTune({ ...createJourney(DAY, LENGTH), roads: undefined, known: ['ode'] }, 'buns').roads).toEqual({ ode: 1, buns: 1 });
   });
 });

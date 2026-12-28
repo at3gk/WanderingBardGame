@@ -105,6 +105,7 @@ try {
         }
       }
       if (parts.bird) ambience.playBirdCall(ctx, bus, parts.bird, 0.1);
+      if (parts.coin) meeting.playCoin(ctx, bus);
       if (parts.met) meeting.playMeetingVoice(ctx, bus, parts.met, hz(note), 0.6, parts.alone);
       if (parts.outdoors) {
         const amb = new ambience.Ambience(ctx, outdoors, { seed: 5, masterGain: mix.ambienceBusGain(input), fadeSec: 0.1 });
@@ -154,6 +155,7 @@ try {
         for (const s of [0, 7, 14]) sizes.push(strike(phone(await render({ id, mode: 'walking', drive: 1, note: s, parts: { met, alone, raw: true } }))));
         out.met.push([met + (alone ? ', given back' : ''), mean(sizes)]);
       }
+      if (id === 'lute') out.coin = strike(phone(await render({ id, mode: 'walking', drive: 1, note: 0, parts: { coin: true, raw: true } })));
       out.bird = -99;
       for (const bird of [1760, 2093, 3322]) {
         const x = await render({ id, mode: 'walking', drive: 1, note: 0, parts: { bird, raw: true } });
@@ -203,6 +205,11 @@ try {
     if (id === 'lute') {
       const under = phoneNotes.reduce((a, b) => a + b) / phoneNotes.length - m.bird;
       check(under > 4 && under < 12, `on a phone, an answering bird is 4 to 12 dB under a played note (${under.toFixed(1)})`);
+    }
+    if (id === 'lute') {
+      // A coin reaching the purse (run 516), when the tune is over.
+      const under = phoneNotes.reduce((a, b) => a + b) / phoneNotes.length - m.coin;
+      check(under > 4 && under < 14, `on a phone, a coin in the purse is 4 to 14 dB under a played note (${under.toFixed(1)})`);
     }
     for (const [who, size] of m.met) {
       const under = phoneNotes.reduce((a, b) => a + b) / phoneNotes.length - size;

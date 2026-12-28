@@ -4,9 +4,6 @@
 //
 // Usage: npm run build && npx vite preview &  node tools/first-words.mjs
 // SECONDS=30 (default) sets how long to watch; task 280's audit used 180.
-// RETURNING=1 (task 280) seeds a case left open three hours ago, so the
-// visit is a *coming back* at the trailhead: the welcome-back line (retention
-// rec 5) must show as well as the greeting.
 //
 // Every `hud.say` that replaces a line still inside its hold is logged as
 // a REPLACED row (task 280). Lines said in the constructor, before
@@ -21,9 +18,6 @@ import { launch, BASE_URL } from './browser.mjs';
 
 const SECONDS = Number(process.env.SECONDS ?? 30);
 const GREETING = /, (this morning|this afternoon|this evening|by moonlight)\.$/;
-const RETURNING = process.env.RETURNING === '1';
-// idleWords (core/idle.ts) always speaks of the case.
-const WELCOME = /^(The case is|.+ in the case while you were away)/;
 
 const browser = await launch();
 let failed = false;
@@ -35,14 +29,6 @@ try {
     hasTouch: true,
   });
   const page = await context.newPage();
-  if (RETURNING) {
-    await page.addInitScript(() => {
-      if (sessionStorage.getItem('fw.seeded')) return;
-      sessionStorage.setItem('fw.seeded', '1');
-      const since = Date.now() - 3 * 60 * 60 * 1000;
-      localStorage.setItem('wb.idle.v1', JSON.stringify({ v: 1, since, i: 'lute', q: 0.5 }));
-    });
-  }
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
   const seen = await page.evaluate(
@@ -86,16 +72,7 @@ try {
     console.log('FAIL: the road greeting never showed');
     failed = true;
   }
-  if (RETURNING) {
-    const welcome = seen.find((e) => !e.line.startsWith('REPLACED') && WELCOME.test(e.line));
-    if (!welcome) {
-      console.log('FAIL: the welcome-back line never showed');
-      failed = true;
-    }
-    if (!failed) console.log('ok: greeting and welcome-back both read');
-  } else if (!failed) {
-    console.log('ok: greeting read');
-  }
+  if (!failed) console.log('ok: greeting read');
   const replaced = seen.filter((e) => e.line.startsWith('REPLACED')).length;
   console.log(`${replaced} line(s) replaced inside their hold after boot`);
 } finally {

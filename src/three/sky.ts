@@ -97,8 +97,10 @@ export const SKY_KEYS: SkyKey[] = [
     // Lifted from 0.62 alongside the drop in AMBIENT_STRENGTH. The night
     // keys are lit by the sky and by one fire, so a cut to the ambient term
     // comes off them undiluted where the daylight keys barely feel it; this
-    // hands that back at the only three hours that needed it.
-    exposure: 0.73,
+    // hands that back at the only three hours that needed it. Then from 0.73
+    // (run 511): only a road walked by moonlight reaches this hour, and on it
+    // the bard and the road could hardly be seen.
+    exposure: 1.45,
     starness: 1,
     cloudiness: 0.30,
   },
@@ -112,7 +114,11 @@ export const SKY_KEYS: SkyKey[] = [
     fog: 0x8e93ae,
     elevation: -0.04,
     azimuth: 1.05,
-    exposure: 0.90,
+    // Up from 0.90 (run 524), with dawn's from 1.02. Every leg opens between
+    // these two and stands there until the first tap, and the road under the
+    // bard was nearly black. This dial moves the land and leaves the sky.
+    // Most of the lift is dawn's: more here lit the second half of a night road.
+    exposure: 1.15,
     starness: 0.35,
     cloudiness: 0.40,
   },
@@ -120,13 +126,15 @@ export const SKY_KEYS: SkyKey[] = [
     t: 0.28,
     name: 'dawn',
     zenith: 0x7ba3cf,
-    horizon: 0xffc9a0,
-    sun: 0xffc07a,
+    // Turned from hue 26 to 14, and the sun from 32 to 20 (run 524), as run
+    // 512 did for the afternoon: the clouds came out lemon beside a pink sky.
+    horizon: 0xffc7b3,
+    sun: 0xffb894,
     bounce: 0x8a6f56,
     fog: 0xd9b7a4,
     elevation: 0.16,
     azimuth: 0.95,
-    exposure: 1.02,
+    exposure: 1.45,
     starness: 0,
     cloudiness: 0.46,
   },
@@ -431,8 +439,12 @@ export const SKY_KEYS: SkyKey[] = [
     // from S0.226 to S0.300 at held luminance and left at that value: this is
     // the key 10-tablet is posed under, and it was the frame that proved
     // darkening a horizon darkens the whole distance with it. See morning.
-    horizon: 0xf8dcad,
-    sun: 0xffe2ac,
+    // Run 512: the same light turned from hue 38 to 22. This hour is every
+    // view's, and the chroma put back after the tone mapper pushed the old
+    // yellow on to lemon clouds, mustard haze and sour grass. Its sun and fog
+    // moved with it, luma pinned on all three: one atmosphere, not two.
+    horizon: 0xfbd6bf,
+    sun: 0xffdebc,
     bounce: 0x8b8452,
     // Rotated warm, L194.2 to L194.4 and S0.105 to S0.271. Afternoon's fog
     // was as neutral as noon's while sitting under a warm horizon, so the
@@ -441,7 +453,7 @@ export const SKY_KEYS: SkyKey[] = [
     // Second step with morning's (wave 13), mirrored warm, then walked
     // back with it (wave 14): settled at ×1.3, 0xd2c299 → 0xd7c28d, luma
     // pinned, S0.271 → 0.344.
-    fog: 0xd7c28d,
+    fog: 0xdabea9,
     // Same correction, mirrored: the afternoon sun has crossed over, so it
     // goes further round rather than back. Tried at 0.27 and put back; see
     // the note under morning.
@@ -459,10 +471,12 @@ export const SKY_KEYS: SkyKey[] = [
     t: 0.82,
     name: 'golden hour',
     zenith: 0x6f96c4,
-    horizon: 0xffa869,
-    sun: 0xff9d5c,
+    // Turned a little from hue 25 to 21, the sun and fog with it (run 527): the
+    // glow round a low sun is added after the sky's chroma, and came out mustard.
+    horizon: 0xffaa7c,
+    sun: 0xff9e6c,
     bounce: 0x8a5f42,
-    fog: 0xe8b391,
+    fog: 0xe8b296,
     elevation: 0.12,
     azimuth: -1.05,
     exposure: 0.98,
@@ -608,6 +622,7 @@ const SKY_FRAGMENT = /* glsl */ `
 /** See the note at the point of use: how far the dome is pushed off its own
  *  grey axis to pay back what ACES takes off the brightest area in the frame. */
 #define SKY_CHROMA 2.30
+#define SKY_CHROMA_WARM 1.20
 uniform vec3 uZenith;
 uniform vec3 uHorizon;
 uniform vec3 uSunColor;
@@ -636,13 +651,15 @@ uniform vec2 uTomorrowDir;
  * meetingSky and three/meetingStar.ts for where it is put. */
 uniform vec4 uMeetingStar;
 
-/* The moon-ring meeting's moon (task 314): xyz a unit direction from the eye,
+/* The fire's ringed moon (task 314, core/fireSky.ts): xyz a unit direction from the eye,
  * w how far it has arrived; uMeetingMoonRing the halo's angular radius in
  * radians (three/meetingStar.ts's moonHaloRadius). */
 uniform vec4 uMeetingMoon;
 uniform float uMeetingMoonRing;
+/* 1 with its ring (the fire), 0 without (a road by moonlight, run 511). */
+uniform float uMeetingMoonHalo;
 
-/* The green-light meeting's light (task 315): xz a horizontal unit bearing
+/* The fire's green light (task 315, core/fireSky.ts): xz a horizontal unit bearing
  * (where the settled shot looks past the bard; three/meetingStar.ts's
  * greenLightDirection), w how far it has arrived. */
 uniform vec4 uMeetingGreen;
@@ -1079,7 +1096,11 @@ void main() {
    * curve — none at all.
    */
   float shoulder = smoothstep(0.20, 0.60, dot(color, vec3(0.2126, 0.7152, 0.0722)));
-  color = chroma(color, mix(1.0, SKY_CHROMA, shoulder));
+  // A warm sky gets far less of it (run 527). Pushed that hard, peach runs out of
+  // red first, the tone mapper lifts the green after it, and the low cloud came
+  // out hard yellow beside a pink sky, whatever hue the keys asked for.
+  float push = mix(SKY_CHROMA, SKY_CHROMA_WARM, smoothstep(0.0, 0.25, color.r - color.b));
+  color = chroma(color, mix(1.0, push, shoulder));
 
   // Sun: a soft disc plus a wide bloom. No hard edge — a crisp disc reads
   // as a decal pasted on a painting. The disc goes behind the ridge and the
@@ -1126,13 +1147,13 @@ void main() {
   }
 
   /*
-   * The ringed moon (task 314). The game has no moon on any other night;
-   * this one comes and goes with the meeting. A pale disc a quarter of the
-   * ring's radius (the ring is drawn to fit the free sky, so the disc keeps
+   * The moon (task 314): ringed over some fires (core/fireSky.ts), plain over
+   * a road walked by moonlight (run 511). A pale disc two fifths of
+   * the ring's radius (the ring is drawn to fit the free sky, so the disc keeps
    * its proportion to it), a soft glow, and the halo: a band at that radius,
    * warmer on its inner edge as a real 22-degree halo is, with the sky just
-   * inside it a shade darker. Faint on purpose: the line is written over
-   * part of it, and it has to stay a ring you look up to find, not a target.
+   * inside it a shade darker. Soft and faint on purpose: a thin bright
+   * line round a small dot read as a button beside the purse (run 509).
    */
   if (uMeetingMoon.w > 0.001) {
     // Measured on the image plane, not as an angle: the moon stands near
@@ -1148,13 +1169,13 @@ void main() {
     float ang = (vd.z < 0.0 && vm.z < 0.0) ? length(pd - pm) : 1e3;
     float amt = uMeetingMoon.w * (1.0 - ridge);
     float R = tan(uMeetingMoonRing);
-    float inside = smoothstep(R, R * 0.8, ang) * smoothstep(R * 0.3, R * 0.6, ang);
-    color *= 1.0 - 0.14 * inside * amt;
-    float d = (ang - R) / (R * 0.09);
+    float inside = smoothstep(R, R * 0.8, ang) * smoothstep(R * 0.4, R * 0.65, ang);
+    color *= 1.0 - 0.14 * inside * amt * uMeetingMoonHalo;
+    float d = (ang - R) / (R * 0.15);
     float band = exp(-d * d);
     vec3 ringCol = mix(vec3(1.0, 0.8, 0.66), vec3(0.86, 0.9, 1.0), smoothstep(-1.0, 1.5, d));
-    color += ringCol * band * 0.3 * amt;
-    float rd = R * 0.24;
+    color += ringCol * band * 0.17 * amt * uMeetingMoonHalo;
+    float rd = R * 0.38;
     float disc = smoothstep(rd, rd * 0.85, ang);
     // A hint of the maria, so it is a moon and not a lamp.
     float mare = 0.88 + 0.12 * vnoise((pd - pm) / rd * 1.6);
@@ -1224,6 +1245,7 @@ export class Sky {
     uMeetingStar: IUniform<Vector4>;
     uMeetingMoon: IUniform<Vector4>;
     uMeetingMoonRing: IUniform<number>;
+    uMeetingMoonHalo: IUniform<number>;
     uMeetingGreen: IUniform<Vector4>;
   };
 
@@ -1248,6 +1270,7 @@ export class Sky {
       uMeetingStar: { value: new Vector4(0, 1, 0, 0) },
       uMeetingMoon: { value: new Vector4(0, 1, 0, 0) },
       uMeetingMoonRing: { value: 0.3 },
+      uMeetingMoonHalo: { value: 1 },
       uMeetingGreen: { value: new Vector4(0, 0, 1, 0) },
     };
 
@@ -1334,16 +1357,17 @@ export class Sky {
   }
 
   /**
-   * The moon-ring meeting's moon (task 314): a unit direction from the eye,
+   * The fire's ringed moon (task 314): a unit direction from the eye,
    * how far it has arrived (0..1) and the halo's angular radius in radians.
    */
-  setMeetingMoon(x: number, y: number, z: number, amount: number, ringRadius: number): void {
+  setMeetingMoon(x: number, y: number, z: number, amount: number, ringRadius: number, halo = 1): void {
     this.uniforms.uMeetingMoon.value.set(x, y, z, Math.min(1, Math.max(0, amount)));
     this.uniforms.uMeetingMoonRing.value = ringRadius;
+    this.uniforms.uMeetingMoonHalo.value = halo;
   }
 
   /**
-   * The green-light meeting's light (task 315): a horizontal bearing from the
+   * The fire's green light (task 315): a horizontal bearing from the
    * eye and how far it has arrived (0..1).
    */
   setMeetingGreen(x: number, z: number, amount: number): void {

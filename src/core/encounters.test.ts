@@ -3,9 +3,6 @@ import { BIOMES } from './biome';
 import { readingHoldSec } from '../ui/readingHold';
 import {
   ANY_BIOME,
-  ASK_CHANCE,
-  ASK_NEEDED,
-  ASK_NOTES,
   ENCOUNTERS,
   ENCOUNTER_GIFTS,
   GIFTS,
@@ -21,7 +18,6 @@ import {
   MEETING_AIR_PENDING,
   CREATURE_PENDING,
   withMeetingAir,
-  EncounterAsk,
   EncounterDef,
   EncounterKind,
   EncounterRoll,
@@ -42,8 +38,8 @@ import {
   leavesMemento,
   matchesBiome,
   matchesWindow,
-  resolveAsk,
-  rollAsk,
+  rollPay,
+  PAY_CHANCE,
   rollEncounter,
 } from './encounters';
 import { giftShown } from './gifts';
@@ -661,118 +657,41 @@ describe('roll options', () => {
   });
 });
 
-describe("a traveller's ask (stakes, not failure)", () => {
+describe('a coin for the tune (M86)', () => {
   const travellers = ENCOUNTERS.filter((d) => d.kind === 'traveller');
+  const pays = travellers.flatMap((def) =>
+    // Spread out, as a road's own stops are.
+    Array.from({ length: 800 }, (_, i) => ({ def, seed: i * 104729, pay: rollPay(i * 104729, { def, gift: null }) })),
+  );
 
-  /** Every ask the first `seeds` seeds produce, across the whole traveller table. */
-  function allAsks(seeds: number): Array<{ def: EncounterDef; ask: EncounterAsk }> {
-    const out: Array<{ def: EncounterDef; ask: EncounterAsk }> = [];
-    for (let seed = 0; seed < seeds; seed++) {
-      for (const def of travellers) {
-        const ask = rollAsk(seed, def);
-        if (ask) out.push({ def, ask });
-      }
+  it('comes from the same stop every time, and only from a traveller with no gift', () => {
+    for (const { def, seed, pay } of pays.filter((p) => p.seed < 60 * 104729)) {
+      expect(rollPay(seed, { def, gift: null })).toEqual(pay);
+      expect(rollPay(seed, { def, gift: 'an apple' })).toBeNull();
     }
-    return out;
-  }
-
-  it('is deterministic: the same stop asks the same thing forever', () => {
-    for (let seed = 0; seed < 100; seed++) {
-      for (const def of travellers) {
-        expect(rollAsk(seed, def)).toEqual(rollAsk(seed, def));
-      }
+    for (const def of ENCOUNTERS.filter((d) => d.kind !== 'traveller')) {
+      for (let seed = 0; seed < 50; seed++) expect(rollPay(seed, { def, gift: null })).toBeNull();
     }
   });
 
-  it('only travellers ever ask', () => {
-    for (const def of ENCOUNTERS) {
-      if (def.kind === 'traveller') continue;
-      for (let seed = 0; seed < 50; seed++) expect(rollAsk(seed, def)).toBeNull();
-    }
+  it('is held up by some of them, and most just listen', () => {
+    const share = pays.filter((p) => p.pay).length / pays.length;
+    expect(share).toBeGreaterThan(PAY_CHANCE - 0.05);
+    expect(share).toBeLessThan(0.5);
   });
 
-  it('turns up on roughly a third of travellers, not all of them', () => {
-    // A missable moment on every meeting stops being a moment. The share is
-    // pinned loosely so a retune of ASK_CHANCE is a decision, not a drift.
-    let asks = 0;
-    let met = 0;
-    for (let seed = 0; seed < 600; seed++) {
-      for (const def of travellers) {
-        met += 1;
-        if (rollAsk(seed, def)) asks += 1;
-      }
-    }
-    const share = asks / met;
-    expect(share).toBeGreaterThan(ASK_CHANCE - 0.08);
-    expect(share).toBeLessThan(ASK_CHANCE + 0.08);
-  });
-
-  it('asks for a window a child can actually play', () => {
-    for (const { ask } of allAsks(200)) {
-      expect(ask.notes).toBe(ASK_NOTES);
-      expect(ask.needed).toBe(ASK_NEEDED);
-      expect(ask.needed).toBeLessThan(ask.notes);
-      expect(ask.needed).toBeGreaterThan(0);
-      expect(ask.coins).toBeGreaterThanOrEqual(1);
-      expect(ask.delight).toBeGreaterThanOrEqual(1);
-    }
-  });
-
-  it('keeps the table voice, and the no-fail language, in every line', () => {
-    for (const { ask } of allAsks(200)) {
-      for (const line of [ask.line, ask.fulfilledLine, ask.passedLine, ask.fulfilledSaid, ask.passedSaid]) {
-        expect(line.length).toBeLessThanOrEqual(120);
-        expect(line).not.toContain('!');
-        expect(line.endsWith('.')).toBe(true);
-        expect(line).not.toMatch(/fail|lose|lost|wrong|penalt/i);
-      }
-    }
-  });
-
-  it('pays a rarer traveller better for the same request', () => {
-    const byRarity = new Map<Rarity, number[]>();
-    for (const { def, ask } of allAsks(800)) {
-      const list = byRarity.get(def.rarity) ?? [];
-      list.push(ask.coins);
-      byRarity.set(def.rarity, list);
-    }
-    const avg = (r: Rarity) => mean(byRarity.get(r) ?? [0]);
+  it('is always worth something, and more from somebody rarer', () => {
+    const avg = (rarity: Rarity) => mean(pays.flatMap((p) => (p.pay && p.def.rarity === rarity ? [p.pay.coins] : [])));
+    for (const { pay } of pays) if (pay) expect(Math.min(pay.coins, pay.delight)).toBeGreaterThanOrEqual(1);
     expect(avg('uncommon')).toBeGreaterThan(avg('common'));
     expect(avg('rare')).toBeGreaterThan(avg('uncommon'));
     expect(avg('wondrous')).toBeGreaterThan(avg('rare'));
   });
 
-  it('settles fulfilled at the bar and passed below it, and the lines match', () => {
-    const { ask } = allAsks(50)[0];
-    const passed = resolveAsk(ask, ask.needed - 1);
-    expect(passed.fulfilled).toBe(false);
-    expect(passed.line).toBe(ask.passedLine);
-    const landed = resolveAsk(ask, ask.needed);
-    expect(landed.fulfilled).toBe(true);
-    expect(landed.coins).toBe(ask.coins);
-    expect(landed.delight).toBe(ask.delight);
-    expect(landed.line).toBe(ask.fulfilledLine);
-  });
-
-  it('a passed ask pays nothing and takes nothing, whatever the input', () => {
-    // Item 8's contract: a child can lose a chance, never progress. Zero,
-    // negative and unreadable hit counts all resolve to the kind zero.
-    const { ask } = allAsks(50)[0];
-    for (const hits of [0, -3, Number.NaN, Number.NEGATIVE_INFINITY]) {
-      const outcome = resolveAsk(ask, hits);
-      expect(outcome.fulfilled).toBe(false);
-      expect(outcome.coins).toBe(0);
-      expect(outcome.delight).toBe(0);
-      expect(outcome.line).toBe(ask.passedLine);
-    }
-  });
-
-  it('drawing an ask does not disturb who you meet at the stop', () => {
-    // The ask reads its own sub-stream. If it shared the roll's, adding it
-    // would silently reshuffle every encounter in the shipped game.
+  it('does not disturb who is met at the stop', () => {
     for (let seed = 0; seed < 60; seed++) {
       const before = rollEncounter(seed, 'village', 0.5);
-      rollAsk(seed, before.def);
+      rollPay(seed, before);
       expect(rollEncounter(seed, 'village', 0.5)).toEqual(before);
     }
   });
@@ -962,9 +881,8 @@ describe('a gift belongs to its meeting (task 324)', () => {
     expect(gifted).toBeGreaterThan(100);
   });
 
-  it('keeps the old mismatches out: no fish scale from the hares, no frost-lace from the green light', () => {
+  it('keeps the old mismatches out: no fish scale from the hares, no pinecone from the heron', () => {
     expect(ENCOUNTER_GIFTS['hares-meeting']).not.toContain('a fish scale the size of a thumbnail');
-    expect(ENCOUNTER_GIFTS['green-light']).not.toContain('frost-lace peeled off the songbook in one piece');
     expect(ENCOUNTER_GIFTS['standing-heron']).not.toContain('a pinecone opened by a fire long ago');
   });
 
@@ -1062,7 +980,7 @@ describe('meetingAir (task 307)', () => {
     expect(MEETING_AIR_IDS).not.toContain('glow-beetles');
   });
 
-  it('leaves no weather line undrawn: the three sky lines are drawn in the sky (tasks 311, 313-315)', () => {
+  it('leaves no weather line undrawn: the first star is drawn in the sky (task 313)', () => {
     expect([...MEETING_AIR_PENDING]).toEqual([]);
   });
 
@@ -1070,8 +988,8 @@ describe('meetingAir (task 307)', () => {
     expect([...CREATURE_PENDING]).toEqual([]);
   });
 
-  it('draws one star for the first star, a ringed moon for the moon ring, a green curtain for the green light, and nothing on anyone else\'s (tasks 313-315)', () => {
-    const want: Record<string, string> = { 'first-star': 'star', 'moon-ring': 'moon', 'green-light': 'green' };
+  it('draws one star for the first star, and nothing on anyone else\'s (task 313)', () => {
+    const want: Record<string, string> = { 'first-star': 'star' };
     for (const def of ENCOUNTERS) {
       expect(meetingSky(def)).toBe(want[def.id] ?? null);
     }

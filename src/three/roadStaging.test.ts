@@ -19,12 +19,11 @@ import {
   BUSK_LISTENER_SLOTS,
   BUSK_LISTENER_SLOTS_TALL,
   BUSK_SLOT_JITTER,
-  DOG_ESCORT_DISTANCE_M,
   farFigureScale,
   hailing,
   MEETING_BEARING,
   MEETING_RADIUS,
-  nextDogTrailRadius,
+  homewardSpeed,
   stepAside,
   withinBand,
   type StagedSpot,
@@ -219,42 +218,6 @@ describe('somebody met, through the encounter camera', () => {
   });
 });
 
-describe('the escort dog, walking beside before he falls behind', () => {
-  it('holds the meeting radius exactly while ground covered is under the escort distance', () => {
-    for (const radius of [3.5, 4.2, 5]) {
-      let r = radius;
-      for (let i = 0; i < 120; i++) {
-        r = nextDogTrailRadius(r, i * 0.3, 1 / 60, 0.8);
-      }
-      expect(r).toBe(radius);
-    }
-  });
-
-  it('starts growing the instant the escort distance is crossed, from wherever it was held', () => {
-    const held = 4.1;
-    const justUnder = nextDogTrailRadius(held, DOG_ESCORT_DISTANCE_M - 0.01, 1 / 60, 0.8);
-    const justOver = nextDogTrailRadius(held, DOG_ESCORT_DISTANCE_M + 0.01, 1 / 60, 0.8);
-    expect(justUnder).toBe(held);
-    expect(justOver).toBeGreaterThan(held);
-    expect(justOver - held).toBeCloseTo(0.8 / 60, 5);
-  });
-
-  it('keeps growing frame over frame once past the escort distance, same rate as every other creature', () => {
-    let r = 4;
-    const dt = 1 / 60;
-    for (let i = 0; i < 60; i++) {
-      r = nextDogTrailRadius(r, DOG_ESCORT_DISTANCE_M + 1, dt, 0.8);
-    }
-    expect(r).toBeCloseTo(4 + 0.8 * 1, 5);
-  });
-
-  it('is a real stretch of road, not a token distance', () => {
-    // "To the end of his street" is a walk. A handful of metres would be
-    // indistinguishable from the standing depart every other creature does.
-    expect(DOG_ESCORT_DISTANCE_M).toBeGreaterThan(20);
-  });
-});
-
 describe('the busk seen from down the road (M36)', () => {
   it('calls him over from far off and is still, and life size, by the time he is there', () => {
     const metres = Array.from({ length: 130 }, (_, i) => 129.5 - i);
@@ -280,5 +243,21 @@ describe('the busk seen from down the road (M36)', () => {
         expect(right * side).toBeGreaterThan(1.1);
       }
     }
+  });
+
+  it('sends everybody home as he leaves: soon, without a jerk, and not for ever (M84)', () => {
+    expect(homewardSpeed(0, 0)).toBe(0);
+    let gone = 0;
+    let at = 0;
+    for (let t = 0; t < 1; t += 1 / 60) {
+      const speed = homewardSpeed(t, gone);
+      expect(speed - at).toBeLessThan(0.15);
+      at = speed;
+      gone += speed / 60;
+    }
+    // Two people's width in the second the camera takes to close in.
+    expect(gone).toBeGreaterThan(1.3);
+    for (let t = 1; t < 10; t += 1 / 60) gone += homewardSpeed(t, gone) / 60;
+    expect(gone).toBeLessThan(5.1);
   });
 });

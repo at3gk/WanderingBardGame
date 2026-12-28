@@ -4,6 +4,7 @@ import { bindRowActivation, fireRow, INK } from './Hud';
 import { PAGE_INK, paperSlip } from './paper';
 import type { HudChrome } from './hudLayout';
 import { CLOAKS } from '../core/cloaks';
+import { doorMark } from './doorMarks';
 import { cloakMark, instrumentMark } from './pageMarks';
 import { tuneScrap } from './tuneMarks';
 
@@ -88,10 +89,10 @@ export class RoadSignBoard {
       bindRowActivation(node, true, open);
       return node;
     };
-    if ((sign.offer || sign.cloak) && take) {
+    if ((sign.offer || sign.cloak || sign.book) && take) {
       // In the place of the line, as it is the one new thing today.
-      const node = press({ label: sign.line, open: take }, sign.offer ? instrumentMark(sign.offer, '2em') : cloakMark(CLOAKS[1]!, '2em'));
-      node.dataset.offer = sign.offer ?? 'cloak';
+      const node = press({ label: sign.line, open: take }, sign.offer ? instrumentMark(sign.offer, '2em') : sign.book ? doorMark('bookTwo', '2em') : cloakMark(CLOAKS[1]!, '2em'));
+      node.dataset.offer = sign.offer ?? (sign.book ? 'book' : 'cloak');
       // The longest name with the largest words still fits the narrowest phone.
       Object.assign(node.style, { margin: '6px 0 8px', padding: '0 16px 0 11px', gap: '8px', fontSize: `min(${type(17)}, 6.8vw)` });
     } else {

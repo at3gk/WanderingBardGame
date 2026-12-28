@@ -84,11 +84,8 @@ const SCREENS = {
     window.bard.stage.hud.menuPage.index = 1;
     window.bard.stage.hud.menuPage.draw();
   },
-  sheet: () => window.bard.stage.hud.showSheet({
-    title: 'The road goes on',
-    lines: ['There is a second book in the case, with older tunes in it.'],
-    doors: [{ label: 'Open the second book' }, { label: 'Walk this road again' }],
-  }),
+  choice: () => window.bard.stage.showFestivalChoice(),
+  'book-two': () => window.bard.stage.showBookTwo(),
   practice: () => window.bard.stage.openFreePlay(),
   // With a tune in hand there are three buttons in the row.
   practise: () => {

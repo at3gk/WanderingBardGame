@@ -3,7 +3,7 @@ import { bindRowActivation, BOOK_FACE } from './Hud';
 import { wantsCalm } from '../core/calm';
 import type { Passage } from '../core/privacyWords';
 import { PAGE_INK, PAGE_INK_SOFT, PAPER } from './paper';
-import { bookPage, menuPageLayout, type HudChrome } from './hudLayout';
+import { chapterPage, menuPageLayout, type HudChrome } from './hudLayout';
 
 /**
  * A page held up in front of the road: the songbook, and the instrument case.
@@ -24,13 +24,18 @@ const PICTURE_COLUMN = type(46);
 
 export type MenuSide = 'left' | 'right';
 
-export interface MenuContent {
-  /** What this page is, said to a screen reader and set at the top where there is room. */
+export interface MenuChapter {
+  /** What its pages are, said to a screen reader and set at the top where there is room. */
   heading: string;
-  side: MenuSide;
   rows: readonly HTMLElement[];
+}
+
+export interface MenuContent {
+  side: MenuSide;
+  /** Each starts on a page of its own. */
+  chapters: readonly MenuChapter[];
   /** Words to read instead of rows to choose from (M27), and the way back to the rows. */
-  reading?: { words: HTMLElement; back: () => void };
+  reading?: { heading: string; words: HTMLElement; back: () => void };
 }
 
 /** Enough rows to be given the tallest page the screen has. */
@@ -107,10 +112,15 @@ export class MenuPage {
   }
 
   /** Put a page up, or redraw the one that is up without losing the place. */
-  show(content: MenuContent, chrome: HudChrome, fresh: boolean): void {
+  show(content: MenuContent, chrome: HudChrome, fresh: boolean, chapter = 0): void {
     this.content = content;
     if (fresh) this.index = 0;
     this.layout(chrome);
+    if (fresh && chapter > 0) {
+      // Only now is it known how many rows a page of it holds.
+      this.index = chapterPage(content.chapters.slice(0, chapter), this.perPage, 0).pages;
+      this.draw();
+    }
     for (const node of [this.scrim, this.page]) {
       node.style.visibility = 'visible';
       node.style.pointerEvents = 'auto';
@@ -139,7 +149,10 @@ export class MenuPage {
 
   layout(chrome: HudChrome): void {
     if (!this.content) return;
-    const at = menuPageLayout(chrome, this.content.reading ? READING_ROWS : this.content.rows.length, this.content.side);
+    const { reading, chapters, side } = this.content;
+    // The longest one's, so the foot and its buttons stay put as the page turns.
+    const rows = reading ? READING_ROWS : Math.max(...chapters.map((chapter) => chapter.rows.length));
+    const at = menuPageLayout(chrome, rows, side);
     this.perPage = at.rows * at.columns;
     Object.assign(this.page.style, {
       left: `${at.box.left}px`,
@@ -172,7 +185,9 @@ export class MenuPage {
 
   private draw(): void {
     if (!this.content) return;
-    const { rows, heading, reading } = this.content;
+    const { chapters, reading } = this.content;
+    const { heading: chapter, shown, pages } = chapterPage(chapters, this.perPage, this.index);
+    const heading = reading?.heading ?? chapter;
     this.page.setAttribute('aria-label', heading);
     this.head.textContent = heading;
     this.leave.textContent = reading ? 'Back' : 'Close';
@@ -191,7 +206,6 @@ export class MenuPage {
       this.markEnd(reading.words);
       return;
     }
-    const { shown, pages } = bookPage(rows, this.perPage, this.index);
     this.list.replaceChildren(...shown);
     this.turn.style.display = pages > 1 ? 'flex' : 'none';
   }

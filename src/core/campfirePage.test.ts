@@ -3,8 +3,6 @@ import {
   FESTIVAL_LEGS,
   PAGE_MOMENTS_MAX,
   WELCOME_KIND,
-  WELCOME_LINES,
-  welcomeLine,
   campfirePage,
   festivalLine,
   fireOffer,
@@ -12,6 +10,7 @@ import {
   otherBookmarkPage,
 } from './campfirePage';
 import { MEMENTO_KIND } from './encounters';
+import { leftThing } from './caseLeft';
 import { IDLE_JOURNAL_KIND } from './idle';
 import { INSTRUMENTS } from './instruments';
 import { INSTRUMENT_PICTURES } from '../ui/pageMarks';
@@ -41,7 +40,7 @@ function atFire(campfires: number, entries: string[] = []): JourneyState {
  * below prove the welcome is composed from the *tag* and not from anything
  * countable sitting next to it.
  */
-function returnedToFire(campfires: number, entries: string[] = []): JourneyState {
+function returnedToFire(campfires: number, entries: string[] = [], left = leftThing(campfires - 1).line): JourneyState {
   let j: JourneyState = {
     ...createJourney(DAY, LENGTH),
     phase: 'walking',
@@ -51,7 +50,7 @@ function returnedToFire(campfires: number, entries: string[] = []): JourneyState
   j = recordEntry(j, {
     kind: IDLE_JOURNAL_KIND,
     dayFraction: 0.25,
-    line: 'You were away three days; the case has forty coins in it.',
+    line: left,
   });
   for (const line of entries) j = recordEntry(j, { kind: 'busk', line });
   return enterPhase(j, 'resting');
@@ -92,7 +91,7 @@ describe('festivalLine', () => {
 describe('campfirePage', () => {
   it('tells one story of the day, however many there were', () => {
     const lines = Array.from({ length: PAGE_MOMENTS_MAX + 4 }, (_, i) => `moment ${i}`);
-    const page = campfirePage(atFire(3, lines));
+    const page = campfirePage(atFire(4, lines));
     // One story in words, the newest. The rest of the page is drawn (run 456).
     expect(page.moments.map((m) => m.text)).toEqual([`moment ${PAGE_MOMENTS_MAX + 3}`]);
   });
@@ -170,7 +169,7 @@ describe('mementos on the page', () => {
     // ago, when it was written down (`leavesMemento`). All this pins is that
     // the word survives the trip to the fire, since the mark is drawn from
     // it and a dropped `kind` would fail silently as a page with no flowers.
-    let j = atFire(3);
+    let j = atFire(4);
     j = recordEntry(j, { kind: 'busk', line: 'a square, and a hat that filled' });
     j = recordEntry(j, { kind: MEMENTO_KIND, line: 'nine hares sat in a circle' });
     const kinds = campfirePage(j).moments.map((m) => m.kind);
@@ -189,13 +188,17 @@ describe('campfirePage — the welcome back', () => {
   it('opens the page with a welcome when the day began with a coming back', () => {
     const page = campfirePage(returnedToFire(3, ['a fine tune by the bridge']));
     expect(page.moments[0].kind).toBe(WELCOME_KIND);
-    expect(page.moments[0].text).toBe(welcomeLine(DAY));
+    expect(page.moments[0]).toMatchObject({ text: leftThing(2).line, gift: leftThing(2).picture });
+  });
+
+  it('gives a thing, not a count, to a save from before there were any', () => {
+    const page = campfirePage(returnedToFire(3, [], 'You were away three days; the case has forty coins in it.'));
+    expect(page.moments[0]).toMatchObject({ text: leftThing(2).line, gift: leftThing(2).picture });
   });
 
   it('says nothing of the sort on an ordinary day', () => {
     const page = campfirePage(atFire(3, ['a fine tune by the bridge']));
     expect(page.moments.some((m) => m.kind === WELCOME_KIND)).toBe(false);
-    expect(page.moments.some((m) => WELCOME_LINES.includes(m.text))).toBe(false);
   });
 
   it('still welcomes after a full day, when the dawn line has scrolled off the page', () => {
@@ -205,14 +208,14 @@ describe('campfirePage — the welcome back', () => {
     // only ever appear on days too quiet to have one.
     const lines = Array.from({ length: PAGE_MOMENTS_MAX + 4 }, (_, i) => `moment ${i}`);
     const page = campfirePage(returnedToFire(3, lines));
-    expect(page.moments[0].text).toBe(welcomeLine(DAY));
-    expect(page.moments.some((m) => m.text.startsWith('You were away'))).toBe(false);
+    expect(page.moments[0].text).toBe(leftThing(2).line);
+    expect(page.moments.filter((m) => m.text === leftThing(2).line)).toHaveLength(1);
   });
 
   it('takes a moment’s room rather than making the page longer', () => {
     const lines = Array.from({ length: PAGE_MOMENTS_MAX + 4 }, (_, i) => `moment ${i}`);
-    expect(campfirePage(returnedToFire(3, lines)).moments).toHaveLength(1);
-    expect(campfirePage(atFire(3, lines)).moments).toHaveLength(1);
+    expect(campfirePage(returnedToFire(4, lines)).moments).toHaveLength(1);
+    expect(campfirePage(atFire(4, lines)).moments).toHaveLength(1);
   });
 
   it('carries the sky the return happened under', () => {
@@ -221,34 +224,12 @@ describe('campfirePage — the welcome back', () => {
     expect(moment.dayFraction).toBeLessThanOrEqual(1);
   });
 
-  it('keeps no count of days, kept or missed — not a digit, not a calendar word', () => {
-    // retention-design.md, recommendation 5 and its rejected-on-principle
-    // list: absence becomes story, never debt. The boot line may still say
-    // how long the case stood open (it is describing the case); the fire's
-    // hello may not, because a welcome that measures is a ledger.
-    for (const welcome of WELCOME_LINES) {
-      expect(welcome).not.toMatch(/\d/);
-      expect(welcome).not.toMatch(/\bday\b|\bdays\b|\bweek|\bmonth|since|\bago\b|streak/i);
-    }
-  });
-
   it('never reads as debt, guilt, or a verdict', () => {
     const banned =
       /\bfail|\blose|\blost\b|\bwrong\b|\bmiss(ed|ing)?\b|streak|score|you were gone|finally|at last|\bowe|catch up|behind/i;
-    for (const line of WELCOME_LINES) expect(line).not.toMatch(banned);
     const page = campfirePage(returnedToFire(4, ['a fine tune']));
     expect(page.title).not.toMatch(banned);
     expect(page.festival).not.toMatch(banned);
-  });
-
-  it('is short, and never the same on two walks of the same week', () => {
-    for (const line of WELCOME_LINES) expect(line.split(' ').length, line).toBeLessThanOrEqual(12);
-    const start = Date.UTC(2026, 11, 28);
-    const week = Array.from({ length: 7 }, (_, i) =>
-      welcomeLine(new Date(start + i * 86_400_000).toISOString().slice(0, 10)),
-    );
-    expect(new Set(week).size).toBe(7);
-    expect(WELCOME_LINES).toContain(welcomeLine('not a day'));
   });
 });
 
@@ -273,7 +254,7 @@ describe('otherBookmarkPage', () => {
     // The ethics rule enforced by shape: no festival distance (their
     // progress), no invitation, no walk-on door onto their road.
     expect(page.festival).toBe('');
-    expect(page.invitation).toBeUndefined();
+    expect(page.offer).toBeUndefined();
     expect(page.walkOn).toBeUndefined();
   });
 
@@ -313,7 +294,7 @@ describe('campfirePage — the evening in three things (run 431)', () => {
   });
 
   it('never drops something found, however much came after it', () => {
-    let j = recordEntry(atFire(3), { kind: UNLOCK_KIND, line: 'A Reed Flute travels with you now.' });
+    let j = recordEntry(atFire(4), { kind: UNLOCK_KIND, line: 'A Reed Flute travels with you now.' });
     for (let i = 0; i < 6; i++) j = recordEntry(j, { kind: 'busk', line: `moment ${i}` });
     const texts = campfirePage(j).moments.map((m) => m.text);
     expect(texts).toEqual(['A Reed Flute travels with you now.', 'moment 5']);
@@ -324,11 +305,16 @@ describe('campfirePage — the evening in three things (run 431)', () => {
     expect(campfirePage(told).moments[0]).toMatchObject({ text: `A ${name} travels with you now.`, more: character });
   });
 
-  it('draws the way to the festival, and stops once it has been played', () => {
+  it('draws the way to the festival, and starts again at the fire after it', () => {
     expect(campfirePage(atFire(3)).fires).toEqual({ lit: 3, total: FESTIVAL_LEGS });
-    const after = campfirePage({ ...atFire(FESTIVAL_LEGS + 2), festivals: 1 });
-    expect(after.fires).toBeUndefined();
-    expect(after.festival).not.toMatch(/cannot be far|more fires/);
+    const after = (fires: number) => campfirePage({ ...atFire(FESTIVAL_LEGS + fires), festivals: 1, festivalAt: FESTIVAL_LEGS });
+    expect(after(0).fires).toBeUndefined();
+    expect(after(0).festival).not.toMatch(/cannot be far|more fires/);
+    expect(after(1)).toMatchObject({ fires: { lit: 1, total: FESTIVAL_LEGS }, festival: 'The Festival comes round again. Twelve more fires.' });
+    expect(after(5).festival).toBe('Eight more fires to the Festival.');
+    expect(after(12).festival).toBe('One more fire to the Festival.');
+    // Fire 26 would have a moon to look up at, but the lanterns are there.
+    expect(after(13).moments.some((m) => m.kind === 'sky')).toBe(false);
   });
 
   it("names the road that is really walked tomorrow, whichever leg tonight is", () => {

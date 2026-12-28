@@ -59,7 +59,8 @@ export type CameraMood =
   | 'resting'
   | 'vista'
   | 'encounter'
-  | 'encounterUnstood';
+  | 'encounterUnstood'
+  | 'festival';
 
 /**
  * The encounter's camera for what was met. A meeting with nobody stood (rain
@@ -647,6 +648,22 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     // for.
     sway: 0.015,
   },
+  // The festival, first seen (run 523): from behind him as on the walk, further
+  // back and higher, so the fire, the lanterns, the stage and he are all in it.
+  festival: {
+    distance: 4.4,
+    height: 2.3,
+    lookHeight: 1.0,
+    lead: 6,
+    side: 0.6,
+    lookYaw: 0,
+    fov: 43,
+    positionSmoothing: 1.1,
+    targetSmoothing: 1.3,
+    drift: 0.12,
+    sway: 0.03,
+    tall: { side: 1, lookYaw: 1, distance: 0 },
+  },
 };
 
 const FRAMINGS: Record<CameraMood, MoodFraming> = {
@@ -1226,6 +1243,11 @@ export class CameraRig {
     this.target.x += step.x;
     this.target.y += step.y;
     this.target.z += step.z;
+  }
+
+  /** False until the first frame has been framed: there is nothing to swing from yet. */
+  get isSettledIn(): boolean {
+    return this.initialised;
   }
 
   /** Held still for a screenshot (see `reset`). */

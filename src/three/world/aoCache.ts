@@ -17,7 +17,7 @@
  * live bake, an entry nothing uses) and says how to regenerate it.
  *
  * Values are stored one byte each, base64: off by half a step of 255 at most,
- * which nobody can see. They were 16-bit until run 506, and the second byte was
+ * which nobody can see. They were 16-bit until run 533, and the second byte was
  * noise that would not compress: 10 kB of the first download.
  */
 import { STORED_AO } from './aoTable.generated';

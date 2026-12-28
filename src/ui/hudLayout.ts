@@ -311,12 +311,40 @@ export function menuPageLayout(chrome: HudChrome, count: number, side: 'left' | 
   return { box: { left, top: bottom - height, width, height }, rows, columns, row, head, foot };
 }
 
+/** Between the corner marks only where three doors can stand abreast. */
+const CHOICE_ABREAST_MIN = 540;
+const CHOICE_ABREAST_MAX = 680;
+
+/**
+ * The card that asks what next (run 526): just over the bottom marks and as wide
+ * as the staff's paper on a phone held upright, or between the marks on a wide
+ * screen. `above` is what stands over its doors, px.
+ */
+export function choiceCardLayout(
+  chrome: HudChrome,
+  doors: number,
+  above = 0,
+): { box: HudBox; rows: number; columns: number; row: number } {
+  const { sound, instrument, song, safe, gutter } = chrome;
+  const row = MENU_ROW * chrome.text;
+  const from = Math.max(sound.left + sound.width, instrument.left + instrument.width) + gutter;
+  const gap = song.left - gutter - from;
+  const abreast = gap >= CHOICE_ABREAST_MIN;
+  const columns = abreast ? Math.max(1, doors) : 1;
+  const rows = Math.max(1, Math.ceil(doors / columns));
+  const height = above + rows * row + MENU_PAD;
+  const width = abreast ? Math.min(CHOICE_ABREAST_MAX, gap) : Math.max(0, Math.min(MENU_WIDTH, safe.width - MENU_GAP * 2));
+  const left = abreast ? from + (gap - width) / 2 : safe.left + (safe.width - width) / 2;
+  const bottom = abreast ? song.top + song.height : Math.min(sound.top, instrument.top, song.top) - MENU_GAP;
+  return { box: { left, top: bottom - height, width, height }, rows, columns, row };
+}
+
 /**
  * Where the free-play door sits in the open book (task 239). Wandering, it
- * comes last ("Make a song ♪"), so paging to it never bumps a song off the
+ * comes last ("Make a song"), so paging to it never bumps a song off the
  * first page. While a tune is pinned and can be practised, the door is
  * about *that* tune, so it sits right under the wander row at the top of
- * page one — a child holding a tune finds "Practise this tune ♪" without
+ * page one — a child holding a tune finds "Practise this tune" without
  * turning a page. Pure so the order is a unit test, not a screenshot.
  */
 export function orderBookRows<T>(
@@ -349,6 +377,23 @@ export function bookPage<T>(
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const p = ((Math.trunc(page) % pages) + pages) % pages;
   return { shown: rows.slice(p * size, p * size + size), pages };
+}
+
+/**
+ * The same over chapters (M79): each starts on a page of its own, under its own
+ * heading, so the tunes and the book's keeping never share one.
+ */
+export function chapterPage<T>(
+  chapters: readonly { heading: string; rows: readonly T[] }[],
+  capacity: number,
+  page: number,
+): { heading: string; shown: T[]; pages: number } {
+  const all = chapters.flatMap(({ heading, rows }) => {
+    const { pages } = bookPage(rows, capacity, 0);
+    return Array.from({ length: pages }, (_, p) => ({ heading, shown: bookPage(rows, capacity, p).shown }));
+  });
+  if (all.length === 0) return { heading: '', shown: [], pages: 1 };
+  return { ...bookPage(all, 1, page).shown[0], pages: all.length };
 }
 
 /** Whether a box could be tapped fairly by a thumb. */

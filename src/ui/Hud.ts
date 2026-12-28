@@ -26,6 +26,7 @@ import { wantsCalm } from '../core/calm';
 import { TEXT_SCALE, type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { RoadSignBoard, type SignDoor } from './roadSign';
+import { ChoiceCard, type Choice, type HalfStep } from './choiceCard';
 import { MEMENTO_KIND } from '../core/encounters';
 import type { GiftPicture, GiftShown } from '../core/gifts';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
@@ -45,10 +46,14 @@ import {
 import privacyPage from '../../public/privacy.html?raw';
 import { passagesOf } from '../core/privacyWords';
 import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress } from './menuPage';
-import { DUSK_PAPER, PAGE_INK, PAGE_INK_SOFT, paperOutside, paperSlip } from './paper';
-import { giftMark } from './giftMark';
+import { DUSK_PAPER, PAGE_INK, PAGE_INK_QUIET, PAGE_INK_SOFT, paperOutside, paperSlip, skyInk } from './paper';
+import { coinMark } from './coinMark';
+import type { Glass } from './driftNote';
+import { giftMark, INK_EDGE } from './giftMark';
 import { CLOAKS, costOf, FIRST_CLOAK, cloakById, type Cloak } from '../core/cloaks';
+import type { PictureChoice } from '../core/pictureChoice';
 import { cloakMark, instrumentMark, landMarks, postcardMark } from './pageMarks';
+import { doorMark, type DoorPicture } from './doorMarks';
 import { tuneMark, tuneScrap } from './tuneMarks';
 import { JournalSlot, type JournalChange } from './journalSlot';
 
@@ -60,7 +65,7 @@ import { JournalSlot, type JournalChange } from './journalSlot';
 const MEMENTO_MARK = '✽';
 
 /** From the line coming up to the gift being held out. */
-const GIFT_DELAY_MS = 1100;
+const GIFT_DELAY_SEC = 1.1;
 
 /** Where the purse rests: quieter than when it has just changed, still readable (run 450). */
 const IDLE_OPACITY = 0.85;
@@ -138,53 +143,38 @@ export interface PageContent {
   tomorrow?: TomorrowRoad;
   /** Said last: stopping here is fine. */
   rest?: string;
-  /** The festival eve's asking. */
-  invitation?: string;
   /** The fire's offer: the button beside the way on. */
   offer?: FireOffer;
+  heart?: string;
   /** The moonlit road's door: the button at the foot of the screen. */
   walkOn?: string;
 }
 
-/**
- * Ink for a moment, tinted by the sky it happened under: moonlight blue
- * through dawn rose, day cream, golden amber, dusk, and back to moonlight.
- * The page's one indulgence — a day read back in its own light — and cheap,
- * because the journal already stamps every entry with its `dayFraction`
- * precisely so a recap could do this (journey.ts said so before any recap
- * existed).
- */
-const PAGE_INK_STOPS: ReadonlyArray<readonly [number, readonly [number, number, number]]> = [
-  [0.0, [174, 184, 216]],
-  [0.22, [240, 203, 166]],
-  [0.5, [240, 226, 198]],
-  [0.82, [243, 198, 143]],
-  [0.95, [217, 163, 160]],
-  [1.0, [174, 184, 216]],
-];
-
-function pageInk(dayFraction: number): string {
-  const f = Number.isFinite(dayFraction) ? Math.min(1, Math.max(0, dayFraction)) : 0.5;
-  for (let i = 1; i < PAGE_INK_STOPS.length; i++) {
-    const [f1, c1] = PAGE_INK_STOPS[i];
-    if (f > f1) continue;
-    const [f0, c0] = PAGE_INK_STOPS[i - 1];
-    const t = f1 === f0 ? 0 : (f - f0) / (f1 - f0);
-    const ch = (k: 0 | 1 | 2) => Math.round(c0[k] + (c1[k] - c0[k]) * t);
-    return `rgb(${ch(0)}, ${ch(1)}, ${ch(2)})`;
-  }
-  return INK;
+/** A row of the book that is not a tune, and its picture. */
+export interface BookDoor extends SignDoor {
+  picture: DoorPicture;
 }
 
 /** The row that hands the tunes back to the road. */
 const WANDER_ROW_LABEL = 'Any tune, as we go';
 const BOOK_HEADING = 'Which tune shall we walk to?';
+/** The book's last page: whose walk this is, its copy, the picture (M79). */
+const BOOK_TWO_HEADING = 'Book Two: sharps and flats';
+const KEEPING_HEADING = 'Looking after your walk';
 /** The last row of the book, and the top of the page it opens (M27). */
 const PRIVACY_LABEL = 'Privacy';
+/** The row that opens the pictures' page, and the top of it (M81). */
+const PICTURE_LABEL = 'Picture quality';
+const PICTURE_HEADING = 'How fine a picture?';
+const PICTURE_NOTE = 'A new one starts the game again, right here.';
+const PICTURE_COMING = 'Painting the road again…';
+/** Long enough for the words above to be drawn before the page goes. */
+const PICTURE_COMING_MS = 450;
+const PICTURE_MARKS = { auto: 'pictureAuto', low: 'pictureLow', medium: 'pictureMedium', high: 'pictureHigh' } as const;
 const CLOAK_HEADING = 'What shall he wear?';
 const CASE_HEADING = 'Which instrument shall we play?';
 /** The row that opens the MIDI file picker (task 177 piece 4's last slice). */
-const IMPORT_SONG_LABEL = 'Import a song ♪';
+const IMPORT_SONG_LABEL = 'Import a song';
 
 /**
  * The page's second door: press today's road into a small painted card. It
@@ -207,21 +197,16 @@ export const BOOK_FACE =
 
 /** Ink. Cream, the game's notation colour, at two strengths. */
 export const INK = '#f0e2c6';
-// 0.72 for two waves of critique; both read the corner labels as
-// low-contrast against bright ground. The wash behind them arrived in the
-// same pass as this lift, so the softness the alpha was buying (labels that
-// defer to the world) now comes from the wash's quiet instead.
-const INK_SOFT = 'rgba(240, 226, 198, 0.84)';
 
 /** Behind a mark at the foot of the screen, which stands on grass or road and not on sky. */
 const MARK_SHADE =
-  'radial-gradient(50% 50% at 50% 50%, rgba(30, 20, 28, 0.66) 0%, rgba(30, 20, 28, 0.6) 62%, rgba(30, 20, 28, 0) 100%)';
+  'radial-gradient(50% 50% at 50% 50%, rgba(30, 20, 28, 0.72) 0%, rgba(30, 20, 28, 0.68) 62%, rgba(30, 20, 28, 0) 100%)';
 
 /** The offer's words, short enough for half a phone's width. */
-const OFFER_LABEL: Readonly<Record<FireOffer, string>> = { line: 'Find the tune', heart: 'Play by heart' };
+const OFFER_LABEL: Readonly<Record<FireOffer, string>> = { line: 'Find the tune', heart: 'Play by heart', festival: 'Play for them' };
 
-/** The pages that can be held up: the case, the songbook, and the cloaks. */
-type Menu = 'case' | 'book' | 'cloaks';
+/** The pages that can be held up: the case, the songbook, the cloaks, and the four pictures. */
+type Menu = 'case' | 'book' | 'cloaks' | 'pictures';
 
 export type HudMode = 'walking' | 'busking' | 'encounter' | 'resting';
 
@@ -235,6 +220,8 @@ export class Hud {
   private paper = DUSK_PAPER;
   private readonly coinsSlip = paperSlip('-6px -10px');
   private readonly lineSlip = paperSlip('-9px -12px');
+  private readonly pageSlip = paperSlip('2px 8px 0');
+  private readonly giftSlip = paperSlip('0');
   private readonly coinsValue: HTMLSpanElement;
   private readonly instrumentBox: HTMLDivElement;
   private readonly songBox: HTMLDivElement;
@@ -297,14 +284,18 @@ export class Hud {
   private otherPageCb: (() => void) | null = null;
   private freePlayCb: (() => void) | null = null;
   /**
-   * What the free-play row says: "Make a song ♪", or "Practise this tune ♪"
+   * What the free-play row says: "Make a song", or "Practise this tune"
    * while the pinned tune will open as practice (task 238). The host
    * decides via `freePlayRowLabel`; the HUD only shows it.
    */
   private freePlayLabel: string = MAKE_A_SONG_LABEL;
   private importMidiCb: (() => void) | null = null;
   private letGoCb: ((id: string) => void) | null = null;
-  private setupDoors: () => readonly SignDoor[] = () => [];
+  private setupDoors: () => readonly BookDoor[] = () => [];
+  private pictures: () => readonly PictureChoice[] = () => [];
+  private pictureChosen: ((choice: PictureChoice) => void) | null = null;
+  /** The picture the game is about to start again with. */
+  private pictureComing: PictureChoice | null = null;
   /** The Your songs row currently asking "let … go?", and when it asked (performance.now ms). */
   private letGoAsk: { id: string; at: number } | null = null;
 
@@ -483,7 +474,6 @@ export class Hud {
     // Read aloud as it is written, for somebody who has their phone read to them.
     this.journalLine.setAttribute('role', 'status');
     this.journalBox.appendChild(this.journalLine);
-    this.root.appendChild(this.journalBox);
 
     // --- tonight's page ---------------------------------------------------
     //
@@ -501,6 +491,8 @@ export class Hud {
       justifyContent: 'flex-end',
       boxSizing: 'border-box',
       padding: '14px 22px',
+      isolation: 'isolate',
+      color: PAGE_INK,
       opacity: '0',
       transition: 'opacity 700ms ease',
       pointerEvents: 'none',
@@ -525,6 +517,8 @@ export class Hud {
       this.hidePage();
     });
     this.root.appendChild(this.pageBox);
+    // Over the page: "the postcard is pressed" is said while the page is up.
+    this.root.appendChild(this.journalBox);
 
     // The way on. A lit button and not another line of prose, where the thumb
     // already is. Beside it, unlit, the fire's one offer: the same size and
@@ -589,6 +583,21 @@ export class Hud {
     window.addEventListener('orientationchange', this.onResize);
   }
 
+  /** The middle of the purse's coin, for one on its way there. */
+  get purseAt(): Glass {
+    return middleOf(this.coinsTag.querySelector('svg') ?? this.coinsTag);
+  }
+
+  /** Coins that were seen to land here. */
+  coinsLand(coins: number): void {
+    this.setCoins(coins);
+    this.nudgePurse();
+  }
+
+  private nudgePurse(): void {
+    this.coinsTag.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-in-out' });
+  }
+
   /** Today's takings. Fractional coins are the economy's business, not the player's. */
   setCoins(coins: number): void {
     const whole = Math.max(0, Math.floor(Number.isFinite(coins) ? coins : 0));
@@ -643,7 +652,7 @@ export class Hud {
   /**
    * The songbook, and which tune is pinned for the walk (null while
    * wandering). `freePlayLabel` names the ladder row (task 238); hosts that
-   * omit it keep "Make a song ♪".
+   * omit it keep "Make a song".
    */
   setSongbook(entries: readonly SongEntry[], pinnedId: string | null, freePlayLabel?: string): void {
     this.freePlayLabel =
@@ -729,8 +738,14 @@ export class Hud {
   }
 
   /** The rows at the very back of the songbook: whose book it is, and the picture. */
-  setSetupDoors(doors: () => readonly SignDoor[]): void {
+  setSetupDoors(doors: () => readonly BookDoor[]): void {
     this.setupDoors = doors;
+  }
+
+  /** The pictures there are, read as the page opens, and what to do with the one chosen. */
+  setPictures(pictures: () => readonly PictureChoice[], chosen: (choice: PictureChoice) => void): void {
+    this.pictures = pictures;
+    this.pictureChosen = chosen;
   }
 
   /** Whether tonight's page is open. The stage re-opens it on a tap at the fire. */
@@ -757,28 +772,19 @@ export class Hud {
   showPage(page: PageContent): void {
     this.pageShown = true;
     this.pageShownAt = performance.now();
+    // A line from before the page would lie across its first words.
+    this.clearSay();
     this.pageBox.replaceChildren();
     this.pageBox.setAttribute('aria-hidden', 'false');
     // The purse is part of the evening; let it be seen.
     this.coinsAttention = ATTENTION_SEC * 2;
 
-    // Behind the words, one soft dark shape. The radial wash the page used to
-    // share with the journal faded to nothing at its ends, which is where the
-    // first and last lines are. Blurred so it still has no edge.
-    this.pageBox.appendChild(
-      element('div', {
-        position: 'absolute',
-        inset: '2px -6px',
-        background: 'rgba(30, 20, 28, 0.74)',
-        filter: 'blur(14px)',
-        pointerEvents: 'none',
-      }),
-    );
+    // The same paper as everything else there is to read (run 507).
+    this.pageBox.appendChild(this.pageSlip);
 
-    const shadow = '0 1px 2px rgba(20, 14, 18, 0.85)';
     const rows: HTMLElement[] = [];
     const line = (text: string, style: Style): HTMLElement => {
-      const row = element('div', { position: 'relative', textShadow: shadow, ...style });
+      const row = element('div', { position: 'relative', ...style });
       row.appendChild(document.createTextNode(text));
       rows.push(row);
       return row;
@@ -793,7 +799,7 @@ export class Hud {
       return row;
     };
 
-    this.pageTitle = line(page.title, { fontSize: '1.2em', lineHeight: '1.3', color: INK });
+    this.pageTitle = line(page.title, { fontSize: '1.2em', lineHeight: '1.3' });
     // First, and as wide as the page: how far it is to the festival is the one
     // thing here that a child asks about (run 456). Empty means no festival line
     // at all: the other bookmark's page (task 157) reads pages, never progress.
@@ -801,31 +807,31 @@ export class Hud {
       if (page.fires) {
         const { lit, total } = page.fires;
         const row = line('', { marginTop: '4px' });
-        row.replaceChildren(fireRow(lit, total, { wide: true, catching: lit > this.firesSeen }));
+        row.replaceChildren(fireRow(lit, total, { wide: true, onPaper: true, catching: lit !== this.firesSeen }));
         this.firesSeen = lit;
       }
-      line(page.festival, { marginTop: page.fires ? '2px' : '6px', color: INK });
+      line(page.festival, { marginTop: page.fires ? '2px' : '6px' });
     }
-    if (page.played) drawn(tuneScrap(page.tunes ?? [], '1.7em'), page.played, { marginTop: '10px', color: INK });
+    if (page.played) drawn(tuneScrap(page.tunes ?? [], '1.7em'), page.played, { marginTop: '10px' });
 
     this.pageMoments = page.moments.flatMap((moment) => {
       const picture = moment.gift
         ? giftMark(moment.gift, '2.3em')
         : moment.instrument
-          ? instrumentMark(moment.instrument, '2.8em')
+          ? instrumentMark(moment.instrument, '2.8em', true)
           : null;
       if (picture) {
-        const row = drawn(picture, moment.text, { marginTop: '6px', color: pageInk(moment.dayFraction) });
+        const row = drawn(picture, moment.text, { marginTop: '6px', color: skyInk(moment.dayFraction) });
         row.dataset.kept = moment.gift ? 'gift' : 'found';
         if (!moment.more) return row;
-        const color = pageInk(moment.dayFraction);
+        const color = skyInk(moment.dayFraction);
         return [row, line(moment.more, { marginTop: '4px', fontStyle: 'italic', fontSize: '0.94em', color })];
       }
       const row = line(moment.text, {
         marginTop: '6px',
         fontStyle: 'italic',
         fontSize: '0.94em',
-        color: pageInk(moment.dayFraction),
+        color: skyInk(moment.dayFraction),
       });
       // A memento is the same row with a small thing pressed at its edge —
       // the page's own ink, a shade faded, the way a kept flower is. It says
@@ -846,11 +852,10 @@ export class Hud {
 
     if (page.tomorrow) {
       const { text, country } = page.tomorrow;
-      drawn(landMarks(country, '2em'), text, { marginTop: '8px', color: INK });
+      drawn(landMarks(country, '2em'), text, { marginTop: '8px' });
     }
-    if (page.invitation) line(page.invitation, { marginTop: '8px', fontStyle: 'italic', color: INK });
     this.pageRest = null;
-    if (page.rest) this.pageRest = line(page.rest, { marginTop: '8px', fontSize: '0.94em', color: INK_SOFT });
+    if (page.rest) this.pageRest = line(page.rest, { marginTop: '8px', fontSize: '0.94em', color: PAGE_INK_QUIET });
 
     const door = page.walkOn && this.walkOnCb ? page.walkOn : '';
     this.campDoor.textContent = door;
@@ -859,6 +864,8 @@ export class Hud {
     if (this.offered) {
       this.campOffer.replaceChildren(OFFER_LABEL[this.offered]);
       if (this.offered === 'line') this.campOffer.prepend(lineGlyph());
+      if (this.offered === 'festival') this.campOffer.prepend(stageGlyph());
+      if (this.offered === 'heart' && page.heart) this.campOffer.prepend(tuneScrap([page.heart], '26px'));
     }
     setDoor(this.campOffer, this.offered !== null);
 
@@ -867,7 +874,8 @@ export class Hud {
     // folding the page to press one would read as though the offer had
     // ended the night. Soft ink rather than full — it sits a shade quieter
     // than the road on, because it is optional in a way the road is not.
-    if (this.postcardCb && page.festival) {
+    // Not on the night of the festival, where one thing is asked.
+    if (this.postcardCb && page.festival && page.offer !== 'festival') {
       const press = element('div', {
         position: 'relative',
         display: 'flex',
@@ -876,8 +884,7 @@ export class Hud {
         // A thumb tall, without taking more of the page than its words do.
         minHeight: '48px',
         margin: '-2px 0 -12px',
-        color: INK_SOFT,
-        textShadow: shadow,
+        color: PAGE_INK_QUIET,
         cursor: 'pointer',
       });
       press.append(postcardMark('2em'), POSTCARD_ROW_LABEL);
@@ -904,8 +911,7 @@ export class Hud {
         fontStyle: 'italic',
         fontSize: '0.85em',
         lineHeight: '1.45',
-        color: INK_SOFT,
-        textShadow: shadow,
+        color: PAGE_INK_QUIET,
         cursor: 'pointer',
       });
       other.textContent = "Turn to the other bookmark's page.";
@@ -940,6 +946,29 @@ export class Hud {
     );
   }
 
+  /** Go dark for a moment, change the scene behind it, and come back. */
+  curtain(change: () => void): void {
+    const cloth = element('div', {
+      position: 'fixed',
+      inset: '0',
+      background: '#140d12',
+      opacity: '0',
+      transition: 'opacity 320ms ease',
+      pointerEvents: 'auto',
+      zIndex: '50',
+    });
+    this.root.appendChild(cloth);
+    // Laid out once at nothing, so that there is something to fade from.
+    void cloth.offsetWidth;
+    cloth.style.opacity = '1';
+    setTimeout(() => {
+      change();
+      // A frame or two of the new place drawn before it is shown.
+      setTimeout(() => (cloth.style.opacity = '0'), 120);
+      setTimeout(() => cloth.remove(), 500);
+    }, 340);
+  }
+
   /** Somebody flipped the sound switch. */
   onSoundSwitch(cb: (on: boolean) => void): void {
     this.soundCb = cb;
@@ -971,6 +1000,11 @@ export class Hud {
     this.openMenu('book');
   }
 
+  /** Open it at Book Two, once that is on the shelf. */
+  openBookTwo(): void {
+    this.openMenu('book', this.songEntries.some((entry) => entry.keyName) ? 1 : 0);
+  }
+
   /** A page is up, and the road should hold still for it. */
   get isMenuOpen(): boolean {
     return this.menu !== null;
@@ -982,136 +1016,24 @@ export class Hud {
   }
 
   /**
-   * A quiet sheet: a veil, a heading, optional
-   * body lines, and doors. Tap on the veil (outside any door) dismisses.
-   * Serves the post-festival choice and Book Two's invitation — the two
-   * moments the game asks a question instead of taking a tap.
+   * The card that asks what next, or new doors on the one that is up (run 526).
+   * It blocks nothing but the paper it lies on, and stays until `putChoiceAway`.
    */
-  showSheet(options: {
-    title: string;
-    glyph?: string;
-    lines?: readonly string[];
-    doors?: ReadonlyArray<{ label: string; onPick?: () => void }>;
-  }): void {
-    const veil = element('div', {
-      position: 'fixed',
-      inset: '0',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: '8px',
-      background:
-        'radial-gradient(120% 90% at 50% 40%, rgba(26, 22, 33, 0.62) 0%, rgba(26, 22, 33, 0.88) 100%)',
-      pointerEvents: 'auto',
-      cursor: 'pointer',
-      opacity: '0',
-      transition: 'opacity 500ms ease',
-      zIndex: '4',
-      font: `400 ${type(17)}/1.55 ${BOOK_FACE}`,
-      textAlign: 'center',
-      padding: '0 24px',
-    });
-    const shadow = '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 14px rgba(20, 14, 18, 0.7)';
-    const dismiss = () => {
-      if (this.dismissSheet === dismiss) this.dismissSheet = null;
-      veil.style.opacity = '0';
-      veil.style.pointerEvents = 'none';
-      window.setTimeout(() => veil.remove(), 600);
-    };
-    this.dismissSheet = dismiss;
-    veil.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      dismiss();
-    });
+  showChoice(name: string, choices: readonly Choice[], halfStep?: HalfStep): void {
+    if (!this.choice) {
+      this.choice = new ChoiceCard(this.root, this.chrome, this.stillDrumming);
+      this.choice.setPaper(this.paper);
+    }
+    this.choice.show(name, choices, halfStep);
+  }
 
-    // Keyboard/screen-reader reach, task 195 piece 2d: a door row (below)
-    // already answers Enter/Space once it exists, but a sheet with NO doors
-    // at all (Book Two's invitation) leaves a keyboard user nothing to land
-    // on. Escape dismisses either way — the keyboard equivalent of the
-    // pointerdown handler above, which already treats any tap on the veil
-    // as "leave" — and when there are no doors the veil itself becomes the
-    // one focusable thing, taking Enter/Space too, so it reads and behaves
-    // like the door a mouse user taps on bare background.
-    const hasDoors = (options.doors?.length ?? 0) > 0;
-    veil.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' || event.key === 'Esc') {
-        event.preventDefault();
-        dismiss();
-        return;
-      }
-      if (!hasDoors && (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar')) {
-        event.preventDefault();
-        dismiss();
-      }
-    });
-    if (hasDoors) {
-      veil.setAttribute('role', 'dialog');
-      veil.setAttribute('aria-modal', 'true');
-      veil.setAttribute('aria-label', options.title);
-    } else {
-      veil.setAttribute('role', 'button');
-      veil.tabIndex = 0;
-      veil.setAttribute('aria-label', `${options.title}. Press Enter to continue.`);
-    }
+  putChoiceAway(): void {
+    this.choice?.putAway();
+    this.choice = null;
+  }
 
-    const rows: HTMLElement[] = [];
-    const title = element('div', { fontSize: type(24), color: INK, textShadow: shadow });
-    title.textContent = options.title;
-    rows.push(title);
-    if (options.glyph) {
-      const glyph = element('div', { fontSize: '64px', color: INK, textShadow: shadow, margin: '6px 0' });
-      glyph.textContent = options.glyph;
-      rows.push(glyph);
-    }
-    for (const text of options.lines ?? []) {
-      const line = element('div', {
-        fontStyle: 'italic',
-        color: INK_SOFT,
-        textShadow: shadow,
-        maxWidth: '560px',
-      });
-      line.textContent = text;
-      rows.push(line);
-    }
-    for (const [i, door] of (options.doors ?? []).entries()) {
-      const row = element('div', {
-        fontStyle: 'italic',
-        fontSize: type(i === 0 ? 20 : 16),
-        color: i === 0 ? INK : INK_SOFT,
-        textShadow: shadow,
-        padding: '12px 26px',
-        cursor: 'pointer',
-        marginTop: i === 0 ? '18px' : '0',
-      });
-      row.textContent = door.label;
-      const pick = () => {
-        dismiss();
-        door.onPick?.();
-      };
-      row.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        pick();
-      });
-      bindRowActivation(row, true, pick);
-      rows.push(row);
-    }
-
-    for (const [i, row] of rows.entries()) {
-      row.style.opacity = '0';
-      row.style.transition = 'opacity 700ms ease';
-      row.style.transitionDelay = `${180 + i * 220}ms`;
-      veil.appendChild(row);
-    }
-    this.root.appendChild(veil);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        veil.style.opacity = '1';
-        for (const row of rows) row.style.opacity = '1';
-        if (!hasDoors) veil.focus();
-      }),
-    );
+  get isChoiceUp(): boolean {
+    return this.choice !== null;
   }
 
   /**
@@ -1139,17 +1061,16 @@ export class Hud {
     return this.sign !== null;
   }
 
-  /** Puts away the sheet that is up, if one is. */
-  private dismissSheet: (() => void) | null = null;
+  private choice: ChoiceCard | null = null;
 
   /**
    * Close whatever is open on top, one thing per call; false when nothing is.
    * The phone's back button (M6). The road sign does not count: it blocks nothing.
    */
   closeTop(): boolean {
-    if (this.dismissSheet) this.dismissSheet();
-    else if (this.privacy) this.readPrivacy(false);
+    if (this.privacy) this.readPrivacy(false);
     else if (this.menu) this.closeMenu();
+    else if (this.choice) this.putChoiceAway();
     else if (this.pageShown) this.hidePage();
     else return false;
     return true;
@@ -1268,7 +1189,7 @@ export class Hud {
    * Put a line in the journal.
    *
    * The line is written by whoever knows what happened —
-   * `describeIdleYield`, `performanceSummary`, an encounter's own text. This
+   * `performanceSummary`, an encounter's own text. This
    * class never composes prose; a UI layer that starts writing sentences is
    * a UI layer that will eventually disagree with the game about what
    * occurred.
@@ -1297,9 +1218,11 @@ export class Hud {
 
   /**
    * A gift, held up under the line that is on the card: the picture, and its
-   * short name. It belongs to that line and leaves with it.
+   * short name. It belongs to that line and leaves with it. At a meeting it
+   * waits for the camera to turn: first who, then what they gave. `walking`:
+   * at once, and on a phone held sideways beside the words, not over the bard.
    */
-  showGift(gift: GiftShown): void {
+  showGift(gift: GiftShown, walking = false): void {
     this.dropGift();
     const box = element('div', {
       position: 'absolute',
@@ -1311,22 +1234,31 @@ export class Hud {
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      // The dark of the fire's own buttons: half the gifts are as pale as paper.
       marginTop: '16px',
-      borderRadius: '12px',
-      background: 'rgba(43, 28, 34, 0.9)',
-      color: INK,
+      isolation: 'isolate',
+      color: PAGE_INK,
       fontStyle: 'italic',
       fontWeight: '500',
       fontSize: type(15),
       lineHeight: '1.3',
       textAlign: 'center',
-      textShadow: '0 1px 2px rgba(20, 14, 18, 0.85)',
     });
-    box.append(giftMark(gift.picture, '64px'), document.createTextNode(gift.name));
+    box.append(this.giftSlip, giftMark(gift.picture, '64px'), document.createTextNode(gift.name));
+    const { width, height } = pageViewport();
+    if (walking && width > height) {
+      const words = this.journalLine;
+      const room = (): number => this.journalBox.offsetLeft + words.offsetLeft - 20;
+      const wanted = parseFloat(type(132));
+      // The words stand in the middle: where they leave the picture no room, they take two rows.
+      if (room() < wanted) words.style.width = `${Math.ceil(words.offsetWidth * 0.6)}px`;
+      const wide = Math.min(wanted, room());
+      Object.assign(box.style, { top: '0', left: `${words.offsetLeft}px`, width: `${wide}px`, marginTop: '0', marginLeft: `${-14 - wide}px` });
+    } else if (walking && TEXT_SCALE > 1) {
+      // Two rows of big words above it already: its name goes beside it, or it hides his hat.
+      Object.assign(box.style, { flexDirection: 'row', justifyContent: 'center', gap: '10px', width: type(164), marginLeft: `-${type(82)}`, padding: '4px 0', marginTop: '14px' });
+    }
     this.journalBox.appendChild(box);
     this.giftBox = box;
-    // After the camera has turned: first who, then what they gave.
     const still = wantsCalm();
     box.animate?.(
       [
@@ -1334,8 +1266,13 @@ export class Hud {
         { opacity: 1, transform: still ? 'none' : 'translateY(2px) scale(1.06)', offset: 0.7 },
         { opacity: 1, transform: 'none' },
       ],
-      { duration: 520, delay: GIFT_DELAY_MS, easing: 'ease-out', fill: 'backwards' },
+      { duration: 520, delay: (walking ? 0.35 : GIFT_DELAY_SEC) * 1000, easing: 'ease-out', fill: 'backwards' },
     );
+  }
+
+  /** The middle of the picture held up, in the page's own pixels. */
+  get giftAt(): Glass {
+    return middleOf(this.giftBox?.querySelector('svg') ?? this.journalBox);
   }
 
   private dropGift(): void {
@@ -1395,7 +1332,10 @@ export class Hud {
     this.paper = paperOutside(quantise(r) / 60, quantise(g) / 60, quantise(b) / 60);
     this.lineSlip.style.background = this.paper;
     this.coinsSlip.style.background = this.paper;
+    this.pageSlip.style.background = this.paper;
+    this.giftSlip.style.background = this.paper;
     this.sign?.setPaper(this.paper);
+    this.choice?.setPaper(this.paper);
   }
 
   /** Take the card down early, when the moment it described has passed. */
@@ -1451,6 +1391,7 @@ export class Hud {
     this.fitLine();
     this.menuPage.layout(this.chrome);
     this.sign?.layout(this.chrome);
+    this.choice?.layout(this.chrome);
     this.layoutPage();
     this.applyOpacity();
   }
@@ -1473,13 +1414,42 @@ export class Hud {
       return row;
     });
     const cloaks = menuRow('His cloak', { picture: cloakMark(cloakById(this.wornId), MENU_PICTURE, true) });
-    onPress(cloaks, () => {
-      const hadFocus = this.menuPage.hasFocus;
-      this.openMenu('cloaks');
-      if (hadFocus) this.menuPage.focusFirst();
-    });
+    onPress(cloaks, () => this.turnTo('cloaks'));
     rows.push(cloaks);
     return rows;
+  }
+
+  /** From one page to another, with the road still held. */
+  private turnTo(which: Menu): void {
+    const hadFocus = this.menuPage.hasFocus;
+    this.openMenu(which);
+    if (hadFocus) this.menuPage.focusFirst();
+  }
+
+  /** The four pictures, and what taking one does (M81). */
+  private pictureMenu(): HTMLElement[] {
+    const coming = this.pictureComing;
+    const rows = this.pictures().map((choice) => {
+      const now = coming ? choice.tier === coming.tier : choice.now;
+      const row = menuRow(choice.label, { now, picture: doorMark(PICTURE_MARKS[choice.tier ?? 'auto'], MENU_PICTURE) });
+      onPress(row, () => this.takePicture(choice));
+      return row;
+    });
+    const note = menuHeading(coming ? PICTURE_COMING : PICTURE_NOTE);
+    note.setAttribute('role', 'status');
+    return [...rows, note];
+  }
+
+  private takePicture(choice: PictureChoice): void {
+    if (this.pictureComing) return;
+    if (!choice.restarts || choice.now) {
+      this.closeMenu();
+      if (!choice.now) this.pictureChosen?.(choice);
+      return;
+    }
+    this.pictureComing = choice;
+    this.drawMenu();
+    setTimeout(() => this.pictureChosen?.(choice), PICTURE_COMING_MS);
   }
 
   /** Every cloak there is, with what it costs until it is his. */
@@ -1510,41 +1480,57 @@ export class Hud {
 
   private showPurse(): void {
     if (wantsCalm()) return;
-    this.coinsTag.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-in-out' });
+    this.nudgePurse();
   }
 
   /** The page is only ever drawn while it is up. */
-  private drawMenu(fresh = false): void {
+  private drawMenu(fresh = false, chapter = 0): void {
     if (!this.menu) return;
     const book = this.menu === 'book';
+    const second = this.songEntries.filter((entry) => entry.keyName);
     const cloaks = this.menu === 'cloaks';
+    const pictures = this.menu === 'pictures';
     this.menuPage.show(
       {
-        heading: this.privacy ? PRIVACY_LABEL : book ? BOOK_HEADING : cloaks ? CLOAK_HEADING : CASE_HEADING,
-        side: book ? 'right' : 'left',
-        rows: book ? this.bookMenu() : cloaks ? this.cloakMenu() : this.caseMenu(),
-        ...(this.privacy && { reading: { words: this.privacy, back: () => this.readPrivacy(false) } }),
+        side: book || pictures ? 'right' : 'left',
+        chapters: book
+          ? [
+              { heading: BOOK_HEADING, rows: this.bookMenu() },
+              ...(second.length > 0 ? [{ heading: BOOK_TWO_HEADING, rows: second.map((entry) => this.songRow(entry)) }] : []),
+              { heading: KEEPING_HEADING, rows: this.keepingMenu() },
+            ]
+          : [
+              cloaks
+                ? { heading: CLOAK_HEADING, rows: this.cloakMenu() }
+                : pictures
+                  ? { heading: PICTURE_HEADING, rows: this.pictureMenu() }
+                  : { heading: CASE_HEADING, rows: this.caseMenu() },
+            ],
+        ...(this.privacy && { reading: { heading: PRIVACY_LABEL, words: this.privacy, back: () => this.readPrivacy(false) } }),
       },
       this.chrome,
       fresh,
+      chapter,
     );
   }
 
-  private openMenu(which: Menu): void {
-    if (which === 'book' ? !this.bookPickable() : !this.pickable()) return;
+  private openMenu(which: Menu, chapter = 0): void {
+    if (this.pictureComing) return;
+    if (which === 'book' || which === 'pictures' ? !this.bookPickable() : !this.pickable()) return;
     const already = this.menu !== null;
     this.putSignAway();
     this.menu = which;
     this.privacy = null;
     this.letGoAsk = null;
-    this.drawMenu(true);
+    this.drawMenu(true, chapter);
     this.showMenuState();
     if (!already) this.menuCb?.(true);
   }
 
   private closeMenu(): void {
-    if (!this.menu) return;
-    const corner = this.menu === 'book' ? this.songBox : this.menu === 'cloaks' ? this.coinsBox : this.instrumentBox;
+    // On its way: nothing stops it now, so the words stay up until it does.
+    if (!this.menu || this.pictureComing) return;
+    const corner = this.menu === 'book' || this.menu === 'pictures' ? this.songBox : this.menu === 'cloaks' ? this.coinsBox : this.instrumentBox;
     const hadFocus = this.menuPage.hasFocus;
     this.menu = null;
     this.privacy = null;
@@ -1561,7 +1547,7 @@ export class Hud {
     this.coinsBox.setAttribute('aria-expanded', String(this.menu === 'cloaks'));
     // What there is to spend stays in the light while it is being spent.
     this.coinsBox.style.zIndex = this.menu === 'cloaks' ? '2' : '';
-    this.songBox.setAttribute('aria-expanded', String(this.menu === 'book'));
+    this.songBox.setAttribute('aria-expanded', String(this.menu === 'book' || this.menu === 'pictures'));
     this.applyOpacity();
   }
 
@@ -1605,28 +1591,33 @@ export class Hud {
   private bookMenu(): HTMLElement[] {
     const wander = menuRow(WANDER_ROW_LABEL, { now: this.pinnedSongId === null, picture: tuneMark(null, MENU_PICTURE) });
     onPress(wander, () => this.takeSong(null));
-    const door = (label: string, act: (() => void) | null): HTMLElement | null => {
-      if (!act) return null;
-      // Practising the tune in hand is the reading itself, so it is not the quiet kind.
-      const row = menuRow(label, { soft: label !== PRACTISE_LABEL, picture: null });
-      onPress(row, () => {
-        this.closeMenu();
-        act();
-      });
-      return row;
-    };
-    const rows = orderBookRows<HTMLElement>(
+    const practising = this.freePlayLabel === PRACTISE_LABEL;
+    return orderBookRows<HTMLElement>(
       wander,
-      this.songEntries.map((entry) => this.songRow(entry)),
-      door(this.freePlayLabel, this.freePlayCb),
-      door(IMPORT_SONG_LABEL, this.importMidiCb),
-      this.pinnedSongId !== null && this.freePlayLabel === PRACTISE_LABEL,
+      this.songEntries.filter((entry) => !entry.keyName).map((entry) => this.songRow(entry)),
+      this.freePlayCb && this.door({ label: this.freePlayLabel, picture: practising ? 'practise' : 'make', open: this.freePlayCb }),
+      this.importMidiCb && this.door({ label: IMPORT_SONG_LABEL, picture: 'bringTune', open: this.importMidiCb }),
+      this.pinnedSongId !== null && practising,
     );
-    for (const setup of this.setupDoors()) rows.push(door(setup.label, setup.open)!);
-    const privacy = menuRow(PRIVACY_LABEL, { soft: true, picture: null });
+  }
+
+  /** The book's last page, for whoever looks after it. */
+  private keepingMenu(): HTMLElement[] {
+    const privacy = menuRow(PRIVACY_LABEL, { picture: doorMark('privacy', MENU_PICTURE) });
     onPress(privacy, () => this.readPrivacy(true));
-    rows.push(privacy);
-    return rows;
+    const picture = menuRow(PICTURE_LABEL, { picture: doorMark('quality', MENU_PICTURE) });
+    onPress(picture, () => this.turnTo('pictures'));
+    return [...this.setupDoors().map((door) => this.door(door)), picture, privacy];
+  }
+
+  /** A row that puts the book away and opens something. */
+  private door({ label, picture, open }: BookDoor): HTMLElement {
+    const row = menuRow(label, { picture: doorMark(picture, MENU_PICTURE) });
+    onPress(row, () => {
+      this.closeMenu();
+      open();
+    });
+    return row;
   }
 
   /** Open the book at the privacy words, or turn back to the page that led there. */
@@ -1710,7 +1701,7 @@ export class Hud {
     this.coinsBox.style.opacity = this.coins === 0 && this.menu !== 'cloaks' ? '0' : String(this.coinsAttention > 0 || this.menu === 'cloaks' ? 1 : floor);
     // A mark that opens nothing just now is not drawn at all.
     this.instrumentBox.style.opacity = !this.pickable() ? '0' : this.menu === 'case' ? '1' : String(MARK_OPACITY);
-    this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' ? '1' : String(MARK_OPACITY);
+    this.songBox.style.opacity = !this.bookPickable() ? '0' : this.menu === 'book' || this.menu === 'pictures' ? '1' : String(MARK_OPACITY);
   }
 
   private readInsets(): Partial<SafeAreaInsets> {
@@ -1729,42 +1720,6 @@ export class Hud {
       return {};
     }
   }
-}
-
-/**
- * The coin.
- *
- * Drawn as a path with none of its arcs quite matching, so it reads as
- * something inked by hand in a margin rather than as an icon. Inline SVG
- * rather than a glyph because there is no font here to take one from.
- */
-function coinMark(): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 22 22');
-  svg.setAttribute('width', '18');
-  svg.setAttribute('height', '18');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.style.flex = '0 0 auto';
-  svg.style.opacity = '0.9';
-
-  const rim = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  // Four asymmetric arcs. A perfect circle here is instantly a UI icon.
-  rim.setAttribute(
-    'd',
-    'M11 2.2 C15.6 2.1 19.9 5.9 19.8 11.2 C19.7 16.1 15.9 19.9 10.8 19.8 C6.1 19.7 2.2 15.8 2.3 10.9 C2.4 6.2 6.3 2.3 11 2.2 Z',
-  );
-  rim.setAttribute('fill', '#e3ab45');
-  rim.setAttribute('stroke', '#6b431c');
-  rim.setAttribute('stroke-width', '1.7');
-  rim.setAttribute('stroke-linecap', 'round');
-
-  const face = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  face.setAttribute('d', 'M8.4 11.4 C9.6 8.6 12.6 8.4 13.8 10.6 C12.9 13.6 9.6 13.9 8.4 11.4 Z');
-  face.setAttribute('fill', '#6b431c');
-
-  svg.appendChild(rim);
-  svg.appendChild(face);
-  return svg;
 }
 
 /**
@@ -1939,7 +1894,7 @@ export function fireRow(lit: number, total: number, { wide = false, catching = f
   }
   // The tent: striped, a pennant on its pole, and a light on inside.
   const x = width - tent / 2;
-  const edge = '#f0e2c6';
+  const edge = onPaper ? INK_EDGE : '#f0e2c6';
   ink(`M${x} 7V0l7 2.4l-7 2.4`, '#ffb454', edge, 1);
   ink(`M${x} 6C${x - 3} 11 ${x - 9} 13 ${x - 14} 14L${x - 12} 24H${x + 12}L${x + 14} 14C${x + 9} 13 ${x + 3} 11 ${x} 6Z`, '#c4574a', edge, 1.1);
   ink(`M${x} 7C${x - 1} 11 ${x - 4} 13 ${x - 7} 14.5L${x - 6} 23.5H${x + 6}L${x + 7} 14.5C${x + 4} 13 ${x + 1} 11 ${x} 7Z`, '#f3dcae', 'none');
@@ -1963,6 +1918,33 @@ export function lineGlyph(): SVGSVGElement {
   }
   svg.append(lines, head);
   return svg;
+}
+
+/** The festival's button: a small stage under a string of lamps. */
+function stageGlyph(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 30 24');
+  svg.setAttribute('aria-hidden', 'true');
+  Object.assign(svg.style, { width: '30px', height: '24px', flex: 'none' });
+  const draw = (d: string, style: Record<string, string>) => {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    for (const [name, value] of Object.entries(style)) path.setAttribute(name, value);
+    svg.append(path);
+  };
+  const wood = 'rgba(240, 226, 198, 0.85)';
+  draw('M3 21V2M27 21V2', { stroke: wood, 'stroke-width': '2', fill: 'none' });
+  draw('M3 3Q15 12 27 3', { stroke: wood, 'stroke-width': '1', fill: 'none' });
+  draw('M1 18h28v5H1z', { fill: wood });
+  for (const [x, y] of [[8, 7], [15, 9], [22, 7]]) draw(`M${x - 2} ${y}h4v4h-4z`, { fill: '#f0a83c' });
+  return svg;
+}
+
+/** The middle of something on the glass, in the page's own pixels. */
+function middleOf(node: Element): Glass {
+  const { left, top, width, height } = node.getBoundingClientRect();
+  return { x: (left + width / 2) / pageScale(), y: (top + height / 2) / pageScale() };
 }
 
 function setDoor(node: HTMLElement, open: boolean): void {

@@ -509,8 +509,8 @@ describe('the songbook row names what it opens (task 238)', () => {
 
   it('stays short enough to sit beside its fellow rows', () => {
     expect(PRACTISE_LABEL.length).toBeLessThanOrEqual('Wander the songbook'.length + 1);
-    expect(PRACTISE_LABEL).toMatch(/♪$/);
-    expect(MAKE_A_SONG_LABEL).toMatch(/♪$/);
+    // The note beside a row says it is the one in use (M79).
+    expect(PRACTISE_LABEL + MAKE_A_SONG_LABEL).not.toContain('♪');
   });
 });
 

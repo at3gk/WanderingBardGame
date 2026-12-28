@@ -1,4 +1,4 @@
-# STATE log, runs 1-497 (archive)
+# STATE log, runs 1-521 (archive)
 
 History, newest first, kept word for word. Search it (`grep -n "Run 419"`);
 don't read it top to bottom. "Next", "queued" and "blocked" in here are out of
@@ -7,6 +7,43 @@ Later runs add the entries STATE.md no longer has room for just below this
 line.
 
 <!-- newest archived run goes here -->
+
+**Run 532** (2026-12-28, area: core feel, and the review). **The road flowers for each note** (M101). Next weakest: M102, M103.
+
+**Run 529** (2026-12-28, area: learning that sticks). **By heart, for whoever only wanders** (M99). From about leg 5; it starts written.
+
+**Run 527** (2026-12-28, area: art, store). **No yellow clouds** (M93): evening and dawn are peach. The cause was
+`SKY_CHROMA`, not the palette. Store pictures redrawn.
+
+**Run 521** (2026-12-27, area: art and sound). **The nightingale is a bird** (M90): round, and it opens its bill to sing. Owl round too.
+
+**Run 517** (2026-12-27, area: reasons to return). **What was left in the case** (M87).
+
+**Run 516** (2026-12-27, area: reasons to return). **A coin for the tune** (M86).
+
+**Run 515** (2026-12-27, area: mobile features). **Less motion, with the game open** (M85). The iPhone check failed in
+runs 512 to 514, unrecorded: its own fault. Read `ios.yml` too. The lamplighter wears blue: brown read as a beard.
+
+**Run 514** (2026-12-27, area: art and sound). **Nobody cut in half** (M84). The camera closes in as he
+leaves a busk; listeners hung in the edge of the picture for up to 2.3 s. Now 0.6 s at most.
+
+**Run 513** (2026-12-27, area: core feel). **The tune goes at your pace**: tapping half a second
+late sounded the next note.
+
+**Run 512** (2026-12-27, area: art, and the review). **No lemon sky** (every view's hour), and the test app gets
+out again (M83; stuck at 509 by its check). The third weakest is M84.
+
+**Run 511** (2026-12-27, area: art and sound). **By moonlight** (M82): a moon, light to see by, no noon at midnight. M83: gentler check.
+
+**Run 510** (2026-12-27, area: mobile features). **Choosing the picture** (M81): four on one page, one restart. Android froze in 2 jobs of 4: M83.
+
+**Run 509** (2026-12-27, area: reasons to return). **A sky over some fires** (M75): fires 3, 5, 8, 11, then every third.
+
+**Run 508** (2026-12-27, area: mobile features). **The songbook's last page** (M79).
+
+**Run 507** (2026-12-27, area: art). **The fire's page on paper** (M77), and gifts.
+
+**Run 506** (2026-12-27, area: performance). **Back under five seconds** (M80): 3.8 s low, 4.0 medium.
 
 **Run 505** (2026-12-27, area: reasons to return). **What the purse is for** (M74): savings that keep, and
 five cloaks to buy with them.
@@ -5938,3 +5975,29 @@ still needs a human:
   anywhere in it, same read-only `get_tag`/`list_tags`/`get_release_by_tag`/
   `get_latest_release` quartet. Blocker unchanged; the command above
   remains the only route.
+
+**Run 518** (2026-12-27, area: art and sound). **The dog is a dog** (M88). Heron, hares too.
+
+**Run 519** (2026-12-27, area: core feel). **The dog walks with him** (M89) for a line, wags to it, then sits.
+
+**Run 520** (2026-12-27, area: core feel). **Nobody slides away** (M91): birds have wings now.
+
+**Run 522** (2026-12-27, area: art, and the review). **A lane, not two trenches**: the ruts were the largest, darkest thing in every walking frame. Next weakest: M92, M93.
+
+**Run 523** (2026-12-28, area: reasons to return). **The festival you can see** (M92): lanterns, a button, a stage, and
+the people he met.
+
+**Run 524** (2026-12-28, area: first minutes). **A lighter first picture** (M95): the day starts later, dawn is brighter.
+
+**Run 525** (2026-12-28, area: first minutes). **No long waits** (M94): the busk comes sooner, then something every 32 to 68 s.
+
+**Run 526** (2026-12-28, area: reasons to return). **What next, in pictures** (M96): after the festival a paper card asks,
+with the crowd still in sight: a postcard, Book Two, walk on. The next morning's sign holds Book Two out.
+
+**Run 528** (2026-12-28, area: reasons to return). **The festival comes round again** (M98), with other songs,
+people and lanterns. Wandered tunes count.
+
+**Run 530** (2026-12-28, area: reasons to return). **Whoever is met again knows him** (M97). From leg 8 half of all meetings
+were repeats, word for word.
+
+**Run 531** (2026-12-28, area: reasons to return). **Somebody in the crowd is named** (M100).

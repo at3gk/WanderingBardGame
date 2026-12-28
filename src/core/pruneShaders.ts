@@ -1,6 +1,6 @@
 /**
  * Leaves out of the build the shaders three.js carries for materials this game
- * doesn't use (run 506). They are strings in one object, so the bundler can't
+ * doesn't use (run 533). They are strings in one object, so the bundler can't
  * tell: about 15 kB of a new player's 320 kB download was physical, Phong and
  * toon lighting that nothing here draws with.
  *

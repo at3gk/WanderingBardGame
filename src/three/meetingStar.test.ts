@@ -11,9 +11,13 @@ import {
   moonHaloRadius,
   moonScreen,
   MOON_HALO_RADIUS,
+  roadMoonAmount,
+  roadMoonDirection,
+  roadMoonScreen,
 } from './meetingStar';
 import { skyStateAt } from './sky';
-import { ENCOUNTERS } from '../core/encounters';
+import { fireSky } from '../core/fireSky';
+import { dayFractionAt } from '../core/journey';
 import { hudChrome, type HudBox } from '../ui/hudLayout';
 
 /** Project a direction from the camera's eye back to NDC with three itself. */
@@ -118,19 +122,6 @@ describe('meetingStarDirection', () => {
 });
 
 describe('the moon ring (task 314)', () => {
-  it('only rolls the moon ring once the sun is at the ridge and the stars have begun, never in daylight', () => {
-    const def = ENCOUNTERS.find((d) => d.id === 'moon-ring')!;
-    expect(def.window).toEqual([0.85, 1]);
-    const open = skyStateAt(def.window![0]);
-    expect(open.starness).toBeGreaterThan(0.1);
-    expect(open.sunDirection.y).toBeLessThan(0.1);
-    // Every hour the window admits on a day leg (the journey runs to 0.9)
-    // is at least that dark.
-    for (let t = def.window![0]; t <= 0.9; t += 0.01) {
-      expect(skyStateAt(t).starness).toBeGreaterThan(0.1);
-    }
-  });
-
   it('draws a ring that fits whole in the free sky corner on every viewport the tools shoot', () => {
     for (const [width, height, fov] of [
       [390, 844, 52],
@@ -162,13 +153,12 @@ describe('the moon ring (task 314)', () => {
     }
   });
 
-  it('puts the moon on one of the first star\'s free spots, where it was asked', () => {
+  it('puts the moon where it was asked', () => {
     const eye = new Vector3(3, 2.4, -6);
     const target = new Vector3(1, 1.5, 4);
     for (const aspect of [2.16, 0.46]) {
       const fov = aspect < 1 ? 52 : 46;
       const want = moonScreen(aspect);
-      expect(meetingStarScreens(aspect)).toContainEqual(want);
       const p = project(camera(eye, target, fov, aspect), moonDirection(eye, target, fov, aspect));
       expect(p.x).toBeCloseTo(want.x, 3);
       expect(p.y).toBeCloseTo(want.y, 3);
@@ -177,13 +167,14 @@ describe('the moon ring (task 314)', () => {
 });
 
 describe('the green light (task 315)', () => {
-  it('only rolls the green light from dusk, never over a golden-hour horizon', () => {
-    const def = ENCOUNTERS.find((d) => d.id === 'green-light')!;
-    expect(def.window).toEqual([0.88, 1]);
-    for (let t = def.window![0]; t <= 0.9; t += 0.01) {
-      const s = skyStateAt(t);
-      expect(s.starness).toBeGreaterThan(0.1);
-      expect(s.sunDirection.y).toBeLessThan(0.1);
+  it('has a dark sky to stand in at every fire that has one', () => {
+    for (let fire = 1; fire <= 30; fire++) {
+      for (const legIndex of [0, 1]) {
+        if (!fireSky({ campfires: fire, legIndex })) continue;
+        const s = skyStateAt(dayFractionAt(600, 600, legIndex));
+        expect(s.starness).toBeGreaterThan(0.1);
+        expect(s.sunDirection.y).toBeLessThan(0.1);
+      }
     }
   });
 
@@ -206,5 +197,33 @@ describe('the green light (task 315)', () => {
     const d = greenLightDirection({ x: 0, y: 5, z: 0 }, { x: 0, y: 0, z: 0 });
     expect([d.x, d.y, d.z].every(Number.isFinite)).toBe(true);
     expect(Math.hypot(d.x, d.z)).toBeCloseTo(1, 6);
+  });
+});
+
+describe('the moon of a road by moonlight (M82, run 511)', () => {
+  const night = (share: number) => skyStateAt(dayFractionAt(share, 1, 1));
+
+  it('is whole from the first step to the small hours, and gone by sunrise', () => {
+    for (const share of [0, 0.25, 0.5, 0.75]) expect(roadMoonAmount(night(share).starness)).toBeGreaterThan(0.95);
+    expect(roadMoonAmount(night(1).starness)).toBeLessThan(roadMoonAmount(night(0.9).starness));
+    expect(roadMoonAmount(skyStateAt(0.28).starness)).toBe(0);
+  });
+
+  it('crosses an upright screen from left to right, and lands where it was asked', () => {
+    const eye = new Vector3(1, 2.3, -4);
+    const look = new Vector3(0, 1.2, 2.4);
+    let last = -1;
+    for (const share of [0, 0.5, 1]) {
+      const at = roadMoonScreen(0.46, share);
+      const p = project(camera(eye, look, 48, 0.46), roadMoonDirection(eye, look, 48, 0.46, share));
+      expect(p.x).toBeCloseTo(at.x, 3);
+      expect(p.y).toBeCloseTo(at.y, 3);
+      expect(at.x).toBeGreaterThan(last);
+      last = at.x;
+    }
+  });
+
+  it('lights a night a bard can be seen in: only this road is ever out at that hour', () => {
+    expect(night(0.32).exposure).toBeGreaterThan(1.15);
   });
 });

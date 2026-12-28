@@ -1,0 +1,64 @@
+import { InstancedMesh, Matrix4, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { createPainterlyGlobals } from '../painterly';
+import { bloomPlace, clearOfStops } from '../viewStaging';
+import { ROAD_HALF_WIDTH } from '../world/WorldStreamer';
+import { BLOOM_COLORS, BLOOM_MOST, BLOOM_SEC, bloomSize, Blooms } from './Blooms';
+
+const sizeOf = (mesh: InstancedMesh, i: number): number => {
+  const m = new Matrix4();
+  mesh.getMatrixAt(i, m);
+  return new Vector3().setFromMatrixScale(m).x;
+};
+
+describe('the lane flowers for a note played (run 532)', () => {
+  it('stands beside the lane by turns, never in it', () => {
+    for (let i = 0; i < 40; i++) {
+      const { u, forward } = bloomPlace(i, 7);
+      expect(Math.abs(u)).toBeGreaterThanOrEqual(ROAD_HALF_WIDTH);
+      expect(Math.sign(u)).toBe(i % 2 === 0 ? -1 : 1);
+      expect(forward).toBeGreaterThan(9);
+      expect(forward).toBeLessThan(16);
+    }
+  });
+
+  it('stands taller for a higher note, and no taller than that', () => {
+    const sizes = [0, 4, 7, 12, 19, 30].map((semitone) => bloomPlace(0, semitone).size);
+    expect([...sizes].sort((a, b) => a - b)).toEqual(sizes);
+    expect(sizes[4]).toBe(sizes[5]);
+  });
+
+  it('never opens among the people at a stop', () => {
+    const stops = [{ s: 100 }, { s: 180 }];
+    for (let s = 80; s < 200; s += 0.5) {
+      const at = clearOfStops(s, stops);
+      expect(at).toBeGreaterThanOrEqual(s);
+      for (const stop of stops) expect(at > stop.s - 2 && at < stop.s + 7).toBe(false);
+    }
+  });
+
+  it('opens from nothing to full, with a small spring', () => {
+    expect(bloomSize(0)).toBe(0);
+    expect(bloomSize(0.0001)).toBeLessThan(0.02);
+    expect(bloomSize(BLOOM_SEC)).toBe(1);
+    const most = Math.max(...Array.from({ length: 50 }, (_, i) => bloomSize((i / 50) * BLOOM_SEC)));
+    expect(most).toBeGreaterThan(1.02);
+    expect(most).toBeLessThan(1.25);
+  });
+
+  it('draws nothing until a note is played, and reuses the oldest clump', () => {
+    const blooms = new Blooms(createPainterlyGlobals());
+    expect(blooms.mesh.visible).toBe(false);
+    for (let i = 0; i < BLOOM_MOST + 3; i++) blooms.open(new Vector3(0, 0, i), 1, BLOOM_COLORS[i % 3]);
+    expect(blooms.count).toBe(BLOOM_MOST);
+    expect(blooms.mesh.count).toBe(BLOOM_MOST);
+    const m = new Matrix4();
+    blooms.mesh.getMatrixAt(2, m);
+    expect(new Vector3().setFromMatrixPosition(m).z).toBe(BLOOM_MOST + 2);
+    for (let i = 0; i < 60; i++) blooms.update(1 / 60);
+    expect(sizeOf(blooms.mesh, 2)).toBeCloseTo(1);
+    blooms.clear();
+    expect(blooms.mesh.visible).toBe(false);
+    blooms.dispose();
+  });
+});

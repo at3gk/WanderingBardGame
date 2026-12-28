@@ -24,7 +24,7 @@ fully offline. The web version is the demo and the test build.
 - They are *shown* what to do: the first note waits at the barline until it is
   tapped, then the tune moves. Words may repeat this, never carry it.
 - By the end they have played one phrase of a tune they know, and heard that
-  it was them playing it.
+  it was them playing it. They see it too: the lane flowers ahead for each note (run 532).
 
 **First day.**
 - One leg takes 5 to 7 minutes and ends at a campfire, in one sitting.
@@ -38,7 +38,8 @@ fully offline. The web version is the demo and the test build.
 
 **First month.**
 - Walking about three days a week, they reach the Festival of the Long Road
-  (13 legs) and play the songs they carried.
+  (13 legs) and play the songs they carried, from its stage, to the people they met (run 523).
+  It comes round again every 13 legs, with other songs and people (run 528).
 - Most letters have faded from the notes they meet often.
 - They can name the notes from middle C to the G above the staff with no
   letters shown. This is the claim the whole game stands on. Only a person can
@@ -46,7 +47,8 @@ fully offline. The web version is the demo and the test build.
 - They have a tune of their own choosing that they are learning, or one the
   family added.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
-- They keep meeting somebody else: nobody they have just met comes again for eight meetings.
+  Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
+- They keep meeting somebody else: nobody they have just met comes again for ten or more meetings (run 525), and then they know him (run 530).
   A meeting is with a person or an animal at least eight times in ten (run 498).
 
 ### How it really teaches
@@ -64,6 +66,7 @@ Little Lamb* can tap it blind. So v1.0 rests on two things together:
    is never marked, and a wrong note only sounds. **Shown, then asked** (run
    434): a dot shows a place the first time, and when it comes back only its name
    is given. Another line each night (run 487).
+   Then a tune heard on three roads, its letters gone, is asked for by heart, chosen or not (run 529).
 
 No new mechanic. Both exist today; v1.0 makes the first legible and brings the
 second to where players already are.
@@ -707,6 +710,127 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-28 (run 531) — **somebody in the crowd is named** (M100). Simulated with five players: the long account of a busk,
+  which the task was about, reached the fire's page once in ninety fires, so it is CUT. What is really read is the few words
+  as they clap, and those came twice inside a week for half of all busks, three in four for a child. Now every other busk is
+  about one listener, and says what they did: "The child clapped along with you." That one cheers, and the rest clap and
+  smile. It points at a face, and at a part of the music to listen for next time. Nothing is said twice within six
+  fires. Rejected: choosing at random (words that mean nothing), and keeping in the save what was said (turns do it).
+- 2026-12-28 (run 530) — **whoever is met again knows him** (M97). Sixty journeys, simulated: from the eighth leg on half of
+  all meetings, later seven in ten, are with somebody met before, and they went word for word as they had the first time.
+  Now a second meeting is one. Travellers wave as he stops; the cat, fox, deer and heron have brought a young one; the owl
+  has learned to play in tune, the nightingale gives back more, the kingfisher leaves two notes, the teacher corrects
+  nothing. The words are new for all twenty-one. The third time is told as the first, and so on by turns. Weather is
+  weather. No new person, animal or system: more would only have put the same fault off by a week. Nothing counts who
+  has been met, and nothing says who has not.
+- 2026-12-28 (run 528) — **the festival comes round again** (M98). From the fourteenth fire on every page said the same
+  line and nothing lay ahead. Now it is thirteen fires from each festival to the next, counted from the night it was
+  really played, and the row of fires starts again. The second is not the first over: it asks for songs the last one did
+  not hear, with one from Book Two if any was carried, the crowd is whoever was met since, and the lanterns are rose
+  and blue, then green and violet. An older save is taken to have played every thirteen, so nobody finds it waiting or
+  past. Rejected: a calendar date (it could be missed), a longer way each time, and a prize.
+  Found while playing it: carrying was only ever counted for a *pinned* tune, so whoever wandered, which is what
+  the game does unasked, was asked for one song at the festival and told "New today" of tunes they knew. The journey
+  now keeps every song really played.
+- 2026-12-28 (run 527) — **evening clouds are peach** (M93). Between 0.75 and 0.82 of the day a hard yellow band lay under a
+  pink sky. Runs 512 and 524 had turned the palette for this; the real cause was the sky's own chroma push, which ran peach
+  out of red so that the tone mapper made it yellow. Warm sky now gets about half that push, at every hour, and golden hour's light is
+  turned slightly. Rejected: turning golden hour all the way to pink (it lost the gold).
+
+- 2026-12-28 (run 526) — **what next, in pictures** (M96). The cheering ended in lines of plain type on a dark veil, which
+  a child who can't read could only tap at. Now a paper card lies where the staff was, with the bard and the crowd in sight
+  above it: a postcard of this night, a new songbook, walk on. The road can be tapped too, and they cheer again. Behind the songbook,
+  F and F♯ stand on a staff, each lit as it sounds, because hearing the half step is the lesson. The book then opens at Book Two, which
+  has pages of its own. The morning after, the road's sign holds Book Two out as it does an instrument. CUT: `showSheet`, the
+  three paragraphs about Book Two, and the door to the songbook (its mark is right below). Rejected: a card in the middle of the
+  screen (it hid the people), and closing it on any tap (a drumming child would never see it).
+
+- 2026-12-28 (run 523) — **the festival can be seen** (M92). Thirteen fires led to it, and on an upright phone it was an
+  ordinary campfire under a page that told of stalls and a stage. Now he stops beside the fire, on his feet, and the lanterns,
+  the stage and two people waving are the picture for five seconds before a word. The page is short: the songs they ask for, as
+  pictures, and one button. He plays from the stage, facing the people, with the fire far behind them. The four from
+  the busks come, and up to four he met on the way (`journey.met`), eight in all; a child landing one note in three
+  sees everybody. They cheer after each song, and the question of what next waits until they have. CUT: "tap anywhere", the
+  day's stories and the postcard on that page, and the camp's smoke that night (from close by it is blots). Fixed: "Walk on"
+  after the festival only shut the sheet. Rejected: walking him up the grounds (twelve metres of sliding; a moment
+  of dark does it), and playing from the seat with people round the fire (they stood behind the staff or his hat).
+
+- 2026-12-27 (run 522) — **a lane, not two trenches**, found by the first-time review. The wheel ruts were near black and 7 cm deep,
+  from a time when the near ground needed one dark mark. On an upright phone they were the largest and darkest thing in every
+  walking frame. Now the tracks are worn earth and shallow, grass runs between them, and his red cloak stands on green.
+  Rejected: half the old depth (a low sun still filled one wall with black at evening) and a road with no tracks (it is a
+  brown field). CUT: the shoulder colour in each land's palette, which only the old crown used. The review's other two
+  weakest: the festival cannot be seen on a phone (M92), and gold clouds (M93).
+
+- 2026-12-27 (run 520) — **nobody slides away** (M91). When the bard walked on, the deer and the fox turned their backs in
+  one frame and slid off on stiff legs, and the birds did the same through the air, without wings. CUT: leaving, for every
+  animal whose line says it does not go. The deer holds still, the fox pretends to rest, the heron takes no notice, and he
+  walks away from them as he does from the cat and the hares. The owl, the nightingale and the kingfisher have wings, and go
+  up the side of the road ahead, where the camera is turning to look. Rejected: giving the deer and the fox the dog's
+  walk (they are out of the frame in a second), and birds crossing the road (they ended in the corner of a tall phone).
+- 2026-12-27 (run 518) — **the grey dog is a dog** (M88). Pale wool over thin black legs and a hanging tail was a sheep. He is
+  one grey from back to paw now, with a drawn-up waist, a long muzzle, a tail that stands up and a blue collar, since the
+  line says he has a street. His head stops short of the bard, because a muzzle pointed at you is a dot. All nine animals
+  were stood beside their names: the heron's body was a table on two legs (now a teardrop to a point) and each hare a stack
+  of boxes (now a head, a bib and an eye, in fewer draws than before). The nightingale is next (M90); the rest read.
+- 2026-12-27 (run 517) — **what was left in the case** (M87). Coming back, the purse was fuller and nothing said why. The
+  journal wrote "forty-four coins and a pressed flower" every day, and the fire that night told of some other thing. Now,
+  four notes into the walk, one picture is held up (a button, a sleeping cat, a paper boat; thirteen, one a leg to the
+  festival), its coins fly to the purse, and the fire draws the same picture. Half are visitors, so it is company as well
+  as a present. One a leg, never counted, and nothing says how long anybody was away. Rejected: putting it on the sign
+  (that has one new thing already), and keeping them somewhere to look at (a collection has gaps). CUT: the sentence
+  that spelled out hours and coins, with its two hundred lines of wording, and the fire's own list of welcomes.
+
+- 2026-12-27 (run 516) — **a coin for the tune** (M86). One traveller in three asked for "the next few notes", in words, over the
+  walk's staff once they were behind him; eight notes later a sentence said whether it had gone well. A child who cannot read
+  never knew. Now a traveller who pays holds up a coin while they stand there. It hops and grows with each note, and when the
+  line is done it goes to the purse with a ring, and their arms go up. Half a line costs nothing: the coin is put away and
+  nobody says so. Never at a meeting with a gift: one new thing at a time. Rejected: a coin at every meeting (then the
+  tune is a price, and people stop being company), and a speech bubble. CUT: the request, its two endings, its journal line.
+
+- 2026-12-27 (run 513) — **the tune goes at your pace**. A person who sees a note reach the line and then taps, half a second
+  or more behind, was given the *next* note, as the nearer one: most taps sounded something they were not looking at, every
+  other note went by, and letters faded for it. The meter stayed full, so the bard never stopped and the tune never waited. Now
+  the game notices (notes gone by *and* taps astray, or every other note gone by) and each note waits at the barline until it is
+  found, on the walk, at busks and at the fire. It ends by itself after four notes in a row found in time, and nothing says
+  so. The bard walks on through a short wait. A note found late counts for the walk and the coins, not toward losing its
+  letter. A busk left alone for six seconds goes on to its end. Rejected: a slower tempo setting (a menu, and a label for a
+  child) and one tempo that drifts (every bar line and clap would have to drift too).
+
+- 2026-12-27 (run 512) — **no lemon sky**, found by the first-time review. Every view falls at about 0.67 of the day, and
+  that hour's horizon, sun and haze were a yellow that the sky's own colour correction pushed on to lemon clouds, mustard
+  hills and sour grass: the ugliest minutes of the day at its best picture. All three turned toward apricot at the same
+  brightness, so the staff and words read as before (3.7 to 1 at worst). Rejected: weakening the correction, which every
+  other hour is tuned to. The Android check also waits for a settled emulator now; it had kept two runs' work from the test app.
+
+- 2026-12-27 (run 510) — **choosing the picture** (M81). One row stepped through Auto, Low, Medium and High, and restarted the
+  game at each step without a word, so a tap looked like a crash and Auto to High took three. Now the row opens a page: the
+  four, each with a picture and what it is like to live with (smooth, shadows, trees, battery), the one in use marked, and a
+  line saying a new one starts the game again. Taking one says "Painting the road again…" and restarts once, where he stood; one
+  that would look the same as now is kept with no restart. Rejected: changing it without a restart. Shadows, woods and
+  particles are all built for a tier at the start, and that is a lot of machinery for a thing done once. CUT: the stepping row.
+
+- 2026-12-27 (run 509) — **a sky over some fires** (M75). A ringed moon and a green light were drawn for meetings at hours
+  no meeting is held, on day roads or night ones, so nobody ever saw them. Now they stand over the fire, where it is dark and
+  the player is sitting still: fires 3, 5, 8 and 11, then every third. Those are fires with no instrument, so more nights
+  have one new thing. It rises for four seconds before the page opens, and is that night's story on it, with a picture. Counted
+  by fires, not by date or chance: nobody misses one by staying away, and nothing hints at the next. The moon is rounder and its ring
+  softer; a thin ring round a dot looked like a button. Rejected: moving a meeting to an earlier hour (no dark to draw on),
+  and the shared day's seed (a night somebody else saw is a night you missed). CUT: both meetings, and their two gifts.
+
+- 2026-12-27 (run 508) — **the songbook's last page** (M79). "Which tune shall we walk to?" stood over the saved copy and the
+  privacy words, and those rows had a gap where every tune has a picture, so they looked switched off. Now the book has two
+  chapters: the tunes, with "Make a song" and "Import a song", and then "Looking after your walk", always on a page of its
+  own, so a child choosing a tune is not a row away from restoring a save. Each of these rows has a picture and full ink. CUT:
+  the ♪ after "Make", "Import" and "Practise", because at the end of a row that note means "the one in use".
+
+- 2026-12-27 (run 507) — **the fire's page on paper** (M77). The last words on a black smudge: worst when the fire comes by
+  day, where a pale ink lay on a grey cloud. Now it is the songbook's paper, dimmer at night, and so is the slip a gift is
+  held out on, so everything read is one paper and only buttons are dark. Each moment keeps the colour of the hour it
+  happened under, as a dark ink: 4.5 to 1 or better on the darkest paper (a test says so). Gifts are edged in ink; a tuft of
+  fur, which on paper looked like a seashell, is redrawn as one swept lock. What the game answers at the fire ("the postcard
+  is pressed") lies on top of the page, as it had been drawn beneath it. CUT: the smudge, and the pale inks.
 
 - 2026-12-27 (run 505) — **what the purse is for** (M74). Coins bought nothing and went back to nought each morning, so the one
   number on the road asked a question with no answer. Now the purse keeps, and buys a cloak and hat of another colour: five
@@ -2037,7 +2161,28 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-27 (run 504) — A meeting is played for: each tap is the next note of the tune the walk
   broke off, and whoever is met joins in with what they have. CUT: a tap to leave a meeting. A line
   played to its end leaves, and so does not tapping, in the same five seconds as before.
-- 2026-12-28 (run 506) — The bard's hat stands on the page from 0.2 s until the road is drawn; a new
+- 2026-12-27 (run 511) — A road walked on into the night has the moon it is named for, crossing the
+  sky as the road goes by, and a night light enough to see the bard in. The clock steps over
+  midnight; it used to run the sky back through noon. NOTHING CUT.
+- 2026-12-27 (run 519) — The grey dog does what his line says: he walks beside the bard for a line of the
+  tune, wagging to it, then sits and is left behind. CUT: his old exit, a held distance out of the frame.
+- 2026-12-28 (run 524) — The first picture of a leg is no longer its darkest. The day starts a little later
+  (0.245, was 0.22), dawn lights the land more, and its light is turned from lemon to peach. The
+  land's middle value went from 47 to 81 on a forest road. NOTHING CUT.
+- 2026-12-28 (run 525) — No long waits on a leg. The busk comes after 58 to 91 seconds of walking (was up to 117),
+  and after it the next thing is never more than 68 seconds off (was 80 on an ordinary day, 156 on the worst).
+  Nearly every leg now has two meetings, so whoever was met is remembered for twelve. A leg played through took 5 min 37 s.
+  CUT: legs with one meeting, nearly all of them, and a view on the highest ground when that leaves a long wait beside it.
+- 2026-12-28 (run 529) — Play by heart is offered to whoever only wanders: one of today's tunes, heard on three
+  roads, when its letters have gone, and never one of the last two asked for. It starts written, its first note
+  waits, and the notes leave as they are played; a stumble brings them back for a few notes, not for good.
+  The walk keeps its notes for a wanderer, because it is where they are read. CUT: starting on an empty staff.
+- 2026-12-28 (run 532) — The road flowers for each note played on the walk, up ahead and on both sides, taller for a
+  higher note. Playing the first leg at 360x740, the staff was the only thing that answered a tap; the
+  road noticed only whole lines, with birds, every 20 seconds. A note not played grows nothing, and nothing is counted, kept
+  or said, so it is an answer and not a grade. The flowers have three colours of their own, by turns: a colour for
+  each letter was rejected, because a child would read the colour and not the staff. NOTHING CUT.
+- 2026-12-28 (run 533) — The bard's hat stands on the page from 0.2 s until the road is drawn; a new
   player used to look at nothing for four seconds. It is the phone apps' opening screen, same size and
   place, so there one becomes the other. No bar and no words: it is short. CUT: three.js's own lit
   materials, from the build only, and the second byte of the baked shade. Neither can be seen.

@@ -63,7 +63,7 @@ export const MEETING_STAR_MIN_ELEVATION = (9 * Math.PI) / 180;
  * The world direction (unit, from the eye) that projects to `ndc` in a
  * perspective camera at `eye` looking at `target` with vertical field of
  * view `fovDeg` and width/height `aspect`, then lifted to at least
- * `MEETING_STAR_MIN_ELEVATION`. Up is world +y, as three's `lookAt` assumes.
+ * `minElevation`. Up is world +y, as three's `lookAt` assumes.
  */
 export function meetingStarDirection(
   eye: Vec3Like,
@@ -71,6 +71,7 @@ export function meetingStarDirection(
   fovDeg: number,
   aspect: number,
   ndc: { x: number; y: number } = meetingStarScreens(aspect)[0],
+  minElevation = MEETING_STAR_MIN_ELEVATION,
 ): Vec3Like {
   let fx = target.x - eye.x;
   let fy = target.y - eye.y;
@@ -101,10 +102,10 @@ export function meetingStarDirection(
   dy /= dl;
   dz /= dl;
 
-  const minY = Math.sin(MEETING_STAR_MIN_ELEVATION);
+  const minY = Math.sin(minElevation);
   if (dy < minY) {
     const flat = Math.hypot(dx, dz) || 1;
-    const keep = Math.cos(MEETING_STAR_MIN_ELEVATION) / flat;
+    const keep = Math.cos(minElevation) / flat;
     dx *= keep;
     dz *= keep;
     dy = minY;
@@ -146,15 +147,14 @@ export function firstStarDirection(
 export const MEETING_STAR_RATE = 1 / 3;
 
 /**
- * Where the moon-ring meeting's moon stands (task 314): the first star's
- * free spots, less the one a ring would not fit round. On a wide screen the
- * right-hand spot sits close under the purse, and a ring drawn there runs
- * into it (`meetingStar.test.ts` checks every tool viewport), so the moon
- * takes the left one whatever the sun does. By the time the meeting can roll
- * the sun is at the ridge and its glow is low; the moon stands well above it.
+ * Where the ringed moon stands over the fire (task 314; the fire's since run
+ * 509). On a tall screen above tonight's page, clear of the purse. On a wide one
+ * the page holds the left and the purse the right corner, so it stands between.
+ * A tablet's strip above the page is a smaller share of it, so its ring is smaller.
  */
 export function moonScreen(aspect: number): { x: number; y: number } {
-  return aspect < 1 ? TALL_SPOTS[0] : WIDE_SPOTS[1];
+  if (aspect >= 1) return { x: 0.3, y: 0.72 };
+  return TALL_SPOTS[0];
 }
 
 export function moonDirection(eye: Vec3Like, target: Vec3Like, fovDeg: number, aspect: number): Vec3Like {
@@ -166,7 +166,7 @@ export const MOON_HALO_RADIUS = (22 * Math.PI) / 180;
 
 /**
  * How large the halo is drawn, as a share of the screen's shorter side
- * (radius / shorter side, about 27 px on a phone either way round, 57 on a tablet; the tall screens' spot is 59 px from the top of a tablet, so this is as large as it can be and stay whole).
+ * (radius / shorter side, about 27 px on a phone either way round, 37 on a tablet held upright).
  *
  * The real ring is 22 degrees, and the first look (run 397) drew it so: on a
  * landscape phone only one arc of it fell in the sky, out from behind the
@@ -177,19 +177,62 @@ export const MOON_HALO_RADIUS = (22 * Math.PI) / 180;
  * you to look up at. The moon's disc is drawn in proportion to it (sky.ts).
  */
 export const MOON_HALO_SCREEN = 0.07;
+const MOON_HALO_TABLET = 0.045;
+
+/** Upright, but wider than any phone. */
+function isTallTablet(aspect: number): boolean {
+  return aspect > 0.62 && aspect < 1;
+}
 
 /** The halo's drawn angular radius for this lens and screen shape, radians. */
 export function moonHaloRadius(fovDeg: number, aspect: number): number {
   const tanV = Math.tan(((fovDeg * Math.PI) / 180) * 0.5);
   // Radius in NDC-y units: shorter side / height, times the share, times 2.
-  const ndc = 2 * MOON_HALO_SCREEN * Math.min(1, aspect);
+  const ndc = 2 * (isTallTablet(aspect) ? MOON_HALO_TABLET : MOON_HALO_SCREEN) * Math.min(1, aspect);
   return Math.min(MOON_HALO_RADIUS, Math.atan(ndc * tanV));
 }
 
 /**
- * Where the green-light meeting's light stands (task 315): "a green light
+ * The plain moon of a road walked by moonlight (M82, run 511): where it stands on
+ * the walk's shot, `night` of the way (0..1) down the road. On a phone held
+ * upright it crosses the strip above the journal's card as the road goes by, and
+ * stops short of the purse. On a wide screen the card has the middle and the purse
+ * the corner, so it keeps to the one gap between them.
+ */
+export function roadMoonScreen(aspect: number, night: number): { x: number; y: number } {
+  if (aspect >= 1) return { x: WIDE_SPOTS[0].x, y: 0.84 };
+  return { x: -0.42 + 0.72 * Math.min(1, Math.max(0, night)), y: TALL_SPOTS[0].y };
+}
+
+export function roadMoonDirection(
+  eye: Vec3Like,
+  target: Vec3Like,
+  fovDeg: number,
+  aspect: number,
+  night: number,
+): Vec3Like {
+  return meetingStarDirection(eye, target, fovDeg, aspect, roadMoonScreen(aspect, night), ROAD_MOON_MIN_ELEVATION);
+}
+
+/** With no ring to leave room for, its disc is drawn this much larger than the fire's. */
+export const ROAD_MOON_SIZE = 1.4;
+
+/** How slowly it follows the walk's camera, seconds. */
+export const ROAD_MOON_EASE_SEC = 1;
+
+/** The walk's camera shows only about 9 degrees of sky, so the moon may stand lower than the star. */
+const ROAD_MOON_MIN_ELEVATION = (4 * Math.PI) / 180;
+
+/** How much of it is there: whole from dusk, paling as the stars do, gone by sunrise. */
+export function roadMoonAmount(starness: number): number {
+  const t = Math.min(1, Math.max(0, starness / 0.4));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Where the green light stands over the fire (task 315): "a green light
  * stands in the north". The game shows no compass, so north is honestly
- * wherever the settled meeting shot looks past the bard: the horizontal of
+ * wherever the settled shot looks past the bard: the horizontal of
  * the settled view's forward. The light is a wide, low curtain (sky.ts), so
  * it needs a bearing, not a screen spot; it spans the frame on any screen
  * and stands under the journal card's band rather than behind it.

@@ -8,7 +8,8 @@
  * it gives the last notes back first.
  *
  * Nothing plays by itself here (a view does that), so somebody who only looks
- * has the same quiet stop as before. Nothing is timed, marked or paid.
+ * has the same quiet stop as before. Nothing is timed or marked. Some
+ * travellers hold up a coin (`rollPay`, run 516), and it comes over at the end.
  *
  * Pure: no DOM, no audio, no Three.js.
  */
@@ -52,7 +53,7 @@ function lineEnd(song: Song, line: readonly number[]): number {
 /** What somebody met makes a sound with. */
 export type MeetingVoice = 'hum' | 'low hum' | 'pans' | 'fiddle' | 'whistle' | 'knock' | 'clap' | 'hoot' | 'bird';
 
-interface MeetingPart {
+export interface MeetingPart {
   /** Sounds with every note played. */
   with?: MeetingVoice;
   /** Gives the end of the line back: so many of its last notes, moved by so many semitones. */
@@ -96,12 +97,16 @@ const BOUNCE_MS = 110;
 export const MEETING_PATIENCE_MS = 3000;
 /** From the last note, theirs or the player's, to walking on. */
 export const MEETING_TAIL_MS = 1500;
+/** From the last note to the coin, so the note has landed first. */
+export const MEETING_PAY_MS = 700;
+/** The coin's way over, and a look at the purse. */
+export const MEETING_PAID_TAIL_MS = 1900;
 /** However fast the line went by: the camera's turn, and a look at who it is. */
 export const MEETING_SEEN_MS = 5000;
 /** Their notes keep the tune's time, but a slow tune does not keep the walk waiting. */
 const BACK_LONGEST_MS = 700;
 
-export type MeetingStep = { kind: 'back'; note: ViewNote } | { kind: 'done' };
+export type MeetingStep = { kind: 'back'; note: ViewNote } | { kind: 'pay' } | { kind: 'done' };
 
 export class MeetingTune {
   /** How many notes the player has played. */
@@ -116,6 +121,8 @@ export class MeetingTune {
     readonly notes: readonly ViewNote[],
     private readonly part: MeetingPart,
     private readonly beatMs: number,
+    /** They hold up a coin, and have not given it yet. */
+    private owed = false,
   ) {}
 
   get voice(): MeetingVoice | undefined {
@@ -144,7 +151,7 @@ export class MeetingTune {
           .slice(-back.notes)
           .map(({ semitone, beats }) => ({ semitone: semitone + back.shift, beats }));
       }
-      this.dueMs = this.back.length > 0 ? this.stepMs(note) + this.beatMs / 2 : MEETING_TAIL_MS;
+      this.dueMs = this.back.length > 0 ? this.stepMs(note) + this.beatMs / 2 : this.lastWaitMs();
     }
     return note;
   }
@@ -157,9 +164,18 @@ export class MeetingTune {
     this.dueMs -= dtMs;
     if (this.dueMs > 0) return null;
     const note = this.back.shift();
+    if (!note && this.owed) {
+      this.owed = false;
+      this.dueMs = MEETING_PAID_TAIL_MS;
+      return { kind: 'pay' };
+    }
     if (!note) return this.seenMs >= MEETING_SEEN_MS ? { kind: 'done' } : null;
-    this.dueMs = this.back.length > 0 ? this.stepMs(note) : MEETING_TAIL_MS;
+    this.dueMs = this.back.length > 0 ? this.stepMs(note) : this.lastWaitMs();
     return { kind: 'back', note };
+  }
+
+  private lastWaitMs(): number {
+    return this.owed ? MEETING_PAY_MS : MEETING_TAIL_MS;
   }
 
   private stepMs(note: ViewNote): number {

@@ -7,12 +7,16 @@
 // projects the crown (everything above 45% of the tree's height) and fails if
 // one covers more than 2% of the picture while running well off its top (a whole
 // tree that brushes the edge is fine).
+// It also reads how light the land is between the words and the staff (run 524):
+// the middle value there, 0 to 255, must reach MIN_LAND (default 65; it was
+// 47 on a forest road). Every leg opens at the darkest hour of the day.
 // SHOTS=<dir> writes opening-<day>.png. VIEWPORT=390x844 (default).
 // Needs `vite preview` on 4173. About 40 s for 12 days.
 import { launch, BASE_URL } from './browser.mjs';
 
 const [width, height] = (process.env.VIEWPORT ?? '390x844').split('x').map(Number);
 const DAYS = Number(process.env.DAYS ?? 12);
+const MIN_LAND = Number(process.env.MIN_LAND ?? 65);
 const SHOTS = process.env.SHOTS;
 const from = process.env.FROM ? Date.parse(`${process.env.FROM}T12:00:00Z`) : Date.now();
 const browser = await launch();
@@ -73,17 +77,29 @@ try {
           }
         }
       });
-      return { s: st.journey.s, out };
+      const { app } = window.bard;
+      app.renderFrame(st.scene, camera);
+      const el = app.renderer.domElement;
+      const pic = document.createElement('canvas');
+      pic.width = el.width; pic.height = el.height;
+      const g = pic.getContext('2d');
+      g.drawImage(el, 0, 0);
+      const px = g.getImageData(0, Math.round(el.height * 0.28), el.width, Math.round(el.height * 0.36)).data;
+      const light = [];
+      for (let i = 0; i < px.length; i += 4) light.push(0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]);
+      light.sort((a, b) => a - b);
+      return { s: st.journey.s, out, land: light[light.length >> 1] };
     });
     const date = new Date(from + d * 86_400_000).toISOString().slice(0, 10);
     const cut = found.out.filter((o) => o.share > 0.02);
-    if (cut.length) bad += 1;
-    console.log(date, `s=${found.s.toFixed(1)}`, cut.length ? 'CUT OFF' : 'ok', found.out.map((o) => `${o.name} ${(o.share * 100).toFixed(1)}% at ${o.away.toFixed(0)} m (${o.dx.toFixed(1)}, ${o.dz.toFixed(1)})`).join('; '));
+    const dark = found.land < MIN_LAND;
+    if (cut.length || dark) bad += 1;
+    console.log(date, `s=${found.s.toFixed(1)}`, `land ${found.land.toFixed(0)}`, cut.length ? 'CUT OFF' : dark ? 'DARK' : 'ok', found.out.map((o) => `${o.name} ${(o.share * 100).toFixed(1)}% at ${o.away.toFixed(0)} m (${o.dx.toFixed(1)}, ${o.dz.toFixed(1)})`).join('; '));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/opening-${date}.png` });
     await context.close();
   }
 } finally {
   await browser.close();
 }
-console.log(bad ? `${bad} of ${DAYS} days open with a cut-off crown` : `all ${DAYS} days open clear`);
+console.log(bad ? `${bad} of ${DAYS} days open dark or with a cut-off crown` : `all ${DAYS} days open clear`);
 process.exit(bad ? 1 : 0);

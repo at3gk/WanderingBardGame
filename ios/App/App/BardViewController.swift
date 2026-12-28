@@ -7,7 +7,8 @@ import WebKit
 /// Android's MainActivity.java, and the game sees the same four objects:
 /// `BardShelf` (src/core/appShelf.ts), `BardTouch` (touchTick.ts), `BardFiles`
 /// (phoneFiles.ts) and `BardText` (src/ui/textScale.ts). It needs no permission
-/// to play.
+/// to play. Android's fifth, `BardMotion`, is not needed: WebKit itself tells an
+/// open page that Reduce Motion has changed.
 ///
 /// Android lets a page call the app and wait for an answer. Here a page can only
 /// post a message, so what the game asks for (the saves, the text size) is

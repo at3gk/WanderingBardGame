@@ -616,7 +616,8 @@ Headless SwiftShader: load and boot cost only, never frame rate.
 `BARD_URL` points it at the other one; `TIER=medium` is what most phones get.
 
 The `links` column counts shader programs linked before that first hit, and the
-tool fails over a budget (run 432). `TIER=medium` picks a quality tier.
+tool fails over a budget (run 432), or when a program linked early
+(`App.linkEarly`, run 506) turns out to match nothing on the road. `TIER=medium` picks a quality tier.
 
 `MARKS=1 node tools/first-tap.mjs` also prints the game's own boot marks
 (task 261, `src/core/bootMarks.ts`): `main`, `app`, each step of
@@ -787,6 +788,12 @@ Coins buy a cloak (run 505): from the sign, by the purse and by the case; one th
 takes nothing; it is still on after a reload; a new player's purse opens nothing. 40 s a screen.
 `VIEWPORT=844x390`, `TEXT=1.5`; `SHOTS=1` draws every cloak by morning, noon and fire.
 
+## `picture-quality.mjs`
+
+How fine a picture (run 510): the four fit one page, the one in use is marked, it says beforehand that the game
+starts again, one that looks the same doesn't, another takes one restart and he stands where he stood. 45 s a
+screen. `VIEWPORT=740x360`, `TEXT=1.5`, `SHOTS=1`. Exits 1 on a failure.
+
 ## `week.mjs`
 
 Plays days in a row on one save (run 497): the sign, every stop, the fire, its line and
@@ -795,11 +802,29 @@ what each day said and gave, and what was said on more than one day; `OUT=<dir>`
 picture of everything. Not pass/fail: read it. 2 to 3 minutes a day, so run it in the background, split:
 `DAYS=3` and `FIRES=3 DAYS=2` (three legs already behind them) side by side, three at most.
 
+## `festival-eve.mjs`
+
+`AGAIN=1` plays the second festival (run 528). The night of the festival (run 523), from the last steps of the thirteenth road. Fails if the page is up before the
+grounds were seen, if there is no button, if nobody comes while notes are played, or if the set never ends (90 s; `HITS=0.35`
+is a child). `LOOK=1` (40 s) puts everybody on the ground at once, counts draws, reloads in mid-set and walks on.
+`DATE=` is another road, `VIEWPORT=` another screen, `OUT=` the pictures: look at them.
+
+## `road-flowers.mjs`
+
+Does the lane flower for each note played, in sight, and only for those (run
+532)? Three screens at once, 30 s. Exits 1 if not.
+
 ## `first-puddles.mjs`
 
 Opens the game on 14 days, three at a time (a minute), and measures each puddle in the
 opening shot. Exits 1 if one lies over his hat twice as wide as it is tall: that reads
 as a saucer in the air (run 482). `FROM=2026-12-26 DAYS=4`, `VIEWPORT`, `SHOTS=<dir>`.
+
+## `case-left.mjs`
+
+What was left in the case, on the morning after a fire and at the next one (run 517): one
+picture over the road after four notes, its coins seen to reach the purse, the same picture
+at the fire. Three screens, 25 s each. `FIRES=2` for another thing, `SHOTS=<dir>`, `VIEWPORTS`.
 
 ## `first-words.mjs`
 
@@ -808,15 +833,16 @@ built game. Polls the journal every 100 ms for `SECONDS` (default 30) and
 logs each line with its time. Exits 1 if the road's greeting never shows.
 Needs `vite preview` on 4173.
 
-Task 280 added two things. `RETURNING=1` seeds a case left open three
-hours ago, so the visit is a coming back at the trailhead; it then exits 1
-if the welcome-back line ("You were away …") never shows.
-Run 363: greeting 0.0 s, welcome 5.4 s, card down 16.4 s; on the
-pre-change build the welcome never showed. And every `hud.say` after boot
+Every `hud.say` after boot
 that replaces a line still inside its hold is logged as a `REPLACED` row
 with the seconds it had left. `SECONDS=180` untapped on the headless phone
 reached no stop (0 replaced), so runtime collisions were audited from the
 code (task 280's done-note).
+
+## `festival-end.mjs`
+
+`AGAIN=1` plays the second festival (run 528). What comes after the festival (run 526), in under a minute: the card of three pictures, each door on it, a tap on the
+road while it is up, the postcard, and the next morning's sign. `VIEWPORT=`, `TEXT=1.5`.
 
 ## `festival-lines.mjs`
 
@@ -941,12 +967,31 @@ Run 388 (task 305): with `SHOTS=1` the nothing-stood meetings (weather,
 unstaged lines) wait `WAIT_MS` too, so their settled frame is shot.
 Needs `vite preview` on 4173.
 
+## `fire-sky.mjs`
+
+The ringed moon and the green light over fires 3 and 5 (run 509), on five screens: there before the
+page opens, clear of the page and the purse, pictured on the page, still there after a reload or a
+turn of the phone, and absent at an ordinary fire. `SHOTS=1`, `ONLY=<screen>`, `OUT=<dir>`. 80 s.
+
+## `moonlit-road.mjs`
+
+The moon over a road walked by moonlight (run 511), on four screens and at six places down the
+road: whole, on the screen, clear of the sign, the card and the purse, and crossing an upright
+phone. Also that midnight shows no daylight. `SHOTS=1`, `ONLY=<screen>`, `OUT=<dir>`. 75 s, or
+two at a time with `ONLY`.
+
 ## `camp-page.mjs`
 
 Tonight's page on seven screens, with a full day behind it: opens promptly, fits,
 keeps off the fire, the bard, the purse and the buttons, ignores a stray early tap, and its
 button is in the thumb's reach and walks on (run 431). Its pictures, the tunes played among them, are in view, and
 an empty purse is not (run 456). Exits 1 on a failure.
+
+## `by-heart.mjs`
+
+Plays a tune by heart at the fire as somebody who only wanders: the button and
+its picture, the ink leaving and coming back, the page after, and leaving it.
+`PLAY=steady|stumble|left|back`, `SHOTS=<dir>`. About a minute.
 
 ## `fire-line.mjs`
 
@@ -999,7 +1044,14 @@ writes both versions to listen to. It is a typical speaker, not any one phone.
 Run 436's check of how a busk ends: the staff clears, the listeners stay and
 cheer, a few words are up and then gone before a note moves, an early tap is
 ignored, a later one walks on, and the busk is saved as done. About 12 s a
-screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures.
+screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures. `PLAYED=1,3,5` plays whole
+busks and checks the listener named at the end (run 531).
+
+## `busk-leave.mjs`
+
+Is anybody left cut in half by the side of the picture as the bard walks away from a busk (M84, run 514)?
+Steps the game by hand on each day's own busk and crowd, five screens, about a minute. Fails when somebody is
+cut for over 0.8 s, is walked through, or vanishes in view. `ONLY=`, `DAYS=`, `SHOTS=<dir>`, `EVERY=`, `FOR=`.
 
 ## `busk-ahead.mjs`
 
@@ -1137,6 +1189,21 @@ to its end walks on, not too soon, and that somebody only watching waits no long
 `ID=<encounter ids>` (only those of today's lands can come), `GAP=ms`, `VIEWPORT`,
 `SHOTS=dir`. About 8 s each.
 
+## `animal-leaves.mjs`
+
+What each animal does when the bard walks on (run 520): birds on the wing, inside
+the frame and above the staff while the camera comes round; everybody else not
+moved a centimetre. `SHOTS=dir` keeps a strip of each with a close-up, `ONLY=id,id`,
+`VIEWPORT=844x390`. About 35 s for all six. Run it after a change to the walk's
+camera, `core/birdFlight.ts` or a bird's body.
+
+## `dog-walks.mjs`
+
+Does the grey dog go along with the bard? (M89, run 519) Meets him in a village, plays on in
+time, and follows him on the glass: inside the frame, above the staff, not behind the bard, for
+14 s at least, legs going, a wag for the notes, and sat at the end. `VIEWPORTS`, `SHOTS=dir`,
+`SCALE=2`. About 40 s each.
+
 ## `drumming.mjs`
 
 Does a child who never stops tapping still see who they met, and the fire? (M45, run 476)
@@ -1150,6 +1217,13 @@ Does a letter fade for playing and stay for drumming? (runs 445, 447) Plays the 
 three. Compares hits with what the scaffold learned, and checks that reopening the
 game does not start the day's fading again. `SHOTS=dir`. About 80 s.
 
+## `slow-finder.mjs`
+
+Does the tune go at the pace of somebody slow? (run 513) Taps each note `DELAY` ms (600)
+after it reaches the barline, on the walk and at a busk: nearly every tap must sound the
+note they were looking at, the crowd must clap with them, and a busk left half way must
+still end. `FOLLOW=0` shows it as it was. `SHOTS=dir`. About two minutes.
+
 ## `keepsake.mjs`
 
 Can a walk be saved and brought back, and a postcard sent? (run 449) Plays the browser,
@@ -1157,8 +1231,15 @@ which downloads, then the app, with a stand-in for the shell's `BardFiles`. Read
 page for 5.5 s before each file picker, because that is what broke it. `VIEWPORT`,
 `SHOTS=1`. About 70 s. `android-smoke.mjs` does the same through Android's own screens.
 
+## `sky-hues.mjs`
+
+Is any of the walk's sky a hard yellow? (run 527) Poses the walk at eight hours and fails when over
+`MAX` (1.5) per cent of the sky is. Run it again with `DAY=2026-12-28 AT=0.75`, which looks
+toward the low sun. `SHOTS=file.png` puts the hours side by side. About 30 s.
+
 ## `opening-frame.mjs`
 
 Does a leg's first picture show whole trees? (run 491) Opens `DAYS` days (12) from `FROM`
-and fails if a crown runs off the top of the frame, which reads as a rock in the sky.
+and fails if a crown runs off the top of the frame, which reads as a rock in the sky,
+or if the land between the words and the staff is darker than `MIN_LAND` (65, run 524).
 `VIEWPORT`, `SHOTS=dir`. About 40 s; look at the pictures too.
