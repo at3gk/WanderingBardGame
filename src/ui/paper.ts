@@ -10,6 +10,14 @@ export const PAGE_INK_SOFT = '#6a5147';
 /** Softer than `PAGE_INK`, and still readable on the paper after dark, where `PAGE_INK_SOFT` is not. */
 export const PAGE_INK_QUIET = '#513b34';
 
+/** A place on the two still staves being shown or asked for, and the note sounding: ember, 3 to 1 on the paper at any hour. */
+export const PAGE_EMBER = '#944611';
+/** The still staves' lines, solid, so nothing doubles where two cross. */
+export const PAGE_RULE = '#6d584f';
+/** The one dark thing on a page, and its words. */
+export const BUTTON_FACE = '#2b1c22';
+export const BUTTON_WORDS = '#f0e2c6';
+
 /** `PAPER` again, as channels in 0..1. */
 const SHEET = [0xf3 / 255, 0xe7 / 255, 0xcd / 255] as const;
 

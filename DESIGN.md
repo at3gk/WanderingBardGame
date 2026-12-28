@@ -711,6 +711,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 538) — **the still staves are paper** (M108). "Find the tune" and the practice staff were the last dark
+  screens: pale notes on near-black, and the notation looked like nothing the walk had taught. Both are now the game's
+  own sheet in its own ink, tinted by the sky. The place asked for, its name and the note sounding share one ember colour,
+  3 to 1 on the paper at any hour. At the fire the sheet stops short of the button and firelight moves on its foot, still
+  for whoever asked for less motion. Rejected: a smaller staff to show the fire itself, which would bring the places closer
+  together under a child's thumb.
 - 2026-12-28 (run 536) — **cottage roofs have tiles and thatch** (M105). On some first legs a house stands 14 m past the first
   busk, and its roof was one flat peach slab in the corner of the picture for 45 seconds. Now rows of tiles, or straw, lap
   down both slopes, each piece its own shade. Same draws, same shader. Rejected: moving houses away from the busk. A

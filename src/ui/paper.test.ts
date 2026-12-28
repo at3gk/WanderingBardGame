@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGE_INK, PAGE_INK_QUIET, paperOutside, skyInk } from './paper';
+import { BUTTON_WORDS, PAGE_EMBER, PAGE_INK, PAGE_INK_QUIET, PAGE_RULE, paperOutside, skyInk } from './paper';
 
 const lin = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
 const lum = ([r, g, b]: number[]) => 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
@@ -25,6 +25,13 @@ describe('paperOutside', () => {
     for (const ink of [quiet, ...hours.map((h) => channels(skyInk(h)))]) {
       expect((night + 0.05) / (lum(ink) + 0.05), String(ink)).toBeGreaterThan(4.5);
     }
+  });
+
+  it('shows the place asked for and the staff on the darkest paper, and the name on the ember', () => {
+    const night = lum(channels(paperOutside(0, 0, 0)));
+    const of = (hex: string) => lum([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+    for (const mark of [PAGE_EMBER, PAGE_RULE]) expect((night + 0.05) / (of(mark) + 0.05), mark).toBeGreaterThan(3);
+    expect((of(BUTTON_WORDS) + 0.05) / (of(PAGE_EMBER) + 0.05)).toBeGreaterThan(4.5);
   });
 
   it('is dimmer at night than at noon', () => {

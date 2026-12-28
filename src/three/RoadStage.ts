@@ -1118,7 +1118,7 @@ export class RoadStage implements Stage {
    * that waits. Meetings, views and anything with a running tune keep moving.
    */
   get looking(): Looking {
-    if (this.freePlayScreen || this.lineScreen) return 'covered';
+    if (this.freePlayScreen) return 'covered';
     if (this.hud.isMenuOpen) return 'calm';
     if (this.journey.phase === 'resting') return this.performance ? 'moving' : 'calm';
     return this.wait.standing && this.halted ? 'calm' : 'moving';
@@ -4107,6 +4107,7 @@ export class RoadStage implements Stage {
       // Task 233: a tune pinned in the songbook comes with the ladder as
       // practice (a pip on its next note); wandering opens plain free play.
       practice: this.practiceSong(),
+      paper: this.hud.paperNow,
       chrome: () => this.hud.layout,
       onClose: () => this.closeFreePlay(),
     });
@@ -4159,6 +4160,7 @@ export class RoadStage implements Stage {
       ...tonight,
       voice: this.instrument().voice,
       sound: ctx && destination ? { ctx, destination } : null,
+      paper: this.hud.paperNow,
       chrome: () => this.hud.layout,
       onAsked: (step, found) => {
         askedByName(this.scaffold, step, found);

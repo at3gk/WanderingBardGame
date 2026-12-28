@@ -6009,3 +6009,5 @@ were repeats, word for word.
 **Run 534** (2026-12-28, area: load time). **The hat while it loads**, at 0.2 s; 19 kB less; first tap 4.08 to 3.88 s.
 
 **Run 536** (2026-12-28, area: art). **Tiles and thatch** (M105).
+
+**Run 537** (2026-12-28, area: learning). **Darker note heads** (M107). At dusk 3.34 to 4.09 on the paper; on its side 3.03 to 3.54.
