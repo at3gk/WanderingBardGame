@@ -11,7 +11,7 @@ Run counter: **525**. Next review: run **532**.
 
 ## Next
 
-M96 (the festival's end) or M93 (the clouds). Not first minutes again.
+M96 (the festival's end) or M93 (the clouds).
 
 ## Needs human playtest
 
@@ -216,7 +216,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci && npm run build`, `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- A PR must be up to date with main.
 
 ## Recent runs
 
