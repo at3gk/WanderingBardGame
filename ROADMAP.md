@@ -8,10 +8,9 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M109 | art | **Flowers clear of the staff on a wide screen.** Seen in run 539's `play-wide/1-walk`: on its side, a clump he has walked past swells up behind the clef and the barline. Keep them out from under the paper; portrait is fine. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
-Every tenth run (next: 542) is a first-time-player review that reorders this
+Every tenth run (next: 541, early, since only M12 is left) is a first-time-player review that reorders this
 table. It is not a task in it. M12 waits for a phone.
 
 Tasks 1-341 and the reasons for them: `docs/archive/roadmap-tasks-1-341.md`.
