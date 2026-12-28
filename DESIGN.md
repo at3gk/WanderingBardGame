@@ -711,6 +711,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 531) — **somebody in the crowd is named** (M100). Simulated with five players: the long account of a busk,
+  which the task was about, reached the fire's page once in ninety fires, so it is CUT. What is really read is the few words
+  as they clap, and those came twice inside a week for half of all busks, three in four for a child. Now every other busk is
+  about one listener, and says what they did: "The child clapped along with you." That one cheers, and the rest clap and
+  smile. It points at a face, and at a part of the music to listen for next time. Nothing is said twice within six
+  fires. Rejected: choosing at random (words that mean nothing), and keeping in the save what was said (turns do it).
 - 2026-12-28 (run 530) — **whoever is met again knows him** (M97). Sixty journeys, simulated: from the eighth leg on half of
   all meetings, later seven in ten, are with somebody met before, and they went word for word as they had the first time.
   Now a second meeting is one. Travellers wave as he stops; the cat, fox, deer and heron have brought a young one; the owl

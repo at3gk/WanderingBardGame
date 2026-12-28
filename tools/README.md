@@ -1039,7 +1039,8 @@ writes both versions to listen to. It is a typical speaker, not any one phone.
 Run 436's check of how a busk ends: the staff clears, the listeners stay and
 cheer, a few words are up and then gone before a note moves, an early tap is
 ignored, a later one walks on, and the busk is saved as done. About 12 s a
-screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures.
+screen (`ONLY=small|phone|landscape`); `SHOTS=1` for pictures. `PLAYED=1,3,5` plays whole
+busks and checks the listener named at the end (run 531).
 
 ## `busk-leave.mjs`
 

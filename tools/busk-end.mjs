@@ -10,6 +10,8 @@
 // Usage: npm run build && npx vite preview &  node tools/busk-end.mjs
 // ONLY=small|phone|landscape runs one screen (~15 s each). SHOTS=1 writes
 // busk-end-<screen>.png. S=<m> picks the spot (default 148.2).
+// PLAYED=1,3,5 instead plays a whole busk (~45 s, all at once) as somebody with that many
+// fires behind them, on 360x740: is one listener named, did they do it, do they cheer most?
 import { launch, BASE_URL } from './browser.mjs';
 
 const SCREENS = [
@@ -26,7 +28,51 @@ const check = (screen, what, ok, saw = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${screen}: ${what}${saw === '' ? '' : ` (${saw})`}`);
 };
 
-for (const [name, width, height] of SCREENS) {
+async function played(fires) {
+  const name = `fire ${fires}`;
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => check(name, 'no page error', false, e.message));
+  await page.goto(BASE_URL);
+  await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
+  await page.evaluate(({ s, fires }) => {
+    const st = window.bard.stage;
+    const tap = () => window.bard.app.renderer.domElement.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }));
+    tap();
+    st.pose({ s });
+    st.journey = { ...st.journey, campfires: fires };
+    st.pose({ s, phase: 'busking' });
+    let last = -1;
+    const play = () => {
+      if (!st.performance) return;
+      const beat = st.beats.find((b) => !b.rest && b.index > last && b.hitTimeMs > st.tuneNowMs() - 200);
+      if (beat && beat.hitTimeMs - st.tuneNowMs() < 20) { last = beat.index; tap(); }
+      setTimeout(play, 12);
+    };
+    play();
+  }, { s: S, fires });
+  await page.waitForFunction(() => !window.bard.stage.performance, null, { timeout: 120000, polling: 50 });
+  // Eased in: the one named passes the rest within half a second.
+  await page.waitForFunction(() => window.bard.stage.listenerSlots.some((l) => l.person.cheerShown > 0.7), null, { timeout: 5000 }).catch(() => undefined);
+  const end = await page.evaluate(() => {
+    const st = window.bard.stage;
+    return {
+      words: st.hud.journalLine.textContent,
+      people: st.listenerSlots.map((l) => ({ kind: l.person.kind, part: l.part, joined: l.joinsMs > 0, cheer: l.person.cheerTarget })),
+      journal: st.journey.journal.at(-1),
+    };
+  });
+  if (SHOTS) await page.screenshot({ path: `busk-end-fire-${fires}.png` });
+  const kind = { traveller: 'walker', 'old woman': 'elder', child: 'child', pedlar: 'pedlar' }[end.words.match(/^The (traveller|old woman|child|pedlar) /)?.[1]];
+  const who = end.people.find((p) => p.kind === kind);
+  check(name, 'somebody there is named', Boolean(who), end.words);
+  check(name, 'they cheer most', end.people.every((p) => p === who || p.cheer < who?.cheer), end.people.map((p) => `${p.kind} ${p.part}${p.joined ? '' : ' (never)'} ${p.cheer}`).join(', '));
+  check(name, 'the journal has the same words', end.journal?.line === end.words);
+  await ctx.close();
+}
+if (process.env.PLAYED) await Promise.all(process.env.PLAYED.split(',').map((n) => played(Number(n))));
+
+for (const [name, width, height] of process.env.PLAYED ? [] : SCREENS) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => check(name, 'no page error', false, e.message));
