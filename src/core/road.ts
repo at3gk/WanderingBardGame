@@ -238,6 +238,14 @@ export const CORRIDOR_FALLOFF_M = 7;
 
 /** No two stops are ever closer than this: about half a minute of playing between them. */
 export const MIN_STOP_SPACING_M = 70;
+/**
+ * And, once the crowd has been played to, never further than this: 68 seconds.
+ * Until run 525 the longest wait of a leg was 80 seconds on an ordinary day and
+ * 156 on the worst, all in one framing, straight after the liveliest thing on the road.
+ */
+export const MAX_STOP_SPACING_M = 150;
+/** "One or two meetings" (DESIGN.md), crossroads counted. */
+const MAX_MEETINGS = 2;
 
 /**
  * Where on the road the day's one busk stands, as a share of its length.
@@ -246,10 +254,10 @@ export const MIN_STOP_SPACING_M = 70;
  * meetings, never a pile of new ideas. Early, because it is the first thing
  * that happens to a new player, and it must not be the thing they stopped just
  * short of. Late enough (about a minute in) that the tapping is already
- * theirs when people gather.
+ * theirs when people gather. It was up to 0.36, nearly two minutes, until run 525.
  */
 const BUSK_FROM = 0.22;
-const BUSK_TO = 0.36;
+const BUSK_TO = 0.28;
 /** A vista wants a view, which means not standing on top of the campfire. */
 const VISTA_MARGIN_M = 90;
 /** Elevation profile resolution used to find local high points. */
@@ -563,21 +571,33 @@ function buildStops(
   const busk = lengthM * randRange(rand, BUSK_FROM, BUSK_TO);
   place('busk', busk);
 
+  /** With these places also taken, can `meetings` more leave no long wait anywhere? */
+  const canFill = (extra: number[], meetings: number, slack = 0): boolean =>
+    meetingsNeeded(taken.concat(extra).filter((at) => at >= busk), MAX_STOP_SPACING_M - slack) <= meetings;
+
   // Half the time, somebody to meet at a crossroads, on a seam between two
   // biomes. Anywhere else a crossroads is scenery; where the country changes
   // it gives the player a readable reason the world just looked different.
+  // The view and one more meeting still have to break up what is left, with a
+  // probe's width to spare, since the view only looks every so many metres.
+  let meetings = 0;
   if (chance(rand, CROSSROADS_CHANCE)) {
-    bands.slice(1).some((band) => band.startS > busk && place('crossroads', band.startS));
+    const seam = bands.slice(1).find((band) => band.startS > busk && fits(band.startS) && canFill([band.startS], 2, VISTA_PROBE_STEP_M));
+    if (seam && place('crossroads', seam.startS)) meetings++;
   }
 
   // The vista next, because unlike a meeting it cannot be moved: the whole
   // point is that it sits on a high point. After the busk, so that nothing
   // stops the tune while a new player is still finding it.
-  placeVista(field, busk, lengthM, place);
+  placeVista(field, busk, lengthM, place, (s) => canFill([s], MAX_MEETINGS - meetings));
 
   // Then somebody to meet, in the longest stretch left, if it has room. When
   // there was no crossroads it always does, so no leg goes by without company.
-  placeEncounter(rand, taken.filter((at) => at >= busk), place);
+  // And a second, on a leg that would otherwise have a long wait in it.
+  while (meetings < MAX_MEETINGS && (meetings === 0 || !canFill([], 0))) {
+    if (!placeEncounter(rand, taken.filter((at) => at >= busk), place)) break;
+    meetings++;
+  }
 
   // Sorted by distance, with a total order even for coincident stops so that
   // two engines cannot disagree about which came first. `localeCompare` would
@@ -597,7 +617,8 @@ function placeVista(
   field: RoadField,
   fromS: number,
   lengthM: number,
-  place: (kind: RoadStopKind, s: number) => boolean
+  place: (kind: RoadStopKind, s: number) => boolean,
+  leavesNoLongWait: (s: number) => boolean
 ): void {
   const probes: number[] = [];
   const heights: number[] = [];
@@ -620,17 +641,30 @@ function placeVista(
   // Summits first, then any remaining ground by height. A vista on a shoulder
   // is a weaker beat than one on a summit, but a day with nowhere to stop and
   // look is worse than either, and the busk can genuinely block every summit.
-  summits.concat(rest).some((i) => place('vista', probes[i]));
+  //
+  // Before either: high ground that would leave a long wait on one side of it
+  // gives way to lower ground that would not.
+  const best = summits.concat(rest);
+  if (best.some((i) => leavesNoLongWait(probes[i]) && place('vista', probes[i]))) return;
+  best.some((i) => place('vista', probes[i]));
 }
 
 function placeEncounter(
   rand: Rand,
   taken: number[],
   place: (kind: RoadStopKind, s: number) => boolean
-): void {
+): boolean {
   const width = (g: Gap): number => g.to - g.from;
   const gaps = gapsIn(taken).sort((a, b) => width(b) - width(a) || a.from - b.from);
-  gaps.some((gap) => place('encounter', encounterSpot(rand, gap)));
+  return gaps.some((gap) => place('encounter', encounterSpot(rand, gap)));
+}
+
+/** How many more stops it takes to leave no stretch longer than `longest`. */
+function meetingsNeeded(taken: number[], longest: number): number {
+  const sorted = taken.slice().sort((a, b) => a - b);
+  let needed = 0;
+  for (let i = 1; i < sorted.length; i++) needed += Math.ceil((sorted[i] - sorted[i - 1]) / longest) - 1;
+  return needed;
 }
 
 interface Gap {
@@ -651,12 +685,15 @@ function gapsIn(taken: number[]): Gap[] {
 }
 
 /**
- * A spot inside a gap, jittered off dead centre so that the meeting is not at
- * the same moment of every leg. The jitter is bounded by whatever room the spacing rule leaves, with
- * 3 m held back so the result is never exactly on the limit.
+ * A spot inside a gap, jittered so that the meeting is not at the same moment
+ * of every leg. The jitter is bounded by whatever room the spacing rules leave
+ * on both sides, with 3 m held back so the result is never exactly on a limit.
+ * A gap that needs two meetings gets the first where one more can finish it.
  */
 function encounterSpot(rand: Rand, gap: Gap): number {
-  const room = gap.to - gap.from - 2 * MIN_STOP_SPACING_M;
-  const swing = Math.max(0, room / 2 - 3);
-  return (gap.from + gap.to) / 2 + randRange(rand, -swing, swing);
+  const width = gap.to - gap.from;
+  const after = Math.max(1, Math.ceil(width / MAX_STOP_SPACING_M) - 1);
+  const low = Math.max(MIN_STOP_SPACING_M + 3, width - after * MAX_STOP_SPACING_M + 3);
+  const high = Math.min(MAX_STOP_SPACING_M - 3, width - MIN_STOP_SPACING_M - 3);
+  return gap.from + (low < high ? randRange(rand, low, high) : (low + high) / 2);
 }

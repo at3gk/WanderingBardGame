@@ -5979,3 +5979,5 @@ still needs a human:
 
 **Run 523** (2026-12-28, area: reasons to return). **The festival you can see** (M92): lanterns, a button, a stage, and
 the people he met.
+
+**Run 524** (2026-12-28, area: first minutes). **A lighter first picture** (M95): the day starts later, dawn is brighter.

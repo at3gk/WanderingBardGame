@@ -173,8 +173,8 @@ export const MAX_JOURNAL_ENTRIES = 80;
 const MAX_VISITED = 256;
 const MAX_UNLOCKED = 64;
 const MAX_TUNES = 32;
-/** About five days of meetings. */
-export const MET_REMEMBERED = 8;
+/** About six days of meetings, at two a leg (run 525; it was 8 when a leg had one and a half). */
+export const MET_REMEMBERED = 12;
 
 export const PHASES: readonly Phase[] = Object.freeze<Phase[]>([
   'waking',

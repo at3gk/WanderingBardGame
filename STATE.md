@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **524**. Next review: run **532**.
+Run counter: **525**. Next review: run **532**.
 
 ## Where things stand
 
-- Live on the web. 2127 tests; 1.03 MB of JS.
+- Live on the web. 2129 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M94 (first minutes) or M93 (the evening's clouds).
+M96 (the festival's end) or M93 (the clouds). Not first minutes again.
 
 ## Needs human playtest
 
@@ -113,7 +113,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Run `who-is-met.mjs`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`.
-  Birds fly, others stay: `animal-leaves.mjs`.
+  `animal-leaves.mjs`.
 - Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
@@ -151,8 +151,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   this must follow. Run `day-two.mjs`.
 
 **The bottom row** (runs 433, 435)
-- Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Lay out
-  by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
+- Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Use
+  `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - Three marks, 48 px each: case (once it holds two things), sound, songbook (`hudChrome`). Add none.
   On a wide screen the switch is in the left corner under the case.
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
@@ -184,6 +184,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The road**
 - The lane is two worn tracks with grass between (run 522): `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
   at evening. Then run `staff-contrast.mjs`, `first-puddles.mjs`.
+- Stops stand 70 to 150 m apart after the busk (`buildStops`, run 525).
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
@@ -196,8 +197,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `keepsake.mjs`.
 
 **The app**
-- Icons and opening screens come from `tools/mark.mjs` alone. New look: redraw the
-  store pictures (`store-shots.mjs`, a set at a time; `ipad` 15 min).
+- Icons and opening screens come from `tools/mark.mjs` alone. Store
+  pictures: `store-shots.mjs`, a set at a time (`ipad` 15 min).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
   logs hold screenshots as base64 (SHOT-BEGIN). `android-smoke.mjs` exits 75, and is asked once more, when
@@ -219,4 +220,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 524** (2026-12-28, area: first minutes). **A lighter first picture** (M95): the day starts later, dawn is brighter.
+**Run 525** (2026-12-28, area: first minutes). **No long waits** (M94): the busk comes sooner, then something every 32 to 68 s.
