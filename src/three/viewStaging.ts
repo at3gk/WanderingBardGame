@@ -48,20 +48,28 @@ const BLOOM_FORWARD_M = 10.5;
 const BLOOM_VERGE_M = 1.75;
 /** The camera stands to one side of him: on the left the near verge is out of an upright picture. */
 const BLOOM_LEFT_M = 3.5;
+/** On a wide frame the staff is a sheet in the middle of the foot, and a clump at the verge swelled up
+ * behind the clef as he passed it (run 540). From here out it leaves the picture beside the paper. */
+const BLOOM_WIDE_M = 3;
+/** How far a clump of size 1 reaches from its middle. */
+const BLOOM_REACH_M = 0.45;
 /** The lowest note written, and how far it is to the highest, in semitones from middle C. */
 const BLOOM_SPAN = 19;
 
 /**
  * The clump for the `index`th note played on the walk. `u` is metres left of the
  * lane's middle, past the ruts, by turns, the first on the right; a higher note stands taller.
+ * `wide` is `isWideFrame`'s answer.
  */
-export function bloomPlace(index: number, semitone: number): { u: number; forward: number; size: number } {
+export function bloomPlace(index: number, semitone: number, wide = false): { u: number; forward: number; size: number } {
   const left = index % 2 === 1;
   const height = Math.min(1, Math.max(0, semitone / BLOOM_SPAN));
+  const size = 1 + height * 0.7;
+  const verge = wide ? BLOOM_WIDE_M + BLOOM_REACH_M * size : BLOOM_VERGE_M;
   return {
-    u: (left ? 1 : -1) * (BLOOM_VERGE_M + ((index * 0.618) % 1) * 0.35),
+    u: (left ? 1 : -1) * (verge + ((index * 0.618) % 1) * 0.35),
     forward: BLOOM_FORWARD_M + (left ? BLOOM_LEFT_M : 0) + ((index * 0.382) % 1) * 0.8,
-    size: 1 + height * 0.7,
+    size,
   };
 }
 

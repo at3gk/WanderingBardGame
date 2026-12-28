@@ -22,6 +22,18 @@ describe('the lane flowers for a note played (run 532)', () => {
     }
   });
 
+  it('stands further out on a wide frame, a big clump furthest, and in the same order', () => {
+    for (let i = 0; i < 40; i++) {
+      const tall = bloomPlace(i, i % 20);
+      const wide = bloomPlace(i, i % 20, true);
+      // Measured: a clump whose near edge is past 2.9 m never goes behind the paper.
+      expect(Math.abs(wide.u) - 0.45 * wide.size).toBeGreaterThan(2.9);
+      expect(Math.abs(wide.u)).toBeLessThan(4.2);
+      expect({ ...wide, u: 0 }).toEqual({ ...tall, u: 0 });
+      expect(Math.sign(wide.u)).toBe(Math.sign(tall.u));
+    }
+  });
+
   it('stands taller for a higher note, and no taller than that', () => {
     const sizes = [0, 4, 7, 12, 19, 30].map((semitone) => bloomPlace(0, semitone).size);
     expect([...sizes].sort((a, b) => a - b)).toEqual(sizes);

@@ -49,6 +49,7 @@ import { TouchRing } from '../ui/touchRing';
 import { driftNote, type Glass } from '../ui/driftNote';
 import { flyCoins, HeldCoin } from '../ui/heldCoin';
 import { Drumming } from '../core/drumming';
+import { isWideFrame } from '../core/frameShape';
 import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import type { Looking } from './framePace';
@@ -1538,7 +1539,7 @@ export class RoadStage implements Stage {
   /** A note of the walk was played: the lane flowers for it, up ahead (actors/Blooms.ts). */
   private bloom(beat: SongBeat): void {
     const index = this.bloomed++;
-    const { u, forward, size } = bloomPlace(index, beat.semitone);
+    const { u, forward, size } = bloomPlace(index, beat.semitone, isWideFrame(this.rig.camera.aspect));
     const s = clearOfStops(this.journey.s + forward, this.road.stops);
     // Not among the camp's stones.
     if (s > this.road.lengthM - BLOOM_CAMP_M) return;
