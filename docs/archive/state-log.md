@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 533** (2026-12-28, area: core feel). **A busk's crowd keeps coming** (M102).
+
 **Run 532** (2026-12-28, area: core feel, and the review). **The road flowers for each note** (M101). Next weakest: M102, M103.
 
 **Run 529** (2026-12-28, area: learning that sticks). **By heart, for whoever only wanders** (M99). From about leg 5; it starts written.

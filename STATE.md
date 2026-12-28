@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **533**. Next review: run **542**.
+Run counter: **534**. Next review: run **542**.
 
 ## Where things stand
 
-- Live on the web. 2208 tests; 1.03 MB of JS.
+- Live on the web. 2213 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M106, then M103. Not core feel: two in a row.
+M106, then M103.
 
 ## Needs human playtest
 
@@ -35,6 +35,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
+- `#opening` (`index.html`) is up till the second frame. The build drops three's lit materials (`pruneShaders.ts`).
 - The first half second is plain (`render/lateStart.ts`). Grain comes after it
   (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
@@ -45,7 +46,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
   Run `frame-pace.mjs`.
-- `Auto` starts on Low for cheap chips or a slow walk.
+- `Auto` starts Low on cheap chips or a slow walk.
 
 **Camera and staff**
 - One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -58,7 +59,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The walk and busk aim low (`WITH_STAFF_AIM_M`), so his hands stand clear of the
   staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
-  Run `INSTRUMENT=<id> busk-faces.mjs`.
+  `INSTRUMENT=<id> busk-faces.mjs`.
 - A note's length is drawn by `core/noteShape.ts`.
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
@@ -66,7 +67,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
-- Taps are judged where the finger landed, against what is heard
+- Taps are judged where the finger landed, by what is heard
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
@@ -100,10 +101,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Words**
 - All words lie on `ui/paper.ts`, tinted by the sky; only buttons are dark. Pictures there
   are edged in ink (`INK_EDGE`). The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
-- A line that can be up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
+- A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
-  tonight's page. A new gift needs both, and a test says so. Run `meeting-gift.mjs`.
+  tonight's page. A new gift needs both. Run `meeting-gift.mjs`.
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
@@ -205,15 +206,15 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
-- `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
+- `ios-release.yml` runs only by hand and must stay so.
 - Never change `debug.keystore` or app id.
 
 ## In this container
 
 - `npm ci && npm run build`, `npx vite preview --port 4173 &`.
-- `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
+- `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then
   `node tools/<name>.mjs`.
 
 ## Recent runs
 
-**Run 533** (2026-12-28, area: core feel). **A busk's crowd keeps coming** (M102).
+**Run 534** (2026-12-28, area: load time). **The hat while it loads**, at 0.2 s; 19 kB less; first tap 4.08 to 3.88 s.

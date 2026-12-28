@@ -23,7 +23,22 @@ bootMark('main');
 const host = document.getElementById('game');
 if (!host) throw new Error('no #game host element');
 
+/** The hat that stood in for the road while it loaded (index.html). */
+const opening = document.getElementById('opening');
+
+/** Fade it off a road that is already drawn: the second frame from now, the first being on screen. */
+function liftOpening(): void {
+  if (!opening) return;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      opening.style.opacity = '0';
+      window.setTimeout(() => opening.remove(), 450);
+    }),
+  );
+}
+
 function fail(message: string, detail?: unknown): void {
+  opening?.remove();
   // No framework and no styling system: this has to work in exactly the
   // circumstances where the rest of the game does not.
   const box = document.createElement('div');
@@ -56,6 +71,7 @@ try {
   void app.warmUp().then((how) => {
     bootMark(`warm-${how}`);
     app.start();
+    liftOpening();
   });
 
   /**

@@ -68,6 +68,9 @@ const SOURCES: Array<() => void> = [
   ...(['lute', 'flute', 'drum', 'harp', 'gurdy', 'bells'] as const).map((shape) => () => void instrumentGeometry(shape)),
 ];
 
+/** The most a stored factor can be off, with room for float rounding. */
+const HALF_STEP = 0.5 / 255 + 1e-6;
+
 function recordAll(): Map<string, Float64Array> {
   const recorded = new Map<string, Float64Array>();
   setAORecorder((key, factors) => recorded.set(key, factors));
@@ -82,11 +85,11 @@ function recordAll(): Map<string, Float64Array> {
 afterEach(() => setAORecorder(null));
 
 describe('aoCache', () => {
-  it('round-trips factors within one 16-bit step', () => {
+  it('round-trips factors within half a step of 255', () => {
     const factors = [0, 0.55, 0.731234, 0.999999, 1];
     const back = decodeAO(encodeAO(factors));
     expect(back.length).toBe(factors.length);
-    for (let i = 0; i < factors.length; i++) expect(Math.abs(back[i] - factors[i])).toBeLessThan(1 / 65535);
+    for (let i = 0; i < factors.length; i++) expect(Math.abs(back[i] - factors[i])).toBeLessThanOrEqual(HALF_STEP);
   });
 
   it('keys on every input: shape, normals, index and parameters', () => {
@@ -112,7 +115,7 @@ describe('aoCache', () => {
 
   it('a stored answer colours the geometry as the live bake does', () => {
     // Same shape twice: once forced live through the recorder, once from
-    // the table. The table stores 16-bit factors, so allow one step.
+    // the table. The table stores one byte a factor, so allow half a step.
     const build = () => treeGeometry('broadleaf', { trunkColor: 0x6b5a40, canopyColor: 0x5a8a40, seed: treeSeed('broadleaf', 2) });
     setAORecorder(() => {});
     const live = build().attributes.color.array as Float32Array;
@@ -123,7 +126,7 @@ describe('aoCache', () => {
     expect(cached.length).toBe(live.length);
     let worst = 0;
     for (let i = 0; i < live.length; i++) worst = Math.max(worst, Math.abs(live[i] - cached[i]));
-    expect(worst).toBeLessThan(2e-5);
+    expect(worst).toBeLessThanOrEqual(HALF_STEP);
   });
 
   it('the bake is untouched for shapes that are not in the table', () => {
@@ -159,7 +162,7 @@ describe('aoTable.generated', () => {
       const stored = storedAO(key, factors.length);
       expect(stored, `${hint} (${key})`).not.toBeNull();
       for (let i = 0; i < factors.length; i++) {
-        expect(Math.abs(stored![i] - factors[i]), `${hint} (${key}[${i}])`).toBeLessThan(1 / 65535);
+        expect(Math.abs(stored![i] - factors[i]), `${hint} (${key}[${i}])`).toBeLessThanOrEqual(HALF_STEP);
       }
     }
   });

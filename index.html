@@ -45,6 +45,7 @@
            evergreen mobile/desktop browser this game targets. */
         height: 100vh;
         height: 100dvh;
+        position: relative;
         /* Rapid/double taps are the entire input model here (ROADMAP task 3),
            so the usual mobile-browser gestures that key off tap timing —
            double-tap-to-zoom, pinch-zoom, long-press text-selection callout —
@@ -74,6 +75,32 @@
         width: 100%;
         height: 100%;
       }
+      /* What a player looks at while the game arrives: the hat, where and as
+         big as the phone apps' own opening screen has it (192 across, the
+         middle of the screen), so there one turns into the other unseen. It
+         was a blank page for four seconds until run 534. main.ts lifts it off
+         the first frame of the road. After 6 s it breathes, or a slow
+         connection looks like a broken page; sooner, and drawing it slows
+         down the very thing it is waiting for. */
+      #opening {
+        position: absolute;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1a1621;
+        pointer-events: none;
+        transition: opacity 0.4s ease-out;
+      }
+      #opening svg {
+        width: 192px;
+        height: 192px;
+        animation: breathe 1.4s ease-in-out 6s infinite alternate;
+      }
+      @keyframes breathe {
+        to { opacity: 0.55; }
+      }
       /* The walk itself — scrolling road, WebGL scene, dusk cycle — is
          canvas-drawn and untouched by this rule; it is the one mechanic
          DESIGN.md asks to get right, not decoration, and prefers-reduced-
@@ -92,11 +119,14 @@
           transition-duration: 0.01ms !important;
           transition-delay: 0ms !important;
         }
+        #opening svg {
+          animation: none;
+        }
       }
     </style>
   </head>
   <body>
-    <div id="game"></div>
+    <div id="game"><div id="opening" aria-hidden="true"><!--the mark--></div></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

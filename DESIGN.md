@@ -2187,3 +2187,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   road noticed only whole lines, with birds, every 20 seconds. A note not played grows nothing, and nothing is counted, kept
   or said, so it is an answer and not a grade. The flowers have three colours of their own, by turns: a colour for
   each letter was rejected, because a child would read the colour and not the staff. NOTHING CUT.
+- 2026-12-28 (run 534) — The bard's hat stands on the page from 0.2 s until the road is drawn; a new
+  player used to look at nothing for four seconds. It is the phone apps' opening screen, same size and
+  place, so there one becomes the other. No bar and no words: it is short. CUT: three.js's own lit
+  materials, from the build only, and the second byte of the baked shade. Neither can be seen.
