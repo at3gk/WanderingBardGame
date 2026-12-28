@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **532**. Next review: run **542**.
+Run counter: **533**. Next review: run **542**.
 
 ## Where things stand
 
-- Live on the web. 2206 tests; 1.03 MB of JS.
+- Live on the web. 2208 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M102, then M103. Not reasons to return again so soon.
+M106, then M103. Not core feel: two in a row.
 
 ## Needs human playtest
 
@@ -122,7 +122,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Each note played on the walk opens flowers up ahead (`actors/Blooms.ts`, `bloomPlace`), beyond the people at a stop. Run `road-flowers.mjs`.
 - On the walk `core/roadAnswer.ts` says when a finished line is answered and
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
-- A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
+- A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
 - A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
 - A busk stands two people each side of him (`roadStaging.ts`). Run `busk-faces.mjs`.
@@ -216,4 +216,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 532** (2026-12-28, area: core feel, and the review). **The road flowers for each note** (M101). Next weakest: M102, M103.
+**Run 533** (2026-12-28, area: core feel). **A busk's crowd keeps coming** (M102).

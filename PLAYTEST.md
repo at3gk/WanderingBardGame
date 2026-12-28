@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **The crowd keeps coming** (run 533, 1 minute, at the busk). Three or four people come over during the tune, the last past the
+  middle. Say nothing. Does a child notice them come, and think it is because of the playing?
 - [ ] **Flowers for notes** (run 532, 1 minute). Flowers open up the lane for each note played. Say nothing. Does a child notice
   that their playing does it? Do they look at the flowers so much that they miss notes?
 - [ ] **The festival** (run 523, 5 minutes, at the thirteenth fire). Say nothing. Does a child see that this fire is different before

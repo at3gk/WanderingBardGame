@@ -630,6 +630,14 @@ export function performanceSummary(state: PerformanceState): PerformanceSummary 
 /** Notes played for each person who comes over. A child landing one in three fills the road. */
 export const NOTES_PER_LISTENER = 5;
 
+/**
+ * How far through the tune the last of them comes, 0 to 1 (M102, run 533). By
+ * notes alone everybody was there in the first third, and then nothing changed
+ * for the rest of it. Any later and somebody in the shortest busk (half a
+ * minute) would arrive, wait for the bar, and have no time to join in.
+ */
+export const LAST_LISTENER_AT = 0.6;
+
 export interface BuskCrowd {
   /** How many will have stopped if the tune is played. Never changes during the busk. */
   capacity: number;
@@ -646,10 +654,16 @@ export function createBuskCrowd(capacity: number): BuskCrowd {
 /**
  * One frame of the gathering, in place. True when somebody has just stopped to
  * listen: one at most each time, so they arrive as people and not as a wave.
+ *
+ * Notes earn each of them, and `through` (how much of the tune has gone by, 0
+ * to 1) spreads them over it. The second comes as soon as they are earned: that
+ * is what shows a new player that playing does it.
  */
-export function tickBuskCrowd(crowd: BuskCrowd, hits: number): boolean {
+export function tickBuskCrowd(crowd: BuskCrowd, hits: number, through = 1): boolean {
   if (crowd.present >= crowd.capacity) return false;
   if (finiteOr(hits, 0) < crowd.present * NOTES_PER_LISTENER) return false;
+  const due = crowd.present < 2 ? 0 : (LAST_LISTENER_AT * (crowd.present - 1)) / (crowd.capacity - 2);
+  if (finiteOr(through, 1) < due) return false;
   crowd.present += 1;
   return true;
 }

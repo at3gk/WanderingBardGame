@@ -2267,7 +2267,7 @@ export class RoadStage implements Stage {
 
     // Somebody comes over every few notes played, and nobody goes (run 464).
     // The model says when; this scene only walks the figure in.
-    this.callOver(performance.hits);
+    this.callOver(performance.hits, now / this.beats[this.beats.length - 1].hitTimeMs);
     this.updateListeners(dt);
     this.crowdKeepsTime(now, performance.hits);
 
@@ -2290,9 +2290,9 @@ export class RoadStage implements Stage {
     if (now > this.buskEndMs) this.finishBusk();
   }
 
-  /** One more comes over, if this many notes have earned it. */
-  private callOver(hits: number): void {
-    if (!this.buskCrowd || !tickBuskCrowd(this.buskCrowd, hits)) return;
+  /** One more comes over, if this many notes have earned it and the tune is far enough on. */
+  private callOver(hits: number, through?: number): void {
+    if (!this.buskCrowd || !tickBuskCrowd(this.buskCrowd, hits, through)) return;
     const slot = this.listenerSlots[this.buskCrowd.present - 1];
     if (slot) slot.away = false;
   }
@@ -2763,7 +2763,8 @@ export class RoadStage implements Stage {
     const jitter = buskSlotJitter(this.rig.screenTallness);
     const count = Math.min(
       slots.length,
-      Math.min(this.people.length, 2 + Math.floor(rand() * 3)),
+      // Three or four: with two, nothing happened after the fifth note (M102).
+      Math.min(this.people.length, 3 + Math.floor(rand() * 2)),
     );
     const who = order.slice(0, count).sort((a, b) => seated(a) - seated(b));
     return who.map((i, at) => ({
