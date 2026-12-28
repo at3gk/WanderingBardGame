@@ -247,6 +247,9 @@ check(!dump.includes('android.permission.INTERNET'), 'the app does not ask for t
 console.log(dump.match(/versionCode=.*|versionName=.*/g)?.join(' '));
 check(/\bDEBUGGABLE\b/.test(dump) !== RELEASE, RELEASE ? 'the release build is closed to debuggers' : 'this is the test build');
 shell('settings put secure immersive_mode_confirmations confirmed');
+// "Bluetooth keeps stopping" is the emulator's own trouble, and its box lay over the game and
+// took the taps (run 532). If the game itself dies, the connection to its page says so.
+shell('settings put global hide_error_dialogs 1');
 // Android's own windows move at once, which spares the emulator; the game's setting is as sold.
 shell('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 1');
 shell('cmd connectivity airplane-mode enable');
@@ -387,6 +390,10 @@ await attempt('another app', async () => {
   await until('the tune to go on', 20_000, async () => {
     const now = await state();
     return now.hits > back.hits && now.audio === 'running';
+  }).catch(async (error) => {
+    // Once in run 534 this tap was not answered and the next was: say where it went.
+    const focus = shell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true').trim();
+    throw new Error(`${error.message}; ${JSON.stringify(await state())}; ${focus}\n${deathNotes()}`);
   });
   check(true, 'another app: one tap goes on, with sound');
 });
