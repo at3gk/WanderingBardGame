@@ -8,12 +8,15 @@ import {
   createPerformance,
 } from './performance';
 import { applyHit, applyMiss } from './songMeter';
-import { MARY_HAD_A_LITTLE_LAMB } from './songs';
+import { HOT_CROSS_BUNS, MARY_HAD_A_LITTLE_LAMB } from './songs';
 import {
   WALK_STOP_METER,
   WALK_TUNE_HORIZON_MS,
   extendWalkTune,
   startWalkTune,
+  turnWalkTune,
+  CHANGE_AFTER_MS,
+  CHANGE_LEAVES_MS,
   walkPaceFactor,
 } from './walk';
 
@@ -178,5 +181,51 @@ describe('walk tune schedule', () => {
     const tune = startWalkTune(MARY_HAD_A_LITTLE_LAMB, BPM);
     const appended = extendWalkTune(tune, tune.passLengthMs * 1e6);
     expect(appended).toBeLessThanOrEqual(64);
+  });
+});
+
+describe('a second tune on the way to the busk (M113)', () => {
+  const BPM = 92;
+  const change = (roadMs: number) => startWalkTune(MARY_HAD_A_LITTLE_LAMB, BPM, { song: HOT_CROSS_BUNS, roadMs });
+
+  it('goes over on the seam between passes, with no gap and no lost index', () => {
+    const tune = change(90_000);
+    const { fromMs, fromIndex } = tune.next!;
+    expect(fromMs).toBeGreaterThanOrEqual(CHANGE_AFTER_MS);
+    expect(fromIndex % MARY_HAD_A_LITTLE_LAMB.notes.length).toBe(0);
+    extendWalkTune(tune, 90_000);
+    tune.beats.forEach((beat, i) => expect(beat.index).toBe(i));
+    // The same clock as one tune run on: the first note a beat after the seam.
+    const last = tune.beats[fromIndex - 1];
+    const lastBeats = MARY_HAD_A_LITTLE_LAMB.notes.at(-1)!.beats;
+    expect(tune.beats[fromIndex].hitTimeMs - last.hitTimeMs).toBeCloseTo((lastBeats * 60_000) / BPM, 6);
+    const n = HOT_CROSS_BUNS.notes.length;
+    for (let i = fromIndex; i < tune.beats.length; i++) {
+      expect(tune.beats[i].semitone).toBe(HOT_CROSS_BUNS.notes[(i - fromIndex) % n].semitone);
+    }
+  });
+
+  it('is the first tune until its last note is behind, then the second, and goes on', () => {
+    const tune = change(90_000);
+    const { fromIndex } = tune.next!;
+    // The notes to come are on the staff before the change.
+    extendWalkTune(tune, tune.next!.fromMs - 2000);
+    expect(tune.beats.length).toBeGreaterThan(fromIndex);
+    expect(turnWalkTune(tune, fromIndex - 1)).toBe(false);
+    expect(tune.song).toBe(MARY_HAD_A_LITTLE_LAMB);
+    expect(turnWalkTune(tune, fromIndex)).toBe(true);
+    expect(tune.song).toBe(HOT_CROSS_BUNS);
+    expect(turnWalkTune(tune, fromIndex + 1)).toBe(false);
+    extendWalkTune(tune, 120_000);
+    tune.beats.forEach((beat, i) => {
+      expect(beat.index).toBe(i);
+      if (i > 0) expect(beat.hitTimeMs).toBeGreaterThan(tune.beats[i - 1].hitTimeMs);
+    });
+  });
+
+  it('stays with one tune when the busk is too near for another', () => {
+    const { fromMs } = change(90_000).next!;
+    expect(change(fromMs + CHANGE_LEAVES_MS - 1).next).toBeNull();
+    expect(change(fromMs + CHANGE_LEAVES_MS).next).not.toBeNull();
   });
 });

@@ -34,6 +34,7 @@ fully offline. The web version is the demo and the test build.
   nothing, and the walk resumes from where it was.
 - The fire says three things: what you played, that a festival is ahead, and
   what tomorrow's road looks like. Then it lets you go.
+- Two tunes on the way to the busk, and there the first of them again, for people (run 543).
 - Between the stops somebody may come the other way, and waves if the tune is going (run 541).
 - At least one line of a tune has been *found* on the staff, not only tapped.
 
@@ -2220,3 +2221,9 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   longest stretches after the busk, and wave if the tune is being played. If it is not they only go by. It stops nothing, says
   nothing, pays nothing and is not kept. Never before the first busk (somebody waves from it already) or on the way
   to the fire. A child's raised arms go out wide now, here and at a busk: they were behind the head. NOTHING CUT.
+- 2026-12-28 (run 543) — The walk up to the first busk has two tunes. It was one tune four or five times over, and then
+  the busk played it twice more: 97 seconds of *Mary*. Now, after 30 s or more and at the end of a pass, the walk goes over to
+  another tune of the same country without missing a beat, and its name is said. The busk still plays the first, because it
+  is better to stand up in front of people with a tune just warmed up on. A new player's second tune is *Hot Cross Buns*,
+  three notes. A chosen tune never changes, nor does one with under 12 s of road left. The month of walking still fades and asks for every
+  letter. CUT: nothing; rejected a new tune at the busk itself, because it would be sight-read before a crowd.

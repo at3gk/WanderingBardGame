@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ANSWER_GAP_MS, birdPitchHz, FLIGHT_MOST, LINE_MIN_NOTES, RoadAnswer, songLines } from './roadAnswer';
 import { beatIntervalMs } from './beats';
 import { expandSong, songDurationMs } from './song';
-import { BOOK_TWO_SONGS, MARY_HAD_A_LITTLE_LAMB, SONGS } from './songs';
+import { BOOK_TWO_SONGS, HOT_CROSS_BUNS, MARY_HAD_A_LITTLE_LAMB, SONGS } from './songs';
 
 const BPM = 92;
 const all = [...SONGS, ...BOOK_TWO_SONGS];
@@ -75,5 +75,17 @@ describe('the answer', () => {
       expect(up).toBeLessThan(3400);
       expect(Math.log2(up / hz) % 1).toBeCloseTo(0, 9);
     }
+  });
+
+  it('goes on with the lines of another tune, and keeps its gap across the change', () => {
+    const answer = new RoadAnswer();
+    answer.begin(MARY_HAD_A_LITTLE_LAMB);
+    songLines(MARY_HAD_A_LITTLE_LAMB)[0].forEach((i) => answer.hit(i, 5000));
+    const from = MARY_HAD_A_LITTLE_LAMB.notes.length * 2;
+    const play = (line: number[], ms: number) => line.map((i) => answer.hit(from + i, ms)).at(-1);
+    answer.change(HOT_CROSS_BUNS, from);
+    const [first] = songLines(HOT_CROSS_BUNS);
+    expect(play(first, 5000 + ANSWER_GAP_MS - 1)).toBe(0);
+    expect(play(first, 5000 + ANSWER_GAP_MS)).toBeGreaterThan(0);
   });
 });

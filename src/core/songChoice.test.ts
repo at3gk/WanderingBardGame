@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { songForPass } from './songChoice';
-import { SONGS_BY_BIOME } from './songs';
+import { rotationPass, songForPass, tuneOnTheWay } from './songChoice';
+import { SONGS_BY_BIOME, SONGS } from './songs';
 import { MIN_CUSTOM_SONG_NOTES, saveCustomSong } from './customSongs';
 
 // Same in-memory localStorage stub customSongs.test.ts uses — the node test
@@ -91,3 +91,22 @@ describe('a family\'s own song resolves too (task 176)', () => {
 });
 
 import { BOOK_TWO_SONGS } from './songs';
+
+describe('the second tune of a morning (M113)', () => {
+  it('is neither the one before it nor the one after the busk', () => {
+    for (const biome of Object.keys(SONGS_BY_BIOME)) {
+      for (let fires = 0; fires < 8; fires++) {
+        const first = songForPass(null, biome, rotationPass(fires, 0));
+        const other = tuneOnTheWay(first, null, biome, fires, 0);
+        expect(other).not.toBeNull();
+        expect([first.id, songForPass(null, biome, rotationPass(fires, 1)).id]).not.toContain(other!.id);
+      }
+    }
+  });
+
+  it('never comes to a chosen tune, nor after the busk', () => {
+    const twinkle = SONGS.find((s) => s.id === 'twinkle')!;
+    expect(tuneOnTheWay(twinkle, 'twinkle', 'village', 0, 0)).toBeNull();
+    expect(tuneOnTheWay(twinkle, null, 'village', 0, 1)).toBeNull();
+  });
+});

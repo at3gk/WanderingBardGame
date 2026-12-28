@@ -32,6 +32,18 @@ export function rotationPass(campfires: number, stopsPassed: number): number {
   return campfires + stopsPassed;
 }
 
+/**
+ * The tune the first stretch of a leg goes over to on its way to the busk, or null when it
+ * stays with one: a chosen tune is there to be repeated (M113, run 543).
+ *
+ * Two on in the rotation, not one: the next is what the road after the busk plays. The
+ * busk still plays the tune he set out with, so it is one they have warmed up on.
+ */
+export function tuneOnTheWay(playing: Song, choice: SongChoice, biomeId: string, campfires: number, stopsPassed: number): Song | null {
+  if (stopsPassed > 0 || playing.id === choice) return null;
+  return songForPass(null, biomeId, rotationPass(campfires, 2));
+}
+
 /** The chosen song, or the rotation's pick when wandering. Falls back to rotation for an unknown id. */
 export function songForPass(choice: SongChoice, biomeId: string, pass: number): Song {
   if (choice) {

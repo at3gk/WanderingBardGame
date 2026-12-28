@@ -816,6 +816,12 @@ Somebody coming the other way (run 541): seen far off, waves when the tune is pl
 only then, passes clear of the bard, and is gone. Four scenes side by side, about a minute.
 Pictures go to `OUT` (default `/tmp/passer-by`).
 
+## `second-tune.mjs`
+
+The way to the first busk goes over to a second tune (run 543): after 30 s, with no gap, its name
+said, both counted as played, and the busk plays the first again. Two screens side by side, about
+100 s. `DATE=` is another road, `VIEWPORT=` one screen, `OUT=` the pictures. Exits 1 on a failure.
+
 ## `road-flowers.mjs`
 
 Does the lane flower for each note played, in sight, and only for those (run
