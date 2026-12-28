@@ -136,11 +136,14 @@ export interface JourneyState {
  * Not 0 and 1: a road that started at midnight would spend its first stretch
  * in the dark, and one that ended at midnight would spend its last stretch
  * there too, which wastes the two prettiest parts of the cycle on an empty
- * road. 0.22 is a little after five in the morning and 0.90 is a little after
- * nine at night, which puts the whole golden afternoon in the middle of the
- * walk where the busking spots are.
+ * road. 0.245 is a little before six in the morning and 0.90 is a little
+ * after nine at night, which puts the whole golden afternoon in the middle of
+ * the walk where the busking spots are.
+ *
+ * It was 0.22 until run 524: the sun was still under the hill in the one
+ * picture that waits for the first tap.
  */
-export const DAWN_FRACTION = 0.22;
+export const DAWN_FRACTION = 0.245;
 export const DUSK_FRACTION = 0.9;
 
 /**

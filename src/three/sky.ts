@@ -114,7 +114,11 @@ export const SKY_KEYS: SkyKey[] = [
     fog: 0x8e93ae,
     elevation: -0.04,
     azimuth: 1.05,
-    exposure: 0.90,
+    // Up from 0.90 (run 524), with dawn's from 1.02. Every leg opens between
+    // these two and stands there until the first tap, and the road under the
+    // bard was nearly black. This dial moves the land and leaves the sky.
+    // Most of the lift is dawn's: more here lit the second half of a night road.
+    exposure: 1.15,
     starness: 0.35,
     cloudiness: 0.40,
   },
@@ -122,13 +126,15 @@ export const SKY_KEYS: SkyKey[] = [
     t: 0.28,
     name: 'dawn',
     zenith: 0x7ba3cf,
-    horizon: 0xffc9a0,
-    sun: 0xffc07a,
+    // Turned from hue 26 to 14, and the sun from 32 to 20 (run 524), as run
+    // 512 did for the afternoon: the clouds came out lemon beside a pink sky.
+    horizon: 0xffc7b3,
+    sun: 0xffb894,
     bounce: 0x8a6f56,
     fog: 0xd9b7a4,
     elevation: 0.16,
     azimuth: 0.95,
-    exposure: 1.02,
+    exposure: 1.45,
     starness: 0,
     cloudiness: 0.46,
   },

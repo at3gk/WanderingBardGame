@@ -2129,3 +2129,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   midnight; it used to run the sky back through noon. NOTHING CUT.
 - 2026-12-27 (run 519) — The grey dog does what his line says: he walks beside the bard for a line of the
   tune, wagging to it, then sits and is left behind. CUT: his old exit, a held distance out of the frame.
+- 2026-12-28 (run 524) — The first picture of a leg is no longer its darkest. The day starts a little later
+  (0.245, was 0.22), dawn lights the land more, and its light is turned from lemon to peach. The
+  land's middle value went from 47 to 81 on a forest road. NOTHING CUT.
