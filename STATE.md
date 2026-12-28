@@ -37,7 +37,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `#opening` is up till the second frame. The build drops three's lit materials (`pruneShaders.ts`).
 - The first half second is plain (`render/lateStart.ts`), then grain (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Water needs `aFilm`. Movers live under `actors`, or their shadows lag.
+- Water needs `aFilm`. Movers live under `actors` (shadows lag).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
@@ -185,7 +185,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
-- Houses (`cottageSites`) keep clear of stops and views. Their shade is lit by `BUILT_FILL`. Run `village.mjs`.
+- Houses (`cottageSites`) keep clear of stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
 
 **Saves**
 - Safari deletes saves after 7 days away; the iPhone app has its own shelf.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 546** (2026-12-28, area: art). **Shaded walls are cream, not navy** (M116), and the busk's banner is red again. New: M117.
+**Run 546** (2026-12-28, area: art). **Shaded walls are cream, not navy** (M116).
