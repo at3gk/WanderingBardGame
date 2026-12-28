@@ -806,7 +806,7 @@ export class Hud {
       if (page.fires) {
         const { lit, total } = page.fires;
         const row = line('', { marginTop: '4px' });
-        row.replaceChildren(fireRow(lit, total, { wide: true, onPaper: true, catching: lit > this.firesSeen }));
+        row.replaceChildren(fireRow(lit, total, { wide: true, onPaper: true, catching: lit !== this.firesSeen }));
         this.firesSeen = lit;
       }
       line(page.festival, { marginTop: page.fires ? '2px' : '6px' });

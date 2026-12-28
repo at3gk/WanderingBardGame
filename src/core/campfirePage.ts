@@ -23,7 +23,7 @@ import { giftToldIn, type GiftPicture } from './gifts';
 import { IDLE_JOURNAL_KIND } from './idle';
 import { INSTRUMENTS } from './instruments';
 import { MEMENTO_KIND } from './encounters';
-import { FESTIVAL_LEGS, legsToFestival, type JourneyState, type PeekedJournal } from './journey';
+import { FESTIVAL_LEGS, festivalReached, firesToward, legsToFestival, type JourneyState, type PeekedJournal } from './journey';
 import { nextDayKey, legSeed } from './rng';
 import { generateRoad } from './road';
 import { roadName } from './roadName';
@@ -76,7 +76,8 @@ export interface CampfirePage {
   festival: string;
   /**
    * The same distance as a picture, for a child who does not read yet: a
-   * row of fires, the ones sat at lit. Absent once the festival is played.
+   * row of fires, the ones sat at lit. Absent on
+   * the night a festival has been played, and it starts again at the next fire.
    */
   fires?: { lit: number; total: number };
   /** Tomorrow's road, by name, with its country to be drawn. */
@@ -168,20 +169,26 @@ function capital(text: string): string {
 /**
  * The festival, named for tonight.
  *
- * Three registers, one per stage of the pilgrimage:
+ * One register per stage of the pilgrimage:
  * - The first fire a bard ever sits at is the naming, in full. The row of
  *   fires under the title does the revealing (run 456); this says its name.
  * - Every later fire keeps the count warm in one short line. Distance, not
  *   time: "more fires", never "days left".
+ * - The night a festival has been played, nothing is counted. The next fire says
+ *   that it comes round again, and the count goes on from there (M98).
  * - At the gate the line goes anticipatory and stays general — the
  *   arrival itself belongs to the festival scene (ROADMAP task 163), and
  *   this line must read true whether that scene ships tomorrow or later.
  */
 export function festivalLine(state: JourneyState): string {
-  if (state.festivals > 0) return 'The Festival is still humming your songs. Every road is yours now.';
+  const since = firesToward(state);
   const remaining = legsToFestival(state);
+  if (state.festivals > 0 && since === 0) return 'The Festival is still humming your songs. Every road is yours now.';
   if (remaining === 0) {
     return 'The road hums with festival talk tonight. The gate cannot be far now.';
+  }
+  if (state.festivals > 0 && since === 1) {
+    return `The Festival comes round again. ${capital(words(remaining))} more fires.`;
   }
   if (state.campfires <= 1) {
     return `${capital(words(remaining))} fires to the Festival of the Long Road.`;
@@ -290,7 +297,8 @@ export function campfirePage(
   // night's story, so the page stays what a child gets read at a real fire.
   const room = returned ? PAGE_MOMENTS_MAX - 1 : PAGE_MOMENTS_MAX;
   // What stands in the sky is that night's story too. It never costs a found thing its row.
-  const sky = fireSky(state);
+  // On the night of a festival the sky is the lanterns'.
+  const sky = festivalReached(state) ? null : fireSky(state);
   // The coming-back line is left out: the welcome above already says it.
   const kept = keepMoments(
     journal.filter((entry) => entry && entry.kind !== IDLE_JOURNAL_KIND),
@@ -319,8 +327,9 @@ export function campfirePage(
     walkOn: WALK_ON_LINE,
     rest: REST_LINE,
   };
-  if (state.festivals === 0) {
-    page.fires = { lit: Math.min(FESTIVAL_LEGS, state.campfires), total: FESTIVAL_LEGS };
+  const lit = Math.min(FESTIVAL_LEGS, firesToward(state));
+  if (lit > 0 || state.festivals === 0) {
+    page.fires = { lit, total: FESTIVAL_LEGS };
   }
   const tomorrow = tomorrowRoad(state.dayKey);
   if (tomorrow) page.tomorrow = tomorrow;

@@ -804,7 +804,7 @@ picture of everything. Not pass/fail: read it. 2 to 3 minutes a day, so run it i
 
 ## `festival-eve.mjs`
 
-The night of the festival (run 523), from the last steps of the thirteenth road. Fails if the page is up before the
+`AGAIN=1` plays the second festival (run 528). The night of the festival (run 523), from the last steps of the thirteenth road. Fails if the page is up before the
 grounds were seen, if there is no button, if nobody comes while notes are played, or if the set never ends (90 s; `HITS=0.35`
 is a child). `LOOK=1` (40 s) puts everybody on the ground at once, counts draws, reloads in mid-set and walks on.
 `DATE=` is another road, `VIEWPORT=` another screen, `OUT=` the pictures: look at them.
@@ -836,7 +836,7 @@ code (task 280's done-note).
 
 ## `festival-end.mjs`
 
-What comes after the festival (run 526), in under a minute: the card of three pictures, each door on it, a tap on the
+`AGAIN=1` plays the second festival (run 528). What comes after the festival (run 526), in under a minute: the card of three pictures, each door on it, a tap on the
 road while it is up, the postcard, and the next morning's sign. `VIEWPORT=`, `TEXT=1.5`.
 
 ## `festival-lines.mjs`

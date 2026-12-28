@@ -19,12 +19,15 @@ import { FESTIVAL_LEGS, createJourney, noteFestival } from './journey';
 const BANNED = /\bfail|\blose|\blost\b|\bwrong\b|\bmiss(ed)?\b|streak|score/i;
 
 describe('isFestivalEve', () => {
-  it('is the night the pilgrimage covers its distance, once', () => {
+  it('is the night the pilgrimage covers its distance, and again thirteen fires on', () => {
     const j = createJourney('2026-07-28', 1500);
     expect(isFestivalEve(j)).toBe(false);
     const arrived = { ...j, campfires: FESTIVAL_LEGS };
     expect(isFestivalEve(arrived)).toBe(true);
-    expect(isFestivalEve(noteFestival(arrived))).toBe(false);
+    const played = noteFestival(arrived);
+    expect(isFestivalEve(played)).toBe(false);
+    expect(isFestivalEve({ ...played, campfires: FESTIVAL_LEGS * 2 - 1 })).toBe(false);
+    expect(isFestivalEve({ ...played, campfires: FESTIVAL_LEGS * 2 })).toBe(true);
   });
 });
 
@@ -43,6 +46,25 @@ describe('festivalSetList', () => {
     expect(festivalSetList({ a: 9 }, 'b', 'x')).toEqual(['a']);
   });
 
+  it('asks a second festival for songs the last one did not hear', () => {
+    const walks = { a: 9, b: 8, c: 7, d: 2, e: 1 };
+    expect(festivalSetList(walks, null, 'x', ['a', 'b', 'c'])).toEqual(['d', 'e', 'a']);
+    expect(festivalSetList(walks, 'a', 'x', ['a', 'b', 'c'])).toEqual(['a', 'd', 'e']);
+    expect(festivalSetList({ a: 1 }, null, 'x', ['a'])).toEqual(['a']);
+  });
+
+  it('keeps a place for Book Two once one of its tunes has been carried', () => {
+    const walks = { a: 9, b: 8, c: 7, two: 1 };
+    expect(festivalSetList(walks, null, 'x', [], ['two'])).toEqual(['a', 'b', 'two']);
+    expect(festivalSetList({ a: 9 }, null, 'x', [], ['two'])).toEqual(['a']);
+    expect(festivalSetList({ two: 9, a: 1 }, null, 'x', [], ['two'])).toEqual(['two', 'a']);
+  });
+
+  it('asks somebody who only wandered for what they played, the latest first', () => {
+    expect(festivalSetList({}, null, 'x', [], [], ['a', 'b', 'c', 'd'])).toEqual(['d', 'c', 'b']);
+    expect(festivalSetList({ a: 2 }, null, 'x', [], [], ['a', 'b'])).toEqual(['a', 'b']);
+  });
+
   it('meets an all-wandering player with the tune they arrived humming', () => {
     expect(festivalSetList({}, null, 'rotation-song')).toEqual(['rotation-song']);
   });
@@ -53,6 +75,7 @@ describe('the festival’s words', () => {
     const one = festivalArrival(['Mary']);
     expect(one.title).toContain('Festival of the Long Road');
     expect(one.asked).toBe('They ask for Mary.');
+    expect(festivalArrival(['A', 'Are You Sleeping?']).asked).toBe('They ask for A and Are You Sleeping?');
     expect(festivalArrival(['A', 'B', 'C']).asked).toBe('They ask for A, B and C.');
     expect(festivalClosingLine(1)).toContain('one song');
     expect(festivalClosingLine(3)).toContain('3 songs');
@@ -62,6 +85,7 @@ describe('the festival’s words', () => {
     for (const text of [
       festivalArrival(['Mary']).festival,
       festivalArrival(['A', 'B', 'C']).asked,
+      festivalArrival(['A'], true).festival,
       festivalClosingLine(1),
       festivalClosingLine(3),
       BOOK_TWO_JOURNAL_LINE,

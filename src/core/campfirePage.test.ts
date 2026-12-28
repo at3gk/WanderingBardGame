@@ -305,11 +305,16 @@ describe('campfirePage — the evening in three things (run 431)', () => {
     expect(campfirePage(told).moments[0]).toMatchObject({ text: `A ${name} travels with you now.`, more: character });
   });
 
-  it('draws the way to the festival, and stops once it has been played', () => {
+  it('draws the way to the festival, and starts again at the fire after it', () => {
     expect(campfirePage(atFire(3)).fires).toEqual({ lit: 3, total: FESTIVAL_LEGS });
-    const after = campfirePage({ ...atFire(FESTIVAL_LEGS + 2), festivals: 1 });
-    expect(after.fires).toBeUndefined();
-    expect(after.festival).not.toMatch(/cannot be far|more fires/);
+    const after = (fires: number) => campfirePage({ ...atFire(FESTIVAL_LEGS + fires), festivals: 1, festivalAt: FESTIVAL_LEGS });
+    expect(after(0).fires).toBeUndefined();
+    expect(after(0).festival).not.toMatch(/cannot be far|more fires/);
+    expect(after(1)).toMatchObject({ fires: { lit: 1, total: FESTIVAL_LEGS }, festival: 'The Festival comes round again. Twelve more fires.' });
+    expect(after(5).festival).toBe('Eight more fires to the Festival.');
+    expect(after(12).festival).toBe('One more fire to the Festival.');
+    // Fire 26 would have a moon to look up at, but the lanterns are there.
+    expect(after(13).moments.some((m) => m.kind === 'sky')).toBe(false);
   });
 
   it("names the road that is really walked tomorrow, whichever leg tonight is", () => {

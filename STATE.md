@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **527**. Next review: run **532**.
+Run counter: **528**. Next review: run **532**.
 
 ## Where things stand
 
-- Live on the web. 2131 tests; 1.03 MB of JS.
+- Live on the web. 2139 tests; 1.03 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M98 (a second festival).
+M97, or M99.
 
 ## Needs human playtest
 
@@ -128,7 +128,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
 - A busk stands two people each side of him (`roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
-- Who was met lately: `journey.met`. Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
+- Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
 - A new random draw needs its own `subSeed`.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`.
 - Less motion: a camera move goes through `setMood`, which cuts when
@@ -166,7 +166,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - One offer at a time, on the button beside "Walk on" (`fireOffer`): the line
   first, then by heart when a tune is carried.
 - The festival (run 523): `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
-  What next: `ui/choiceCard.ts`; a tap on the road is another cheer. Run `festival-end.mjs`.
+  Counted from `festivalAt`. Then `ui/choiceCard.ts`. Run `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line (run 437).
   The last four lines wait (`scaffold.lines`).
@@ -218,5 +218,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 527** (2026-12-28, area: art, store). **No yellow clouds** (M93): evening and dawn are peach. The cause was
-`SKY_CHROMA`, not the palette. Store pictures redrawn.
+**Run 528** (2026-12-28, area: reasons to return). **The festival comes round again** (M98), with other songs,
+people and lanterns. Wandered tunes count.

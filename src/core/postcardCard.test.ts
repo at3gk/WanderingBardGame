@@ -16,6 +16,7 @@ function allText(card: { title: string; lines: string[] }): string {
 }
 
 it('says who was at the festival, and nothing about how it was played', () => {
+  expect(allText(festivalPostcard(2))).toMatch(/Thirteen more/);
   const text = allText(festivalPostcard());
   expect(text).not.toMatch(FORBIDDEN);
   expect(text).not.toMatch(/\d/);
