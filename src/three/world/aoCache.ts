@@ -16,8 +16,9 @@
  * table has gone stale (a listed shape missing, a value disagreeing with the
  * live bake, an entry nothing uses) and says how to regenerate it.
  *
- * Values are stored as 16-bit fixed point (error under 8e-6 of a colour
- * channel, well under one 8-bit display step), base64, little-endian.
+ * Values are stored one byte each, base64: off by half a step of 255 at most,
+ * which nobody can see. They were 16-bit until run 506, and the second byte was
+ * noise that would not compress: 10 kB of the first download.
  */
 import { STORED_AO } from './aoTable.generated';
 
@@ -62,18 +63,15 @@ export function aoKey(
 export function encodeAO(factors: ArrayLike<number>): string {
   let text = '';
   for (let i = 0; i < factors.length; i++) {
-    const q = Math.round(Math.min(1, Math.max(0, factors[i])) * 65535);
-    text += String.fromCharCode(q & 0xff, q >>> 8);
+    text += String.fromCharCode(Math.round(Math.min(1, Math.max(0, factors[i])) * 255));
   }
   return btoa(text);
 }
 
 export function decodeAO(encoded: string): Float64Array {
   const text = atob(encoded);
-  const out = new Float64Array(text.length >>> 1);
-  for (let i = 0; i < out.length; i++) {
-    out[i] = (text.charCodeAt(i * 2) | (text.charCodeAt(i * 2 + 1) << 8)) / 65535;
-  }
+  const out = new Float64Array(text.length);
+  for (let i = 0; i < out.length; i++) out[i] = text.charCodeAt(i) / 255;
   return out;
 }
 

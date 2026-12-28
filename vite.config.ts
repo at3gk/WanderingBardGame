@@ -1,5 +1,9 @@
 import { defineConfig, type Plugin } from 'vite';
+import { readdirSync, readFileSync } from 'node:fs';
+import { pruneShaders, shaderPiecesAsked } from './src/core/pruneShaders';
 import { stripGlsl } from './src/core/stripGlsl';
+// @ts-expect-error -- a plain script the icon tools share, with no types of its own
+import { markSvg } from './tools/mark.mjs';
 
 /** FNV-1a, so the cache version needs no node imports (the repo carries no @types/node). */
 function fnv(text: string): string {
@@ -100,6 +104,31 @@ function bareShaders(): Plugin {
   };
 }
 
+/** three.js ships without the materials the game never draws with (src/core/pruneShaders.ts). */
+function onlyOurShaders(): Plugin {
+  return {
+    name: 'wandering-bard-only-our-shaders',
+    apply: 'build',
+    transform(code, id) {
+      if (!id.endsWith('/three/build/three.module.js')) return null;
+      const asked = (readdirSync('src', { recursive: true }) as string[])
+        .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+        .flatMap((f) => shaderPiecesAsked(readFileSync(`src/${f}`, 'utf8'), f));
+      return { code: pruneShaders(code, asked), map: null };
+    },
+  };
+}
+
+/** The hat in the page itself, so it is there before any script is (index.html, #opening). */
+function openingPicture(): Plugin {
+  return {
+    name: 'wandering-bard-opening-picture',
+    transformIndexHtml: (html) => html.replace('<!--the mark-->', markSvg({ sky: false })),
+  };
+}
+
+const ours = (): Plugin[] => [bareShaders(), onlyOurShaders(), openingPicture()];
+
 /**
  * Two builds from one codebase. The default is the web demo on GitHub Pages:
  * served from a subfolder, cached by the worker above. `--mode app` is what
@@ -110,6 +139,6 @@ function bareShaders(): Plugin {
  */
 export default defineConfig(({ mode }) =>
   mode === 'app'
-    ? { base: './', plugins: [bareShaders()], build: { outDir: 'dist-app' } }
-    : { base: '/WanderingBardGame/', plugins: [bareShaders(), precacheWorker()] },
+    ? { base: './', plugins: ours(), build: { outDir: 'dist-app' } }
+    : { base: '/WanderingBardGame/', plugins: [...ours(), precacheWorker()] },
 );

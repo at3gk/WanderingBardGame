@@ -2037,3 +2037,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-27 (run 504) — A meeting is played for: each tap is the next note of the tune the walk
   broke off, and whoever is met joins in with what they have. CUT: a tap to leave a meeting. A line
   played to its end leaves, and so does not tapping, in the same five seconds as before.
+- 2026-12-28 (run 506) — The bard's hat stands on the page from 0.2 s until the road is drawn; a new
+  player used to look at nothing for four seconds. It is the phone apps' opening screen, same size and
+  place, so there one becomes the other. No bar and no words: it is short. CUT: three.js's own lit
+  materials, from the build only, and the second byte of the baked shade. Neither can be seen.

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **505**. Next review: run **512**.
+Run counter: **506**. Next review: run **512**.
 
 ## Where things stand
 
-- Live on the web. 2074 tests; 1.03 MB of JS.
+- Live on the web. 2079 tests; 0.99 MB of JS, 305 kB to download.
 - Android test app, rebuilt by each push that changes code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators.
+  (Emulator-tested.)
 
 ## Next
 
-M80 or M77. M12: a phone.
+M77 or M79. M12: a phone.
 
 ## Needs human playtest
 
@@ -35,16 +35,17 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   material's own surface (run 423).
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
   difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
-  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` has a budget (`QUICK=1`, 15 s).
+  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - The first half second is drawn plain (`render/lateStart.ts`), stills never.
+- The build leaves out three's lit materials (`core/pruneShaders.ts`, run 506) and stops if one is used.
+- `#opening` in `index.html` is up until the second frame. Linking shaders earlier: tried, no gain.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Every water mesh needs `aFilm`: where a puddle runs out.
-- What moves must live under `actors`, or its shadow updates only
-  twice a second (run 422).
+- Every water mesh needs `aFilm`.
+- What moves must live under `actors`, or its shadow lags (run 422).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - How often to draw is `framePace.ts` (run 440): 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind a practice screen, a steady 30 on a phone
-  that can't hold 60. A new full-screen thing that hides the road is `covered`.
+  that can't hold 60. What hides the road is `covered`.
   Run `frame-pace.mjs`.
 - `Auto` starts on Low for cheap chips, or after a slow walk.
 
@@ -67,8 +68,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Staff, note or sky colours changed: run `staff-contrast.mjs` (60 s), and with `VIEWPORT=844x390`.
 
 **Timing and audio**
-- One touch is one tap: `ui/helperTap.ts` owes each finger one click.
-- A touch on the road raises one ring: `touch-ring.mjs`.
+- One touch is one tap: `ui/helperTap.ts` owes each finger one click, and one ring (`touch-ring.mjs`).
 - Taps are judged where the finger landed and against what the ear hears
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -84,12 +84,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Learning** (run 445)
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
-  eight taps on nothing. Never show this. Run `who-learns.mjs`.
+  eight taps on nothing. Never show it. Run `who-learns.mjs`.
 - A note that goes by takes back one of today's steps (`passedBy`, run 447), only while
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
 
-**Interruptions** (that block in `RoadStage.ts`)
+**Interruptions** (in `RoadStage.ts`)
 - `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
@@ -114,7 +114,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts` (run 467), held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Then run `who-is-met.mjs`, look. Long animals stand side-on (`GLANCE`).
-- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Then run `HOURS=0.6,0.95 who-is-met.mjs`.
+- Figures have `fill` (run 469, a uniform): light on the shaded side toward the camera. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting (run 504) a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard`. Run `meeting-tune.mjs`.
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
@@ -127,9 +127,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
 - A busk's crowd only grows, by notes played (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. `busk-gathers.mjs` checks both.
-- A tune's bars start at `firstBarMs`, never at zero. `band-bars.mjs` checks the band.
+- A tune's bars start at `firstBarMs`, never zero: `band-bars.mjs`.
 - A busk stands two people each side of him (run 470, `roadStaging.ts`). Then run `busk-faces.mjs` (40 s).
-- The first listener stands at the busk from 130 m off and waves (`updateWaiting`, `farFigureScale`). Run `busk-ahead.mjs`.
+- The first listener waves from the busk from 130 m off (`updateWaiting`, `farFigureScale`). Run `busk-ahead.mjs`.
 - Who was met lately is `journey.met` (run 497). Instruments come one a fire (`fire` in `instruments.ts`). Run `week.mjs`, in halves.
 - A new random draw moves the shared days.
 - A busk ends in `finishBusk`: staff off, people cheer (`Traveller.setCheer`),
@@ -161,7 +161,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`holdForMenu`); it never shuts itself. A tune or instrument chosen there
   opens with its first note waiting. A new choice goes on that page.
   A new tune needs a picture (`ui/tuneMarks.ts`). Run `songbook.mjs`.
-- The switch hangs above every screen, and moves left over the practice staff (`practiceSoundBox`).
+- The switch hangs above every screen, left of the practice staff (`practiceSoundBox`).
 - `practiceLayout` places the practice buttons. Run `practice.mjs`.
 
 - The purse keeps from day to day and opens the cloaks (run 505, `core/cloaks.ts`, `Bard.setCloak`: colours only).
@@ -191,7 +191,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A leg is 570-720 m; `legPace.test.ts` makes that minutes.
 
 **Saves**
-- Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
+- Safari deletes a site's saves after 7 days away.
 - A file goes out through `core/phoneFiles.ts` (run 449), never a download link. A new
   save key belongs in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
   Run `keepsake.mjs` (70 s).
@@ -215,12 +215,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `npm ci`, `npm run build`, then `npx vite preview --port 4173 &`.
 - `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then run tools in place:
   `node tools/<name>.mjs`.
-- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`).
-- Melodies: checked public domain only.
-- Fetch `main` alone.
-- A PR must be up to date with main. Confirm merge and deploy.
+- Play: `play-stretch.mjs` (`SHOTS=1`, `NEAR_CAMP=60`). Melodies: public domain only.
+- Fetch `main` alone. A PR must be up to date with it. Confirm merge and deploy.
 
 ## Recent runs
 
-**Run 505** (2026-12-27, area: reasons to return). **What the purse is for** (M74): savings that keep, and
-five cloaks to buy with them.
+**Run 506** (2026-12-28, area: load time). **Something to look at in 0.2 s** (M80): the hat while the game
+loads, 6% less to download, first tap 4.57 to 4.37 s.

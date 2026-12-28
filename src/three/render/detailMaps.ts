@@ -34,88 +34,127 @@ function hash(x: number, y: number, seed: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Value noise on a lattice that wraps every `px` by `py` cells. */
-function tileNoise(u: number, v: number, px: number, py: number, seed: number): number {
-  const x = u * px;
-  const y = v * py;
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  let fx = x - xi;
-  let fy = y - yi;
-  fx = fx * fx * (3 - 2 * fx);
-  fy = fy * fy * (3 - 2 * fy);
-  const x0 = xi % px;
-  const y0 = yi % py;
-  const x1 = (x0 + 1) % px;
-  const y1 = (y0 + 1) % py;
-  const a = hash(x0, y0, seed) * (1 - fx) + hash(x1, y0, seed) * fx;
-  const b = hash(x0, y1, seed) * (1 - fx) + hash(x1, y1, seed) * fx;
-  return a * (1 - fy) + b * fy;
+type Field = (u: number, v: number) => number;
+
+/**
+ * Value noise on a lattice that wraps every `px` by `py` cells. The lattice is
+ * thrown once, not four times a texel: this runs before the first frame.
+ */
+function tileNoise(px: number, py: number, seed: number): Field {
+  const at = new Float64Array(px * py);
+  for (let y = 0; y < py; y++) for (let x = 0; x < px; x++) at[y * px + x] = hash(x, y, seed);
+  return (u, v) => {
+    const x = u * px;
+    const y = v * py;
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    let fx = x - xi;
+    let fy = y - yi;
+    fx = fx * fx * (3 - 2 * fx);
+    fy = fy * fy * (3 - 2 * fy);
+    const x0 = xi % px;
+    const x1 = (x0 + 1) % px;
+    const row0 = (yi % py) * px;
+    const row1 = ((yi + 1) % py) * px;
+    const a = at[row0 + x0] * (1 - fx) + at[row0 + x1] * fx;
+    const b = at[row1 + x0] * (1 - fx) + at[row1 + x1] * fx;
+    return a * (1 - fy) + b * fy;
+  };
 }
 
-function fbm(u: number, v: number, px: number, py: number, seed: number, octaves: number): number {
-  let sum = 0;
-  let amp = 0.5;
-  let total = 0;
-  for (let o = 0; o < octaves; o++) {
-    sum += amp * tileNoise(u, v, px << o, py << o, seed + o * 17);
-    total += amp;
-    amp *= 0.5;
-  }
-  return sum / total;
+function fbm(px: number, py: number, seed: number, octaves: number): Field {
+  const layers = Array.from({ length: octaves }, (_, o) => tileNoise(px << o, py << o, seed + o * 17));
+  return (u, v) => {
+    let sum = 0;
+    let amp = 0.5;
+    let total = 0;
+    for (let o = 0; o < octaves; o++) {
+      sum += amp * layers[o](u, v);
+      total += amp;
+      amp *= 0.5;
+    }
+    return sum / total;
+  };
 }
 
 /**
  * Leaves in clumps: one tilted dome per jittered cell, the highest one wins, so
  * they overlap like shingles and leave dark gaps. Has no direction of its own.
  */
-function clumps(u: number, v: number, cells: number, seed: number): number {
-  const x = u * cells;
-  const y = v * cells;
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  let top = 0;
-  for (let j = -1; j <= 1; j++) {
-    for (let i = -1; i <= 1; i++) {
-      const cx = (xi + i + cells) % cells;
-      const cy = (yi + j + cells) % cells;
-      const dx = x - (xi + i + 0.15 + 0.7 * hash(cx, cy, seed));
-      const dy = y - (yi + j + 0.15 + 0.7 * hash(cx, cy, seed + 1));
-      const tilt = (hash(cx, cy, seed + 2) - 0.5) * dx + (hash(cx, cy, seed + 3) - 0.5) * dy;
-      top = Math.max(top, 0.6 + 0.4 * hash(cx, cy, seed + 4) + tilt * 0.6 - (dx * dx + dy * dy) * 0.9);
+function clumps(cells: number, seed: number): Field {
+  // Per cell: where its dome stands (x, y), how it tilts (x, y), how tall it is.
+  const domes = new Float64Array(cells * cells * 5);
+  for (let y = 0, k = 0; y < cells; y++) {
+    for (let x = 0; x < cells; x++, k += 5) {
+      domes[k] = 0.7 * hash(x, y, seed);
+      domes[k + 1] = 0.7 * hash(x, y, seed + 1);
+      domes[k + 2] = hash(x, y, seed + 2) - 0.5;
+      domes[k + 3] = hash(x, y, seed + 3) - 0.5;
+      domes[k + 4] = 0.6 + 0.4 * hash(x, y, seed + 4);
     }
   }
-  return Math.min(1, top);
+  return (u, v) => {
+    const x = u * cells;
+    const y = v * cells;
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    let top = 0;
+    for (let j = -1; j <= 1; j++) {
+      for (let i = -1; i <= 1; i++) {
+        const k = (((yi + j + cells) % cells) * cells + ((xi + i + cells) % cells)) * 5;
+        const dx = x - (xi + i + 0.15 + domes[k]);
+        const dy = y - (yi + j + 0.15 + domes[k + 1]);
+        const tilt = domes[k + 2] * dx + domes[k + 3] * dy;
+        top = Math.max(top, domes[k + 4] + tilt * 0.6 - (dx * dx + dy * dy) * 0.9);
+      }
+    }
+    return Math.min(1, top);
+  };
 }
 
-/** Height 0..1 at a texel, periodic in both axes. */
-const HEIGHT: Record<DetailLayer, (u: number, v: number) => number> = {
-  soil: (u, v) => {
-    const clods = fbm(u, v, 6, 6, 11, 4);
-    const grit = tileNoise(u, v, 48, 48, 29);
-    return clods * 0.8 + grit * grit * 0.2;
+/** Height 0..1 at a texel, periodic in both axes. Called once a layer. */
+const HEIGHT: Record<DetailLayer, () => Field> = {
+  soil: () => {
+    const clods = fbm(6, 6, 11, 4);
+    const grit = tileNoise(48, 48, 29);
+    return (u, v) => {
+      const g = grit(u, v);
+      return clods(u, v) * 0.8 + g * g * 0.2;
+    };
   },
   // Ridged noise: rock breaks along creases, it does not roll.
-  stone: (u, v) => {
-    const r = 1 - Math.abs(fbm(u, v, 4, 4, 41, 4) * 2 - 1);
-    return r * r * 0.65 + fbm(u, v, 12, 12, 53, 3) * 0.35;
+  stone: () => {
+    const creases = fbm(4, 4, 41, 4);
+    const grain = fbm(12, 12, 53, 3);
+    return (u, v) => {
+      const r = 1 - Math.abs(creases(u, v) * 2 - 1);
+      return r * r * 0.65 + grain(u, v) * 0.35;
+    };
   },
   // Grain runs along v, drawn out eight to one.
-  wood: (u, v) => {
-    const wander = tileNoise(u, v, 3, 2, 67) * 0.06;
-    const grain = fbm(u + wander, v, 32, 4, 71, 2);
-    return grain * 0.8 + fbm(u, v, 8, 3, 83, 2) * 0.2;
+  wood: () => {
+    const bend = tileNoise(3, 2, 67);
+    const grain = fbm(32, 4, 71, 2);
+    const boards = fbm(8, 3, 83, 2);
+    return (u, v) => grain(u + bend(u, v) * 0.06, v) * 0.8 + boards(u, v) * 0.2;
   },
-  cloth: (u, v) => {
-    const warp = Math.sin(u * Math.PI * 2 * 24);
-    const weft = Math.sin(v * Math.PI * 2 * 24);
-    const weave = 0.5 + 0.25 * (warp * warp - weft * weft) * Math.sign(warp * weft || 1);
-    return weave * 0.5 + fbm(u, v, 5, 5, 97, 3) * 0.5;
+  cloth: () => {
+    const slub = fbm(5, 5, 97, 3);
+    return (u, v) => {
+      const warp = Math.sin(u * Math.PI * 2 * 24);
+      const weft = Math.sin(v * Math.PI * 2 * 24);
+      const weave = 0.5 + 0.25 * (warp * warp - weft * weft) * Math.sign(warp * weft || 1);
+      return weave * 0.5 + slub(u, v) * 0.5;
+    };
   },
-  smooth: (u, v) => fbm(u, v, 10, 10, 113, 2),
-  leaf: (u, v) => fbm(u, v, 14, 6, 131, 3),
-  crown: (u, v) => clumps(u, v, 7, 167) * 0.4 + clumps(u, v, 22, 181) * 0.6,
-  water: (u, v) => fbm(u, v, 5, 5, 149, 3),
+  smooth: () => fbm(10, 10, 113, 2),
+  leaf: () => fbm(14, 6, 131, 3),
+  crown: () => {
+    const sprays = clumps(7, 167);
+    const leaves = clumps(22, 181);
+    return (u, v) => sprays(u, v) * 0.4 + leaves(u, v) * 0.6;
+  },
+  water: () => fbm(5, 5, 149, 3),
 };
 
 /** How far each layer's roughness swings with its own height. */
@@ -133,10 +172,11 @@ const ROUGHNESS_SWING: Record<DetailLayer, number> = {
 /** One layer's texels. Exported for the tests. */
 export function buildDetailLayer(layer: DetailLayer, size = DETAIL_SIZE): Uint8Array {
   const heights = new Float32Array(size * size);
+  const height = HEIGHT[layer]();
   let mean = 0;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const h = HEIGHT[layer](x / size, y / size);
+      const h = height(x / size, y / size);
       heights[y * size + x] = h;
       mean += h;
     }
@@ -145,23 +185,25 @@ export function buildDetailLayer(layer: DetailLayer, size = DETAIL_SIZE): Uint8A
 
   const swing = ROUGHNESS_SWING[layer];
   const out = new Uint8Array(size * size * 4);
-  const byte = (x: number) => Math.max(0, Math.min(255, Math.round(x)));
-  const at = (x: number, y: number) =>
-    heights[((y + size) % size) * size + ((x + size) % size)];
+  // Rounded and held to a byte by the array itself.
+  const texels = new Uint8ClampedArray(out.buffer);
   // Central difference in height per tile, over a nominal eight features, so
   // the stored slope does not depend on the map's resolution.
   const perTexel = size / 2 / 8;
   for (let y = 0; y < size; y++) {
+    const row = y * size;
+    const above = ((y + size - 1) % size) * size;
+    const below = ((y + 1) % size) * size;
     for (let x = 0; x < size; x++) {
-      const i = (y * size + x) * 4;
-      const dx = (at(x + 1, y) - at(x - 1, y)) * perTexel;
-      const dy = (at(x, y + 1) - at(x, y - 1)) * perTexel;
-      const h = at(x, y) - mean;
-      out[i] = byte(127.5 + (dx / DETAIL_SLOPE_RANGE) * 127.5);
-      out[i + 1] = byte(127.5 + (dy / DETAIL_SLOPE_RANGE) * 127.5);
+      const i = (row + x) * 4;
+      const dx = (heights[row + ((x + 1) % size)] - heights[row + ((x + size - 1) % size)]) * perTexel;
+      const dy = (heights[below + x] - heights[above + x]) * perTexel;
+      const h = heights[row + x] - mean;
+      texels[i] = 127.5 + (dx / DETAIL_SLOPE_RANGE) * 127.5;
+      texels[i + 1] = 127.5 + (dy / DETAIL_SLOPE_RANGE) * 127.5;
       // Worn high points are smoother than the dirt between them.
-      out[i + 2] = byte(127.5 - h * 2 * swing * 127.5);
-      out[i + 3] = byte(255 * Math.min(1, 1 + Math.min(0, h) * 1.6));
+      texels[i + 2] = 127.5 - h * 2 * swing * 127.5;
+      texels[i + 3] = 255 * Math.min(1, 1 + Math.min(0, h) * 1.6);
     }
   }
   return out;

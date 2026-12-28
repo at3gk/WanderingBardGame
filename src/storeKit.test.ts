@@ -3,6 +3,8 @@ import privacy from '../public/privacy.html?raw';
 import listing from '../docs/store/listing.md?raw';
 import forms from '../docs/store/forms.md?raw';
 import gradle from '../android/variables.gradle?raw';
+import page from '../index.html?raw';
+import main from './main.ts?raw';
 import mark from '../tools/mark.mjs?raw';
 import foreground from '../android/app/src/main/res/drawable/ic_launcher_foreground.xml?raw';
 import monochrome from '../android/app/src/main/res/drawable/ic_launcher_monochrome.xml?raw';
@@ -55,6 +57,12 @@ describe('the mark', () => {
       expect(foreground).toContain(`android:fillColor="${fill}" android:pathData="${d}"`);
       expect(monochrome).toContain(`android:pathData="${d}"`);
     }
+  });
+
+  it('is what a player sees while the game loads, and then it is taken away', () => {
+    expect(page, 'vite.config.ts draws it here').toContain('<div id="opening" aria-hidden="true"><!--the mark--></div>');
+    expect(main).toContain("getElementById('opening')");
+    expect(main).toMatch(/app\.start\(\);\s+liftOpening\(\);/);
   });
 
   it('survives being cut to a circle', () => {
