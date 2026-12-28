@@ -53,9 +53,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   1.2 a sheet along the foot between the corner marks. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
 - In portrait a mood with no `tall` entry in `CameraRig.ts` has its `side` halved.
-- Camera changed: `note-lead.mjs`, `busk-frame.mjs`.
-- The walk and busk aim low (`WITH_STAFF_AIM_M`), so his hands stand clear of the
-  staff. After a change to either shot or `Bard.update` run `walk-plays.mjs`.
+- The walk and busk aim low (`WITH_STAFF_AIM_M`): his hands clear the staff. Camera or
+  `Bard.update` changed: `walk-plays.mjs`, `note-lead.mjs`, `busk-frame.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
 - Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
@@ -129,7 +128,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
-- A new draw: its own `subSeed`.
+- New draws need their own `subSeed`.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Its words: `core/buskWords.ts`. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
