@@ -82,6 +82,17 @@ try {
   await press(page, 'Rust red');
   const e = await state(page);
   check(e.cloak === 'rust' && e.coins === 70 && e.paint === b.paint, 'the old one is his, for nothing');
+  // Nothing more happens to it: it goes, and the corner is the road's again (M111, run 542).
+  const purse = () => page.evaluate(() => { const c = window.bard.stage.hud.coinsBox; return { up: Number(c.style.opacity) > 0, hidden: c.getAttribute('aria-hidden') === 'true' }; });
+  check((await purse()).up, 'the purse is there just after');
+  const corner = await spot(page, 'purse');
+  await page.waitForFunction(() => window.bard.stage.hud.coinsBox.style.opacity === '0', null, { timeout: 30000 }).catch(() => {});
+  const gone = await purse();
+  check(!gone.up && gone.hidden, 'and goes when nothing changes');
+  await page.waitForTimeout(1000);
+  await shot(page, 'no-purse');
+  await tapAt(page, corner);
+  check(!(await state(page)).open, 'where it was, a tap is not a door');
   await tapAt(page, await spot(page, '[aria-label^="Instrument case"]'));
   await press(page, 'His cloak');
   await press(page, 'River blue');

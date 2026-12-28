@@ -785,7 +785,8 @@ it, `SHOTS=<dir>` writes pictures. Exits 1 on a failure.
 ## `cloaks.mjs`
 
 Coins buy a cloak (run 505): from the sign, by the purse and by the case; one that costs too much
-takes nothing; it is still on after a reload; a new player's purse opens nothing. 40 s a screen.
+takes nothing; it is still on after a reload; a new player's purse opens nothing. On the walk the
+purse goes when nothing changes, and a tap there opens nothing (run 542). 40 s a screen.
 `VIEWPORT=844x390`, `TEXT=1.5`; `SHOTS=1` draws every cloak by morning, noon and fire.
 
 ## `picture-quality.mjs`
