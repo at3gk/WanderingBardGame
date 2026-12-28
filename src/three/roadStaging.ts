@@ -357,3 +357,32 @@ export function stepAside(right: number, dt: number): number {
   const off = Math.abs(right);
   return off >= WALK_PAST_M ? right : side * Math.min(WALK_PAST_M, off + STEP_ASIDE_MPS * dt);
 }
+
+/**
+ * Where the festival's crowd stands (run 523): in front of the stage, off the bard's own
+ * heading. A front row of four, then a back row in its gaps. Nobody stands
+ * behind his hat, as the camera behind him sees it. Checked by `tools/festival-eve.mjs`.
+ */
+export const FESTIVAL_SLOTS_TALL: readonly StagedSpot[] = [
+  { bearing: 0.08, radius: 2.9 },
+  { bearing: -0.46, radius: 2.9 },
+  { bearing: 0.32, radius: 3.1 },
+  { bearing: -0.74, radius: 3.0 },
+  { bearing: 0.17, radius: 4.8 },
+  { bearing: -0.46, radius: 4.7 },
+  { bearing: -0.03, radius: 4.9 },
+  { bearing: -0.62, radius: 4.6 },
+];
+export const FESTIVAL_SLOTS: readonly StagedSpot[] = [
+  { bearing: -0.15, radius: 3.0 },
+  { bearing: -0.95, radius: 3.0 },
+  { bearing: 0.3, radius: 3.4 },
+  { bearing: -1.3, radius: 3.2 },
+  { bearing: 0.05, radius: 4.6 },
+  { bearing: -0.78, radius: 4.5 },
+  { bearing: 0.4, radius: 4.9 },
+  { bearing: -1.1, radius: 4.7 },
+];
+export function festivalSlots(tallness: number): readonly StagedSpot[] {
+  return tallness >= BUSK_TALL_FROM ? FESTIVAL_SLOTS_TALL : FESTIVAL_SLOTS;
+}

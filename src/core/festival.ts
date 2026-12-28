@@ -14,6 +14,7 @@
  */
 
 import { festivalReached, type JourneyState } from './journey';
+import { MEETING_CAST, type CastPart } from './meetingCast';
 
 /** The most songs one festival evening asks for. An occasion, not a recital. */
 export const FESTIVAL_SET_MAX = 3;
@@ -75,19 +76,45 @@ export function festivalSetList(
   return set.length > 0 ? set : [fallback];
 }
 
-/** The page's title, festival line and asking, the night the long way ends. */
-export function festivalArrival(setSize: number): {
+/** The page's title, festival line and asking, the night the long way ends. Short: the picture came first (run 523). */
+export function festivalArrival(titles: readonly string[]): {
   title: string;
   festival: string;
-  invitation: string;
+  asked: string;
 } {
-  const songs = setSize === 1 ? 'the song you carried' : 'the songs you carried';
   return {
     title: 'The Festival of the Long Road',
-    festival:
-      'The long way ends at lantern light: stalls and banners, and a stage that has waited thirteen campfires for you.',
-    invitation: `When you are ready, tap anywhere — the festival would hear ${songs}.`,
+    festival: 'Thirteen fires, and here it is. The stage has been waiting for you.',
+    asked: titles.length === 1 ? `They ask for ${titles[0]}.` : `They ask for ${titles.slice(0, -1).join(', ')} and ${titles[titles.length - 1]}.`,
   };
+}
+
+/** How many people of the road come to the festival, beside the four who stop at any busk. */
+export const FESTIVAL_FRIENDS_MAX = 4;
+
+/**
+ * Who does not stand well in a crowd: a cart, a boat, a wet sheet between two people.
+ * The teacher is drawn as the elder, who is there already.
+ */
+const NOT_IN_A_CROWD: readonly CastPart[] = ['tinker', 'ferryman', 'washer', 'otherWasher', 'teacher'];
+
+/**
+ * Who has come to hear him: the people met on the way here, the latest met
+ * first (run 523). One from each meeting before a second from any.
+ */
+export function festivalFriends(met: readonly string[]): CastPart[] {
+  const casts = [...met]
+    .reverse()
+    .map((id) => (Object.prototype.hasOwnProperty.call(MEETING_CAST, id) ? MEETING_CAST[id] : []))
+    .map((cast) => cast.map(({ part }) => part).filter((part) => !NOT_IN_A_CROWD.includes(part)));
+  const friends: CastPart[] = [];
+  for (let turn = 0; turn < 3; turn++) {
+    for (const cast of casts) {
+      const part = cast[turn];
+      if (part && !friends.includes(part)) friends.push(part);
+    }
+  }
+  return friends.slice(0, FESTIVAL_FRIENDS_MAX);
 }
 
 /** The closing line, written to the journal when the set has been played. */

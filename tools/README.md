@@ -802,6 +802,13 @@ what each day said and gave, and what was said on more than one day; `OUT=<dir>`
 picture of everything. Not pass/fail: read it. 2 to 3 minutes a day, so run it in the background, split:
 `DAYS=3` and `FIRES=3 DAYS=2` (three legs already behind them) side by side, three at most.
 
+## `festival-eve.mjs`
+
+The night of the festival (run 523), from the last steps of the thirteenth road. Fails if the page is up before the
+grounds were seen, if there is no button, if nobody comes while notes are played, or if the set never ends (90 s; `HITS=0.35`
+is a child). `LOOK=1` (40 s) puts everybody on the ground at once, counts draws, reloads in mid-set and walks on.
+`DATE=` is another road, `VIEWPORT=` another screen, `OUT=` the pictures: look at them.
+
 ## `first-puddles.mjs`
 
 Opens the game on 14 days, three at a time (a minute), and measures each puddle in the

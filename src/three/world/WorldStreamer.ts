@@ -1773,6 +1773,8 @@ const DRESSING_VARIANTS = 3;
 const DRESSING_SIDE = -1;
 
 /** What a stop's dressing is made of. Not the stop kind: two kinds share one. */
+const SMOKE_OPACITY = 0.52;
+
 type DressingShape = 'pitch' | 'wayside' | 'smoke';
 
 function dressingShapeFor(kind: RoadStopKind): DressingShape | null {
@@ -2579,7 +2581,7 @@ export class WorldStreamer {
     // puff's average coverage, and 0.36 of that made the 400 m telegraph
     // too faint to read. 0.52 keeps the plume's centre density where the
     // old flat plates sat while the rims now dissolve.
-    this.smokeMaterial.uniforms.uOpacity.value = 0.52;
+    this.smokeMaterial.uniforms.uOpacity.value = SMOKE_OPACITY;
     this.smokeMaterial.depthWrite = false;
 
     /*
@@ -4492,6 +4494,11 @@ export class WorldStreamer {
   /** A note played at the view: the mill feels it. */
   pushSails(): void {
     this.sailSpin = Math.min(2.2, this.sailSpin + 0.55);
+  }
+
+  /** The camp's smoke is drawn to be seen from the road. Close by, or from the festival's stage, it is blots on the sky. */
+  showSmoke(shown: boolean): void {
+    this.smokeMaterial.uniforms.uOpacity.value = shown ? SMOKE_OPACITY : 0;
   }
 
   /** The sails always turn a little, and fall back to that after a push. */

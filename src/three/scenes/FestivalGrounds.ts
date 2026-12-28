@@ -18,7 +18,7 @@
  *   second fire but a ladder — a run of small warm notes sitting between the
  *   fire's hot core and the black field, so the eye has somewhere to travel.
  * - **Stalls.** Closed for the night, so no goods: posts, a sloped awning,
- *   a counter. Silhouettes at the back of the grounds, and the reason the
+ *   a counter. Silhouettes at the sides of the grounds, and the reason the
  *   lantern lines read as *strung across something* rather than as a row of
  *   fireflies.
  * - **A low stage.** Knee-high planks with two banner poles at its back
@@ -58,6 +58,7 @@ import {
   Mesh,
   Object3D,
   ShaderMaterial,
+  Vector3,
 } from 'three';
 import {
   createPainterlyMaterial,
@@ -114,27 +115,22 @@ const LANTERN_DROP_M = 0.15;
 const LANTERN_SCALE: [number, number] = [0.82, 1.15];
 
 const STALL_COUNT = 3;
-/** Stall centres, local. Beyond the lantern lines, spread wide. */
 /**
- * The middle stall is off-centre, and for the same reason `campfireLayout`
- * keeps its bedroll off bearing 0: local x ≈ 0 is the axis the resting camera
- * looks *along*, so anything standing there is behind the fire in plan and on
- * top of the bard on screen. The shipped first frame put a stall post a few
- * pixels above his hat brim, which is the "stick growing out of the hat" the
- * camp's own sightline test exists to catch. -2.3 puts the whole stall clear
- * of that column while leaving the three spread across the grounds.
+ * Stall centres, local. One each side of the way in, clear of the middle: the first look
+ * from the fire goes between them to the stage, and from the stage they close the
+ * sides (run 523). The third stands past the stage, out of the way of the camera behind him.
  */
 const STALL_SPOTS: readonly (readonly [number, number])[] = [
-  [-5.6, 6.4],
-  [-2.3, 8.6],
-  [5.4, 6.1],
+  [-4.7, -0.9],
+  [4.7, -0.4],
+  [5.6, 6.1],
 ];
 const STALL_WIDTH_M: [number, number] = [1.9, 2.5];
 const STALL_DEPTH_M = 1.35;
 const STALL_POST_H_M: [number, number] = [2.0, 2.3];
 
 const STAGE_Z = 4.9;
-const STAGE_WIDTH_M = 3.0;
+const STAGE_WIDTH_M = 3.8;
 const STAGE_DEPTH_M = 2.0;
 /** Knee-high. A stage you step onto, not one you climb. */
 const STAGE_HEIGHT_M = 0.42;
@@ -213,6 +209,11 @@ export class FestivalGrounds {
 
   private readonly globals: PainterlyGlobals;
 
+  /** Where he stands to play, on the boards, in the group's own frame. */
+  private readonly boards = new Vector3();
+  /** The way the stage faces: back at the fire, and at whoever has come. */
+  readonly stageHeading: number;
+
   constructor(globals: PainterlyGlobals, seed: number, options: FestivalGroundsOptions = {}) {
     const { heading = 0, groundHeightAt = () => 0, palette = DEFAULT_PALETTE } = options;
 
@@ -232,6 +233,7 @@ export class FestivalGrounds {
 
     this.group.position.set(cx, cy, cz);
     this.group.rotation.y = away;
+    this.stageHeading = away + Math.PI;
 
     const cos = Math.cos(away);
     const sin = Math.sin(away);
@@ -252,6 +254,12 @@ export class FestivalGrounds {
     this.buildStage(rand, palette, localGround);
     this.buildStalls(rand, palette, localGround);
     this.buildPool(rand, palette, localGround);
+  }
+
+  /** The middle of the stage, in the world. Ask once the group has been placed. */
+  stageAt(out: Vector3): Vector3 {
+    this.group.updateWorldMatrix(true, false);
+    return this.group.localToWorld(out.copy(this.boards));
   }
 
   update(_dt: number, elapsed: number): void {
@@ -529,6 +537,7 @@ export class FestivalGrounds {
     group.position.set(-1.0 + randRange(rand, -0.3, 0.3), baseY, STAGE_Z);
     group.rotation.y = randRange(rand, -0.12, 0.12);
     this.group.add(group);
+    this.boards.set(group.position.x, baseY + STAGE_HEIGHT_M, STAGE_Z - 0.2);
 
     const timber = this.solid({
       color: TIMBER_COLOR,
