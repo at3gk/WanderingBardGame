@@ -34,6 +34,7 @@ fully offline. The web version is the demo and the test build.
   nothing, and the walk resumes from where it was.
 - The fire says three things: what you played, that a festival is ahead, and
   what tomorrow's road looks like. Then it lets you go.
+- Between the stops somebody may come the other way, and waves if the tune is going (run 541).
 - At least one line of a tune has been *found* on the staff, not only tapped.
 
 **First month.**
@@ -2210,3 +2211,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   player used to look at nothing for four seconds. It is the phone apps' opening screen, same size and
   place, so there one becomes the other. No bar and no words: it is short. CUT: three.js's own lit
   materials, from the build only, and the second byte of the baked shade. Neither can be seen.
+- 2026-12-28 (run 541) — Somebody comes the other way. Three first legs played through each had stretches of about a minute
+  with nobody on the road, where only flowers and birds answered. Now up to two people a leg walk toward the bard and past, in the
+  longest stretches after the busk, and wave if the tune is being played. If it is not they only go by. It stops nothing, says
+  nothing, pays nothing and is not kept. Never before the first busk (somebody waves from it already) or on the way
+  to the fire. A child's raised arms go out wide now, here and at a busk: they were behind the head. NOTHING CUT.

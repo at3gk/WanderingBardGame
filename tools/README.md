@@ -809,6 +809,12 @@ grounds were seen, if there is no button, if nobody comes while notes are played
 is a child). `LOOK=1` (40 s) puts everybody on the ground at once, counts draws, reloads in mid-set and walks on.
 `DATE=` is another road, `VIEWPORT=` another screen, `OUT=` the pictures: look at them.
 
+## `passer-by.mjs`
+
+Somebody coming the other way (run 541): seen far off, waves when the tune is played and
+only then, passes clear of the bard, and is gone. Four scenes side by side, about a minute.
+Pictures go to `OUT` (default `/tmp/passer-by`).
+
 ## `road-flowers.mjs`
 
 Does the lane flower for each note played, in sight, and only for those (run

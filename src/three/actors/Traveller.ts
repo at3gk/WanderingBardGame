@@ -336,6 +336,10 @@ export class Traveller {
   private readonly freeArms: FreeArm[] = [];
   private applauding = false;
   private gladShown = 0;
+  private readonly legs: Mesh[] = [];
+  private hip = 0;
+  /** Radians through a stride, for somebody walking (run 541). */
+  private stride = 0;
 
   private propsUpdate: ((t: number) => void) | null = null;
 
@@ -554,10 +558,9 @@ export class Traveller {
       // the whole thing reads as a slab standing on the ground. Eight and a
       // half centimetres of daylight between them is what buys the legs back.
       const legGeo = boxPart(0.085 * tall, hip, 0.115 * tall, 0.9);
-      this.body.add(
-        add(legGeo, under, -0.088 * tall, 0, 0),
-        add(legGeo, under, 0.088 * tall, 0, 0),
-      );
+      this.hip = hip;
+      this.legs.push(add(legGeo, under, -0.088 * tall, 0, 0), add(legGeo, under, 0.088 * tall, 0, 0));
+      this.body.add(...this.legs);
       if (look.skirt) {
         // Wide at the hem and in at the waist: with a scarf, the outline that
         // says a woman at forty pixels, where a face says nothing.
@@ -619,7 +622,8 @@ export class Traveller {
           hand,
           shoulder: [side * shoulderX, shoulder, 0.012],
           rest: target,
-          up: [side * 0.34 * tall, shoulder + 0.5 * tall, 0.1],
+          // A child's go out wide: straight up they are behind that head (run 541).
+          up: [side * (kind === 'child' ? 0.7 : 0.34) * tall, shoulder + 0.5 * tall, 0.1],
           length: armLen - 0.03 * tall,
           handDrop: 0.039 * tall,
         });
@@ -927,6 +931,17 @@ export class Traveller {
     }
   }
 
+  /** `metres` further along on their own feet. Call before `update`. */
+  walk(metres: number): void {
+    this.stride += (metres * Math.PI) / (this.hip * 1.7);
+    this.legs.forEach((leg, i) => {
+      // The leg is built up from the ground, so it is moved to turn about the hip.
+      const swing = Math.sin(this.stride + i * Math.PI) * 0.46;
+      leg.rotation.x = swing;
+      leg.position.set(leg.position.x, this.hip * (1 - Math.cos(swing)), -this.hip * Math.sin(swing));
+    });
+  }
+
   /** Both hands free to clap with. */
   get handsFree(): boolean {
     return this.freeArms.length === 2;
@@ -1001,7 +1016,7 @@ export class Traveller {
     const t = this.elapsed + this.phase;
     const breathe = Math.sin(t * 1.1);
     this.propsUpdate?.(t);
-    this.body.position.y = breathe * 0.008;
+    this.body.position.y = breathe * 0.008 + (1 - Math.cos(this.stride * 2)) * 0.012;
     if (this.cheerTarget === 0 && this.cheerShown > 0 && this.cheerShown < 0.02) this.setCheer(0);
     this.beatShown *= Math.exp(-dt * 9);
     if (this.applauding) {
