@@ -9,7 +9,7 @@ import { dailySeed } from './rng';
 import { biomeAt, generateRoad } from './road';
 import { askedByName, beginSession, createScaffold, decayForDaysAway, encounter, passedBy, readingOf, supportFor } from './scaffold';
 import type { Song } from './song';
-import { rotationPass, songForPass } from './songChoice';
+import { rotationPass, songForPass, tuneOnTheWay } from './songChoice';
 import { WALK_SPEED, extendWalkTune, startWalkTune } from './walk';
 
 /**
@@ -70,8 +70,9 @@ function walkAMonth(firstDay: number, player: Player): Month {
   const roll = () => (dice = (dice * 48271 + 11) % 2147483647) % 100;
   const attention = new Attention();
   let clock = 0;
-  const play = (song: Song, ms: number) => {
-    const tune = startWalkTune(song, BPM);
+  const play = (song: Song, ms: number, other?: Song | null) => {
+    const tune = startWalkTune(song, BPM, other ? { song: other, roadMs: ms } : undefined);
+    const change = tune.next?.song;
     extendWalkTune(tune, ms);
     const beats = tune.beats.filter((beat) => !beat.rest && beat.hitTimeMs <= ms);
     const performance = createPerformance();
@@ -104,6 +105,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
     }
     goBy(ms);
     clock += ms;
+    return change;
   };
 
   const roads: Record<string, number> = {};
@@ -124,7 +126,8 @@ function walkAMonth(firstDay: number, player: Player): Month {
       const song = songAt(from);
       if (passed === 0) month.openings.push(song.id);
       tonight.add(song);
-      play(song, ((stop.s - from) / WALK_SPEED) * 1000);
+      const change = play(song, ((stop.s - from) / WALK_SPEED) * 1000, tuneOnTheWay(song, null, biomeAt(road, from), leg, passed));
+      if (change) tonight.add(change);
       if (stop.kind === 'busk') {
         tonight.add(songAt(stop.s));
         play(songAt(stop.s), BUSK_MS);

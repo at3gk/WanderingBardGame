@@ -205,11 +205,12 @@ import { rehearsalLine } from '../core/rehearsal';
 import { buskThanks } from '../core/buskWords';
 import { byHeartTune, LeavingInk } from '../core/byHeart';
 import { BOOK_TWO_SONGS, SONGS } from '../core/songs';
-import { rotationPass, songForPass } from '../core/songChoice';
+import { rotationPass, songForPass, tuneOnTheWay } from '../core/songChoice';
 import { deleteCustomSong, letGoFarewell, loadCustomSongs } from '../core/customSongs';
 import {
   extendWalkTune,
   startWalkTune as newWalkTune,
+  turnWalkTune,
   WALK_SPEED,
   walkPaceFactor,
   type WalkTune,
@@ -607,6 +608,8 @@ export class RoadStage implements Stage {
   private campPageWaitSec: number | null = null;
   /** The song on the staff, for the fire to read back. */
   private playingId = '';
+  /** Notes hit in this performance before the tune now playing began. */
+  private hitsBeforeTune = 0;
   private beats: SongBeat[] = [];
   private tuneBpm = BASE_BPM;
   private tuneBeatsPerBar = 4;
@@ -1861,6 +1864,7 @@ export class RoadStage implements Stage {
     this.tuneKey = song.key === undefined ? null : songKey(song);
     this.beats = expandSong(song, this.tuneBpm);
     this.performance = createPerformance();
+    this.hitsBeforeTune = 0;
     this.tuneMode = 'rehearsal';
     this.rehearsalSong = song;
     if (onStage) {
@@ -2149,7 +2153,9 @@ export class RoadStage implements Stage {
 
     this.wait.played(this.beats, beat.index);
     this.followIfLost();
-    if (performance.hits >= TUNE_PLAYED_HITS && !this.journey.tunes.includes(this.playingId)) {
+    // An early tap on the next tune's first note belongs to the next tune.
+    this.turnTune(beat.index);
+    if (performance.hits - this.hitsBeforeTune >= TUNE_PLAYED_HITS && !this.journey.tunes.includes(this.playingId)) {
       this.journey = noteTune(this.journey, this.playingId);
     }
     // They have it. The hint is not needed again, and comes down if it is up.
@@ -2206,10 +2212,11 @@ export class RoadStage implements Stage {
   private refreshLeads(): void {
     const steps = this.beats.map((b) => (b.rest ? null : staffStepAt(b.semitone)));
     const struggling = this.performance ? this.performance.meter < 0.5 : false;
-    const leads = revealLeads(this.scaffold, steps, this.tuneNotesPerPass, {
-      struggling,
-      lost: this.performance ? this.performance.meter < 0.15 : false,
-    });
+    const help = { struggling, lost: this.performance ? this.performance.meter < 0.15 : false };
+    // Each tune's passes are counted from its own first note.
+    const cuts = [0, this.walkTune?.fromIndex ?? 0, this.walkTune?.next?.fromIndex ?? steps.length];
+    const lengths = [this.tuneNotesPerPass, this.tuneNotesPerPass, this.walkTune?.next?.song.notes.length ?? 0];
+    const leads = cuts.flatMap((from, i) => revealLeads(this.scaffold, steps.slice(from, cuts[i + 1]), lengths[i], help));
     this.tuneLeads.length = 0;
     this.tuneLeads.push(...leads);
   }
@@ -2251,6 +2258,7 @@ export class RoadStage implements Stage {
     this.crowdShown = 0;
 
     this.performance = createPerformance();
+    this.hitsBeforeTune = 0;
     this.thanks = 0;
     this.tuneMode = 'busk';
     this.walkTune = null;
@@ -2578,11 +2586,19 @@ export class RoadStage implements Stage {
     this.tuneFirstBarMs = firstBarMs(song, this.tuneBpm);
     this.tuneKey = song.key === undefined ? null : songKey(song);
     this.playingId = song.id;
-    this.walkTune = newWalkTune(song, this.tuneBpm);
+    const { songChoice, campfires, visited } = this.journey;
+    const other = tuneOnTheWay(song, songChoice, biome, campfires, visited.length);
+    const stop = nextStop(this.road, this.journey.s);
+    this.walkTune = newWalkTune(
+      song,
+      this.tuneBpm,
+      other && stop ? { song: other, roadMs: ((stop.s - this.journey.s) / WALK_SPEED) * 1000 } : undefined,
+    );
     this.beats = this.walkTune.beats;
     this.roadAnswer.begin(song);
 
     this.performance = createPerformance();
+    this.hitsBeforeTune = 0;
     this.tuneMode = 'walk';
     // A camera that has to climb back from a stop goes first, then the staff
     // (core/staffReturn.ts). One that cuts has nothing to wait for.
@@ -2644,7 +2660,7 @@ export class RoadStage implements Stage {
     // Pass boundary: the stumble help withdraws, and a pass that was
     // actually played (at least one hit — an idle stretch is not
     // carrying) writes the diary fact the by-heart ladder reads.
-    const pass = tune.passLengthMs > 0 ? Math.floor(now / tune.passLengthMs) : 0;
+    const pass = tune.passLengthMs > 0 ? Math.floor((now - tune.fromMs) / tune.passLengthMs) : 0;
     if (pass > this.lastWalkPass) {
       this.lastWalkPass = pass;
       this.passStumbles = 0;
@@ -2667,9 +2683,29 @@ export class RoadStage implements Stage {
       this.applyHeadsAlpha();
     }
 
+    this.turnTune(performance.noteIndex);
     this.bard.setWarmth(performance.warmth);
     this.notes.update(now);
     this.showLeft();
+  }
+
+  /**
+   * The walk goes over to its second tune, once the first one's last note is behind
+   * (core/walk.ts). The new notes are on the staff already; what changes here is
+   * whatever asks which tune it is.
+   */
+  private turnTune(noteIndex: number): void {
+    const tune = this.walkTune;
+    if (this.tuneMode !== 'walk' || !tune || !turnWalkTune(tune, noteIndex)) return;
+    const { song } = tune;
+    this.playingId = song.id;
+    this.hitsBeforeTune = this.performance?.hits ?? 0;
+    this.tuneNotesPerPass = song.notes.length;
+    this.tuneBeatsPerBar = song.beatsPerBar;
+    this.tuneFirstBarMs = tune.fromMs + firstBarMs(song, this.tuneBpm);
+    this.tuneKey = song.key === undefined ? null : songKey(song);
+    this.roadAnswer.change(song, tune.fromIndex);
+    this.hud.say(song.title, 4);
   }
 
   /**
@@ -2682,11 +2718,11 @@ export class RoadStage implements Stage {
   private closeWalkTune(): void {
     if (this.tuneMode !== 'walk') return;
     if (this.walkTune) {
-      const { song } = this.walkTune;
+      const { song, fromIndex } = this.walkTune;
       // The first note neither played nor gone by.
       const from = this.performance?.noteIndex ?? 0;
       const next = this.beats.find((beat) => !beat.rest && beat.index >= from);
-      this.brokeOffAt = { song, place: next ? next.index % song.notes.length : 0 };
+      this.brokeOffAt = { song, place: next ? Math.max(0, next.index - fromIndex) % song.notes.length : 0 };
     }
     this.performance = null;
     this.tuneMode = null;

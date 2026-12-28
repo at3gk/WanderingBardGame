@@ -44,7 +44,7 @@ async function look(name, songId, busk) {
         if (st.tuneMode === want && at > st.ctx.currentTime + 0.02) {
           const song = st.walkTune?.song;
           const bar = song
-            ? { first: 1 + (song.pickupBeats ?? 0), per: song.beatsPerBar }
+            ? { first: 1 + (song.pickupBeats ?? 0) + (st.walkTune.fromMs * st.tuneBpm) / 60000, per: song.beatsPerBar }
             : { first: st.crowdBeats.findIndex((b) => b.inBar === 0) + 1, per: st.tuneBeatsPerBar };
           const beat = ((at - st.tuneAnchorSec) * st.tuneBpm) / 60 - bar.first;
           const off = beat / bar.per - Math.round(beat / bar.per);

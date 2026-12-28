@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **A second tune** (run 543, 2 minutes, from a fresh start to the first busk). About 40 seconds in the tune changes. Say
+  nothing. Does a child notice, and keep playing? Do they know the first one again when the people come?
 - [ ] **Somebody coming** (run 541, 2 minutes, after the first busk). Once or twice a walk somebody comes the other way. Say nothing.
   Does a child see them wave, and think it is for the music? Do they stop playing to look, or try to tap them?
 - [ ] **The fire ahead** (run 535, 1 minute, the end of any road). The campfire is seen from far off now, and the view turns toward

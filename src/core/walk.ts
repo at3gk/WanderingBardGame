@@ -93,25 +93,63 @@ export function walkPaceFactor(
  * disagreeing. (Replacing the array would reset the renderer's scan and
  * re-spawn every note on screen.)
  */
-export interface WalkTune {
-  song: Song;
+export interface WalkTune extends TunePart {
   bpm: number;
-  /** One pass of the song, in ms — the offset between repetitions. */
+  beats: SongBeat[];
+  /** The tune this one gives way to, or null. Its notes may be on the staff already. */
+  next: TunePart | null;
+}
+
+/** One song's share of the schedule. */
+interface TunePart {
+  song: Song;
+  /** One pass of the song, in ms: the offset between repetitions. */
   passLengthMs: number;
   /** Passes scheduled so far. */
   passes: number;
-  beats: SongBeat[];
+  /** Where on the tune clock its first pass begins. */
+  fromMs: number;
+  /** The index of its first note. */
+  fromIndex: number;
 }
 
-/** Begin a tune at clock zero, with one pass scheduled. */
-export function startWalkTune(song: Song, bpm: number): WalkTune {
-  return {
-    song,
-    bpm,
-    passLengthMs: songDurationMs(song, bpm),
-    passes: 1,
-    beats: expandSong(song, bpm),
-  };
+/** The tune a stretch sets out with is played for at least this long before another takes over. */
+export const CHANGE_AFTER_MS = 30_000;
+/** With less road than this left after the change, there is no change: a tune begun and dropped is worse. */
+export const CHANGE_LEAVES_MS = 12_000;
+
+/**
+ * Begin a tune at clock zero, with one pass scheduled.
+ *
+ * `change` is a second tune to go over to, on the seam between two passes, and how much
+ * road (in ms at full stride) there is to play both on (M113, run 543).
+ */
+export function startWalkTune(song: Song, bpm: number, change?: { song: Song; roadMs: number }): WalkTune {
+  const passLengthMs = songDurationMs(song, bpm);
+  const tune: WalkTune = { song, bpm, passLengthMs, passes: 1, fromMs: 0, fromIndex: 0, beats: expandSong(song, bpm), next: null };
+  if (change && change.song.id !== song.id && passLengthMs > 0) {
+    // Not a hair over 30 s: a pass that ends at 29.99 is not worth another.
+    const passes = Math.max(1, Math.ceil((CHANGE_AFTER_MS - 50) / passLengthMs));
+    const fromMs = passes * passLengthMs;
+    if (change.roadMs - fromMs >= CHANGE_LEAVES_MS) {
+      tune.next = {
+        song: change.song,
+        passLengthMs: songDurationMs(change.song, bpm),
+        passes: 0,
+        fromMs,
+        fromIndex: passes * song.notes.length,
+      };
+    }
+  }
+  return tune;
+}
+
+/** Go over to the next tune once every note of this one is behind (`noteIndex`). True when it just did. */
+export function turnWalkTune(tune: WalkTune, noteIndex: number): boolean {
+  if (!tune.next || noteIndex < tune.next.fromIndex) return false;
+  Object.assign(tune, tune.next);
+  tune.next = null;
+  return true;
 }
 
 /**
@@ -133,15 +171,16 @@ export function extendWalkTune(
   while (appended < MAX_PASSES_PER_EXTEND) {
     const last = tune.beats[tune.beats.length - 1];
     if (last && last.hitTimeMs >= target) break;
+    const part = tune.next && tune.beats.length >= tune.next.fromIndex ? tune.next : tune;
     tune.beats.push(
       ...expandSong(
-        tune.song,
+        part.song,
         tune.bpm,
-        tune.passLengthMs * tune.passes,
-        tune.song.notes.length * tune.passes,
+        part.fromMs + part.passLengthMs * part.passes,
+        part.fromIndex + part.song.notes.length * part.passes,
       ),
     );
-    tune.passes += 1;
+    part.passes += 1;
     appended += 1;
   }
   return appended;

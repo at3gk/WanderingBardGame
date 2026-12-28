@@ -6019,3 +6019,5 @@ were repeats, word for word.
 **Run 538** (2026-12-28, area: learning). **The still staves on paper** (M108): the fire's line, and the practice staff.
 
 **Run 541** (2026-12-28, area: core feel, and the review). **Somebody comes the other way** (M110). Next weakest: M111, M113, M112.
+
+**Run 542** (2026-12-28, area: first minutes). **The purse shows only when it matters** (M111).

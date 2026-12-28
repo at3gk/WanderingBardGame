@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **542**. Next review: run **551**.
+Run counter: **543**. Next review: run **551**.
 
 ## Where things stand
 
-- Live on the web. 2227 tests; 1.04 MB of JS.
+- Live on the web. 2233 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M113.
+M112.
 
 ## Needs human playtest
 
@@ -35,12 +35,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops three's lit materials (`pruneShaders.ts`).
-- The first half second is plain (`render/lateStart.ts`). Grain comes after it
-  (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
+- The first half second is plain (`render/lateStart.ts`), then grain (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water needs `aFilm`. Movers live under `actors`, or their shadows lag.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- A sky key's hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice (its header).
+- A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. A new full-screen thing that hides the road is `covered`.
@@ -74,8 +73,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
 - A tune that starts by itself (`core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the whole paper. Run `staff-return.mjs`.
-- The sound switch is the gain on `master`, never a stopped context:
-  the tune is timed by the audio clock. Send every new sound through `master`.
+- The sound switch is the gain on `master`, never a stopped context (it is the tune's clock). Send every sound through `master`.
+- The first stretch goes over to a second tune (`turnWalkTune`); note indexes run on, so count from `fromIndex`. Run `second-tune.mjs`.
 - Each voice has a measured `level`. Run `phone-mix.mjs`.
 
 **Learning**
@@ -94,7 +93,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - A new full-screen thing must close from `RoadStage.back()`.
-- Days turn at midnight **UTC**. `staysOnRoad` keeps a walk left under 4 hours ago on its road.
+- Days turn at midnight **UTC**; a walk left under 4 h ago keeps its road (`staysOnRoad`).
 
 **Words**
 - All words lie on `ui/paper.ts`, tinted by the sky; only buttons are dark. Pictures there
@@ -123,8 +122,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
-- A tune's bars start at `firstBarMs`, never at zero. Run `band-bars.mjs`.
-- A busk stands two people each side of him (`roadStaging.ts`). Run `busk-faces.mjs`.
+- Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
+- A busk: two people each side (`roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
 - Somebody comes the other way, twice a leg at most (`core/passerBy.ts`). Run `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
@@ -145,7 +144,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
   (`newlyFound`), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
-- After four notes, what was in the case (`core/caseLeft.ts`), one a leg. `case-left.mjs`.
+- After four notes, what was in the case (`core/caseLeft.ts`). `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
 
@@ -190,7 +189,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Houses (`cottageSites`) keep clear of stops and views. Run `village.mjs`.
 
 **Saves**
-- Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
+- Safari deletes saves after 7 days away; the iPhone app has its own shelf.
 - A file goes out through `core/phoneFiles.ts`, never a download link. A new
   save key goes in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
   Run `keepsake.mjs`.
@@ -217,4 +216,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 542** (2026-12-28, area: first minutes). **The purse shows only when it matters** (M111).
+**Run 543** (2026-12-28, area: core feel). **A second tune before the busk** (M113). `second-tune.mjs`.

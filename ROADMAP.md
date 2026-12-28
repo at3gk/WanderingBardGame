@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M113 | core feel | **The first 97 seconds are one tune.** On all three first legs played, the walk and then the busk played the same one, over and over. Try another on the walk up to the busk, or the busk at a different place in it. `monthOfWalking.test.ts` answers for the letters. |
 | M112 | mobile features | **On its side, the fire is hidden.** The two buttons lie over the bard and the fire at 844x390. Portrait is right. |
+| M114 | reasons to return | **The sign doesn't know the second tune.** Since run 543 the way to the busk has two; `newTuneOn` asks only after the first of each stretch, so a new second one goes unsaid. It depends on the instrument's pace whether it is reached: say it only when it will be. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 551) is a first-time-player review that reorders this

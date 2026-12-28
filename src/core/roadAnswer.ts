@@ -58,6 +58,7 @@ export function songLines(song: Song): number[][] {
 export class RoadAnswer {
   private lines = new Map<number, number[]>();
   private notesPerPass = 1;
+  private from = 0;
   private readonly hits = new Set<number>();
   private lastMs = Number.NEGATIVE_INFINITY;
   private flights = 0;
@@ -66,8 +67,17 @@ export class RoadAnswer {
   begin(song: Song): void {
     this.lines = new Map(songLines(song).map((line) => [line[line.length - 1], line]));
     this.notesPerPass = Math.max(1, song.notes.length);
+    this.from = 0;
     this.hits.clear();
     this.lastMs = Number.NEGATIVE_INFINITY;
+  }
+
+  /** Another tune on the same clock, its first note being number `from`. */
+  change(song: Song, from: number): void {
+    const { lastMs } = this;
+    this.begin(song);
+    this.from = from;
+    this.lastMs = lastMs;
   }
 
   /**
@@ -77,7 +87,7 @@ export class RoadAnswer {
    */
   hit(index: number, atMs: number, free = true): number {
     this.hits.add(index);
-    const place = index % this.notesPerPass;
+    const place = (index - this.from) % this.notesPerPass;
     const line = this.lines.get(place);
     if (!line) return 0;
     const passStart = index - place;
