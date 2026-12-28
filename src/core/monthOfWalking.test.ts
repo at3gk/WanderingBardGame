@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Attention } from './attention';
+import { byHeartTune, HEARTS_REMEMBERED } from './byHeart';
 import { FESTIVAL_LEGS } from './journey';
 import { lineKey, mostUsefulLine, rememberLine } from './fireLine';
 import { staffStepAt } from './notation';
@@ -58,10 +59,12 @@ interface Month {
   openings: string[];
   /** What each fire asked for. */
   lines: string[];
+  /** The tune each fire offers by heart, or null (run 529). */
+  hearts: (string | null)[];
 }
 
 function walkAMonth(firstDay: number, player: Player): Month {
-  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [], lines: [] };
+  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [], lines: [], hearts: [] };
   const scaffold = createScaffold();
   let dice = firstDay * 31 + 7;
   const roll = () => (dice = (dice * 48271 + 11) % 2147483647) % 100;
@@ -103,6 +106,8 @@ function walkAMonth(firstDay: number, player: Player): Month {
     clock += ms;
   };
 
+  const roads: Record<string, number> = {};
+  let asked: string[] = [];
   let day = firstDay;
   for (let leg = 0; leg < FESTIVAL_LEGS; leg++) {
     if (leg > 0) {
@@ -138,6 +143,11 @@ function walkAMonth(firstDay: number, player: Player): Month {
       if (step < PLACES) month.asked[step] += 1;
       askedByName(scaffold, step, roll() < player.finds);
     }
+    for (const song of tonight) roads[song.id] = (roads[song.id] ?? 0) + 1;
+    const easy = (id: string) =>
+      [...tonight].find((song) => song.id === id)!.notes.every((note) => note.rest || supportFor(scaffold, staffStepAt(note.semitone) as number) <= 1);
+    month.hearts.push(byHeartTune(null, [...tonight].map((song) => song.id), roads, easy, asked));
+    if (month.hearts.at(-1)) asked = [...asked, month.hearts.at(-1)!].slice(-HEARTS_REMEMBERED);
     month.fadedOn.forEach((on, step) => {
       if (on > leg + 1 && supportFor(scaffold, step) <= 2) month.fadedOn[step] = leg + 1;
       if (month.goneOn[step] > leg + 1 && supportFor(scaffold, step) === 0) month.goneOn[step] = leg + 1;
@@ -217,5 +227,13 @@ describe('a month of walking', () => {
       expect(Math.min(...drummer.map((month) => month.met[step])), NAMES[step]).toBeGreaterThanOrEqual(30);
       expect(share(drummer, (month) => month.faded[step]), NAMES[step]).toBeLessThan(0.2);
     }
+  });
+
+  it('asks somebody who only wanders to play by heart, once the letters have gone and never before', () => {
+    // Leg 4 is the soonest and rare; by the seventh fire a steady player has been asked.
+    expect(steady.every(({ hearts }) => hearts.slice(0, 3).every((id) => id === null))).toBe(true);
+    expect(share(steady, ({ hearts }) => hearts.slice(0, 7).some(Boolean))).toBeGreaterThan(0.97);
+    expect(share(beginner, ({ hearts }) => hearts.slice(0, 6).some(Boolean))).toBeLessThan(0.05);
+    expect(drummer.every(({ hearts }) => hearts.every((id) => id === null))).toBe(true);
   });
 });

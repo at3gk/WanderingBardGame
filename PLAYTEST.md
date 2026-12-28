@@ -17,6 +17,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   quality to Low (last page of the songbook) and say whether that fixed it.
 - [ ] **The festival** (run 523, 5 minutes, at the thirteenth fire). Say nothing. Does a child see that this fire is different before
   the page opens? On the stage, do they know anybody in the crowd? Do they want to play all three songs?
+- [ ] **By heart** (run 529, 1 minute, from about the fifth fire). After *Find the tune*, a button with a tune's picture says *Play by
+  heart*. Say nothing. When the notes fade, does a child keep going or stop? Do they want to do it again tomorrow?
 - [ ] **After the festival** (run 526, 1 minute). When the cheering ends, three pictures come up. Say nothing. Which does a child press, and do they
   know what it was? Do they tap the crowd to hear it cheer again? Does the postcard go somewhere you can find it?
 - [ ] **The lane** (run 522, 30 seconds). The road is two worn tracks with grass between them now. Does it look like a country lane? Is

@@ -145,6 +145,7 @@ export interface PageContent {
   rest?: string;
   /** The fire's offer: the button beside the way on. */
   offer?: FireOffer;
+  heart?: string;
   /** The moonlit road's door: the button at the foot of the screen. */
   walkOn?: string;
 }
@@ -864,6 +865,7 @@ export class Hud {
       this.campOffer.replaceChildren(OFFER_LABEL[this.offered]);
       if (this.offered === 'line') this.campOffer.prepend(lineGlyph());
       if (this.offered === 'festival') this.campOffer.prepend(stageGlyph());
+      if (this.offered === 'heart' && page.heart) this.campOffer.prepend(tuneScrap([page.heart], '26px'));
     }
     setDoor(this.campOffer, this.offered !== null);
 

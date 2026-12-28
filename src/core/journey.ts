@@ -44,6 +44,7 @@
  * happened"; compare the fields they care about.
  */
 
+import { HEARTS_REMEMBERED } from './byHeart';
 import { CLOAKS, costOf, FIRST_CLOAK } from './cloaks';
 import { bookmarkKey } from './profiles';
 
@@ -100,6 +101,13 @@ export interface JourneyState {
    * nothing: one song at the festival, and "New today" over a tune they knew.
    */
   known: string[];
+  /**
+   * On how many roads each was played (run 529): `core/byHeart.ts` asks for the
+   * ones heard most. Never shown.
+   */
+  roads: Record<string, number>;
+  /** The road tunes last asked for by heart, the latest last. */
+  hearts: string[];
   /**
    * Who was met lately, by encounter id, the oldest first. Unlike `visited` it
    * outlives the day (run 497): the road held it in memory only, so one meeting
@@ -312,6 +320,8 @@ export function createJourney(dayKey: string, roadLengthM: number): JourneyState
     visited: [],
     tunes: [],
     known: [],
+    roads: {},
+    hearts: [],
     met: [],
     legIndex: 0,
     rehearsed: false,
@@ -416,9 +426,10 @@ export function isDayComplete(state: object): boolean {
 }
 
 /** The fire has heard this leg's rehearsal. One attempt per campfire — see the field's note. */
-export function noteRehearsal(state: object): JourneyState {
+export function noteRehearsal(state: object, songId = ''): JourneyState {
   const next = normalize(state);
   next.rehearsed = true;
+  if (songId) next.hearts = [...next.hearts.filter((id) => id !== songId), songId].slice(-HEARTS_REMEMBERED);
   return next;
 }
 
@@ -495,6 +506,8 @@ export function startNextLeg(state: object): JourneyState {
     visited: [],
     tunes: [],
     known: previous.known.slice(),
+    roads: { ...previous.roads },
+    hearts: previous.hearts.slice(),
     met: previous.met.slice(),
     legIndex,
     // A new fire, a new asking.
@@ -579,6 +592,7 @@ export function noteTune(state: object, songId: string): JourneyState {
   next.known = [...next.known.filter((id) => id !== songId), songId].slice(-MAX_KNOWN);
   if (next.tunes.includes(songId)) return next;
   next.tunes = next.tunes.concat(songId).slice(-MAX_TUNES);
+  next.roads[songId] = Math.min(9999, (next.roads[songId] ?? 0) + 1);
   return next;
 }
 
@@ -688,6 +702,8 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
     visited: [],
     tunes: [],
     known: previous.known.slice(),
+    roads: { ...previous.roads },
+    hearts: previous.hearts.slice(),
     met: previous.met.slice(),
     // Every dawn is the shared daily road, however far last night's moonlit
     // walking went. The communal first leg is the appointment worth keeping.
@@ -756,6 +772,9 @@ interface Stored {
   tunes?: string[];
   /** Absent in saves from before run 528, which reads as today's tunes. */
   known?: string[];
+  /** Absent in saves from before run 529, which reads as one road for each tune known. */
+  roads?: Record<string, number>;
+  hearts?: string[];
   /** Absent in saves from before run 497, which reads as nobody. */
   met?: string[];
   metres: number;
@@ -813,6 +832,8 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
       visited: j.visited,
       tunes: j.tunes,
       known: j.known,
+      roads: j.roads,
+      hearts: j.hearts,
       met: j.met,
       metres: round(j.totalMetres, 1),
       earned: round(j.totalCoins, 2),
@@ -938,6 +959,8 @@ export function loadJourney(dayKey: string, nowMs?: number): JourneyState | null
       visited: parsed.visited,
       tunes: parsed.tunes,
       known: parsed.known,
+      roads: parsed.roads,
+      hearts: parsed.hearts,
       met: parsed.met,
       totalMetres: parsed.metres,
       totalCoins: parsed.earned,
@@ -1022,6 +1045,8 @@ function normalize(input: unknown): JourneyState {
     visited: stringList(raw.visited, MAX_VISITED),
     tunes: stringList(raw.tunes, MAX_TUNES),
     known: stringList(raw.known ?? raw.tunes, MAX_KNOWN),
+    roads: roadCounts(raw.roads, stringList(raw.known ?? raw.tunes, MAX_KNOWN)),
+    hearts: stringList(raw.hearts, HEARTS_REMEMBERED),
     met: stringList(raw.met, MET_REMEMBERED),
     legIndex: Math.max(0, Math.floor(finiteOr(raw.legIndex, 0))),
     rehearsed: raw.rehearsed === true,
@@ -1044,6 +1069,14 @@ function normalize(input: unknown): JourneyState {
 function lastFestivalAt(value: unknown, campfires: number): number {
   const at = Math.floor(finiteOr(value, 0));
   return at > 0 && at <= campfires ? at : campfires - (campfires % FESTIVAL_LEGS);
+}
+
+/** Counts for the tunes still known, so the list can't outgrow that one. */
+function roadCounts(value: unknown, known: readonly string[]): Record<string, number> {
+  const raw = asRecord(value);
+  const counts: Record<string, number> = {};
+  for (const id of known) counts[id] = Math.max(1, Math.floor(finiteOr(raw[id], 1)));
+  return counts;
 }
 
 function asRecord(value: unknown): Record<string, unknown> {

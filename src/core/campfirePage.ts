@@ -50,13 +50,13 @@ export interface TomorrowRoad {
 
 /**
  * What the fire offers. `line`: find a line of a tune on the staff
- * (`fireLine.ts`). `heart`: play the carried tune from memory (`rehearsal.ts`).
+ * (`fireLine.ts`). `heart`: play a tune from memory (`byHeart.ts` says which).
  */
 export type FireOffer = 'line' | 'heart' | 'festival';
 
 /**
  * Tonight's offer, one at a time: the line first, because finding a tune comes
- * before knowing it, then by heart when a tune is carried. Leaving either one
+ * before knowing it, then by heart when there is a tune for it. Leaving either one
  * counts as an answer; the fire does not ask again.
  */
 export function fireOffer(answered: { line: boolean; heart: boolean }, carrying: boolean): FireOffer | undefined {
@@ -86,6 +86,8 @@ export interface CampfirePage {
   rest?: string;
   /** The fire's offer: the button beside the way on. One at a time (run 434). */
   offer?: FireOffer;
+  /** The tune a `heart` offer is about, by id, for its picture on the button. */
+  heart?: string;
   /**
    * The moonlit road's door (DESIGN.md, "The true goal": hybrid pacing) —
    * walking on past the campfire opens another leg tonight. Always offered

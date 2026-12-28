@@ -5989,3 +5989,6 @@ the people he met.
 
 **Run 526** (2026-12-28, area: reasons to return). **What next, in pictures** (M96): after the festival a paper card asks,
 with the crowd still in sight: a postcard, Book Two, walk on. The next morning's sign holds Book Two out.
+
+**Run 528** (2026-12-28, area: reasons to return). **The festival comes round again** (M98), with other songs,
+people and lanterns. Wandered tunes count.
