@@ -26,6 +26,7 @@ import { wantsCalm } from '../core/calm';
 import { TEXT_SCALE, type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { RoadSignBoard, type SignDoor } from './roadSign';
+import { ChoiceCard, type Choice, type HalfStep } from './choiceCard';
 import { MEMENTO_KIND } from '../core/encounters';
 import type { GiftPicture, GiftShown } from '../core/gifts';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
@@ -157,6 +158,7 @@ export interface BookDoor extends SignDoor {
 const WANDER_ROW_LABEL = 'Any tune, as we go';
 const BOOK_HEADING = 'Which tune shall we walk to?';
 /** The book's last page: whose walk this is, its copy, the picture (M79). */
+const BOOK_TWO_HEADING = 'Book Two: sharps and flats';
 const KEEPING_HEADING = 'Looking after your walk';
 /** The last row of the book, and the top of the page it opens (M27). */
 const PRIVACY_LABEL = 'Privacy';
@@ -194,11 +196,6 @@ export const BOOK_FACE =
 
 /** Ink. Cream, the game's notation colour, at two strengths. */
 export const INK = '#f0e2c6';
-// 0.72 for two waves of critique; both read the corner labels as
-// low-contrast against bright ground. The wash behind them arrived in the
-// same pass as this lift, so the softness the alpha was buying (labels that
-// defer to the world) now comes from the wash's quiet instead.
-const INK_SOFT = 'rgba(240, 226, 198, 0.84)';
 
 /** Behind a mark at the foot of the screen, which stands on grass or road and not on sky. */
 const MARK_SHADE =
@@ -1001,6 +998,11 @@ export class Hud {
     this.openMenu('book');
   }
 
+  /** Open it at Book Two, once that is on the shelf. */
+  openBookTwo(): void {
+    this.openMenu('book', this.songEntries.some((entry) => entry.keyName) ? 1 : 0);
+  }
+
   /** A page is up, and the road should hold still for it. */
   get isMenuOpen(): boolean {
     return this.menu !== null;
@@ -1012,136 +1014,24 @@ export class Hud {
   }
 
   /**
-   * A quiet sheet: a veil, a heading, optional
-   * body lines, and doors. Tap on the veil (outside any door) dismisses.
-   * Serves the post-festival choice and Book Two's invitation — the two
-   * moments the game asks a question instead of taking a tap.
+   * The card that asks what next, or new doors on the one that is up (run 526).
+   * It blocks nothing but the paper it lies on, and stays until `putChoiceAway`.
    */
-  showSheet(options: {
-    title: string;
-    glyph?: string;
-    lines?: readonly string[];
-    doors?: ReadonlyArray<{ label: string; onPick?: () => void }>;
-  }): void {
-    const veil = element('div', {
-      position: 'fixed',
-      inset: '0',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: '8px',
-      background:
-        'radial-gradient(120% 90% at 50% 40%, rgba(26, 22, 33, 0.62) 0%, rgba(26, 22, 33, 0.88) 100%)',
-      pointerEvents: 'auto',
-      cursor: 'pointer',
-      opacity: '0',
-      transition: 'opacity 500ms ease',
-      zIndex: '4',
-      font: `400 ${type(17)}/1.55 ${BOOK_FACE}`,
-      textAlign: 'center',
-      padding: '0 24px',
-    });
-    const shadow = '0 1px 2px rgba(20, 14, 18, 0.85), 0 0 14px rgba(20, 14, 18, 0.7)';
-    const dismiss = () => {
-      if (this.dismissSheet === dismiss) this.dismissSheet = null;
-      veil.style.opacity = '0';
-      veil.style.pointerEvents = 'none';
-      window.setTimeout(() => veil.remove(), 600);
-    };
-    this.dismissSheet = dismiss;
-    veil.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      dismiss();
-    });
+  showChoice(name: string, choices: readonly Choice[], halfStep?: HalfStep): void {
+    if (!this.choice) {
+      this.choice = new ChoiceCard(this.root, this.chrome, this.stillDrumming);
+      this.choice.setPaper(this.paper);
+    }
+    this.choice.show(name, choices, halfStep);
+  }
 
-    // Keyboard/screen-reader reach, task 195 piece 2d: a door row (below)
-    // already answers Enter/Space once it exists, but a sheet with NO doors
-    // at all (Book Two's invitation) leaves a keyboard user nothing to land
-    // on. Escape dismisses either way — the keyboard equivalent of the
-    // pointerdown handler above, which already treats any tap on the veil
-    // as "leave" — and when there are no doors the veil itself becomes the
-    // one focusable thing, taking Enter/Space too, so it reads and behaves
-    // like the door a mouse user taps on bare background.
-    const hasDoors = (options.doors?.length ?? 0) > 0;
-    veil.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' || event.key === 'Esc') {
-        event.preventDefault();
-        dismiss();
-        return;
-      }
-      if (!hasDoors && (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar')) {
-        event.preventDefault();
-        dismiss();
-      }
-    });
-    if (hasDoors) {
-      veil.setAttribute('role', 'dialog');
-      veil.setAttribute('aria-modal', 'true');
-      veil.setAttribute('aria-label', options.title);
-    } else {
-      veil.setAttribute('role', 'button');
-      veil.tabIndex = 0;
-      veil.setAttribute('aria-label', `${options.title}. Press Enter to continue.`);
-    }
+  putChoiceAway(): void {
+    this.choice?.putAway();
+    this.choice = null;
+  }
 
-    const rows: HTMLElement[] = [];
-    const title = element('div', { fontSize: type(24), color: INK, textShadow: shadow });
-    title.textContent = options.title;
-    rows.push(title);
-    if (options.glyph) {
-      const glyph = element('div', { fontSize: '64px', color: INK, textShadow: shadow, margin: '6px 0' });
-      glyph.textContent = options.glyph;
-      rows.push(glyph);
-    }
-    for (const text of options.lines ?? []) {
-      const line = element('div', {
-        fontStyle: 'italic',
-        color: INK_SOFT,
-        textShadow: shadow,
-        maxWidth: '560px',
-      });
-      line.textContent = text;
-      rows.push(line);
-    }
-    for (const [i, door] of (options.doors ?? []).entries()) {
-      const row = element('div', {
-        fontStyle: 'italic',
-        fontSize: type(i === 0 ? 20 : 16),
-        color: i === 0 ? INK : INK_SOFT,
-        textShadow: shadow,
-        padding: '12px 26px',
-        cursor: 'pointer',
-        marginTop: i === 0 ? '18px' : '0',
-      });
-      row.textContent = door.label;
-      const pick = () => {
-        dismiss();
-        door.onPick?.();
-      };
-      row.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        pick();
-      });
-      bindRowActivation(row, true, pick);
-      rows.push(row);
-    }
-
-    for (const [i, row] of rows.entries()) {
-      row.style.opacity = '0';
-      row.style.transition = 'opacity 700ms ease';
-      row.style.transitionDelay = `${180 + i * 220}ms`;
-      veil.appendChild(row);
-    }
-    this.root.appendChild(veil);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        veil.style.opacity = '1';
-        for (const row of rows) row.style.opacity = '1';
-        if (!hasDoors) veil.focus();
-      }),
-    );
+  get isChoiceUp(): boolean {
+    return this.choice !== null;
   }
 
   /**
@@ -1169,17 +1059,16 @@ export class Hud {
     return this.sign !== null;
   }
 
-  /** Puts away the sheet that is up, if one is. */
-  private dismissSheet: (() => void) | null = null;
+  private choice: ChoiceCard | null = null;
 
   /**
    * Close whatever is open on top, one thing per call; false when nothing is.
    * The phone's back button (M6). The road sign does not count: it blocks nothing.
    */
   closeTop(): boolean {
-    if (this.dismissSheet) this.dismissSheet();
-    else if (this.privacy) this.readPrivacy(false);
+    if (this.privacy) this.readPrivacy(false);
     else if (this.menu) this.closeMenu();
+    else if (this.choice) this.putChoiceAway();
     else if (this.pageShown) this.hidePage();
     else return false;
     return true;
@@ -1444,6 +1333,7 @@ export class Hud {
     this.pageSlip.style.background = this.paper;
     this.giftSlip.style.background = this.paper;
     this.sign?.setPaper(this.paper);
+    this.choice?.setPaper(this.paper);
   }
 
   /** Take the card down early, when the moment it described has passed. */
@@ -1499,6 +1389,7 @@ export class Hud {
     this.fitLine();
     this.menuPage.layout(this.chrome);
     this.sign?.layout(this.chrome);
+    this.choice?.layout(this.chrome);
     this.layoutPage();
     this.applyOpacity();
   }
@@ -1591,9 +1482,10 @@ export class Hud {
   }
 
   /** The page is only ever drawn while it is up. */
-  private drawMenu(fresh = false): void {
+  private drawMenu(fresh = false, chapter = 0): void {
     if (!this.menu) return;
     const book = this.menu === 'book';
+    const second = this.songEntries.filter((entry) => entry.keyName);
     const cloaks = this.menu === 'cloaks';
     const pictures = this.menu === 'pictures';
     this.menuPage.show(
@@ -1602,6 +1494,7 @@ export class Hud {
         chapters: book
           ? [
               { heading: BOOK_HEADING, rows: this.bookMenu() },
+              ...(second.length > 0 ? [{ heading: BOOK_TWO_HEADING, rows: second.map((entry) => this.songRow(entry)) }] : []),
               { heading: KEEPING_HEADING, rows: this.keepingMenu() },
             ]
           : [
@@ -1615,10 +1508,11 @@ export class Hud {
       },
       this.chrome,
       fresh,
+      chapter,
     );
   }
 
-  private openMenu(which: Menu): void {
+  private openMenu(which: Menu, chapter = 0): void {
     if (this.pictureComing) return;
     if (which === 'book' || which === 'pictures' ? !this.bookPickable() : !this.pickable()) return;
     const already = this.menu !== null;
@@ -1626,7 +1520,7 @@ export class Hud {
     this.menu = which;
     this.privacy = null;
     this.letGoAsk = null;
-    this.drawMenu(true);
+    this.drawMenu(true, chapter);
     this.showMenuState();
     if (!already) this.menuCb?.(true);
   }
@@ -1698,7 +1592,7 @@ export class Hud {
     const practising = this.freePlayLabel === PRACTISE_LABEL;
     return orderBookRows<HTMLElement>(
       wander,
-      this.songEntries.map((entry) => this.songRow(entry)),
+      this.songEntries.filter((entry) => !entry.keyName).map((entry) => this.songRow(entry)),
       this.freePlayCb && this.door({ label: this.freePlayLabel, picture: practising ? 'practise' : 'make', open: this.freePlayCb }),
       this.importMidiCb && this.door({ label: IMPORT_SONG_LABEL, picture: 'bringTune', open: this.importMidiCb }),
       this.pinnedSongId !== null && practising,

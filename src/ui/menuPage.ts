@@ -112,10 +112,15 @@ export class MenuPage {
   }
 
   /** Put a page up, or redraw the one that is up without losing the place. */
-  show(content: MenuContent, chrome: HudChrome, fresh: boolean): void {
+  show(content: MenuContent, chrome: HudChrome, fresh: boolean, chapter = 0): void {
     this.content = content;
     if (fresh) this.index = 0;
     this.layout(chrome);
+    if (fresh && chapter > 0) {
+      // Only now is it known how many rows a page of it holds.
+      this.index = chapterPage(content.chapters.slice(0, chapter), this.perPage, 0).pages;
+      this.draw();
+    }
     for (const node of [this.scrim, this.page]) {
       node.style.visibility = 'visible';
       node.style.pointerEvents = 'auto';

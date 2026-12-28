@@ -354,7 +354,7 @@ const front = () => shell('dumpsys activity activities | grep -m1 -i topResumedA
 const state = () => app.run(`(() => { const s = bard.stage; return {
   hidden: document.hidden, audio: s.ctx?.state, misses: s.performance?.misses, hits: s.performance?.hits,
   s: s.journey.s, saved: JSON.parse(localStorage.getItem('${SAVE_KEY}') ?? '{}').s,
-  ringing: s.notes.ring.visible, sheet: !!s.hud.dismissSheet, error: s.audioFailed,
+  ringing: s.notes.ring.visible, card: s.hud.isChoiceUp, error: s.audioFailed,
 }; })()`);
 const attempt = async (what, body) => {
   try {
@@ -526,9 +526,9 @@ await attempt('a postcard', async () => {
 });
 
 await attempt('back', async () => {
-  await app.run(`bard.stage.hud.showSheet({ title: 'Back' })`);
+  await app.run(`bard.stage.hud.showChoice('Back', [])`);
   key(BACK);
-  await until('the sheet to close', 20_000, async () => !(await state()).sheet);
+  await until('the card to close', 20_000, async () => !(await state()).card);
   check(front(), 'back: closes what is open and stays');
   key(BACK);
   await until('the game to leave', 20_000, () => !front());

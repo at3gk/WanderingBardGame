@@ -126,33 +126,25 @@ export function festivalClosingLine(songsPlayed: number): string {
 
 /**
  * The choice after the festival (DESIGN.md: autonomy is the design). Three
- * doors, none marked correct: hear what Book Two would teach, wander the
- * songbook at will, or simply walk on. Copy only — the doors' work belongs
- * to the scene.
+ * doors, none marked correct, each with a picture (run 526): a postcard of the
+ * night, the second songbook, or the road. Copy only.
  */
 export const FESTIVAL_CHOICE = {
-  title: 'The road, after the festival',
-  bookTwo: 'Hear what Book Two would teach',
-  songbook: 'Wander the songbook',
+  title: 'What next?',
+  postcard: 'A postcard of tonight',
+  bookTwo: 'A new songbook',
   walkOn: 'Walk on',
 } as const;
 
 /**
- * Book Two's invitation, honest about both halves: it SHOWS what it
- * teaches (a real sharp, exactly sounded — the demonstration is the
- * caller's, since sounding is the point), and it says plainly where the
- * volume's pages are: already on the songbook's own shelf, taken the same
- * night (run 305 retired the old "still being written" line once the shelf
- * held five tunes; it holds seven since run 307 — a promise of pages-to-come had become untrue the moment
- * the pages were there). Growth is a new book, not a pressure.
+ * What Book Two teaches, heard and seen and not explained: F, then the F♯ just
+ * above it, on the staff. Three paragraphs said it until run 526.
  */
-export const BOOK_TWO_INVITATION = {
-  glyph: 'F♯',
-  lines: [
-    'The same letter, raised a half step — listen: F, then F♯.',
-    'Book Two teaches these: real key signatures, sharps and flats, engraved right and sounded exactly.',
-    'Its first seven tunes are on the songbook’s own shelf now, in six true keys. Open them whenever you like.',
-  ],
+export const HALF_STEP = {
+  title: 'Book Two',
+  again: 'Hear F, then F sharp',
+  open: 'Open Book Two',
+  back: 'Back',
 } as const;
 
 /** The journal's line for leaning toward Book Two. A leaning, never a lock. */

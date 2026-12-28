@@ -5981,3 +5981,5 @@ still needs a human:
 the people he met.
 
 **Run 524** (2026-12-28, area: first minutes). **A lighter first picture** (M95): the day starts later, dawn is brighter.
+
+**Run 525** (2026-12-28, area: first minutes). **No long waits** (M94): the busk comes sooner, then something every 32 to 68 s.

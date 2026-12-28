@@ -129,8 +129,8 @@ try {
   check((await back()) === false, 'back: nothing open, so the app may leave');
   await page.evaluate(() => window.bard.stage.openFreePlay());
   check((await back()) === true, 'back: closes the staff');
-  await page.evaluate(() => window.bard.stage.hud.showSheet({ title: 'x' }));
-  check((await back()) === true && (await back()) === false, 'back: closes a sheet, once');
+  await page.evaluate(() => window.bard.stage.hud.showChoice('x', []));
+  check((await back()) === true && (await back()) === false, 'back: closes a card, once');
 
   // A busk, and the tune at the fire.
   for (const [label, go] of [['busk', () => window.bard.stage.setPhase('busking')],

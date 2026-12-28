@@ -311,6 +311,34 @@ export function menuPageLayout(chrome: HudChrome, count: number, side: 'left' | 
   return { box: { left, top: bottom - height, width, height }, rows, columns, row, head, foot };
 }
 
+/** Between the corner marks only where three doors can stand abreast. */
+const CHOICE_ABREAST_MIN = 540;
+const CHOICE_ABREAST_MAX = 680;
+
+/**
+ * The card that asks what next (run 526): just over the bottom marks and as wide
+ * as the staff's paper on a phone held upright, or between the marks on a wide
+ * screen. `above` is what stands over its doors, px.
+ */
+export function choiceCardLayout(
+  chrome: HudChrome,
+  doors: number,
+  above = 0,
+): { box: HudBox; rows: number; columns: number; row: number } {
+  const { sound, instrument, song, safe, gutter } = chrome;
+  const row = MENU_ROW * chrome.text;
+  const from = Math.max(sound.left + sound.width, instrument.left + instrument.width) + gutter;
+  const gap = song.left - gutter - from;
+  const abreast = gap >= CHOICE_ABREAST_MIN;
+  const columns = abreast ? Math.max(1, doors) : 1;
+  const rows = Math.max(1, Math.ceil(doors / columns));
+  const height = above + rows * row + MENU_PAD;
+  const width = abreast ? Math.min(CHOICE_ABREAST_MAX, gap) : Math.max(0, Math.min(MENU_WIDTH, safe.width - MENU_GAP * 2));
+  const left = abreast ? from + (gap - width) / 2 : safe.left + (safe.width - width) / 2;
+  const bottom = abreast ? song.top + song.height : Math.min(sound.top, instrument.top, song.top) - MENU_GAP;
+  return { box: { left, top: bottom - height, width, height }, rows, columns, row };
+}
+
 /**
  * Where the free-play door sits in the open book (task 239). Wandering, it
  * comes last ("Make a song"), so paging to it never bumps a song off the

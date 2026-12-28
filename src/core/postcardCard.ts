@@ -88,6 +88,14 @@ export function postcardLines(
   return { title, lines: [songLine, closingLine(campfires)] };
 }
 
+/** The one of the festival: his back, the lanterns, and everybody who came (run 526). */
+export function festivalPostcard(): PostcardCard {
+  return {
+    title: 'The Festival of the Long Road',
+    lines: ['Thirteen campfires behind it.', 'Everybody in this picture came to hear the tunes.'],
+  };
+}
+
 /**
  * The closer: how many fires this road has behind it, and the road still
  * going. The second half matters as much as the first — a count that ends

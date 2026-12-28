@@ -249,7 +249,10 @@ import { idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
 import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
 import { campfirePage, fireOffer, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
-import { postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
+import { HALF_STEP_SEC } from '../ui/choiceCard';
+import { doorMark } from '../ui/doorMarks';
+import { postcardMark } from '../ui/pageMarks';
+import { festivalPostcard, postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
 import { cloakById } from '../core/cloaks';
 import { CLOAK_FIRE, newlyFound, roadSign } from '../core/roadSign';
@@ -259,9 +262,9 @@ import { askedByName, encounter, passedBy, readingOf, supportFor } from '../core
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
 import {
-  BOOK_TWO_INVITATION,
   BOOK_TWO_JOURNAL_LINE,
   FESTIVAL_CHOICE,
+  HALF_STEP,
   festivalArrival,
   festivalFriends,
   festivalClosingLine,
@@ -404,6 +407,8 @@ const STAGE_LAMP = { ahead: 0.9, up: 2, color: 0xff9f5e, radius: 3, strength: 1.
 const FESTIVAL_PAGE_WAIT_SEC = 5;
 /** They cheer this long at the end of the set, and nothing is asked meanwhile. */
 const FESTIVAL_CHEER_SEC = 6;
+/** And again, for a tap, while he is asked what next. */
+const FESTIVAL_ENCORE_SEC = 2.5;
 /** The camera takes 1.6 s to settle on the fire; the page opens as it lands. */
 const CAMP_PAGE_WAIT_SEC = 2;
 /** The same on a night with something in the sky: long enough to see it arrive. A tap still opens the page at once. */
@@ -558,6 +563,8 @@ export class RoadStage implements Stage {
   private festivalHits = 0;
   /** Seconds left of the cheering before the festival asks what next; 0 = none. */
   private festivalCheerSec = 0;
+  /** Seconds until a tap can raise another cheer. */
+  private cheerRestSec = 0;
   /** Seconds left of the quiet between festival songs (task 282); 0 = none. */
   private festivalBreathSec = 0;
   /** Seconds since camp was made while tonight's page is still to open, or null. */
@@ -1158,6 +1165,7 @@ export class RoadStage implements Stage {
       this.festivalBreathSec -= dt;
       if (this.festivalBreathSec <= 0 && this.festivalQueue?.length) this.startRehearsal();
     }
+    if (this.cheerRestSec > 0) this.cheerRestSec -= dt;
     if (this.festivalCheerSec > 0) {
       this.festivalCheerSec -= dt;
       if (this.festivalCheerSec <= 0) this.showFestivalChoice();
@@ -1641,6 +1649,7 @@ export class RoadStage implements Stage {
         this.hud.putSignAway();
         if (sign.offer) this.takeOut(sign.offer);
         else if (sign.cloak) this.hud.openCloaks();
+        else if (sign.book) this.hud.openBookTwo();
       },
     );
   }
@@ -1712,6 +1721,7 @@ export class RoadStage implements Stage {
         return;
       }
       if (this.festivalCheerSec > 0) return;
+      if (this.hud.isChoiceUp) return this.cheerAgain();
       if (this.hud.isPageArriving) return;
     }
     // Between two songs of the set a tap means "go on".
@@ -3564,7 +3574,6 @@ export class RoadStage implements Stage {
     // new volume, never a change to Book One — and a household that has
     // not reached the festival sees the book exactly as it always was.
     if (this.journey.festivals >= 1) {
-      entries.push({ id: '', name: 'Book Two — true keys', heading: true });
       for (const song of BOOK_TWO_SONGS) {
         // Each page names its key on the shelf: the volume is about true
         // keys, so the reader can see which one a tune lives in before
@@ -3619,6 +3628,7 @@ export class RoadStage implements Stage {
     this.festivalQueue = null;
     this.festivalBreathSec = 0;
     this.festivalCheerSec = 0;
+    this.hud.putChoiceAway();
     if (this.festivalPlace) {
       this.festivalPlace = null;
       this.world.showSmoke(true);
@@ -3785,8 +3795,10 @@ export class RoadStage implements Stage {
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
 
     const frame = document.createElement('canvas');
+    const onStage = this.festivalPlace === 'stage';
     frame.width = w;
-    frame.height = h;
+    // Upright, below the stage there is only bare ground.
+    frame.height = onStage && h > w ? Math.round(h * 0.86) : h;
     const frameCtx = frame.getContext('2d');
     if (!frameCtx) return;
     const image = frameCtx.createImageData(w, h);
@@ -3800,7 +3812,7 @@ export class RoadStage implements Stage {
     const carried = this.journey.songChoice
       ? songForPass(this.journey.songChoice, biomeAt(this.road, this.journey.s), 0).title
       : null;
-    const card = postcardLines(roadName(this.road.seed), carried, this.journey.campfires);
+    const card = onStage ? festivalPostcard() : postcardLines(roadName(this.road.seed), carried, this.journey.campfires);
     this.paintPostcard(frame, card);
   }
 
@@ -3868,37 +3880,61 @@ export class RoadStage implements Stage {
   }
 
   /**
-   * The choice after the festival (DESIGN.md: autonomy is the design).
-   * Three doors, none marked correct. Book Two's door SOUNDS what the
-   * letter cannot say — F, then F♯, a real half step through the real
-   * instrument voice, exactly tuned because the engine already is — and
-   * says in writing where its pages already wait (the shelf). Missing the
-   * sheet costs only the demonstration: the other two doors are the
-   * songbook corner and the road itself, which are always there.
+   * The choice after the festival (DESIGN.md: autonomy is the design): three
+   * pictures on paper, with the crowd still there above them (M96, run 526).
+   * Until something is chosen a tap on the road makes everybody cheer again.
    */
   private showFestivalChoice(): void {
-    this.hud.showSheet({
-      title: FESTIVAL_CHOICE.title,
-      doors: [
+    this.hud.showChoice(FESTIVAL_CHOICE.title, [
+      { label: FESTIVAL_CHOICE.postcard, picture: postcardMark, pick: () => this.postcardOfTheCrowd() },
+      { label: FESTIVAL_CHOICE.bookTwo, picture: (size) => doorMark('bookTwo', size), pick: () => this.showBookTwo() },
+      { label: FESTIVAL_CHOICE.walkOn, picture: (size) => doorMark('walkOn', size), pick: () => this.walkOn() },
+    ]);
+  }
+
+  /** Everybody's hands go up, and then the picture is taken. */
+  private postcardOfTheCrowd(): void {
+    this.cheerAgain();
+    window.setTimeout(() => {
+      if (this.festivalPlace === 'stage') this.pressPostcard();
+    }, 450);
+  }
+
+  /** What the second book is about: a real half step, through the voice in his hands. */
+  private showBookTwo(): void {
+    this.hud.showChoice(
+      HALF_STEP.title,
+      [
         {
-          label: FESTIVAL_CHOICE.bookTwo,
-          onPick: () => {
-            this.hud.showSheet({
-              title: 'Book Two',
-              glyph: BOOK_TWO_INVITATION.glyph,
-              lines: BOOK_TWO_INVITATION.lines,
-            });
-            this.playPitch(5, 0);
-            this.playPitch(6, 0.9);
-            this.journey = recordEntry(this.journey, { kind: 'festival', line: BOOK_TWO_JOURNAL_LINE });
-            saveJourney(this.journey, true);
+          label: HALF_STEP.open,
+          picture: (size) => doorMark('bookTwo', size),
+          pick: () => {
+            // Back at the three doors when the book is shut.
+            this.showFestivalChoice();
+            this.hud.openBookTwo();
           },
         },
-        { label: FESTIVAL_CHOICE.songbook, onPick: () => this.hud.openBook() },
-        // It did nothing but shut the sheet until run 523.
-        { label: FESTIVAL_CHOICE.walkOn, onPick: () => this.walkOn() },
+        { label: HALF_STEP.back, picture: (size) => doorMark('back', size), pick: () => this.showFestivalChoice() },
       ],
-    });
+      {
+        label: HALF_STEP.again,
+        play: () => {
+          this.startAudio();
+          this.playPitch(5, 0);
+          this.playPitch(6, HALF_STEP_SEC);
+        },
+      },
+    );
+    if (this.journey.journal.some((entry) => entry.line === BOOK_TWO_JOURNAL_LINE)) return;
+    this.journey = recordEntry(this.journey, { kind: 'festival', line: BOOK_TWO_JOURNAL_LINE });
+    saveJourney(this.journey, true);
+  }
+
+  /** One cheer at a time, however fast the thumb. */
+  private cheerAgain(): void {
+    if (this.cheerRestSec > 0) return;
+    this.cheerRestSec = FESTIVAL_ENCORE_SEC;
+    this.thankHim(1, FESTIVAL_ENCORE_SEC);
   }
 
   /**
@@ -4023,7 +4059,7 @@ export class RoadStage implements Stage {
         { holdSec: 0.7, gain: 0.2 },
       );
     } catch {
-      // One silent note; the sheet still shows the sign.
+      // One silent note; the card still shows the sign.
     }
   }
 

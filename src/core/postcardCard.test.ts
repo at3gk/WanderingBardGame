@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { postcardLines } from './postcardCard';
+import { festivalPostcard, postcardLines } from './postcardCard';
 
 /**
  * The ban. Everything a shared card must never be able to say about the
@@ -14,6 +14,12 @@ const FORBIDDEN = /\b(accuracy|coins?|score|streak|fail|missed|best|record|%)\b/
 function allText(card: { title: string; lines: string[] }): string {
   return [card.title, ...card.lines].join(' \n ');
 }
+
+it('says who was at the festival, and nothing about how it was played', () => {
+  const text = allText(festivalPostcard());
+  expect(text).not.toMatch(FORBIDDEN);
+  expect(text).not.toMatch(/\d/);
+});
 
 describe('postcardLines', () => {
   it('heads the card with the road it was walked on', () => {

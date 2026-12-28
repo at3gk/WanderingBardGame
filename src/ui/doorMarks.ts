@@ -61,6 +61,22 @@ export const DOOR_PICTURES = {
   ],
   firstBookmark: bookmark('#c4473a'),
   secondBookmark: bookmark('#5f7fae'),
+  // The second book: shut, blue, with a sharp on its cover.
+  bookTwo: [
+    fill('M9 5 L39 5 L39 40 L9 40 Z', '#5f7fae'),
+    fill('M9 40 C5 40 5 45 9 45 L39 45 L39 40 Z', PALE, 1.4),
+    line('M20 12 L20 33 M28 11 L28 32', PALE, 2.4),
+    line('M15 20 L33 16 M15 29 L33 25', PALE, 3.8),
+  ],
+  // The way back to the page before.
+  back: [fill('M20 9 L20 18 L41 18 L41 30 L20 30 L20 39 L4 24 Z', '#c98a4a')],
+  // The road, going on under the moon.
+  walkOn: [
+    fill('M3 5 L45 5 L45 43 L3 43 Z', '#4a5a86'),
+    fill('M3 28 C12 18 21 19 27 24 C33 19 40 20 45 25 L45 43 L3 43 Z', '#6f8a4e', 1.4),
+    fill('M26 24 C20 27 32 30 26 34 C20 38 16 40 15 43 L32 43 C32 39 39 36 35 31 C32 28 28 27 29 23.5 Z', '#e3c48f', 1.2),
+    fill('M32 11.5 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z', '#fff3c4', 1),
+  ],
   save: chest('M20 3 L28 3 L28 11 L34 11 L24 21 L14 11 L20 11 Z'),
   restore: chest('M20 21 L28 21 L28 13 L34 13 L24 3 L14 13 L20 13 Z'),
   // A painting in its frame, and the same one plainer, fuller and fullest.
