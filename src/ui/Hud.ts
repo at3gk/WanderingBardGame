@@ -240,6 +240,12 @@ export class Hud {
   private offerCb: ((offer: FireOffer) => void) | null = null;
   /** Moments on the page, oldest first: what goes when the screen is short. */
   private pageMoments: HTMLElement[] = [];
+  /** The words of the festival's line, when the row of fires is there to say it too. */
+  private pageFestival: HTMLElement | null = null;
+  /** The names of the tunes played, beside their pictures. */
+  private pagePlayed: HTMLElement | null = null;
+  /** The postcard's row. */
+  private pagePress: HTMLElement | null = null;
   private pageRest: HTMLElement | null = null;
   private pageShown = false;
   /** When the page went up (performance.now ms). See `isPageArriving`. */
@@ -821,6 +827,7 @@ export class Hud {
     // First, and as wide as the page: how far it is to the festival is the one
     // thing here that a child asks about (run 456). Empty means no festival line
     // at all: the other bookmark's page (task 157) reads pages, never progress.
+    this.pageFestival = null;
     if (page.festival) {
       if (page.fires) {
         const { lit, total } = page.fires;
@@ -828,9 +835,14 @@ export class Hud {
         row.replaceChildren(fireRow(lit, total, { wide: true, onPaper: true, catching: lit !== this.firesSeen }));
         this.firesSeen = lit;
       }
-      line(page.festival, { marginTop: page.fires ? '2px' : '6px' });
+      const words = line(page.festival, { marginTop: page.fires ? '2px' : '6px' });
+      this.pageFestival = page.fires ? words : null;
     }
-    if (page.played) drawn(tuneScrap(page.tunes ?? [], '1.7em'), page.played, { marginTop: '10px' });
+    this.pagePlayed = null;
+    if (page.played) {
+      const row = drawn(tuneScrap(page.tunes ?? [], '1.7em'), page.played, { marginTop: '10px' });
+      if (page.tunes?.length) this.pagePlayed = row.lastElementChild as HTMLElement;
+    }
 
     this.pageMoments = page.moments.flatMap((moment) => {
       const picture = moment.gift
@@ -893,6 +905,7 @@ export class Hud {
     // ended the night. Soft ink rather than full — it sits a shade quieter
     // than the road on, because it is optional in a way the road is not.
     // Not on the night of the festival, where one thing is asked.
+    this.pagePress = null;
     if (this.postcardCb && page.festival && page.offer !== 'festival') {
       const press = element('div', {
         position: 'relative',
@@ -905,7 +918,11 @@ export class Hud {
         color: PAGE_INK_QUIET,
         cursor: 'pointer',
       });
-      press.append(postcardMark('2em'), POSTCARD_ROW_LABEL);
+      const label = element('span', {});
+      label.textContent = POSTCARD_ROW_LABEL;
+      press.append(postcardMark('2em'), label);
+      press.setAttribute('aria-label', POSTCARD_ROW_LABEL);
+      this.pagePress = press;
       const pressPostcard = () => {
         if (!this.isPageArriving) this.postcardCb?.();
       };
@@ -1142,6 +1159,10 @@ export class Hud {
     const rest = this.pageRest ? [this.pageRest] : [];
     for (const row of [...this.pageMoments, ...rest]) row.style.display = row.dataset.kept ? 'flex' : '';
     for (const tucked of this.pageBox.querySelectorAll('[data-tucked]')) tucked.remove();
+    this.setPlayedNamed(true);
+    this.setPlayedUp(false);
+    this.setFestivalNamed(true);
+    this.setPressInCorner(false);
     this.pageBox.style.width = `${Math.min(PAGE_MAX_WIDTH, 0.52 * width)}px`;
     const contentHeight = this.pageShown ? this.pageBox.offsetHeight : 0;
     const placed = tonightsPageBox(this.chrome, width, height, contentHeight, this.pageAvoid);
@@ -1183,6 +1204,19 @@ export class Hud {
         beside.append(picture);
       }
       shrink(16, 15);
+      // What was found keeps its words before the postcard keeps a row, and before
+      // tunes already drawn are named as well (run 545).
+      if (!fits()) this.setPressInCorner(true);
+      if (!fits()) this.setPlayedNamed(false);
+      // Smaller still: the tunes' pictures go up beside the road's name, then the
+      // row of fires says alone how far the festival is.
+      if (!fits() && pictures.length > 0 && !this.setPlayedUp(true)) this.setPlayedUp(false);
+      if (!fits() && pictures.length > 0) this.setFestivalNamed(false);
+      const told = fits();
+      if (!told) {
+        this.setPlayedUp(false);
+        this.setFestivalNamed(true);
+      }
       // Last, on a phone held sideways: the row goes, and its pictures move up
       // beside the road's name, which costs the page no line (run 461).
       for (const row of pictures) {
@@ -1195,8 +1229,53 @@ export class Hud {
           this.pageTitle?.append(small);
         }
       }
+      // That made room: the tunes may be named again.
+      if (!told) this.setPlayedNamed(true);
+      if (!fits()) this.setPlayedNamed(false);
     }
     this.pageAvoidUsed = this.pageAvoid;
+  }
+
+  /** The tunes' names beside their pictures, or only said to a screen reader. */
+  private setPlayedNamed(on: boolean): void {
+    if (this.pagePlayed) setWritten(this.pagePlayed, on);
+  }
+
+  private setFestivalNamed(on: boolean): void {
+    if (this.pageFestival) setWritten(this.pageFestival, on);
+  }
+
+  /**
+   * The tunes' pictures beside the road's name, their own row gone; or back where
+   * they were. False when a long name leaves them no room on its line.
+   */
+  private setPlayedUp(up: boolean): boolean {
+    const row = this.pagePlayed?.parentElement;
+    if (!row) return true;
+    setWritten(row, !up);
+    const scrap = row.firstElementChild;
+    if (!up || !scrap) {
+      this.pageTitle?.querySelector('[data-played-up]')?.remove();
+      return true;
+    }
+    const small = scrap.cloneNode(true) as HTMLElement;
+    small.dataset.playedUp = '';
+    small.setAttribute('aria-hidden', 'true');
+    Object.assign(small.style, { fontSize: '0.8em', marginLeft: '0.5em', verticalAlign: 'middle', display: 'inline-flex' });
+    this.pageTitle?.append(small);
+    return (this.pageTitle?.offsetHeight ?? 0) < small.offsetHeight * 1.5;
+  }
+
+  /** The postcard as a row of its own, or as its picture in the page's top corner. */
+  private setPressInCorner(on: boolean): void {
+    const press = this.pagePress;
+    if (!press) return;
+    Object.assign(press.style, on
+      ? { position: 'absolute', top: '2px', right: '14px', width: '56px', margin: '0', justifyContent: 'center' }
+      : { position: 'relative', top: '', right: '', width: '', margin: '-2px 0 -12px', justifyContent: '' });
+    (press.lastElementChild as HTMLElement).style.display = on ? 'none' : '';
+    // The road's name never runs under it.
+    if (this.pageTitle) this.pageTitle.style.paddingRight = on ? '56px' : '';
   }
 
   /**
@@ -1972,6 +2051,13 @@ function stageGlyph(): SVGSVGElement {
 function middleOf(node: Element): Glass {
   const { left, top, width, height } = node.getBoundingClientRect();
   return { x: (left + width / 2) / pageScale(), y: (top + height / 2) / pageScale() };
+}
+
+/** Words on the page, or gone from it and still read aloud. */
+function setWritten(node: HTMLElement, on: boolean): void {
+  Object.assign(node.style, on
+    ? { position: 'relative', clipPath: '', width: '', height: '', overflow: '' }
+    : { position: 'absolute', clipPath: 'inset(50%)', width: '1px', height: '1px', overflow: 'hidden' });
 }
 
 function setDoor(node: HTMLElement, open: boolean): void {

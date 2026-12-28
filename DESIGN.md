@@ -713,6 +713,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 545) — **on its side, the fire tells what was found** (M115). A phone held sideways has a short page, and
+  the new instrument was the first thing to lose its words: a tiny flute by the road's name, under a whole row for the
+  postcard. Now the postcard becomes its picture in the page's corner (still a 48 px button), then the tunes' names go
+  (their pictures stay), then on the smallest screens the count in words under the row of fires. Rejected: a wider page,
+  which would lie over the fire. Upright nothing changes.
 - 2026-12-28 (run 542) — **the purse shows when it has something to say** (M111). It stood at one number for the last three
   minutes of a leg, beside the notes, telling nobody anything. Now it comes up when it changes, when somebody holds out a
   coin, with the sign, at the busk and at the fire, and goes a few seconds later. CUT: the purse as a door to the cloaks
