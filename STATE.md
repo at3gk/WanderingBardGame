@@ -176,11 +176,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, `Hud.layoutPage` drops things in order. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
-- The camp is pitched 110 m short of him (`comeToCamp`, run 535): a far glow, a wide light (`setAcross`), the walk's shot turned
-  toward it (`glanceToward`), no tree in between (`hidesFire`). Add no three.js light: it relinks every shader. Run `fire-ahead.mjs`.
+- The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
+  to it (`glanceToward`), no tree in between (`hidesFire`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
 - A moon or green light stands over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
-- A night road has a plain moon (`hangRoadMoon`, run 511). Its hour wraps at midnight: whatever is keyed to
-  the evening must hold past 0. Run `moonlit-road.mjs`.
+- A night road has a plain moon (`hangRoadMoon`, run 511). Its hour wraps at midnight: evening things must hold past 0. Run `moonlit-road.mjs`.
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
@@ -194,7 +193,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Saves**
 - Safari deletes a site's saves after 7 days away; the iPhone app has its own shelf.
 - A file goes out through `core/phoneFiles.ts`, never a download link. A new
-  save key belongs in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
+  save key goes in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
   Run `keepsake.mjs`.
 
 **The app**
