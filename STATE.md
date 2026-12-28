@@ -11,7 +11,7 @@ Run counter: **537**. Next review: run **542**.
 
 ## Next
 
-M108 (learning again, so at most this once), then M104. No art.
+M108, then M104. No art.
 
 ## Needs human playtest
 
@@ -32,8 +32,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`, or it wears the
   material's own surface.
-- Every ordinary surface is one shader program (`PAINTERLY_SHARED`, run 432). A new
-  difference is a uniform, never a define or a constant array (Android drew nothing, run 460): a program costs a phone tens of ms.
+- Every ordinary surface is one shader program (`PAINTERLY_SHARED`). A new
+  difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - `#opening` (`index.html`) is up till the second frame. The build drops three's lit materials (`pruneShaders.ts`).
 - The first half second is plain (`render/lateStart.ts`). Grain comes after it
@@ -63,14 +63,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's length is drawn by `core/noteShape.ts`.
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
-- Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390` and `INSTRUMENT=reed-flute`. Heads: `HEAD_LUMINANCE`.
+- Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
 - Taps are judged where the finger landed, by what is heard
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
-- The tune waits (`core/tuneWait.ts`, run 428): `tuneNowMs` never passes the
+- The tune waits (`core/tuneWait.ts`): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
   It waits on for whoever finds notes late (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
   `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
@@ -83,7 +83,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Learning**
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never shown. Run `who-learns.mjs`.
-- A note that goes by takes back one of today's steps (`passedBy`, run 447), only while
+- A note that goes by takes back one of today's steps (`passedBy`), only while
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
 
@@ -144,16 +144,16 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
   A tap puts it away *and* plays the note. None at the fire.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
-  (`newlyFound`, run 499), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
-  The songbook's own last page (`keepingMenu`) has the rest, Privacy last.
-- After four notes, what was in the case (`core/caseLeft.ts`, run 517), one a leg. `case-left.mjs`.
+  (`newlyFound`), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
+  The songbook's last page (`keepingMenu`) has the rest, Privacy last.
+- After four notes, what was in the case (`core/caseLeft.ts`), one a leg. `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. Run `day-two.mjs`.
 
 **The bottom row**
-- Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Use
+- Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks, 48 px: case (once it holds two things), sound, songbook (`hudChrome`). Add none.
+- Three marks, 48 px: case (from two things), sound, songbook (`hudChrome`). Add none.
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
@@ -179,12 +179,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`), no tree in between (`hidesFire`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
 - A moon or green light stands over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
-- A night road has a plain moon (`hangRoadMoon`, run 511). Its hour wraps at midnight: evening things must hold past 0. Run `moonlit-road.mjs`.
+- A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. Run `moonlit-road.mjs`.
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
   at evening. Then run `staff-contrast.mjs`, `first-puddles.mjs`.
-- Stops stand 70 to 150 m apart after the busk (`buildStops`, run 525).
+- Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
@@ -218,5 +218,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 537** (2026-12-28, area: learning). **Darker note heads** (M107). The lute's and flute's were the palest. Dusk,
-phone on its side: 3.03 to 3.54 on the paper, letters 4.89 to 6.05. Upright: 3.34 to 4.09.
+**Run 537** (2026-12-28, area: learning). **Darker note heads** (M107). At dusk 3.34 to 4.09 on the paper; on its side 3.03 to 3.54.
