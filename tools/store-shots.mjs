@@ -7,7 +7,7 @@
 //
 // Usage: npm run build && npx vite preview &  node tools/store-shots.mjs
 // SET=play|play-wide|iphone|ipad|feature (default all; one at a time is easier to
-// watch). JOBS=3 scenes are drawn side by side. ONLY=walk,busk picks scenes. OUT=dir (default docs/store/pictures).
+// watch). JOBS=3 scenes are drawn side by side; the ipad's always one at a time (15 min). ONLY=walk,busk picks scenes. OUT=dir (default docs/store/pictures).
 // DRAFT=1 draws at a third of the size, for looking.
 // Exits 1 if a picture is blank, the wrong size, or a note was missed.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -168,8 +168,9 @@ function keep(file, jpg, want) {
 }
 
 async function draw(set, size, scene) {
-  const page = await open(scene.day, size);
+  let page;
   try {
+    page = await open(scene.day, size);
     await page.evaluate(`(${scene.at})(window.t)`);
     const places = await page.evaluate(() => window.__places ?? 0);
     for (let i = 0; i < places; i++) {
@@ -189,22 +190,24 @@ async function draw(set, size, scene) {
   } catch (error) {
     fail(`${set}/${scene.name}: ${error.message}`);
   }
-  await page.context().close();
+  await page?.context().close();
 }
 
-const jobs = [];
 for (const [set, size] of Object.entries(SETS)) {
   if (process.env.SET && process.env.SET !== set) continue;
   mkdirSync(`${OUT}/${set}`, { recursive: true });
+  const jobs = [];
   for (const scene of SCENES) {
     if (ONLY && !ONLY.some((o) => scene.name.includes(o))) continue;
     if (set === 'play-wide' && !scene.wide) continue;
-    jobs.push(() => draw(set, size, scene));
+    jobs.push(scene);
   }
+  // Pages this large, side by side, starve each other until none has loaded.
+  const atOnce = set === 'ipad' ? 1 : Number(process.env.JOBS ?? 3);
+  await Promise.all(Array.from({ length: atOnce }, async () => {
+    while (jobs.length) await draw(set, size, jobs.shift());
+  }));
 }
-await Promise.all(Array.from({ length: Number(process.env.JOBS ?? 3) }, async () => {
-  while (jobs.length) await jobs.shift()();
-}));
 
 // Play's banner: the road in flower with the game's own words and buttons away, the
 // mark and the name in the sky.
