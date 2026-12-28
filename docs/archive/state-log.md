@@ -6025,3 +6025,5 @@ were repeats, word for word.
 **Run 542** (2026-12-28, area: first minutes). **The purse shows only when it matters** (M111).
 
 **Run 543** (2026-12-28, area: core feel). **A second tune before the busk** (M113). `second-tune.mjs`.
+
+**Run 545** (2026-12-28, area: first minutes). **On its side, the fire tells what was found** (M115).

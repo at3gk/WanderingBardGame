@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **545**. Next review: run **551**.
+Run counter: **546**. Next review: run **551**.
 
 ## Where things stand
 
@@ -185,7 +185,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
-- Houses (`cottageSites`) keep clear of stops and views. Run `village.mjs`.
+- Houses (`cottageSites`) keep clear of stops and views. Their shade is lit by `BUILT_FILL`. Run `village.mjs`.
 
 **Saves**
 - Safari deletes saves after 7 days away; the iPhone app has its own shelf.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 545** (2026-12-28, area: first minutes). **On its side, the fire tells what was found** (M115).
+**Run 546** (2026-12-28, area: art). **Shaded walls are cream, not navy** (M116), and the busk's banner is red again. New: M117.
