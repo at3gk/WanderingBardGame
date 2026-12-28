@@ -469,6 +469,16 @@ describe('the fire’s offer beside the way on (run 434)', () => {
   });
 });
 
+describe('the fire of a phone on its side (run 544)', () => {
+  it('keeps both buttons under the seat, which ends near 270 of 390 px', () => {
+    const chrome = hudChrome({ width: 844, height: 390 });
+    for (const door of [campOfferBox(chrome), campDoorBox(chrome, true), campDoorBox(chrome)]) {
+      expect(door.top).toBeGreaterThan(290);
+      expect(contains(chrome.safe, door)).toBe(true);
+    }
+  });
+});
+
 describe('the sound switch (run 433)', () => {
   it('keeps off the practice staff, whose lines take the middle 60% of the screen', () => {
     for (const { name, viewport } of [...SCREENS, { name: 'small', viewport: { width: 360, height: 740 } }]) {

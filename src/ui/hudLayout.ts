@@ -661,8 +661,10 @@ export function campDoorBox(chrome: HudChrome, offering = false): HudBox {
     : safe.left + safe.width / 2;
   const both: HudBox = {
     left: centre - width / 2,
+    // On the lowest mark's foot: a mark higher and it lies over the fire of a
+    // phone on its side (run 544).
     top: beside
-      ? instrument.top + instrument.height - height
+      ? Math.max(...[instrument, sound, song].map((mark) => mark.top + mark.height)) - height
       : sound.top - gutter - height,
     width,
     height,
