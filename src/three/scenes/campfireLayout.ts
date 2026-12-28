@@ -733,3 +733,43 @@ export function sightlineViolations(layout: CampfireLayout): string[] {
   }
   return problems;
 }
+
+/** Ground kept bare of anything tall past the furthest thing in the camp. */
+export const CAMP_BARE_M = 1.2;
+
+/**
+ * How far past the camp's own extent the festival's grounds begin.
+ *
+ * Scrub is cleared to `extent + CAMP_BARE_M`. 3.4 puts the nearest pole a good
+ * two metres beyond that rim: near enough that the lantern lines fill the
+ * background of the resting frame, far enough that nothing there is mistaken
+ * for part of the camp or lands between the camera and the flame.
+ */
+const GROUNDS_GAP_M = 3.4;
+
+/** The middle of the festival's grounds, anchor-relative, and the way that leads to it from the road. */
+export function festivalCentre(layout: CampfireLayout): { x: number; z: number; away: number } {
+  const away = layout.heading + (layout.side * Math.PI) / 2;
+  const reach = layout.extent + GROUNDS_GAP_M;
+  return { x: layout.fire.x + Math.sin(away) * reach, z: layout.fire.z + Math.cos(away) * reach, away };
+}
+
+/** The road from which the fire must be seen, and how much room its light needs beside the line of sight (M103). */
+const FIRE_SEEN_FROM_M = 70;
+const FIRE_SIGHT_M = 3.5;
+
+/**
+ * Would a tree here stand between the fire and somebody walking up to it?
+ *
+ * `ahead` is metres past the camp along the road, `u` metres off its middle.
+ * The walker is on the road and the fire `fireU` beside it, so every line of
+ * sight lies in the strip between the two.
+ */
+export function hidesFire(fireU: number, ahead: number, u: number): boolean {
+  return (
+    ahead > -FIRE_SEEN_FROM_M &&
+    ahead < FIRE_SIGHT_M &&
+    u > Math.min(0, fireU) - FIRE_SIGHT_M &&
+    u < Math.max(0, fireU) + FIRE_SIGHT_M
+  );
+}

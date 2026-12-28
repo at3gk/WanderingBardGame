@@ -53,7 +53,7 @@ import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import type { Looking } from './framePace';
 import { loadQualityOverride, saveQualityOverride, type App, type Stage } from './App';
-import { CameraRig, encounterMood, type CameraMood } from './CameraRig';
+import { CameraRig, encounterMood, glanceToward, type CameraMood } from './CameraRig';
 import {
   MEETING_STAR_RATE,
   firstStarDirection,
@@ -189,6 +189,7 @@ import {
   type JourneyState,
   type Phase,
   towardHour,
+  legsToFestival,
 } from '../core/journey';
 import {
   instrumentById,
@@ -310,6 +311,8 @@ const ARRIVE_RADIUS = 4;
 const ANSWER_CLEAR_M = 18;
 /** No note flowers this close to the end of the road. */
 const BLOOM_CAMP_M = 9;
+/** How far short of the camp it is pitched: past where its fire is more than a few pixels. */
+const CAMP_IN_SIGHT_M = 110;
 /** The birds call once the player's own note has been heard. */
 const ANSWER_CALL_SEC = 0.3;
 /**
@@ -1231,7 +1234,8 @@ export class RoadStage implements Stage {
     this.shownDayFraction = towardHour(this.shownDayFraction, this.journey.dayFraction, Math.min(1, dt * 0.9));
 
     this.world.update(this.journey.s);
-    this.campfire?.update(dt, this.app.globals.uTime.value);
+    this.comeToCamp();
+    this.campfire?.update(dt, this.app.globals.uTime.value, this.camera);
     this.festivalGrounds?.update(dt, this.app.globals.uTime.value);
     if (this.festivalPlace === 'stage') this.lightTheStage();
     this.updateFields(dt);
@@ -1710,6 +1714,7 @@ export class RoadStage implements Stage {
       castShadows: this.app.quality.shadows,
       ahead: this.app.quality.tier === 'low' ? 5 : 7,
       behind: this.app.quality.tier === 'low' ? 2 : 3,
+      festival: this.festivalAhead(),
     });
     this.scene.add(world.group);
     return world;
@@ -3391,60 +3396,83 @@ export class RoadStage implements Stage {
     return roll.def;
   }
 
+  /** The camp is there, its fire lit, before he can see that far: he walks up to it, it never pops up round him (M103). */
+  private comeToCamp(): void {
+    const stop = this.road.stops[this.road.stops.length - 1];
+    if (stop?.kind !== 'campfire') return;
+    const metres = stop.s - this.journey.s;
+    this.world.showSmoke(metres);
+    if (!this.campfire && this.journey.phase === 'walking' && metres < CAMP_IN_SIGHT_M) this.pitchCamp(1);
+  }
+
+  /** The last stretch of the walk turns toward the fire, so that it is still in the picture when he gets there. */
+  private glanceAtFire(): number {
+    if (!this.campfire || this.journey.phase !== 'walking') return 0;
+    const { group, layout } = this.campfire;
+    const { position, heading } = this.subject;
+    const dx = group.position.x + layout.fire.x - position.x;
+    const dz = group.position.z + layout.fire.z - position.z;
+    const off = Math.atan2(dx, dz) - heading;
+    const { fov, aspect } = this.camera;
+    const halfWidth = Math.atan(Math.tan((fov * Math.PI) / 360) * aspect);
+    return glanceToward(Math.atan2(Math.sin(off), Math.cos(off)), Math.hypot(dx, dz), halfWidth);
+  }
+
+  /** Whether the camp at the end of this road is the festival's. Sitting down counts the fire, so on the way there it is one short. */
+  private festivalAhead(): boolean {
+    return legsToFestival(this.journey) <= (this.journey.phase === 'resting' ? 0 : 1);
+  }
+
+  /** Everything of the camp that is there without him. */
+  private pitchCamp(across: number): void {
+    const stop = this.road.stops[this.road.stops.length - 1];
+    const at = sampleRoad(this.road, stop ? stop.s : this.journey.s);
+    const anchor = new Vector3(at.x, at.y, at.s);
+    const palette = BIOME_PALETTES[biomeAt(this.road, at.s)] ?? DEFAULT_PALETTE;
+    const seed = stop ? stop.seed : this.road.seed;
+    // The camp is laid out in its own frame around the anchor, so the
+    // ground query has to be translated into world space to match.
+    const groundHeightAt = (x: number, z: number): number => terrainHeight(this.road, anchor.x + x, anchor.z + z) - anchor.y;
+
+    this.campfire = new Campfire(this.app.globals, seed, {
+      heading: at.heading,
+      palette,
+      particleDensity: this.app.quality.particleDensity,
+      groundHeightAt,
+      burn: 1,
+      across,
+    });
+    this.campfire.group.position.copy(anchor);
+    this.scene.add(this.campfire.group);
+
+    // The thirteenth night, or the thirteenth since the last festival, and the
+    // camp is pitched at the festival's rim (task 163's last piece). The grounds
+    // place themselves beyond the camp, on its far side from the road.
+    if (this.festivalAhead()) {
+      this.festivalGrounds = new FestivalGrounds(this.app.globals, seed, {
+        heading: at.heading,
+        palette,
+        groundHeightAt,
+        festivals: this.journey.festivals,
+      });
+      this.festivalGrounds.group.position.add(anchor);
+      this.scene.add(this.festivalGrounds.group);
+      this.festivalGrounds.stageAt(this.stageAt);
+    }
+  }
+
   private makeCamp(): void {
-    if (this.campfire) return;
     // Sitting belongs to the camp, not to the transition: a day RESUMED at
     // the fire comes through the constructor rather than `setPhase`, and
     // until this line that bard stood in the flames all night. Found by
     // reading a resumed-resting frame (2026-08-01); idempotent for the
     // ordinary path, which set the pose a frame earlier.
     this.bard.setPose('sitting');
-    const stop = this.road.stops[this.road.stops.length - 1];
-    const at = sampleRoad(this.road, stop ? stop.s : this.journey.s);
-    const anchor = new Vector3(at.x, at.y, at.s);
-    const palette = BIOME_PALETTES[biomeAt(this.road, at.s)] ?? DEFAULT_PALETTE;
-
-    this.campfire = new Campfire(this.app.globals, stop ? stop.seed : this.road.seed, {
-      heading: at.heading,
-      palette,
-      particleDensity: this.app.quality.particleDensity,
-      // The camp is laid out in its own frame around the anchor, so the
-      // ground query has to be translated into world space to match.
-      groundHeightAt: (x, z) => terrainHeight(this.road, anchor.x + x, anchor.z + z) - anchor.y,
-      burn: 1,
-    });
-    this.campfire.group.position.copy(anchor);
-    this.scene.add(this.campfire.group);
-    // Clear the scrub off the camp. Centred on the *fire*, not the anchor —
-    // the layout's extent is measured from the fire and the fire sits six
-    // metres or so off the road point this group is placed at. The margin
-    // past that extent is what stops a shrub standing just outside the ring
-    // and still landing between the resting camera and the flame.
-    const { fire, extent } = this.campfire.layout;
-    this.world.addClearing(anchor.x + fire.x, anchor.z + fire.z, extent + 1.2);
-
-    // The thirteenth night, or the thirteenth since the last festival, and the camp is pitched at the festival's rim
-    // (task 163's last piece). The grounds place themselves beyond the camp's
-    // own extent on the far side from the road, so nothing here needs to know
-    // where they land — only that they need their own patch cleared of scrub,
-    // for the same reason the camp does: a shrub standing in a stall is worse
-    // than no stall. Radius is generous because the grounds are wide, and the
-    // whole lot is dropped again by `clearClearings` in `strikeCamp`.
-    if (isFestivalEve(this.journey)) {
-      this.festivalGrounds = new FestivalGrounds(this.app.globals, stop ? stop.seed : this.road.seed, {
-        heading: at.heading,
-        palette,
-        groundHeightAt: (x, z) => terrainHeight(this.road, anchor.x + x, anchor.z + z) - anchor.y,
-        festivals: this.journey.festivals,
-      });
-      this.festivalGrounds.group.position.add(anchor);
-      this.scene.add(this.festivalGrounds.group);
-      const centre = this.festivalGrounds.group.position;
-      this.world.addClearing(centre.x, centre.z, 13);
-      this.festivalGrounds.stageAt(this.stageAt);
+    if (!this.campfire) this.pitchCamp(0);
+    this.campfire?.setAcross(0);
+    if (this.festivalGrounds) {
       this.gatherFestival();
       this.festivalPlace = 'edge';
-      this.world.showSmoke(false);
       this.bard.setPose('walking', 0.6);
       this.rig.setMood('festival', this.rig.isSettledIn ? 2.2 : 0);
     }
@@ -3752,7 +3780,6 @@ export class RoadStage implements Stage {
     this.hud.putChoiceAway();
     if (this.festivalPlace) {
       this.festivalPlace = null;
-      this.world.showSmoke(true);
       this.disperse();
       this.listenerSlots.length = 0;
       this.buskCrowd = null;
@@ -3768,7 +3795,6 @@ export class RoadStage implements Stage {
     this.scene.remove(this.campfire.group);
     this.campfire.dispose();
     this.campfire = null;
-    this.world.clearClearings();
   }
 
   // --- idle --------------------------------------------------------------
@@ -4715,6 +4741,7 @@ export class RoadStage implements Stage {
       0.7 + Math.sin(t * 0.11) * 0.25 + Math.sin(t * 0.037 + 2.1) * 0.18;
 
     this.rig.calm = wantsCalm();
+    this.rig.glance = this.glanceAtFire();
     this.rig.update(this.subject, frameDt, (x, z) => terrainHeight(this.road, x, z));
     this.app.aimSunAt(this.subject.position);
     this.sky.mesh.position.copy(this.rig.camera.position);

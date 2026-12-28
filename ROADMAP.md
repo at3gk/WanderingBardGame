@@ -8,9 +8,9 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M103 | art and sound | **The last minute before the fire.** From about 60 m short, the land is nearly black, the ruts are red lines and only thin smoke says a camp is near. Its glow should be seen from far off and warm the road as he comes. |
 | M104 | store readiness | **Store pictures with the flowers in them.** `store-shots.mjs`; the first picture should show the road answering. |
 | M105 | art and sound | **The roof at the first busk.** On 2026-12-28 a blank peach slab fills the top right for 45 s. Give near roofs courses, or stand no cottage that close to a busk's right. |
+| M107 | learning | **The staff on its side at dusk.** `VIEWPORT=844x390 staff-contrast.mjs` finds note heads at 2.97 to 1 at hours 0.82 and 0.92, a hair under the 3 promised (main too, run 535). |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 542) is a first-time-player review that reorders this

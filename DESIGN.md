@@ -711,6 +711,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 535) — **the fire is seen from far off** (M103). There was no camp until he sat down in it: the last minute
+  was a dark road toward smoke with nothing under it, and the fire appeared round him. Now it is pitched, lit, from 110 m
+  out. It has a glow at a distance, its light reaches the lane, no tree stands in the way, and the walk's shot turns so that
+  it stays in the picture (not for whoever asked for less motion). The festival's lanterns are seen the same way. The smoke
+  fades as he comes near, where it was blots. Rejected: lighting the whole dusk, which would cost the evening its mood.
 - 2026-12-28 (run 533) — **a busk's crowd keeps coming** (M102). One busk in three drew two people, the second at the fifth note,
   and then nothing changed for half a minute. Now three or four come. The second still comes at the fifth note, because that
   shows a new player that playing does it; the rest are spread over the tune, the last at six tenths, which leaves time to

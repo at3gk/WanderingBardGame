@@ -29,28 +29,24 @@
  *
  * ## The second light source
  *
- * This is the only place in the game with two lights, and the exception is
- * spent deliberately. Note the honest limitation: the painterly shader's
- * lighting model is sun plus directional sky ambient and it does not read
- * `pointLights[]`, so the `PointLight` below warms anything drawn with a
- * stock three material and nothing else. Until painterly grows a fire term,
- * what actually makes the light read is the ground pool — a soft additive
- * disc draped over the terrain, whose brightness follows the same signal
- * the light does. DESIGN.md's art direction has always allowed "a faint
- * radial glow around literal light sources like the campfire", and this is
- * that, in three dimensions.
+ * The fire's light is the painterly shader's hearth term, a shared uniform,
+ * and a ground pool: a soft additive disc draped over the terrain. There was
+ * a `PointLight` too, until run 535. Nothing in the game could receive it, and
+ * a light added to the scene changes every lit material's program key, so
+ * three linked the world's shaders again as he sat down (nine programs; now
+ * four, linked a hundred metres short of it, and none at the fire).
  */
 
 import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  type Camera,
   Color,
   Group,
   InstancedMesh,
   Mesh,
   Object3D,
-  PointLight,
   ShaderMaterial,
   Vector3,
 } from 'three';
@@ -86,6 +82,8 @@ export interface CampfireOptions {
   particleDensity?: number;
   /** Starting burn, applied without a fade. */
   burn?: number;
+  /** 1 for a camp first seen from down the road, 0 for one he sits at. See `setAcross`. */
+  across?: number;
 }
 
 // --- palette -----------------------------------------------------------
@@ -235,6 +233,21 @@ const HEARTH_RADIUS_M = 1.4;
  * one figure inside the radius still reads warm without the tail returning.
  */
 const HEARTH_GAIN = 0.75;
+/** The same light while he is still on the road: it reaches the lane, seven metres off. */
+const HEARTH_ACROSS_M = 7;
+const ACROSS_EASE_SEC = 0.7;
+
+/**
+ * The glow seen from far off (M103, run 535). At sixty metres the flame is a
+ * dozen pixels, and dusk's haze takes the colour out of it. What is seen of a
+ * fire at that distance is the air round it, so that is a soft disc, and it is
+ * gone by the time the flame itself can be looked at.
+ */
+const GLOW_RADIUS_M = 3.4;
+const GLOW_STRENGTH = 0.75;
+const GLOW_FULL_M = 30;
+const GLOW_GONE_M = 10;
+const GLOW_RISES_SEC = 2;
 
 /** Irrational, so sums built from them have no period. */
 const PHI = 1.618033988749895;
@@ -270,14 +283,6 @@ function wobble(t: number, frequency: number, phase: number): number {
 export class Campfire {
   readonly group = new Group();
   readonly layout: CampfireLayout;
-  /**
-   * The fire's own light. No shadows: a second shadow-casting light doubles
-   * the shadow-map cost for a pool of light four metres across, and the
-   * one thing a stylised fire must not do is stamp a hard second shadow
-   * behind everything the sun already shadowed.
-   */
-  readonly light: PointLight;
-
   private readonly globals: PainterlyGlobals;
   private readonly fireGroup = new Group();
   private readonly flameGroup = new Group();
@@ -286,6 +291,8 @@ export class Campfire {
   private readonly emberMaterial: ShaderMaterial;
   private readonly glowMaterial: ShaderMaterial;
   private readonly emberField: ParticleField;
+  private readonly glowFar: Mesh<BufferGeometry, ShaderMaterial>;
+  private glowFarAmount = 0;
 
   private readonly materials: ShaderMaterial[] = [];
   private readonly geometries: BufferGeometry[] = [];
@@ -306,6 +313,11 @@ export class Campfire {
 
   private burn: number;
   private burnTarget: number;
+  /** How far the light reaches: 0 for somebody at the fire, 1 for the road. */
+  private across: number;
+  private acrossTarget: number;
+  /** Fades the far glow up when the camp comes in sight, so it never pops. */
+  private seen = 0;
   /** The flame's smoothed bulk. Drives the light; see `update`. */
   private lit = 1;
 
@@ -316,11 +328,14 @@ export class Campfire {
       palette = DEFAULT_PALETTE,
       particleDensity = 1,
       burn = 1,
+      across = 0,
     } = options;
 
     this.globals = globals;
     this.burn = burn;
     this.burnTarget = burn;
+    this.across = across;
+    this.acrossTarget = across;
     this.layout = campfireLayout(seed, heading);
     this.group.name = 'campfire';
 
@@ -341,14 +356,8 @@ export class Campfire {
       groundHeightAt(this.layout.seat.x, this.layout.seat.z) + SITTING_SEAT_HEIGHT_M;
     this.buildSeatLog(rand, groundHeightAt);
 
-    this.light = new PointLight(LIGHT_BLAZE.getHex(), 0, 16, 1.7);
-    this.light.castShadow = false;
-    // Above the coals rather than in them: a light at ground level rakes
-    // everything from underneath and turns friendly faces into ghost stories.
-    this.light.position.set(0, 0.55, 0);
-    this.fireGroup.add(this.light);
-
     this.glowMaterial = this.buildGlow(rand, groundHeightAt, fireY);
+    this.glowFar = this.buildFarGlow();
 
     // The particle shader positions each mote from a world-space uniform and
     // never reads the model matrix, so this parenting is for lifetime and
@@ -379,7 +388,27 @@ export class Campfire {
     this.burnTarget = Math.min(1, Math.max(0, amount));
   }
 
-  update(dt: number, elapsed: number): void {
+  /**
+   * Whether the light goes out across the road (1), to meet somebody walking up
+   * in the dusk, or stays round the fire (0). Eased: `HEARTH_RADIUS_M` is what
+   * makes sitting there a small warm circle in the night, and it must be
+   * that again by the time the camera has come round.
+   */
+  setAcross(amount: number): void {
+    this.acrossTarget = Math.min(1, Math.max(0, amount));
+  }
+
+  /** `eye` is the camera: the glow seen from far off is a disc turned to face it. */
+  update(dt: number, elapsed: number, eye: Camera): void {
+    this.across = this.acrossTarget + (this.across - this.acrossTarget) * Math.exp(-dt / ACROSS_EASE_SEC);
+    this.seen = Math.min(1, this.seen + dt / GLOW_RISES_SEC);
+    this.glowFar.quaternion.copy(eye.quaternion);
+    this.glowFar.getWorldPosition(this.emberOrigin);
+    const farOff = this.emberOrigin.distanceTo(eye.position);
+    const far = Math.min(1, Math.max(0, (farOff - GLOW_GONE_M) / (GLOW_FULL_M - GLOW_GONE_M)));
+    this.glowFarAmount = far * this.across * this.seen;
+    this.glowFar.visible = this.glowFarAmount > 0.01;
+
     // A fire banks down over seconds, never between two frames. Exponential
     // rather than a fixed step per frame so the fade takes the same wall
     // time on a 60 Hz phone and a 120 Hz tablet.
@@ -455,14 +484,11 @@ export class Campfire {
 
     const pulse = 0.86 + (this.lit - 1) * 0.55 + sparkle * 0.07;
 
-    this.light.intensity = (1.6 + flame * 13) * pulse;
     this.lightColor.copy(LIGHT_EMBER).lerp(LIGHT_BLAZE, flame);
-    this.light.color.copy(this.lightColor);
 
     // The same fire, told to the painterly shader.
     //
-    // The PointLight above only reaches three's own materials, and nothing
-    // in this world uses one — so before this the bard sat at his own fire
+    // Before this the bard sat at his own fire
     // as a near-black mass, in the single frame DESIGN.md says is allowed to
     // be genuinely warm. The shader's hearth term is a shared global, and
     // driving it from here rather than from the road stage keeps the fire's
@@ -481,8 +507,11 @@ export class Campfire {
     this.fireGroup.getWorldPosition(hearth);
     hearth.y += 0.55;
     this.globals.uHearthColor.value.copy(this.lightColor);
-    this.globals.uHearthRadius.value = HEARTH_RADIUS_M;
-    this.globals.uHearthStrength.value = (0.25 + flame * 1.15) * pulse * HEARTH_GAIN;
+    this.globals.uHearthRadius.value = HEARTH_RADIUS_M + (HEARTH_ACROSS_M - HEARTH_RADIUS_M) * this.across;
+    // It comes up with `seen`: the wide light is on the road ahead of him.
+    this.globals.uHearthStrength.value =
+      (0.25 + flame * 1.15) * pulse * HEARTH_GAIN * (1 - this.across * (1 - this.seen));
+    this.glowFar.material.uniforms.uStrength.value = GLOW_STRENGTH * flame * pulse * this.glowFarAmount;
 
     // The pool is a shade more responsive than the light, because it is the
     // part anyone actually sees move.
@@ -545,6 +574,68 @@ export class Campfire {
         ...options,
       }),
     );
+  }
+
+  /** One plain additive glow, brightest where `aFalloff` is 1. The lantern's pool and the far glow share the program. */
+  private discOfLight(color: Color, strength: number): ShaderMaterial {
+    return this.track(
+      new ShaderMaterial({
+        uniforms: { uColor: { value: color }, uStrength: { value: strength } },
+        vertexShader: /* glsl */ `
+          attribute float aFalloff;
+          varying float vFalloff;
+          void main() {
+            vFalloff = aFalloff;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uColor;
+          uniform float uStrength;
+          varying float vFalloff;
+          void main() {
+            gl_FragColor = vec4(uColor, vFalloff * uStrength);
+          }
+        `,
+        transparent: true,
+        blending: AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+  }
+
+  /** See `GLOW_RADIUS_M`. A fan facing the camera, stood just off the ground. */
+  private buildFarGlow(): Mesh<BufferGeometry, ShaderMaterial> {
+    const segments = 24;
+    const positions: number[] = [];
+    const falloffs: number[] = [];
+    const rings = 6;
+    const vertex = (ring: number, segment: number): void => {
+      const angle = (segment / segments) * Math.PI * 2;
+      const out = ring / rings;
+      positions.push(Math.cos(angle) * out * GLOW_RADIUS_M, Math.sin(angle) * out * GLOW_RADIUS_M, 0);
+      falloffs.push((1 - out) ** 2.4);
+    };
+    for (let ring = 0; ring < rings; ring++) {
+      for (let s = 0; s < segments; s++) {
+        vertex(ring, s);
+        vertex(ring + 1, s);
+        vertex(ring + 1, s + 1);
+        vertex(ring, s);
+        vertex(ring + 1, s + 1);
+        vertex(ring, s + 1);
+      }
+    }
+    const geometry = this.keep(new BufferGeometry());
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+    geometry.setAttribute('aFalloff', new BufferAttribute(new Float32Array(falloffs), 1));
+    const mesh = new Mesh(geometry, this.discOfLight(LIGHT_BLAZE.clone(), 0));
+    mesh.name = 'campfire-far-glow';
+    mesh.position.y = 0.7;
+    mesh.renderOrder = 5;
+    mesh.visible = false;
+    this.fireGroup.add(mesh);
+    return mesh;
   }
 
   private buildRing(
@@ -1390,33 +1481,7 @@ export class Campfire {
     const poolGeometry = this.keep(new BufferGeometry());
     poolGeometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
     poolGeometry.setAttribute('aFalloff', new BufferAttribute(new Float32Array(falloffs), 1));
-    const poolMaterial = this.track(
-      new ShaderMaterial({
-        uniforms: {
-          uColor: { value: new Color(LANTERN_GLASS).lerp(new Color(0xffb347), 0.6) },
-          uStrength: { value: 0.26 },
-        },
-        vertexShader: /* glsl */ `
-          attribute float aFalloff;
-          varying float vFalloff;
-          void main() {
-            vFalloff = aFalloff;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uColor;
-          uniform float uStrength;
-          varying float vFalloff;
-          void main() {
-            gl_FragColor = vec4(uColor, vFalloff * uStrength);
-          }
-        `,
-        transparent: true,
-        blending: AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
+    const poolMaterial = this.discOfLight(new Color(LANTERN_GLASS).lerp(new Color(0xffb347), 0.6), 0.26);
     const pool = new Mesh(poolGeometry, poolMaterial);
     // Behind the fire's own pool in the queue, so where the two overlap the
     // fire is the one that wins.

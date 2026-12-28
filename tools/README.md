@@ -1001,6 +1001,12 @@ comes back when it should, nothing covers a place, and the page returns saying
 what was found. `ONLY=small|portrait|landscape|tablet|tablet-wide` runs one, about 30 s.
 `SHOTS=1` for pictures. Exits 1 on a failure.
 
+## `fire-ahead.mjs`
+
+Is the camp's fire in the picture over the last 75 m of a road, by day's end and by
+moonlight, on three screens? Also fails if the camp links the world's shaders again.
+`SHOTS=<dir>`, `AT=45,12`, `ONLY=portrait`, `ROADS=day`. A minute.
+
 ## `camp-arrival.mjs`
 
 Run 408's check for task 325: the first seconds at camp on both phones.

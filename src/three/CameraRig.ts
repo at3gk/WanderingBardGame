@@ -75,6 +75,27 @@ export function encounterMood(stood: boolean): CameraMood {
   return stood ? 'encounter' : 'encounterUnstood';
 }
 
+/** From how far short of it the camera begins to turn, and by when it follows fully. */
+const GLANCE_FROM_M = 60;
+const GLANCE_FULL_M = 42;
+/** The furthest it turns. Past this the road he is walking leaves the picture. */
+const GLANCE_MAX = 0.8;
+/** How far out from the middle, of half the picture's width, the thing may slide before it is followed. */
+const GLANCE_HOLD = 0.3;
+
+/**
+ * How far to turn the walk's shot so that something beside the road stays in
+ * it. `bearing` is where it lies off his heading, seen from him (the camera goes
+ * round him, so turned that far it looks past him at it), and `halfWidth` half the angle the lens takes in: an upright phone sees ten
+ * degrees either side, and a fire seven metres off the road left it when he
+ * was still twenty metres short.
+ */
+export function glanceToward(bearing: number, metres: number, halfWidth: number): number {
+  const over = Math.max(0, Math.abs(bearing) - halfWidth * GLANCE_HOLD);
+  const near = MathUtils.smoothstep(GLANCE_FROM_M - metres, 0, GLANCE_FROM_M - GLANCE_FULL_M);
+  return Math.sign(bearing) * Math.min(GLANCE_MAX, over) * near;
+}
+
 /**
  * A framing's own answer to a tall screen, in place of `sideNarrow`. Each
  * value is reached at full tallness (a phone held upright) and eased in
@@ -865,6 +886,13 @@ export class CameraRig {
   calm = false;
 
   /**
+   * Radians the whole shot is turned round him, toward something off the road
+   * that he is coming to (run 535: the camp's fire, `glanceToward`). He keeps
+   * his place in the picture. Goes through the same damping as a bend.
+   */
+  glance = 0;
+
+  /**
    * Extra height added when the ground under the camera would otherwise
    * clip through it. Damped separately so cresting a hill lifts the camera
    * smoothly rather than popping it.
@@ -1022,6 +1050,7 @@ export class CameraRig {
     // At the fire, go round his back briskly rather than creep across it
     // (task 328): see `roundTheBack`.
     const settled = tallFrame(FRAMINGS[this.mood], this.sideNarrow, this.tallness);
+    const facing = subject.heading + (this.calm ? 0 : this.glance);
     const lean =
       this.mood === 'resting' && this.initialised
         ? roundTheBack(
@@ -1033,8 +1062,8 @@ export class CameraRig {
     const hurry = 1 + (ROUND_THE_BACK_HURRY - 1) * lean;
     const headingSmoothing = framing.positionSmoothing * 1.35 * hurry;
     this.heading = this.initialised
-      ? dampAngle(this.heading, subject.heading + sway, headingSmoothing, dt)
-      : subject.heading + sway;
+      ? dampAngle(this.heading, facing + sway, headingSmoothing, dt)
+      : facing + sway;
 
     const sin = Math.sin(this.heading);
     const cos = Math.cos(this.heading);
@@ -1058,7 +1087,7 @@ export class CameraRig {
     // general rule narrows it with `side` (a degree of yaw is worth three
     // times as much screen offset on a portrait phone), but the encounter
     // answers a tall screen with its own `tall` instead — see `tallFrame`.
-    const aim = subject.heading + onScreen.lookYaw;
+    const aim = facing + onScreen.lookYaw;
     this.scratchTarget.set(
       subject.position.x + Math.sin(aim) * framing.lead,
       subject.position.y + framing.lookHeight,
