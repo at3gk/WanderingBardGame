@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **523**. Next review: run **532**.
+Run counter: **524**. Next review: run **532**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **523**. Next review: run **532**.
 
 ## Next
 
-M94 or M95 (first minutes).
+M94 (first minutes) or M93 (the evening's clouds).
 
 ## Needs human playtest
 
@@ -153,7 +153,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row** (runs 433, 435)
 - Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`, run 461). Lay out
   by `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks, 48 px each: case (hidden while it holds one thing), sound, songbook (`hudChrome`). Add none.
+- Three marks, 48 px each: case (once it holds two things), sound, songbook (`hudChrome`). Add none.
   On a wide screen the switch is in the left corner under the case.
 - The case and the book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
@@ -184,7 +184,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The road**
 - The lane is two worn tracks with grass between (run 522): `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
   at evening. Then run `staff-contrast.mjs`, `first-puddles.mjs`.
-- A leg's first picture shows whole trees (`openingTreeFit`). After trees or the walk's camera run `opening-frame.mjs`.
+- A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView` (run 493). After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) keep clear of stops and views. Run `village.mjs`.
@@ -219,5 +219,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 523** (2026-12-28, area: reasons to return). **The festival you can see** (M92): lanterns, a button, a stage, and
-the people he met.
+**Run 524** (2026-12-28, area: first minutes). **A lighter first picture** (M95): the day starts later, dawn is brighter.

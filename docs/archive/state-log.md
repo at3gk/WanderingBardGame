@@ -5976,3 +5976,6 @@ still needs a human:
 **Run 520** (2026-12-27, area: core feel). **Nobody slides away** (M91): birds have wings now.
 
 **Run 522** (2026-12-27, area: art, and the review). **A lane, not two trenches**: the ruts were the largest, darkest thing in every walking frame. Next weakest: M92, M93.
+
+**Run 523** (2026-12-28, area: reasons to return). **The festival you can see** (M92): lanterns, a button, a stage, and
+the people he met.

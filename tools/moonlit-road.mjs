@@ -62,8 +62,10 @@ async function screen(name, width, height) {
   for (const share of PLACES) {
     await page.evaluate((k) => {
       const s = window.bard.stage;
+      // No stop on the way: a jump onto a meeting is its shot, not the walk's.
+      s.journey = { ...s.journey, visited: s.road.stops.map((stop) => stop.id) };
       s.pose({ s: s.road.lengthM * k });
-      s.shownDayFraction = s.journey.dayFraction = (0.9 + 0.32 * k) % 1;
+      s.shownDayFraction = s.journey.dayFraction = (0.9 + 0.345 * k) % 1;
       s.roadMoonLeg = 0; // hung afresh: a walker never jumps
     }, share);
     await page.waitForTimeout(2000);
@@ -77,7 +79,7 @@ async function screen(name, width, height) {
   // Over midnight at a walk, watching every hour the sky shows.
   const lit = await page.evaluate(() => new Promise((done) => {
     const s = window.bard.stage;
-    s.pose({ s: (s.road.lengthM * 0.1) / 0.32 - 0.3 });
+    s.pose({ s: (s.road.lengthM * 0.1) / 0.345 - 0.3 });
     s.shownDayFraction = 0.9985;
     let day = 0;
     const end = performance.now() + 9000;

@@ -202,7 +202,7 @@ const INK_SOFT = 'rgba(240, 226, 198, 0.84)';
 
 /** Behind a mark at the foot of the screen, which stands on grass or road and not on sky. */
 const MARK_SHADE =
-  'radial-gradient(50% 50% at 50% 50%, rgba(30, 20, 28, 0.66) 0%, rgba(30, 20, 28, 0.6) 62%, rgba(30, 20, 28, 0) 100%)';
+  'radial-gradient(50% 50% at 50% 50%, rgba(30, 20, 28, 0.72) 0%, rgba(30, 20, 28, 0.68) 62%, rgba(30, 20, 28, 0) 100%)';
 
 /** The offer's words, short enough for half a phone's width. */
 const OFFER_LABEL: Readonly<Record<FireOffer, string>> = { line: 'Find the tune', heart: 'Play by heart', festival: 'Play for them' };

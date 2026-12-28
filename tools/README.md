@@ -1217,5 +1217,6 @@ page for 5.5 s before each file picker, because that is what broke it. `VIEWPORT
 ## `opening-frame.mjs`
 
 Does a leg's first picture show whole trees? (run 491) Opens `DAYS` days (12) from `FROM`
-and fails if a crown runs off the top of the frame, which reads as a rock in the sky.
+and fails if a crown runs off the top of the frame, which reads as a rock in the sky,
+or if the land between the words and the staff is darker than `MIN_LAND` (65, run 524).
 `VIEWPORT`, `SHOTS=dir`. About 40 s; look at the pictures too.
