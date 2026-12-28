@@ -19,7 +19,7 @@ PLAYTEST.md (Round 8).
 1. On a real phone, is the walk smooth, and does it get hot? Which phone? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace. (`FIRST_SITTING_CAP`)
 3. Take a call, lock the phone, pull the headphones out: silent while you
-   are away, and back when you tap? (run 430)
+   are away, and back when you tap?
 
 ## Blocked on human
 
@@ -197,7 +197,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `keepsake.mjs`.
 
 **The app**
-- Icons and opening screens come from `tools/mark.mjs` alone. Store
+- Icons and opening screens come from `tools/mark.mjs`. Store
   pictures: `store-shots.mjs`, a set at a time (`ipad` 15 min).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the job
@@ -209,7 +209,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
 - `ios-release.yml` runs only by hand and must stay so (a test says so). It signs at the export, not before.
-- Never change `debug.keystore` or the app id.
+- Never change `debug.keystore` or app id.
 
 ## In this container
 
