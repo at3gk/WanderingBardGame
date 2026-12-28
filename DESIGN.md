@@ -709,6 +709,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-28 (run 527) — **evening clouds are peach** (M93). Between 0.75 and 0.82 of the day a hard yellow band lay under a
+  pink sky. Runs 512 and 524 had turned the palette for this; the real cause was the sky's own chroma push, which ran peach
+  out of red so that the tone mapper made it yellow. Warm sky now gets about half that push, at every hour, and golden hour's light is
+  turned slightly. Rejected: turning golden hour all the way to pink (it lost the gold).
+
 - 2026-12-28 (run 526) — **what next, in pictures** (M96). The cheering ended in lines of plain type on a dark veil, which
   a child who can't read could only tap at. Now a paper card lies where the staff was, with the bard and the crowd in sight
   above it: a postcard of this night, a new songbook, walk on. The road can be tapped too, and they cheer again. Behind the songbook,

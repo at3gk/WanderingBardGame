@@ -471,10 +471,12 @@ export const SKY_KEYS: SkyKey[] = [
     t: 0.82,
     name: 'golden hour',
     zenith: 0x6f96c4,
-    horizon: 0xffa869,
-    sun: 0xff9d5c,
+    // Turned a little from hue 25 to 21, the sun and fog with it (run 527): the
+    // glow round a low sun is added after the sky's chroma, and came out mustard.
+    horizon: 0xffaa7c,
+    sun: 0xff9e6c,
     bounce: 0x8a5f42,
-    fog: 0xe8b391,
+    fog: 0xe8b296,
     elevation: 0.12,
     azimuth: -1.05,
     exposure: 0.98,
@@ -620,6 +622,7 @@ const SKY_FRAGMENT = /* glsl */ `
 /** See the note at the point of use: how far the dome is pushed off its own
  *  grey axis to pay back what ACES takes off the brightest area in the frame. */
 #define SKY_CHROMA 2.30
+#define SKY_CHROMA_WARM 1.20
 uniform vec3 uZenith;
 uniform vec3 uHorizon;
 uniform vec3 uSunColor;
@@ -1093,7 +1096,11 @@ void main() {
    * curve — none at all.
    */
   float shoulder = smoothstep(0.20, 0.60, dot(color, vec3(0.2126, 0.7152, 0.0722)));
-  color = chroma(color, mix(1.0, SKY_CHROMA, shoulder));
+  // A warm sky gets far less of it (run 527). Pushed that hard, peach runs out of
+  // red first, the tone mapper lifts the green after it, and the low cloud came
+  // out hard yellow beside a pink sky, whatever hue the keys asked for.
+  float push = mix(SKY_CHROMA, SKY_CHROMA_WARM, smoothstep(0.0, 0.25, color.r - color.b));
+  color = chroma(color, mix(1.0, push, shoulder));
 
   // Sun: a soft disc plus a wide bloom. No hard edge — a crisp disc reads
   // as a decal pasted on a painting. The disc goes behind the ridge and the

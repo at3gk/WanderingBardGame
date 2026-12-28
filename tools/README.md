@@ -1219,6 +1219,12 @@ which downloads, then the app, with a stand-in for the shell's `BardFiles`. Read
 page for 5.5 s before each file picker, because that is what broke it. `VIEWPORT`,
 `SHOTS=1`. About 70 s. `android-smoke.mjs` does the same through Android's own screens.
 
+## `sky-hues.mjs`
+
+Is any of the walk's sky a hard yellow? (run 527) Poses the walk at eight hours and fails when over
+`MAX` (1.5) per cent of the sky is. Run it again with `DAY=2026-12-28 AT=0.75`, which looks
+toward the low sun. `SHOTS=file.png` puts the hours side by side. About 30 s.
+
 ## `opening-frame.mjs`
 
 Does a leg's first picture show whole trees? (run 491) Opens `DAYS` days (12) from `FROM`
