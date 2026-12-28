@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **543**. Next review: run **551**.
+Run counter: **544**. Next review: run **551**.
 
 ## Where things stand
 
-- Live on the web. 2233 tests; 1.04 MB of JS.
+- Live on the web. 2234 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M112.
+M115.
 
 ## Needs human playtest
 
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 543** (2026-12-28, area: core feel). **A second tune before the busk** (M113). `second-tune.mjs`.
+**Run 544** (2026-12-28, area: mobile features). **The fire shows on its side** (M112): both buttons a mark lower.

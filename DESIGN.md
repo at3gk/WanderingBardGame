@@ -2227,3 +2227,5 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   is better to stand up in front of people with a tune just warmed up on. A new player's second tune is *Hot Cross Buns*,
   three notes. A chosen tune never changes, nor does one with under 12 s of road left. The month of walking still fades and asks for every
   letter. CUT: nothing; rejected a new tune at the busk itself, because it would be sight-read before a crowd.
+- 2026-12-28 (run 544) — On a phone held sideways, the fire's two buttons stand a mark lower, level with the sound switch.
+  They lay over the fire's foot and the bard's legs, on the one screen that is there to be looked at. NOTHING CUT.

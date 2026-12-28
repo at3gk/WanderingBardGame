@@ -6021,3 +6021,5 @@ were repeats, word for word.
 **Run 541** (2026-12-28, area: core feel, and the review). **Somebody comes the other way** (M110). Next weakest: M111, M113, M112.
 
 **Run 542** (2026-12-28, area: first minutes). **The purse shows only when it matters** (M111).
+
+**Run 543** (2026-12-28, area: core feel). **A second tune before the busk** (M113). `second-tune.mjs`.

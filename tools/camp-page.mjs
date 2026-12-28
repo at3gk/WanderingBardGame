@@ -9,7 +9,7 @@
 //  - it covers neither the fire (0.5 m up) nor the seated bard (0.9 m up);
 //  - it stays off the purse and on the screen;
 //  - the "walk on" button is 48 px or more, in the lower half, on top at its
-//    own centre, and off the fire and the bard;
+//    own centre, and both buttons are off the fire and the bard, down to the ground;
 //  - a tap the instant the page opens does nothing, and a tap on the button
 //    later walks on (phone portrait only).
 // SHOTS=1 writes camp-<profile>.png (cwd). ONLY=<profile> runs one.
@@ -82,6 +82,9 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     const fire = toScreen(new V(g.x + f.x, g.y + (f.y ?? 0) + 0.5, g.z + f.z));
     const b = new V(); s.bard.group.getWorldPosition(b); b.y += 0.9;
     const bard = toScreen(b);
+    // Where they meet the ground (run 544): a button there hides the fire's foot and his legs.
+    const fireFoot = toScreen(new V(g.x + f.x, g.y + (f.y ?? 0), g.z + f.z));
+    b.y -= 0.9; const bardFoot = toScreen(b);
     const box = s.hud.pageBox.getBoundingClientRect();
     const door = s.hud.campDoor.getBoundingClientRect();
     const purse = s.hud.coinsBox.getBoundingClientRect();
@@ -94,6 +97,9 @@ for (const [name, { width, height, ...rest }] of PROFILES) {
     if (inside(box, fire) || inside(door, fire)) bad.push('covers the fire');
     if (inside(box, bard) || inside(door, bard)) bad.push('covers the bard');
     if ((box.top < purse.bottom - 1 && box.right > purse.left) || box.top < 0 || box.left < 0 || box.right > W + 1) bad.push('page does not fit');
+    for (const o of [door, s.hud.campOffer.getBoundingClientRect()]) {
+      if (o.width && (inside(o, fireFoot) || inside(o, bardFoot))) bad.push('a button over the fire or his legs');
+    }
     if (door.height < 48 || door.width < 48 || door.top < H / 2 || door.bottom > H) bad.push('button out of reach');
     const hit = document.elementFromPoint(door.left + door.width / 2, door.top + door.height / 2);
     if (!s.hud.campDoor.contains(hit)) bad.push('button is covered');
