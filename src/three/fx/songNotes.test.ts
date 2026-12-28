@@ -25,10 +25,12 @@ import { hudChrome } from '../../ui/hudLayout';
 import { Color } from 'three';
 import {
   FLOOR_WARMTH,
+  HEAD_LUMINANCE,
   PAINTERLY_CONSTANTS,
   barLineAt,
   cellFor,
   flatEnvelope,
+  headColor,
   FLAT_BORN_PAST_M,
   clefSpanM,
   flatStaff,
@@ -84,6 +86,23 @@ function rangeOf(notes: readonly { semitone: number }[]): { lowest: number; high
 function songbookRange(): { lowest: number; highest: number } {
   return rangeOf(SONGS.flatMap((song) => song.notes));
 }
+
+describe("a note's head is dark whatever is in his hands", () => {
+  const luminance = (c: Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+
+  it('gives back no more light than the measured limit, for every instrument', () => {
+    for (const { id, color } of INSTRUMENTS) {
+      expect(luminance(headColor(color)), id).toBeLessThanOrEqual(HEAD_LUMINANCE + 1e-9);
+    }
+  });
+
+  it("keeps each instrument's own hue", () => {
+    for (const { id, color } of INSTRUMENTS) {
+      const own = new Color(color).getHSL({ h: 0, s: 0, l: 0 });
+      expect(headColor(color).getHSL({ h: 0, s: 0, l: 0 }).h, id).toBeCloseTo(own.h, 2);
+    }
+  });
+});
 
 describe('the paper is sized to the tune, and never smaller than the tune', () => {
   for (const song of SONGS) {

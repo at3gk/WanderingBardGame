@@ -211,6 +211,24 @@ const INK = 0xfaf1de;
 const HEAD_INK = 0.3;
 
 /**
+ * The most light any head may give back, as linear luminance (run 537).
+ *
+ * One multiplier for every instrument left the pale ones pale: the lute,
+ * which everybody starts with, and the reed flute gave back 0.093, and at
+ * dusk stood a hair over 3 to 1 on their paper, under it on some days. The
+ * drum and the hurdy-gurdy were always below this and are as they were.
+ * `INSTRUMENT=reed-flute tools/staff-contrast.mjs`.
+ */
+export const HEAD_LUMINANCE = 0.055;
+
+/** An instrument's note-head colour: its own hue, dark enough to be read on paper. */
+export function headColor(hex: number, into = new Color()): Color {
+  into.setHex(hex).multiplyScalar(HEAD_INK);
+  const luminance = into.r * 0.2126 + into.g * 0.7152 + into.b * 0.0722;
+  return luminance > HEAD_LUMINANCE ? into.multiplyScalar(HEAD_LUMINANCE / luminance) : into;
+}
+
+/**
  * What a softened note's *head* fades toward: the paper, not a warning colour.
  *
  * A missed note is a note that went past, which is a thing that happens
@@ -859,7 +877,7 @@ export class SongNotes {
       uniforms: {
         uAtlas: { value: this.atlas },
         uCellSize: { value: [1 / ATLAS_COLS, 1 / ATLAS_ROWS] },
-        uColor: { value: new Color(0xc98a4b).multiplyScalar(HEAD_INK) },
+        uColor: { value: headColor(0xc98a4b) },
         uInk: { value: new Color(INK) },
         uPale: { value: new Color(PALE) },
         uPaleInk: { value: new Color(PALE_INK) },
@@ -1006,9 +1024,7 @@ export class SongNotes {
    * years for exactly this reason.
    */
   setInstrument(instrument: Instrument): void {
-    (this.glyphMaterial.uniforms.uColor.value as Color).setHex(instrument.color).multiplyScalar(
-      HEAD_INK,
-    );
+    headColor(instrument.color, this.glyphMaterial.uniforms.uColor.value as Color);
     (this.sparkMaterial.uniforms.uColor.value as Color).setHex(instrument.color);
     (this.sparkMaterial.uniforms.uAccent.value as Color).setHex(instrument.accent);
     this.sparkMaterial.uniforms.uMotion.value = MOTION_INDEX[instrument.noteMotion] ?? 0;

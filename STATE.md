@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **536**. Next review: run **542**.
+Run counter: **537**. Next review: run **542**.
 
 ## Where things stand
 
-- Live on the web. 2216 tests; 1.04 MB of JS.
+- Live on the web. 2218 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push of code:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M104 or M107: no art.
+M108 (learning again, so at most this once), then M104. No art.
 
 ## Needs human playtest
 
@@ -63,7 +63,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A note's length is drawn by `core/noteShape.ts`.
   Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's position is the timing cue: never nudge one near the barline.
-- Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`.
+- Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390` and `INSTRUMENT=reed-flute`. Heads: `HEAD_LUMINANCE`.
 
 **Timing and audio**
 - One touch is one tap: `ui/helperTap.ts` owes each finger one click.
@@ -218,4 +218,5 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 536** (2026-12-28, area: art). **Tiles and thatch** (M105).
+**Run 537** (2026-12-28, area: learning). **Darker note heads** (M107). The lute's and flute's were the palest. Dusk,
+phone on its side: 3.03 to 3.54 on the paper, letters 4.89 to 6.05. Upright: 3.34 to 4.09.

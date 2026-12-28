@@ -11,6 +11,8 @@
 // The worst of all frames at an hour is what counts. Fails (exit 1) under MIN_HEAD
 // (3, WCAG's figure for graphics), MIN_LETTER or MIN_RULE.
 //
+// INSTRUMENT=harp (an id from core/instruments.ts) puts that in his hands: the
+// heads wear its colour.
 // VIEWPORT=360x740, HOURS=0.02,..., POSES=60,300,500. SHOTS=1 writes one
 // picture an hour. About 60 s. Needs `vite preview` on 4173 (or BARD_URL).
 import { launch, BASE_URL } from './browser.mjs';
@@ -30,6 +32,12 @@ await page.evaluate(() => {
   window.bard.app.renderer.domElement.dispatchEvent(
     new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }));
 });
+if (process.env.INSTRUMENT) await page.evaluate((id) => {
+  const { stage } = window.bard;
+  stage.journey = { ...stage.journey, unlockedInstruments: [...stage.journey.unlockedInstruments, id] };
+  stage.takeOut(id);
+  if (stage.journey.instrumentId !== id) throw new Error(`no such instrument: ${id}`);
+}, process.env.INSTRUMENT);
 
 function probe() {
   const { app, stage } = window.bard;
