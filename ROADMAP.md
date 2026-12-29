@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M126 | sound | **The bridge can be heard.** The river is one steady wash all along its land, and it is as loud a hundred metres off as over the planks. Let it swell as he crosses, and let his steps knock on wood, under the tune and never against its beat. |
+| M128 | first minutes | **A tune's picture with its name.** When the second tune starts (about 30 s in) and at the busk, the strip says "Are You Sleeping?" and nothing else. A child of five can't read it. Every tune already has a picture in the songbook (`tuneMarks.ts`): show it beside the name, so the same picture means the same tune everywhere. |
 | M127 | art | **Bushes and firs are still cut blocks.** Beside the leafy oaks of run 555, a bush is a dark flat hexagon and a fir close by is three flat triangles (day of 2026-12-31, 60 m and 240 m). The oak's sprays (`leafyCrown`) may do for the bush; keep it as cheap, there are many. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 

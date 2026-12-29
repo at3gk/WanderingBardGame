@@ -136,6 +136,7 @@ import { Turn } from '../core/soundTurn';
 import { BOOK_FACE, Hud, type SongEntry } from '../ui/Hud';
 import { readingHoldSec } from '../ui/readingHold';
 import { applausePlan, playApplause } from '../audio/applause';
+import { playPlankStep, stepAtMs, stepBy } from '../audio/plankSteps';
 import {
   CROWD_AHEAD_SEC,
   type CrowdBeat,
@@ -703,6 +704,8 @@ export class RoadStage implements Stage {
   private crowdBeats: CrowdBeat[] = [];
   private crowdSounded = 0;
   private crowdShown = 0;
+  /** The last step sounded on the bridge, or null off it. */
+  private plankStep: number | null = null;
   /** Whoever is stood at the busk ahead, seen from down the road (run 468). */
   private waiting: { person: Traveller; stopId: string; tall: boolean } | null = null;
   /** A busk's crowd after the busk: they wave, and go home. */
@@ -2696,9 +2699,35 @@ export class RoadStage implements Stage {
     }
 
     this.turnTune(performance.noteIndex);
+    this.stepOnPlanks(now);
     this.bard.setWarmth(performance.warmth);
     this.notes.update(now);
     this.showLeft();
+  }
+
+  /** His steps knock on the bridge, in the tune's time (audio/plankSteps.ts). */
+  private stepOnPlanks(now: number): void {
+    const { ctx } = this;
+    const destination = this.musicBus ?? this.master;
+    if (!ctx || !destination || !Number.isFinite(this.tuneAnchorSec) || this.pace < 0.5 || !this.world.onPlanksAt(this.journey.s)) {
+      this.plankStep = null;
+      return;
+    }
+    const beatMs = beatIntervalMs(this.tuneBpm);
+    const held = this.wait.beat;
+    const due = stepBy(
+      Math.min(now + this.heardOffsetMs + CROWD_AHEAD_SEC * 1000, held ? held.hitTimeMs - 1 : Infinity),
+      this.tuneFirstBarMs,
+      beatMs,
+    );
+    // Another tune, or the first moment on the wood: count from here.
+    if (this.plankStep === null || due < this.plankStep - 2) this.plankStep = due;
+    for (; this.plankStep < due; ) {
+      this.plankStep++;
+      const at = this.tuneAnchorSec + stepAtMs(this.plankStep, this.tuneFirstBarMs, beatMs) / 1000;
+      // Late is off the beat: worse than none.
+      if (at >= ctx.currentTime) playPlankStep(ctx, destination, this.plankStep, at);
+    }
   }
 
   /**
@@ -4704,6 +4733,7 @@ export class RoadStage implements Stage {
       dayFraction: this.shownDayFraction,
       biomeId: biomeAt(this.road, this.journey.s),
       weather: this.app.globals.uWindStrength.value > 0.95 ? 'breezy' : 'clear',
+      water: this.world.riverHeardAt(this.journey.s),
     };
   }
 
@@ -4712,11 +4742,7 @@ export class RoadStage implements Stage {
     if (!ctx) return;
 
     const mix = this.mixInput();
-    this.ambience?.setScene({
-      biomeId: mix.biomeId,
-      dayFraction: mix.dayFraction,
-      weather: mix.weather,
-    });
+    this.ambience?.setScene(mix);
     this.ambience?.update(ctx.currentTime);
     // The ear's lag, re-checked every frame but only followed when it moves
     // by more than the settle band — see audio/heardClock.ts.

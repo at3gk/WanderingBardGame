@@ -88,7 +88,7 @@ export function soundsOn(part: CrowdPart, beat: CrowdBeat): boolean {
 export const CROWD_AHEAD_SEC = 0.15;
 
 // Under the played note, and all heard on a phone: `tools/phone-mix.mjs` measures each.
-const FOOT_GAIN = 0.2;
+const FOOT: Footfall = { gain: 0.2, thump: 0.3, thumpHz: 150, knockHz: 700, q: 1.6, ringSec: 0.06 };
 const HANDS_GAIN = 0.1;
 
 /** A closed-mouth "mm": slow to start, a little unsteady, nearly no edge. */
@@ -128,7 +128,7 @@ const LOW_HUM: InstrumentVoice = {
 /** One stamp or one clap, at a time on the audio clock. */
 export function playCrowdBeat(ctx: BaseAudioContext, destination: AudioNode, part: CrowdPart, atSec: number): void {
   if (part === 'hands') playClap(ctx, destination, atSec, HANDS_GAIN, 1350);
-  else if (part === 'foot') playFoot(ctx, destination, atSec);
+  else if (part === 'foot') playFoot(ctx, destination, atSec, FOOT);
 }
 
 /** The played note, hummed. `frequencyHz` is the note as written. */
@@ -141,34 +141,46 @@ export function hum(ctx: AudioContext, destination: AudioNode, part: CrowdPart, 
   });
 }
 
-/** A heel on a packed road: a low thump for headphones, and a knock a phone can play. */
-function playFoot(ctx: BaseAudioContext, destination: AudioNode, atSec: number): void {
+/** What a heel comes down on. */
+export interface Footfall {
+  gain: number;
+  /** The thump beside the knock. */
+  thump: number;
+  thumpHz: number;
+  knockHz: number;
+  /** How much the knock rings: packed earth hardly, a board over air more. */
+  q: number;
+  ringSec: number;
+}
+
+/** A heel: a low thump for headphones, and a knock a phone can play. */
+export function playFoot(ctx: BaseAudioContext, destination: AudioNode, atSec: number, on: Footfall): void {
   const out = ctx.createGain();
-  out.gain.value = FOOT_GAIN;
+  out.gain.value = on.gain;
   const thump = ctx.createOscillator();
-  thump.frequency.setValueAtTime(150, atSec);
-  thump.frequency.exponentialRampToValueAtTime(70, atSec + 0.07);
+  thump.frequency.setValueAtTime(on.thumpHz, atSec);
+  thump.frequency.exponentialRampToValueAtTime(on.thumpHz * 0.47, atSec + 0.07);
   const low = ctx.createGain();
   low.gain.setValueAtTime(0, atSec);
-  low.gain.linearRampToValueAtTime(0.3, atSec + 0.004);
+  low.gain.linearRampToValueAtTime(on.thump, atSec + 0.004);
   low.gain.exponentialRampToValueAtTime(VOICE_SILENCE, atSec + 0.11);
   thump.connect(low).connect(out);
   const knock = ctx.createBufferSource();
   knock.buffer = noiseBuffer(ctx);
   const band = ctx.createBiquadFilter();
   band.type = 'bandpass';
-  band.frequency.value = 700;
-  band.Q.value = 1.6;
+  band.frequency.value = on.knockHz;
+  band.Q.value = on.q;
   const tap = ctx.createGain();
   tap.gain.setValueAtTime(0, atSec);
   tap.gain.linearRampToValueAtTime(1, atSec + 0.002);
-  tap.gain.exponentialRampToValueAtTime(VOICE_SILENCE, atSec + 0.06);
+  tap.gain.exponentialRampToValueAtTime(VOICE_SILENCE, atSec + on.ringSec);
   knock.connect(band).connect(tap).connect(out);
   out.connect(destination);
   thump.start(atSec);
   knock.start(atSec, (atSec * 0.37) % 0.5);
-  knock.stop(atSec + 0.07);
-  thump.stop(atSec + 0.12);
+  knock.stop(atSec + on.ringSec + 0.01);
+  thump.stop(atSec + Math.max(0.12, on.ringSec + 0.02));
   thump.onended = () => {
     for (const node of [thump, low, knock, band, tap, out]) node.disconnect();
   };

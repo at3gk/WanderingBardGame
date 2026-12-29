@@ -64,7 +64,7 @@ export const AMBIENCE_MUSIC_RATIO = 0.5;
  * The ambience bus with nothing playing over it.
  *
  * Chosen against the beds rather than in the abstract: `ambience.ts`'s worst
- * case (riverside, rain, after dark) sums to about 0.31, so this puts the
+ * case (on a bridge, rain, after dark) sums to about 0.4, so this puts the
  * whole outdoors around a tenth of the music bus at its loudest, and the beds
  * are uncorrelated noise so they sum in power rather than in amplitude and
  * arrive quieter still. Deliberately under the ratio cap with room to spare:
@@ -120,6 +120,8 @@ export interface MixInput {
   dayFraction: number;
   biomeId: string;
   weather: AmbienceWeather;
+  /** How near the water is, 0..1 (`AmbienceInput`). */
+  water?: number;
 }
 
 /** The reference bus. A function so callers never hard-code the constant. */
@@ -188,7 +190,7 @@ export function ambienceBusGain(input: MixInput): number {
 /** Every ambience layer at the level it will actually be heard at. */
 export function ambienceLayerLevels(input: MixInput): AmbienceMix {
   const bus = ambienceBusGain(input);
-  const mix = ambienceMix({ biomeId: input.biomeId, dayFraction: input.dayFraction, weather: input.weather });
+  const mix = ambienceMix(input);
   const levels = {} as AmbienceMix;
   for (const id of Object.keys(mix) as Array<keyof AmbienceMix>) levels[id] = mix[id] * bus;
   return levels;
@@ -213,10 +215,7 @@ export function loudestAmbienceLayer(input: MixInput): number {
 
 /** The whole bed, summed, at the level it will be heard at. */
 export function ambienceTotalLevel(input: MixInput): number {
-  return (
-    mixTotal(ambienceMix({ biomeId: input.biomeId, dayFraction: input.dayFraction, weather: input.weather })) *
-    ambienceBusGain(input)
-  );
+  return mixTotal(ambienceMix(input)) * ambienceBusGain(input);
 }
 
 /**

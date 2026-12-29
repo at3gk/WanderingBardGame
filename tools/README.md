@@ -832,6 +832,11 @@ Does the lane flower for each note played, in sight, and only for those (run
 How much of the picture is river along the riverside, upright and sideways, and coming up to its bridge (runs 553, 554). `DAY=1`,
 `SHOTS=<dir>`, `BRIDGE=1` for the bridge alone. 45 s. Always exits 0.
 
+## `bridge-heard.mjs`
+
+Walks over today's bridge with the audio clock watched (run 556): steps on the planks land on the beat or halfway, only on the
+wood, none while he stands, and the river swells there. `DAY=1`. 45 s. Exits 1 if not.
+
 ## `case-left.mjs`
 
 What was left in the case, on the morning after a fire and at the next one (run 517): one

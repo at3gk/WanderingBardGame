@@ -16,7 +16,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
 - [ ] **The bridge** (run 554, 1 minute, where the road goes by a river). The lane crosses the river on planks now. Say nothing. Does a
-  child say "bridge", or "water"? Does the walk stutter as it comes near?
+  child say "bridge", or "water"? Does the walk stutter as it comes near? His steps knock on the wood now, on the beat (run 556): is it
+  heard on the phone's own speaker, and does it help them keep time or put them off?
 - [ ] **Waving goodbye** (run 551, 1 minute, after the first busk). Whoever he stops for waves as he walks on. Say nothing. Does a
   child wave back, or say goodbye? Does looking at them make anybody miss the first note?
 - [ ] **Under the banner** (run 549, 1 minute, at the busk). A banner with a note on it hangs behind the crowd now. Say nothing.
