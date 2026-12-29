@@ -1745,7 +1745,13 @@ interface LargeFormAnchor {
  */
 export const STOP_DRESSING_CLEARANCE_M = SHOULDER + 0.7;
 /** Lateral offsets, as a band. Camera-left; see `dressingSide` below. */
-const BUSK_OFFSET_M: [number, number] = [STOP_DRESSING_CLEARANCE_M + 1.6, STOP_DRESSING_CLEARANCE_M + 3.0];
+const BUSK_OFFSET_M: [number, number] = [STOP_DRESSING_CLEARANCE_M + 1.6, STOP_DRESSING_CLEARANCE_M + 2.4];
+/**
+ * How far past the stop a busk's pitch stands (M118, run 549). It was at his elbow, where
+ * the busk's own shot, close behind him and looking up the lane, left it off the
+ * side. Here it hangs over the crowd's heads. Nearer runs off a tall phone's edge.
+ */
+export const PITCH_AHEAD_M: [number, number] = [12, 13.6];
 const CAIRN_OFFSET_M: [number, number] = [STOP_DRESSING_CLEARANCE_M, STOP_DRESSING_CLEARANCE_M + 1.2];
 /**
  * How far short of the meeting its marker stands (M56, run 486). It was within
@@ -1858,7 +1864,7 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
     const band = shape === 'pitch' ? BUSK_OFFSET_M : CAIRN_OFFSET_M;
     const along =
       shape === 'pitch'
-        ? randRange(rand, -1.6, 1.6)
+        ? randRange(rand, PITCH_AHEAD_M[0], PITCH_AHEAD_M[1])
         : -randRange(rand, CAIRN_BEFORE_M[0], CAIRN_BEFORE_M[1]);
     const at = sampleRoad(road, stop.s + along);
     const u = DRESSING_SIDE * randRange(rand, band[0], band[1]);
@@ -1909,6 +1915,8 @@ const COTTAGE_MAX = 5;
 const COTTAGE_BAND_MARGIN_M = 22;
 /** Clear of the place where people are stood, and of the fire. */
 const COTTAGE_STOP_MARGIN_M = 13;
+/** And past a busk's pitch, by half a house and room to see between. */
+const COTTAGE_PITCH_M = 7;
 /** A view looks up the road. Nobody's roof belongs in it. */
 const COTTAGE_VIEW_AHEAD_M = 60;
 /** More fall than this from corner to corner and the ground is no place to build. */
@@ -1984,6 +1992,9 @@ function standCottage(
     const ahead = s - stop.s;
     if (Math.abs(ahead) < COTTAGE_STOP_MARGIN_M) return null;
     if (stop.kind === 'vista' && ahead > 0 && ahead < COTTAGE_VIEW_AHEAD_M) return null;
+    // Nor at the foot of a busk's banner, on the banner's side (M118).
+    const pitchSide = Math.sign(u) === DRESSING_SIDE;
+    if (stop.kind === 'busk' && pitchSide && ahead > 0 && ahead < PITCH_AHEAD_M[1] + COTTAGE_PITCH_M) return null;
   }
   const at = sampleRoad(road, s);
   const x = at.x + Math.cos(at.heading) * u;

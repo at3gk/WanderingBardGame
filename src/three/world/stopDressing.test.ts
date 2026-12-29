@@ -16,7 +16,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateRoad, sampleRoad, type DailyRoad } from '../../core/road';
 import { campfireLayout, ROAD_CLEARANCE_M } from '../scenes/campfireLayout';
-import { CAIRN_BEFORE_M, ROAD_HALF_WIDTH, STOP_DRESSING_CLEARANCE_M, stopDressingSites } from './WorldStreamer';
+import { CAIRN_BEFORE_M, cottageSites, PITCH_AHEAD_M, ROAD_HALF_WIDTH, STOP_DRESSING_CLEARANCE_M, stopDressingSites } from './WorldStreamer';
 
 const ROADS: DailyRoad[] = [];
 for (let i = 0; i < 24; i++) ROADS.push(generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
@@ -95,6 +95,25 @@ describe('a meeting has its ground to itself (M56)', () => {
         expect(Math.hypot(site.x - meeting.x, site.z - meeting.z)).toBeGreaterThan(4.5);
       }
     }
+  });
+});
+
+describe('a busk plays under its banner (M118)', () => {
+  it('stands the pitch up the lane from the bard, and in nobody s house', () => {
+    let pitches = 0;
+    for (const road of ROADS) {
+      const sites = new Map(stopDressingSites(road).map((site) => [site.seed, site]));
+      const houses = cottageSites(road);
+      for (const stop of road.stops) {
+        const site = sites.get(stop.seed);
+        if (site?.shape !== 'pitch') continue;
+        pitches++;
+        expect(site.s - stop.s).toBeGreaterThanOrEqual(PITCH_AHEAD_M[0]);
+        expect(site.s - stop.s).toBeLessThanOrEqual(PITCH_AHEAD_M[1]);
+        for (const house of houses) expect(Math.hypot(site.x - house.x, site.z - house.z)).toBeGreaterThan(6);
+      }
+    }
+    expect(pitches).toBeGreaterThan(0);
   });
 });
 

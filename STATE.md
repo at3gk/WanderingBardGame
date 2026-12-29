@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **548**. Next review: run **551**.
+Run counter: **549**. Next review: run **551**.
 
 ## Where things stand
 
-- Live on the web. 2239 tests; 1.04 MB of JS.
+- Live on the web. 2240 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M118, then M120.
+M120.
 
 ## Needs human playtest
 
@@ -185,7 +185,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) keep clear of stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
-- No tree hides a busk's banner or the fire (`hidesStop`). Run `busk-banner.mjs`.
+- No tree hides a busk's banner or the fire (`hidesStop`). Over the crowd: `PITCH_AHEAD_M`. Run `busk-banner.mjs`.
 
 **Saves**
 - Safari deletes saves after 7 days away; the iPhone app has its own shelf.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 548** (2026-12-29, area: mobile features). **One app is heard at a time** (M119).
+**Run 549** (2026-12-29, area: art). **He plays under the banner** (M118).
