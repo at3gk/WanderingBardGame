@@ -117,8 +117,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
   at is `world/viewPlace.ts`: each note pushes a mill's sails. Run `view-stop.mjs`.
 - Each note played on the walk opens flowers up ahead (`actors/Blooms.ts`, `bloomPlace`) past the people at a stop; on a wide frame further out, clear of the paper. Run `road-flowers.mjs`.
-- On the walk `core/roadAnswer.ts` says when a finished line is answered and
-  `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
+- `core/roadAnswer.ts`: a finished line is answered by birds. Not within 18 m of a stop. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
 - Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
