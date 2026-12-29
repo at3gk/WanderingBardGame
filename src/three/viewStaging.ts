@@ -73,11 +73,17 @@ export function bloomPlace(index: number, semitone: number, wide = false): { u: 
   };
 }
 
-/** The people at a stop stand from here behind it to here past it. */
-const STOP_BEFORE_M = 2;
-const STOP_PAST_M = 7;
+/** How far short of a stop's own mark he halts, and everybody there stands round him. */
+export const STOP_HALT_M = 4;
+/** From the mark: no clump behind this, or it fills the lens as the camera comes round, or stands
+ * between it and whoever is met (run 550, `tools/meeting-flowers.mjs`); nor short of the last of them. */
+const STOP_BEFORE_M = STOP_HALT_M + 4;
+const STOP_PAST_M = 3;
+/** The clumps that would have stood there make a bed just beyond, this much closer together. */
+const STOP_BED = 0.5;
 
-/** Where along the road a clump opens: one that would stand among the people at a stop opens beyond them. */
+/** Where along the road a clump opens: one that would stand among the people at a stop, or in front of them, opens beyond. */
 export function clearOfStops(s: number, stops: readonly { s: number }[]): number {
-  return stops.some((stop) => s > stop.s - STOP_BEFORE_M && s < stop.s + STOP_PAST_M) ? s + STOP_BEFORE_M + STOP_PAST_M : s;
+  const stop = stops.find((at) => s > at.s - STOP_BEFORE_M && s < at.s + STOP_PAST_M);
+  return stop ? stop.s + STOP_PAST_M + (s - stop.s + STOP_BEFORE_M) * STOP_BED : s;
 }
