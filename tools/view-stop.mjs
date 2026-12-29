@@ -2,11 +2,13 @@
 // picture? Walks the last metres to the view on a few days and screens, once
 // only watching and once tapping, and checks that
 //   - the whole line sounds, and a bird goes up for every note,
-//   - every bird hangs inside the frame, clear of the bottom row,
+//   - every bird hangs inside the frame, clear of the staff, and his hands are clear of it too,
+//   - the line stands on the staff, and its first note waits to be tapped (M142),
 //   - a tap plays the next note, and the walk goes on by itself.
 // Usage: npm run build && npx vite preview &  node tools/view-stop.mjs
 // About 12 s a case, four cases by default. DAYLIST=2026-12-24,...
 // VIEWPORT=390x844 for one screen. Pictures go to OUT (default /tmp/view-stop).
+// TAPS=0 or 1 for every case.
 // NIGHT=1 walks the same places by moonlight.
 // Exits 1 on a failure.
 import fs from 'node:fs';
@@ -20,7 +22,7 @@ const browser = await launch();
 let failed = 0;
 for (const [i, day] of days.entries()) {
   const [width, height] = screens[i % screens.length].split('x').map(Number);
-  const taps = i % 2 === 1;
+  const taps = process.env.TAPS ? process.env.TAPS === '1' : i % 2 === 1;
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { failed++; console.log('PAGEERROR', e.message); });
@@ -41,6 +43,10 @@ for (const [i, day] of days.entries()) {
     const t0 = st.app.globals.uTime.value;
     let tapped = 0, answered = 0, birds = 0;
     const seen = [];
+    let hands = 0, ringed = false, struck = 0;
+    const strike = st.notes.strike.bind(st.notes);
+    st.notes.strike = (...a) => { struck++; strike(...a); };
+    st.hud.clearSay();
     let lastTap = 0;
     while (st.viewTune === tune) {
       const now = st.app.globals.uTime.value;
@@ -52,6 +58,12 @@ for (const [i, day] of days.entries()) {
         if (tune.played > was) answered++;
       }
       birds = Math.max(birds, st.flock.count);
+      if (st.notes.group.visible && tune.played === 0 && st.notes.waitingIndex === 0) ringed = true;
+      if (st.viewTune === tune && tune.played === tune.notes.length) {
+        const p = st.subject.position.clone();
+        p.y += 0.9;
+        hands = +(0.5 - p.project(st.rig.camera).y * 0.5).toFixed(2);
+      }
       if (st.viewTune === tune) {
         seen.length = 0;
         for (const b of st.flock.birds) {
@@ -61,7 +73,7 @@ for (const [i, day] of days.entries()) {
       }
       await new Promise((r) => setTimeout(r, 30));
     }
-    return { notes: tune.notes.length, played: tune.played, birds, tapped, answered, sec: +(st.app.globals.uTime.value - t0).toFixed(1), walking: st.walking, seen };
+    return { notes: tune.notes.length, played: tune.played, birds, tapped, answered, sec: +(st.app.globals.uTime.value - t0).toFixed(1), walking: st.walking, hands, ringed, struck, staffAfter: st.standingStaff !== null, seen };
   }, taps);
   let done = false;
   watch.finally(() => { done = true; });
@@ -70,13 +82,17 @@ for (const [i, day] of days.entries()) {
     await page.waitForTimeout(1100);
   }
   const got = await watch;
-  const outside = got.seen.filter(([x, y]) => x < 0.04 || x > 0.96 || y < 0.03 || y > 0.8);
+  const outside = got.seen.filter(([x, y]) => x < 0.04 || x > 0.96 || y < 0.03 || y > 0.62);
   const bad = [];
   if (got.played !== got.notes || got.birds !== got.notes) bad.push('not every note sounded with a bird');
   if (outside.length) bad.push(`${outside.length} birds out of the frame`);
+  if (got.hands > 0.64) bad.push('his hands are behind the staff');
+  if (got.struck !== got.notes) bad.push('not every note was played on the staff');
+  if (!taps && !got.ringed) bad.push('the first note never waited');
+  if (got.staffAfter) bad.push('the line outlived the view');
   if (!got.walking) bad.push('did not walk on');
   if (taps && got.answered < got.tapped * 0.7) bad.push('taps went unanswered');
-  if (got.sec > 14) bad.push('kept the walk waiting');
+  if (got.sec > 16) bad.push('kept the walk waiting');
   failed += bad.length;
   console.log(`${bad.length ? 'FAIL' : 'ok  '} ${day} ${width}x${height} ${taps ? 'tapping ' : 'watching'} ${JSON.stringify(got)} ${bad.join('; ')}`);
   await ctx.close();

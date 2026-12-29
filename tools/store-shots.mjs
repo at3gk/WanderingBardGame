@@ -33,7 +33,7 @@ const SETS = {
 const SCENES = [
   { name: '1-walk', day: '2026-12-26', wide: true, at: (t) => { t.pose({ s: 40 }); t.play(12); } },
   { name: '2-busk', day: '2026-12-25', wide: true, at: (t) => { t.pose({ s: t.stop('busk').s, dayFraction: 0.62, phase: 'busking' }); t.play(14); } },
-  { name: '3-view', day: '2026-12-26', wide: true, at: (t) => { t.pose({ s: t.stop('vista').s - 4 }); t.until(() => t.st.viewTune?.played >= t.st.viewTune?.notes.length - 1); t.step(0.6); } },
+  { name: '3-view', day: '2026-12-26', wide: true, at: (t) => { t.pose({ s: t.stop('vista').s - 4 }); t.until(() => t.st.viewTune?.played >= t.st.viewTune?.notes.length - 3); t.step(0.25); } },
   { name: '4-meeting', day: '2026-12-26', at: (t) => { t.meet(); t.step(2.6); } },
   { name: '5-fire', day: '2026-12-24', at: (t) => { t.dayBehind(); t.pose({ s: t.st.road.lengthM - 3 }); t.until(() => t.st.hud.isPageOpen); t.step(4); } },
   { name: '6-line', day: '2026-12-24', at: (t) => { t.dayBehind(); t.pose({ s: t.st.road.lengthM - 3 }); t.until(() => t.st.hud.isPageOpen); t.step(4); t.findLine(4); } },

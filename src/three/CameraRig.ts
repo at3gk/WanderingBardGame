@@ -44,8 +44,8 @@
  *   to the fire, `roundTheBack` hurries the camera across the one bearing
  *   where his back hides the flame, so it doesn't creep through it.
  *   The moods are meant to be *different pictures*, not one picture at
- *   different times of day — see `FRAMINGS`, where the vista and the
- *   encounter were rebuilt for exactly that reason.
+ *   different times of day — see `FRAMINGS`, where the encounter
+ *   was rebuilt for exactly that reason.
  *
  * Shake is deliberately absent. There is nothing in this game that should
  * shake a camera.
@@ -256,7 +256,7 @@ interface MoodFraming {
  * off the left edge entirely, so the road simply left the frame and the whole
  * left half was empty rut.
  *
- * So the walking and vista framings now aim at about half the old offset.
+ * So the walking framing now aims at about half the old offset.
  * That puts the subject a little right of centre with the road converging
  * inside the frame and sweeping up past his shoulder, which is the leading
  * line doing its job. It also grows him: the true camera-to-subject range
@@ -274,7 +274,7 @@ interface MoodFraming {
  * loudly.
  *
  * **How far down the frame he lands.** This is the third number and it was
- * the one nobody had written down, which is how the walk and the vista both
+ * the one nobody had written down, which is how the walk
  * ended up with the bard shoved against the bottom edge while reading a
  * perfectly respectable height. Two angles decide it. The camera is pitched
  * below horizontal by `d = atan((height - lookHeight) / Rt)` where
@@ -289,10 +289,9 @@ interface MoodFraming {
  * the camera — which raises `b` fast and `d` slowly, so each adjustment that
  * showed more landscape also drove the figure further down the picture.
  * Walking's old 2.05 m with a 1.15 m look target put his chest at 0.73 and
- * his feet at 0.94, half a boot from the edge; the vista's 3.6 m put his
- * chest at 0.82 with the whole middle of the frame empty field. Both are now
+ * his feet at 0.94, half a boot from the edge. It is now
  * lower and looking lower, which holds the horizon exactly where it was and
- * lifts him — walking's chest to 0.67 and the vista's to 0.70 — for nothing
+ * lifts him — his chest to 0.67 — for nothing
  * except a camera a little nearer his own height, which is where a camera
  * following a person on foot ought to be anyway.
  */
@@ -425,134 +424,29 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     // bedroll into that line.
     sway: 0.02,
   },
-  // Pulled well back to hand the landscape the frame. Narrower FOV compresses
-  // the distance and makes the hills read as bigger. The bard is small here on
-  // purpose, but he is kept well off-centre so he still reads as the figure in
-  // the landscape rather than a speck in the middle of it.
+  // A step back from the walk, lower, and looking up, to give the land and its
+  // sky the picture. It used to stand 7.5 m back and 3.5 m up with no staff in
+  // front of it. Since run 570 the line he plays here stands on the paper
+  // (`core/viewTune.ts`), and from there he was a hat behind it. Now his hands
+  // clear the paper, the landmark and every bird are whole in the sky, and the
+  // horizon is at 0.33 of the picture, where the walk has 0.22. Projected at four
+  // screen shapes, then looked at (`tools/view-stop.mjs`).
   //
-  // **Rebuilt, because it was not a different picture.** Measured off the
-  // postcards, the old vista put the bard at 0.22 of the frame's height with
-  // his chest at 0.70 and the road's vanishing point at 0.36 of its width;
-  // the walk put him at 0.42, chest 0.67, vanishing point 0.36. Change the
-  // hour and recolour and the two frames are the same photograph — which is
-  // exactly what the critique said when it called every road shot one
-  // composition. Three numbers of the five that matter were within a few per
-  // cent of the walking framing's, and a "vista" that differs from a walk
-  // only by lens length is a zoom, not a shot.
-  //
-  // What separates them now, in the order the eye notices:
-  //
-  // - **How much of the frame is land.** The horizon goes from 0.32 — the
-  //   walking composition, which this shot simply inherited — to 0.25. Three
-  //   quarters of a vista is now the country it is named after. This is the
-  //   biggest single change and it is bought with camera height, which tips
-  //   the view down without moving the camera an inch further away.
-  // - **Size.** 3.5 m up rather than 2.9 takes the true range from 7.96 m to
-  //   8.45 and the figure from 0.26 of frame height to 0.24, against the
-  //   walk's 0.42. Not the halving the first draft of this framing went for
-  //   — see the constraint below.
-  // - **Where he sits in the frame.** He no longer spans the middle of it.
-  //   The walk gives him 0.40 to 0.82, top to bottom of the central band;
-  //   this gives him 0.60 to 0.87, entirely inside the lower third, with the
-  //   whole middle of the picture handed to land seen from above.
-  // - **Where he sits across it.** 0.63 of the frame's width against the
-  //   walk's 0.58, which is less than it sounds and is bought entirely by
-  //   the long lead — see the header's arithmetic, where `side` is diluted
-  //   by `lead / (distance * (distance + lead))`.
-  //
-  // **The constraint that shaped all of the above, which is not obvious from
-  // anywhere else in this file.** `tools/frame-quality.mjs` holds every one
-  // of its six poses in `phase: 'vista'` — not because a vista is
-  // representative, but because it is the only mood that stops the walk and
-  // therefore the only one that lets a posed time of day survive. So these
-  // constants are the lens the game's whole tonal gate is shot through, and
-  // the gate's tightest pose (noon, 2.60 stops against a 2.5 floor) has ten
-  // hundredths of headroom. Measured, one change at a time, off that pose:
-  //
-  // | change                        | stops | p10   |
-  // | ----------------------------- | ----- | ----- |
-  // | unchanged                     | 2.60  | 0.103 |
-  // | distance 7.5 -> 9.0, alone    | 2.42  | 0.117 |
-  // | fov 38 -> 44, alone           | 2.43  | 0.115 |
-  // | height 2.9 -> 3.9, in context | 2.30  | 0.126 |
-  // | ... and back to 3.3           | 2.31  | 0.126 |
-  // | side 3.2 -> 1.5, in context   | +0.08 |       |
-  //
-  // The first three rows are single changes off the unchanged framing; the
-  // last three were taken while the rest of a much larger rewrite was in the
-  // tree, so read them as deltas rather than as absolutes. What they say
-  // together is unambiguous. Every way of showing *more world* — further
-  // back, wider lens — raises the darkest tenth of the frame, because what
-  // leaves the picture is near shadowed undergrowth and what arrives is
-  // haze-lit distance. Camera height alone costs nothing at all: it changes
-  // the *angle* on the same slab of world rather than trading near for far.
-  // That is why this framing is now a tall shot from where it always stood
-  // rather than the long pull-back the composition notes above were first
-  // written for, and it is the reason to reach for `height` and not
-  // `distance` if a later wave wants more of this.
-  //
-  // A note on the landmark bias, since the header makes a promise about it:
-  // this camera's axis sits atan(2.6 / 14.5) = 10.2 degrees off the road,
-  // against the walk's atan(1.2 / 6.4) = 10.6, where the old vista sat at
-  // 6.8. `WorldStreamer.LANDMARK_VIEW_BIAS` is one constant measured from
-  // the walking framing, so it is more nearly right during a vista than it
-  // has ever been — which matters, because the vista is the one shot whose
-  // subject is the skyline that constant places.
+  // `tools/frame-quality.mjs` takes its pictures in this mood, because it is the
+  // one that stops the walk: run it after a change here.
   vista: {
-    // Unchanged, and see the table above before changing it.
-    distance: 7.5,
-    // Was 3.6 m, and that was the worst offender in the game: at seven and a
-    // half metres back it put the bard's chest at 0.82 of the frame with an
-    // empty field filling the middle, so the shot meant to hand the landscape
-    // the frame handed it to nothing in particular. The distance is what
-    // makes a vista, not the altitude — pulling the height down to 2.9 keeps
-    // every hill and every landmark in shot and moves him to 0.70.
-    //
-    // 3.5 now, which is most of the way back to the number that paragraph
-    // rejected — and it is right this time for a reason that paragraph did
-    // not have. 3.6 failed *with a 1.05 m look target*: the camera rose and
-    // its aim did not, so it tipped down and dropped the bard to 0.82 while
-    // leaving the middle of the frame empty field. The two numbers move
-    // together here, and it is the pair that composes, not either alone.
-    // At 3.5 looking at 1.0 the horizon comes up to 0.25 and the bard sits
-    // at 0.60 to 0.87 — the tip is the *point*, and what fills the middle is
-    // the land it uncovers.
-    //
-    // 4.5 was tried and cannot be had at this distance: the feet reach the
-    // bottom edge at 1.005 of frame height. Height and distance are a pair
-    // too, and this distance is fixed by the tonal gate above.
-    height: 3.5,
-    // Up from 0.85, which put the horizon at 0.21 — under a fifth of the
-    // frame for the sky, which stops reading as a wide view of somewhere and
-    // starts reading as a camera pointed at the ground.
-    lookHeight: 1.0,
-    // Was 5.0. It is the only lever that moves the bard off the middle of
-    // the frame — his offset from the axis is atan(side/distance) minus
-    // atan(side/(distance + lead)), which goes to zero as the lead shortens
-    // — and it also holds the horizon up while the camera climbs.
-    lead: 7.0,
-    // Was 1.5. Most of the increase is paid straight back to the lead
-    // dilution above: 2.6 at this lead buys 8.9 degrees off the axis where
-    // 1.5 at the old lead bought 4.9. It costs 0.08 stops on the noon gate
-    // (table above), which is the largest bill this framing pays for
-    // composition and the only one worth paying.
-    side: 2.6,
+    distance: 5.5,
+    height: 1.75,
+    lookHeight: 0.63,
+    lead: 5.0,
+    side: 1.8,
     lookYaw: 0,
-    // Unchanged, and deliberately so: the narrowest lens in the set is what
-    // compresses the distance and makes the hills read big, and every
-    // degree of widening costs the tonal gate about 0.03 stops.
-    fov: 38,
-    // Slower than the old 1.2. Coming here from a walk is 3.5 m back, 1.65 m
-    // up and 1.4 m across — half a metre more of climb and swing than it used
-    // to be — and the whole point of a vista is that the camera *withdraws*
-    // to show you something. Damping it harder turns the 1.8-second mood
-    // blend into a three-second reveal, about as long as
-    // the first notes of the line he plays there (`core/viewTune.ts`).
+    // As the walk's, so the move is a step back and a lifted chin, not a zoom.
+    fov: 42,
+    // Slow: a three-second reveal, about as long as the first note waits.
     positionSmoothing: 1.4,
     targetSmoothing: 1.6,
     drift: 0.1,
-    // Long lens, small subject: a degree here is worth more screen than a
-    // degree anywhere else in the set.
     sway: 0.02,
   },
   // Slightly further back than walking and led less, so the thing you have

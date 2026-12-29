@@ -1225,8 +1225,9 @@ under something else. `VIEWPORTS`, `ONLY=<screen>`, `SHOTS=dir`. About 20 s a si
 
 Does the stop at a view answer, and is it in the picture? (run 446) Walks into the
 view on four days across three screens, half only watching and half tapping: every
-note must sound with a bird, inside the frame, and the walk go on by itself.
-`NIGHT=1`, `DAYLIST=`, `VIEWPORT=`, `OUT=dir`. About 50 s.
+note must sound with a bird, inside the frame and clear of the staff, and the walk go on by
+itself. The line is on the staff, its first note waits, his hands clear the paper (run 570).
+`NIGHT=1`, `TAPS=0|1`, `DAYLIST=`, `VIEWPORT=`, `OUT=dir`. About 50 s.
 
 ## `staff-return.mjs`
 

@@ -40,8 +40,8 @@ await page.evaluate(({ loose, miss }) => {
     if (Math.floor((performance.now() - t0) / 30000) > (window.__sum.at ?? 0)) { window.__sum.at = Math.floor((performance.now() - t0) / 30000); note('known', Object.entries(st.scaffold.positions).map(([k, p]) => `${'CDEFGABcdefgab'[k]}${p.strength}`).join(' ') + ` hits ${st.performance?.hits} misses ${st.performance?.misses}`); }
     const now = `${st.journey.phase} ${st.tuneMode ?? ''} ${st.playingId ?? ''} ${st.walking ? 'walks' : 'stands'}`;
     if (now !== was) { note('phase', now); was = now; }
-    // A note that waits at a meeting, or anywhere the tune has no clock: found a moment after it is seen.
-    const ring = st.meetingTune ? st.notes.waitingIndex : null;
+    // A note that waits at a meeting or a view, or anywhere the tune has no clock: found a moment after it is seen.
+    const ring = st.meetingTune || st.viewTune ? st.notes.waitingIndex : null;
     if (ring === null) seenAt = null;
     else if (seenAt?.ring !== ring) seenAt = { ring, at: performance.now() + 150 + Math.random() * 350 };
     else if (performance.now() >= seenAt.at) { tap(); seenAt = { ring, at: Infinity }; }
