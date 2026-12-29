@@ -271,3 +271,17 @@ describe('the beds', () => {
     expect(crickets?.grain?.pitchHz[1]).toBeLessThanOrEqual(4500);
   });
 });
+
+describe('the river (M126)', () => {
+  const water = (near?: number): number => ambienceMix({ biomeId: 'riverside', dayFraction: 0.5, weather: 'clear', water: near }).water;
+
+  it('is as loud as it is near, and whole when nobody says', () => {
+    expect(water(0)).toBe(0);
+    expect(water(0.4)).toBeCloseTo(water(1) * 0.4);
+    expect(water()).toBe(water(1));
+  });
+
+  it('is heard nowhere else, however near', () => {
+    expect(ambienceMix({ biomeId: 'forest', dayFraction: 0.5, weather: 'clear', water: 1 }).water).toBe(0);
+  });
+});

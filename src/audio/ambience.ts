@@ -88,6 +88,8 @@ export interface AmbienceLayerDef {
    * remembering — a river in the village is the sort of bug that ships.
    */
   biomes: readonly AmbienceBiomeId[];
+  /** Its own fade, for a layer that follows a place and not a scene. */
+  fadeSec?: number;
   /** Layers that are about weather or air rather than about place. */
   everywhere?: boolean;
   /** Gain at this layer's own best moment. Its mix gain never exceeds this. */
@@ -196,7 +198,8 @@ export const AMBIENCE_LAYERS: readonly AmbienceLayerDef[] = [
     id: 'wind-canopy',
     kind: 'bed',
     biomes: ['forest'],
-    gain: 0.075,
+    // 0.075 until run 556: a windy wood was 5 dB under the tune on a phone, which is a hiss.
+    gain: 0.028,
     // The old single bandpass at 1600 Hz Q 0.5 is nearly flat from 800 Hz to
     // 3.2 kHz — three octaves centred squarely on the sibilance band, which
     // is close to a textbook definition of white noise. Leaf rustle needs a
@@ -214,7 +217,10 @@ export const AMBIENCE_LAYERS: readonly AmbienceLayerDef[] = [
     id: 'water',
     kind: 'bed',
     biomes: ['riverside'],
-    gain: 0.085,
+    // Over the planks. Along the bank it is under half of this (`riverHeard`).
+    gain: 0.04,
+    // It goes by where he is, which changes at a walk: six seconds behind is past the bridge.
+    fadeSec: 1,
     // The same fault as the old canopy filter, in a different register: a
     // river's audible energy peaks around 400-800 Hz (the bubble resonance
     // of moving water) and falls away quickly above 2 kHz, but a single wide
@@ -276,7 +282,7 @@ export const AMBIENCE_LAYERS: readonly AmbienceLayerDef[] = [
     id: 'birds',
     kind: 'grain',
     biomes: ['village', 'forest'],
-    gain: 0.07,
+    gain: 0.05,
     grain: { perMinute: 26, voice: 'chirp', pitchHz: [1800, 3400] },
   },
   {
@@ -316,6 +322,8 @@ export interface AmbienceInput {
   /** 0..1 from midnight, wrapping. Same parameter the sky is keyed on. */
   dayFraction: number;
   weather: AmbienceWeather;
+  /** How near the water is, 0..1. Left out: right beside it. */
+  water?: number;
 }
 
 /** How the day is doing, as four smooth, wrapping, overlapping shapes. */
@@ -383,12 +391,12 @@ export function ambienceMix(input: AmbienceInput): AmbienceMix {
   const mix = {} as AmbienceMix;
   for (const layer of AMBIENCE_LAYERS) {
     const belongs = layer.everywhere === true || layer.biomes.includes(biome);
-    mix[layer.id] = belongs ? layer.gain * clamp01(factorFor(layer.id, day, wind, wet)) : 0;
+    mix[layer.id] = belongs ? layer.gain * clamp01(factorFor(layer.id, day, wind, wet, input.water ?? 1)) : 0;
   }
   return mix;
 }
 
-function factorFor(id: AmbienceLayerId, day: DayShape, wind: number, wet: number): number {
+function factorFor(id: AmbienceLayerId, day: DayShape, wind: number, wet: number, water: number): number {
   switch (id) {
     case 'air':
       return 0.85 + 0.15 * day.night;
@@ -398,7 +406,7 @@ function factorFor(id: AmbienceLayerId, day: DayShape, wind: number, wet: number
       // that keeps its daytime wind never settles into being night.
       return wind * (0.55 + 0.45 * day.daylight);
     case 'water':
-      return 0.8 + 0.2 * wet;
+      return clamp01(water) * (0.8 + 0.2 * wet);
     case 'hearth':
       // Quiet market murmur by day, the whole village indoors by night.
       return 0.35 + 0.65 * day.night;
@@ -524,7 +532,7 @@ export class Ambience {
       if (!param) continue;
       param.cancelScheduledValues(now);
       param.setValueAtTime(param.value, now);
-      param.linearRampToValueAtTime(next, now + this.fadeSec);
+      param.linearRampToValueAtTime(next, now + (layer.fadeSec ?? this.fadeSec));
     }
   }
 

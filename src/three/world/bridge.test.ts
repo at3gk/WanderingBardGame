@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSER_RIGHT_M } from '../../core/passerBy';
 import { generateRoad, sampleRoad, type DailyRoad } from '../../core/road';
 import { createPainterlyGlobals } from '../painterly';
-import { BRIDGE_FROM_STOP_M, BRIDGE_HALF_M, BRIDGE_HALF_WIDTH_M, bridgeAt, laneRoom } from './bridge';
+import { BRIDGE_FROM_STOP_M, BRIDGE_HALF_M, BRIDGE_HALF_WIDTH_M, bridgeAt, laneRoom, onPlanks, riverHeard } from './bridge';
 import { CHUNK_LENGTH, WorldStreamer } from './WorldStreamer';
 
 const roads = Array.from({ length: 200 }, (_, i) => generateRoad(i * 7919 + 3, '2026-12-29'));
@@ -35,6 +35,15 @@ describe('where the river goes under the lane (M125)', () => {
       expect(road.bands.find((band) => at >= band.startS && at < band.endS)?.biomeId).toBe('riverside');
       for (const stop of road.stops) expect(Math.abs(stop.s - at)).toBeGreaterThanOrEqual(BRIDGE_FROM_STOP_M);
     }
+  });
+
+  it('is where the river is loudest, and it is heard only where there is one', () => {
+    for (let off = 0; off < 80; off++) expect(riverHeard(1, off + 1)).toBeLessThanOrEqual(riverHeard(1, off));
+    expect(riverHeard(1, 0)).toBe(1);
+    expect(riverHeard(1, Infinity)).toBeLessThan(0.5);
+    expect(riverHeard(0, 0)).toBe(0);
+    expect(onPlanks(-BRIDGE_HALF_M) && onPlanks(BRIDGE_HALF_M)).toBe(true);
+    expect(onPlanks(BRIDGE_HALF_M + 0.1)).toBe(false);
   });
 
   it('has room between its rails for somebody passing', () => {

@@ -1,24 +1,24 @@
 # STATE
 
-Run counter: **555**. Next review: run **561**.
+Run counter: **556**. Next review: run **561**.
 
 ## Where things stand
 
-- Live on the web. 2246 tests; 1.05 MB of JS.
+- Live on the web. 2252 tests; 1.05 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M126.
+M128.
 
 ## Needs human playtest
 
 PLAYTEST.md.
 1. On a real phone, is the walk smooth, and does it get hot? Which? (M12)
 2. Do letters fade too fast for a child? (`FIRST_SITTING_CAP`)
-3. Take a call, lock the phone, start a podcast: silent, and back at a tap?
+3. A call, a lock, a podcast: silent, and back at a tap?
 
 ## Blocked on human
 
@@ -37,7 +37,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
 - The first half second is plain (`render/lateStart.ts`), then grain. `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Only rivers are water; `waterSample` builds their shader early. One goes under the lane (`world/bridge.ts`): `BRIDGE=1 river-seen.mjs`. Movers: `actors`.
+- Only rivers are water; `waterSample` builds their shader early. One goes under the lane (`world/bridge.ts`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
 - Drawing rate, `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
@@ -73,7 +73,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the first note crosses the whole paper. Run `staff-return.mjs`.
 - The sound switch is the gain on `master`, never a stopped context (it is the tune's clock). Send every sound through `master`.
 - The first stretch goes over to a second tune (`turnWalkTune`); note indexes run on, so count from `fromIndex`. Run `second-tune.mjs`.
-- Each voice has a measured `level`. Run `phone-mix.mjs`.
+- Each voice has a measured `level`, each land 12 dB under the tune. Run `phone-mix.mjs`.
 
 **Learning**
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 555** (2026-12-29, area: art). **An oak overhead is leaves** (M124).
+**Run 556** (2026-12-29, area: sound). **The bridge can be heard** (M126).

@@ -9,7 +9,7 @@
  * The planks lie on the lane's own height (`terrainHeight`): the bard, the camera
  * and everybody met walk on them without knowing. Only the drawn ground is cut.
  */
-import type { BufferGeometry } from 'three';
+import { type BufferGeometry, MathUtils } from 'three';
 import { mulberry32, subSeed } from '../../core/rng';
 import { sampleRoad, terrainHeight, type DailyRoad } from '../../core/road';
 import { box, made, mergeGeometries, paint, rotateY, translateXZ, translateY } from './geometry';
@@ -45,6 +45,23 @@ export function bridgeAt(road: DailyRoad): number | null {
  */
 export function laneRoom(off: number): number {
   return BRIDGE_HALF_WIDTH_M - 0.3 + Math.max(0, Math.abs(off) - BRIDGE_HALF_M - 0.5) * 0.25;
+}
+
+/** The river beside the lane, as a share of the river under it. */
+const HEARD_BESIDE = 0.42;
+
+/**
+ * How loud the river is, 0..1, `off` metres from the bridge's middle. `strength` is how
+ * much river there is here, so it is heard arriving as it is seen arriving.
+ */
+export function riverHeard(strength: number, off: number): number {
+  const near = 1 - MathUtils.smoothstep(Math.abs(off), 5, 45);
+  return strength * (HEARD_BESIDE + (1 - HEARD_BESIDE) * near);
+}
+
+/** Is there wood under him? */
+export function onPlanks(off: number): boolean {
+  return Math.abs(off) <= BRIDGE_HALF_M;
 }
 
 const PLANK_M = 0.46;

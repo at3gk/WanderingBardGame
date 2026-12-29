@@ -714,6 +714,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 556) — **the bridge can be heard** (M126). The river comes up by about 7 dB as he nears the planks and falls away
+  after, and his steps knock on the wood. He takes two steps a beat at the tune's pace, so the knocks are sounded on the beat and halfway
+  between, never off the drawn legs: a beginner hears where the beat is. No note played, no walk, no steps. The river had also been only
+  some 4 dB under the tune on a phone since run 439, and a windy wood 5 dB: the hiss the outdoors was once blamed for. The mix was only ever
+  measured in the village. Every land is now 12 dB under or better, and `phone-mix.mjs` checks each. Rejected: steps heard on the
+  lane as well, because eight seconds of wood is an event and seven minutes of it is noise. NOTHING CUT.
+
 - 2026-12-29 (run 555) — **an oak overhead is leaves, not a dark slab** (M124). A round tree was five faceted lumps: a tree at eighty
   metres, and at eight, which is where an upright phone walks under it, a near-black cut block in the corner. Every lump facet that can be seen
   now carries one pointed spray, so the outline is ragged; the crown is lit as one round thing, and no leaf faces the ground; and a little light

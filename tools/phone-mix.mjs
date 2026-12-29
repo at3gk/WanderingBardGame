@@ -41,8 +41,8 @@ try {
   await page.goto(`${base}blank.html`);
   await page.addScriptTag({ type: 'module', content: `
     const at = (m) => import('${base}src/' + m + '.ts');
-    const [voice, mix, adaptive, output, ambience, manifest, inst, songs, crowd, meeting] = await Promise.all(
-      ['audio/instrumentVoice','audio/mix','audio/adaptive','audio/output','audio/ambience','audio/manifest','core/instruments','core/songs','audio/crowdPart','audio/meetingPart'].map(at));
+    const [voice, mix, adaptive, output, ambience, manifest, inst, songs, crowd, meeting, planks, bridge] = await Promise.all(
+      ['audio/instrumentVoice','audio/mix','audio/adaptive','audio/output','audio/ambience','audio/manifest','core/instruments','core/songs','audio/crowdPart','audio/meetingPart','audio/plankSteps','three/world/bridge'].map(at));
     const RATE = 48000;
     const root = manifest.AUDIO_MANIFEST.rootFrequencyHz;
     const hz = (s) => root * 2 ** (s / 12);
@@ -105,11 +105,12 @@ try {
         }
       }
       if (parts.bird) ambience.playBirdCall(ctx, bus, parts.bird, 0.1);
+      if (parts.plank !== undefined) planks.playPlankStep(ctx, bus, parts.plank, 0.1);
       if (parts.coin) meeting.playCoin(ctx, bus);
       if (parts.met) meeting.playMeetingVoice(ctx, bus, parts.met, hz(note), 0.6, parts.alone);
       if (parts.outdoors) {
         const amb = new ambience.Ambience(ctx, outdoors, { seed: 5, masterGain: mix.ambienceBusGain(input), fadeSec: 0.1 });
-        const tick = () => { amb.setScene({ biomeId: 'village', dayFraction: 0.55, weather: 'breezy' }); amb.update(ctx.currentTime); };
+        const tick = () => { amb.setScene(parts.land ? { biomeId: parts.land, dayFraction: parts.hour, weather: 'breezy', water: bridge.riverHeard(1, 100) } : parts.river === undefined ? { biomeId: 'village', dayFraction: 0.55, weather: 'breezy' } : { biomeId: 'riverside', dayFraction: 0.55, weather: 'clear', water: bridge.riverHeard(1, parts.river) }); amb.update(ctx.currentTime); };
         tick();
         for (let t = 0.5; t < lengthSec; t += 0.5) ctx.suspend(t).then(() => { tick(); return ctx.resume(); });
       }
@@ -156,6 +157,18 @@ try {
         out.met.push([met + (alone ? ', given back' : ''), mean(sizes)]);
       }
       if (id === 'lute') out.coin = strike(phone(await render({ id, mode: 'walking', drive: 1, note: 0, parts: { coin: true, raw: true } })));
+      if (id === 'lute') {
+        out.planks = [];
+        for (const plank of [0, 1]) { const x = await render({ id, mode: 'walking', drive: 1, note: 0, parts: { plank, raw: true } }); out.planks.push([strike(x), strike(phone(x))]); }
+        out.river = [];
+        for (const river of [100, 25, 0]) { const x = await render({ id, mode: 'walking', drive: 1, parts: { outdoors: true, river, raw: true } }); out.river.push([loud(x), loud(phone(x))]); }
+      }
+      // Each land by day and by night, in the wind (the river from beside it).
+      out.lands = [];
+      if (id === 'lute') for (const land of ['village', 'forest', 'riverside']) for (const hour of [0.32, 0.55, 0]) {
+        const x = await render({ id, mode: 'walking', drive: 1, parts: { outdoors: true, land, hour, raw: true } });
+        out.lands.push([land + ' ' + { 0.32: 'morning', 0.55: 'noon', 0: 'night' }[hour], loud(x), loud(phone(x))]);
+      }
       out.bird = -99;
       for (const bird of [1760, 2093, 3322]) {
         const x = await render({ id, mode: 'walking', drive: 1, note: 0, parts: { bird, raw: true } });
@@ -207,9 +220,22 @@ try {
       check(under > 4 && under < 12, `on a phone, an answering bird is 4 to 12 dB under a played note (${under.toFixed(1)})`);
     }
     if (id === 'lute') {
+      // The bridge (run 556): his steps on the planks, and the river from 100 m, 25 m and over it.
+      const mean = (a) => a.reduce((x, y) => x + y) / a.length;
+      const [beat, between] = m.planks.map(([flat, small]) => [mean(flatNotes) - flat, mean(phoneNotes) - small]);
+      check(Math.min(...beat, ...between) > 4 && Math.max(beat[1], between[1]) < 19, `a step on the bridge is 4 to 19 dB under a played note (on the beat ${beat.map(f)}, between ${between.map(f)}; headphones, phone)`);
+      const swell = [0, 1].map((k) => m.river[2][k] - m.river[0][k]);
+      check(Math.min(...swell) > 4, `the river swells by 4 dB or more at its bridge (${swell.map(f)}; from ${m.river.map((r) => f(r[1]))} on a phone)`);
+      check(walking.melody[0] > m.river[2][0] + 10 && walking.melody[1] > m.river[2][1] + 10, `and stays 10 dB under the tune (${f(walking.melody[0] - m.river[2][0])}, ${f(walking.melody[1] - m.river[2][1])})`);
+    }
+    if (id === 'lute') {
       // A coin reaching the purse (run 516), when the tune is over.
       const under = phoneNotes.reduce((a, b) => a + b) / phoneNotes.length - m.coin;
       check(under > 4 && under < 14, `on a phone, a coin in the purse is 4 to 14 dB under a played note (${under.toFixed(1)})`);
+    }
+    for (const [land, flat, small] of m.lands) {
+      const under = [walking.melody[0] - flat, walking.melody[1] - small];
+      check(Math.min(...under) > 12, `${land}: the outdoors stays 12 dB under the tune (${under.map(f)})`);
     }
     for (const [who, size] of m.met) {
       const under = phoneNotes.reduce((a, b) => a + b) / phoneNotes.length - size;

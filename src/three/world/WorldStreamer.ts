@@ -74,7 +74,7 @@ import {
   waysideCairnGeometry,
   type LandmarkOptions,
 } from './geometry';
-import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom } from './bridge';
+import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, onPlanks, riverHeard } from './bridge';
 import { viewPlaces, type ViewPlace } from './viewPlace';
 import { MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
@@ -2763,6 +2763,15 @@ export class WorldStreamer {
   /** How far from the lane's middle somebody can be at `s` without leaving a bridge. */
   laneRoomAt(s: number): number {
     return this.bridgeS === null ? Infinity : laneRoom(s - this.bridgeS);
+  }
+
+  /** How loud the river is to somebody at `s`, 0..1. */
+  riverHeardAt(s: number): number {
+    return riverHeard(this.riverStrengthAt(s), this.bridgeS === null ? Infinity : s - this.bridgeS);
+  }
+
+  onPlanksAt(s: number): boolean {
+    return this.bridgeS !== null && onPlanks(s - this.bridgeS);
   }
 
   /** What is there to see at a place: the ground with the river cut into it, or the water over that. */
