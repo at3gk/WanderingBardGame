@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **560**. Next review: run **561**.
+Run counter: **561**. Next review: run **571**.
 
 ## Where things stand
 
-- Live on the web. 2257 tests; 1.05 MB of JS.
+- Live on the web. 2262 tests, 1.05 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-The review: only M12 is left, waiting for a phone.
+M132, then M133. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -96,7 +96,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Words**
 - All words lie on `ui/paper.ts`, tinted by the sky; only buttons are dark. Pictures: `INK_EDGE`.
-  A tune's name: `hud.sayTune`, `tune-picture.mjs`. The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
+  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`. The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
@@ -161,14 +161,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   first, then by heart (`core/byHeart.ts`): the pinned tune, or one heard on three roads
   whose letters have gone. The ink leaves as it is played. Run `by-heart.mjs`.
 - The festival: `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
-  Then `festival-end.mjs`, both with `AGAIN=1`.
+  `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line.
   Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); a new instrument or land needs one.
-  Too long, `Hud.layoutPage` drops things in order, the find last. A row there is `flex`: never reset its `display` to ''.
+  Too long, `Hud.layoutPage` drops things, the find last. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
@@ -196,8 +196,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1` first).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); the
-  logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75, and is asked once more, when
-  the emulator froze. Neither is required, so open app
+  logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
 - The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
@@ -214,4 +213,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 560** (store). **New store pictures** (M130); no dark slab on the river.
+**Run 561** (learning, and the review). **Every tune says its name** (M131), with its picture.

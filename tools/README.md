@@ -880,6 +880,11 @@ replaced inside its hold. Run 365: title 0.0 s, line 3.3 s, next title
 was replaced in the same frame (6.0 s of hold left) and never showed.
 Needs `vite preview` on 4173.
 
+## `tune-named.mjs`
+
+Does every tune of the walk say its name, once, with its picture (run 561)? The first after a
+few notes, a later one as its staff comes back from a stop, a pinned one not again. About 30 s.
+
 ## `play-stretch.mjs`
 
 Task 283's way of choosing the next queue: play a stretch of the built

@@ -6055,3 +6055,5 @@ were repeats, word for word.
 **Run 557** (2026-12-29, area: first minutes). **A tune's picture with its name** (M128).
 
 **Run 558** (2026-12-29, area: art). **Firs have boughs, bushes leaves** (M127).
+
+**Run 560** (2026-12-29, area: store). **New store pictures** (M130); no dark slab on the river.
