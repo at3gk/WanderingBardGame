@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **564**. Next review: run **571**.
+Run counter: **565**. Next review: run **571**.
 
 ## Where things stand
 
-- Live on web. 2267 tests, 1.06 MB.
+- Live on web. 2269 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
@@ -127,7 +127,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Somebody comes the other way, twice a leg at most (`core/passerBy.ts`). Run `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
-- Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
+- Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
 - New draws: own `subSeed`
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
@@ -182,7 +182,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   at evening. Then `staff-contrast.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Tree changed: `aoTable.test.ts`. Bushes: `leafyCrown`, `LEAF_FILL`. Ferns, reeds: `undergrowth.mjs`.
+- Tree, cairn, ridge stone changed: `aoTable.test.ts`. Ground's lean: `terrainSlope`. Bushes: `leafyCrown`, `LEAF_FILL`. Ferns, reeds: `undergrowth.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
@@ -205,7 +205,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
 - `ios-release.yml` runs only by hand: keep it so.
-- Never change `debug.keystore`, app id.
+- Keep `debug.keystore`, app id.
 
 ## In this container
 
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 564** (performance). **Fewer triangles** (M134).
+**Run 565** (performance). **The far road builds a quarter faster** (M136).

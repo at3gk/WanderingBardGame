@@ -14,6 +14,7 @@ import {
   nextStop,
   sampleRoad,
   terrainHeight,
+  terrainSlope,
   type DailyRoad,
   type RoadSample,
 } from './road';
@@ -712,6 +713,35 @@ describe('a few hundred days', () => {
     for (const r of sweep(100)) {
       for (let s = 0; s <= r.lengthM; s += 31) {
         expect(Math.abs(sampleRoad(r, s).y)).toBeLessThan(25);
+      }
+    }
+  });
+});
+
+describe('terrainSlope', () => {
+  it('is the four height samples it stands for, on the lane, its banks and open ground', () => {
+    const out = { dx: 0, dz: 0 };
+    let worst = 0;
+    for (const road of sweep(12)) {
+      for (let z = 0; z < 700; z += 13.7) {
+        const lane = sampleRoad(road, z).x;
+        for (let u = -168; u <= 168; u += 1.3) {
+          const x = lane + u;
+          terrainSlope(road, x, z, out);
+          const dx = (terrainHeight(road, x + 1, z) - terrainHeight(road, x - 1, z)) / 2;
+          const dz = (terrainHeight(road, x, z + 1) - terrainHeight(road, x, z - 1)) / 2;
+          worst = Math.max(worst, Math.abs(out.dx - dx), Math.abs(out.dz - dz));
+        }
+      }
+    }
+    expect(worst).toBeLessThan(1e-9);
+  });
+
+  it('never skips the corridor: open ground starts past the lane at its furthest swing', () => {
+    const past = CURVE_AMPLITUDE_M + CORRIDOR_HALF_WIDTH_M + CORRIDOR_FALLOFF_M;
+    for (const road of sweep(40)) {
+      for (let z = 0; z < 2000; z += 9) {
+        expect(Math.abs(sampleRoad(road, z).x) + CORRIDOR_HALF_WIDTH_M + CORRIDOR_FALLOFF_M).toBeLessThanOrEqual(past);
       }
     }
   });
