@@ -989,7 +989,7 @@ where he really halts (4 m short of the stop's mark) and measures. Before run 55
 
 Do the people met belong to the land in the picture, and is there water behind the
 river's own? Prints each meeting by the riverside, what was said and the share of
-the picture that is river; fails if one of the river's own is met off its land.
+the picture that is river; fails if one of the river's own is met off its land, or a meeting on it has under 1% of river.
 `DAYS=0,2,15` days from today, `SHOTS=dir` for pictures. About a minute.
 
 ## `meeting-frame.mjs`

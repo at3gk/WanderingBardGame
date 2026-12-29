@@ -19,10 +19,10 @@ const placed = ROADS.map((road) => {
 });
 
 describe('viewPlaces', () => {
-  it('gives nine views in ten something to look at, and every kind its turn', () => {
+  it('gives nineteen views in twenty something to look at, and every kind its turn', () => {
     const views = ROADS.flatMap((road) => road.stops.filter((stop) => stop.kind === 'vista')).length;
     const all = placed.flatMap(({ places }) => places);
-    expect(all.length / views).toBeGreaterThan(0.9);
+    expect(all.length / views).toBeGreaterThan(0.95);
     for (const kind of KINDS) expect(all.filter((p) => p.kind === kind).length).toBeGreaterThan(all.length / 8);
   });
 

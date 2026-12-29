@@ -3,7 +3,7 @@
 // Walks into every meeting on or beside the riverside on DAYS (days from today, default
 // 0,2,15,35,38,42) at 360x740, and prints the land 4 m before it, at it and 30 m on, what
 // was said, and how much of the picture is river. Fails if one of the river's own is met
-// off its land. SHOTS=dir keeps pictures. About a minute. Needs `vite preview` on 4173.
+// off its land, or if a meeting on its land has under 1% of river in the picture (M135). SHOTS=dir keeps pictures. About a minute. Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
 const S = process.env.SHOTS;
 const RIVERS_OWN = /ferryman|heron|linen|bargeman|kingfisher/i;
@@ -36,7 +36,8 @@ await Promise.all([0,1,2].map(async (lane) => {
         for (let i = 0; i < wet.length; i += 4) if (Math.abs(wet[i] - dry[i]) + Math.abs(wet[i + 1] - dry[i + 1]) + Math.abs(wet[i + 2] - dry[i + 2]) > 24) n++;
         return { said, wet: +(n / w / h * 100).toFixed(2), strength: +st.world.riverStrengthAt(s).toFixed(2) };
       }, s);
-      const stray = RIVERS_OWN.test(r.said) && land.split('>')[1] !== 'riverside';
+      const onLand = land.split('>')[1] === 'riverside';
+      const stray = onLand ? r.wet < 1 : RIVERS_OWN.test(r.said);
       if (stray) failed = true;
       console.log(stray ? 'FAIL' : 'ok  ', d, kind, s.toFixed(0), land, JSON.stringify(r));
       if (S) await page.screenshot({ path: `${S}/land-${d}-${s.toFixed(0)}.png` });

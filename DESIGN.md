@@ -715,6 +715,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 566) — The river is there where people are met. It used to begin at its land's first metre, which is where
+  a crossroads meeting stands, so a heron fished in a dry field. Now it comes in over the last 55 m of the land before,
+  bends toward the lane at a meeting, and goes round houses and the spot a view looks at (99 views in 100 have their mill or
+  tower now, 91 before). The bridge keeps from between two meetings where it can, so both have water behind them.
+  NOTHING CUT.
 - 2026-12-29 (run 565) — **the far road is built a quarter faster** (M136). The second frame builds six stretches of road at once, just as a new
   player's first taps land: 465 ms on the lab's slow phone, 345 now (six starts each, `frame2-update`). The same sums were being done over: the
   ground's lean took four full heights a vertex where they share most of their noise (`terrainSlope`), a colour's conversion ran nine powers a

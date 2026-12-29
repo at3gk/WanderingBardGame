@@ -11,7 +11,7 @@
  */
 import { type BufferGeometry, MathUtils } from 'three';
 import { mulberry32, subSeed } from '../../core/rng';
-import { biomeAt, sampleRoad, terrainHeight, type DailyRoad } from '../../core/road';
+import { biomeAt, sampleRoad, terrainHeight, type DailyRoad, type RoadStop } from '../../core/road';
 import { box, made, mergeGeometries, paint, rotateY, translateXZ, translateY } from './geometry';
 
 /** Half the planks' length along the lane. The ground is whole again before their end. */
@@ -22,21 +22,35 @@ export const BRIDGE_HALF_WIDTH_M = 2.15;
 export const BRIDGE_CLEAR_M = 1.05;
 /** From here to a stop. People, camp and a view's open ground all fit in less. */
 export const BRIDGE_FROM_STOP_M = 32;
-/** The river is still arriving any nearer than this to its land's edge. */
+/** The river is leaving any nearer than this to its land's end, and somebody may be met at its start. */
 const FROM_BAND_EDGE_M = 45;
 /** Not in the first seconds: the opening draws no water. */
 const FROM_START_M = 55;
 
-/** Metres along the road, or null where no riverside has room for one. The first that has, and early in it. */
+/** Whoever is met on the river's own land, at its first metre too. */
+export function meetingsByRiver(road: DailyRoad): RoadStop[] {
+  return road.stops.filter((stop) => (stop.kind === 'encounter' || stop.kind === 'crossroads') && biomeAt(road, stop.s) === 'riverside');
+}
+
+/**
+ * Metres along the road, or null where no riverside has room for one. The first that
+ * has, and early in it, but not between two meetings if it can be elsewhere: the
+ * river changes sides there, and is behind only one of them.
+ */
 export function bridgeAt(road: DailyRoad): number | null {
+  const met = meetingsByRiver(road);
+  let first: number | null = null;
   for (const band of road.bands) {
     if (band.biomeId !== 'riverside') continue;
     const from = Math.max(band.startS + FROM_BAND_EDGE_M, FROM_START_M);
     for (let s = Math.ceil(from); s <= band.endS - FROM_BAND_EDGE_M; s++) {
-      if (road.stops.every((stop) => Math.abs(stop.s - s) >= BRIDGE_FROM_STOP_M)) return s;
+      if (road.stops.every((stop) => Math.abs(stop.s - s) >= BRIDGE_FROM_STOP_M)) {
+        first ??= s;
+        if (met.every((stop) => stop.s < s) || met.every((stop) => stop.s > s)) return s;
+      }
     }
   }
-  return null;
+  return first;
 }
 
 /**
@@ -47,9 +61,7 @@ export function bridgeAt(road: DailyRoad): number | null {
  * on the river's land decides. With none there it is chance, once a road.
  */
 export function riverSideAt(road: DailyRoad, bridge = bridgeAt(road)): -1 | 1 {
-  const met = road.stops.filter((stop) => (stop.kind === 'encounter' || stop.kind === 'crossroads') && biomeAt(road, stop.s) === 'riverside');
-  // Somebody well inside it before somebody at its edge, where the water is only arriving.
-  const stop = met.find((at) => at.kind === 'encounter') ?? met[0];
+  const stop = meetingsByRiver(road)[0];
   if (stop) return bridge !== null && stop.s > bridge ? 1 : -1;
   return mulberry32(subSeed(road.seed, 'river/side'))() < 0.5 ? -1 : 1;
 }
