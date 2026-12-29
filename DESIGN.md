@@ -715,6 +715,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 564) — **a phone draws less than before the new trees** (M134). Runs 553 to 562 had added 15% more triangles (178k to 205k a
+  frame on Low at 360x740). None of it was given back from the trees: the meadow was 45% of every frame, and most of it was behind the bard or beside a
+  narrow screen, because one mesh held 60 m of it. It is cut into twelve patches a chunk now, and what is out of sight is not drawn: 159k, for
+  about 15 more draws, and not one pixel is different with the culling on. Further than 14 m from the lane a patch has one shape of tuft. The second
+  fault was older. The road is built one chunk a *step*, and a phone at 20 frames a second takes three steps a frame, so every 60 m it built
+  three in one frame. It is one a frame now, and that frame is about half as long. Rejected: plainer trees far off, which this made unnecessary. NOTHING CUT.
+
 - 2026-12-29 (run 563) — **whoever is met belongs to the land in the picture** (M133). A crossroads stands where two lands meet and he halts 4 m
   short, so people were drawn from the land behind him: a ferryman on a wooded hill. They come from the land ahead now. The pictures showed a
   second fault: the river kept to a side by chance and a meeting looks to his right, so a heron "in the shallows" could stand in a dry field

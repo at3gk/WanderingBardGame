@@ -66,6 +66,8 @@ export interface Stage {
   readonly late?: LateScenery;
   /** How much the picture matters just now (framePace.ts). Absent: moving. */
   readonly looking?: Looking;
+  /** Set on every step of a frame but the first: a slow phone catching up, so put big jobs off. */
+  catchingUp?: boolean;
   /** Fixed-step simulation. `dt` is always `FIXED_STEP_MS / 1000`. */
   update(dt: number, elapsed: number): void;
   /** Per-frame, post-simulation. Camera smoothing and anything visual-only. */
@@ -561,8 +563,10 @@ export class App {
 
     for (let i = 0; i < steps; i++) {
       this.elapsedMs += FIXED_STEP_MS;
+      stage.catchingUp = i > 0;
       stage.update(FIXED_STEP_MS / 1000, this.elapsedMs / 1000);
     }
+    stage.catchingUp = false;
     if (n <= 4) bootMark(`frame${n}-update`);
 
     this.globals.uTime.value = this.elapsedMs / 1000;

@@ -458,6 +458,7 @@ export interface RoadStageOptions {
 
 export class RoadStage implements Stage {
   readonly scene = new Scene();
+  catchingUp = false;
   /** The road being walked. Replaced in place by `walkOn` — a new leg is a new road. */
   road: DailyRoad;
 
@@ -1257,7 +1258,7 @@ export class RoadStage implements Stage {
     // wrong thing.
     this.shownDayFraction = towardHour(this.shownDayFraction, this.journey.dayFraction, Math.min(1, dt * 0.9));
 
-    this.world.update(this.journey.s);
+    this.world.update(this.journey.s, false, this.catchingUp);
     this.comeToCamp();
     this.campfire?.update(dt, this.app.globals.uTime.value, this.camera);
     this.festivalGrounds?.update(dt, this.app.globals.uTime.value);

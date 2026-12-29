@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M134 | performance | **Is a phone still quick after the new trees?** Runs 553 to 562 added a bridge, boughs, leaves and reeds. Measure first tap and frame cost against run 552 at 360x740 on Low (`first-tap.mjs`, `frame-cost.mjs`) and give back whatever got dearer. |
 | M135 | art | **The river arrives sooner at a crossroads.** It fades in over 55 m, so somebody met on the seam into the riverside can stand in a dry field: a heron on 13 January, 0% river (`DAYS=15 meeting-land.mjs`). See if the fade can start before the seam, without a wall of water. |
+| M136 | performance | **The picture settles sooner.** The second frame builds all the far road at once: about 0.3 s on a slow phone (`MARKS=1 first-tap.mjs`, `frame2-update`; it was 0.19 s at run 552). The new trees and the ground cost most. Store or simplify their shapes, or spread the far chunks out without a hole in the view. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 571) is a first-time-player review that reorders this
