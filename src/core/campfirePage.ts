@@ -64,6 +64,16 @@ export function fireOffer(answered: { line: boolean; heart: boolean }, carrying:
   return carrying && !answered.heart ? 'heart' : undefined;
 }
 
+/**
+ * Which of the fire's two buttons is the bright one. The line leads while there
+ * is one to find, for it is the only place the game asks for reading (run 569),
+ * and so does the festival. By heart stays the quiet one, so a fire presses for
+ * one thing at most and then for the road.
+ */
+export function offerLeads(offer: FireOffer | null | undefined): boolean {
+  return offer === 'line' || offer === 'festival';
+}
+
 export interface CampfirePage {
   title: string;
   /** What was played on this road. The purse, just above, says what it earned. */

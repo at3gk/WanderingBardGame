@@ -6,6 +6,7 @@ import {
   campfirePage,
   festivalLine,
   fireOffer,
+  offerLeads,
   UNLOCK_KIND,
   otherBookmarkPage,
 } from './campfirePage';
@@ -123,6 +124,13 @@ describe('campfirePage', () => {
     expect(fireOffer({ line: true, heart: true }, true)).toBeUndefined();
     expect(campfirePage(atFire(2), 'line').offer).toBe('line');
     expect(campfirePage(atFire(2)).offer).toBeUndefined();
+  });
+
+  it('is the bright button while there is a line to find, and then the road is', () => {
+    expect(offerLeads(fireOffer({ line: false, heart: false }, true))).toBe(true);
+    expect(offerLeads('festival')).toBe(true);
+    expect(offerLeads(fireOffer({ line: true, heart: false }, true))).toBe(false);
+    expect(offerLeads(fireOffer({ line: true, heart: true }, true))).toBe(false);
   });
 
   it('heads the page with the road, when the road has been named', () => {

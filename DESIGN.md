@@ -70,7 +70,7 @@ Little Lamb* can tap it blind. So v1.0 rests on two things together:
    short line of the tune just walked, to find by thumb. It can be skipped, it
    is never marked, and a wrong note only sounds. **Shown, then asked** (run
    434): a dot shows a place the first time, and when it comes back only its name
-   is given. Another line each night (run 487).
+   is given. Another line each night (run 487). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
    Then a tune heard on three roads, its letters gone, is asked for by heart, chosen or not (run 529).
 
 No new mechanic. Both exist today; v1.0 makes the first legible and brings the
@@ -715,6 +715,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-29 (run 569) — **the fire's line is the thing to press** (M140). "Find the tune" is the only place the game asks for reading, and it was the
+  dark button beside a bright "Walk on". The two have changed colours. Neither has moved or changed size, so leaving is one tap where it always was, and
+  a thumb that knows the place still finds it. Found or left, the line is done for the night and "Walk on" is the bright one again. "Play by heart"
+  stays dark: a fire presses for one thing at most. The festival's button, alone on its page, is bright too. The store's fire pictures are redrawn.
+  Rejected: swapping their places, which would send a practised thumb into the line; a bigger button or a pulse, which is nagging. NOTHING CUT.
 
 - 2026-12-29 (run 568) — **the staff stays up at a meeting, its next note waiting** (M139). The review (M138) played a whole first leg as somebody
   who taps when a note comes. At both meetings the staff went away, so they stood still for five seconds and walked on: they never heard who they met join in, and were

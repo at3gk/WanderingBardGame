@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **The bright button** (run 569, 1 minute, at any fire, with a child). *Find the tune* is the bright button now and *Walk on* the dark one.
+  Say nothing. Which do they press? If they want to leave, do they find *Walk on* at once?
 - [ ] **Playing for somebody** (run 568, 1 minute, at the first person or animal after the busk). The notes stay up now and the next one waits.
   Say nothing. Does a child tap it, and notice that whoever is there joins in?
 - [ ] **What am I playing?** (run 561, 1 minute, from a fresh start, with a child). After about five notes the first tune's name and
