@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **565**. Next review: run **571**.
+Run counter: **566**. Next review: run **571**.
 
 ## Where things stand
 
-- Live on web. 2269 tests, 1.06 MB.
+- Live on web. 2271 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M135. M12 waits for a phone.
+M137.
 
 ## Needs human playtest
 
@@ -39,13 +39,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `Auto` starts Low on cheap chips.
 - Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
-- Only rivers are water (`waterSample`: its shader, early). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
+- Only rivers are water (`waterSample`: its shader, early). It is whole at its land's first metre, bends in at meetings, round houses and view spots (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - Sky hue past 35 is lemon. Changed: `sky-hues.mjs`, twice.
 - Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
-  that can't hold 60. A full-screen thing over the road is `covered`.
-  Run `frame-pace.mjs`.
+  that can't hold 60. Full-screen things: `covered`.
+  `frame-pace.mjs`.
 
 **Camera and staff**
 - One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -68,7 +68,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - The tune waits (`core/tuneWait.ts`): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
-  It waits on for whoever finds notes late (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
+  It waits on for late finders (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
   `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
 - A tune that starts by itself (`core/staffReturn.ts`) starts its clock below zero, so
   the first note crosses the paper. `staff-return.mjs`.
@@ -108,7 +108,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
-- Figures have `fill` (a uniform): light on the shaded side. Run `HOURS=0.6,0.95 who-is-met.mjs`.
+- Figures have `fill` (a uniform): light on the shaded side. `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs`, and with `PAY=1`.
@@ -118,7 +118,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
   at is `world/viewPlace.ts`: each note pushes a mill's sails. `view-stop.mjs`.
 - Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
-- `core/roadAnswer.ts`: a finished line is answered by birds. Not within 18 m of a stop. `road-answer.mjs`.
+- `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. Run `busk-gathers.mjs`.
 - Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
@@ -131,7 +131,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - New draws: own `subSeed`
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
-  `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
+  `core/calm.ts` says so (Android: `BardMotion`). Pressed things need a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
 - Font sizes go through `type(px)` in `ui/textScale.ts`: 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 565** (performance). **The far road builds a quarter faster** (M136).
+**Run 566** (art). **The river is there where people are met** (M135).

@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M135 | art | **The river arrives sooner at a crossroads.** It fades in over 55 m, so somebody met on the seam into the riverside can stand in a dry field: a heron on 13 January, 0% river (`DAYS=15 meeting-land.mjs`). See if the fade can start before the seam, without a wall of water. |
+| M137 | art | **Bushes down the lane are leaves, not dark slabs.** Seen from the walk at 20 to 50 m (riverside, day 35, 205 m, 360x740) they are near-black lumps, though run 558 gave them leaves close up. Find out whether it is shade, distance detail or colour. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 571) is a first-time-player review that reorders this

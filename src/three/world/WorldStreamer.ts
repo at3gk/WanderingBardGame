@@ -76,8 +76,8 @@ import {
   waysideCairnGeometry,
   type LandmarkOptions,
 } from './geometry';
-import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, onPlanks, riverHeard, riverSideAt } from './bridge';
-import { viewPlaces, type ViewPlace } from './viewPlace';
+import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, meetingsByRiver, onPlanks, riverHeard, riverSideAt } from './bridge';
+import { VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaces, type ViewPlace } from './viewPlace';
 import { MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
 
@@ -554,6 +554,8 @@ const RIVER_SURFACE_DROP_M = 0.16;
  * at this clearance the two shapings never even touch.
  */
 const RIVER_ROAD_CLEARANCE_M = 6.2;
+/** And from a house's middle: its far corner is 3.9 m out at its largest. */
+const RIVER_HOUSE_CLEARANCE_M = 4.6;
 /*
  * How far off the road the channel runs, and how far that wanders.
  *
@@ -2176,6 +2178,9 @@ export class WorldStreamer {
   private readonly bridgeS: number | null;
   private readonly bridgeWaterY: number;
   private bridgeShape: BufferGeometry | null = null;
+  /** Where somebody is met on the river's own land. */
+  private readonly riverMeetings: number[];
+  private readonly riverGoesRound: ReadonlyArray<{ s: number; u: number }>;
   private readonly riverCourseSeed: number;
   private readonly riverWidthSeed: number;
   /**
@@ -2255,12 +2260,17 @@ export class WorldStreamer {
     this.riverWidthSeed = subSeed(road.seed, 'river/width');
     this.bridgeS = bridgeAt(road);
     this.riverSide = riverSideAt(road, this.bridgeS);
+    this.riverMeetings = meetingsByRiver(road).map((stop) => stop.s);
     const under = this.bridgeS;
     this.bridgeWaterY =
       under === null ? 0 : Math.min(...[-9, -4, 0, 4, 9].map((d) => sampleRoad(road, under + d).y)) - BRIDGE_CLEAR_M;
     this.dressings = stopDressingSites(road);
     this.keepCampClear(options.festival ?? false);
     this.cottages = cottageSites(road);
+    this.riverGoesRound = [
+      ...this.cottages,
+      ...road.stops.flatMap(({ kind, s }) => (kind === 'vista' ? [{ s: s + VIEW_PLACE_AHEAD_M.windmill, u: -VIEW_PLACE_RIGHT_M }] : [])),
+    ];
     this.viewPlaces = viewPlaces(road, (x, z) => {
       const river = this.riverAt(z);
       const at = sampleRoad(road, z);
@@ -2773,7 +2783,7 @@ export class WorldStreamer {
    * matter; a profile is six numbers, so a day's road is a few tens of
    * kilobytes.
    */
-  private riverAt(s: number): RiverProfile {
+  riverAt(s: number): RiverProfile {
     // Finer where it slants: a metre along is two across there.
     const key = this.nearBridge(s) ? Math.round(s * 8) / 8 : Math.round(s);
     const cached = this.riverProfiles.get(key);
@@ -2792,13 +2802,23 @@ export class WorldStreamer {
       RIVER_HALF_M + RIVER_HALF_VARY_M * fbm1D(this.riverWidthSeed, s / RIVER_WIDTH_WAVELENGTH_M, 2);
     const half = open + (RIVER_UNDER_HALF_M - open) * under;
     const reach = half + RIVER_BANK_M + RIVER_SKIRT_M;
-    // The clamp, not a hope: see RIVER_ROAD_CLEARANCE_M.
-    const magnitude = Math.max(
-      reach + RIVER_ROAD_CLEARANCE_M,
-      RIVER_COURSE_M + RIVER_MEANDER_M * fbm1D(this.riverCourseSeed, s / RIVER_MEANDER_WAVELENGTH_M, 2),
-    );
     // One side of the lane before the bridge and the other after it.
     const swing = this.bridgeS === null ? 1 : -Math.tanh(off / RIVER_SWING_M);
+    const side = Math.sign(this.riverSide * swing);
+    // It bends in behind whoever is met beside it, or a rise in the field hides it.
+    let near = 0;
+    if (side < 0) for (const at of this.riverMeetings) near = Math.max(near, 1 - smoothstep(12, 65, Math.abs(s - at)));
+    // And round a house on its bank, or the spot where a view's mill stands.
+    let clear = RIVER_ROAD_CLEARANCE_M;
+    for (const house of this.riverGoesRound) {
+      if (Math.sign(house.u) !== side) continue;
+      const beside = 1 - smoothstep(6, 40, Math.abs(s - house.s));
+      const past = Math.abs(house.u) + RIVER_HOUSE_CLEARANCE_M - RIVER_ROAD_CLEARANCE_M;
+      clear = Math.max(clear, RIVER_ROAD_CLEARANCE_M + past * beside);
+    }
+    const wander = RIVER_COURSE_M + RIVER_MEANDER_M * fbm1D(this.riverCourseSeed, s / RIVER_MEANDER_WAVELENGTH_M, 2);
+    // The clamp, not a hope: see RIVER_ROAD_CLEARANCE_M.
+    const magnitude = Math.max(reach + clear, wander + (reach + RIVER_ROAD_CLEARANCE_M - wander) * near);
     const u = magnitude * this.riverSide * swing;
     const slant =
       this.bridgeS === null ? 0 : (-magnitude * this.riverSide * (1 - swing * swing)) / RIVER_SWING_M;
@@ -2866,8 +2886,10 @@ export class WorldStreamer {
   }
 
   /**
-   * How much river there is at `s`: none outside a riverside band, ramping in
-   * and out over `RIVER_FADE_M` at its edges.
+   * How much river there is at `s`. It comes in over the last `RIVER_FADE_M` of the
+   * land before, so it is whole where its own begins: somebody is met on that very
+   * metre, and a heron stood there in a dry field (M135, run 566). It goes out
+   * inside its own land, where whoever is met belongs to the land ahead.
    *
    * The road's very first band does not fade in. A player opens the game at
    * `s = 0` and the whole point of the item this builds is that the riverside
@@ -2875,9 +2897,9 @@ export class WorldStreamer {
    * symmetry nobody can see would be the wrong trade.
    */
   private riverStrengthAt(s: number): number {
-    const band = this.road.bands.find((b) => s >= b.startS && s < b.endS);
-    if (!band || band.biomeId !== 'riverside') return 0;
-    const arriving = band.startS <= 0 ? 1 : smoothstep(0, RIVER_FADE_M, s - band.startS);
+    const band = this.road.bands.find((b) => b.biomeId === 'riverside' && s >= b.startS - RIVER_FADE_M && s < b.endS);
+    if (!band) return 0;
+    const arriving = band.startS <= 0 ? 1 : smoothstep(-RIVER_FADE_M, 0, s - band.startS);
     const leaving = smoothstep(0, RIVER_FADE_M, band.endS - s);
     // Whole under its bridge, however near the land's edge that is.
     const under = this.bridgeS === null ? 0 : 1 - smoothstep(20, 44, Math.abs(s - this.bridgeS));

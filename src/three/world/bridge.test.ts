@@ -1,11 +1,11 @@
 import { InstancedMesh, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { PASSER_RIGHT_M } from '../../core/passerBy';
-import { biomeAt, generateRoad, sampleRoad, type DailyRoad } from '../../core/road';
+import { biomeAt, generateRoad, sampleRoad, terrainHeight, type DailyRoad } from '../../core/road';
 import { createPainterlyGlobals } from '../painterly';
-import { BRIDGE_FROM_STOP_M, BRIDGE_HALF_M, BRIDGE_HALF_WIDTH_M, bridgeAt, laneRoom, onPlanks, riverHeard, riverSideAt } from './bridge';
+import { BRIDGE_FROM_STOP_M, BRIDGE_HALF_M, BRIDGE_HALF_WIDTH_M, bridgeAt, laneRoom, meetingsByRiver, onPlanks, riverHeard, riverSideAt } from './bridge';
 import { MEETING_BEARING } from '../roadStaging';
-import { CHUNK_LENGTH, WorldStreamer } from './WorldStreamer';
+import { CHUNK_LENGTH, cottageSites, WorldStreamer } from './WorldStreamer';
 
 const roads = Array.from({ length: 200 }, (_, i) => generateRoad(i * 7919 + 3, '2026-12-29'));
 
@@ -96,8 +96,41 @@ describe('the side the river keeps to (M133)', () => {
     }
     expect(met).toBeGreaterThan(40);
     // The rest have a meeting each side of the bridge, where the river must change over.
-    expect(behind / met).toBeGreaterThan(0.8);
+    expect(behind / met).toBeGreaterThan(0.95);
   });
+
+  it('is whole and near where somebody is met, from the first metre of its land (M135)', () => {
+    let seams = 0;
+    for (const road of roads) {
+      const met = meetingsByRiver(road);
+      if (met.length === 0) continue;
+      const world = new WorldStreamer(road, createPainterlyGlobals(), { ahead: 1, behind: 1, foliageDensity: 0 });
+      for (const { s } of met) {
+        const river = world.riverAt(s);
+        if (biomeAt(road, s - 1) !== 'riverside') seams += 1;
+        const leaving = road.bands.find((band) => s >= band.startS && s < band.endS)!.endS - s < 55;
+        if (!leaving) expect(river.strength, `${road.seed} ${s}`).toBeGreaterThan(0.99);
+        // 6.2 m, and a little more where it goes round a house or a view's mill close by.
+        if (river.u < 0) expect(-river.u - river.reach).toBeLessThan(12);
+      }
+      world.dispose();
+    }
+    expect(seams).toBeGreaterThan(10);
+  }, 60_000);
+
+  it('cuts nothing from under a house (M135)', () => {
+    for (const road of roads) {
+      const world = new WorldStreamer(road, createPainterlyGlobals(), { ahead: 1, behind: 1, foliageDensity: 0 });
+      for (const house of cottageSites(road)) {
+        for (const [ds, du] of [[0, 0], [-3.9, 0], [3.9, 0], [0, -3.9], [0, 3.9]]) {
+          const [s, u] = [house.s + ds, house.u + du];
+          const uncut = terrainHeight(road, sampleRoad(road, s).x + u, s);
+          expect(Math.abs(world.drawnHeight(s, u) - uncut)).toBeLessThan(0.05);
+        }
+      }
+      world.dispose();
+    }
+  }, 60_000);
 
   it('is chance where nobody is met there', () => {
     const sides = roads
