@@ -946,6 +946,13 @@ rhythm plays on rather than walking past it, the gift's picture is in view under
 is short, he walks on by himself, and tonight's page draws the gift. `SEED=n` starts
 the search elsewhere for another gift; `SHOTS=<dir>` for pictures. About 30 s.
 
+## `undergrowth.mjs`
+
+Do ferns and reeds sit in the grass or lie on it as black litter? (M129, run 559) Draws each
+land with and without each kind and compares every pixel it covers. Fails if over 18 per cent of a
+fern's or reed's are under half as bright; bushes are printed, never failed. `HOURS=0.4,0.75`
+(a page each), `SHOTS=<dir>`, `DAY=1`. 40 s.
+
 ## `far-trees.mjs`
 
 Are far trees darker than the hill behind them? Draws eight places on the road

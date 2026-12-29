@@ -714,6 +714,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 559) — **ferns and reeds sit in the grass** (M129). In daylight they were black specks on bright grass. Two causes: a
+  fern's fronds are wound either way, so half were lit from below, and all three kinds were coloured toward `grassShade`, a near-black. They are
+  lit from above now and coloured between the trees and the meadow. River reeds under half as bright as what they cover: 29% of them at
+  noon, now 1 to 2%; ferns 22%, now 4 to 8%. No more triangles, no more draws. Rejected: lightening bushes too, since a midday field needs its few big darks. NOTHING CUT.
+
 - 2026-12-29 (run 558) — **a fir has boughs and a bush has leaves** (M127). A fir was four seven-sided cones: right at eighty metres, and by the
   lane on an upright phone three flat triangles. It is six skirts of pointed boughs now, tips low and far out, light at the tips and dark at the
   trunk. A bush was three cut lumps, a black hexagon at noon; it wears the oak's leaves (`leafyCrown`), and the part of it that is in the
