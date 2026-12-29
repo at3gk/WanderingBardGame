@@ -51,6 +51,7 @@ fully offline. The web version is the demo and the test build.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
   Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
 - They keep meeting somebody else: nobody they have just met comes again for ten or more meetings (run 525), and then they know him (run 530).
+  Whoever it is waves him off, and is there until he is past (run 551).
   A meeting is with a person or an animal at least eight times in ten (run 498).
 
 ### How it really teaches
@@ -712,6 +713,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-29 (run 551, the review) — **people met wave him off** (M121). A whole first leg was played with nothing skipped. Every person
+  he stopped for was gone in one frame, in the middle of the picture, the moment the walk went on: their line was still up over an empty
+  field. A busk's crowd (run 514) and the animals (run 520) had their leaving; the people met never did, and every tool sent him off
+  after its picture was taken. They stay where they were met, wave, and turn to watch him go, except whoever sits, or shares a
+  sheet. A hand that holds something goes on holding it: the baker's tray hung in the air whenever he waved. Rejected: walking
+  them off like a busk's crowd, because the ferryman has a boat behind him and nobody met on a road leaves first. The next
+  weakest: a willow close by (M122), a puddle close by (M123). NOTHING CUT.
 
 - 2026-12-29 (run 550) — **no flowers in front of the people met** (M120). He halts 4 m short of a stop's mark, and the space kept
   clear was measured from the mark, so the last notes before a meeting flowered across whoever was met, or filled a corner of the

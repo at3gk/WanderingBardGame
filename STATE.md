@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **550**. Next review: run **551**.
+Run counter: **551**. Next review: run **561**.
 
 ## Where things stand
 
-- Live on the web. 2240 tests; 1.04 MB of JS.
+- Live on the web. 2241 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-The review.
+M122.
 
 ## Needs human playtest
 
@@ -49,12 +49,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Camera and staff**
 - One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
   level, barline at the left, notes from the right, always drawn over the world. Two layouts
-  (`core/frameShape.ts`): edge to edge under the bard, or on a frame wider than
-  1.2 a sheet along the foot between the corner marks. `placeStaff` stands it on
+  (`core/frameShape.ts`): edge to edge under the bard, or past 1.2 wide a sheet along the foot. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
 - In portrait a mood with no `tall` entry in `CameraRig.ts` has its `side` halved.
-- The walk and busk aim low (`WITH_STAFF_AIM_M`): his hands clear the staff. Camera or
-  `Bard.update` changed: `walk-plays.mjs`, `note-lead.mjs`, `busk-frame.mjs`.
+- The walk and busk aim low (`WITH_STAFF_AIM_M`): his hands clear the staff. Changed:
+  `walk-plays.mjs`, `note-lead.mjs`, `busk-frame.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
 - Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
@@ -122,12 +121,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
 - Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
 - A busk: two people each side (`roadStaging.ts`). Run `busk-faces.mjs`.
-- The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Run `busk-leave.mjs`.
+- The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met stays and waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
 - Somebody comes the other way, twice a leg at most (`core/passerBy.ts`). Run `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
-- New draws need their own `subSeed`.
+- New draws: own `subSeed`.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Its words: `core/buskWords.ts`. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
@@ -215,4 +214,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 550** (2026-12-29, area: core feel). **No flowers in front of the people met** (M120).
+**Run 551** (2026-12-29, area: core feel, and the review). **People met wave him off** (M121). Next: M122, M123.

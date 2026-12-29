@@ -1077,7 +1077,8 @@ busks and checks the listener named at the end (run 531).
 
 Is anybody left cut in half by the side of the picture as the bard walks away from a busk (M84, run 514)?
 Steps the game by hand on each day's own busk and crowd, five screens, about a minute. Fails when somebody is
-cut for over 0.8 s, is walked through, or vanishes in view. `ONLY=`, `DAYS=`, `SHOTS=<dir>`, `EVERY=`, `FOR=`.
+cut for over 0.8 s, is walked through, or vanishes in view. `MEET=1` leaves everybody met instead (M121, run 551;
+`MEET=late-baker` for one), about half a minute a screen. `ONLY=`, `DAYS=`, `SHOTS=<dir>`, `EVERY=`, `FOR=`.
 
 ## `busk-ahead.mjs`
 

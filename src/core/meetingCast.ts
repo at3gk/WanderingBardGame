@@ -27,6 +27,11 @@ export type CastPart =
   | 'post'
   | 'teacher';
 
+/** Who cannot turn where they stand: sat down, at a barrow, or with a sheet held between them. */
+export const ROOTED: ReadonlySet<CastPart> = new Set<CastPart>([
+  'tinker', 'fiddler', 'ferryman', 'teacher', 'washer', 'otherWasher',
+]);
+
 export type CastWho = 'he' | 'she' | 'child';
 
 export const PART_WHO: Readonly<Record<CastPart, CastWho>> = {

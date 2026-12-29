@@ -83,7 +83,7 @@ import { buildPart, buildPasser } from './actors/meetingLooks';
 import { FLOWN_SEC, flightAt } from '../core/birdFlight';
 import { beginEscort, CRAB, type Escort, looksBack, stepEscort } from '../core/escort';
 import { bringsYoung, knowsHim, metAgain, partFor } from '../core/meetingAgain';
-import { castFor, type CastPart } from '../core/meetingCast';
+import { ROOTED, castFor, type CastPart } from '../core/meetingCast';
 import { type MeetingVoice, meetingLine, MEETING_PATIENCE_MS, MeetingTune } from '../core/meetingTune';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
@@ -120,6 +120,7 @@ import {
   hailing,
   homewardSpeed,
   stepAside,
+  watchHeading,
   WAITING_SEEN_M,
   animalRadius,
   MEETING_BEARING,
@@ -705,7 +706,8 @@ export class RoadStage implements Stage {
   /** Whoever is stood at the busk ahead, seen from down the road (run 468). */
   private waiting: { person: Traveller; stopId: string; tall: boolean } | null = null;
   /** A busk's crowd after the busk: they wave, and go home. */
-  private readonly farewell: Array<{ person: Traveller; gone: number; turned: number }> = [];
+  /** Whoever he is leaving behind. `from`, for people met, is the way they stood: they stay there. */
+  private readonly farewell: Array<{ person: Traveller; gone: number; turned: number; from?: number; follows?: boolean }> = [];
   private farewellSec = 0;
   /** Somebody coming the other way, and where on the road they are (core/passerBy.ts). */
   private passer: { person: Traveller; s: number; waving: boolean } | null = null;
@@ -1353,11 +1355,13 @@ export class RoadStage implements Stage {
       previous === 'busking' && phase === 'walking'
         ? this.listenerSlots.filter((slot) => !slot.away).map((slot) => slot.person)
         : [];
+    const met = previous === 'encounter' && phase === 'walking' ? [...this.shown] : [];
     if (previous === 'busking') this.closeBusk();
     if (previous === 'walking') this.closeWalkTune();
     if (previous === 'resting') this.strikeCamp();
     this.disperse();
     this.waveOff(crowd);
+    if (met.length > 0) this.partFrom(met);
 
     this.rig.setMood(PHASE_TO_MOOD[phase], 1.6);
     this.walking = phase === 'walking';
@@ -2780,6 +2784,8 @@ export class RoadStage implements Stage {
   }
 
   private disposeMet(): void {
+    // Some of them may still be waving behind him.
+    this.waveOff([]);
     for (const person of this.met.values()) {
       this.actors.remove(person.group);
       person.dispose();
@@ -2934,6 +2940,26 @@ export class RoadStage implements Stage {
   }
 
   /**
+   * Leave the people of a meeting where they were met, waving (M121, run 551). They were
+   * gone in one frame, with the camera still on them. Whoever can turns to watch him go.
+   */
+  private partFrom(company: readonly Traveller[]): void {
+    const rooted = new Set([...this.met].filter(([part]) => ROOTED.has(part)).map(([, person]) => person));
+    for (const person of company) {
+      person.group.visible = true;
+      person.setCheer(HAIL_CHEER, true);
+      this.farewell.push({
+        person,
+        gone: 0,
+        turned: 0,
+        from: person.group.rotation.y,
+        follows: !rooted.has(person),
+      });
+    }
+    this.farewellSec = FAREWELL_SEC;
+  }
+
+  /**
    * They set off home, out from the road, as he sets off along it. The elder sits
    * where she is and watches him go by. Gone once they are behind the camera.
    */
@@ -2953,6 +2979,12 @@ export class RoadStage implements Stage {
       const forward = dx * sin + dz * cos;
       const right = -dx * cos + dz * sin;
       if (forward > -FAREWELL_GONE_M) near = true;
+      if (leaver.from !== undefined) {
+        if (leaver.follows) person.setHeading(watchHeading(leaver.from, Math.atan2(-dx, -dz)));
+        if (this.farewellSec <= 0) person.setCheer(0, true);
+        person.update(dt);
+        continue;
+      }
       let moved = stepAside(right, dt) - right;
       let turned = 0;
       if (person.kind !== 'elder') {
