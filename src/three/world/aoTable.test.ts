@@ -14,16 +14,24 @@ import { aoKey, decodeAO, encodeAO, liveBakeCount, setAORecorder, storedAO } fro
 import { STORED_AO } from './aoTable.generated';
 import {
   bakeVertexAO,
+  chapelGeometry,
   cottageGeometry,
   fallenLogGeometry,
   pebbleGeometry,
   rockGeometry,
   shrubGeometry,
+  standingStoneGeometry,
   treeGeometry,
+  trilithonGeometry,
+  waysideCairnGeometry,
 } from './geometry';
 import { BIOME_PALETTES } from './palette';
 import {
   COTTAGE_SEEDS,
+  DRESSING_VARIANTS,
+  dressingSeed,
+  LANDMARK_VARIANTS,
+  landmarkSeed,
   LOG_SEED,
   PEBBLE_SEEDS,
   ROCK_SEEDS,
@@ -40,9 +48,9 @@ import { INSTRUMENTS } from '../../core/instruments';
 
 /**
  * Every shape the world streamer bakes in its scatter and ordinary trees:
- * the first-use builds the trailhead chunk pays before frame 1. Landmarks
- * and stop dressings are not here: they stand 140 m out and later, and
- * bake live when their chunk streams in.
+ * the first-use builds the trailhead chunk pays before frame 1. And, since run 565, the ridge
+ * stones and the cairns by the road: the rest of the road is built in the
+ * second frame, just as a new player's first taps land.
  *
  * Plus the Bard's three baked parts (task 265): the cloak, the hat and the
  * instrument's timber. None of them depends on the road or the colours, so
@@ -64,6 +72,14 @@ const SOURCES: Array<() => void> = [
     void cottageGeometry({ wall: 0xffffff, roof: 0xffffff, timber: 0xffffff, stone: 0xffffff, glass: 0xffffff, seed }),
   ),
   () => void fallenLogGeometry(LOG_SEED),
+  ...Array.from({ length: LANDMARK_VARIANTS }, (_, v) => landmarkSeed(v)).flatMap((seed) =>
+    [standingStoneGeometry, trilithonGeometry, chapelGeometry].map((build) => () =>
+      void build({ stone: 0xffffff, roof: 0xffffff, seed }),
+    ),
+  ),
+  ...Array.from({ length: DRESSING_VARIANTS }, (_, v) => () =>
+    void waysideCairnGeometry({ stone: 0xffffff, roof: 0xffffff, seed: dressingSeed(v) }),
+  ),
   () => void new Bard(createPainterlyGlobals()),
   ...(['lute', 'flute', 'drum', 'harp', 'gurdy', 'bells'] as const).map((shape) => () => void instrumentGeometry(shape)),
 ];
@@ -180,12 +196,13 @@ describe('aoTable.generated', () => {
     for (const p of palettes.slice(1)) expect(keys(p.trunk, p.canopyVariant)).toEqual(first);
   });
 
-  it('the trailhead boot casts no AO rays (the point of the table)', () => {
-    for (const seed of [1, 20261127, 987654321]) {
+  it('nothing in the first picture casts AO rays, near or far (the point of the table)', () => {
+    for (const seed of [1, 5, 77, 20261127, 987654321]) {
       const road = generateRoad(seed, '2026-11-27');
       const before = liveBakeCount();
       const world = new WorldStreamer(road, createPainterlyGlobals(), { foliageDensity: 1, castShadows: true });
       world.update(0, true);
+      for (let i = 0; i < 10; i++) world.update(0);
       expect(liveBakeCount() - before, `road seed ${seed}`).toBe(0);
     }
   });

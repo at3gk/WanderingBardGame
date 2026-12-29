@@ -41,7 +41,9 @@ import {
   biomeAt,
   sampleRoad,
   terrainHeight,
+  terrainSlope,
   type DailyRoad,
+  type GroundSlope,
   type RoadSample,
   type RoadStopKind,
 } from '../../core/road';
@@ -350,6 +352,35 @@ function channelRatio(a: number, b: number): number {
     return Math.max(0, Math.min(255, Math.round((((a >> shift) & 0xff) / denominator) * 255)));
   };
   return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+}
+
+/** `Color.setHex`'s answer for each of the 256 a channel can be. The ground asks nine times a vertex. */
+const LINEAR = Float32Array.from({ length: 256 }, (_, v) => new Color().setHex(v).b);
+
+function writeLinear(into: Float32Array, at: number, hex: number): void {
+  into[at] = LINEAR[(hex >> 16) & 0xff];
+  into[at + 1] = LINEAR[(hex >> 8) & 0xff];
+  into[at + 2] = LINEAR[hex & 0xff];
+}
+
+/** The triangles of a chunk's ground, by its rows: the same for every chunk of that many. */
+const ribbonIndices = new Map<number, Uint16Array>();
+
+function ribbonIndex(rows: number, cols: number): Uint16Array {
+  const known = ribbonIndices.get(rows * 1000 + cols);
+  if (known) return known;
+  const out = new Uint16Array((rows - 1) * (cols - 1) * 6);
+  let i = 0;
+  for (let r = 0; r < rows - 1; r++) {
+    for (let c = 0; c < cols - 1; c++) {
+      const a = r * cols + c;
+      const d = a + cols;
+      out.set([a, d, a + 1, a + 1, d, d + 1], i);
+      i += 6;
+    }
+  }
+  ribbonIndices.set(rows * 1000 + cols, out);
+  return out;
 }
 
 /**
@@ -1265,7 +1296,9 @@ const LANDMARK_VIEW_BIAS = -0.26;
 /** How far off that axis a landmark may sit, seen from the approach. */
 const LANDMARK_MAX_OFF_AXIS = 0.28;
 /** Distinct base shapes per landmark kind. */
-const LANDMARK_VARIANTS = 3;
+export const LANDMARK_VARIANTS = 3;
+/** Their shapes' seeds, by variant. Shading for each is stored (`aoTable.test.ts`). */
+export const landmarkSeed = (variant: number): number => 400 + variant * 131;
 
 interface Landmark {
   kind: LandmarkKind;
@@ -1703,7 +1736,8 @@ export const CAIRN_BEFORE_M: [number, number] = [3.8, 5.2];
 /** The ground somebody is met on, from the stop: on, out to the side, and round. */
 const MEETING_GROUND_M = { ahead: 2.4, out: 3.8, radius: 3 };
 /** Distinct base shapes per dressing kind, so two busk pitches are not twins. */
-const DRESSING_VARIANTS = 3;
+export const DRESSING_VARIANTS = 3;
+export const dressingSeed = (variant: number): number => 600 + variant * 149;
 
 /**
  * Which side of the road dressing stands on: camera-left, always.
@@ -2113,6 +2147,7 @@ export class WorldStreamer {
   private readonly scratchQuat = new Quaternion();
   private readonly scratchScale = new Vector3();
   private readonly scratchColor = new Color();
+  private readonly scratchSlope: GroundSlope = { dx: 0, dz: 0 };
   private readonly upAxis = new Vector3(0, 1, 0);
   private readonly scratchNormal = new Vector3();
   private readonly scratchTilt = new Quaternion();
@@ -2720,9 +2755,7 @@ export class WorldStreamer {
    * what happens if the landform is ever made wilder than it is today.
    */
   private bedInGround(quat: Quaternion, x: number, z: number): void {
-    const eps = 1;
-    const dhdx = (terrainHeight(this.road, x + eps, z) - terrainHeight(this.road, x - eps, z)) / (2 * eps);
-    const dhdz = (terrainHeight(this.road, x, z + eps) - terrainHeight(this.road, x, z - eps)) / (2 * eps);
+    const { dx: dhdx, dz: dhdz } = terrainSlope(this.road, x, z, this.scratchSlope);
     const slope = Math.hypot(dhdx, dhdz);
     if (slope < 1e-4) return;
     const capped = Math.min(slope, BEDDED_MAX_SLOPE);
@@ -3314,29 +3347,9 @@ export class WorldStreamer {
           hi = mixColor(hi, mixColor(bankColor, dryColor, 0.4), wet * 0.92);
         }
 
-        this.scratchColor.setHex(color);
-        colors[i] = this.scratchColor.r;
-        colors[i + 1] = this.scratchColor.g;
-        colors[i + 2] = this.scratchColor.b;
-        this.scratchColor.setHex(lo);
-        toneLo[i] = this.scratchColor.r;
-        toneLo[i + 1] = this.scratchColor.g;
-        toneLo[i + 2] = this.scratchColor.b;
-        this.scratchColor.setHex(hi);
-        toneHi[i] = this.scratchColor.r;
-        toneHi[i + 1] = this.scratchColor.g;
-        toneHi[i + 2] = this.scratchColor.b;
-      }
-    }
-
-    const indices: number[] = [];
-    for (let r = 0; r < rows - 1; r++) {
-      for (let c = 0; c < cols - 1; c++) {
-        const a = r * cols + c;
-        const b = a + 1;
-        const d = (r + 1) * cols + c;
-        const e = d + 1;
-        indices.push(a, d, b, b, d, e);
+        writeLinear(colors, i, color);
+        writeLinear(toneLo, i, lo);
+        writeLinear(toneHi, i, hi);
       }
     }
 
@@ -3345,7 +3358,7 @@ export class WorldStreamer {
     geometry.setAttribute('color', new BufferAttribute(colors, 3));
     geometry.setAttribute('aToneLo', new BufferAttribute(toneLo, 3));
     geometry.setAttribute('aToneHi', new BufferAttribute(toneHi, 3));
-    geometry.setIndex(indices);
+    geometry.setIndex(new BufferAttribute(ribbonIndex(rows, cols), 1));
 
     /*
      * Normals from the landform, not from the mesh.
@@ -3369,12 +3382,10 @@ export class WorldStreamer {
      *
      * Sampling `terrainHeight` by central difference makes the normal a
      * property of the ground itself. Same answer at any mesh density, so the
-     * whole class of defect goes rather than this instance of it. The cost
-     * is four extra height samples per vertex at chunk build, which is
-     * nothing next to the scatter placement already happening alongside.
+     * whole class of defect goes rather than this instance of it. It was most
+     * of what a chunk cost until `terrainSlope` (run 565).
      */
     const normals = new Float32Array(vertexCount * 3);
-    const eps = 1;
     for (let i = 0; i < vertexCount; i++) {
       const x = positions[i * 3];
       const z = positions[i * 3 + 2];
@@ -3419,11 +3430,12 @@ export class WorldStreamer {
       const slope = lateralSlope[i] + riverSlope;
       // Where the river slants, its banks face along the lane as well as across it.
       const along = -riverSlope * river.slant;
+      const lean = terrainSlope(this.road, x, z, this.scratchSlope);
       const dhdx =
-        (terrainHeight(this.road, x + eps, z) - terrainHeight(this.road, x - eps, z)) / (2 * eps) +
+        lean.dx +
         slope * rowNx[row] - along * rowNz[row];
       const dhdz =
-        (terrainHeight(this.road, x, z + eps) - terrainHeight(this.road, x, z - eps)) / (2 * eps) +
+        lean.dz +
         slope * rowNz[row] + along * rowNx[row];
       const inv = 1 / Math.sqrt(dhdx * dhdx + 1 + dhdz * dhdz);
       normals[i * 3] = -dhdx * inv;
@@ -4289,7 +4301,7 @@ export class WorldStreamer {
 
   private raiseLandmark(landmark: Landmark): Mesh {
     const palette = paletteFor(biomeAt(this.road, landmark.s));
-    const seed = 400 + landmark.variant * 131;
+    const seed = landmarkSeed(landmark.variant);
     let geometry: BufferGeometry;
     let material: ShaderMaterial;
 
@@ -4306,7 +4318,8 @@ export class WorldStreamer {
           // baking the light end would put the palest foliage in the frame on
           // the horizon — the exact mistake the riverside willows made.
           canopyColor: mixColor(palette.canopy, palette.canopyVariant, 0.4),
-          seed,
+          // One of the wood's own shapes, so its shading is already stored (run 565).
+          seed: treeSeed(species, landmark.variant),
         }),
       );
       material = this.treeMaterial(species);
@@ -4363,7 +4376,7 @@ export class WorldStreamer {
    */
   private dressStop(site: StopDressingSite): Mesh[] {
     const palette = paletteFor(biomeAt(this.road, site.s));
-    const seed = 600 + site.variant * 149;
+    const seed = dressingSeed(site.variant);
     const meshes: Mesh[] = [];
 
     if (site.shape === 'smoke') {

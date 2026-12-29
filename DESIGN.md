@@ -715,6 +715,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 565) — **the far road is built a quarter faster** (M136). The second frame builds six stretches of road at once, just as a new
+  player's first taps land: 465 ms on the lab's slow phone, 345 now (six starts each, `frame2-update`). The same sums were being done over: the
+  ground's lean took four full heights a vertex where they share most of their noise (`terrainSlope`), a colour's conversion ran nine powers a
+  vertex for 256 possible answers, and cairns and ridge stones worked out their shading live. That is stored now, for 1 kB. The ground is the
+  same to the last bit; a lone tree on a ridge is one of the wood's own shapes. Rejected: a stretch a frame, which shows the picture later or
+  with a hole in it, to free frames nobody can see. NOTHING CUT.
+
 - 2026-12-29 (run 564) — **a phone draws less than before the new trees** (M134). Runs 553 to 562 had added 15% more triangles (178k to 205k a
   frame on Low at 360x740). None of it was given back from the trees: the meadow was 45% of every frame, and most of it was behind the bard or beside a
   narrow screen, because one mesh held 60 m of it. It is cut into twelve patches a chunk now, and what is out of sight is not drawn: 159k, for

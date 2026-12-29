@@ -386,6 +386,8 @@ function laneHeight(field: RoadField, s: number): number {
  */
 export function terrainHeight(road: DailyRoad, x: number, z: number): number {
   const field = fieldFor(road.seed);
+  // Further out than the lane ever swings: no need to ask where it is.
+  if (Math.abs(x) >= OPEN_GROUND_M) return naturalHeight(field, x, z);
   // `z` doubles as `s` here; see the header note on the parameterisation.
   const cx = centreX(field, z);
   // Horizontal offset rather than true perpendicular distance. They differ by
@@ -404,6 +406,61 @@ export function terrainHeight(road: DailyRoad, x: number, z: number): number {
   if (w >= 1) return lane;
   const natural = naturalHeight(field, x, z);
   return natural + (lane - natural) * w;
+}
+
+/** Past this the corridor never reaches: the lane's whole swing, and half the corridor. */
+const OPEN_GROUND_M = CURVE_AMPLITUDE_M + CORRIDOR_HALF_WIDTH_M + CORRIDOR_FALLOFF_M;
+/** Half the step the ground's slope is measured over. */
+const SLOPE_STEP_M = 1;
+
+export interface GroundSlope {
+  /** Metres of rise per metre of x, and of z. */
+  dx: number;
+  dz: number;
+}
+
+/**
+ * How the ground leans at a place: `terrainHeight` a metre either way, on both axes.
+ *
+ * The answer is the four samples' own (`road.test.ts` holds it to them). What it saves
+ * is the noise they have in common, more than half of it, and the terrain mesh asks
+ * for every vertex: this was the largest part of building a stretch of road (run 565).
+ */
+export function terrainSlope(road: DailyRoad, x: number, z: number, out: GroundSlope): GroundSlope {
+  const e = SLOPE_STEP_M;
+  const field = fieldFor(road.seed);
+  const aside = Math.abs(x) >= OPEN_GROUND_M + e ? Infinity : Math.abs(x - centreX(field, z));
+  // The centreline drifts under 0.4 m in a metre of road, so a step's room is plenty.
+  if (aside >= CORRIDOR_HALF_WIDTH_M + CORRIDOR_FALLOFF_M + 2 * e) {
+    // Open ground. A step in x and the same step in z move the diagonal bands alike.
+    const diagonal =
+      HILL_DIAGONAL_M *
+      (fbm1D(field.hillDiagonal, (x + z + e) / HILL_DIAGONAL_WAVELENGTH_M, 2) -
+        fbm1D(field.hillDiagonal, (x + z - e) / HILL_DIAGONAL_WAVELENGTH_M, 2));
+    const counter =
+      BUMP_A_M *
+      (fbm1D(field.bumpA, (x - z + e) / BUMP_A_WAVELENGTH_M, 2) -
+        fbm1D(field.bumpA, (x - z - e) / BUMP_A_WAVELENGTH_M, 2));
+    const across =
+      HILL_ACROSS_M *
+        (fbm1D(field.hillAcross, (x + e) / HILL_ACROSS_WAVELENGTH_M, 2) -
+          fbm1D(field.hillAcross, (x - e) / HILL_ACROSS_WAVELENGTH_M, 2)) +
+      BUMP_B_M *
+        (fbm1D(field.bumpB, (x + e) / BUMP_B_WAVELENGTH_M, 2) -
+          fbm1D(field.bumpB, (x - e) / BUMP_B_WAVELENGTH_M, 2));
+    const along =
+      HILL_ALONG_M *
+      (fbm1D(field.hillAlong, (z + e) / HILL_ALONG_WAVELENGTH_M, 2) -
+        fbm1D(field.hillAlong, (z - e) / HILL_ALONG_WAVELENGTH_M, 2));
+    out.dx = (across + diagonal + counter) / (2 * e);
+    out.dz = (along + diagonal - counter) / (2 * e);
+    return out;
+  }
+  // On the graded lane the ground is level across.
+  const level = aside <= CORRIDOR_HALF_WIDTH_M - e;
+  out.dx = level ? 0 : (terrainHeight(road, x + e, z) - terrainHeight(road, x - e, z)) / (2 * e);
+  out.dz = (terrainHeight(road, x, z + e) - terrainHeight(road, x, z - e)) / (2 * e);
+  return out;
 }
 
 /**
