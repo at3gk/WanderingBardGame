@@ -714,6 +714,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 552) — **a willow by the lane is a tree, not a row of blades** (M122). Its locks were wide, each two flat facets
+  with a ridge, one side near black and the other near white, and close by on an upright phone that is all of it anyone saw. They are
+  slimmer strands of three lengths that drift a little as they fall, lit as one soft curtain, and pale at the ends the way new
+  growth is; the crown is lit the same way, so it is no longer a helmet on top. No more triangles allowed than before. Rejected:
+  fewer willows by the lane, because they are what makes the river road its own place. Next to it now, an oak overhead looks
+  like a dark slab (M124). NOTHING CUT.
+
 - 2026-12-29 (run 551, the review) — **people met wave him off** (M121). A whole first leg was played with nothing skipped. Every person
   he stopped for was gone in one frame, in the middle of the picture, the moment the walk went on: their line was still up over an empty
   field. A busk's crowd (run 514) and the animals (run 520) had their leaving; the people met never did, and every tool sent him off

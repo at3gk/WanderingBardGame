@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { matterId } from '../render/surfaces';
 import { treeGeometry } from './geometry';
 import { TREE_VARIANTS, treeSeed } from './WorldStreamer';
 
@@ -28,6 +29,22 @@ describe('the willow', () => {
       // As wide as it is tall, near enough, and never out over the wheel ruts.
       expect((reach * 2) / top).toBeGreaterThan(0.85);
       expect(reach).toBeLessThan(2.45);
+    }
+  });
+
+  it('is lit as one soft curtain, lighter at the ends, not as dark blades (run 552)', () => {
+    for (const g of variants) {
+      const { position: p, normal: n, color: c, aMatter: m } = g.attributes;
+      const light = { high: [] as number[], low: [] as number[] };
+      for (let i = 0; i < p.count; i++) {
+        if (m.getX(i) !== matterId('frond')) continue;
+        // No strand turns its face to the ground, whichever way it hangs.
+        expect(n.getY(i)).toBeGreaterThan(0.2);
+        if (p.getY(i) < 1.4) light.low.push(c.getY(i));
+        else if (p.getY(i) > 3) light.high.push(c.getY(i));
+      }
+      const mean = (v: number[]): number => v.reduce((a, b) => a + b, 0) / v.length;
+      expect(mean(light.low)).toBeGreaterThan(mean(light.high) * 1.15);
     }
   });
 
