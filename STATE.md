@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **551**. Next review: run **561**.
+Run counter: **552**. Next review: run **561**.
 
 ## Where things stand
 
-- Live on the web. 2241 tests; 1.04 MB of JS.
+- Live on the web. 2242 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators only
+  Emulators only.
 
 ## Next
 
-M122.
+M123.
 
 ## Needs human playtest
 
@@ -181,6 +181,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   at evening. Then `staff-contrast.mjs`, `first-puddles.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
+- Tree changed: `aoTable.test.ts`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) keep clear of stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
@@ -214,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 551** (2026-12-29, area: core feel, and the review). **People met wave him off** (M121). Next: M122, M123.
+**Run 552** (2026-12-29, area: art). **A willow by the lane is a tree** (M122).

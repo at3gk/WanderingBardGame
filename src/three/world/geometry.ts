@@ -41,6 +41,7 @@
 import { BufferAttribute, BufferGeometry, Color, type Matrix4 } from 'three';
 import { mulberry32, type Rand } from '../../core/rng';
 import { matterId, type SurfaceName } from '../render/surfaces';
+import { mixColor } from './palette';
 import { aoKey, aoRecorder, countLiveBake, storedAO } from './aoCache';
 
 /**
@@ -1621,6 +1622,9 @@ export function broadleafGeometry(options: TreeOptions): BufferGeometry {
   return merged;
 }
 
+/** What a strand's end leans toward: young willow leaf. */
+const WILLOW_HEM = 0xa9c078;
+
 /**
  * A willow: a clear trunk, a heaped crown, and long pointed locks hanging off
  * its edge, no two the same length.
@@ -1634,9 +1638,10 @@ export function broadleafGeometry(options: TreeOptions): BufferGeometry {
  * of many lengths never read as legs, and a short inner ring keeps the daylight
  * out between them.
  *
- * Each lock has a ridge down its middle, so it is two facets that take the light
- * differently. The locks carry far more sway than anything else here: a willow
- * that does not move looks dead.
+ * Each lock was two flat facets with a ridge until run 552. By the lane on a phone
+ * held upright they were a row of dark blades over the walk. They are slimmer
+ * strands now, lit softly as one curtain and lighter toward the ends. They carry far
+ * more sway than anything else here: a willow that does not move looks dead.
  */
 export function willowGeometry(options: TreeOptions): BufferGeometry {
   const rand = mulberry32(options.seed ?? 13);
@@ -1655,10 +1660,33 @@ export function willowGeometry(options: TreeOptions): BufferGeometry {
   const leanX = Math.cos(leanAngle) * leanOffset;
   const leanZ = Math.sin(leanAngle) * leanOffset;
 
+  const hem = mixColor(options.canopyColor, WILLOW_HEM, 0.42);
+  /** Rounded off, so the heap above is lit like the curtain below and is not a helmet on it. */
+  const soften = (dome: BufferGeometry, y: number): BufferGeometry => {
+    dome.computeVertexNormals();
+    const at = dome.attributes.position as BufferAttribute;
+    const n = dome.attributes.normal as BufferAttribute;
+    for (let i = 0; i < at.count; i++) {
+      const dx = at.getX(i) - leanX;
+      const dy = Math.max(0.1, at.getY(i) - y);
+      const dz = at.getZ(i) - leanZ;
+      const r = Math.hypot(dx, dy, dz) || 1;
+      // Mostly the round of the whole tree, with a little of the facet left in it.
+      const nx = dx / r + n.getX(i) * 0.45;
+      const ny = dy / r + n.getY(i) * 0.45;
+      const nz = dz / r + n.getZ(i) * 0.45;
+      const long = Math.hypot(nx, ny, nz) || 1;
+      n.setXYZ(i, nx / long, ny / long, nz / long);
+    }
+    return dome;
+  };
+  const crownColor = mixColor(options.canopyColor, hem, 0.45);
+  const heart = trunkH + 0.5;
+
   const crown = lumpDome(1.2 + rand() * 0.2, 7, 3, 0.78, 0.16, rand);
   translateY(crown, trunkH + 1.45);
   translateXZ(crown, leanX, leanZ);
-  parts.push(made('canopy', paint(crown, options.canopyColor, 0.13, rand)));
+  parts.push(made('canopy', soften(paint(crown, crownColor, 0.1, rand), heart)));
   const shoulders = 4;
   const shoulderTurn = rand() * Math.PI * 2;
   for (let i = 0; i < shoulders; i++) {
@@ -1666,74 +1694,73 @@ export function willowGeometry(options: TreeOptions): BufferGeometry {
     const lobe = lumpDome(0.88 + rand() * 0.2, 6, 3, 0.8, 0.18, rand);
     translateY(lobe, trunkH + 0.85 + rand() * 0.3);
     translateXZ(lobe, Math.cos(a) * 0.95 + leanX, Math.sin(a) * 0.95 + leanZ);
-    parts.push(made('canopy', paint(lobe, options.canopyColor, 0.13, rand)));
+    parts.push(made('canopy', soften(paint(lobe, crownColor, 0.1, rand), heart)));
   }
 
-  /** One hanging lock: `rows` of [radius, height, half width], ending in a point. */
-  const lock = (a: number, rows: readonly (readonly [number, number, number])[], ridge: number): number[] => {
-    const cos = Math.cos(a);
-    const sin = Math.sin(a);
-    const at = (r: number, y: number, across: number): number[] => [
-      cos * r - sin * across + leanX, y, sin * r + cos * across + leanZ,
-    ];
+  const fallFrom = trunkH + 0.6;
+
+  /**
+   * One trailing strand: `rows` of [radius, height, half width], the last a
+   * point, drifting `bend` sideways on the way down. Its normals are given, not
+   * worked out: out and up, as if the whole curtain were one round soft thing.
+   */
+  const strand = (a: number, bend: number, jitter: number, rows: readonly (readonly [number, number, number])[]): void => {
     const verts: number[] = [];
+    const normals: number[] = [];
+    const point = (row: number, side: number): void => {
+      const [r, y, half] = rows[row];
+      const down = row / (rows.length - 1);
+      const turn = a + (half * side + bend * down * down) / r;
+      verts.push(Math.cos(turn) * r + leanX, y, Math.sin(turn) * r + leanZ);
+      const up = 0.75 - 0.35 * down;
+      const long = Math.hypot(1, up);
+      normals.push(Math.cos(turn) / long, up / long, Math.sin(turn) / long);
+    };
     for (let i = 0; i < rows.length - 1; i++) {
-      const [r0, y0, w0] = rows[i];
-      const [r1, y1, w1] = rows[i + 1];
-      const mid0 = at(r0 + (w0 > 0 ? ridge : 0), y0, 0);
-      const mid1 = at(r1 + (w1 > 0 ? ridge : 0), y1, 0);
-      for (const side of [1, -1]) {
-        const edge0 = at(r0, y0, w0 * side);
-        const edge1 = at(r1, y1, w1 * side);
-        const quad = side > 0 ? [mid0, edge0, mid1] : [mid0, mid1, edge0];
-        verts.push(...quad[0], ...quad[1], ...quad[2]);
-        if (w1 > 0) {
-          const rest = side > 0 ? [edge0, edge1, mid1] : [edge0, mid1, edge1];
-          verts.push(...rest[0], ...rest[1], ...rest[2]);
-        }
-      }
+      point(i, 1); point(i, -1); point(i + 1, 1);
+      if (rows[i + 1][2] > 0) { point(i, -1); point(i + 1, -1); point(i + 1, 1); }
     }
-    return verts;
+    const geometry = fromPositions(verts);
+    // New growth is at the ends: lighter down the strand, and no two quite alike.
+    const shade = 1 + (rand() - 0.5) * jitter;
+    paintGradient(geometry, scaleHex(hem, shade), scaleHex(options.canopyColor, shade), trunkH - 1.5, fallFrom);
+    geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normals), 3));
+    parts.push(made('frond', geometry));
   };
 
-  const LOCKS = 17;
+  const LOCKS = 24;
   for (let f = 0; f < LOCKS; f++) {
-    const a = (f / LOCKS) * Math.PI * 2 + (rand() - 0.5) * 0.2;
-    const out = 1.6 + rand() * 0.24;
-    // Long, short, long: a neighbour of another length is what makes the hem
-    // ragged. Left to chance, some trees came out level.
-    const tip = trunkH - (f % 2 === 0 ? 1.4 : 0.75) - rand() * 0.45;
+    const a = (f / LOCKS) * Math.PI * 2 + (rand() - 0.5) * 0.16;
+    // Three lengths by turns, so that the hem is ragged and never level, and the
+    // short ones hang outside the long ones.
+    const step = f % 3;
+    const out = 1.66 + step * 0.07 + rand() * 0.12;
+    const tip = trunkH - [1.35, 0.95, 0.5][step] - rand() * 0.45;
     const top = trunkH + 1.2;
-    parts.push(made('frond', paint(
-      fromPositions(lock(a, [
-        [1.15, top, 0.3],
-        [out, top - 0.65, 0.42],
-        [out + 0.08, tip + 0.75, 0.33],
-        [out - 0.05, tip, 0],
-      ], 0.16)),
-      options.canopyColor,
-      0.2,
-      rand,
-    )));
+    strand(a, (rand() - 0.5) * 0.34, 0.2, [
+      [1.1, top, 0.3],
+      [out, top - 0.65, 0.37],
+      [out + 0.08, tip + 0.85, 0.23],
+      [out + 0.02, tip + 0.28, 0.13],
+      [out - 0.04, tip, 0],
+    ]);
   }
-  // The inner ring, short and close: shade between the locks, not sky.
-  const INNER = 7;
+  // The inner ring, short and close: shade between the strands, not sky.
+  const INNER = 9;
   for (let f = 0; f < INNER; f++) {
     const a = ((f + 0.5) / INNER) * Math.PI * 2 + rand() * 0.2;
-    parts.push(made('frond', paint(
-      fromPositions(lock(a, [
-        [1.2, trunkH + 0.7, 0.66],
-        [1.3, trunkH + 0.05, 0.6],
-        [1.2, trunkH - 0.6 - rand() * 0.5, 0],
-      ], 0.1)),
-      options.canopyColor,
-      0.12,
-      rand,
-    )));
+    strand(a, 0, 0.12, [
+      [1.2, trunkH + 0.7, 0.55],
+      [1.3, trunkH + 0.05, 0.46],
+      [1.24, trunkH - 0.55 - rand() * 0.3, 0.2],
+      [1.2, trunkH - 0.95 - rand() * 0.35, 0],
+    ]);
   }
 
+  // The trunk keeps its facets; the crown and the strands keep the normals they
+  // were given. The willow's material reads both as they are (`treeMaterial`).
+  for (const part of parts) if (!part.attributes.normal) part.computeVertexNormals();
   const merged = mergeGeometries(parts);
-  merged.computeVertexNormals();
   bakeVertexAO(merged, { maxDist: 0.8, seed: 1013 });
   // Created before it is overridden: no part carries aSway of its own.
   addSway(merged, 0, 1, 0);

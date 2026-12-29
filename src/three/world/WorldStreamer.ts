@@ -2693,7 +2693,8 @@ export class WorldStreamer {
         matterAttribute: true,
         swayAttribute: true,
         vertexColors: true,
-        flatShading: true,
+        // A willow brings its own normals: facets on the trunk, a soft crown and curtain.
+        flatShading: kind !== 'willow',
         rim: 0.2,
         baseShade: 0.28,
         baseShadeHeight: 1.4,
