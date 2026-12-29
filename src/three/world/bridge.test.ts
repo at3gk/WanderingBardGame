@@ -1,9 +1,10 @@
 import { InstancedMesh, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { PASSER_RIGHT_M } from '../../core/passerBy';
-import { generateRoad, sampleRoad, type DailyRoad } from '../../core/road';
+import { biomeAt, generateRoad, sampleRoad, type DailyRoad } from '../../core/road';
 import { createPainterlyGlobals } from '../painterly';
-import { BRIDGE_FROM_STOP_M, BRIDGE_HALF_M, BRIDGE_HALF_WIDTH_M, bridgeAt, laneRoom, onPlanks, riverHeard } from './bridge';
+import { BRIDGE_FROM_STOP_M, BRIDGE_HALF_M, BRIDGE_HALF_WIDTH_M, bridgeAt, laneRoom, onPlanks, riverHeard, riverSideAt } from './bridge';
+import { MEETING_BEARING } from '../roadStaging';
 import { CHUNK_LENGTH, WorldStreamer } from './WorldStreamer';
 
 const roads = Array.from({ length: 200 }, (_, i) => generateRoad(i * 7919 + 3, '2026-12-29'));
@@ -76,4 +77,32 @@ describe('where the river goes under the lane (M125)', () => {
       world.dispose();
     }
   }, 60_000);
+});
+
+describe('the side the river keeps to (M133)', () => {
+  it('is behind whoever is met on its land, once a road', () => {
+    // Bearings run to his left, so his right, where the picture turns, is below zero.
+    expect(Math.max(...MEETING_BEARING)).toBeLessThan(0);
+    let met = 0;
+    let behind = 0;
+    for (const road of roads) {
+      const at = bridgeAt(road);
+      const wet = road.stops.filter((s) => ['encounter', 'crossroads'].includes(s.kind) && biomeAt(road, s.s) === 'riverside');
+      if (wet.length === 0) continue;
+      const sides = wet.map((s) => riverSideAt(road) * (at !== null && s.s > at ? -1 : 1));
+      expect(sides).toContain(-1);
+      met += sides.length;
+      behind += sides.filter((side) => side < 0).length;
+    }
+    expect(met).toBeGreaterThan(40);
+    // The rest have a meeting each side of the bridge, where the river must change over.
+    expect(behind / met).toBeGreaterThan(0.8);
+  });
+
+  it('is chance where nobody is met there', () => {
+    const sides = roads
+      .filter((road) => !road.stops.some((s) => ['encounter', 'crossroads'].includes(s.kind) && biomeAt(road, s.s) === 'riverside'))
+      .map((road) => riverSideAt(road));
+    expect(new Set(sides).size).toBe(2);
+  });
 });

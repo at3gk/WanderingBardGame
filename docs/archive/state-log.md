@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 562** (2026-12-29, area: first minutes). **No flower on his hat** (M132), nor a listener's.
+
 **Run 559** (2026-12-29, area: art). **Ferns and reeds, not specks** (M129).
 
 **Run 556** (2026-12-29, area: sound). **The bridge can be heard** (M126).

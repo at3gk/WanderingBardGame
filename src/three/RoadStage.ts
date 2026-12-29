@@ -3556,7 +3556,8 @@ export class RoadStage implements Stage {
     const stop = this.currentStop;
     const roll = rollEncounter(
       stop ? stop.seed : this.road.seed,
-      biomeAt(this.road, this.journey.s),
+      // The land behind them in the picture, not the last of the one he halts in (M133).
+      biomeAt(this.road, stop ? stop.s : this.journey.s),
       this.journey.dayFraction,
       // Counted on the way in, so 1 is the first of the whole journey.
       { exclude: this.journey.met, company: wantsCompany(this.journey.met, this.journey.totalEncounters) },

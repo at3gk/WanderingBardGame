@@ -74,7 +74,7 @@ import {
   waysideCairnGeometry,
   type LandmarkOptions,
 } from './geometry';
-import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, onPlanks, riverHeard } from './bridge';
+import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, onPlanks, riverHeard, riverSideAt } from './bridge';
 import { viewPlaces, type ViewPlace } from './viewPlace';
 import { MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
@@ -2109,7 +2109,7 @@ export class WorldStreamer {
    * and since the terrain ribbon grows its columns around that centreline a
    * jump would tear the mesh across the row the two bands share. One river
    * that the road meets, leaves and meets again is also the better reading:
-   * it is the same water, and the walk is going somewhere.
+   * it is the same water, and the walk is going somewhere. Which side: `riverSideAt`.
    */
   private readonly riverSide: number;
   /** Where it goes under the lane, if this road has room for that, and how high it is there. */
@@ -2191,10 +2191,10 @@ export class WorldStreamer {
     this.castShadows = options.castShadows ?? true;
     this.group.name = 'world';
 
-    this.riverSide = mulberry32(subSeed(road.seed, 'river/side'))() < 0.5 ? -1 : 1;
     this.riverCourseSeed = subSeed(road.seed, 'river/course');
     this.riverWidthSeed = subSeed(road.seed, 'river/width');
     this.bridgeS = bridgeAt(road);
+    this.riverSide = riverSideAt(road, this.bridgeS);
     const under = this.bridgeS;
     this.bridgeWaterY =
       under === null ? 0 : Math.min(...[-9, -4, 0, 4, 9].map((d) => sampleRoad(road, under + d).y)) - BRIDGE_CLEAR_M;

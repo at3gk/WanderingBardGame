@@ -715,6 +715,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 563) — **whoever is met belongs to the land in the picture** (M133). A crossroads stands where two lands meet and he halts 4 m
+  short, so people were drawn from the land behind him: a ferryman on a wooded hill. They come from the land ahead now. The pictures showed a
+  second fault: the river kept to a side by chance and a meeting looks to his right, so a heron "in the shallows" could stand in a dry field
+  in the middle of the riverside. The river keeps to the side a meeting looks to (`riverSideAt`): 0 to 3% of one such picture. On roads with
+  a meeting each side of the bridge only one can have it. Rejected: moving the bridge for the other. NOTHING CUT.
+
 - 2026-12-29 (run 560) — **the store pictures again, and a dark slab off the river** (M130). All the pictures are drawn afresh with the new
   trees, bushes and grass. The one about fading letters was a dim willow; it is the bridge at noon now, with one note bare and the next still
   lettered, and it is in the landscape set too. Drawing it showed a fault: on High and Medium the far river had a brown or grey block on it with a straight
