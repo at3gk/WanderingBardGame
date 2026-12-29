@@ -18,6 +18,11 @@ describe('the Android shell', () => {
     expect(config.webDir).toBe('dist-app');
   });
 
+  it('is a game to the phone, and takes turns with other apps to be heard', () => {
+    expect(manifest).toContain('android:appCategory="game"');
+    expect(androidShell).toContain('"BardSound"');
+  });
+
   it('asks for no permissions', () => {
     expect(manifest).not.toContain('<uses-permission');
   });
@@ -52,7 +57,8 @@ describe('the iPhone shell', () => {
     const parts = [...androidShell.matchAll(/addJavascriptInterface\(.*"(\w+)"\)/g)].map((m) => m[1]);
     expect(parts.length).toBeGreaterThanOrEqual(5);
     // Safari's engine passes "Reduce Motion" on to an open page by itself; Android's does not.
-    for (const part of parts.filter((p) => p !== 'BardMotion')) expect(iosShell).toContain(`window.${part} = {`);
+    // And it takes turns with other apps' sound (src/audio/audioSession.ts).
+    for (const part of parts.filter((p) => p !== 'BardMotion' && p !== 'BardSound')) expect(iosShell).toContain(`window.${part} = {`);
   });
 
   it('asks for nothing but a place for a postcard, and only when one is saved', () => {

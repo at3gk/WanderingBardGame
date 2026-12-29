@@ -15,6 +15,9 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **One thing heard at a time** (run 548, 2 minutes, in the app). Start a podcast, open the game and tap: does the podcast stop?
+  Start it again from the notification: does the bard go quiet, and come back at a tap? Now turn the game's sound off (the small
+  horn) and start the podcast: can you walk and listen to it?
 - [ ] **A second tune** (run 543, 2 minutes, from a fresh start to the first busk). About 40 seconds in the tune changes. Say
   nothing. Does a child notice, and keep playing? Do they know the first one again when the people come?
 - [ ] **Somebody coming** (run 541, 2 minutes, after the first busk). Once or twice a walk somebody comes the other way. Say nothing.

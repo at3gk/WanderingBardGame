@@ -1,24 +1,24 @@
 # STATE
 
-Run counter: **547**. Next review: run **551**.
+Run counter: **548**. Next review: run **551**.
 
 ## Where things stand
 
-- Live on the web. 2235 tests; 1.04 MB of JS.
+- Live on the web. 2239 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M118.
+M118, then M120.
 
 ## Needs human playtest
 
-PLAYTEST.md (Round 8).
+PLAYTEST.md.
 1. On a real phone, is the walk smooth, and does it get hot? Which? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace. (`FIRST_SITTING_CAP`)
-3. Take a call, lock the phone, pull the headphones out: silent, and back when you tap?
+3. Take a call, lock the phone, start a podcast: silent, and back at a tap?
 
 ## Blocked on human
 
@@ -35,7 +35,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops three's lit materials (`pruneShaders.ts`).
-- The first half second is plain (`render/lateStart.ts`), then grain (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
+- The first half second is plain (`render/lateStart.ts`), then grain. `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water needs `aFilm`. Movers live under `actors` (shadows lag).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
@@ -84,6 +84,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
 
 **Interruptions**
+- Audio focus: `core/soundTurn.ts` (Android), never with the switch off; losing it is `hush`. iPhone: `audioSession.ts`.
 - `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
@@ -100,9 +101,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
-  tonight's page. A new gift needs both. Run `meeting-gift.mjs`.
+  tonight's page. A new gift needs both. `meeting-gift.mjs`.
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
-  Run `first-meeting.mjs`.
+  `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
@@ -114,10 +115,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
 - A view is `core/viewTune.ts`: the last line plays itself, a tap plays
   the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
-  at is `world/viewPlace.ts`: each note pushes a mill's sails. Run `view-stop.mjs`.
-- Each note played on the walk opens flowers up ahead (`actors/Blooms.ts`, `bloomPlace`) past the people at a stop; on a wide frame further out, clear of the paper. Run `road-flowers.mjs`.
-- On the walk `core/roadAnswer.ts` says when a finished line is answered and
-  `Flock.scatter` flies it. Not within 18 m of a stop. Run `road-answer.mjs`.
+  at is `world/viewPlace.ts`: each note pushes a mill's sails. `view-stop.mjs`.
+- Each note played on the walk opens flowers up ahead (`actors/Blooms.ts`, `bloomPlace`) past the people at a stop; on a wide frame further out, clear of the paper. `road-flowers.mjs`.
+- `core/roadAnswer.ts`: a finished line is answered by birds. Not within 18 m of a stop. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
 - Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
@@ -179,7 +179,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
-  at evening. Then run `staff-contrast.mjs`, `first-puddles.mjs`.
+  at evening. Then `staff-contrast.mjs`, `first-puddles.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 547** (2026-12-29, area: art). **The busk's banner is cream with a note on it** (M117).
+**Run 548** (2026-12-29, area: mobile features). **One app is heard at a time** (M119).

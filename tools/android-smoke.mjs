@@ -366,6 +366,13 @@ const attempt = async (what, body) => {
     check(false, `${what}: ${error.message}`);
   }
 };
+/** Who the phone lets be heard, last asked first (M119). */
+const heard = () => [...shell('dumpsys audio').matchAll(/^.*-- pack: (\S+).*-- gain: (\w+).*$/gm)].map((m) => `${m[1]} ${m[2]}`).reverse();
+{
+  const now = heard();
+  console.log(`heard: ${now.join(', ') || 'nobody asked'}`);
+  check(now[0] === `${PKG} GAIN`, "the game asks for the phone's sound, so a podcast stops");
+}
 const tapGlass = () => shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.45)}`);
 
 await attempt('another app', async () => {
@@ -377,6 +384,7 @@ await attempt('another app', async () => {
   const gone = await state();
   console.log(JSON.stringify(gone));
   check(gone.audio === 'suspended', 'another app: the game goes silent');
+  check(!heard().some((app) => app.startsWith(PKG)), "another app: the phone's sound is given back");
   check(Math.abs(gone.s - gone.saved) < 0.2, 'another app: the walk is saved on the way out');
   await sleep(4000);
   shell(`am start -W -n ${ACTIVITY}`);
@@ -432,8 +440,15 @@ await attempt('a call', async () => {
   };
   await sleep(2000);
   await phone('ringing');
-  // Ringing changes nothing an app can see here (run 430), so the promise is
-  // about the call itself: once it is answered, the game is quiet.
+  // A phone that rings aloud asks to be the one heard, and the game gives way (M119).
+  // Not every emulator rings aloud (run 430), so past that the promise is about
+  // the call itself: once it is answered, the game is quiet.
+  const ringer = heard();
+  console.log(`heard while it rings: ${ringer.join(', ') || 'nobody'}`);
+  if (ringer.length && !ringer[0].startsWith(PKG)) {
+    await until('silence', 10_000, async () => (await state()).audio === 'suspended');
+    check(true, 'a ringing phone: the game is silent');
+  }
   // The emulator sometimes drops the call as it is answered (run 501), and there
   // is no call to be quiet for. Ring again; a third drop is a failure.
   const connected = async () => {
