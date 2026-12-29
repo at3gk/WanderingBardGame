@@ -1080,7 +1080,8 @@ crowd stay when he leaves (M36, run 468)? `DAYS=2`, `FROM=n`, `SHOTS=dir`. About
 ## `busk-banner.mjs`
 
 Can the busk's banner be read from the road, or is a tree in the way (M117, run 547)? 60 and 35 m short of it, at
-noon and evening. `DAYS=6`, `FROM=`, `HOURS=`, `SHOTS=dir`. About 40 s.
+noon and evening. Then, at the busk (M118, run 549): is it in the picture, over the heads, upright and on its side?
+`ONLY=busk` or `ONLY=road` for half. `DAYS=6`, `FROM=`, `HOURS=`, `SHOTS=dir`. About 100 s.
 
 ## `band-bars.mjs`
 

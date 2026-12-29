@@ -713,6 +713,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 549) — **he plays under the banner** (M118). The busk's pitch stood at the bard's elbow, and the busk's own shot,
+  close behind him and looking up the lane, left it off the side. It stands 12 to 13.6 m up the lane now, so the banner and its lantern hang
+  over the listeners' heads for the whole tune. Village houses keep off its foot. Rejected: turning or widening the
+  shot, which makes the faces smaller. Left alone: the tune's name lies over part of it for the first seconds on some screens.
 - 2026-12-29 (run 547) — **the busk's banner is cream with a note on it** (M117). It was one block of the country's accent, always
   on its shaded side: mud brown everywhere, and lost on a red roof. Pale cloth and a dark note show on any roof, tree or
   sky, and tell a child who can't read what is done there; the accent stays as a band at each end. On two roads of six a tree stood in

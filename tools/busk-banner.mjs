@@ -5,8 +5,11 @@
 // eye and the banner's middle, or if its note and its cloth are less than 3 to 1 apart once
 // it is 18 px wide (smaller than that, in haze, the figure is only told).
 //
+// Then the busk itself (M118, run 549), upright and on its side: the banner's cloth must be
+// inside the picture, over the heads under it, with nothing in front of its middle.
+//
 // Usage: npm run build && npx vite preview &  node tools/busk-banner.mjs
-// About 40 s. SHOTS=<dir> writes pictures. VIEWPORT=360x740.
+// About 100 s; ONLY=road or ONLY=busk for half. SHOTS=<dir> writes pictures. VIEWPORT=360x740.
 import { launch, BASE_URL } from './browser.mjs';
 
 const SHOTS = process.env.SHOTS;
@@ -80,9 +83,70 @@ async function look(d) {
   }
   await page.context().close();
 }
+
+async function play(d, [width, height]) {
+  const page = await (await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true })).newPage();
+  await page.clock.setFixedTime(new Date(FROM + d * 86_400_000));
+  await page.goto(BASE_URL);
+  await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
+  await page.evaluate((hour) => {
+    const st = window.bard.stage;
+    st.hud.putSignAway?.();
+    st.pose({ s: st.road.stops.find((x) => x.kind === 'busk').s, phase: 'busking', dayFraction: hour });
+  }, HOURS[d % HOURS.length]);
+  await page.waitForTimeout(2500);
+  const at = await page.evaluate(() => {
+    const st = window.bard.stage;
+    const { camera, scene } = st;
+    camera.updateMatrixWorld(true);
+    const own = [];
+    const solid = [];
+    scene.traverseVisible((o) => {
+      if (o.name === 'stop-busk') own.push(o);
+      if (/^(tree|sentinel|cottage|landmark|vista)/.test(o.name)) solid.push(o);
+    });
+    const far = (o) => o.position.distanceTo(st.bardPosition);
+    const pitch = own.sort((a, b) => far(a) - far(b))[0];
+    if (!pitch) return null;
+    const eye = camera.getWorldPosition(camera.position.clone());
+    const spot = (x, y) => pitch.localToWorld(eye.clone().set(x, y, 0));
+    const px = (v) => { const p = v.project(camera); return [(p.x + 1) / 2, (1 - p.y) / 2]; };
+    const mid = spot(-0.6, 3.7);
+    const ray = st.sightRay;
+    ray.set(eye, mid.clone().sub(eye).normalize());
+    ray.camera = camera;
+    ray.near = 0.1;
+    ray.far = eye.distanceTo(mid) - 0.5;
+    const heads = st.listenerSlots.filter((l) => l.person.group.visible && !l.away)
+      .map((l) => px(l.person.group.position.clone().setY(l.person.group.position.y + 1.9)));
+    const c = [px(spot(-1.13, 5)), px(spot(-0.07, 5)), px(spot(-1.13, 2.4)), px(spot(-0.07, 2.4))];
+    const x = [Math.min(...c.map((p) => p[0])), Math.max(...c.map((p) => p[0]))];
+    const half = 14 / innerWidth; // half a hat
+    return {
+      hides: ray.intersectObjects(solid, false)[0]?.object.name ?? null,
+      x,
+      y: [Math.min(...c.map((p) => p[1])), Math.max(...c.map((p) => p[1]))],
+      // The highest head that stands under the cloth; 1 if none does.
+      heads: Math.min(1, ...heads.filter((h) => h[0] > x[0] - half && h[0] < x[1] + half).map((h) => h[1])),
+    };
+  });
+  const f = (v) => v.map((n) => n.toFixed(2)).join('-');
+  const why = !at ? 'no banner' : at.hides ? `behind ${at.hides}`
+    : at.x[0] < 0.02 || at.x[1] > 0.98 || at.y[0] < 0.01 ? 'out of the picture'
+    : at.y[1] > at.heads ? 'behind a head' : '';
+  if (why) failed = true;
+  console.log(`${why ? 'FAIL' : 'ok  '} day ${d}, playing, ${width}x${height}: ${why || 'over the crowd'}${at ? `, across ${f(at.x)}, down ${f(at.y)}, heads from ${at.heads.toFixed(2)}` : ''}`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/play-${width}-${d}.png` });
+  await page.context().close();
+}
+
 // Three at a time, each on its own page.
 const days = Array.from({ length: DAYS }, (_, d) => d);
-await Promise.all([0, 1, 2].map(async () => { for (let d; (d = days.shift()) !== undefined; ) await look(d); }));
+const jobs = [
+  ...(process.env.ONLY === 'busk' ? [] : days.map((d) => () => look(d))),
+  ...(process.env.ONLY === 'road' ? [] : days.flatMap((d) => [[390, 844], [844, 390]].map((screen) => () => play(d, screen)))),
+];
+await Promise.all([0, 1, 2].map(async () => { for (let job; (job = jobs.shift()); ) await job(); }));
 await browser.close();
 console.log(failed ? 'FAIL' : 'PASS');
 process.exit(failed ? 1 : 0);
