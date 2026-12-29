@@ -713,6 +713,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 547) — **the busk's banner is cream with a note on it** (M117). It was one block of the country's accent, always
+  on its shaded side: mud brown everywhere, and lost on a red roof. Pale cloth and a dark note show on any roof, tree or
+  sky, and tell a child who can't read what is done there; the accent stays as a band at each end. On two roads of six a tree stood in
+  front of it: no tree now stands between a busk and the 70 m of road before it, as at the fire. Rejected: keeping red roofs away from busks.
+  CUT: M114, the sign promising the second tune. Counted over 780 legs, about one sign in eighty would have gained by it,
+  and what it says now is always true.
 - 2026-12-28 (run 545) — **on its side, the fire tells what was found** (M115). A phone held sideways has a short page, and
   the new instrument was the first thing to lose its words: a tiny flute by the road's name, under a whole row for the
   postcard. Now the postcard becomes its picture in the page's corner (still a 48 px button), then the tunes' names go

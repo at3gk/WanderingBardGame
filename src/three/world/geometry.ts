@@ -2285,7 +2285,7 @@ export function placedTogether(
 export interface StopMarkerOptions {
   /** Post, crates, barrel: the worked wood of a pitch somebody plays at. */
   timber: number;
-  /** The one dissenting colour, the banner cloth. */
+  /** The one dissenting colour, the bands across the banner's ends. */
   cloth: number;
   /** Fittings: the crossbar, the lantern's frame, the barrel's hoops. */
   iron: number;
@@ -2311,9 +2311,18 @@ export interface StopMarkerOptions {
  */
 export const BUSK_POLE_HEIGHT_M = 5.4;
 const BUSK_BAR_Y = 5.05;
-const BUSK_BANNER_X = -0.42;
+const BUSK_BANNER_X = -0.6;
+const BUSK_BANNER_W = 1.06;
 const BUSK_BANNER_TOP_Y = 5.0;
 const BUSK_BANNER_H = 2.6;
+/**
+ * Cream cloth with a dark note on it (M117, run 547). It was one block of the country's
+ * accent, on the side the sun never reaches: brown mud, and gone against a red roof.
+ * Pale and dark together show on any roof, tree or sky, and a note says what is
+ * done here to somebody who can't read.
+ */
+const BUSK_BANNER_CLOTH = 0xffeec6;
+const BUSK_BANNER_INK = 0x33263a;
 /**
  * Where the lantern hangs, in the pole's own frame.
  *
@@ -2337,6 +2346,31 @@ export const BUSK_LANTERN_Y = 4.35;
  */
 export const BUSK_LANTERN_R = 0.26;
 
+/** An outline in x and y as a slab `depth` thick, facing along Z. */
+function slabZ(outline: ReadonlyArray<readonly [number, number]>, depth: number): BufferGeometry {
+  const slab = extrudeX(outline, -depth / 2, depth / 2);
+  rotateY(slab, Math.PI / 2);
+  return slab;
+}
+
+/** A note's head, leaning up towards its stem at -X. */
+function noteHead(rx: number, ry: number, depth: number): BufferGeometry {
+  const lean = -0.35;
+  return slabZ(
+    Array.from({ length: 10 }, (_, i) => {
+      const a = (i / 10) * Math.PI * 2;
+      const [x, y] = [Math.cos(a) * rx, Math.sin(a) * ry];
+      return [x * Math.cos(lean) - y * Math.sin(lean), x * Math.sin(lean) + y * Math.cos(lean)] as const;
+    }),
+    depth,
+  );
+}
+
+/** Its flag, from the stem's top down and away to -X. */
+function noteFlag(depth: number): BufferGeometry {
+  return slabZ([[0.04, 0], [-0.3, -0.42], [-0.28, -0.72], [0.04, -0.34]], depth);
+}
+
 /**
  * A busking pitch: a banner pole with a lantern on its crossbar, and the
  * crates and barrel of somewhere people put their things down.
@@ -2356,17 +2390,25 @@ export function buskPitchGeometry(options: StopMarkerOptions): BufferGeometry {
   );
   parts.push(made('wood', paint(polyDisc(0.07, BUSK_POLE_HEIGHT_M, 6, poleTwist, true), options.timber, 0, rand)));
 
-  const bar = box(1.42, 0.09, 0.1);
+  const bar = box(1.95, 0.09, 0.1);
   translateY(bar, BUSK_BAR_Y);
   translateXZ(bar, (BUSK_BANNER_X + BUSK_LANTERN_X) * 0.5, 0);
   parts.push(made('iron', paint(bar, options.iron, 0.08, rand)));
 
-  // A thin prism rather than a plane: the banner has to read from both ends
+  // Thin prisms rather than planes: the banner has to read from both ends
   // of the road, and a single quad is invisible from behind.
-  const banner = box(0.86, BUSK_BANNER_H, 0.06);
-  translateY(banner, BUSK_BANNER_TOP_Y - BUSK_BANNER_H);
-  translateXZ(banner, BUSK_BANNER_X, 0);
-  parts.push(made('cloth', paint(banner, options.cloth, 0.16, rand)));
+  const cloth = (shape: BufferGeometry, x: number, y: number, color: number, vary: number): void => {
+    translateY(shape, BUSK_BANNER_TOP_Y - y);
+    translateXZ(shape, BUSK_BANNER_X + x, 0);
+    parts.push(made('cloth', paint(shape, color, vary, rand)));
+  };
+  cloth(box(BUSK_BANNER_W, BUSK_BANNER_H, 0.06), 0, BUSK_BANNER_H, BUSK_BANNER_CLOTH, 0.05);
+  for (const y of [0.24, BUSK_BANNER_H]) cloth(box(BUSK_BANNER_W + 0.02, 0.24, 0.08), 0, y, options.cloth, 0.08);
+  // The note, through the cloth. Whoever walks up has +X on their left, so the stem
+  // stands at -X, on the right of its head as it is written on the staff.
+  cloth(noteHead(0.27, 0.19, 0.1), 0.1, 1.86, BUSK_BANNER_INK, 0);
+  cloth(box(0.09, 1.2, 0.1), -0.11, 1.8, BUSK_BANNER_INK, 0);
+  cloth(noteFlag(0.1), -0.11, 0.6, BUSK_BANNER_INK, 0);
 
   const hangerH = BUSK_BAR_Y - (BUSK_LANTERN_Y + BUSK_LANTERN_R * 1.15);
   const hanger = box(0.035, hangerH, 0.035);

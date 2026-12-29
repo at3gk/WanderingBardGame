@@ -1077,6 +1077,11 @@ cut for over 0.8 s, is walked through, or vanishes in view. `ONLY=`, `DAYS=`, `S
 Is the first listener in sight 100, 50 and 20 m before a busk, still there when the bard arrives, and does the
 crowd stay when he leaves (M36, run 468)? `DAYS=2`, `FROM=n`, `SHOTS=dir`. About 40 s.
 
+## `busk-banner.mjs`
+
+Can the busk's banner be read from the road, or is a tree in the way (M117, run 547)? 60 and 35 m short of it, at
+noon and evening. `DAYS=6`, `FROM=`, `HOURS=`, `SHOTS=dir`. About 40 s.
+
 ## `band-bars.mjs`
 
 Does the backing come in on the tune's own bars? A tune in four, one in three

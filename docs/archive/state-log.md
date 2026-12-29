@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 546** (2026-12-28, area: art). **Shaded walls are cream, not navy** (M116).
+
 **Run 544** (2026-12-28, area: mobile features). **The fire shows on its side** (M112): both buttons a mark lower.
 
 **Run 540** (2026-12-28, area: art). **Flowers clear of the staff on a wide screen** (M109). Portrait unchanged.

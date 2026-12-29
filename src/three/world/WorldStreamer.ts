@@ -2709,8 +2709,10 @@ export class WorldStreamer {
     }
   }
 
-  private beforeCamp(s: number, u: number): boolean {
-    return this.camp !== null && hidesFire(this.camp.u, s - this.camp.s, u);
+  /** Would a tree here hide the camp's fire, or a busk's banner (M117), from the road up to it? */
+  private hidesStop(s: number, u: number): boolean {
+    if (this.camp !== null && hidesFire(this.camp.u, s - this.camp.s, u)) return true;
+    return this.dressings.some((site) => site.shape === 'pitch' && hidesFire(site.u, s - site.s, u));
   }
 
   /**
@@ -3930,7 +3932,7 @@ export class WorldStreamer {
       if (
         drowned ||
         inView(this.road, s, u) ||
-        this.beforeCamp(s, u) ||
+        this.hidesStop(s, u) ||
         this.inClearing(x, z) ||
         insideLandmark(landmarks, x, z) ||
         this.insideDressing(x, z)
@@ -3970,7 +3972,7 @@ export class WorldStreamer {
       const riverD = Math.abs(u - river.u);
       const y = riverShape(river, riverD, terrainHeight(this.road, x, z));
       const drowned = river.strength > 0 && riverD < river.reach && y < river.surfaceY + 0.4;
-      return drowned || inView(this.road, s, u) || this.beforeCamp(s, u) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
+      return drowned || inView(this.road, s, u) || this.hidesStop(s, u) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
     });
     for (const site of sentinelSites) {
       if (this.inClearing(site.x, site.z)) continue;
