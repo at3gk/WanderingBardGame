@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **566**. Next review: run **571**.
+Run counter: **567**. Next review: run **568**.
 
 ## Where things stand
 
-- Live on web. 2271 tests, 1.06 MB.
+- Live on web. 2272 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M137.
+M138.
 
 ## Needs human playtest
 
@@ -182,7 +182,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   at evening. Then `staff-contrast.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Tree, cairn, ridge stone changed: `aoTable.test.ts`. Ground's lean: `terrainSlope`. Bushes: `leafyCrown`, `LEAF_FILL`. Ferns, reeds: `undergrowth.mjs`.
+- Tree, cairn, ridge stone changed: `aoTable.test.ts`. Ground's lean: `terrainSlope`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 566** (art). **The river is there where people are met** (M135).
+**Run 567** (art). **Bushes are leaves** (M137).
