@@ -9,7 +9,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 | # | Area | Task |
 |---|---|---|
 | M141 | learning | **Something to recall where nothing is timed.** A note at a meeting now waits as long as anyone likes, yet its letter comes as it does on the walk. Try the letter arriving a little after the note for places already half known; keep it only if nobody can be left without the answer. |
-| M142 | core feel | **A view's notes, seen.** A tap plays on there too and nothing shows it. Look at it as a newcomer after M139: a rest from the staff may be right, a missed invitation is not. |
+| M143 | core feel | **Is there still a rest in a leg?** The staff is up at meetings (run 568) and views (run 570) now, so from the first note to the fire it is hardly ever away. Play a leg with `whole-leg.mjs` as a tired newcomer; if it is relentless, find the breath in the walk, not by hiding what a tap does. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

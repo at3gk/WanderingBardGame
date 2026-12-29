@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **Notes and birds** (run 570, 1 minute, at the mill, tower or castle partway along). The notes stay up there now, and each one sends up a bird.
+  Say nothing. Does a child tap the first note, or watch? Do they say that the birds go up and down like the notes?
 - [ ] **The bright button** (run 569, 1 minute, at any fire, with a child). *Find the tune* is the bright button now and *Walk on* the dark one.
   Say nothing. Which do they press? If they want to leave, do they find *Walk on* at once?
 - [ ] **Playing for somebody** (run 568, 1 minute, at the first person or animal after the busk). The notes stay up now and the next one waits.
@@ -121,7 +123,7 @@ on an Android phone. Best first: the top three decide what gets built next.
   picture beside "New today". Can the child say which song is coming before they play it?
 - [ ] **The new staff** (runs 427, 444). Held upright, can you read the letters at
   arm's length? In sunlight too? Is the paper too bright on a night road? Does your thumb cover notes that are still coming?
-- [ ] **The view** (run 446). Partway along, the staff goes away and birds go up.
+- [ ] **The view** (run 446). Partway along he stops and birds go up.
   Does it feel like a treat or an interruption? Did you keep tapping, and did you
   notice that your taps play the notes?
 - [ ] **The birds** (run 448, 1 minute). Play the first line of the tune without stopping.

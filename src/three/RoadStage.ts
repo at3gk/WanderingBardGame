@@ -71,7 +71,7 @@ import { LAND_KEYS } from './landKey';
 import { fogReachAt } from './fogReach';
 import { skylightSatGate } from './skylightGate';
 import { isPrimaryContact } from './inputGesture';
-import { birdHeight, viewLine, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
+import { birdHeight, viewLine, viewPlaces, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
 import { PASSER_GONE_M, PASSER_MPS, PASSER_RIGHT_M, PASSER_RIGHT_WIDE_M, PASSER_SEEN_M, passerLooks, passerSpots, passerWaves } from '../core/passerBy';
 import { birdPitchHz, RoadAnswer } from '../core/roadAnswer';
 import { answerPath, birdPath, bloomSpot, STOP_HALT_M } from './viewStaging';
@@ -553,8 +553,8 @@ export class RoadStage implements Stage {
   private viewTune: ViewTune | null = null;
   /** What a tap plays while somebody is met (core/meetingTune.ts). */
   private meetingTune: MeetingTune | null = null;
-  /** The same line, written (core/meetingStaff.ts). */
-  private meetingStaff: MeetingStaff | null = null;
+  /** The line of either stop, written (core/meetingStaff.ts). */
+  private standingStaff: MeetingStaff | null = null;
   /** Whether the walk has said which tune this is (core/tuneName.ts). */
   private readonly tuneName = new TuneName();
   /** The next note of the walk's tune when the walk stopped, as a place in its song. */
@@ -1307,15 +1307,16 @@ export class RoadStage implements Stage {
       case 'busk':
         this.setPhase('busking');
         break;
-      case 'vista':
+      case 'vista': {
         // A vista is a place you look at, not a state the game enters. The
         // walk stops, the camera hands the frame to the landscape, and the
         // bard plays the tune's last line to it. It was six silent seconds
         // until run 446, and looked like the game had stopped.
-        this.viewTune = this.walkTune
-          ? new ViewTune(viewLine(this.walkTune.song), beatIntervalMs(this.tuneBpm))
-          : null;
+        const song = this.walkTune?.song;
+        const beatMs = beatIntervalMs(this.tuneBpm);
+        this.viewTune = song ? new ViewTune(viewLine(song), beatMs) : null;
         this.closeWalkTune();
+        if (song) this.writeStandingLine(song, meetingBeats(song, viewPlaces(song), beatMs));
         this.fadeLayers();
         this.walking = false;
         this.rig.setMood('vista', 1.8);
@@ -1324,6 +1325,7 @@ export class RoadStage implements Stage {
         // Nothing to play is nothing to stop for.
         if (!this.viewTune) this.resume();
         break;
+      }
       default:
         this.setPhase('encounter');
         break;
@@ -1434,14 +1436,16 @@ export class RoadStage implements Stage {
     const view = this.viewTune;
     if (!view || this.hud.isMenuOpen) return;
     const note = view.tick(dt * 1000);
-    if (note) this.playViewNote(note);
+    if (note) this.playViewNote(note, 'good');
+    this.moveStandingLine(dt, view.played);
     if (view.done) this.resume();
   }
 
   /** A note at a view: heard, seen in the hand, and a bird out of the grass. */
-  private playViewNote(note: ViewNote): void {
+  private playViewNote(note: ViewNote, struck: 'perfect' | 'good'): void {
     const view = this.viewTune;
     if (!view) return;
+    this.notes.strike(view.played - 1, struck);
     this.bard.pluck(1);
     this.world.pushSails();
     this.sound(note, MELODY_GAIN);
@@ -1453,13 +1457,13 @@ export class RoadStage implements Stage {
   private tuneForMeeting(met: EncounterDef): MeetingTune {
     const { song, place } = this.brokeOffAt ?? { song: this.roadSong(biomeAt(this.road, this.journey.s)), place: 0 };
     const beatMs = beatIntervalMs(this.tuneBpm);
-    this.writeMeetingLine(song, meetingBeats(song, meetingPlaces(song, place), beatMs));
+    this.writeStandingLine(song, meetingBeats(song, meetingPlaces(song, place), beatMs));
     return new MeetingTune(meetingLine(song, place), partFor(met.id, this.knownHere), beatMs, this.pay !== null);
   }
 
   /** The line on the staff, so that the next note is there to be seen and tapped, as everywhere else. */
-  private writeMeetingLine(song: Song, beats: SongBeat[]): void {
-    this.meetingStaff = new MeetingStaff(beats);
+  private writeStandingLine(song: Song, beats: SongBeat[]): void {
+    this.standingStaff = new MeetingStaff(beats);
     const steps = beats.map((beat) => (beat.rest ? null : staffStepAt(beat.semitone)));
     this.notes.setHeadsAlpha(1);
     this.notes.setKey(songKey(song));
@@ -1467,10 +1471,22 @@ export class RoadStage implements Stage {
     this.notes.setActive(true);
   }
 
+  /** One frame of it: the next note comes to the barline, and stands there. */
+  private moveStandingLine(dt: number, played: number): void {
+    if (!this.standingStaff) return;
+    this.standingStaff.tick(dt * 1000, played);
+    this.notes.setWaiting(this.standingStaff.waiting(played));
+    this.notes.update(this.standingStaff.nowMs);
+  }
+
   private closeMeetingTune(): void {
     this.meetingTune = null;
-    if (!this.meetingStaff) return;
-    this.meetingStaff = null;
+    this.closeStandingLine();
+  }
+
+  private closeStandingLine(): void {
+    if (!this.standingStaff) return;
+    this.standingStaff = null;
     this.notes.setWaiting(null);
     this.notes.setActive(false);
   }
@@ -1480,11 +1496,7 @@ export class RoadStage implements Stage {
     const tune = this.meetingTune;
     if (tune && this.heldCoin && this.payer) this.heldCoin.place(this.onGlass(this.payer.group, this.heldOver));
     if (!tune || this.hud.isMenuOpen) return;
-    if (this.meetingStaff) {
-      this.meetingStaff.tick(dt * 1000, tune.played);
-      this.notes.setWaiting(this.meetingStaff.waiting(tune.played));
-      this.notes.update(this.meetingStaff.nowMs);
-    }
+    this.moveStandingLine(dt, tune.played);
     // A line played to its end is the end of the stop, and not before.
     if (tune.over) this.holdSec = Math.max(this.holdSec, 1);
     const step = tune.tick(dt * 1000);
@@ -1649,6 +1661,7 @@ export class RoadStage implements Stage {
 
   private leaveView(): void {
     this.viewTune = null;
+    this.closeStandingLine();
     const { heading } = this.subject;
     this.flock.leave(new Vector3(Math.sin(heading), 0.35, Math.cos(heading)));
   }
@@ -1817,7 +1830,7 @@ export class RoadStage implements Stage {
     if (this.viewTune) {
       const note = this.viewTune.tap();
       if (note) {
-        this.playViewNote(note);
+        this.playViewNote(note, 'perfect');
         touchTick();
       }
       return;

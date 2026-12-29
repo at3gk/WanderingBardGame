@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **569**. Next review: run **578**.
+Run counter: **570**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2297 tests, 1.06 MB.
+- Live on web. 2299 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M142.
+M141.
 
 ## Needs human playtest
 
@@ -109,14 +109,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   look: `actors/meetingLooks.ts`. Long animals stand side-on.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
 - Figures have `fill` (a uniform): light on the shaded side. `HOURS=0.6,0.95 who-is-met.mjs`.
-- At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`,
-  not `TuneWait`). A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
+- At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`). A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs`, and with `PAY=1`.
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
-- A view is `core/viewTune.ts`: the last line plays itself, a tap plays
-  the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
-  at is `world/viewPlace.ts`: each note pushes a mill's sails. `view-stop.mjs`.
+- A view is `core/viewTune.ts`: the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap plays
+  the next, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing is judged. It looks
+  at `world/viewPlace.ts`: each note pushes a mill's sails. `view-stop.mjs`.
 - Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
@@ -214,4 +213,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 569** (learning). **The fire's line is the bright button** (M140). `fire-line.mjs`. 
+**Run 570** (core feel). **A view's line is on the staff** (M142). 

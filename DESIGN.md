@@ -29,7 +29,7 @@ fully offline. The web version is the demo and the test build.
 
 **First day.**
 - One leg takes 5 to 7 minutes and ends at a campfire, in one sitting.
-- Whoever is met, the next note stands waiting on the staff to be played to them (run 568).
+- Whoever is met, the next note stands waiting on the staff to be played to them (run 568). At a view too (run 570).
 - On the way: one busk, one view and one or two meetings, never a crowd of
   new ideas.
 - Stopping halfway is safe. A call, a locked screen or a swipe away costs
@@ -715,6 +715,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-29 (run 570) — **a view is written as well as flown** (M142). The bard plays a tune's last line at a view and a bird goes up for every note, but
+  the staff went away there, so nothing said that a tap plays the next one. Now the line stands on the paper as it does at a meeting. Its first note waits at
+  the barline for two seconds; then he begins by himself, so somebody who only watches still hears it all. It is also the plainest picture in the game of
+  what a staff is: the notes step down the paper while the birds step down the sky. Nothing is judged and no letter is taken away. The camera had stood far back and
+  high, which put him behind the paper: it is nearer and lower and looks up, so the mill, tower or castle and every bird are whole. The store's
+  view pictures are redrawn. Considered: leaving the staff off as a rest. The stop is still untimed, which is the rest; an empty lower third was not.
+  CUT: the old high, far view.
 
 - 2026-12-29 (run 569) — **the fire's line is the thing to press** (M140). "Find the tune" is the only place the game asks for reading, and it was the
   dark button beside a bright "Walk on". The two have changed colours. Neither has moved or changed size, so leaving is one tap where it always was, and

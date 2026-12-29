@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { beatIntervalMs } from './beats';
+import { meetingBeats } from './meetingStaff';
 import { songLengthBeats } from './song';
 import { BOOK_TWO_SONGS, SONGS } from './songs';
-import { birdHeight, viewLine, VIEW_LEAD_MS, VIEW_MAX_NOTES, VIEW_MIN_NOTES, VIEW_TAIL_MS, ViewTune } from './viewTune';
+import { birdHeight, viewLine, viewPlaces, VIEW_FIRST_PATIENCE_MS, VIEW_LEAD_MS, VIEW_MAX_NOTES, VIEW_MIN_NOTES, VIEW_TAIL_MS, ViewTune } from './viewTune';
 
 const all = [...SONGS, ...BOOK_TWO_SONGS];
 const line = [0, 2, 4].map((semitone) => ({ semitone, beats: 1 }));
@@ -19,8 +20,21 @@ describe('the closing line', () => {
     expect(beats).toBeLessThanOrEqual(songLengthBeats(song));
     // The walk is not kept waiting, even at a slow instrument's pace.
     const lastRings = notes[notes.length - 1].beats;
-    expect(VIEW_LEAD_MS + VIEW_TAIL_MS + (beats - lastRings) * beatIntervalMs(90)).toBeLessThan(14000);
+    expect(VIEW_LEAD_MS + VIEW_FIRST_PATIENCE_MS + VIEW_TAIL_MS + (beats - lastRings) * beatIntervalMs(90)).toBeLessThan(16000);
   });
+});
+
+it('the written line is the line that sounds, note for note and in time', () => {
+  for (const song of all) {
+    const notes = viewLine(song);
+    const written = meetingBeats(song, viewPlaces(song), 600).filter((beat) => !beat.rest);
+    expect(written.map((beat) => [beat.index, beat.semitone])).toEqual(notes.map((n, i) => [i, n.semitone]));
+    let at = VIEW_LEAD_MS;
+    written.forEach((beat, i) => {
+      expect(beat.hitTimeMs).toBeCloseTo(at);
+      at += notes[i].beats * 600;
+    });
+  }
 });
 
 describe('playing at the view', () => {
@@ -33,11 +47,17 @@ describe('playing at the view', () => {
   it('plays itself through in time, whatever the frame rate', () => {
     for (const step of [16, 33, 100]) {
       const tune = new ViewTune(line, 600);
-      expect(run(tune, VIEW_LEAD_MS + 1200 + 100, step)).toBe(3);
+      expect(run(tune, VIEW_LEAD_MS + VIEW_FIRST_PATIENCE_MS + 1200 + 200, step)).toBe(3);
       expect(tune.done).toBe(false);
       run(tune, VIEW_TAIL_MS, step);
       expect(tune.done).toBe(true);
     }
+  });
+
+  it('leaves the first note to the player, then begins by itself', () => {
+    const tune = new ViewTune(line, 600);
+    expect(run(tune, VIEW_LEAD_MS + VIEW_FIRST_PATIENCE_MS - 50)).toBe(0);
+    expect(run(tune, 100)).toBe(1);
   });
 
   it('gives a tap the next note at once', () => {
@@ -56,7 +76,7 @@ describe('playing at the view', () => {
 
   it('takes a tap just after his own note as meant for it', () => {
     const tune = new ViewTune(line, 600);
-    run(tune, VIEW_LEAD_MS + 50);
+    run(tune, VIEW_LEAD_MS + VIEW_FIRST_PATIENCE_MS + 50);
     expect(tune.played).toBe(1);
     expect(tune.tap()).toBeNull();
     expect(tune.played).toBe(1);
