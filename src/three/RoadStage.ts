@@ -156,7 +156,8 @@ import { freePlayRowLabel } from '../core/freePlay';
 import { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
 import { settingOffPace } from '../core/settingOff';
-import { STAFF_BACK_SEC, tuneLeadSec } from '../core/staffReturn';
+import { STAFF_BACK_SEC, staffPresence, tuneLeadSec } from '../core/staffReturn';
+import { TuneName } from '../core/tuneName';
 import { OutOfStep, TuneWait } from '../core/tuneWait';
 import { dayKey, legRoadKey, legSeed, mulberry32, randRange, subSeed } from '../core/rng';
 import {
@@ -550,6 +551,8 @@ export class RoadStage implements Stage {
   private viewTune: ViewTune | null = null;
   /** What a tap plays while somebody is met (core/meetingTune.ts). */
   private meetingTune: MeetingTune | null = null;
+  /** Whether the walk has said which tune this is (core/tuneName.ts). */
+  private readonly tuneName = new TuneName();
   /** The next note of the walk's tune when the walk stopped, as a place in its song. */
   private brokeOffAt: { song: Song; place: number } | null = null;
   /** Seconds left on a held moment — somebody met, or a busk's thanks. */
@@ -2300,7 +2303,7 @@ export class RoadStage implements Stage {
     this.bard.setWarmth(0);
 
     this.playingId = song.id;
-    this.hud.sayTune(song.id, song.title, 4);
+    this.sayTuneName(song);
   }
 
   private updateBusk(dt: number): void {
@@ -2612,6 +2615,7 @@ export class RoadStage implements Stage {
     );
     this.beats = this.walkTune.beats;
     this.roadAnswer.begin(song);
+    this.tuneName.begin(song.id, !this.tuneOpened);
 
     this.performance = createPerformance();
     this.hitsBeforeTune = 0;
@@ -2704,6 +2708,19 @@ export class RoadStage implements Stage {
     this.bard.setWarmth(performance.warmth);
     this.notes.update(now);
     this.showLeft();
+    this.nameTune(tune.song, performance.hits, now);
+  }
+
+  /** The tune's name, once, when there is a quiet moment for it (core/tuneName.ts). */
+  private nameTune(song: Song, hits: number, now: number): void {
+    const { hud } = this;
+    const quiet = !hud.isMenuOpen && !hud.isSignUp && hud.journalHoldLeft <= 0 && !hud.hasWaitingLine;
+    if (this.tuneName.ready(hits, staffPresence(now, this.beats) >= 1, quiet)) this.sayTuneName(song);
+  }
+
+  private sayTuneName(song: Song): void {
+    this.tuneName.said(song.id);
+    this.hud.sayTune(song.id, song.title, 4);
   }
 
   /** His steps knock on the bridge, in the tune's time (audio/plankSteps.ts). */
@@ -2747,7 +2764,7 @@ export class RoadStage implements Stage {
     this.tuneFirstBarMs = tune.fromMs + firstBarMs(song, this.tuneBpm);
     this.tuneKey = song.key === undefined ? null : songKey(song);
     this.roadAnswer.change(song, tune.fromIndex);
-    this.hud.sayTune(song.id, song.title, 4);
+    this.sayTuneName(song);
   }
 
   /**
@@ -2769,6 +2786,7 @@ export class RoadStage implements Stage {
     this.performance = null;
     this.tuneMode = null;
     this.walkTune = null;
+    this.tuneName.drop();
     this.beats = [];
     this.stopWaiting();
     if (this.hintUp) {

@@ -25,6 +25,7 @@ fully offline. The web version is the demo and the test build.
   tapped, then the tune moves. Words may repeat this, never carry it.
 - By the end they have played one phrase of a tune they know, and heard that
   it was them playing it. They see it too: the lane flowers ahead for each note (run 532).
+  After its first few notes the tune says its name, with a picture; so does every tune after it (run 561).
 
 **First day.**
 - One leg takes 5 to 7 minutes and ends at a campfire, in one sitting.
@@ -2319,3 +2320,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-29 (run 548) — One app is heard at a time. Playing with sound stops a podcast, and the bard goes quiet when
   another app or a ringing phone wants to be heard, until a tap. With the sound switch off the game leaves their own music
   alone. NOTHING CUT.
+- 2026-12-29 (run 561) — Every tune of the walk says its name once, with its picture. Played through as a newcomer, the
+  tunes after the busk, more than half of a leg, came up unnamed, and the fire was the first to say what they had been.
+  The first tune of a visit is named after five notes, so the picture answers what a child has just heard; a
+  later one as its staff comes back. Never over another line, and a tune of their own choosing is not named again
+  at every stop. NOTHING CUT.

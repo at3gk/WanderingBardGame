@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **What am I playing?** (run 561, 1 minute, from a fresh start, with a child). After about five notes the first tune's name and
+  picture come up. Say nothing. Do they say or sing the song? Does the card make them miss the next note?
 - [ ] **The tune's picture** (run 557, 2 minutes, with a child who can't read yet). About 40 seconds in, and at the busk, a tune's name comes up
   with a drawing beside it. Ask "which song is this?" Do they say it from the picture? Do they find the same one in the songbook after?
 - [ ] **The bridge** (run 554, 1 minute, where the road goes by a river). The lane crosses the river on planks now. Say nothing. Does a
