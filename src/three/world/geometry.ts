@@ -690,6 +690,14 @@ function bladeGeometry(
   ]);
 }
 
+/** Leaves are drawn from both sides: a face wound the other way is still lit from above. */
+function turnNormalsUp(geometry: BufferGeometry): void {
+  const normal = geometry.attributes.normal as BufferAttribute;
+  for (let i = 0; i < normal.count; i++) {
+    if (normal.getY(i) < 0) normal.setXYZ(i, -normal.getX(i), -normal.getY(i), -normal.getZ(i));
+  }
+}
+
 /**
  * Tilt a blade's normals toward the sky.
  *
@@ -925,11 +933,11 @@ export function fernGeometry(seed = 9): BufferGeometry {
 
   const merged = mergeGeometries(fronds);
   merged.computeVertexNormals();
-  // Gentler than grass: a fern's fronds are broad and near-horizontal already,
-  // so they have a real top surface to catch the sky. This is only here to
-  // stop the ones facing away from the sun going to black.
-  skywardNormals(merged, 0.4);
-  paintGradient(merged, 0x8f9576, 0xffffff, 0, tallest);
+  // Broad and near-horizontal, but wound either way: without the turn half the
+  // fronds are lit from below and the plant is a black speck (M129, run 559).
+  turnNormalsUp(merged);
+  skywardNormals(merged, 0.7);
+  paintGradient(merged, 0xa5ab8c, 0xffffff, 0, tallest);
   addSway(merged, 0, tallest * 1.4, 0.5);
   return merged;
 }
@@ -1072,6 +1080,9 @@ export function reedClumpGeometry(seed = 21): BufferGeometry {
 
   const merged = mergeGeometries(parts);
   merged.computeVertexNormals();
+  // Lit as the bank they stand on, as grass is: upright blades with their own
+  // normals were black against the water (M129, run 559).
+  skywardNormals(merged, 0.85);
   addSway(merged, 0, tallest, 1);
   return merged;
 }

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **558**. Next review: run **561**.
+Run counter: **559**. Next review: run **561**.
 
 ## Where things stand
 
-- Live on the web. 2255 tests; 1.05 MB of JS.
+- Live on the web. 2257 tests; 1.05 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators only.
+  Emulators.
 
 ## Next
 
-M129.
+M130.
 
 ## Needs human playtest
 
@@ -180,9 +180,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
   at evening. Then `staff-contrast.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
-- A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
-- Tree changed: `aoTable.test.ts`. Round crowns and bushes: `leafyCrown`, `LEAF_FILL`.
-- Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
+- A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
+- Tree changed: `aoTable.test.ts`. Bushes: `leafyCrown`, `LEAF_FILL`. Ferns, reeds: `undergrowth.mjs`.
+- Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
 - No tree hides a busk's banner or the fire (`hidesStop`). Over the crowd: `PITCH_AHEAD_M`. Run `busk-banner.mjs`.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 558** (2026-12-29, area: art). **Firs have boughs, bushes leaves** (M127).
+**Run 559** (art, twice now). **Ferns and reeds, not specks** (M129).

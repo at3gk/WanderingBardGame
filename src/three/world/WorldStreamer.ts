@@ -835,7 +835,7 @@ export const ROCK_SEEDS = [17, 47, 61];
 /** The fallen log's one seed. */
 export const LOG_SEED = 29;
 
-const SCATTER_KINDS: ScatterKind[] = [
+export const SCATTER_KINDS: ScatterKind[] = [
   /**
    * Grass surviving on the road: the crown between the ruts, and the lip at
    * the outer edge of the packed surface.
@@ -1004,7 +1004,9 @@ const SCATTER_KINDS: ScatterKind[] = [
     lodRange: 85,
     castShadow: false,
     material: 'foliage',
-    colorOf: (p, rand) => mixColor(p.canopy, p.grassShade, 0.2 + rand() * 0.5),
+    // Between the trees and the meadow. Toward `grassShade`, a near-black, it was litter on
+    // bright grass (M129, run 559): darks belong to big shapes.
+    colorOf: (p, rand) => mixColor(p.canopyVariant, p.grass, 0.25 + rand() * 0.3),
   },
   {
     key: 'flower',
@@ -1052,7 +1054,8 @@ const SCATTER_KINDS: ScatterKind[] = [
     // meadow. Mixed toward the pale ground tones they came out as straw,
     // and a field of straw verticals reads as a wheat crop rather than as
     // a wet bank — the one thing the reeds exist to say.
-    colorOf: (p, rand) => mixColor(p.grassShade, p.canopy, 0.25 + rand() * 0.55),
+    // Lifted by the grass, not the pale ground: `grassShade` alone is near black (run 559).
+    colorOf: (p, rand) => mixColor(p.canopyVariant, p.grass, 0.15 + rand() * 0.35),
   },
   /**
    * Reeds standing in the shallows and up the first metre of bank.
@@ -1079,7 +1082,7 @@ const SCATTER_KINDS: ScatterKind[] = [
     scale: [0.75, 1.15],
     castShadow: false,
     material: 'foliage',
-    colorOf: (p, rand) => mixColor(p.grassShade, p.canopy, 0.2 + rand() * 0.5),
+    colorOf: (p, rand) => mixColor(p.canopyVariant, p.grass, 0.1 + rand() * 0.35),
   },
   /** The thick grass above the reeds, from the bank's shoulder outward. */
   {
