@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M130 | store readiness | **Take the store pictures again.** The bridge, banner, trees, firs, bushes, ferns and reeds have all changed. `store-shots.mjs`, `DRAFT=1` first. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 561) is a first-time-player review that reorders this

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **559**. Next review: run **561**.
+Run counter: **560**. Next review: run **561**.
 
 ## Where things stand
 
 - Live on the web. 2257 tests; 1.05 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators.
+  Emulators only.
 
 ## Next
 
-M130.
+The review: only M12 is left, waiting for a phone.
 
 ## Needs human playtest
 
@@ -22,7 +22,7 @@ PLAYTEST.md.
 
 ## Blocked on human
 
-`docs/store/release.md` is the list, in order: play it on a phone, hand it to a child, a
+`docs/store/release.md` is the list, in order: play it, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
 - iPhone, later: the same file, "The iPhone" (Apple account, four secrets, one button).
 - Close #446, #409
@@ -131,8 +131,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
-- Font sizes go through `type(px)` in `ui/textScale.ts`: the phone's
-  own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
+- Font sizes go through `type(px)` in `ui/textScale.ts`: 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back**
@@ -168,7 +167,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
-- The page leads with pictures (run 456, `ui/pageMarks.ts`); a new instrument or land needs one.
+- The page leads with pictures (`ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, `Hud.layoutPage` drops things in order, the find last. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
@@ -215,4 +214,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 559** (art, twice now). **Ferns and reeds, not specks** (M129).
+**Run 560** (store). **New store pictures** (M130); no dark slab on the river.

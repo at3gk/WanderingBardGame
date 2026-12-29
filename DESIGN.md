@@ -714,6 +714,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 560) — **the store pictures again, and a dark slab off the river** (M130). All the pictures are drawn afresh with the new
+  trees, bushes and grass. The one about fading letters was a dim willow; it is the bridge at noon now, with one note bare and the next still
+  lettered, and it is in the landscape set too. Drawing it showed a fault: on High and Medium the far river had a brown or grey block on it with a straight
+  upright edge. The water was reflecting itself. Seen that flat, half a pixel of depth is metres, so the first step of the ray "hit" the
+  river's own surface, darker every frame. What stands no higher than the water is passed over now. Banks and flowers still show in it. NOTHING CUT.
+
 - 2026-12-29 (run 559) — **ferns and reeds sit in the grass** (M129). In daylight they were black specks on bright grass. Two causes: a
   fern's fronds are wound either way, so half were lit from below, and all three kinds were coloured toward `grassShade`, a near-black. They are
   lit from above now and coloured between the trees and the meadow. River reeds under half as bright as what they cover: 29% of them at
