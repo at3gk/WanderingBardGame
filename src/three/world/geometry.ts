@@ -1581,6 +1581,7 @@ export function broadleafGeometry(options: TreeOptions): BufferGeometry {
   const leanX = Math.cos(leanAngle) * leanOffset;
   const leanZ = Math.sin(leanAngle) * leanOffset;
 
+  const domes: Dome[] = [];
   const lobes = 4;
   for (let b = 0; b < lobes; b++) {
     const a = (b / lobes) * Math.PI * 2 + rand() * 0.6;
@@ -1600,26 +1601,125 @@ export function broadleafGeometry(options: TreeOptions): BufferGeometry {
     // The loaded side also sags: a heavy limb sits lower than a light one,
     // and that tilt across the top of the crown is the part of the asymmetry
     // that survives being seen from directly downwind of the lean.
-    translateY(lobe, trunkH + radius * 0.66 + rand() * 0.35 - bias * 0.18);
-    translateXZ(lobe, Math.cos(a) * spread + leanX, Math.sin(a) * spread + leanZ);
-    parts.push(made('canopy', paint(lobe, options.canopyColor, 0.18, rand)));
+    const y = trunkH + radius * 0.66 + rand() * 0.35 - bias * 0.18;
+    const x = Math.cos(a) * spread + leanX;
+    const z = Math.sin(a) * spread + leanZ;
+    translateY(lobe, y);
+    translateXZ(lobe, x, z);
+    domes.push({ shape: lobe, x, y, z, radius, tall: radius * 0.85 });
   }
-  const crown = lumpDome(1.1 + rand() * 0.28, 7, 3, 0.8, 0.2, rand);
-  translateY(crown, trunkH + 1.5 + rand() * 0.35);
+  const crownR = 1.1 + rand() * 0.28;
+  const crown = lumpDome(crownR, 7, 3, 0.8, 0.2, rand);
+  const crownY = trunkH + 1.5 + rand() * 0.35;
+  translateY(crown, crownY);
   translateXZ(crown, leanX, leanZ);
-  parts.push(made('canopy', paint(crown, options.canopyColor, 0.14, rand)));
+  domes.push({ shape: crown, x: leanX, y: crownY, z: leanZ, radius: crownR, tall: crownR * 0.8 });
+  parts.push(made('canopy', leafyCrown(domes, leanX, trunkH + 0.75, leanZ, options.canopyColor, rand)));
 
+  // The trunk keeps its facets; the crown keeps the normals it was given.
+  parts[0].computeVertexNormals();
   const merged = mergeGeometries(parts);
-  merged.computeVertexNormals();
-  // The heaviest bake in the file — 660 vertices against 220 triangles — and
-  // the one that pays best: four lobes and a crown all overlapping means the
-  // canopy's *underside* comes back a good deal darker than its top, which is
-  // the single cue that turns a cluster of domes into a tree with mass under
-  // it. Measured at about 7 ms once per (biome, variant) and cached from then
-  // on, which is the trade this budget was set to allow.
+  // Lobes and a crown all overlapping means the canopy's *underside* comes back a
+  // good deal darker than its top, which is the single cue that turns a cluster of
+  // domes into a tree with mass under it. Stored at build time (`aoTable`).
   bakeVertexAO(merged, { maxDist: 0.9, seed: 1012 });
   addSway(merged, trunkH * 0.4, height + 1, 0.6);
   return merged;
+}
+
+/** One lump of a crown, already in place, and the round thing it stands for. */
+interface Dome {
+  shape: BufferGeometry;
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+  tall: number;
+}
+
+/** What a leaf's tip leans toward: new growth. */
+const LEAF_TIP = 0xb4c46c;
+
+/**
+ * The lumps of a crown made into leaves (run 555).
+ *
+ * Bare lumps are a tree at eighty metres and a cut block at eight, and an upright
+ * phone walks right under them. So every facet that can be seen carries one
+ * pointed spray that lifts off it: the outline is ragged, and the inside of the
+ * crown is a heap of leaves. Lit as one round thing, with a little of each lump
+ * left in it. The facets nobody can see, inside a neighbour, are not drawn, which
+ * pays for much of it.
+ */
+function leafyCrown(domes: readonly Dome[], cx: number, cy: number, cz: number, hex: number, rand: Rand): BufferGeometry {
+  const verts: number[] = [];
+  const colors: number[] = [];
+  const normals: number[] = [];
+  const tipHex = mixColor(hex, LEAF_TIP, 0.22);
+  const top = Math.max(...domes.map((d) => d.y + d.tall));
+  const bottom = Math.min(...domes.map((d) => d.y - d.tall));
+  const put = (x: number, y: number, z: number, dome: Dome, shade: number, tip: boolean): void => {
+    verts.push(x, y, z);
+    const nx = (x - cx) * 0.35 + ((x - dome.x) / dome.radius) * 0.75;
+    // Never turned to the ground: leaves let the light through.
+    const ny = Math.max(0.42, (y - cy) * 0.35 + ((y - dome.y) / dome.tall) * 0.75 + 0.3);
+    const nz = (z - cz) * 0.35 + ((z - dome.z) / dome.radius) * 0.75;
+    const long = Math.hypot(nx, ny, nz) || 1;
+    normals.push(nx / long, ny / long, nz / long);
+    const c = scaleHex(tip ? tipHex : hex, shade * (0.7 + 0.36 * ((y - bottom) / (top - bottom))));
+    colors.push(((c >> 16) & 0xff) / 255, ((c >> 8) & 0xff) / 255, (c & 0xff) / 255);
+  };
+
+  for (const dome of domes) {
+    const within = (x: number, y: number, z: number, room: number): boolean =>
+      domes.some((o) => o !== dome && ((x - o.x) ** 2 + (z - o.z) ** 2) / o.radius ** 2 + (y - o.y) ** 2 / o.tall ** 2 < room);
+    const at = dome.shape.attributes.position.array;
+    for (let i = 0; i < at.length; i += 9) {
+      const mx = (at[i] + at[i + 3] + at[i + 6]) / 3;
+      const my = (at[i + 1] + at[i + 4] + at[i + 7]) / 3;
+      const mz = (at[i + 2] + at[i + 5] + at[i + 8]) / 3;
+      const buried = [0, 3, 6].every((v) => within(at[i + v], at[i + v + 1], at[i + v + 2], 0.7));
+      if (buried) continue;
+      const shade = 0.9 + rand() * 0.12;
+      for (const v of [0, 3, 6]) put(at[i + v], at[i + v + 1], at[i + v + 2], dome, shade, false);
+      if (within(mx, my, mz, 0.85)) continue;
+
+      // Out from the lump, and a direction to point along it: outward and down, a little astray.
+      let ox = (mx - dome.x) / dome.radius;
+      let oy = (my - dome.y) / dome.tall;
+      let oz = (mz - dome.z) / dome.radius;
+      const o = Math.hypot(ox, oy, oz) || 1;
+      ox /= o; oy /= o; oz /= o;
+      const turn = rand() * Math.PI * 2;
+      let ax = Math.cos(turn) * 0.7 + ox * 0.55;
+      let ay = Math.sin(turn) * 0.45 - 0.45;
+      let az = Math.sin(turn + 1.3) * 0.7 + oz * 0.55;
+      const off = ax * ox + ay * oy + az * oz;
+      ax -= ox * off; ay -= oy * off; az -= oz * off;
+      const a = Math.hypot(ax, ay, az) || 1;
+      ax /= a; ay /= a; az /= a;
+      const sx = ay * oz - az * oy;
+      const sy = az * ox - ax * oz;
+      const sz = ax * oy - ay * ox;
+      const long = dome.radius * (0.34 + rand() * 0.18);
+      const half = long * (0.36 + rand() * 0.1);
+      const lit = 0.94 + rand() * 0.2;
+      const corner = (along: number, side: number, lift: number): [number, number, number] => [
+        mx + ax * along * long + sx * side * half + ox * lift * long,
+        my + ay * along * long + sy * side * half + oy * lift * long,
+        mz + az * along * long + sz * side * half + oz * lift * long,
+      ];
+      const back = corner(-0.75, 0, -0.05);
+      const left = corner(0.05, -1, 0.14);
+      const right = corner(0.05, 1, 0.14);
+      const tip = corner(1, 0, 0.42);
+      put(...back, dome, lit, false); put(...left, dome, lit, false); put(...right, dome, lit, false);
+      put(...left, dome, lit, false); put(...tip, dome, lit, true); put(...right, dome, lit, false);
+    }
+  }
+  const geometry = fromPositions(verts);
+  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normals), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
+  return geometry;
 }
 
 /** What a strand's end leans toward: young willow leaf. */

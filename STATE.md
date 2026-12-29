@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **554**. Next review: run **561**.
+Run counter: **555**. Next review: run **561**.
 
 ## Where things stand
 
-- Live on the web. 2243 tests; 1.04 MB of JS.
+- Live on the web. 2246 tests; 1.05 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M124.
+M126.
 
 ## Needs human playtest
 
@@ -121,7 +121,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
 - Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
 - A busk: two people each side (`roadStaging.ts`). Run `busk-faces.mjs`.
-- The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met stays and waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
+- The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
 - Somebody comes the other way, twice a leg at most (`core/passerBy.ts`). Run `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
@@ -181,7 +181,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   at evening. Then `staff-contrast.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
-- Tree changed: `aoTable.test.ts`.
+- Tree changed: `aoTable.test.ts`. Round crowns: `leafyCrown`, `LEAF_FILL`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 554** (2026-12-29, area: first minutes). **A bridge over the river** (M125).
+**Run 555** (2026-12-29, area: art). **An oak overhead is leaves** (M124).

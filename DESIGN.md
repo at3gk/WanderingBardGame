@@ -714,6 +714,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 555) — **an oak overhead is leaves, not a dark slab** (M124). A round tree was five faceted lumps: a tree at eighty
+  metres, and at eight, which is where an upright phone walks under it, a near-black cut block in the corner. Every lump facet that can be seen
+  now carries one pointed spray, so the outline is ragged; the crown is lit as one round thing, and no leaf faces the ground; and a little light
+  comes through on the shaded side (`LEAF_FILL`, willows too). Facets hidden inside a neighbour are no longer drawn. A tree costs about
+  410 triangles, as a willow does: 5% more in the opening picture. Rejected: keeping trees off the lane, because walking
+  under one is worth having; pale leaf tips, which looked like paper right overhead. Bushes and firs beside it look blocky now (M127). NOTHING CUT.
+
 - 2026-12-29 (run 554) — **the river goes under the lane** (M125). It ran twenty metres to one side, and an upright phone sees ten
   degrees either way, so the river's own land never showed more than 0.24% of a picture of water. Now it crosses once a road under a
   small plank bridge with a rail, early in that land and at least 32 m from any stop, and it is on his other side afterwards. Coming up to it, water is
