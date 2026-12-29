@@ -11,7 +11,7 @@
  */
 import { type BufferGeometry, MathUtils } from 'three';
 import { mulberry32, subSeed } from '../../core/rng';
-import { sampleRoad, terrainHeight, type DailyRoad } from '../../core/road';
+import { biomeAt, sampleRoad, terrainHeight, type DailyRoad } from '../../core/road';
 import { box, made, mergeGeometries, paint, rotateY, translateXZ, translateY } from './geometry';
 
 /** Half the planks' length along the lane. The ground is whole again before their end. */
@@ -37,6 +37,21 @@ export function bridgeAt(road: DailyRoad): number | null {
     }
   }
   return null;
+}
+
+/**
+ * Which side of the lane the river keeps to before its bridge (1 is his left).
+ *
+ * At a meeting the picture turns to his right (`MEETING_BEARING`), so the water has
+ * to be there, or a heron in the shallows stands in a dry field. The first meeting
+ * on the river's land decides. With none there it is chance, once a road.
+ */
+export function riverSideAt(road: DailyRoad, bridge = bridgeAt(road)): -1 | 1 {
+  const met = road.stops.filter((stop) => (stop.kind === 'encounter' || stop.kind === 'crossroads') && biomeAt(road, stop.s) === 'riverside');
+  // Somebody well inside it before somebody at its edge, where the water is only arriving.
+  const stop = met.find((at) => at.kind === 'encounter') ?? met[0];
+  if (stop) return bridge !== null && stop.s > bridge ? 1 : -1;
+  return mulberry32(subSeed(road.seed, 'river/side'))() < 0.5 ? -1 : 1;
 }
 
 /**

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **562**. Next review: run **571**.
+Run counter: **563**. Next review: run **571**.
 
 ## Where things stand
 
-- Live on web. 2263 tests, 1.05 MB.
+- Live on web. 2265 tests, 1.05 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M133. M12 waits for a phone.
+M134. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -24,7 +24,7 @@ PLAYTEST.md
 
 `docs/store/release.md` is the list: play it, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
-- iPhone, later: the same file, "The iPhone" (Apple account, four secrets, one button).
+- iPhone, later: the same file, "The iPhone".
 - Close #446, #409
 
 ## Know before touching
@@ -37,7 +37,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
 - The first half second is plain (`render/lateStart.ts`). `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Only rivers are water; `waterSample` builds their shader early. One goes under the lane (`world/bridge.ts`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
+- Only rivers are water; `waterSample` builds their shader early. One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
 - Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
@@ -101,6 +101,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. `meeting-gift.mjs`.
+- Who is met comes from the land at `stop.s`: `meeting-land.mjs`.
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
@@ -118,7 +119,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. Not within 18 m of a stop. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
-  notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
+  notes played. Sounds go out 0.15 s early; `onBeat` shows them. Run `busk-gathers.mjs`.
 - Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
 - A busk: two people each side (`roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
@@ -127,7 +128,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
 - New draws: own `subSeed`.
-- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Its words: `core/buskWords.ts`. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
+- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
@@ -154,7 +155,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
 - The still staves: inks in `ui/paper.ts`. Run `practice.mjs`.
 - The purse keeps from day to day and buys cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
-  It opens once the case does. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. Run `cloaks.mjs`.
+  It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. Run `cloaks.mjs`.
 
 **The fire**
 - One offer at a time, beside "Walk on" (`fireOffer`): the line
@@ -213,4 +214,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 562** (first minutes). **No flower on his hat** (M132), nor a listener's.
+**Run 563** (art). **Who is met fits the land** (M133), river behind.
