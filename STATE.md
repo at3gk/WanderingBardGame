@@ -35,7 +35,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
-- The first half second is plain (`render/lateStart.ts`), then grain. `App.linkEarly` must match the real materials.
+- The first half second is plain (`render/lateStart.ts`). `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Only rivers are water; `waterSample` builds their shader early. One goes under the lane (`world/bridge.ts`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
@@ -70,7 +70,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   It waits on for whoever finds notes late (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
   `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
 - A tune that starts by itself (`core/staffReturn.ts`) starts its clock below zero, so
-  the first note crosses the whole paper. Run `staff-return.mjs`.
+  the first note crosses the paper. `staff-return.mjs`.
 - The sound switch is the gain on `master`, never a stopped context (it is the tune's clock). Send every sound through `master`.
 - The first stretch goes over to a second tune (`turnWalkTune`); note indexes run on, so count from `fromIndex`. Run `second-tune.mjs`.
 - Each voice has a measured `level`, each land 12 dB under the tune. Run `phone-mix.mjs`.
@@ -115,7 +115,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A view is `core/viewTune.ts`: the last line plays itself, a tap plays
   the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
   at is `world/viewPlace.ts`: each note pushes a mill's sails. `view-stop.mjs`.
-- Notes of the walk open flowers ahead (`bloomPlace`), past any stop (`clearOfStops`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
+- Notes open flowers ahead (`bloomPlace`), past any stop (`clearOfStops`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. Not within 18 m of a stop. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
@@ -205,7 +205,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
 - `ios-release.yml` runs only by hand and must stay so.
-- Never change `debug.keystore`, app id
+- Never change `debug.keystore`, app id.
 
 ## In this container
 
