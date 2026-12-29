@@ -102,7 +102,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. `meeting-gift.mjs`.
-- The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`). On a tall phone animals stand a third nearer (`animalRadius`).
+- The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
@@ -116,7 +116,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A view is `core/viewTune.ts`: the last line plays itself, a tap plays
   the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
   at is `world/viewPlace.ts`: each note pushes a mill's sails. `view-stop.mjs`.
-- Each note of the walk opens flowers ahead (`bloomPlace`), past a stop's people (`clearOfStops`). He halts 4 m short of a stop's `s`: pose there. `road-flowers.mjs`, `meeting-flowers.mjs`.
+- Notes of the walk open flowers ahead (`bloomPlace`), past any stop (`clearOfStops`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. Not within 18 m of a stop. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
