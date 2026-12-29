@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **546**. Next review: run **551**.
+Run counter: **547**. Next review: run **551**.
 
 ## Where things stand
 
-- Live on the web. 2234 tests; 1.04 MB of JS.
-- Android test app, rebuilt by each push of code:
+- Live on the web. 2235 tests; 1.04 MB of JS.
+- Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M114.
+M118.
 
 ## Needs human playtest
 
@@ -42,7 +42,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
-  that can't hold 60. A new full-screen thing that hides the road is `covered`.
+  that can't hold 60. A full-screen thing over the road is `covered`.
   Run `frame-pace.mjs`.
 - `Auto` starts Low on cheap chips.
 
@@ -105,8 +105,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
-- The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`.
-  `animal-leaves.mjs`.
+- The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
 - Figures have `fill` (a uniform): light on the shaded side. Run `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting a tap is the tune's next note, from where the walk broke off; a line played ends the
   stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
@@ -164,7 +163,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   first, then by heart (`core/byHeart.ts`): the pinned tune, or one heard on three roads
   whose letters have gone. The ink leaves as it is played. Run `by-heart.mjs`.
 - The festival: `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
-  Then `ui/choiceCard.ts`. Run `festival-end.mjs`, both with `AGAIN=1`.
+  Then `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line.
   Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
@@ -174,7 +173,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Too long, `Hud.layoutPage` drops things in order, the find last. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
-  to it (`glanceToward`), no tree in between (`hidesFire`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
+  to it (`glanceToward`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
 - A moon or green light stands over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. Run `moonlit-road.mjs`.
 
@@ -186,6 +185,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) keep clear of stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
+- No tree hides a busk's banner or the fire (`hidesStop`). Run `busk-banner.mjs`.
 
 **Saves**
 - Safari deletes saves after 7 days away; the iPhone app has its own shelf.
@@ -196,7 +196,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs`; look with `DRAFT=1` first.
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
-- The Capacitor CLI needs Node 24. Apps are built only in Actions (`android.yml`, `ios.yml`); the
+- The Capacitor CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); the
   logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75, and is asked once more, when
   the emulator froze. Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
@@ -205,7 +205,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
 - `ios-release.yml` runs only by hand and must stay so.
-- Never change `debug.keystore`, app id.
+- Never change `debug.keystore`, app id
 
 ## In this container
 
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 546** (2026-12-28, area: art). **Shaded walls are cream, not navy** (M116).
+**Run 547** (2026-12-29, area: art). **The busk's banner is cream with a note on it** (M117).

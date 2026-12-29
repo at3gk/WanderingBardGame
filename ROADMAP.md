@@ -8,8 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M114 | reasons to return | **The sign doesn't know the second tune.** Since run 543 the way to the busk has two; `newTuneOn` asks only after the first of each stretch, so a new second one goes unsaid. It depends on the instrument's pace whether it is reached: say it only when it will be. |
-| M117 | art and sound | **The busk's banner is lost on a red roof.** Both are terracotta, and a house can stand right behind it (2026-12-28, from 35 m). Another cloth colour, or no red roof behind a busk. |
+| M118 | art and sound | **The busk's picture doesn't show its banner.** Upright, he walks up to a banner with a note on it and a lantern, and the busk's own shot leaves both outside the frame (2026-12-29, 360x640). Bring one into it, over the crowd, without hiding a face (`busk-faces.mjs`). |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 551) is a first-time-player review that reorders this

@@ -467,6 +467,21 @@ describe('stop dressing', () => {
     }
   });
 
+  it('writes the note on the banner the right way round for whoever walks up', () => {
+    // They have +X on their left, so the stem's top and its flag are on the -X side.
+    const { position, color } = buskPitchGeometry({ ...MARKER_OPTIONS, seed: 211 }).attributes as Record<string, BufferAttribute>;
+    const ink: [number, number][] = [];
+    for (let i = 0; i < position.count; i++) {
+      const dark = color.getX(i) < 0.25 && color.getZ(i) > color.getY(i) * 1.3;
+      if (dark) ink.push([position.getX(i), position.getY(i)]);
+    }
+    const meanX = (part: [number, number][]) => part.reduce((sum, [x]) => sum + x, 0) / part.length;
+    const low = ink.filter(([, y]) => y < 3.5);
+    const high = ink.filter(([, y]) => y > 4);
+    expect(low.length).toBeGreaterThan(20);
+    expect(meanX(high)).toBeLessThan(meanX(low) - 0.1);
+  });
+
   it('builds the lantern glass closed and facing outward', () => {
     const glass = lanternGlowGeometry();
     // An emissive mesh with a face turned inside out is a face that gets
