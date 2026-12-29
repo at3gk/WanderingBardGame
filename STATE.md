@@ -39,7 +39,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `Auto` starts Low on cheap chips.
 - Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
-- Only rivers are water; `waterSample` builds their shader early. One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
+- Only rivers are water (`waterSample`: its shader, early). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
 - Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
@@ -128,7 +128,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
-- New draws: own `subSeed`.
+- New draws: own `subSeed`
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
@@ -168,7 +168,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   feeds the scaffold through `askedByName` only, once a place a line.
   Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
-- Taps are ignored for 0.8 s, by the page for 0.9 s (4 s if drumming).
+- Taps are ignored for 0.8 s, by the page 0.9 s (4 s if drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, `Hud.layoutPage` drops things, the find last. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
