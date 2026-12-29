@@ -40,12 +40,14 @@ describe('the lane flowers for a note played (run 532)', () => {
     expect(sizes[4]).toBe(sizes[5]);
   });
 
-  it('never opens among the people at a stop', () => {
+  it('never opens among the people at a stop, nor between them and the camera', () => {
     const stops = [{ s: 100 }, { s: 180 }];
     for (let s = 80; s < 200; s += 0.5) {
       const at = clearOfStops(s, stops);
       expect(at).toBeGreaterThanOrEqual(s);
-      for (const stop of stops) expect(at > stop.s - 2 && at < stop.s + 7).toBe(false);
+      for (const stop of stops) expect(at > stop.s - 8 && at < stop.s + 3).toBe(false);
+      // Never sent so far on that it is lost to sight.
+      expect(at - s).toBeLessThan(11.01);
     }
   });
 

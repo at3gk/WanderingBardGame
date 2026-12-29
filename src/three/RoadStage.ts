@@ -74,7 +74,7 @@ import { isPrimaryContact } from './inputGesture';
 import { birdHeight, viewLine, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
 import { PASSER_GONE_M, PASSER_MPS, PASSER_RIGHT_M, PASSER_RIGHT_WIDE_M, PASSER_SEEN_M, passerLooks, passerSpots, passerWaves } from '../core/passerBy';
 import { birdPitchHz, RoadAnswer } from '../core/roadAnswer';
-import { answerPath, birdPath, bloomPlace, clearOfStops } from './viewStaging';
+import { answerPath, birdPath, bloomPlace, clearOfStops, STOP_HALT_M } from './viewStaging';
 import { roadSurfaceHeight, TERRAIN_REACH, TRAILHEAD_M, WorldStreamer } from './world/WorldStreamer';
 import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
@@ -310,7 +310,7 @@ import { bootMark } from '../core/bootMarks';
 import { inputLagMs } from '../core/inputLag';
 
 /** How close to a stop counts as arriving. */
-const ARRIVE_RADIUS = 4;
+const ARRIVE_RADIUS = STOP_HALT_M;
 /** So far past where a passer-by was due, they are not sent. */
 const PASSER_LATE_M = 6;
 /** How far round toward him they turn as they pass, in radians. */

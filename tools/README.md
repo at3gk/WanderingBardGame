@@ -951,6 +951,13 @@ Since run 469 it also reads every face, cheek against eyes, and fails one that c
 be made out; `HOURS=0.6,0.95` tries each hour. Since run 494 it says how
 much of an animal stands clear of the ground (1.5 to 1 in light; it does not see hue) and fails under `MIN_CLEAR` (0.05). About 40 s an hour; two at once is fine.
 
+## `meeting-flowers.mjs`
+
+Do the flowers that open for each note stand in front of whoever is met, or fill
+the lens? Sows them everywhere the bard could have played on the way in, stands him
+where he really halts (4 m short of the stop's mark) and measures. Before run 550,
+26 meetings of 28 failed; none does now.
+
 ## `meeting-frame.mjs`
 
 Run 379's check for task 297: is whoever the bard meets in the frame?

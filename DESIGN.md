@@ -713,6 +713,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 550) — **no flowers in front of the people met** (M120). He halts 4 m short of a stop's mark, and the space kept
+  clear was measured from the mark, so the last notes before a meeting flowered across whoever was met, or filled a corner of the
+  picture. They open just beyond the stop now, closer together: a bed to walk up to afterwards. Rejected: opening nothing
+  there, because every note played should be seen to do something. NOTHING CUT.
 - 2026-12-29 (run 549) — **he plays under the banner** (M118). The busk's pitch stood at the bard's elbow, and the busk's own shot,
   close behind him and looking up the lane, left it off the side. It stands 12 to 13.6 m up the lane now, so the banner and its lantern hang
   over the listeners' heads for the whole tune. Village houses keep off its foot. Rejected: turning or widening the
