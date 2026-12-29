@@ -8,6 +8,9 @@
  * experimental, and absent everywhere else, so this always feature-detects
  * first and is a no-op — never a throw — where it doesn't exist.
  *
+ * With the sound switch off it is `"ambient"` instead, which lets the family's own
+ * music play on (run 548): `"playback"` stops it, even for a game nobody can hear.
+ *
  * https://developer.mozilla.org/en-US/docs/Web/API/Audio_Session_API
  */
 
@@ -24,8 +27,8 @@ export interface NavigatorWithAudioSession {
  * a real Safari-with-the-API pass from every other engine's no-op — useful
  * for tests, not needed by the game itself.
  */
-export function applyPlaybackAudioSession(nav: NavigatorWithAudioSession): boolean {
+export function applyAudioSession(nav: NavigatorWithAudioSession, heard = true): boolean {
   if (!nav.audioSession) return false;
-  nav.audioSession.type = 'playback';
+  nav.audioSession.type = heard ? 'playback' : 'ambient';
   return true;
 }

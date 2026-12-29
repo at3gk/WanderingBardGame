@@ -1,24 +1,24 @@
 # STATE
 
-Run counter: **547**. Next review: run **551**.
+Run counter: **548**. Next review: run **551**.
 
 ## Where things stand
 
-- Live on the web. 2235 tests; 1.04 MB of JS.
+- Live on the web. 2239 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only
 
 ## Next
 
-M118.
+M118, then M120.
 
 ## Needs human playtest
 
 PLAYTEST.md (Round 8).
 1. On a real phone, is the walk smooth, and does it get hot? Which? (M12)
 2. Do letters fade too fast for a child? A simulation chose the pace. (`FIRST_SITTING_CAP`)
-3. Take a call, lock the phone, pull the headphones out: silent, and back when you tap?
+3. Take a call, lock the phone, start a podcast: silent, and back at a tap?
 
 ## Blocked on human
 
@@ -35,7 +35,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops three's lit materials (`pruneShaders.ts`).
-- The first half second is plain (`render/lateStart.ts`), then grain (`DetailMaker`). `App.linkEarly` must match the real materials (`first-tap.mjs` says).
+- The first half second is plain (`render/lateStart.ts`), then grain. `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - Water needs `aFilm`. Movers live under `actors` (shadows lag).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
@@ -84,6 +84,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   the app closes. `monthOfWalking.test.ts` says which leg letters go on.
 
 **Interruptions**
+- Audio focus: `core/soundTurn.ts` (Android), never with the switch off; losing it is `hush`. iPhone: `audioSession.ts`.
 - `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune must read its time through
   `tuneNowOrHeld` and call `stopWaiting` when it ends.
@@ -215,4 +216,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 547** (2026-12-29, area: art). **The busk's banner is cream with a note on it** (M117).
+**Run 548** (2026-12-29, area: mobile features). **One app is heard at a time** (M119).

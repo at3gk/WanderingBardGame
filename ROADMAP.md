@@ -9,6 +9,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 | # | Area | Task |
 |---|---|---|
 | M118 | art and sound | **The busk's picture doesn't show its banner.** Upright, he walks up to a banner with a note on it and a lantern, and the busk's own shot leaves both outside the frame (2026-12-29, 360x640). Bring one into it, over the crowd, without hiding a face (`busk-faces.mjs`). |
+| M120 | core feel | **Flowers in front of the people met.** On a first walk a bunch of yellow flowers stood across the middle of three pilgrims (2026-12-29, 360x740, stop 1). Keep a bunch opened by the last notes before a stop out of the line from the eye to whoever is met (`bloomPlace`, `road-flowers.mjs`). |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 551) is a first-time-player review that reorders this

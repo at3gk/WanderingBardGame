@@ -130,7 +130,8 @@ import {
   withinBand,
   type StagedSpot,
 } from './roadStaging';
-import { applyPlaybackAudioSession, type NavigatorWithAudioSession } from '../audio/audioSession';
+import { applyAudioSession, type NavigatorWithAudioSession } from '../audio/audioSession';
+import { Turn } from '../core/soundTurn';
 import { BOOK_FACE, Hud, type SongEntry } from '../ui/Hud';
 import { readingHoldSec } from '../ui/readingHold';
 import { applausePlan, playApplause } from '../audio/applause';
@@ -791,6 +792,8 @@ export class RoadStage implements Stage {
   /** Set once if the browser refuses an AudioContext. The walk continues silently. */
   private audioFailed = false;
   private readonly soundWatch = new SoundWatch();
+  /** Asks the phone to let the game be the one heard. */
+  private readonly turn = new Turn();
   /** Epoch ms the game was hidden at, or null while it is on screen. */
   private leftAtMs: number | null = null;
   /** Silent on purpose until the next touch, e.g. the headphones came out. */
@@ -4509,6 +4512,7 @@ export class RoadStage implements Stage {
 
   private pauseTune(): void {
     const { ctx, performance } = this;
+    this.turn.want(false);
     this.tuneToSimClock();
     if (ctx) {
       this.soundWatch.stop(ctx.currentTime);
@@ -4539,6 +4543,7 @@ export class RoadStage implements Stage {
     if (this.leftAtMs !== null) return;
     this.hushed = false;
     const { ctx } = this;
+    if (ctx) this.turn.want(this.soundOn);
     if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') {
       void ctx.resume().catch(() => undefined);
     }
@@ -4576,7 +4581,7 @@ export class RoadStage implements Stage {
       // and nudge the context awake on any state it didn't ask to be in,
       // rather than only on the next tap, so a call ending or the tab
       // regaining focus recovers sound as soon as the OS allows it.
-      applyPlaybackAudioSession(navigator as unknown as NavigatorWithAudioSession);
+      applyAudioSession(navigator as unknown as NavigatorWithAudioSession, this.soundOn);
       ctx.onstatechange = () => {
         if (!this.hushed) this.wakeSound();
       };
@@ -4604,7 +4609,7 @@ export class RoadStage implements Stage {
         // been flying on, rather than restarting the tune.
         this.anchorToSimClock();
       }
-      if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+      this.wakeSound();
     } catch {
       this.audioFailed = true;
       this.ctx = null;
@@ -4624,6 +4629,9 @@ export class RoadStage implements Stage {
     if (on) this.startAudio();
     const { ctx, master } = this;
     if (!ctx || !master) return;
+    // Silent, the game leaves the phone to whatever else is playing.
+    applyAudioSession(navigator as unknown as NavigatorWithAudioSession, on);
+    this.turn.want(on);
     // Too short to hear as a fade, long enough not to click.
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(on ? MASTER_GAIN : 0, ctx.currentTime, 0.015);

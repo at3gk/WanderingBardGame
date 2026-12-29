@@ -2240,3 +2240,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   letter. CUT: nothing; rejected a new tune at the busk itself, because it would be sight-read before a crowd.
 - 2026-12-28 (run 544) — On a phone held sideways, the fire's two buttons stand a mark lower, level with the sound switch.
   They lay over the fire's foot and the bard's legs, on the one screen that is there to be looked at. NOTHING CUT.
+- 2026-12-29 (run 548) — One app is heard at a time. Playing with sound stops a podcast, and the bard goes quiet when
+  another app or a ringing phone wants to be heard, until a tap. With the sound switch off the game leaves their own music
+  alone. NOTHING CUT.

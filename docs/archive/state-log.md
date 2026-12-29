@@ -6029,3 +6029,5 @@ were repeats, word for word.
 **Run 543** (2026-12-28, area: core feel). **A second tune before the busk** (M113). `second-tune.mjs`.
 
 **Run 545** (2026-12-28, area: first minutes). **On its side, the fire tells what was found** (M115).
+
+**Run 547** (2026-12-29, area: art). **The busk's banner is cream with a note on it** (M117).

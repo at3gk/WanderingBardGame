@@ -1,6 +1,6 @@
 // The sound switch (ROADMAP M9): turn it off mid-tune and check that nothing
 // but the volume changes, that it is remembered, and that it can be reached on
-// every screen. Listens to the real mix through an analyser.
+// every screen, and that the phone's sound is asked for only while it is on. Listens to the real mix through an analyser.
 //
 // Usage: npm run build && npx vite preview &  node tools/sound-switch.mjs
 // VIEWPORT=390x844 (default). SHOTS=1 writes snd-<name>.png. Exits 1 on failure.
@@ -23,6 +23,8 @@ try {
   await page.addInitScript(() => {
     window.__ticks = 0;
     window.BardTouch = { tick: () => window.__ticks++ };
+    window.__turns = [];
+    window.BardSound = { take: (on) => window.__turns.push(on) };
   });
   const open = async () => {
     await page.goto(BASE_URL);
@@ -34,6 +36,10 @@ try {
     const st = window.bard.stage;
     return { hits: st.performance?.hits ?? 0, s: st.journey.s, ticks: window.__ticks, ctx: st.ctx?.state };
   });
+  const turns = async (want, what) => {
+    const got = await page.evaluate(() => window.__turns.splice(0).join());
+    check(got === want, `${what} (${got || 'never asked'})`);
+  };
   const flip = async () => {
     const at = await page.evaluate(() => {
       const box = document.querySelector('[role="switch"]').getBoundingClientRect();
@@ -72,12 +78,23 @@ try {
   await page.touchscreen.tap(VW * 0.7, VH * 0.45);
   const loud = await loudest(4000);
   check(loud > 0.005, `sound on: heard (${loud.toFixed(4)})`);
-  const a = await read();
+  let a = await read();
   check(a.hits > 0 && a.ticks === a.hits, `one tick for each note hit (${a.ticks} for ${a.hits})`);
   await shot('on');
+  await turns('true', 'asked once to be the one heard');
+  await page.evaluate(() => window.bard.hush());
+  await wait(300);
+  check((await read()).ctx === 'suspended', "another app's turn: silent");
+  await page.touchscreen.tap(VW * 0.7, VH * 0.45);
+  await wait(600);
+  check((await read()).ctx === 'running', 'a tap brings the sound back');
+  await turns('false,true', 'given back, and asked for again by the tap');
+  await wait(400);
+  a = await read();
 
   await flip();
   const b = await read();
+  await turns('false', 'sound off: other music may play');
   check(b.ticks === a.ticks, 'the switch is not taken for a note');
   await wait(800);
   const quiet = await loudest(4000);
@@ -86,6 +103,7 @@ try {
   check(c.hits > b.hits && c.s > b.s && c.ctx === 'running', `sound off: the walk goes on (${b.hits} -> ${c.hits} hits, ${(c.s - b.s).toFixed(1)} m)`);
   check(c.ticks > b.ticks, 'sound off: hits still tick');
   await shot('off');
+  await turns('', 'sound off: taps do not stop other music');
 
   await open();
   await wait(1200);
