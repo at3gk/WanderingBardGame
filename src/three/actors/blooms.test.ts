@@ -1,7 +1,7 @@
 import { InstancedMesh, Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createPainterlyGlobals } from '../painterly';
-import { bloomPlace, clearOfStops } from '../viewStaging';
+import { bloomPlace, bloomSpot, clearOfStops } from '../viewStaging';
 import { ROAD_HALF_WIDTH } from '../world/WorldStreamer';
 import { BLOOM_COLORS, BLOOM_MOST, BLOOM_SEC, bloomSize, Blooms } from './Blooms';
 
@@ -48,6 +48,24 @@ describe('the lane flowers for a note played (run 532)', () => {
       for (const stop of stops) expect(at > stop.s - 8 && at < stop.s + 3).toBe(false);
       // Never sent so far on that it is lost to sight.
       expect(at - s).toBeLessThan(11.01);
+    }
+  });
+
+  it('keeps to the left at a busk, where the right verge is behind his hat and the listeners', () => {
+    for (const wide of [false, true]) {
+      for (let from = 70; from < 120; from += 0.5) {
+        for (let i = 0; i < 8; i++) {
+          const right = (stops: { s: number; kind: string }[]) => {
+            const { u, s } = bloomSpot(i, 7, wide, from, stops);
+            // As far as a left clump was ever sent on, and still in the picture as it opens.
+            expect(s - from).toBeLessThan(26);
+            return u < 0 && s > 92 && s < 110;
+          };
+          expect(right([{ s: 100, kind: 'busk' }])).toBe(false);
+          // Anywhere else both sides flower, by turns.
+          expect(bloomSpot(i, 7, wide, from, [{ s: 100, kind: 'vista' }]).u < 0).toBe(i % 2 === 0);
+        }
+      }
     }
   });
 

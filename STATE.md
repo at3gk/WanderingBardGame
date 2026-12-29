@@ -1,28 +1,28 @@
 # STATE
 
-Run counter: **561**. Next review: run **571**.
+Run counter: **562**. Next review: run **571**.
 
 ## Where things stand
 
-- Live on the web. 2262 tests, 1.05 MB.
+- Live on web. 2263 tests, 1.05 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M132, then M133. M12 waits for a phone.
+M133. M12 waits for a phone.
 
 ## Needs human playtest
 
-PLAYTEST.md.
+PLAYTEST.md
 1. On a real phone, is the walk smooth, and does it get hot? Which? (M12)
 2. Do letters fade too fast for a child? (`FIRST_SITTING_CAP`)
-3. A call, a lock, a podcast: silent, and back at a tap?
+3. A call, a lock, a podcast: silent, back at a tap?
 
 ## Blocked on human
 
-`docs/store/release.md` is the list, in order: play it, hand it to a child, a
+`docs/store/release.md` is the list: play it, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
 - iPhone, later: the same file, "The iPhone" (Apple account, four secrets, one button).
 - Close #446, #409
@@ -115,7 +115,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A view is `core/viewTune.ts`: the last line plays itself, a tap plays
   the next note, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing there is judged. What it looks
   at is `world/viewPlace.ts`: each note pushes a mill's sails. `view-stop.mjs`.
-- Notes open flowers ahead (`bloomPlace`), past any stop (`clearOfStops`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
+- Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. Not within 18 m of a stop. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
@@ -202,7 +202,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
-- `ios-release.yml` runs only by hand and must stay so.
+- `ios-release.yml` runs only by hand: keep it so.
 - Never change `debug.keystore`, app id.
 
 ## In this container
@@ -213,4 +213,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 561** (learning, and the review). **Every tune says its name** (M131), with its picture.
+**Run 562** (first minutes). **No flower on his hat** (M132), nor a listener's.

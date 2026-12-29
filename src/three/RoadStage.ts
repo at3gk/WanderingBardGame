@@ -74,7 +74,7 @@ import { isPrimaryContact } from './inputGesture';
 import { birdHeight, viewLine, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
 import { PASSER_GONE_M, PASSER_MPS, PASSER_RIGHT_M, PASSER_RIGHT_WIDE_M, PASSER_SEEN_M, passerLooks, passerSpots, passerWaves } from '../core/passerBy';
 import { birdPitchHz, RoadAnswer } from '../core/roadAnswer';
-import { answerPath, birdPath, bloomPlace, clearOfStops, STOP_HALT_M } from './viewStaging';
+import { answerPath, birdPath, bloomSpot, STOP_HALT_M } from './viewStaging';
 import { roadSurfaceHeight, TERRAIN_REACH, TRAILHEAD_M, WorldStreamer } from './world/WorldStreamer';
 import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
@@ -1569,8 +1569,7 @@ export class RoadStage implements Stage {
     this.sinceNoteSec = 0;
     const index = this.bloomed++;
     const wide = isWideFrame(this.rig.camera.aspect);
-    const { u, forward, size } = bloomPlace(index, beat.semitone, wide);
-    const s = clearOfStops(this.journey.s + forward, this.road.stops);
+    const { u, s, size } = bloomSpot(index, beat.semitone, wide, this.journey.s, this.road.stops);
     // Not among the camp's stones.
     if (s > this.road.lengthM - BLOOM_CAMP_M) return;
     // On the bridge, by the rail. On a wide screen that is behind the staff, so there they float beside it.
