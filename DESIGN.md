@@ -714,6 +714,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 557) — **a tune's picture stands beside its name** (M128). When the second tune starts, at the busk, and at the fire
+  and the festival, the card said "Hot Cross Buns" and nothing else, which a child of five can't read. The songbook's own drawing is there
+  now, on the same scrap of paper as on the road's sign, so one picture means one tune everywhere. Not on lines that only
+  mention a tune in passing (how it went, a tune let go): there the sentence is the point. The card is some 18 px taller for its
+  four seconds. Rejected: the picture without the name, because the two together are how a word gets learned. NOTHING CUT.
+
 - 2026-12-29 (run 556) — **the bridge can be heard** (M126). The river comes up by about 7 dB as he nears the planks and falls away
   after, and his steps knock on the wood. He takes two steps a beat at the tune's pace, so the knocks are sounded on the beat and halfway
   between, never off the drawn legs: a beginner hears where the beat is. No note played, no walk, no steps. The river had also been only

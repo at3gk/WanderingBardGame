@@ -6,7 +6,7 @@
 // and with the ink taken away. What the ink covered is compared with the
 // ground close round it (a ring 3 px wide), as a WCAG contrast ratio:
 //   line   the journal's words        (MIN_WORDS, 4.5)
-//   purse  the coins, at rest         (MIN_MARKS, 3)
+//   purse  the coins, while they show (MIN_MARKS, 3); on the walk they are away else (run 542)
 //   book, sound   the bottom marks    (MIN_MARKS, 3)
 // The worst of all stretches at an hour is what counts. Exit 1 under a floor.
 //
@@ -113,10 +113,10 @@ for (const day of HOURS) {
       else stage.hud.say('A hedgehog crosses the road, and stops to hear you play.', 30);
     }, [s, day, SIGN]);
     await page.waitForTimeout(1100);
-    // The purse at rest, whatever it was just given.
+    // The purse as it shows just after a coin.
     const hour = await page.evaluate(() => {
       const { hud, shownDayFraction } = window.bard.stage;
-      hud.coinsAttention = 0; hud.applyOpacity(); window.held = true;
+      hud.coinsAttention = 5; hud.applyOpacity(); window.held = true;
       return shownDayFraction;
     });
     if (Math.abs(hour - day) > 0.03) throw new Error(`asked for hour ${day}, got ${hour}`);
