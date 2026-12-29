@@ -890,6 +890,11 @@ Needs `vite preview` on 4173.
 Does every tune of the walk say its name, once, with its picture (run 561)? The first after a
 few notes, a later one as its staff comes back from a stop, a pinned one not again. About 30 s.
 
+## `whole-leg.mjs`
+
+A whole first leg, nothing skipped, by a beginner's thumb: a picture every six seconds and a
+time line. About 6 minutes. Read it at a review.
+
 ## `play-stretch.mjs`
 
 Task 283's way of choosing the next queue: play a stretch of the built

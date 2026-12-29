@@ -7,7 +7,8 @@
  * played to its end is the end of the meeting; somebody with their own idea of
  * it gives the last notes back first.
  *
- * Nothing plays by itself here (a view does that), so somebody who only looks
+ * The line stands on the staff meanwhile, its next note waiting (`meetingStaff.ts`,
+ * run 568). Nothing plays by itself here (a view does that), so somebody who only looks
  * has the same quiet stop as before. Nothing is timed or marked. Some
  * travellers hold up a coin (`rollPay`, run 516), and it comes over at the end.
  *
@@ -24,16 +25,21 @@ const REST_MIN_NOTES = 4;
 export const MEETING_MAX_NOTES = 12;
 
 /**
- * The line to play, from `place` in `song.notes`: the rest of the line the walk
- * was in, or the next one if that was all but over.
+ * The line to play, as places in `song.notes`, from `place`: the rest of the line
+ * the walk was in, or the next one if that was all but over.
  */
-export function meetingLine(song: Song, place = 0): ViewNote[] {
+export function meetingPlaces(song: Song, place = 0): number[] {
   const lines = songLines(song);
   if (lines.length === 0) return [];
   const at = Math.max(0, lines.findIndex((line) => line[line.length - 1] >= place));
   const rest = lines[at].filter((i) => i >= place);
   const chosen = rest.length >= REST_MIN_NOTES ? rest : lines[(at + 1) % lines.length];
-  return chosen.slice(0, lineEnd(song, chosen)).map((i) => ({ semitone: song.notes[i].semitone, beats: song.notes[i].beats }));
+  return chosen.slice(0, lineEnd(song, chosen));
+}
+
+/** The same line, as what sounds. */
+export function meetingLine(song: Song, place = 0): ViewNote[] {
+  return meetingPlaces(song, place).map((i) => ({ semitone: song.notes[i].semitone, beats: song.notes[i].beats }));
 }
 
 /** How many of a line's notes to play: all of them, or up to the last bar line that fits. */

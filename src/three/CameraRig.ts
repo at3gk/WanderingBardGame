@@ -590,7 +590,8 @@ const BASE_FRAMINGS: Record<Exclude<CameraMood, 'encounterUnstood'>, MoodFraming
     // camera is at the bard's own eye level, so both figures stand *against
     // the sky* instead of against the ground plane.
     height: 1.65,
-    lookHeight: 0.9,
+    // The staff stays up at a meeting (run 568).
+    lookHeight: 0.9 + WITH_STAFF_AIM_M,
     // Longer than walking's, not shorter. A short lead here would swing the
     // road's vanishing point off the left edge — see the note on `side` — and
     // it is also what stops `lookYaw` below from taking the road with it.

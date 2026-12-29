@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **567**. Next review: run **568**.
+Run counter: **568**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2272 tests, 1.06 MB.
+- Live on web. 2296 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M138.
+M140.
 
 ## Needs human playtest
 
@@ -106,11 +106,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Long animals stand side-on (`GLANCE`; `DOG_LOOK`).
+  look: `actors/meetingLooks.ts`. Long animals stand side-on.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
 - Figures have `fill` (a uniform): light on the shaded side. `HOURS=0.6,0.95 who-is-met.mjs`.
-- At a meeting a tap is the tune's next note, from where the walk broke off; a line played ends the
-  stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
+- At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`,
+  not `TuneWait`). A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs`, and with `PAY=1`.
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
@@ -128,19 +128,18 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
-- New draws: own `subSeed`
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Pressed things need a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
-- Font sizes go through `type(px)` in `ui/textScale.ts`: 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
+- Font sizes go through `type(px)` in `ui/textScale.ts`: 1 to 1.5 (shell: `BardText`). A box that holds words must grow by
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back**
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing.
   A tap puts it away *and* plays the note. None at the fire.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
-  (`newlyFound`), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
+  (`newlyFound`), at night too; from the third fire, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
 - After four notes, what was in the case (`core/caseLeft.ts`). `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
@@ -182,7 +181,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   at evening. Then `staff-contrast.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Tree, cairn, ridge stone changed: `aoTable.test.ts`. Ground's lean: `terrainSlope`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
+- Tree, cairn, ridge stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
@@ -215,4 +214,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 567** (art). **Bushes are leaves** (M137).
+**Run 568** (core feel, and the review). **The staff stays at a meeting** (M138, M139). `whole-leg.mjs`. 

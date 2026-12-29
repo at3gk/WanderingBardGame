@@ -8,10 +8,12 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M138 | review | **Play a whole leg as a newcomer, then a third day, and list the three weakest things.** Brought forward from run 571: nothing else on this list can be done without a phone. Look past the art, which had most of the last fifteen runs: first minutes, learning, reasons to return. |
+| M140 | learning | **The fire's line is the thing to press.** "Find the tune" is the only place the game asks for reading, and on the first fires it is the dark button beside a bright "Walk on". Decide which leads on a night with a line still to find, and see that leaving is as easy as before. |
+| M141 | learning | **Something to recall where nothing is timed.** A note at a meeting now waits as long as anyone likes, yet its letter comes as it does on the walk. Try the letter arriving a little after the note for places already half known; keep it only if nobody can be left without the answer. |
+| M142 | core feel | **A view's notes, seen.** A tap plays on there too and nothing shows it. Look at it as a newcomer after M139: a rest from the staff may be right, a missed invitation is not. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The
-next is run 568 (M138), then 578. M12 waits for a phone.
+next is run 578. M12 waits for a phone.
 
 Tasks 1-341 and the reasons for them: `docs/archive/roadmap-tasks-1-341.md`.

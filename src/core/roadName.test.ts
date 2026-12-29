@@ -39,4 +39,11 @@ describe('roadName', () => {
     }
     expect(differ).toBeGreaterThanOrEqual(45);
   });
+
+  it('never says the same word twice, as in "Willowbend Bend"', () => {
+    for (let seed = 0; seed < 5000; seed++) {
+      const [first, second] = roadName(seed).toLowerCase().split(' ');
+      expect(first.endsWith(second), roadName(seed)).toBe(false);
+    }
+  });
 });
