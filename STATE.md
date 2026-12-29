@@ -31,17 +31,17 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`.
-- Ordinary surfaces are one shader program (`PAINTERLY_SHARED`). A new
+- Ordinary surfaces: one shader program (`PAINTERLY_SHARED`). A new
   difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
-- The first half second is plain (`render/lateStart.ts`). `App.linkEarly` must match the real materials.
+- First half second: plain (`render/lateStart.ts`). `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `Auto` starts Low on cheap chips.
 - Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
 - Only rivers are water (`waterSample`: its shader, early). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
+- Sky hue past 35 is lemon. Changed: `sky-hues.mjs`, twice.
 - Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. A full-screen thing over the road is `covered`.
@@ -63,7 +63,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Timing and audio**
 - One touch, one tap: `ui/helperTap.ts` owes each finger one click.
-- Taps are judged where the finger landed, by what is heard
+- Taps: judged where the finger landed, by what is heard
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - The tune waits (`core/tuneWait.ts`): `tuneNowMs` never passes the
@@ -124,7 +124,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
 - A busk: two people each side (`roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
-- Somebody comes the other way, twice a leg at most (`core/passerBy.ts`). Run `passer-by.mjs`.
+- Somebody comes the other way, at most twice a leg (`core/passerBy.ts`). Run `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
@@ -147,15 +147,15 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   this must follow. Run `day-two.mjs`.
 
 **The bottom row**
-- Everything made of words hangs on one sheet, scaled up past a 600 px short side (`ui/bigScreen.ts`). Use
+- All words hang on one sheet, scaled past a 600 px short side (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - Three marks, 48 px: case (from two things), sound, songbook (`hudChrome`). Add none.
-- The case and the book open on one solid page (`ui/menuPage.ts`, sized by
+- Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
   Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
 - The still staves: inks in `ui/paper.ts`. Run `practice.mjs`.
-- The purse keeps from day to day and buys cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
+- The purse keeps and buys cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
   It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. Run `cloaks.mjs`.
 
 **The fire**
@@ -184,7 +184,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
 - Tree, cairn, ridge stone changed: `aoTable.test.ts`. Ground's lean: `terrainSlope`. Bushes: `leafyCrown`, `LEAF_FILL`. Ferns, reeds: `undergrowth.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
-  `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
+  `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
 - No tree hides a busk's banner or the fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
 
@@ -200,7 +200,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The Capacitor CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); the
   logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required, so open app
   changes as a draft PR and mark it ready when both are green.
-- The two shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
+- The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
