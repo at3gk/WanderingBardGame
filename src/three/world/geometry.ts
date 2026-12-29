@@ -1378,24 +1378,23 @@ export function rockGeometry(seed = 17): BufferGeometry {
  */
 export function shrubGeometry(seed = 23): BufferGeometry {
   const rand = mulberry32(seed);
-  const parts: BufferGeometry[] = [];
+  const domes: Dome[] = [];
   const lobes = 3;
   for (let i = 0; i < lobes; i++) {
     const a = (i / lobes) * Math.PI * 2 + rand() * 0.9;
     const r = 0.46 + rand() * 0.26;
-    // Seven segments and three rings, not six and two. Two rings puts the
-    // pole facet straight onto the widest ring, which gives a hexagonal
-    // top and a bush that reads as a pitched tent from any angle.
-    const lobe = lumpDome(r, 7, 3, 0.47, 0.26, rand);
-    translateY(lobe, r * 0.36 + rand() * 0.09);
-    translateXZ(lobe, Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.78);
-    parts.push(made('canopy', paint(lobe, 0xffffff, 0.18, rand)));
+    const lobe = lumpDome(r, 5, 3, 0.52, 0.26, rand);
+    const y = r * 0.36 + rand() * 0.09;
+    const x = Math.cos(a) * r * 0.78;
+    const z = Math.sin(a) * r * 0.78;
+    translateY(lobe, y);
+    translateXZ(lobe, x, z);
+    domes.push({ shape: lobe, x, y, z, radius: r, tall: r * 0.52 });
   }
-  const merged = mergeGeometries(parts);
-  merged.computeVertexNormals();
-  // Three lobes seated into each other, which is exactly the case baked AO is
-  // for: the valleys between them are the only thing saying this is a mass of
-  // foliage rather than one smooth blob.
+  // Leaves, as the oak over it has (run 558): bare lumps were a dark flat hexagon by
+  // the lane. White, because each bush is tinted where it stands.
+  const merged = made('canopy', leafyCrown(domes, 0, 0.1, 0, 0xffffff, rand, 0.02));
+  // The valleys between the lobes say this is a mass of foliage and not one blob.
   bakeVertexAO(merged, { maxDist: 0.5, seed: 1023 });
   addSway(merged, 0, 1.1, 0.32);
   return merged;
@@ -1496,43 +1495,83 @@ export interface TreeOptions {
   seed?: number;
 }
 
+/** What a bough's end leans toward: this year's needles. */
+const FIR_TIP = 0x9dbb78;
+
 /**
- * A conifer: a tapered trunk under four stacked, offset cones.
+ * A conifer: a tapered trunk under six skirts of drooping boughs.
  *
- * Stacked and *offset* matters. A single cone is a party hat; cones whose
- * axes disagree by a few degrees read as a tree that grew, and the cost is
- * one extra ring of triangles. The tiers overlap generously so the
- * silhouette is one continuous ragged triangle rather than a stack of
- * separate skirts — at eighty metres a gap between tiers reads as a
- * rendering error.
+ * It was four seven-sided cones until run 558. That is a fir at eighty metres, and
+ * by the lane on a phone held upright it was three flat triangles filling a corner.
+ * Now every skirt is a ring of pointed boughs, each folded along its middle: the
+ * tips hang low and far out, the gaps between them sit high and close in, so the hem
+ * is ragged from any side and from right underneath. Lighter at the tips and darker
+ * in at the trunk, which is what tells one skirt from the next. The skirts lean
+ * apart a little and overlap well: a gap between them reads at eighty metres as a
+ * fault in the drawing.
  */
 export function coniferGeometry(options: TreeOptions): BufferGeometry {
   const rand = mulberry32(options.seed ?? 11);
-  const parts: BufferGeometry[] = [];
   const height = 4.8 + rand() * 2.4;
   const trunkH = height * 0.22;
+  const trunk = made('bark', paint(taperedCylinder(0.1, 0.21, trunkH * 1.4, 5, rand), options.trunkColor, 0.14, rand));
+  trunk.computeVertexNormals();
 
-  parts.push(made('bark', paint(taperedCylinder(0.1, 0.21, trunkH * 1.4, 5, rand), options.trunkColor, 0.14, rand)));
+  const verts: number[] = [];
+  const colors: number[] = [];
+  const normals: number[] = [];
+  const tipHex = mixColor(options.canopyColor, FIR_TIP, 0.34);
+  /** `turn` is which way the leaf faces, `up` how much it looks at the sky. */
+  const put = (x: number, y: number, z: number, turn: number, up: number, hex: number, shade: number): void => {
+    verts.push(x, y, z);
+    const flat = Math.sqrt(1 - up * up);
+    normals.push(Math.cos(turn) * flat, up, Math.sin(turn) * flat);
+    const c = scaleHex(hex, shade);
+    colors.push(((c >> 16) & 0xff) / 255, ((c >> 8) & 0xff) / 255, (c & 0xff) / 255);
+  };
 
-  const tiers = 4;
-  for (let t = 0; t < tiers; t++) {
-    const f = t / (tiers - 1);
-    const radius = 1.5 * (1 - f * 0.68) * (0.9 + rand() * 0.2);
-    const coneH = height * 0.36 * (1 - f * 0.24);
-    const baseY = trunkH + f * height * 0.62;
-    const cone = coneAt(radius, coneH, 7, baseY, rand);
-    // Lean each tier slightly, in a different direction each time.
-    const lean = 0.05 + rand() * 0.06;
+  const skirts = 6;
+  for (let t = 0; t < skirts; t++) {
+    const f = t / (skirts - 1);
+    const radius = 1.62 * (1 - f * 0.74) * (0.92 + rand() * 0.16);
+    const tall = height * 0.3 * (1 - f * 0.2);
+    const hem = trunkH + f * height * 0.64;
+    const lean = (0.04 + rand() * 0.05) * (1 + t * 0.6);
     const leanAngle = rand() * Math.PI * 2;
-    translateXZ(cone, Math.cos(leanAngle) * lean * (t + 1), Math.sin(leanAngle) * lean * (t + 1));
-    parts.push(made('canopy', paint(cone, options.canopyColor, 0.16, rand)));
+    const cx = Math.cos(leanAngle) * lean;
+    const cz = Math.sin(leanAngle) * lean;
+    const boughs = t < 3 ? 9 : 7;
+    const twist = rand() * Math.PI * 2;
+    // Where one bough meets the next: shared, so no daylight shows between them.
+    const gaps = Array.from({ length: boughs }, (_, i) => ({
+      a: twist + ((i + (rand() - 0.5) * 0.3) / boughs) * Math.PI * 2,
+      r: radius * (0.6 + rand() * 0.12),
+      y: hem + tall * (0.2 + rand() * 0.1),
+    }));
+    for (let i = 0; i < boughs; i++) {
+      const g0 = gaps[i];
+      const g1 = gaps[(i + 1) % boughs];
+      const a1 = i + 1 === boughs ? g1.a + Math.PI * 2 : g1.a;
+      const mid = (g0.a + a1) / 2;
+      const out = radius * (0.94 + rand() * 0.26);
+      const low = hem - tall * rand() * 0.14;
+      const lit = 0.92 + rand() * 0.18;
+      const apex = (turn: number): void => put(cx, hem + tall, cz, turn, 0.6, options.canopyColor, 0.74 * lit);
+      const gap = (g: { r: number; y: number }, a: number): void =>
+        put(cx + Math.cos(a) * g.r, g.y, cz + Math.sin(a) * g.r, a, 0.5, options.canopyColor, 0.7 * lit);
+      const tip = (turn: number): void =>
+        put(cx + Math.cos(mid) * out, low, cz + Math.sin(mid) * out, turn, 0.62, tipHex, 1.06 * lit);
+      // The two halves look a little apart, which is the fold.
+      gap(g0, g0.a); apex(mid - 0.35); tip(mid - 0.35);
+      tip(mid + 0.35); apex(mid + 0.35); gap(g1, a1);
+    }
   }
+  const boughs = fromPositions(verts);
+  boughs.setAttribute('normal', new BufferAttribute(new Float32Array(normals), 3));
+  boughs.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
 
-  const merged = mergeGeometries(parts);
-  merged.computeVertexNormals();
-  // The tiers overlap, so each skirt sits in the shade of the one above it.
-  // That stack of soft dark rings is what stops four cones reading as one
-  // smooth triangle when the tree is close enough to see the tiers at all.
+  const merged = mergeGeometries([trunk, made('canopy', boughs)]);
+  // Each skirt sits in the shade of the one above it.
   bakeVertexAO(merged, { maxDist: 1.0, seed: 1011 });
   addSway(merged, trunkH * 0.5, height, 0.45);
   return merged;
@@ -1648,9 +1687,9 @@ const LEAF_TIP = 0xb4c46c;
  * pointed spray that lifts off it: the outline is ragged, and the inside of the
  * crown is a heap of leaves. Lit as one round thing, with a little of each lump
  * left in it. The facets nobody can see, inside a neighbour, are not drawn, which
- * pays for much of it.
+ * pays for much of it. Nor are those under `floor`, where a bush sits in the ground.
  */
-function leafyCrown(domes: readonly Dome[], cx: number, cy: number, cz: number, hex: number, rand: Rand): BufferGeometry {
+function leafyCrown(domes: readonly Dome[], cx: number, cy: number, cz: number, hex: number, rand: Rand, floor = -Infinity): BufferGeometry {
   const verts: number[] = [];
   const colors: number[] = [];
   const normals: number[] = [];
@@ -1678,10 +1717,10 @@ function leafyCrown(domes: readonly Dome[], cx: number, cy: number, cz: number, 
       const my = (at[i + 1] + at[i + 4] + at[i + 7]) / 3;
       const mz = (at[i + 2] + at[i + 5] + at[i + 8]) / 3;
       const buried = [0, 3, 6].every((v) => within(at[i + v], at[i + v + 1], at[i + v + 2], 0.7));
-      if (buried) continue;
+      if (buried || Math.max(at[i + 1], at[i + 4], at[i + 7]) < floor) continue;
       const shade = 0.9 + rand() * 0.12;
       for (const v of [0, 3, 6]) put(at[i + v], at[i + v + 1], at[i + v + 2], dome, shade, false);
-      if (within(mx, my, mz, 0.85)) continue;
+      if (my < floor || within(mx, my, mz, 0.85)) continue;
 
       // Out from the lump, and a direction to point along it: outward and down, a little astray.
       let ox = (mx - dome.x) / dome.radius;
@@ -2954,25 +2993,6 @@ function polyDisc(
     // the other way round it is culled, and invisible.
     if (up) verts.push(0, y, 0, ...p1, ...p0);
     else verts.push(0, y, 0, ...p0, ...p1);
-  }
-  return fromPositions(verts);
-}
-
-function coneAt(radius: number, height: number, segments: number, baseY: number, rand: Rand): BufferGeometry {
-  const verts: number[] = [];
-  const twist = rand() * Math.PI * 2;
-  for (let s = 0; s < segments; s++) {
-    const a0 = (s / segments) * Math.PI * 2 + twist;
-    const a1 = ((s + 1) / segments) * Math.PI * 2 + twist;
-    // Ragged the base radius per facet so the cone's bottom edge is not a
-    // perfect circle — a perfect circle is the tell that it is a primitive.
-    const r0 = radius * (0.86 + rand() * 0.28);
-    const r1 = radius * (0.86 + rand() * 0.28);
-    verts.push(
-      Math.cos(a0) * r0, baseY, Math.sin(a0) * r0,
-      0, baseY + height, 0,
-      Math.cos(a1) * r1, baseY, Math.sin(a1) * r1,
-    );
   }
   return fromPositions(verts);
 }

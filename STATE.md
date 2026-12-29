@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **557**. Next review: run **561**.
+Run counter: **558**. Next review: run **561**.
 
 ## Where things stand
 
-- Live on the web. 2252 tests; 1.05 MB of JS.
+- Live on the web. 2255 tests; 1.05 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M127.
+M129.
 
 ## Needs human playtest
 
@@ -181,7 +181,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   at evening. Then `staff-contrast.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
-- Tree changed: `aoTable.test.ts`. Round crowns: `leafyCrown`, `LEAF_FILL`.
+- Tree changed: `aoTable.test.ts`. Round crowns and bushes: `leafyCrown`, `LEAF_FILL`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 557** (2026-12-29, area: first minutes). **A tune's picture with its name** (M128).
+**Run 558** (2026-12-29, area: art). **Firs have boughs, bushes leaves** (M127).
