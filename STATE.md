@@ -86,9 +86,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Interruptions**
 - Audio focus: `core/soundTurn.ts` (Android), never with the switch off; losing it is `hush`. iPhone: `audioSession.ts`.
 - `leave` saves and suspends the sound, `comeBack` lets the
-  next note wait. A new mode with a tune must read its time through
-  `tuneNowOrHeld` and call `stopWaiting` when it ends.
-- Without sound the tune runs on the game clock (`tuneAnchorSec` is NaN), and
+  next note wait. A new mode with a tune reads its time through
+  `tuneNowOrHeld`, and `stopWaiting` when it ends.
+- Without sound it runs on the game clock (`tuneAnchorSec` is NaN), and
   goes back by itself (`audio/soundWatch.ts`). `ctx.state` alone can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
