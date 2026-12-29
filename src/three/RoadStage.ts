@@ -507,10 +507,10 @@ export class RoadStage implements Stage {
   private readonly roadAnswer = new RoadAnswer();
   private answerSide = 1;
   readonly figures = this.actors;
-  /** The puddles. See WorldStreamer.fillPuddles. */
+  /** The river's shader. See WorldStreamer.waterSample. */
   readonly late = {
-    waiting: () => this.world.dryPuddle,
-    show: (amount: number) => this.world.fillPuddles(amount),
+    waiting: () => this.world.waterSample,
+    show: (amount: number) => this.world.warmWater(amount),
   };
   private readonly notes: SongNotes;
   private readonly touchRing: TouchRing;
@@ -947,7 +947,6 @@ export class RoadStage implements Stage {
 
     // Only the bard's own chunk and its neighbours before the first frame;
     // the rest of the window streams in one chunk per frame (task 262).
-    this.world.fillPuddles(0);
     this.world.update(this.journey.s, true);
     this.syncSubject();
     bootMark('world-stream');
@@ -1678,6 +1677,8 @@ export class RoadStage implements Stage {
     this.scene.remove(this.world.group);
     this.world.dispose();
     this.world = this.buildWorld();
+    // The water's program went with the old world, and this road may have a river.
+    this.world.warmWater(0.5);
     for (const person of this.people) {
       this.actors.remove(person.group);
       person.dispose();

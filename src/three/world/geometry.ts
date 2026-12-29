@@ -1839,67 +1839,6 @@ export function pebbleGeometry(seed = 41): BufferGeometry {
   return merged;
 }
 
-/**
- * A shallow puddle, sat in the wheel rut.
- *
- * A long streak, not a disc: from the walking camera the ground is squeezed
- * to a sixth of its depth, so a puddle twice as long as it is wide still came
- * out as a plate lying on the road (run 482). At this length it reads as wet
- * rut. The long axis is x; WorldStreamer lays it down the road. Irregular
- * sides keep it from reading as a stamped-out primitive.
- *
- * Sits a hair above the terrain rather than on it, for the same reason as
- * `pebbleGeometry` — the ground under it is not perfectly flat, and a puddle
- * pinned exactly to one sampled height would clip through a slope at its own
- * edges. Windless and flat-shaded: nothing about still water sways.
- */
-export function puddleGeometry(seed = 71): BufferGeometry {
-  const rand = mulberry32(seed);
-  const sides = 12 + Math.floor(rand() * 3);
-  const rx = 1.6 + rand() * 0.8;
-  const rz = 0.15 + rand() * 0.07;
-  const y = 0.012;
-  const ring: Array<[number, number]> = [];
-  for (let s = 0; s < sides; s++) {
-    const a = (s / sides) * Math.PI * 2;
-    const wobble = 1 + (rand() - 0.5) * 0.3;
-    // Round at the ends: with pointed ones it was a blade, close to.
-    ring.push([Math.cos(a) * rx * (1 + (wobble - 1) * 0.3), Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.8 * rz * wobble]);
-  }
-  const verts: number[] = [];
-  for (let s = 0; s < sides; s++) {
-    const [x0, z0] = ring[s];
-    const [x1, z1] = ring[(s + 1) % sides];
-    // Wound (centre, ring[s+1], ring[s]) rather than the more obvious
-    // (centre, ring[s], ring[s+1]): with the ring built at increasing angle
-    // in the XZ plane, that order is the one whose face normal works out to
-    // +Y. `solidMaterial` is front-face-only, and the camera only ever
-    // looks down at this surface, so the wrong order would render an
-    // invisible puddle rather than a visible one.
-    verts.push(0, y, 0, x1, y, z1, x0, y, z0);
-  }
-  const geometry = fromPositions(verts);
-  geometry.computeVertexNormals();
-  /*
-   * How much water stands at each corner: full in the middle, none at the rim.
-   *
-   * The shader takes the mirror away where this runs out, so a puddle ends in
-   * wet earth and has no edge to see. It was once a darker rim on a mirror that
-   * was whole to its last inch, and read as a plate, or a striped board
-   * (run 484). Every triangle here is (centre, ring, ring).
-   */
-  const count = (geometry.attributes.position as BufferAttribute).count;
-  const film = new Float32Array(count * 2);
-  for (let v = 0; v < count; v++) {
-    film[v * 2] = v % 3 === 0 ? 1 : 0;
-    film[v * 2 + 1] = 1;
-  }
-  geometry.setAttribute('aFilm', new BufferAttribute(film, 2));
-  geometry.setAttribute('color', new BufferAttribute(new Float32Array(count * 3).fill(1), 3));
-  addSway(geometry, 0, 1, 0);
-  return geometry;
-}
-
 // --- landmarks ---------------------------------------------------------
 
 export interface LandmarkOptions {
@@ -2911,8 +2850,8 @@ function polyDisc(
     const a1 = ((s + 1) / segments) * Math.PI * 2 + twist;
     const p0 = [Math.cos(a0) * radius, y, Math.sin(a0) * radius];
     const p1 = [Math.cos(a1) * radius, y, Math.sin(a1) * radius];
-    // (centre, p1, p0) is the order whose face normal works out to +Y; see
-    // the same note in `puddleGeometry`.
+    // (centre, p1, p0) is the order whose face normal works out to +Y;
+    // the other way round it is culled, and invisible.
     if (up) verts.push(0, y, 0, ...p1, ...p0);
     else verts.push(0, y, 0, ...p0, ...p1);
   }

@@ -64,7 +64,6 @@ import {
   grassTuftGeometry,
   lanternGlowGeometry,
   pebbleGeometry,
-  puddleGeometry,
   reedClumpGeometry,
   rockGeometry,
   shrubGeometry,
@@ -152,7 +151,7 @@ const SHOULDER = 2.9;
  * whole reason the rut never quite read: the darkest point of the painted
  * ramp sat 5 cm off the nearest vertex, so the tent the mesh interpolated
  * peaked at 88 per cent of the ramp's depth and a little to the inside of
- * where the scatter's keep-out band and the puddles thought the rut was.
+ * where the scatter's keep-out band thought the rut was.
  * Three constants for one rut; they agree now.
  */
 export const RUT_CENTRE = ROAD_HALF_WIDTH * 0.58;
@@ -435,22 +434,6 @@ const CROWN_BAND: [number, number] = [FOOTFALL_HALF, RUT_CENTRE - RUT_HALF];
 const EDGE_BAND: [number, number] = [RUT_CENTRE + RUT_HALF, VERGE.grass];
 /** Loose stone spills a little further onto the shoulder than grass does. */
 const STONE_BAND: [number, number] = [RUT_CENTRE + RUT_HALF, SHOULDER - 0.35];
-/**
- * The floor of the rut, the one part of the carriageway a puddle sits in.
- *
- * Every other kind here treats the rut as a keep-out zone — a wheel rut is
- * where nothing grows and nothing loose stays put. Standing water is the
- * exception, because a wheel rut is exactly where real rain collects: it is
- * the lowest ground on the whole cross-section, worn in by the same wheels
- * that keep it bare of everything else.
- *
- * The band used to be the whole rut, and that was right while the rut was a
- * stripe of paint on flat ground. Now that it is a shape, a puddle placed
- * halfway up a wall would be a level surface on a slope: buried on
- * one side, in the air on the other. Water finds the bottom.
- */
-const RUT_FLOOR_BAND: [number, number] = [RUT_CENTRE - 0.12, RUT_CENTRE + 0.12];
-
 /* ======================================================================
  * The river.
  *
@@ -802,46 +785,18 @@ interface ScatterKind {
    * floating log, and it is not something the eye forgives.
    */
   bedded?: boolean;
-  /**
-   * Metres above the ground surface this kind's origin sits.
-   *
-   * One user: standing water, which is a *level* surface in a hollow and not
-   * a decal on the ground. Left at the floor of the rut a puddle would be
-   * cut away by the rut's own walls within 12 cm of its centre — the walls
-   * climb 1 cm in the first 10 cm — so what shipped as a lozenge would come
-   * back as a sliver. Filled to 0.7 of the rut's depth it reaches 0.27 m
-   * either side of the floor before the earth rises through it, which is a
-   * puddle half a metre across lying the length of the groove.
-   */
-  lift?: number;
-  /**
-   * Lie along the rut and follow its grade, instead of facing any way at all.
-   *
-   * The puddle again. It was turned at random, so half of them lay across the
-   * groove with both ends out over its walls: a pale plate in the air, which
-   * behind the bard's hat was a flying saucer (run 482).
-   */
-  alongRoad?: boolean;
   scale: [number, number];
   /** Only drawn on chunks within this many metres of the bard. */
   lodRange: number;
   castShadow: boolean;
   material: 'foliage' | 'solid';
   colorOf?: (palette: BiomePalette, rand: Rand) => number;
-  /**
-   * Standing water: drawn with the river's material, whose mirror gives it the
-   * sky. Its own colour is only the wet earth it thins to at the rim.
-   */
-  skyLit?: boolean;
 }
 
 /** Seeds for the four grass silhouettes and the four ferns. Arbitrary primes. */
 const GRASS_SEEDS = [7, 11, 19, 23];
 const FERN_SEEDS = [9, 13, 29, 37];
 export const PEBBLE_SEEDS = [41, 53, 67];
-/** How far under a puddle starts: past the rut, where the road also falls away. */
-const PUDDLE_SINK_M = RUT_DEPTH_M * 2.5;
-const PUDDLE_SEEDS = [71, 79, 83];
 /*
  * Shrubs and rocks get silhouettes of their own (task 149, run 91). Grass
  * and ferns have had four variants each since the meadow work, but the two
@@ -925,54 +880,6 @@ const SCATTER_KINDS: ScatterKind[] = [
     // boulder grey the stones came out lighter than the track they lie on,
     // and a handful of them at the bard's feet read as spilled chalk.
     colorOf: (p, rand) => mixColor(p.rock, p.road, 0.4 + rand() * 0.45),
-  },
-  /**
-   * Standing water, in the rut and nowhere else.
-   *
-   * Every other carriageway kind keeps out of the rut band; this is the one
-   * thing placed *because* of it rather than despite it. Rare and clumped —
-   * a real cart track has a handful of wet stretches, not a continuous
-   * ribbon of water — so at `clump: 2` a puddle usually has one small
-   * companion a little further along the same rut rather than standing
-   * alone.
-   */
-  {
-    key: 'puddle',
-    geometry: (v) => cachedGeometry(`puddle:${v}`, () => puddleGeometry(PUDDLE_SEEDS[v])),
-    variants: 3,
-    clump: 2,
-    perSquareMetre: 0.12,
-    densityKey: 'puddle',
-    zones: [RUT_FLOOR_BAND],
-    clearance: RUT_FLOOR_BAND[0],
-    spread: RUT_FLOOR_BAND[1],
-    // Filled to 0.7 of the rut's depth: see `lift`.
-    lift: RUT_DEPTH_M * 0.7,
-    alongRoad: true,
-    scale: [0.7, 1.3],
-    lodRange: CHUNK_LENGTH * 2.6,
-    castShadow: false,
-    material: 'solid',
-    /*
-     * Was a fixed cool grey-blue mixed toward the road, and that was the
-     * wrong lever. Measured off the frames it shipped in: at dusk the puddle
-     * read L18.8 against a carriageway of L22.6 beside it — darker than the
-     * earth — and on the tablet frame L74.5 against a road whose own sunlit
-     * patches reach L118. A dark blue lozenge on brown ground is a hole, or
-     * a shard of something; standing water is the one thing on a road that
-     * is *lighter* than the road, at every hour, because it is not showing
-     * you its own colour at all. It is showing you the sky.
-     *
-     * The mirror is in the shader now, so what is left to say here is the
-     * earth under the water: the road's own colour, which is what shows where
-     * the water runs out (run 484). It still makes the draw it always made,
-     * so every puddle stays where it was.
-     */
-    colorOf: (p, rand) => {
-      rand();
-      return p.road;
-    },
-    skyLit: true,
   },
   {
     key: 'grass',
@@ -2641,8 +2548,6 @@ export class WorldStreamer {
      */
     this.waterMaterial = createPainterlyMaterial(globals, {
       surface: 'water',
-      // A puddle's rim lets the rut through.
-      transparent: true,
       color: 0xffffff,
       colorVariant: 0xdce8ee,
       grain: 0.24,
@@ -2673,6 +2578,12 @@ export class WorldStreamer {
       // thing the walk is meant to see.
       fogScale: 0.6,
     });
+    const speck = new BufferGeometry();
+    speck.setAttribute('position', new BufferAttribute(new Float32Array(9), 3));
+    speck.setAttribute('normal', new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+    speck.setAttribute('color', new BufferAttribute(new Float32Array(9), 3));
+    this.waterSample = this.waterMesh(speck, 'water-sample');
+    this.waterSample.frustumCulled = false;
   }
 
   /** A tree material per species: they need different sway characteristics. */
@@ -2911,34 +2822,20 @@ export class WorldStreamer {
   }
 
   /**
-   * How full the puddles stand, 0 to 1 (run 478). Water is a shader program of
-   * its own, and a new player waited for it to be built because of three
-   * puddles. So the road opens dry and they fill from the floor of the rut,
-   * which is a thing puddles do. At 0 they are not in the scene at all. A river
-   * is always there: a dry one would be a hole.
+   * Water is a shader program of its own, and no river is near the opening. This
+   * speck of it is drawn, unseen, soon after the first notes, so that a phone
+   * does not stop to build the program when the first river comes into view.
    */
-  fillPuddles(amount: number): void {
-    if (amount === this.puddleFill) return;
-    this.puddleFill = amount;
-    if (amount > 0) {
-      for (const { mesh, chunk } of this.dryPuddles) chunk.add(mesh);
-      this.dryPuddles.length = 0;
-    }
-    for (const chunk of this.chunks.values()) {
-      for (const mesh of chunk.meshes) if (mesh.name.startsWith('puddle-')) this.setPuddleLevel(mesh);
-    }
-  }
+  readonly waterSample: InstancedMesh;
+  /** Everything that waits for the first notes is in. The tools wait for it. */
+  waterReady = false;
 
-  /** One that is waiting, to build the water's program with. */
-  get dryPuddle(): Mesh | null {
-    return this.dryPuddles[0]?.mesh ?? null;
+  /** 0 is not yet, and at 1 it has been drawn and is put away. */
+  warmWater(amount: number): void {
+    this.waterReady = amount >= 1;
+    if (amount > 0 && amount < 1) this.group.add(this.waterSample);
+    else this.waterSample.removeFromParent();
   }
-
-  private setPuddleLevel(mesh: Mesh): void {
-    mesh.position.y = (this.puddleFill - 1) * PUDDLE_SINK_M;
-  }
-  private puddleFill = 1;
-  private readonly dryPuddles: { mesh: Mesh; chunk: Group }[] = [];
 
   /** Build one missing window chunk, if any. True when it built one. */
   private fillOne(centre: number): boolean {
@@ -2996,9 +2893,7 @@ export class WorldStreamer {
       if (distanceM > kind.lodRange) continue;
       for (const mesh of this.buildScatter(index, kind, landmarks, largeFormAnchor)) {
         meshes.push(mesh);
-        if (kind.skyLit && this.puddleFill === 0) this.dryPuddles.push({ mesh, chunk: group });
-        else group.add(mesh);
-        if (kind.skyLit) this.setPuddleLevel(mesh);
+        group.add(mesh);
       }
     }
 
@@ -3519,10 +3414,6 @@ export class WorldStreamer {
     // Black: all a river shows is its mirror. Its palette colour under that was
     // tried in run 484, and washed the ripples and the depth out of it.
     geometry.setAttribute('color', new BufferAttribute(new Float32Array(count * 3), 3));
-    // Water to its very edge, and not a puddle: see `aFilm` in painterly.ts.
-    const film = new Float32Array(count * 2);
-    for (let i = 0; i < count; i++) film[i * 2] = 1;
-    geometry.setAttribute('aFilm', new BufferAttribute(film, 2));
     const indices: number[] = [];
     for (let r = 0; r < rows - 1; r++) {
       for (let c = 0; c < cols - 1; c++) {
@@ -3536,11 +3427,15 @@ export class WorldStreamer {
     geometry.setIndex(indices);
     geometry.computeBoundingSphere();
 
-    // One instance, so that rivers and puddles are one shader program.
+    return this.waterMesh(geometry, `river-${index}`);
+  }
+
+  /** All water is made here, so that `waterSample` is the river's own program. */
+  private waterMesh(geometry: BufferGeometry, name: string): InstancedMesh {
     const mesh = new InstancedMesh(geometry, this.waterMaterial, 1);
     mesh.setMatrixAt(0, new Matrix4());
     mesh.setColorAt(0, new Color(1, 1, 1));
-    mesh.name = `river-${index}`;
+    mesh.name = name;
     mesh.castShadow = false;
     mesh.receiveShadow = this.castShadows;
     return mesh;
@@ -3572,25 +3467,6 @@ export class WorldStreamer {
    * would make the *positions* depend on how many shapes a kind happens to
    * have, so adding a fifth grass would move every tuft in the world.
    */
-  /**
-   * Turn a thing whose long axis is x to lie down the road at `s`, `u` metres
-   * off its middle. `turn` (0..1) picks which end leads, and a few degrees.
-   */
-  private layAlongRoad(out: Quaternion, s: number, u: number, turn: number): void {
-    const at = (ds: number): Vector3 => {
-      const p = sampleRoad(this.road, s + ds);
-      const x = p.x + Math.cos(p.heading) * u;
-      const z = roadZ(p) - Math.sin(p.heading) * u;
-      return new Vector3(x, terrainHeight(this.road, x, z), z);
-    };
-    const way = at(0.5).sub(at(-0.5)).normalize();
-    const flip = turn < 0.5 ? 0 : Math.PI;
-    const few = ((turn * 2) % 1 - 0.5) * 0.2;
-    out.setFromUnitVectors(new Vector3(1, 0, 0), new Vector3(Math.hypot(way.x, way.z), way.y, 0));
-    out.premultiply(new Quaternion().setFromAxisAngle(this.upAxis, Math.atan2(-way.z, way.x) + few));
-    if (flip) out.multiply(new Quaternion().setFromAxisAngle(this.upAxis, flip));
-  }
-
   private buildScatter(
     index: number,
     kind: ScatterKind,
@@ -3729,12 +3605,10 @@ export class WorldStreamer {
       // Carriageway kinds stand on the graded surface, rut and all; anything
       // in the channel stands on the carved bank. Off the road `rutDrop` is
       // zero and away from the river `riverShape` is the identity, so for most
-      // of the world this is still plainly `terrainHeight` — and a puddle,
-      // which is the one kind placed *in* the rut, sits on its floor instead
-      // of hovering where the flat road used to be.
+      // of the world this is still plainly `terrainHeight`.
       const riverD = Math.abs(u - river.u);
       const ground = riverShape(river, riverD, terrainHeight(this.road, x, z));
-      const y = ground + rutDrop(u) + (kind.lift ?? 0);
+      const y = ground + rutDrop(u);
       // Nothing that is not a reed grows under water. Tested here rather than
       // by narrowing every kind's band, because the waterline is a property of
       // the ground and not of the scatter: it moves with the terrain, and a
@@ -3752,8 +3626,7 @@ export class WorldStreamer {
 
       this.scratchPos.set(x, y, z);
       const turn = rand();
-      if (kind.alongRoad) this.layAlongRoad(this.scratchQuat, s, u, turn);
-      else this.scratchQuat.setFromAxisAngle(this.upAxis, turn * Math.PI * 2);
+      this.scratchQuat.setFromAxisAngle(this.upAxis, turn * Math.PI * 2);
       if (kind.bedded) this.bedInGround(this.scratchQuat, x, z);
       const scale = randRange(rand, kind.scale[0], kind.scale[1]) * clumpScale;
       // Non-uniform scaling on the vertical axis: a field where every tuft
@@ -3802,7 +3675,7 @@ export class WorldStreamer {
       const river = this.riverAt(site.s);
       const riverD = Math.abs(site.u - river.u);
       const ground = riverShape(river, riverD, terrainHeight(this.road, site.x, site.z));
-      const y = ground + rutDrop(site.u) + (kind.lift ?? 0);
+      const y = ground + rutDrop(site.u);
       this.scratchPos.set(site.x, y, site.z);
       this.scratchQuat.setFromAxisAngle(this.upAxis, look() * Math.PI * 2);
       if (kind.bedded) this.bedInGround(this.scratchQuat, site.x, site.z);
@@ -3816,20 +3689,14 @@ export class WorldStreamer {
       });
     }
 
-    // Standing water reflects the way the river does.
-    const material = kind.skyLit
-      ? this.waterMaterial
-      : kind.material === 'foliage'
-        ? this.foliageMaterial
-        : this.solidMaterial;
+    const material = kind.material === 'foliage' ? this.foliageMaterial : this.solidMaterial;
     const meshes: InstancedMesh[] = [];
     for (let v = 0; v < variants; v++) {
       const list = buckets[v];
       if (list.length === 0) continue;
       const mesh = new InstancedMesh(kind.geometry(v), material, list.length);
       mesh.castShadow = this.castShadows && kind.castShadow;
-      // A puddle's rim is the rut's own earth, so it stands in the rut's shade.
-      mesh.receiveShadow = this.castShadows && kind.skyLit === true;
+      mesh.receiveShadow = false;
       mesh.name = `${kind.key}-${index}`;
       for (let i = 0; i < list.length; i++) {
         mesh.setMatrixAt(i, list[i].matrix);
@@ -4641,6 +4508,7 @@ export class WorldStreamer {
     this.houseMaterial.dispose();
     this.windowMaterial.dispose();
     this.waterMaterial.dispose();
+    this.waterSample.geometry.dispose();
     this.landmarkMaterial.dispose();
     this.dressingMaterial.dispose();
     this.lanternMaterial.dispose();

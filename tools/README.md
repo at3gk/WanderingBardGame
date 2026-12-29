@@ -215,8 +215,8 @@ if the notation or a framing moves.
 ## `scatter-probe.mjs`
 
 Not a pass/fail check — a census of the ordinary scatter (grass, fern,
-flower, reed, bankreed, bankgrass, shrub, log, rock, roadgrass, roadstone,
-puddle; never trees, which have their own `waysideSentinelSites` balance
+flower, reed, bankreed, bankgrass, shrub, log, rock, roadgrass, roadstone;
+never trees, which have their own `waysideSentinelSites` balance
 guarantee). Where `staging-probe.mjs` answers "is this figure where it
 should be", this answers "what is actually inside this frame" for the
 much larger, much more random population of background dressing — the
@@ -252,7 +252,7 @@ discrepancy everywhere else it lived**: `postcard.mjs`, `frame-quality.mjs`,
 samples the same finished/graded buffer a player actually sees.
 
 Narrowed strictly to `grass`/`fern` InstancedMesh instances (never
-roadgrass/roadstone/puddle/flower/reed/bankreed/bankgrass/shrub/log/rock —
+roadgrass/roadstone/flower/reed/bankreed/bankgrass/shrub/log/rock —
 scatter, but a different vocabulary question from task 149's "ground
 cover"). For every instance that projects on screen, averages a 3×3 pixel
 patch at its projected position and reports luma statistics (mean, stdev,
@@ -569,7 +569,7 @@ own far-band hueSpread measurement (same sentinel-masking, same near/mid/far
 row split) but adds a same-session `.visible` toggle per whole object
 category before each render, restored after: `scatter` (`scatter-probe.mjs`'s
 own regex — grass/fern/flower/reed/bankreed/bankgrass/shrub/log/rock/
-roadgrass/roadstone/puddle), `trees` (`tree-*`), `landmarks` (`landmark-*` +
+roadgrass/roadstone), `trees` (`tree-*`), `landmarks` (`landmark-*` +
 `stop-*`). Terrain itself isn't a togglable category — hiding the ground
 mesh would leave nothing to sample — so it's the implicit baseline every
 ablation reads against. Same five poses as `fog-hue-band.mjs`, natural mood
@@ -827,11 +827,10 @@ said, both counted as played, and the busk plays the first again. Two screens si
 Does the lane flower for each note played, in sight, and only for those (run
 532)? Three screens at once, 30 s. Exits 1 if not.
 
-## `first-puddles.mjs`
+## `river-seen.mjs`
 
-Opens the game on 14 days, three at a time (a minute), and measures each puddle in the
-opening shot. Exits 1 if one lies over his hat twice as wide as it is tall: that reads
-as a saucer in the air (run 482). `FROM=2026-12-26 DAYS=4`, `VIEWPORT`, `SHOTS=<dir>`.
+How much of the picture is river along the riverside, upright and sideways (run 553). `DAY=1`,
+`SHOTS=<dir>`. 30 s. Always exits 0.
 
 ## `case-left.mjs`
 

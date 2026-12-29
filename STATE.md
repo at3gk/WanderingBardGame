@@ -1,23 +1,23 @@
 # STATE
 
-Run counter: **552**. Next review: run **561**.
+Run counter: **553**. Next review: run **561**.
 
 ## Where things stand
 
-- Live on the web. 2242 tests; 1.04 MB of JS.
+- Live on the web. 2240 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M123.
+M125.
 
 ## Needs human playtest
 
 PLAYTEST.md.
 1. On a real phone, is the walk smooth, and does it get hot? Which? (M12)
-2. Do letters fade too fast for a child? A simulation chose the pace. (`FIRST_SITTING_CAP`)
+2. Do letters fade too fast for a child? (`FIRST_SITTING_CAP`)
 3. Take a call, lock the phone, start a podcast: silent, and back at a tap?
 
 ## Blocked on human
@@ -37,7 +37,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `#opening` is up till the second frame. The build drops three's lit materials (`pruneShaders.ts`).
 - The first half second is plain (`render/lateStart.ts`), then grain. `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Water needs `aFilm`. Movers live under `actors` (shadows lag).
+- Only rivers are water; `waterSample` builds their shader early. `river-seen.mjs`. Movers live under `actors` (shadows lag).
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
 - How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
@@ -178,7 +178,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper goes black
-  at evening. Then `staff-contrast.mjs`, `first-puddles.mjs`.
+  at evening. Then `staff-contrast.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
 - Tree changed: `aoTable.test.ts`.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 552** (2026-12-29, area: art). **A willow by the lane is a tree** (M122).
+**Run 553** (2026-12-29, area: art, twice now). **No puddles** (M123): cut.

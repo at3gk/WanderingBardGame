@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 552** (2026-12-29, area: art). **A willow by the lane is a tree** (M122).
+
 **Run 551** (2026-12-29, area: core feel, and the review). **People met wave him off** (M121). Next: M122, M123.
 
 **Run 550** (2026-12-29, area: core feel). **No flowers in front of the people met** (M120).

@@ -30,7 +30,7 @@ await Promise.all(SCENES.map(async ({ screen: [width, height], leg, nth, plays }
     localStorage.setItem('wb.quality.v1', 'high');
   });
   await page.goto(BASE_URL);
-  await page.waitForFunction(() => window.bard?.stage?.world?.puddleFill === 1, null, { timeout: 60000 });
+  await page.waitForFunction(() => window.bard?.stage?.world?.waterReady, null, { timeout: 60000 });
   const start = await page.evaluate(({ leg, nth, plays }) => {
     const { app, stage: st } = window.bard;
     app.stop();
