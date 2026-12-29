@@ -8,7 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M127 | art | **Bushes and firs are still cut blocks.** Beside the leafy oaks of run 555, a bush is a dark flat hexagon and a fir close by is three flat triangles (day of 2026-12-31, 60 m and 240 m). The oak's sprays (`leafyCrown`) may do for the bush; keep it as cheap, there are many. |
+| M129 | art | **Ferns and river reeds are black specks.** In daylight, at noon, a fern under a tree and a reed on the bank are near-black litter on bright grass (2026-12-31 at 240 m by the standing stone, 2026-12-29 at 240 m across the river). The bush had the same fault; its cure was normals that look up (`leafyCrown`) and light on the shaded side. `fernGeometry`, `reedClumpGeometry`. |
+| M130 | store readiness | **Take the store pictures again.** The bridge, banner, trees, firs and bushes have all changed. `store-shots.mjs`, `DRAFT=1` first; do it after M129. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run (next: 561) is a first-time-player review that reorders this

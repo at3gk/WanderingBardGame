@@ -2638,9 +2638,9 @@ export class WorldStreamer {
         matterAttribute: true,
         swayAttribute: true,
         vertexColors: true,
-        // The round trees bring their own normals: facets on the trunk, a soft crown.
-        flatShading: kind === 'conifer',
-        fill: kind === 'conifer' ? 0 : LEAF_FILL,
+        // Every tree brings its own normals: facets on the trunk, a soft crown.
+        flatShading: false,
+        fill: LEAF_FILL,
         rim: 0.2,
         baseShade: 0.28,
         baseShadeHeight: 1.4,

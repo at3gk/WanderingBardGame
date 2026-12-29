@@ -714,6 +714,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 558) — **a fir has boughs and a bush has leaves** (M127). A fir was four seven-sided cones: right at eighty metres, and by the
+  lane on an upright phone three flat triangles. It is six skirts of pointed boughs now, tips low and far out, light at the tips and dark at the
+  trunk. A bush was three cut lumps, a black hexagon at noon; it wears the oak's leaves (`leafyCrown`), and the part of it that is in the
+  ground is no longer drawn. A fir is 106 triangles (was 38), a bush about 200 (was 126): 7 to 11% more triangles in a picture, no more draws, and some 5% of a
+  frame on the software renderer. Rejected: the
+  oak's sprays on the fir, which make a round tree of it. NOTHING CUT.
+
 - 2026-12-29 (run 557) — **a tune's picture stands beside its name** (M128). When the second tune starts, at the busk, and at the fire
   and the festival, the card said "Hot Cross Buns" and nothing else, which a child of five can't read. The songbook's own drawing is there
   now, on the same scrap of paper as on the road's sign, so one picture means one tune everywhere. Not on lines that only
