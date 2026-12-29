@@ -3,6 +3,7 @@
 // Sits down at the fire, takes the offer with a real touch, and finds the
 // opening of Mary Had a Little Lamb, on three phone screens. Checks:
 //  - the offer and the way on are both 48 px or more, on top, and apart;
+//  - the offer is the bright one of the two until it is answered, then the way on is (run 569);
 //  - a place is shown with a dot first, and given by name only when it returns;
 //  - the same note again keeps its dot, and says so;
 //  - two taps elsewhere bring the dot back, and so does tapping the name;
@@ -68,6 +69,13 @@ for (const [name, width, height] of PROFILES) {
   let offer = await press('campOffer');
   const door = await press('campDoor');
   for (const [b, what] of [[offer, 'offer'], [door, 'way on']]) check(b.w >= 48 && b.h >= 48 && b.top, `${what} can't be pressed`);
+  // Which button is bright, by the light of its ground.
+  const bright = () => page.evaluate(() => {
+    const { campOffer, campDoor, offered } = window.bard.stage.hud;
+    const light = (b) => getComputedStyle(b).backgroundColor.match(/[\d.]+/g).slice(0, 3).reduce((a, c) => a + +c, 0);
+    return offered && light(campOffer) > light(campDoor) ? 'offer' : 'door';
+  });
+  check((await bright()) === 'offer', 'the line to find is not the bright button');
   check(offer.right <= door.left || door.right <= offer.left, 'the two buttons touch');
   await page.touchscreen.tap(offer.x, offer.y);
   await page.waitForFunction(() => window.bard.stage.lineScreen, null, { timeout: 5000 });
@@ -138,6 +146,7 @@ for (const [name, width, height] of PROFILES) {
     const row = [...s.hud.pageBox.children].find((m) => m.textContent.includes('a line of Mary'));
     return { written: !!row && row.offsetHeight > 0, offered: s.hud.offered, on: s.hud.campDoor.style.pointerEvents };
   });
+  check((await bright()) === 'door', 'the way on is not bright once the line is found');
   check(end.written, 'the line is not on the page');
   check(!end.offered && end.on === 'auto', 'the page came back with the wrong buttons');
 

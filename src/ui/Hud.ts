@@ -31,6 +31,7 @@ import { MEMENTO_KIND } from '../core/encounters';
 import type { GiftPicture, GiftShown } from '../core/gifts';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
+import { offerLeads } from '../core/campfirePage';
 import type { FireOffer, TomorrowRoad } from '../core/campfirePage';
 import { pageScale, pageViewport } from './bigScreen';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
@@ -552,12 +553,7 @@ export class Hud {
         cursor: 'pointer',
       });
     this.campDoor = door();
-    this.campDoor.style.background = 'rgba(243, 198, 143, 0.94)';
-    this.campDoor.style.color = '#2b1c22';
     this.campOffer = door();
-    this.campOffer.style.background = 'rgba(43, 28, 34, 0.92)';
-    this.campOffer.style.border = '1.5px solid rgba(243, 198, 143, 0.8)';
-    this.campOffer.style.color = INK;
     const takeWalkOn = () => {
       if (!this.pageShown || this.isPageArriving) return;
       this.hidePage();
@@ -901,6 +897,10 @@ export class Hud {
       if (this.offered === 'heart' && page.heart) this.campOffer.prepend(tuneScrap([page.heart], '26px'));
     }
     setDoor(this.campOffer, this.offered !== null);
+    // The places never change, only which is bright: a thumb that knows the way on still finds it.
+    const leads = offerLeads(this.offered);
+    lightDoor(this.campOffer, leads);
+    lightDoor(this.campDoor, !leads);
 
     // The other door, and the only one that leaves the page standing: a
     // postcard is a souvenir of the evening, not a way out of it, and
@@ -2036,7 +2036,7 @@ export function fireRow(lit: number, total: number, { wide = false, catching = f
 }
 
 /** A short staff with a note on it: what the offer is, for someone who can't read the words. */
-export function lineGlyph(): SVGSVGElement {
+function lineGlyph(): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 26 22');
@@ -2044,9 +2044,10 @@ export function lineGlyph(): SVGSVGElement {
   Object.assign(svg.style, { width: '26px', height: '22px', flex: 'none' });
   const lines = document.createElementNS(ns, 'path');
   lines.setAttribute('d', 'M0 3h26M0 7h26M0 11h26M0 15h26M0 19h26');
-  lines.setAttribute('stroke', 'rgba(240, 226, 198, 0.7)');
+  lines.setAttribute('stroke', DOOR_DARK);
+  lines.setAttribute('stroke-opacity', '0.65');
   const head = document.createElementNS(ns, 'ellipse');
-  for (const [name, value] of Object.entries({ cx: 13, cy: 11, rx: 5, ry: 3.6, fill: '#e8b85a' })) {
+  for (const [name, value] of Object.entries({ cx: 13, cy: 11, rx: 5, ry: 3.6, fill: '#8a3f10' })) {
     head.setAttribute(name, String(value));
   }
   svg.append(lines, head);
@@ -2066,11 +2067,11 @@ function stageGlyph(): SVGSVGElement {
     for (const [name, value] of Object.entries(style)) path.setAttribute(name, value);
     svg.append(path);
   };
-  const wood = 'rgba(240, 226, 198, 0.85)';
+  const wood = DOOR_DARK;
   draw('M3 21V2M27 21V2', { stroke: wood, 'stroke-width': '2', fill: 'none' });
   draw('M3 3Q15 12 27 3', { stroke: wood, 'stroke-width': '1', fill: 'none' });
   draw('M1 18h28v5H1z', { fill: wood });
-  for (const [x, y] of [[8, 7], [15, 9], [22, 7]]) draw(`M${x - 2} ${y}h4v4h-4z`, { fill: '#f0a83c' });
+  for (const [x, y] of [[8, 7], [15, 9], [22, 7]]) draw(`M${x - 2} ${y}h4v4h-4z`, { fill: '#a8480f' });
   return svg;
 }
 
@@ -2085,6 +2086,16 @@ function setWritten(node: HTMLElement, on: boolean): void {
   Object.assign(node.style, on
     ? { position: 'relative', clipPath: '', width: '', height: '', overflow: '' }
     : { position: 'absolute', clipPath: 'inset(50%)', width: '1px', height: '1px', overflow: 'hidden' });
+}
+
+/** The dark of the fire's buttons: the bright one's ink, and the quiet one's ground. */
+const DOOR_DARK = '#2b1c22';
+
+/** The fire's bright button is the one to press; the other is dark with a bright edge. */
+function lightDoor(node: HTMLElement, bright: boolean): void {
+  node.style.background = bright ? 'rgba(243, 198, 143, 0.94)' : 'rgba(43, 28, 34, 0.92)';
+  node.style.border = `1.5px solid ${bright ? 'transparent' : 'rgba(243, 198, 143, 0.8)'}`;
+  node.style.color = bright ? DOOR_DARK : INK;
 }
 
 function setDoor(node: HTMLElement, open: boolean): void {

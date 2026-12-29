@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M140 | learning | **The fire's line is the thing to press.** "Find the tune" is the only place the game asks for reading, and on the first fires it is the dark button beside a bright "Walk on". Decide which leads on a night with a line still to find, and see that leaving is as easy as before. |
 | M141 | learning | **Something to recall where nothing is timed.** A note at a meeting now waits as long as anyone likes, yet its letter comes as it does on the walk. Try the letter arriving a little after the note for places already half known; keep it only if nobody can be left without the answer. |
 | M142 | core feel | **A view's notes, seen.** A tap plays on there too and nothing shows it. Look at it as a newcomer after M139: a rest from the staff may be right, a missed invitation is not. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |

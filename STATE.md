@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **568**. Next review: run **578**.
+Run counter: **569**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2296 tests, 1.06 MB.
+- Live on web. 2297 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M140.
+M142.
 
 ## Needs human playtest
 
@@ -158,7 +158,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. Run `cloaks.mjs`.
 
 **The fire**
-- One offer at a time, beside "Walk on" (`fireOffer`): the line
+- One offer at a time, beside "Walk on" (`fireOffer`); the line is the bright one till answered (`offerLeads`): the line
   first, then by heart (`core/byHeart.ts`): the pinned tune, or one heard on three roads
   whose letters have gone. The ink leaves as it is played. Run `by-heart.mjs`.
 - The festival: `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. Run `festival-eve.mjs` (`LOOK=1`).
@@ -214,4 +214,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 568** (core feel, and the review). **The staff stays at a meeting** (M138, M139). `whole-leg.mjs`. 
+**Run 569** (learning). **The fire's line is the bright button** (M140). `fire-line.mjs`. 
