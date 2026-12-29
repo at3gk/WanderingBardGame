@@ -1562,12 +1562,16 @@ export class RoadStage implements Stage {
   private bloom(beat: SongBeat): void {
     this.sinceNoteSec = 0;
     const index = this.bloomed++;
-    const { u, forward, size } = bloomPlace(index, beat.semitone, isWideFrame(this.rig.camera.aspect));
+    const wide = isWideFrame(this.rig.camera.aspect);
+    const { u, forward, size } = bloomPlace(index, beat.semitone, wide);
     const s = clearOfStops(this.journey.s + forward, this.road.stops);
     // Not among the camp's stones.
     if (s > this.road.lengthM - BLOOM_CAMP_M) return;
-    const x = sampleRoad(this.road, s).x + u;
-    const at = new Vector3(x, roadSurfaceHeight(this.road, x, s), s);
+    // On the bridge, by the rail. On a wide screen that is behind the staff, so there they float beside it.
+    const room = wide ? Infinity : this.world.laneRoomAt(s);
+    const across = Math.max(-room, Math.min(room, u));
+    const x = sampleRoad(this.road, s).x + across;
+    const at = new Vector3(x, wide ? this.world.drawnHeight(s, across) : roadSurfaceHeight(this.road, x, s), s);
     this.blooms.open(at, size, BLOOM_COLORS[index % BLOOM_COLORS.length]);
   }
 
@@ -2903,7 +2907,8 @@ export class RoadStage implements Stage {
       return;
     }
     const { x, heading } = sampleRoad(this.road, passer.s, this.escortSample);
-    const right = isWideFrame(this.rig.camera.aspect) ? PASSER_RIGHT_WIDE_M : PASSER_RIGHT_M;
+    const beside = isWideFrame(this.rig.camera.aspect) ? PASSER_RIGHT_WIDE_M : PASSER_RIGHT_M;
+    const right = Math.min(beside, this.world.laneRoomAt(passer.s) - 0.3);
     const px = x - Math.cos(heading) * right;
     const pz = passer.s + Math.sin(heading) * right;
     person.group.position.set(px, roadSurfaceHeight(this.road, px, pz), pz);

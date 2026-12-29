@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **553**. Next review: run **561**.
+Run counter: **554**. Next review: run **561**.
 
 ## Where things stand
 
-- Live on the web. 2240 tests; 1.04 MB of JS.
+- Live on the web. 2243 tests; 1.04 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M125.
+M124.
 
 ## Needs human playtest
 
@@ -34,13 +34,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Every ordinary surface is one shader program (`PAINTERLY_SHARED`). A new
   difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
-- `#opening` is up till the second frame. The build drops three's lit materials (`pruneShaders.ts`).
+- `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
 - The first half second is plain (`render/lateStart.ts`), then grain. `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Only rivers are water; `waterSample` builds their shader early. `river-seen.mjs`. Movers live under `actors` (shadows lag).
+- Only rivers are water; `waterSample` builds their shader early. One goes under the lane (`world/bridge.ts`): `BRIDGE=1 river-seen.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
-- How often to draw is `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
+- Drawing rate, `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. A full-screen thing over the road is `covered`.
   Run `frame-pace.mjs`.
@@ -48,7 +48,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Camera and staff**
 - One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
-  level, barline at the left, notes from the right, always drawn over the world. Two layouts
+  level, barline at the left, notes from the right, always drawn over the world. Layouts
   (`core/frameShape.ts`): edge to edge under the bard, or past 1.2 wide a sheet along the foot. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
 - In portrait a mood with no `tall` entry in `CameraRig.ts` has its `side` halved.
@@ -173,7 +173,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
-- A moon or green light stands over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
+- A moon or green light is over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. Run `moonlit-road.mjs`.
 
 **The road**
@@ -184,7 +184,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Tree changed: `aoTable.test.ts`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
-- Houses (`cottageSites`) keep clear of stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
+- Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
 - No tree hides a busk's banner or the fire (`hidesStop`). Over the crowd: `PITCH_AHEAD_M`. Run `busk-banner.mjs`.
 
 **Saves**
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 553** (2026-12-29, area: art, twice now). **No puddles** (M123): cut.
+**Run 554** (2026-12-29, area: first minutes). **A bridge over the river** (M125).
