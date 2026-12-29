@@ -715,6 +715,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 567) — **bushes by the lane are leaves, not dark slabs** (M137). Not distance and hardly the shade: a bush was painted pure
+  white and tinted dark, so no leaf could be brighter than the lump behind it and the tips came out darker. It is a mid grey now with room above it, dark
+  inside, with leaves of many tones turned to the sky, and its colour is two thirds of the way to the meadow. By the river at mid-morning a bush was 0.48 as bright as what
+  it covers and is 0.63. Run 559 kept bushes dark so that noon would have its darks: it still does (noon 3.06 stops, gate passes), from their
+  shaded sides. No more triangles, draws or materials. Rejected: a stronger `fill`, which added almost nothing. NOTHING CUT.
+
 - 2026-12-29 (run 566) — The river is there where people are met. It used to begin at its land's first metre, which is where
   a crossroads meeting stands, so a heron fished in a dry field. Now it comes in over the last 55 m of the land before,
   bends toward the lane at a meeting, and goes round houses and the spot a view looks at (99 views in 100 have their mill or

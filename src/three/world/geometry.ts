@@ -1403,8 +1403,8 @@ export function shrubGeometry(seed = 23): BufferGeometry {
     domes.push({ shape: lobe, x, y, z, radius: r, tall: r * 0.52 });
   }
   // Leaves, as the oak over it has (run 558): bare lumps were a dark flat hexagon by
-  // the lane. White, because each bush is tinted where it stands.
-  const merged = made('canopy', leafyCrown(domes, 0, 0.1, 0, 0xffffff, rand, 0.02));
+  // the lane. Pale grey, because each bush is tinted where it stands.
+  const merged = made('canopy', leafyCrown(domes, 0, 0.1, 0, BUSH_LEAF, rand, BUSH));
   // The valleys between the lobes say this is a mass of foliage and not one blob.
   bakeVertexAO(merged, { maxDist: 0.5, seed: 1023 });
   addSway(merged, 0, 1.1, 0.32);
@@ -1690,6 +1690,31 @@ interface Dome {
 /** What a leaf's tip leans toward: new growth. */
 const LEAF_TIP = 0xb4c46c;
 
+/** How a crown's leaves take the light. */
+interface LeafLook {
+  /** What a tip leans toward, and how far. */
+  tip: number;
+  tipMix: number;
+  /** How far every leaf is turned to the sky. */
+  up: number;
+  /** How bright the lump behind the leaves is, and the darkest leaf and how much brighter the brightest is. */
+  body: number;
+  leaf: [number, number];
+  /** Nothing is drawn below here. */
+  floor: number;
+}
+
+const OAK: LeafLook = { tip: LEAF_TIP, tipMix: 0.22, up: 0.3, body: 0.9, leaf: [0.94, 0.2], floor: -Infinity };
+
+/**
+ * A bush is looked down on, against bright grass, twenty to fifty metres off (M137, run 567).
+ * With the oak's leaves it was a smooth near-black lump: it was white, so no leaf could be
+ * brighter than the lump behind it, and its tips came out darker. So a grey with room over
+ * it, a dark inside, leaves of many tones, all turned well up to the sky.
+ */
+const BUSH_LEAF = 0xd2d2d2;
+const BUSH: LeafLook = { tip: 0xffffd8, tipMix: 0.6, up: 1.1, body: 0.62, leaf: [0.85, 0.45], floor: 0.02 };
+
 /**
  * The lumps of a crown made into leaves (run 555).
  *
@@ -1698,20 +1723,21 @@ const LEAF_TIP = 0xb4c46c;
  * pointed spray that lifts off it: the outline is ragged, and the inside of the
  * crown is a heap of leaves. Lit as one round thing, with a little of each lump
  * left in it. The facets nobody can see, inside a neighbour, are not drawn, which
- * pays for much of it. Nor are those under `floor`, where a bush sits in the ground.
+ * pays for much of it. Nor are those under `look.floor`, where a bush sits in the ground.
  */
-function leafyCrown(domes: readonly Dome[], cx: number, cy: number, cz: number, hex: number, rand: Rand, floor = -Infinity): BufferGeometry {
+function leafyCrown(domes: readonly Dome[], cx: number, cy: number, cz: number, hex: number, rand: Rand, look: LeafLook = OAK): BufferGeometry {
+  const { floor } = look;
   const verts: number[] = [];
   const colors: number[] = [];
   const normals: number[] = [];
-  const tipHex = mixColor(hex, LEAF_TIP, 0.22);
+  const tipHex = mixColor(hex, look.tip, look.tipMix);
   const top = Math.max(...domes.map((d) => d.y + d.tall));
   const bottom = Math.min(...domes.map((d) => d.y - d.tall));
   const put = (x: number, y: number, z: number, dome: Dome, shade: number, tip: boolean): void => {
     verts.push(x, y, z);
     const nx = (x - cx) * 0.35 + ((x - dome.x) / dome.radius) * 0.75;
     // Never turned to the ground: leaves let the light through.
-    const ny = Math.max(0.42, (y - cy) * 0.35 + ((y - dome.y) / dome.tall) * 0.75 + 0.3);
+    const ny = Math.max(0.42, (y - cy) * 0.35 + ((y - dome.y) / dome.tall) * 0.75 + look.up);
     const nz = (z - cz) * 0.35 + ((z - dome.z) / dome.radius) * 0.75;
     const long = Math.hypot(nx, ny, nz) || 1;
     normals.push(nx / long, ny / long, nz / long);
@@ -1729,7 +1755,7 @@ function leafyCrown(domes: readonly Dome[], cx: number, cy: number, cz: number, 
       const mz = (at[i + 2] + at[i + 5] + at[i + 8]) / 3;
       const buried = [0, 3, 6].every((v) => within(at[i + v], at[i + v + 1], at[i + v + 2], 0.7));
       if (buried || Math.max(at[i + 1], at[i + 4], at[i + 7]) < floor) continue;
-      const shade = 0.9 + rand() * 0.12;
+      const shade = look.body + rand() * 0.12;
       for (const v of [0, 3, 6]) put(at[i + v], at[i + v + 1], at[i + v + 2], dome, shade, false);
       if (my < floor || within(mx, my, mz, 0.85)) continue;
 
@@ -1752,7 +1778,7 @@ function leafyCrown(domes: readonly Dome[], cx: number, cy: number, cz: number, 
       const sz = ax * oy - ay * ox;
       const long = dome.radius * (0.34 + rand() * 0.18);
       const half = long * (0.36 + rand() * 0.1);
-      const lit = 0.94 + rand() * 0.2;
+      const lit = look.leaf[0] + rand() * look.leaf[1];
       const corner = (along: number, side: number, lift: number): [number, number, number] => [
         mx + ax * along * long + sx * side * half + ox * lift * long,
         my + ay * along * long + sy * side * half + oy * lift * long,

@@ -1160,26 +1160,14 @@ export const SCATTER_KINDS: ScatterKind[] = [
     castShadow: true,
     material: 'foliage',
     /*
-     * Pulled a fifth of the way toward the meadow, where this used to be pure
-     * canopy.
-     *
-     * A canopy colour is chosen to read as a mass of leaves seen against the
-     * SKY at eighty metres, and a shrub is the same albedo seen against the
-     * GROUND at twenty. Against a sky it is a silhouette; against a lit field
-     * it is a hole — and once the shrub was lowered to break the blob
-     * silhouette it shares with the boulder, it stopped being a mass with a
-     * lit top and became a dark pad lying on bright grass, which is the
-     * loudest possible mark in the one part of the frame the eye is supposed
-     * to be able to rest on. A tenth of the way, not the fifth first tried: at 0.16-0.36 the frame
-     * quality gate's noon pose fell from 2.7 stops of value range to 2.25 and
-     * went red, because a shrub is one of the few LARGE dark shapes a flat
-     * midday field has and the picture was relying on it for its darks. That
-     * is the honest version of the trade the whole of this pass is making —
-     * darks belong to big shapes and to shadow, not to twenty thousand little
-     * marks — and it only works if the big shapes keep theirs.
+     * Well on the way from the trees to the meadow. A canopy colour is chosen
+     * against the sky; a bush is seen against bright grass, where it was a hole.
+     * It was held dark for years because a flat midday field needs a few big
+     * darks (`frame-quality.mjs`, noon). It still has them: they are the side of
+     * each bush away from the sun and the gaps between its leaves (M137, run 567).
      */
     colorOf: (p, rand) =>
-      mixColor(mixColor(p.canopy, p.canopyVariant, 0.25 + rand() * 0.75), p.grass, 0.06 + rand() * 0.15),
+      mixColor(mixColor(p.canopy, p.canopyVariant, 0.25 + rand() * 0.75), p.grass, 0.65 + rand() * 0.2),
   },
   {
     key: 'log',

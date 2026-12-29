@@ -3,6 +3,7 @@
 // On an upright phone, draws the road with and without each kind and compares the
 // brightness of every pixel it covers with what it covers. Prints the middle ratio and
 // the share under half as bright. Fails when over MAX_DARK (18) per cent are.
+// Bushes, whose far side is in shade, may have 45 (M137, run 567: 52 before, 35 after, by the river).
 // SHOTS=<dir>, DAY=1, HOURS=0.4,0.75. About 40 s; each hour is a page of its own.
 import { launch, BASE_URL } from './browser.mjs';
 
@@ -74,7 +75,7 @@ try {
       if (ratios.length < 200) continue;
       ratios.sort((a, b) => a - b);
       const dark = (ratios.filter((r) => r < 0.5).length / ratios.length) * 100;
-      const fails = kind !== 'shrub' && dark > MAX_DARK;
+      const fails = dark > (kind === 'shrub' ? 45 : MAX_DARK);
       bad ||= fails;
       console.log(`${fails ? 'FAIL' : 'ok  '} ${land} ${hour} ${kind}: ${ratios[ratios.length >> 1]} of what it covers, ${dark.toFixed(0)}% under half (${ratios.length} px)`);
     }

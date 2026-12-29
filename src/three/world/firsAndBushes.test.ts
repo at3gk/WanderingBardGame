@@ -30,6 +30,17 @@ describe('the fir and the bush', () => {
     }
   });
 
+  it('shows a bush leaf by leaf: its leaves are of many tones, and brighter than the lump behind them (run 567)', () => {
+    for (const g of bushes) {
+      const c = g.attributes.color;
+      const tones = Array.from({ length: c.count }, (_, i) => c.getX(i)).sort((a, b) => a - b);
+      const at = (f: number): number => tones[Math.floor(f * (tones.length - 1))];
+      expect(at(0.9) / at(0.1)).toBeGreaterThan(1.6);
+      // Room above: a leaf at the very top of the scale can't be told from the next.
+      expect(tones.filter((v) => v > 0.98).length / tones.length).toBeLessThan(0.1);
+    }
+  });
+
   it('stay cheap to draw: there are many of both', () => {
     for (const g of firs) expect(g.attributes.position.count / 3).toBeLessThan(120);
     for (const g of bushes) expect(g.attributes.position.count / 3).toBeLessThan(230);

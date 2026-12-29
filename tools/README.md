@@ -960,7 +960,7 @@ the search elsewhere for another gift; `SHOTS=<dir>` for pictures. About 30 s.
 
 Do ferns and reeds sit in the grass or lie on it as black litter? (M129, run 559) Draws each
 land with and without each kind and compares every pixel it covers. Fails if over 18 per cent of a
-fern's or reed's are under half as bright; bushes are printed, never failed. `HOURS=0.4,0.75`
+fern's or reed's are under half as bright; a bush, whose far side is in shade, may have 45. `HOURS=0.4,0.75`
 (a page each), `SHOTS=<dir>`, `DAY=1`. 40 s.
 
 ## `far-trees.mjs`
