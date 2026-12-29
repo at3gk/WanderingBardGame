@@ -1836,6 +1836,9 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
  */
 export const BUILT_FILL = 0.4;
 
+/** Light through the leaves on a round tree's shaded side: without it a crown overhead is a black slab (run 555). */
+const LEAF_FILL = 0.35;
+
 /** Between the middle of a cottage and the lane. An upright phone sees 10 degrees either side: further out is never in the picture. */
 export const COTTAGE_OFFSET_M: [number, number] = [7.4, 9.6];
 /** Along the lane from one door to the next. The rest of the band is fields. */
@@ -2635,8 +2638,9 @@ export class WorldStreamer {
         matterAttribute: true,
         swayAttribute: true,
         vertexColors: true,
-        // A willow brings its own normals: facets on the trunk, a soft crown and curtain.
-        flatShading: kind !== 'willow',
+        // The round trees bring their own normals: facets on the trunk, a soft crown.
+        flatShading: kind === 'conifer',
+        fill: kind === 'conifer' ? 0 : LEAF_FILL,
         rim: 0.2,
         baseShade: 0.28,
         baseShadeHeight: 1.4,

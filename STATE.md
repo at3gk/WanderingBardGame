@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **554**. Next review: run **561**.
+Run counter: **555**. Next review: run **561**.
 
 ## Where things stand
 
-- Live on the web. 2243 tests; 1.04 MB of JS.
+- Live on the web. 2246 tests; 1.05 MB of JS.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M124.
+M126.
 
 ## Needs human playtest
 
@@ -31,7 +31,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`.
-- Every ordinary surface is one shader program (`PAINTERLY_SHARED`). A new
+- Ordinary surfaces are one shader program (`PAINTERLY_SHARED`). A new
   difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
@@ -52,7 +52,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`core/frameShape.ts`): edge to edge under the bard, or past 1.2 wide a sheet along the foot. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
 - In portrait a mood with no `tall` entry in `CameraRig.ts` has its `side` halved.
-- The walk and busk aim low (`WITH_STAFF_AIM_M`): his hands clear the staff. Changed:
+- The walk and busk aim low (`WITH_STAFF_AIM_M`): his hands clear the staff. After:
   `walk-plays.mjs`, `note-lead.mjs`, `busk-frame.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
@@ -61,7 +61,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
-- One touch is one tap: `ui/helperTap.ts` owes each finger one click.
+- One touch, one tap: `ui/helperTap.ts` owes each finger one click.
 - Taps are judged where the finger landed, by what is heard
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -121,7 +121,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   notes played. Sounds go out 0.15 s early; `onBeat` shows them when heard. Run `busk-gathers.mjs`.
 - Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
 - A busk: two people each side (`roadStaging.ts`). Run `busk-faces.mjs`.
-- The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met stays and waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
+- The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
 - Somebody comes the other way, twice a leg at most (`core/passerBy.ts`). Run `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
@@ -131,7 +131,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
-- Every font size goes through `type(px)` in `ui/textScale.ts`: the phone's
+- Font sizes go through `type(px)` in `ui/textScale.ts`: the phone's
   own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
@@ -181,7 +181,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   at evening. Then `staff-contrast.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). After trees, dawn or the walk's camera run `opening-frame.mjs`.
-- Tree changed: `aoTable.test.ts`.
+- Tree changed: `aoTable.test.ts`. Round crowns: `leafyCrown`, `LEAF_FILL`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. After either run
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 554** (2026-12-29, area: first minutes). **A bridge over the river** (M125).
+**Run 555** (2026-12-29, area: art). **An oak overhead is leaves** (M124).
