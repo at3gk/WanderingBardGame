@@ -39,7 +39,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `Auto` starts Low on cheap chips.
 - Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
-- Only rivers are water (`waterSample`: its shader, early). It is whole at its land's first metre, bends in at meetings, round houses and view spots (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
+- Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - Sky hue past 35 is lemon. Changed: `sky-hues.mjs`, twice.
 - Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
@@ -198,7 +198,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1` first).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); the
-  logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required, so open app
+  logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
   changes as a draft PR and mark it ready when both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
