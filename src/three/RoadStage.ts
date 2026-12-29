@@ -84,7 +84,8 @@ import { FLOWN_SEC, flightAt } from '../core/birdFlight';
 import { beginEscort, CRAB, type Escort, looksBack, stepEscort } from '../core/escort';
 import { bringsYoung, knowsHim, metAgain, partFor } from '../core/meetingAgain';
 import { ROOTED, castFor, type CastPart } from '../core/meetingCast';
-import { type MeetingVoice, meetingLine, MEETING_PATIENCE_MS, MeetingTune } from '../core/meetingTune';
+import { MeetingStaff, meetingBeats } from '../core/meetingStaff';
+import { type MeetingVoice, meetingLine, meetingPlaces, MEETING_PATIENCE_MS, MeetingTune } from '../core/meetingTune';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
 import { addYoung } from './actors/young';
@@ -552,6 +553,8 @@ export class RoadStage implements Stage {
   private viewTune: ViewTune | null = null;
   /** What a tap plays while somebody is met (core/meetingTune.ts). */
   private meetingTune: MeetingTune | null = null;
+  /** The same line, written (core/meetingStaff.ts). */
+  private meetingStaff: MeetingStaff | null = null;
   /** Whether the walk has said which tune this is (core/tuneName.ts). */
   private readonly tuneName = new TuneName();
   /** The next note of the walk's tune when the walk stopped, as a place in its song. */
@@ -1377,7 +1380,7 @@ export class RoadStage implements Stage {
     this.metStar = false;
     this.campSky = null;
     this.holdSec = 0;
-    this.meetingTune = null;
+    this.closeMeetingTune();
     this.dropPay();
     // Square back onto the road by default. The two moments that turn him off
     // it say so below, and both are moments he is *with* somebody.
@@ -1449,7 +1452,27 @@ export class RoadStage implements Stage {
   /** The tune the walk broke off goes on at a meeting, from the note it had come to. */
   private tuneForMeeting(met: EncounterDef): MeetingTune {
     const { song, place } = this.brokeOffAt ?? { song: this.roadSong(biomeAt(this.road, this.journey.s)), place: 0 };
-    return new MeetingTune(meetingLine(song, place), partFor(met.id, this.knownHere), beatIntervalMs(this.tuneBpm), this.pay !== null);
+    const beatMs = beatIntervalMs(this.tuneBpm);
+    this.writeMeetingLine(song, meetingBeats(song, meetingPlaces(song, place), beatMs));
+    return new MeetingTune(meetingLine(song, place), partFor(met.id, this.knownHere), beatMs, this.pay !== null);
+  }
+
+  /** The line on the staff, so that the next note is there to be seen and tapped, as everywhere else. */
+  private writeMeetingLine(song: Song, beats: SongBeat[]): void {
+    this.meetingStaff = new MeetingStaff(beats);
+    const steps = beats.map((beat) => (beat.rest ? null : staffStepAt(beat.semitone)));
+    this.notes.setHeadsAlpha(1);
+    this.notes.setKey(songKey(song));
+    this.notes.setBeats(beats, revealLeads(this.scaffold, steps, steps.length, { struggling: false, lost: false }));
+    this.notes.setActive(true);
+  }
+
+  private closeMeetingTune(): void {
+    this.meetingTune = null;
+    if (!this.meetingStaff) return;
+    this.meetingStaff = null;
+    this.notes.setWaiting(null);
+    this.notes.setActive(false);
   }
 
   /** One frame of a meeting's tune: what they give back, and the end of a line that was played. */
@@ -1457,6 +1480,11 @@ export class RoadStage implements Stage {
     const tune = this.meetingTune;
     if (tune && this.heldCoin && this.payer) this.heldCoin.place(this.onGlass(this.payer.group, this.heldOver));
     if (!tune || this.hud.isMenuOpen) return;
+    if (this.meetingStaff) {
+      this.meetingStaff.tick(dt * 1000, tune.played);
+      this.notes.setWaiting(this.meetingStaff.waiting(tune.played));
+      this.notes.update(this.meetingStaff.nowMs);
+    }
     // A line played to its end is the end of the stop, and not before.
     if (tune.over) this.holdSec = Math.max(this.holdSec, 1);
     const step = tune.tick(dt * 1000);
@@ -1472,6 +1500,7 @@ export class RoadStage implements Stage {
   private playMeetingNote(tune: MeetingTune): void {
     const note = tune.tap();
     if (!note) return;
+    this.notes.strike(tune.played - 1, 'perfect');
     if (tune.played === 1) this.bard.setPose('playing', 0.5);
     this.holdSec = Math.max(this.holdSec, MEETING_PATIENCE_MS / 1000);
     this.bard.pluck(1);
@@ -4965,7 +4994,7 @@ export class RoadStage implements Stage {
     // Let the tune run and the bard walk: the shutter has no thumb.
     this.posed = true;
     this.viewTune = null;
-    this.meetingTune = null;
+    this.closeMeetingTune();
     this.dropPay();
     this.flock.clear();
     this.blooms.clear();

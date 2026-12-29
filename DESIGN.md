@@ -29,6 +29,7 @@ fully offline. The web version is the demo and the test build.
 
 **First day.**
 - One leg takes 5 to 7 minutes and ends at a campfire, in one sitting.
+- Whoever is met, the next note stands waiting on the staff to be played to them (run 568).
 - On the way: one busk, one view and one or two meetings, never a crowd of
   new ideas.
 - Stopping halfway is safe. A call, a locked screen or a swipe away costs
@@ -714,6 +715,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-29 (run 568) — **the staff stays up at a meeting, its next note waiting** (M139). The review (M138) played a whole first leg as somebody
+  who taps when a note comes. At both meetings the staff went away, so they stood still for five seconds and walked on: they never heard who they met join in, and were
+  never paid. A tap has played the tune on there since run 504, but nothing showed it, against v1.0's own rule that they are shown. Now
+  the line is on the staff, its first note at the barline inside a second, ringed until it is tapped. No clock runs past a note; a quick thumb pulls the staff
+  along. Nothing is judged, and it takes no letters away. The camera aims lower, as at a busk, so whoever is met stands clear of the paper. Somebody who
+  only looks waits no longer than before. Also: no road is called "Willowbend Bend". Rejected: words ("tap to play"), which a child of five can't read; a longer stop. NOTHING CUT.
 
 - 2026-12-29 (run 567) — **bushes by the lane are leaves, not dark slabs** (M137). Not distance and hardly the shade: a bush was painted pure
   white and tinted dark, so no leaf could be brighter than the lump behind it and the tips came out darker. It is a mid grey now with room above it, dark

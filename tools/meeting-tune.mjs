@@ -3,6 +3,8 @@
 // Walks the last metres to a meeting with a thumb going (GAP ms of game time apart), and checks that
 //   - every touch once he has stopped is the next note, with a note in the air
 //     that starts and ends inside the screen and clear of the words' paper,
+//   - the line stands on the staff, its next note ringed at the barline until it is tapped (run 568),
+//     and whoever is there stands clear of the paper,
 //   - whoever is there answers (ID=<encounter id> picks them; default a few of each sort),
 //   - a line played to its end walks on by itself, and not before 5 s,
 //   - somebody who does not touch the screen waits no longer than before.
@@ -90,11 +92,25 @@ for (const { want, day } of queue) {
     let last = -1;
     let paid = 0;
     let held = false;
+    let ringed = false;
+    let feet = null;
     const purse = () => Number(st.hud.coinsValue.textContent);
     const had = purse();
     while (st.meetingTune === tune) {
       held ||= Boolean(document.querySelector('.held-coin'));
       paid = Math.max(paid, purse() - had);
+      if (st.notes.group.visible && (!watch || st.notes.waitingIndex === tune.played)) ringed = true;
+      const met = st.shown[0]?.group ?? (st.creatureDrift && st.creatures.get(st.creatureDrift.figure)?.group);
+      // Settled, and before anybody leaves: how far above the paper's top line their feet are, in px.
+      if (met && clock() - t0 > 2.5 && !tune.over) {
+        const cam = st.rig.camera;
+        const flat = st.notes.flat;
+        const at = met.position.clone();
+        met.getWorldPosition(at);
+        const y = ((1 - at.project(cam).y) / 2) * innerHeight;
+        const middle = (1 - flat.middleY / (flat.depth * Math.tan((cam.fov * Math.PI) / 360))) / 2;
+        feet = Math.round((middle - 4 * flat.stepShare) * innerHeight - y);
+      }
       const animal = st.creatureDrift && st.creatures.get(st.creatureDrift.figure);
       heard = Math.max(heard, animal ? animal.heard.shown : 0, ...st.shown.map((p) => p.beatShown));
       if (!watch && !tune.over && clock() - last >= gap / 1000) {
@@ -104,7 +120,7 @@ for (const { want, day } of queue) {
       }
       await new Promise((r) => requestAnimationFrame(r));
     }
-    return { sec: +(clock() - t0).toFixed(1), notes: tune.notes.length, played: tune.played, heard: +heard.toFixed(2), who, held, paid, walking: st.walking, touches, line: tune.notes.map((n) => n.semitone).join(' ') };
+    return { sec: +(clock() - t0).toFixed(1), notes: tune.notes.length, played: tune.played, heard: +heard.toFixed(2), who, ringed, feet, held, paid, walking: st.walking, touches, line: tune.notes.map((n) => n.semitone).join(' ') };
   }, { gap: GAP, watch });
   let done = false;
   run.finally(() => { done = true; });
@@ -118,6 +134,8 @@ for (const { want, day } of queue) {
   const bad = [];
   const outside = drift.flat().filter(([x, y]) => x < 8 || x > width - 8 || y < 8 || y > height - 60);
   if (outside.length) bad.push(`${outside.length} places of notes off the screen: ${JSON.stringify(outside[0].map(Math.round))}`);
+  if (!got.ringed) bad.push(watch ? 'no note waits on the staff' : 'no staff');
+  if (height > width && got.feet !== null && got.feet < 0) bad.push('the staff is over whoever is met');
   if (watch) {
     if (got.sec > hold + 0.7) bad.push('a watcher waits longer');
     if (got.played || drift.length) bad.push('something played by itself');

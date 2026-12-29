@@ -71,5 +71,8 @@ const WAYS = ['Road', 'Lane', 'Way', 'Rise', 'Crossing', 'Mile', 'Path', 'Bend']
  */
 export function roadName(seed: number): string {
   const rand = mulberry32(subSeed(seed, 'road/name'));
-  return `${pick(rand, ELEMENTS)} ${pick(rand, WAYS)}`;
+  const element = pick(rand, ELEMENTS);
+  const way = pick(rand, WAYS);
+  // Not "Willowbend Bend" (run 568).
+  return `${element} ${element.endsWith(way.toLowerCase()) ? 'Lane' : way}`;
 }
