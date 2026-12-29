@@ -37,7 +37,7 @@ try {
       };
     }, Math.round(from - Date.now() + d * 86_400_000));
     await page.goto(BASE_URL);
-    await page.waitForFunction(() => window.bard?.stage?.world?.puddleFill === 1, null, { timeout: 60000 });
+    await page.waitForFunction(() => window.bard?.stage?.world?.waterReady, null, { timeout: 60000 });
     await page.waitForTimeout(1200);
     const found = await page.evaluate(() => {
       const { stage: st } = window.bard;

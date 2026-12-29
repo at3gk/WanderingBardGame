@@ -15,7 +15,7 @@
 // Three categories, drawn from the object-name families WorldStreamer.ts
 // actually writes (scatter-probe.mjs's SCATTER_RE for the first one):
 //   scatter    — grass/fern/flower/reed/bankreed/bankgrass/shrub/log/rock/
-//                roadgrass/roadstone/puddle: the ordinary ground cover.
+//                roadgrass/roadstone: the ordinary ground cover.
 //   trees      — every `tree-<kind>-<index>` mesh (wayside sentinels and
 //                ordinary forest fill alike).
 //   landmarks  — `landmark-<kind>` and the `stop-*` meshes (camp dressing).
@@ -56,7 +56,7 @@ const BANDS = 3; // near / mid / far — matches fog-hue-band.mjs
 const RISEN = new Set(['02-morning', '03-noon', '10-tablet-afternoon']);
 
 const CATEGORIES = {
-  scatter: /^(roadgrass|roadstone|puddle|grass|fern|flower|reed|bankreed|bankgrass|shrub|log|rock)-\d+$/,
+  scatter: /^(roadgrass|roadstone|grass|fern|flower|reed|bankreed|bankgrass|shrub|log|rock)-\d+$/,
   trees: /^tree-/,
   landmarks: /^(landmark-|stop-)/,
 };

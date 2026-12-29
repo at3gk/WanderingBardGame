@@ -38,7 +38,7 @@ try {
       };
     }, Math.round(from - Date.now() + d * 86_400_000));
     await page.goto(BASE_URL);
-    await page.waitForFunction(() => window.bard?.stage?.world?.puddleFill === 1, null, { timeout: 60000 });
+    await page.waitForFunction(() => window.bard?.stage?.world?.waterReady, null, { timeout: 60000 });
     const road = await page.evaluate(() => {
       const st = window.bard.stage;
       return { bands: st.road.bands.map((b) => `${b.biomeId} ${b.startS.toFixed(0)}-${b.endS.toFixed(0)}`), homes: st.world.cottages.map((c) => c.s) };

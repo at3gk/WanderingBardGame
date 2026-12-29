@@ -139,7 +139,7 @@ async function open(day, [width, height, scale]) {
   await page.goto(BASE_URL);
   // The road opens plain and dry (run 478): wait for its water and its finish,
   // or the picture is of the first half second.
-  await page.waitForFunction(() => window.bard?.stage?.world?.puddleFill === 1, null, { timeout: 240000 });
+  await page.waitForFunction(() => window.bard?.stage?.world?.waterReady, null, { timeout: 240000 });
   await page.evaluate(helpers);
   return page;
 }

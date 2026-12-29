@@ -714,6 +714,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-29 (run 553) — **CUT: the puddles** (M123). Four runs had worked on them (478, 482, 484 and this one). A wheel rut is
+  a hand's breadth or two across, so all a puddle can ever be from behind the bard is a thin pale streak: a plate, then a saucer, then a
+  feather, and never water. The lane reads better without. Rivers keep the water shader, which is simpler for it. Rejected: wider
+  puddles, which would lie over the grass between the ruts. Looking for water to compare turned up a worse thing: held upright, the
+  riverside shows no river (M125).
+
 - 2026-12-29 (run 552) — **a willow by the lane is a tree, not a row of blades** (M122). Its locks were wide, each two flat facets
   with a ridge, one side near black and the other near white, and close by on an upright phone that is all of it anyone saw. They are
   slimmer strands of three lengths that drift a little as they fall, lit as one soft curtain, and pale at the ends the way new

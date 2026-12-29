@@ -100,7 +100,7 @@ const VIEWPORT = { width: 1600, height: 900 };
 function measure() {
   // Matches `${kind}-${chunkIndex}` for grass and fern only — task 149's
   // "ground cover" vocabulary, not the wider ordinary-scatter set
-  // `scatter-probe.mjs` covers (roadgrass/roadstone/puddle/flower/reed/
+  // `scatter-probe.mjs` covers (roadgrass/roadstone/flower/reed/
   // bankreed/bankgrass/shrub/log/rock all excluded on purpose).
   const GROUND_COVER_RE = /^(grass|fern)-\d+$/;
 

@@ -128,13 +128,6 @@ export interface BiomePalette {
      * almost no boulders in its pasture and a thoroughly gravelled lane.
      */
     road: number;
-    /**
-     * Standing water in the wheel rut. Its own key rather than folding into
-     * `road` — how gravelly a lane is and how wet its rut stays are unrelated
-     * questions, and forest's shade keeps a rut wet long after open village
-     * ground has dried the same rain off.
-     */
-    puddle: number;
   };
   /** How hilly. Multiplies the terrain amplitude within this band. */
   relief: number;
@@ -312,9 +305,6 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
       reed: 0,
       log: 0,
       road: 1,
-      // Open and sunny — a rut here dries fast, so the rarest puddles of
-      // the three biomes.
-      puddle: 0.35,
     },
     relief: 0.7,
   },
@@ -365,7 +355,6 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
       road: 0.8,
       // Shaded by the closest canopy of the three biomes, so a rut here
       // holds the last rain the longest.
-      puddle: 1.0,
     },
     relief: 1.25,
   },
@@ -434,7 +423,6 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
       road: 1.15,
       // Low, flat and closest to the water table of anywhere the road
       // goes — the wettest rut of the three biomes.
-      puddle: 1.3,
     },
     relief: 0.45,
   },

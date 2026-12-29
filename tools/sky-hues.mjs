@@ -28,7 +28,7 @@ await Promise.all([0, 1, 2].map(async () => {
     localStorage.setItem('wb.quality.v1', 'high');
   });
   await page.goto(BASE_URL);
-  await page.waitForFunction(() => window.bard?.stage?.world?.puddleFill === 1, null, { timeout: 120000 });
+  await page.waitForFunction(() => window.bard?.stage?.world?.waterReady, null, { timeout: 120000 });
   for (let hour; (hour = left.shift()) !== undefined; ) {
     got[hour] = await page.evaluate(([dayFraction, along]) => {
       const { app, stage: st } = window.bard;

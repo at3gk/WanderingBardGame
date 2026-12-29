@@ -46,7 +46,7 @@ function measure() {
   // `page.evaluate` only serializes the function body, not the module's
   // outer scope.
   const SCATTER_RE =
-    /^(roadgrass|roadstone|puddle|grass|fern|flower|reed|bankreed|bankgrass|shrub|log|rock)-\d+$/;
+    /^(roadgrass|roadstone|grass|fern|flower|reed|bankreed|bankgrass|shrub|log|rock)-\d+$/;
 
   const stage = window.bard.stage;
   const camera = stage.camera;
