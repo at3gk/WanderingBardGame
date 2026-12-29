@@ -1623,19 +1623,25 @@ uniform float uReflections;
  * March the reflected ray through last frame's depth. Steps grow, so the
  * near bank is sampled finely and the far trees still get a chance; a miss
  * returns zero weight and the sky capture answers instead.
+ *
+ * What stands no higher than the water is the water: seen this flat, half a pixel
+ * of depth is metres, so a far ray met its own surface at the first step and the
+ * river mirrored itself, darker every frame, up to a hard edge (run 560).
  */
 vec4 screenReflection(vec3 origin, vec3 dir) {
   float reach = 0.35;
   float previousReach = 0.0;
   for (int i = 0; i < 14; i++) {
-    vec4 clip = uPrevViewProjection * vec4(origin + dir * reach, 1.0);
+    vec3 at = origin + dir * reach;
+    vec4 clip = uPrevViewProjection * vec4(at, 1.0);
     if (clip.w <= 0.0) return vec4(0.0);
     vec3 ndc = clip.xyz / clip.w;
     if (abs(ndc.x) > 1.0 || abs(ndc.y) > 1.0) return vec4(0.0);
     vec2 uv = ndc.xy * 0.5 + 0.5;
     float seen = uPrevDepthRow.y / (textureLod(uPrevDepth, uv, 0.0).r * 2.0 - 1.0 + uPrevDepthRow.x);
     float behind = clip.w - seen;
-    if (behind > 0.0 && behind < (reach - previousReach) * 1.6 + 0.3) {
+    float above = mix(cameraPosition.y, at.y, seen / clip.w) - origin.y;
+    if (behind > 0.0 && behind < (reach - previousReach) * 1.6 + 0.3 && above > 0.1 + seen * 0.003) {
       vec2 edge = smoothstep(vec2(1.0), vec2(0.8), abs(ndc.xy));
       return vec4(min(textureLod(uPrevColor, uv, 0.0).rgb, vec3(4.0)), edge.x * edge.y);
     }

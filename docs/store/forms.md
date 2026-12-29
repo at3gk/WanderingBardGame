@@ -55,7 +55,7 @@ translate, and nothing the game does not show.
 | Play icon | `play-icon-512.png` | 512x512 |
 | Play feature graphic | `feature-graphic.jpg` | 1024x500 |
 | Play phone screenshots | `play/`, all eight | 1080x1920 (two to eight allowed) |
-| Play landscape ones | `play-wide/`, three | 1920x1080. Games are reported to need three to be featured. |
+| Play landscape ones | `play-wide/`, four | 1920x1080. Games are reported to need three to be featured. |
 | App Store, 6.9 inch iPhone | `iphone/`, all eight | 1320x2868. Apple shrinks these for smaller phones. |
 | App Store, 13 inch iPad | `ipad/`, all eight | 2064x2752. Needed because the app runs on iPads. |
 
