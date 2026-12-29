@@ -61,8 +61,12 @@ const BLOOM_SPAN = 19;
  * lane's middle, past the ruts, by turns, the first on the right; a higher note stands taller.
  * `wide` is `isWideFrame`'s answer.
  */
-export function bloomPlace(index: number, semitone: number, wide = false): { u: number; forward: number; size: number } {
-  const left = index % 2 === 1;
+export function bloomPlace(
+  index: number,
+  semitone: number,
+  wide = false,
+  left = index % 2 === 1,
+): { u: number; forward: number; size: number } {
   const height = Math.min(1, Math.max(0, semitone / BLOOM_SPAN));
   const size = 1 + height * 0.7;
   const verge = wide ? BLOOM_WIDE_M + BLOOM_REACH_M * size : BLOOM_VERGE_M;
@@ -86,4 +90,24 @@ const STOP_BED = 0.5;
 export function clearOfStops(s: number, stops: readonly { s: number }[]): number {
   const stop = stops.find((at) => s > at.s - STOP_BEFORE_M && s < at.s + STOP_PAST_M);
   return stop ? stop.s + STOP_PAST_M + (s - stop.s + STOP_BEFORE_M) * STOP_BED : s;
+}
+
+/** From a busk's mark: no clump on the right short of this. Seen from the busk that verge runs behind his hat and
+ * then behind the listeners' heads, and a clump there grew out of them (M132, `tools/busk-flowers.mjs`). */
+const BUSK_RIGHT_M = 10;
+
+/** Where a note played `from` metres along the road flowers: `bloomPlace`, kept clear of the stops. Before a busk all are on the left. */
+export function bloomSpot(
+  index: number,
+  semitone: number,
+  wide: boolean,
+  from: number,
+  stops: readonly { s: number; kind: string }[],
+): { u: number; s: number; size: number } {
+  let place = bloomPlace(index, semitone, wide);
+  const s = from + place.forward;
+  if (place.u < 0 && stops.some((at) => at.kind === 'busk' && s > at.s - STOP_BEFORE_M && s < at.s + BUSK_RIGHT_M)) {
+    place = bloomPlace(index, semitone, wide, true);
+  }
+  return { u: place.u, s: clearOfStops(from + place.forward, stops), size: place.size };
 }
