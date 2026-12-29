@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **Waving goodbye** (run 551, 1 minute, after the first busk). Whoever he stops for waves as he walks on. Say nothing. Does a
+  child wave back, or say goodbye? Does looking at them make anybody miss the first note?
 - [ ] **Under the banner** (run 549, 1 minute, at the busk). A banner with a note on it hangs behind the crowd now. Say nothing.
   Does a child point at it, or know from the road that this is where he plays?
 - [ ] **One thing heard at a time** (run 548, 2 minutes, in the app). Start a podcast, open the game and tap: does the podcast stop?

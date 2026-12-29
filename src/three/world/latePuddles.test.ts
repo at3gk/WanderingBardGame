@@ -86,5 +86,6 @@ describe('water says where it runs out (run 484)', () => {
       }
     }
     expect([...kinds].sort()).toEqual(['puddle', 'river']);
-  });
+    // Twelve roads built: about 2 s alone, over 5 on a busy machine.
+  }, 20_000);
 });

@@ -358,6 +358,15 @@ export function stepAside(right: number, dt: number): number {
   return off >= WALK_PAST_M ? right : side * Math.min(WALK_PAST_M, off + STEP_ASIDE_MPS * dt);
 }
 
+/** As far as somebody turns on the spot to watch the bard go, in radians. */
+export const WATCH_TURN = 1.2;
+
+/** The way somebody met faces as he walks off: toward him, by the shorter way, up to `WATCH_TURN` from how they stood. */
+export function watchHeading(from: number, toHim: number): number {
+  const turn = Math.atan2(Math.sin(toHim - from), Math.cos(toHim - from));
+  return from + Math.max(-WATCH_TURN, Math.min(WATCH_TURN, turn));
+}
+
 /**
  * Where the festival's crowd stands (run 523): in front of the stage, off the bard's own
  * heading. A front row of four, then a back row in its gaps. Nobody stands

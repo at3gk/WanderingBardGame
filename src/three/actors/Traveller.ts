@@ -297,6 +297,8 @@ export interface TravellerLook {
   readonly load?: 'own' | 'staff' | 'none';
   readonly leftHand?: Point;
   readonly rightHand?: Point;
+  /** The hand (-1 left, 1 right) that keeps hold of what they carry while the other waves. */
+  readonly holds?: -1 | 1;
   /** Builds the rest. What it returns, if anything, is called every frame with the time. */
   readonly props?: (kit: PropKit) => ((t: number) => void) | void;
 }
@@ -616,7 +618,7 @@ export class Traveller {
         const hand = add(handGeo, skin, at[0], at[1] - 0.039 * tall, at[2]);
         hand.castShadow = false;
         this.body.add(arm, hand);
-        if (kind === 'walker' && side === 1 && load !== 'none') return;
+        if (look.holds === side || (kind === 'walker' && side === 1 && load !== 'none')) return;
         this.freeArms.push({
           arm,
           hand,

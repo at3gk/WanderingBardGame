@@ -25,6 +25,8 @@ import {
   MEETING_RADIUS,
   homewardSpeed,
   stepAside,
+  watchHeading,
+  WATCH_TURN,
   withinBand,
   type StagedSpot,
 } from './roadStaging';
@@ -243,6 +245,14 @@ describe('the busk seen from down the road (M36)', () => {
         expect(right * side).toBeGreaterThan(1.1);
       }
     }
+  });
+
+  it('turns whoever was met after him: no jump, the shorter way, and never right round (M121)', () => {
+    expect(watchHeading(0.4, 0.4)).toBeCloseTo(0.4);
+    expect(watchHeading(3, 3.2 - 2 * Math.PI)).toBeCloseTo(3.2);
+    expect(watchHeading(-3, 3)).toBeCloseTo(3 - 2 * Math.PI);
+    expect(watchHeading(0, 2.5)).toBe(WATCH_TURN);
+    expect(watchHeading(0, -2.5)).toBe(-WATCH_TURN);
   });
 
   it('sends everybody home as he leaves: soon, without a jerk, and not for ever (M84)', () => {

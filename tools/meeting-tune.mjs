@@ -19,11 +19,14 @@ const SHOTS = process.env.SHOTS;
 const [width, height] = (process.env.VIEWPORT ?? '360x740').split('x').map(Number);
 const browser = await launch();
 let failed = 0;
-for (const want of IDS) {
+// A day's road goes through two or three lands, and each has its own people: whoever is not on today's is looked for on later days'.
+const queue = IDS.map((want) => ({ want, day: 0 }));
+for (const { want, day } of queue) {
   const watch = want === 'watch';
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { failed++; console.log('PAGEERROR', e.message); });
+  await page.clock.setFixedTime(new Date(Date.now() + day * 86_400_000));
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage?.beats?.length, null, { timeout: 30000 });
   await page.touchscreen.tap(width / 2, height * 0.75);
@@ -71,6 +74,7 @@ for (const want of IDS) {
     }).observe(st.hudHost, { childList: true });
     return picked;
   }, { id: watch ? null : want, pay: PAY });
+  if (!found && day < 8) { queue.push({ want, day: day + 1 }); await ctx.close(); continue; }
   if (!found) { console.log(`FAIL ${want}: no seed meets them`); failed++; await ctx.close(); continue; }
   const arrive = await page.waitForFunction(() => window.bard.stage.meetingTune && { hold: window.bard.stage.holdSec }, null, { timeout: 60000, polling: 30 });
   const { hold } = await arrive.jsonValue();

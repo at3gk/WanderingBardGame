@@ -167,14 +167,14 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
   lamplighter: {
     kind: 'walker',
     look: {
-      load: 'none', skirt: true, head: 'scarf', props: lampPole, rightHand: [0.36, 0.72, 0.2],
+      load: 'none', skirt: true, head: 'scarf', props: lampPole, rightHand: [0.36, 0.72, 0.2], holds: 1,
       palette: { cloth: 0x6f7a94, under: 0x4d5260, crown: 0xb8935f },
     },
   },
   baker: {
     kind: 'walker',
     look: {
-      load: 'none', head: 'cap', props: breadTray, leftHand: [-0.24, 0.6, 0.26], rightHand: [0.24, 0.6, 0.26],
+      load: 'none', head: 'cap', props: breadTray, holds: -1, leftHand: [-0.24, 0.6, 0.26], rightHand: [0.24, 0.6, 0.26],
       palette: { cloth: 0x857868, under: 0x5c5348, crown: 0xada28e },
     },
   },
@@ -189,38 +189,38 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
   washer: {
     kind: 'walker',
     look: {
-      load: 'none', skirt: true, head: 'scarf', props: wetSheet, leftHand: [0.2, 0.62, 0.27], rightHand: [0.14, 0.62, 0.27],
+      load: 'none', skirt: true, head: 'scarf', props: wetSheet, holds: 1, leftHand: [0.2, 0.62, 0.27], rightHand: [0.14, 0.62, 0.27],
       palette: { cloth: 0x7d6f78, under: 0x55505c, crown: 0x4f6080 },
     },
   },
   otherWasher: {
     kind: 'walker',
     look: {
-      load: 'none', skirt: true, head: 'scarf', leftHand: [-0.14, 0.62, 0.27], rightHand: [-0.2, 0.62, 0.27],
+      load: 'none', skirt: true, head: 'scarf', holds: -1, leftHand: [-0.14, 0.62, 0.27], rightHand: [-0.2, 0.62, 0.27],
       palette: { cloth: 0x6c7c74, under: 0x4c5650, crown: 0x5e4a62 },
     },
   },
   bargeman: {
     kind: 'walker',
-    look: { load: 'none', props: whistle, leftHand: [-0.03, 0.84, 0.27], rightHand: [0.03, 0.79, 0.33], palette: { cloth: 0x4f6272, under: 0x46423e, crown: 0x5a4d3c } },
+    look: { load: 'none', props: whistle, holds: 1, leftHand: [-0.03, 0.84, 0.27], rightHand: [0.03, 0.79, 0.33], palette: { cloth: 0x4f6272, under: 0x46423e, crown: 0x5a4d3c } },
   },
   // Pale robes, three colours: the first ones were brown, and with the sun
   // behind them three people in black.
   pilgrim: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, props: pilgrimStaff, rightHand: HAND_ON_STAFF, palette: { cloth: 0xb0905e, under: 0x957850, crown: 0x7a6042 } },
+    look: { load: 'none', skirt: true, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xb0905e, under: 0x957850, crown: 0x7a6042 } },
   },
   pilgrimWoman: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, head: 'scarf', props: pilgrimStaff, rightHand: HAND_ON_STAFF, palette: { cloth: 0x9aa88c, under: 0x7f8e74, crown: 0xb8a684 } },
+    look: { load: 'none', skirt: true, head: 'scarf', props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0x9aa88c, under: 0x7f8e74, crown: 0xb8a684 } },
   },
   oldPilgrim: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, beard: 0x9b958a, props: pilgrimStaff, rightHand: HAND_ON_STAFF, palette: { cloth: 0x9a8a9c, under: 0x7f7184, crown: 0x6a5c66 } },
+    look: { load: 'none', skirt: true, beard: 0x9b958a, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0x9a8a9c, under: 0x7f7184, crown: 0x6a5c66 } },
   },
   post: {
     kind: 'walker',
-    look: { load: 'none', props: lanternAndPost, rightHand: [0.31, 0.56, 0.26], palette: { cloth: 0x4d5a78, under: 0x3d414f, crown: 0x3a4258 } },
+    look: { load: 'none', props: lanternAndPost, rightHand: [0.31, 0.56, 0.26], holds: 1, palette: { cloth: 0x4d5a78, under: 0x3d414f, crown: 0x3a4258 } },
   },
   // Hooded, on her stone, with her staff: the elder as she always was.
   teacher: { kind: 'elder', look: {} },
@@ -244,7 +244,7 @@ const PASSERS: readonly { readonly kind: TravellerKind; readonly look: Traveller
   {
     kind: 'walker',
     look: {
-      load: 'none', skirt: true, head: 'scarf', props: marketBasket, rightHand: [0.3, 0.55, 0.12],
+      load: 'none', skirt: true, head: 'scarf', props: marketBasket, rightHand: [0.3, 0.55, 0.12], holds: 1,
       palette: { cloth: 0x5f8f86, under: 0x47635f, crown: 0xd0a35a },
     },
   },
