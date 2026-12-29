@@ -1913,7 +1913,8 @@ export class RoadStage implements Stage {
     this.notes.setBeats(this.beats, this.tuneLeads);
     this.notes.setActive(true);
     this.hud.hidePage();
-    this.hud.say(
+    this.hud.sayTune(
+      song.id,
       this.festivalQueue ? `${song.title}, for the festival.` : `${song.title}, for the fire.`,
       5,
     );
@@ -2299,7 +2300,7 @@ export class RoadStage implements Stage {
     this.bard.setWarmth(0);
 
     this.playingId = song.id;
-    this.hud.say(song.title, 4);
+    this.hud.sayTune(song.id, song.title, 4);
   }
 
   private updateBusk(dt: number): void {
@@ -2746,7 +2747,7 @@ export class RoadStage implements Stage {
     this.tuneFirstBarMs = tune.fromMs + firstBarMs(song, this.tuneBpm);
     this.tuneKey = song.key === undefined ? null : songKey(song);
     this.roadAnswer.change(song, tune.fromIndex);
-    this.hud.say(song.title, 4);
+    this.hud.sayTune(song.id, song.title, 4);
   }
 
   /**

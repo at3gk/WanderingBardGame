@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **556**. Next review: run **561**.
+Run counter: **557**. Next review: run **561**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **556**. Next review: run **561**.
 
 ## Next
 
-M128.
+M127.
 
 ## Needs human playtest
 
@@ -40,7 +40,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Only rivers are water; `waterSample` builds their shader early. One goes under the lane (`world/bridge.ts`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
-- Drawing rate, `framePace.ts`: 60 moving, 30 when `RoadStage.looking`
+- Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. A full-screen thing over the road is `covered`.
   Run `frame-pace.mjs`.
@@ -92,11 +92,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - A new full-screen thing must close from `RoadStage.back()`.
-- Days turn at midnight **UTC**; a walk left under 4 h ago keeps its road (`staysOnRoad`).
+- Days turn at midnight **UTC**; a walk left < 4 h ago keeps its road (`staysOnRoad`).
 
 **Words**
-- All words lie on `ui/paper.ts`, tinted by the sky; only buttons are dark. Pictures there
-  are edged in ink (`INK_EDGE`). The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
+- All words lie on `ui/paper.ts`, tinted by the sky; only buttons are dark. Pictures: `INK_EDGE`.
+  A tune's name: `hud.sayTune`, `tune-picture.mjs`. The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
@@ -136,7 +136,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back**
-- A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing, over a road ready to play.
+- A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing.
   A tap puts it away *and* plays the note. None at the fire.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
   (`newlyFound`), at night too; from the third fire, a cloak (`CLOAK_FIRE`). Never put in his hands unasked.
@@ -194,7 +194,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `keepsake.mjs`.
 
 **The app**
-- Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs`; look with `DRAFT=1` first.
+- Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1` first).
 - Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
 - The Capacitor CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); the
   logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75, and is asked once more, when
@@ -215,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 556** (2026-12-29, area: sound). **The bridge can be heard** (M126).
+**Run 557** (2026-12-29, area: first minutes). **A tune's picture with its name** (M128).

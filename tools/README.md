@@ -822,6 +822,12 @@ The way to the first busk goes over to a second tune (run 543): after 30 s, with
 said, both counted as played, and the busk plays the first again. Two screens side by side, about
 100 s. `DATE=` is another road, `VIEWPORT=` one screen, `OUT=` the pictures. Exits 1 on a failure.
 
+## `tune-picture.mjs`
+
+Does each tune's own picture stand beside its name (run 557), on the paper, on the screen, clear of the
+purse and the marks, and gone with the next line? Every tune at three screens, the phone turned with one up, and
+the busk's own. `SHOTS=dir`, `VIEWPORT=`, `TEXT=1.5`. About 25 s.
+
 ## `road-flowers.mjs`
 
 Does the lane flower for each note played, in sight, and only for those (run

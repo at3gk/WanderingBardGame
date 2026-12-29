@@ -78,6 +78,9 @@ const PAGE_ARRIVING_MS = 900;
 const PAGE_DRUMMED_MS = 4000;
 /** How long a journal line stays up if nobody replaces it. */
 const DEFAULT_HOLD_SEC = 7.5;
+/** The picture beside a tune's name on the road: as big as two rows of it allow. */
+const TUNE_PICTURE = '2.2em';
+const TUNE_PICTURE_GAP_PX = 10;
 /** What the case can hold: an instrument's id and what it is called. */
 export interface CaseEntry {
   id: string;
@@ -1314,6 +1317,16 @@ export class Hud {
   }
 
   /**
+   * A line that names a tune, with the tune's picture beside it (M128): the
+   * songbook's own, so whoever can't read the name still knows which it is.
+   */
+  sayTune(id: string, line: string, holdSec = DEFAULT_HOLD_SEC): number {
+    const hold = this.say(line, holdSec);
+    if (hold > 0) this.showTunePicture(id);
+    return hold;
+  }
+
+  /**
    * Put a line in the journal *after* the one that is up (task 279): shown
    * now if the card is down, otherwise when the current line's hold runs
    * out. A later `say` that replaces the current line leaves it waiting
@@ -1402,18 +1415,32 @@ export class Hud {
     this.putSignAway();
     this.dropGift();
     this.journalLine.replaceChildren(this.lineSlip, line);
+    this.journalLine.style.display = '';
     this.fitLine();
     this.journalBox.style.opacity = '1';
   }
 
-  /** Draw the line's box in to its longest row: wrapped text fills the card however short its rows are. */
+  private showTunePicture(id: string): void {
+    const picture = tuneScrap([id], TUNE_PICTURE);
+    picture.style.marginRight = `${TUNE_PICTURE_GAP_PX}px`;
+    // One box for the words, so the picture stands beside both rows of a long name.
+    const words = element('span', {});
+    words.textContent = this.journalLine.lastChild?.textContent ?? '';
+    this.journalLine.replaceChildren(this.lineSlip, picture, words);
+    Object.assign(this.journalLine.style, { display: 'flex', alignItems: 'center' });
+    this.fitLine();
+  }
+
+  /** Draw the line's box in to its longest row, and any picture beside it: wrapped text fills the card however short its rows are. */
   private fitLine(): void {
     const { style } = this.journalLine;
+    const picture = this.journalLine.querySelector<HTMLElement>('[data-tunes]');
+    const beside = picture ? picture.offsetWidth + TUNE_PICTURE_GAP_PX : 0;
     style.width = '';
     const words = document.createRange();
     words.selectNodeContents(this.journalLine.lastChild ?? this.journalLine);
     const rows = Array.from(words.getClientRects(), (row) => row.width / pageScale());
-    if (rows.length > 0) style.width = `${Math.ceil(Math.max(...rows)) + 2}px`;
+    if (rows.length > 0) style.width = `${Math.ceil(Math.max(...rows) + beside) + 2}px`;
   }
 
   private applyJournal(change: JournalChange): void {
