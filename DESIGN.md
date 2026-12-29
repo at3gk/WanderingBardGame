@@ -35,7 +35,7 @@ fully offline. The web version is the demo and the test build.
 - The fire says three things: what you played, that a festival is ahead, and
   what tomorrow's road looks like. Then it lets you go.
 - Two tunes on the way to the busk, and there the first of them again, for people (run 543).
-- Between the stops somebody may come the other way, and waves if the tune is going (run 541).
+- Between the stops somebody may come the other way, and waves if the tune is going (run 541). By the river, the lane crosses it (run 554).
 - At least one line of a tune has been *found* on the staff, not only tapped.
 
 **First month.**
@@ -713,6 +713,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-29 (run 554) — **the river goes under the lane** (M125). It ran twenty metres to one side, and an upright phone sees ten
+  degrees either way, so the river's own land never showed more than 0.24% of a picture of water. Now it crosses once a road under a
+  small plank bridge with a rail, early in that land and at least 32 m from any stop, and it is on his other side afterwards. Coming up to it, water is
+  4 to 7% of an upright picture and 13 to 18% of a wide one. The planks lie on the lane's own height, so nothing that walks had to learn about them; only the
+  drawn ground is cut. Flowers played on it open by the rail, or on a wide screen float on the water, clear of the staff. Rejected:
+  running the river closer beside the lane, because what is at the picture's edge upright is still a sliver; a wider deck,
+  which filled the picture with planks; a stone parapet, which hides the water. This is scenery the riverside already claimed, not a new land. NOTHING CUT.
 
 - 2026-12-29 (run 553) — **CUT: the puddles** (M123). Four runs had worked on them (478, 482, 484 and this one). A wheel rut is
   a hand's breadth or two across, so all a puddle can ever be from behind the bard is a thin pale streak: a plate, then a saucer, then a

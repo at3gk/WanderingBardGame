@@ -74,6 +74,7 @@ import {
   waysideCairnGeometry,
   type LandmarkOptions,
 } from './geometry';
+import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom } from './bridge';
 import { viewPlaces, type ViewPlace } from './viewPlace';
 import { MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
@@ -448,9 +449,9 @@ const STONE_BAND: [number, number] = [RUT_CENTRE + RUT_HALF, SHOULDER - 0.35];
  *
  * **The river is a ribbon in road space, like the terrain.** Its centreline is
  * a lateral offset from the road's own, so it meanders because the road
- * meanders and it can never, at any `s`, cross the lane — the clearance is
+ * meanders and it can never cross the lane by accident — the clearance is
  * arithmetic rather than something a noise field has to be trusted not to
- * violate. It also means the whole thing streams with the chunk system for
+ * violate. It crosses once, on purpose, under a bridge (`bridge.ts`). It also means the whole thing streams with the chunk system for
  * free and needs no second spatial structure.
  *
  * **The water is level and the ground is carved to meet it**, not the other
@@ -565,6 +566,10 @@ const RIVER_MEANDER_WAVELENGTH_M = 240;
  * banks — no term has to be special-cased for it.
  */
 const RIVER_FADE_M = 55;
+/** Half its bed where it goes under the lane: a small bridge is enough for it. */
+const RIVER_UNDER_HALF_M = 3.2;
+/** How sharply it swings across. Less is squarer to the lane, and a tighter bend. */
+const RIVER_SWING_M = 15;
 /** Along-course span averaged for the water's level. See the note above. */
 const RIVER_LEVEL_SPAN_M = 96;
 
@@ -575,11 +580,17 @@ const RIVER_LEVEL_SPAN_M = 96;
 interface RiverProfile {
   /** Signed lateral offset of the channel's centreline from the road's. */
   u: number;
+  /** How fast `u` changes along the road: steep where the river goes under the lane. */
+  slant: number;
+  /** Metres from the channel per metre across the road: 1 beside it, less where it slants. */
+  square: number;
+  /** 1 where the lane's own ground is kept up to the bridge's ends, 0 away from it. */
+  lane: number;
   /** Half-width of the flat bed. */
   half: number;
   /** 0 where there is no river; ramps at band boundaries. */
   strength: number;
-  /** How far the carve reaches from the centreline. Zero effect beyond it. */
+  /** How far the carve reaches from the centreline (`riverDistance`). Zero effect beyond it. */
   reach: number;
   surfaceY: number;
   bedY: number;
@@ -590,16 +601,24 @@ interface RiverProfile {
 const RIVER_COLUMN_STOPS = 9;
 /** Columns across the water's own strip. */
 const RIVER_SURFACE_COLS = 7;
+/** How far a point `u` across the road is from the middle of the channel. */
+function riverDistance(profile: RiverProfile, u: number): number {
+  return Math.abs(u - profile.u) * profile.square;
+}
+
+/** Under a bridge the lane's bank is steep, square to the lane, and whole again by the last plank. */
+const BRIDGE_BANK_M: [number, number] = [1.5, 3.6];
+
 /**
  * The ground's height inside the river's cross-section.
  *
- * `natural` is what `terrainHeight` said; `d` is the distance from the
- * channel's centreline. Both blends are smoothsteps meeting with zero slope,
+ * `natural` is what `terrainHeight` said; `u` is across the road. Both blends are smoothsteps meeting with zero slope,
  * for the reason this file has learned three times over: a corner in a height
  * field sampled at vertices comes back as a crease no amount of tuning
  * removes.
  */
-function riverShape(profile: RiverProfile, d: number, natural: number): number {
+function riverShape(profile: RiverProfile, u: number, natural: number): number {
+  const d = riverDistance(profile, u);
   if (profile.strength <= 0 || d >= profile.reach) return natural;
   const bankOuter = profile.half + RIVER_BANK_M;
   let shaped: number;
@@ -610,7 +629,11 @@ function riverShape(profile: RiverProfile, d: number, natural: number): number {
       profile.bedY +
       (profile.crestY - profile.bedY) * smoothstep(profile.half, bankOuter, d);
   }
-  const weight = d <= bankOuter ? 1 : 1 - smoothstep(bankOuter, profile.reach, d);
+  let weight = d <= bankOuter ? 1 : 1 - smoothstep(bankOuter, profile.reach, d);
+  if (profile.lane > 0) {
+    const inLane = profile.lane * (1 - smoothstep(BRIDGE_HALF_WIDTH_M + 0.3, BRIDGE_HALF_WIDTH_M + 2.6, Math.abs(u)));
+    weight *= 1 - inLane * smoothstep(profile.half + BRIDGE_BANK_M[0], profile.half + BRIDGE_BANK_M[1], riverDistance(profile, 0));
+  }
   return natural + (shaped - natural) * weight * profile.strength;
 }
 
@@ -637,7 +660,7 @@ function mergeRiverColumns(
   let n = 0;
   const extra = distances.length * 2 - 1;
   const columnAt = (i: number): number =>
-    profile.u + (i < distances.length - 1 ? -distances[distances.length - 1 - i] : distances[i - distances.length + 1]);
+    profile.u + (1 / profile.square) * (i < distances.length - 1 ? -distances[distances.length - 1 - i] : distances[i - distances.length + 1]);
   while (a < ACROSS_SAMPLES || b < extra) {
     if (b >= extra || (a < ACROSS_SAMPLES && ACROSS_OFFSETS[a] <= columnAt(b))) {
       out[n++] = ACROSS_OFFSETS[a++];
@@ -2083,6 +2106,10 @@ export class WorldStreamer {
    * it is the same water, and the walk is going somewhere.
    */
   private readonly riverSide: number;
+  /** Where it goes under the lane, if this road has room for that, and how high it is there. */
+  private readonly bridgeS: number | null;
+  private readonly bridgeWaterY: number;
+  private bridgeShape: BufferGeometry | null = null;
   private readonly riverCourseSeed: number;
   private readonly riverWidthSeed: number;
   /**
@@ -2161,13 +2188,17 @@ export class WorldStreamer {
     this.riverSide = mulberry32(subSeed(road.seed, 'river/side'))() < 0.5 ? -1 : 1;
     this.riverCourseSeed = subSeed(road.seed, 'river/course');
     this.riverWidthSeed = subSeed(road.seed, 'river/width');
+    this.bridgeS = bridgeAt(road);
+    const under = this.bridgeS;
+    this.bridgeWaterY =
+      under === null ? 0 : Math.min(...[-9, -4, 0, 4, 9].map((d) => sampleRoad(road, under + d).y)) - BRIDGE_CLEAR_M;
     this.dressings = stopDressingSites(road);
     this.keepCampClear(options.festival ?? false);
     this.cottages = cottageSites(road);
     this.viewPlaces = viewPlaces(road, (x, z) => {
       const river = this.riverAt(z);
       const at = sampleRoad(road, z);
-      return river.strength > 0 && Math.abs((x - at.x) * Math.cos(at.heading) - river.u) < river.reach + 1;
+      return river.strength > 0 && riverDistance(river, (x - at.x) * Math.cos(at.heading)) < river.reach + 1;
     }, this.cottages);
 
     // Three materials for the whole world. Vertex and instance colours carry
@@ -2678,7 +2709,8 @@ export class WorldStreamer {
    * kilobytes.
    */
   private riverAt(s: number): RiverProfile {
-    const key = Math.round(s);
+    // Finer where it slants: a metre along is two across there.
+    const key = this.nearBridge(s) ? Math.round(s * 8) / 8 : Math.round(s);
     const cached = this.riverProfiles.get(key);
     if (cached) return cached;
     if (this.riverProfiles.size > 8192) this.riverProfiles.clear();
@@ -2688,19 +2720,33 @@ export class WorldStreamer {
   }
 
   private buildRiverProfile(s: number): RiverProfile {
-    const half =
+    const off = this.bridgeS === null ? Infinity : s - this.bridgeS;
+    // 1 under the bridge, 0 from forty metres either way.
+    const under = 1 - smoothstep(6, 40, Math.abs(off));
+    const open =
       RIVER_HALF_M + RIVER_HALF_VARY_M * fbm1D(this.riverWidthSeed, s / RIVER_WIDTH_WAVELENGTH_M, 2);
+    const half = open + (RIVER_UNDER_HALF_M - open) * under;
     const reach = half + RIVER_BANK_M + RIVER_SKIRT_M;
     // The clamp, not a hope: see RIVER_ROAD_CLEARANCE_M.
     const magnitude = Math.max(
       reach + RIVER_ROAD_CLEARANCE_M,
       RIVER_COURSE_M + RIVER_MEANDER_M * fbm1D(this.riverCourseSeed, s / RIVER_MEANDER_WAVELENGTH_M, 2),
     );
-    const u = magnitude * this.riverSide;
+    // One side of the lane before the bridge and the other after it.
+    const swing = this.bridgeS === null ? 1 : -Math.tanh(off / RIVER_SWING_M);
+    const u = magnitude * this.riverSide * swing;
+    const slant =
+      this.bridgeS === null ? 0 : (-magnitude * this.riverSide * (1 - swing * swing)) / RIVER_SWING_M;
     const strength = this.riverStrengthAt(s);
-    const surfaceY = this.riverLevelAt(s, u) - RIVER_SURFACE_DROP_M;
+    let surfaceY = this.riverLevelAt(s, u) - RIVER_SURFACE_DROP_M;
+    // Lower toward the bridge, so there is air under the planks.
+    const lower = 1 - smoothstep(16, 75, Math.abs(off));
+    if (lower > 0) surfaceY += (this.bridgeWaterY - surfaceY) * lower;
     return {
       u,
+      slant,
+      square: 1 / Math.sqrt(1 + slant * slant),
+      lane: 1 - smoothstep(16, 24, Math.abs(off)),
       half,
       strength,
       reach,
@@ -2708,6 +2754,41 @@ export class WorldStreamer {
       bedY: surfaceY - RIVER_DEPTH_M,
       crestY: surfaceY + RIVER_FREEBOARD_M,
     };
+  }
+
+  /** How far from the lane's middle somebody can be at `s` without leaving a bridge. */
+  laneRoomAt(s: number): number {
+    return this.bridgeS === null ? Infinity : laneRoom(s - this.bridgeS);
+  }
+
+  /** What is there to see at a place: the ground with the river cut into it, or the water over that. */
+  drawnHeight(s: number, u: number): number {
+    const x = sampleRoad(this.road, s).x + u;
+    const river = this.riverAt(s);
+    const ground = riverShape(river, u, roadSurfaceHeight(this.road, x, s));
+    return river.strength > 0 && riverDistance(river, u) < river.reach ? Math.max(ground, river.surfaceY) : ground;
+  }
+
+  private nearBridge(s: number): boolean {
+    return this.bridgeS !== null && Math.abs(s - this.bridgeS) < 45;
+  }
+
+  /** Rows of ground in a chunk: three times as many where the river cuts across them. */
+  private rowsIn(index: number): number {
+    const middle = (index + 0.5) * CHUNK_LENGTH;
+    const crossed = this.bridgeS !== null && Math.abs(middle - this.bridgeS) < CHUNK_LENGTH / 2 + 18;
+    return crossed ? (ALONG_SAMPLES - 1) * 3 + 1 : ALONG_SAMPLES;
+  }
+
+  private buildBridge(index: number): InstancedMesh[] {
+    const s = this.bridgeS;
+    if (s === null || Math.floor(s / CHUNK_LENGTH) !== index) return [];
+    this.bridgeShape ??= bridgeGeometry(this.road, s);
+    const { x, y } = sampleRoad(this.road, s);
+    const mesh = this.standOne(this.bridgeShape, this.houseMaterial, `bridge-${index}`, { x, y, z: s });
+    mesh.castShadow = this.castShadows;
+    mesh.receiveShadow = this.castShadows;
+    return [mesh];
   }
 
   /**
@@ -2724,7 +2805,9 @@ export class WorldStreamer {
     if (!band || band.biomeId !== 'riverside') return 0;
     const arriving = band.startS <= 0 ? 1 : smoothstep(0, RIVER_FADE_M, s - band.startS);
     const leaving = smoothstep(0, RIVER_FADE_M, band.endS - s);
-    return Math.min(arriving, leaving);
+    // Whole under its bridge, however near the land's edge that is.
+    const under = this.bridgeS === null ? 0 : 1 - smoothstep(20, 44, Math.abs(s - this.bridgeS));
+    return Math.max(Math.min(arriving, leaving), under);
   }
 
   /**
@@ -2908,7 +2991,7 @@ export class WorldStreamer {
       meshes.push(mesh);
     }
 
-    for (const mesh of [...this.buildCottages(index), ...this.buildViewPlace(index)]) {
+    for (const mesh of [...this.buildCottages(index), ...this.buildViewPlace(index), ...this.buildBridge(index)]) {
       group.add(mesh);
       meshes.push(mesh);
     }
@@ -2950,7 +3033,7 @@ export class WorldStreamer {
    */
   private buildTerrain(index: number): Mesh {
     const s0 = index * CHUNK_LENGTH;
-    const rows = ALONG_SAMPLES;
+    const rows = this.rowsIn(index);
     // Every row grows the same number of extra columns around the river's
     // centreline, whether or not there is a river there. Constant, because the
     // index buffer is built once for the whole chunk; a pure function of `s`,
@@ -3081,8 +3164,8 @@ export class WorldStreamer {
         // every prop in the world are placed by it. Everything that stands
         // *in* the rut band is placed through `roadSurfaceAt` instead, and
         // everything in the channel through `riverShape` — see `buildScatter`.
-        const riverD = Math.abs(u - river.u);
-        const y = riverShape(river, riverD, terrainHeight(this.road, x, z)) + rutDrop(u);
+        const riverD = riverDistance(river, u);
+        const y = riverShape(river, u, terrainHeight(this.road, x, z)) + rutDrop(u);
 
         const i = (r * cols + c) * 3;
         positions[i] = x;
@@ -3273,7 +3356,7 @@ export class WorldStreamer {
       const river = rowRiver[row];
       let riverSlope = 0;
       const u = rowOffsets[i];
-      if (river.strength > 0 && Math.abs(u - river.u) < river.reach) {
+      if (river.strength > 0 && riverDistance(river, u) < river.reach) {
         const step = 0.4;
         const nx = rowNx[row];
         const nz = rowNz[row];
@@ -3283,17 +3366,19 @@ export class WorldStreamer {
           const uu = u + dir * step;
           const raw = terrainHeight(this.road, rowX[row] + nx * uu, rowZ[row] + nz * uu);
           natural += dir * raw;
-          carved += dir * riverShape(river, Math.abs(uu - river.u), raw);
+          carved += dir * riverShape(river, uu, raw);
         }
         riverSlope = (carved - natural) / (2 * step);
       }
       const slope = lateralSlope[i] + riverSlope;
+      // Where the river slants, its banks face along the lane as well as across it.
+      const along = -riverSlope * river.slant;
       const dhdx =
         (terrainHeight(this.road, x + eps, z) - terrainHeight(this.road, x - eps, z)) / (2 * eps) +
-        slope * rowNx[row];
+        slope * rowNx[row] - along * rowNz[row];
       const dhdz =
         (terrainHeight(this.road, x, z + eps) - terrainHeight(this.road, x, z - eps)) / (2 * eps) +
-        slope * rowNz[row];
+        slope * rowNz[row] + along * rowNx[row];
       const inv = 1 / Math.sqrt(dhdx * dhdx + 1 + dhdz * dhdz);
       normals[i * 3] = -dhdx * inv;
       normals[i * 3 + 1] = inv;
@@ -3330,15 +3415,15 @@ export class WorldStreamer {
     if (profile.strength <= 0) return 0;
     const step = 0.5;
     for (let d = 0; d <= profile.reach; d += step) {
-      const u = profile.u + dir * d;
+      const u = profile.u + (dir * d) / profile.square;
       const ground = riverShape(
         profile,
-        d,
+        u,
         terrainHeight(this.road, sample.x + nx * u, roadZ(sample) + nz * u),
       );
-      if (ground >= profile.surfaceY) return Math.max(0, d - step * 0.5);
+      if (ground >= profile.surfaceY) return Math.max(0, d - step * 0.5) / profile.square;
     }
-    return profile.reach;
+    return profile.reach / profile.square;
   }
 
   /**
@@ -3372,7 +3457,7 @@ export class WorldStreamer {
       return null;
     }
 
-    const rows = ALONG_SAMPLES;
+    const rows = this.rowsIn(index);
     const cols = RIVER_SURFACE_COLS;
     const count = rows * cols;
     const positions = new Float32Array(count * 3);
@@ -3599,15 +3684,15 @@ export class WorldStreamer {
       // A riverbank kind measures its offset from the channel's centreline;
       // everything else measures it from the road's.
       const river = clumpRiver ?? this.riverAt(s);
-      const u = clumpRiver ? river.u + clumpSide * magnitude : clumpSide * magnitude;
+      const u = clumpRiver ? river.u + (clumpSide * magnitude) / river.square : clumpSide * magnitude;
       const x = sample.x + nx * u;
       const z = roadZ(sample) + nz * u;
       // Carriageway kinds stand on the graded surface, rut and all; anything
       // in the channel stands on the carved bank. Off the road `rutDrop` is
       // zero and away from the river `riverShape` is the identity, so for most
       // of the world this is still plainly `terrainHeight`.
-      const riverD = Math.abs(u - river.u);
-      const ground = riverShape(river, riverD, terrainHeight(this.road, x, z));
+      const riverD = riverDistance(river, u);
+      const ground = riverShape(river, u, terrainHeight(this.road, x, z));
       const y = ground + rutDrop(u);
       // Nothing that is not a reed grows under water. Tested here rather than
       // by narrowing every kind's band, because the waterline is a property of
@@ -3619,10 +3704,11 @@ export class WorldStreamer {
       // what closed the one value break the waterline has to hold, because the
       // cover carried its own colour over the top of the mud.
       const drowned =
-        !kind.riverBand &&
+        (river.lane > 0.5 && Math.abs(u) < BRIDGE_HALF_WIDTH_M + 0.5 && riverD < river.reach) ||
+        (!kind.riverBand &&
         river.strength > 0 &&
         riverD < river.reach &&
-        (ground < river.surfaceY + 0.12 || riverD < river.half + RIVER_BANK_M * 1.5);
+        (ground < river.surfaceY + 0.12 || riverD < river.half + RIVER_BANK_M * 1.5));
 
       this.scratchPos.set(x, y, z);
       const turn = rand();
@@ -3673,8 +3759,7 @@ export class WorldStreamer {
     if (isAnchorKind && largeFormAnchor && !this.inClearing(largeFormAnchor.site.x, largeFormAnchor.site.z)) {
       const { site, look } = largeFormAnchor;
       const river = this.riverAt(site.s);
-      const riverD = Math.abs(site.u - river.u);
-      const ground = riverShape(river, riverD, terrainHeight(this.road, site.x, site.z));
+      const ground = riverShape(river, site.u, terrainHeight(this.road, site.x, site.z));
       const y = ground + rutDrop(site.u);
       this.scratchPos.set(site.x, y, site.z);
       this.scratchQuat.setFromAxisAngle(this.upAxis, look() * Math.PI * 2);
@@ -3729,8 +3814,8 @@ export class WorldStreamer {
   private chooseLargeFormAnchor(index: number, landmarks: Landmark[]): LargeFormAnchor | null {
     const [site] = largeFormAnchorSites(this.road, index, (s, u, x, z) => {
       const river = this.riverAt(s);
-      const riverD = Math.abs(u - river.u);
-      const y = riverShape(river, riverD, terrainHeight(this.road, x, z));
+      const riverD = riverDistance(river, u);
+      const y = riverShape(river, u, terrainHeight(this.road, x, z));
       const drowned = river.strength > 0 && riverD < river.reach && y < river.surfaceY + 0.4;
       return drowned || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
     });
@@ -3778,8 +3863,8 @@ export class WorldStreamer {
       const x = sample.x + nx * u;
       const z = roadZ(sample) + nz * u;
       const river = this.riverAt(s);
-      const riverD = Math.abs(u - river.u);
-      const y = riverShape(river, riverD, terrainHeight(this.road, x, z));
+      const riverD = riverDistance(river, u);
+      const y = riverShape(river, u, terrainHeight(this.road, x, z));
       // Willows lean over water; nothing grows *in* it. A tree standing on the
       // bed with its trunk through the surface is the single most obvious way
       // to make a river read as a texture rather than as a place.
@@ -3848,8 +3933,8 @@ export class WorldStreamer {
      */
     const sentinelSites = waysideSentinelSites(this.road, index, (s, u, x, z) => {
       const river = this.riverAt(s);
-      const riverD = Math.abs(u - river.u);
-      const y = riverShape(river, riverD, terrainHeight(this.road, x, z));
+      const riverD = riverDistance(river, u);
+      const y = riverShape(river, u, terrainHeight(this.road, x, z));
       const drowned = river.strength > 0 && riverD < river.reach && y < river.surfaceY + 0.4;
       return drowned || inView(this.road, s, u) || this.hidesStop(s, u) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z);
     });
@@ -3861,8 +3946,7 @@ export class WorldStreamer {
       const key = `${kind}:${variant}`;
 
       const river = this.riverAt(site.s);
-      const riverD = Math.abs(site.u - river.u);
-      const y = riverShape(river, riverD, terrainHeight(this.road, site.x, site.z));
+      const y = riverShape(river, site.u, terrainHeight(this.road, site.x, site.z));
       this.scratchPos.set(site.x, y - 0.15, site.z);
       this.scratchQuat.setFromAxisAngle(this.upAxis, look() * Math.PI * 2);
       const scale = randRange(look, 1.35, 1.7);
@@ -4505,6 +4589,7 @@ export class WorldStreamer {
       lamps.dispose();
     }
     this.villages.clear();
+    this.bridgeShape?.dispose();
     this.houseMaterial.dispose();
     this.windowMaterial.dispose();
     this.waterMaterial.dispose();

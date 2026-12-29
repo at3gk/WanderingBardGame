@@ -829,8 +829,8 @@ Does the lane flower for each note played, in sight, and only for those (run
 
 ## `river-seen.mjs`
 
-How much of the picture is river along the riverside, upright and sideways (run 553). `DAY=1`,
-`SHOTS=<dir>`. 30 s. Always exits 0.
+How much of the picture is river along the riverside, upright and sideways, and coming up to its bridge (runs 553, 554). `DAY=1`,
+`SHOTS=<dir>`, `BRIDGE=1` for the bridge alone. 45 s. Always exits 0.
 
 ## `case-left.mjs`
 
