@@ -642,6 +642,11 @@ Plain screenshot of the running game after a delay. For far-off states
 documented in STATE.md's process notes: temporarily shrink the relevant
 constants, build, shoot, then restore and confirm with `git diff --stat`.
 
+## `crossing.mjs`
+
+What one frame costs, at 20 frames a second, as the bard walks into the next 60 m
+of road. Exits 1 if a frame builds more than one chunk (run 564). `BARD_URL` picks the build.
+
 ## `frame-cost.mjs [tier] [width] [height] [frames]`
 
 What a frame of the live loop costs while the bard walks: time, draw calls

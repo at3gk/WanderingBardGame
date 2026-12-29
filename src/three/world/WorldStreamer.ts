@@ -811,6 +811,12 @@ interface ScatterKind {
   scale: [number, number];
   /** Only drawn on chunks within this many metres of the bard. */
   lodRange: number;
+  /**
+   * Built as small patches (`patchAt`) instead of one mesh a variant for the whole chunk, so
+   * that what stands behind the camera or beside a narrow phone is not drawn (run 564).
+   * Needs four variants: a patch holds two of them, and its neighbours the other two.
+   */
+  patched?: boolean;
   castShadow: boolean;
   material: 'foliage' | 'solid';
   colorOf?: (palette: BiomePalette, rand: Rand) => number;
@@ -951,6 +957,7 @@ export const SCATTER_KINDS: ScatterKind[] = [
     // a multiple of the chunk length so the relationship survives a change to
     // either number.
     lodRange: CHUNK_LENGTH * 1.6,
+    patched: true,
     castShadow: false,
     material: 'foliage',
     /*
@@ -1981,6 +1988,24 @@ interface Chunk {
   detail: number;
 }
 
+/** How a chunk's `patched` plants are cut up: lengths along the lane, and near and far on each side. */
+const PATCHES_ALONG = 3;
+const PATCH_NEAR_M = 14;
+const PATCHES = PATCHES_ALONG * 4;
+
+/**
+ * The patch a plant falls in, and which of the four variants it is there: two of them
+ * near the lane, one far out, where a tuft is too small to tell. Neighbours differ.
+ * `along` is 0..1 down the chunk, `u` metres across from the lane.
+ */
+export function patchAt(along: number, u: number, variant: number): { patch: number; variant: number } {
+  const row = Math.min(PATCHES_ALONG - 1, Math.max(0, Math.floor(along * PATCHES_ALONG)));
+  const right = u > 0 ? 1 : 0;
+  const far = Math.abs(u) > PATCH_NEAR_M;
+  const pair = ((row + right) % 2) * 2;
+  return { patch: row * 4 + right * 2 + (far ? 1 : 0), variant: far ? (row + right * 2) % 4 : pair + (variant >> 1) };
+}
+
 /** Which kinds are in range at this distance, as a bit per kind. */
 function detailAt(distanceM: number): number {
   let detail = 0;
@@ -2870,7 +2895,7 @@ export class WorldStreamer {
    * the eager build it always had, so a posed frame is still complete the
    * moment it is posed.
    */
-  update(s: number, deferFar = false): void {
+  update(s: number, deferFar = false, catchingUp = false): void {
     const centre = Math.floor(s / CHUNK_LENGTH);
     let built = false;
     if (centre !== this.lastCentre) {
@@ -2917,7 +2942,12 @@ export class WorldStreamer {
     // deferred boot's missing chunks go first, one per later call (never in
     // the deferring call itself): a hole in the window matters more than a
     // nearer chunk's grass.
-    if (built || !this.fillOne(centre)) this.promoteOne(centre);
+    //
+    // `update` runs once a step, and a phone at 20 frames a second takes three steps
+    // a frame: until run 564 it therefore did three of these in one frame, on top of
+    // the chunk the crossing itself built. So grass waits for a frame with room.
+    if (built || this.fillOne(centre) || catchingUp) return;
+    this.promoteOne(centre);
   }
 
   /**
@@ -3606,8 +3636,9 @@ export class WorldStreamer {
     const variants = Math.max(1, kind.variants ?? 1);
     const bias = kind.edgeBias ?? 1;
     const clump = kind.clump ?? 0;
+    const patches = kind.patched ? PATCHES : 1;
     const buckets: Array<Array<{ matrix: Matrix4; color: number }>> = [];
-    for (let v = 0; v < variants; v++) buckets.push([]);
+    for (let b = 0; b < variants * patches; b++) buckets.push([]);
 
     // Clump state: where the current group is centred, which side and which
     // band it belongs to, and how many are left in it. A clump is a handful
@@ -3756,7 +3787,8 @@ export class WorldStreamer {
       ) {
         continue;
       }
-      buckets[variant].push({
+      const at = kind.patched ? patchAt((s - s0) / CHUNK_LENGTH, u, variant) : { patch: 0, variant };
+      buckets[at.patch * variants + at.variant].push({
         matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale),
         color,
       });
@@ -3792,10 +3824,10 @@ export class WorldStreamer {
 
     const material = kind.material === 'foliage' ? this.foliageMaterial : this.solidMaterial;
     const meshes: InstancedMesh[] = [];
-    for (let v = 0; v < variants; v++) {
-      const list = buckets[v];
+    for (let b = 0; b < buckets.length; b++) {
+      const list = buckets[b];
       if (list.length === 0) continue;
-      const mesh = new InstancedMesh(kind.geometry(v), material, list.length);
+      const mesh = new InstancedMesh(kind.geometry(b % variants), material, list.length);
       mesh.castShadow = this.castShadows && kind.castShadow;
       mesh.receiveShadow = false;
       mesh.name = `${kind.key}-${index}`;
@@ -3806,6 +3838,8 @@ export class WorldStreamer {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingSphere();
+      // Room for the wind, which moves a tip after the sphere is measured.
+      if (kind.patched && mesh.boundingSphere) mesh.boundingSphere.radius += 0.5;
       meshes.push(mesh);
     }
     return meshes;

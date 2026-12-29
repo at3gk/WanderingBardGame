@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **563**. Next review: run **571**.
+Run counter: **564**. Next review: run **571**.
 
 ## Where things stand
 
-- Live on web. 2265 tests, 1.05 MB.
+- Live on web. 2267 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M134. M12 waits for a phone.
+M135. M12 waits for a phone.
 
 ## Needs human playtest
 
@@ -37,14 +37,15 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
 - The first half second is plain (`render/lateStart.ts`). `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
-- Only rivers are water; `waterSample` builds their shader early. One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
+- `Auto` starts Low on cheap chips.
+- Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
+- Only rivers are water (`waterSample`: its shader, early). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - A sky hue past 35 is lemon. Sky changed: `sky-hues.mjs`, twice.
 - Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. A full-screen thing over the road is `covered`.
   Run `frame-pace.mjs`.
-- `Auto` starts Low on cheap chips.
 
 **Camera and staff**
 - One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
@@ -127,7 +128,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Who was met lately: `journey.met`. Songs played: `known` (walk counts: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
-- New draws: own `subSeed`.
+- New draws: own `subSeed`
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
@@ -167,7 +168,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   feeds the scaffold through `askedByName` only, once a place a line.
   Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
-- Taps are ignored for 0.8 s, and by the page for its first 0.9 s (4 s if drumming).
+- Taps are ignored for 0.8 s, by the page 0.9 s (4 s if drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, `Hud.layoutPage` drops things, the find last. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
@@ -185,7 +186,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`) and `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
-- No tree hides a busk's banner or the fire (`hidesStop`). Over the crowd: `PITCH_AHEAD_M`. Run `busk-banner.mjs`.
+- No tree hides a busk's banner or the fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
 
 **Saves**
 - Safari deletes saves after 7 days away; the iPhone app has its own shelf.
@@ -214,4 +215,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 563** (art). **Who is met fits the land** (M133), river behind.
+**Run 564** (performance). **Fewer triangles** (M134).
