@@ -31,7 +31,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`.
-- Every ordinary surface is one shader program (`PAINTERLY_SHARED`). A new
+- Ordinary surfaces are one shader program (`PAINTERLY_SHARED`). A new
   difference is a uniform, never a define or a constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
@@ -52,7 +52,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`core/frameShape.ts`): edge to edge under the bard, or past 1.2 wide a sheet along the foot. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
 - In portrait a mood with no `tall` entry in `CameraRig.ts` has its `side` halved.
-- The walk and busk aim low (`WITH_STAFF_AIM_M`): his hands clear the staff. Changed:
+- The walk and busk aim low (`WITH_STAFF_AIM_M`): his hands clear the staff. After:
   `walk-plays.mjs`, `note-lead.mjs`, `busk-frame.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
@@ -61,7 +61,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
-- One touch is one tap: `ui/helperTap.ts` owes each finger one click.
+- One touch, one tap: `ui/helperTap.ts` owes each finger one click.
 - Taps are judged where the finger landed, by what is heard
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -131,7 +131,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Anything pressed needs a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
-- Every font size goes through `type(px)` in `ui/textScale.ts`: the phone's
+- Font sizes go through `type(px)` in `ui/textScale.ts`: the phone's
   own setting, 1 to 1.5. The shell passes it (`BardText`). A box that holds words must grow by
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
