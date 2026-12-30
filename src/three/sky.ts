@@ -1352,8 +1352,9 @@ export class Sky {
    * it has arrived (0..1). The stage ramps `amount`; the direction is kept
    * while it fades out so the star leaves from where it stood.
    */
+  /** `amount` is 1 when it is there, and more while a note reaches it (core/airAnswer.ts). */
   setMeetingStar(x: number, y: number, z: number, amount: number): void {
-    this.uniforms.uMeetingStar.value.set(x, y, z, Math.min(1, Math.max(0, amount)));
+    this.uniforms.uMeetingStar.value.set(x, y, z, Math.max(0, amount));
   }
 
   /**

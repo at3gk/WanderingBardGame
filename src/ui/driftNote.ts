@@ -41,7 +41,7 @@ export function driftNote(host: HTMLElement, from: Glass, to: Glass, beats: numb
   const at = (x: number, y: number, scale: number) => `translate(${x}px, ${y}px) scale(${scale})`;
   // Lower on a phone held sideways, where the words are not far above his hat.
   const low = Math.min(1, pageViewport().height / 740);
-  const top = Math.max(20, Math.min(from.y, to.y) - (ARC_PX + ARC_HIGH_PX * high) * low);
+  const top = Math.max(34, Math.min(from.y, to.y) - (ARC_PX + ARC_HIGH_PX * high) * low);
   const middle = (from.x + to.x) / 2;
   // With less motion asked for, it is seen halfway and fades there.
   const frames: Keyframe[] = wantsCalm()

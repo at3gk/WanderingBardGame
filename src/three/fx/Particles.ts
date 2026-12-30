@@ -31,7 +31,9 @@ import {
   NormalBlending,
   ShaderMaterial,
   Vector3,
+  Vector4,
 } from 'three';
+import { RING_SEC, RING_SPEED, RING_WIDTH_M } from '../../core/airAnswer';
 import { mulberry32 } from '../../core/rng';
 
 export type ParticleKind = 'firefly' | 'fluff' | 'leaf' | 'dust' | 'ember' | 'mist' | 'rain' | 'snow';
@@ -67,6 +69,19 @@ export interface ParticleFieldOptions {
   peak?: number;
   /** Metres from the camera inside which a quad fades out (0 = never). */
   nearFade?: number;
+  /** What a note's ring does to a mote it passes (core/airAnswer.ts). Without it the air does not hear the tune. */
+  answer?: AirAnswer;
+}
+
+export interface AirAnswer {
+  /** Metres up. */
+  lift: number;
+  /** Metres outward, along with the ring. */
+  push: number;
+  /** How much larger it is drawn, as a share of itself. */
+  swell: number;
+  /** The light it catches. */
+  color: number;
 }
 
 const VERTEX = /* glsl */ `
@@ -87,12 +102,16 @@ uniform float uNearFade;
 uniform vec3 uWindDirection;
 uniform float uWindStrength;
 
+uniform vec4 uRings;
+uniform vec3 uAnswer;
+
 attribute vec3 aHome;
 attribute vec4 aSeed;
 
 varying vec2 vUv;
 varying float vAlpha;
 varying float vTint;
+varying float vLit;
 
 void main() {
   vUv = position.xy;
@@ -125,6 +144,20 @@ void main() {
   vec3 edge = 1.0 - smoothstep(uExtent * 0.62, uExtent, abs(world - centre));
   float edgeFade = min(edge.x, min(edge.y, edge.z));
 
+  // A note goes out from the bard as a ring: what it passes lifts and lights up.
+  // All four rings at once, one to a component.
+  vLit = 0.0;
+  if (uAnswer.z > 0.0) {
+    vec2 out2 = world.xz - centre.xz;
+    float away = length(out2);
+    vec4 age = max(uTime - uRings, 0.0);
+    vec4 pale = max(1.0 - age / ${RING_SEC.toFixed(2)}, 0.0);
+    vec4 off = (away - age * ${RING_SPEED.toFixed(2)}) / ${RING_WIDTH_M.toFixed(2)};
+    vLit = min(1.0, dot(pale * pale * exp(-off * off), vec4(2.4)));
+    world.y += uAnswer.x * vLit;
+    world.xz += out2 / max(away, 0.3) * uAnswer.y * vLit;
+  }
+
   float blink = 1.0;
   if (uBlink > 0.0) {
     // Slow, irregular, and never fully off — a firefly that goes black is
@@ -133,7 +166,7 @@ void main() {
     blink = mix(1.0, smoothstep(-0.5, 0.9, b), uBlink);
   }
 
-  vAlpha = uOpacity * uPeak * edgeFade * blink;
+  vAlpha = uOpacity * uPeak * edgeFade * mix(blink, 1.0, vLit);
   vTint = aSeed.y;
 
   // Camera-facing quad. Built from the view matrix's basis vectors rather
@@ -141,7 +174,7 @@ void main() {
   vec4 view = viewMatrix * vec4(world, 1.0);
   // A big soft quad right at the lens reads as a smudge on the glass.
   if (uNearFade > 0.0) vAlpha *= smoothstep(uNearFade * 0.4, uNearFade, -view.z);
-  float size = uSize * (0.6 + aSeed.x * 0.8);
+  float size = uSize * (0.6 + aSeed.x * 0.8) * (1.0 + uAnswer.z * vLit);
   view.xy += position.xy * vec2(1.0, uAspect) * size;
 
   gl_Position = projectionMatrix * view;
@@ -151,12 +184,14 @@ void main() {
 const FRAGMENT = /* glsl */ `
 uniform vec3 uColor;
 uniform vec3 uColorAlt;
+uniform vec3 uLit;
 uniform float uSoftness;
 uniform float uCore;
 
 varying vec2 vUv;
 varying float vAlpha;
 varying float vTint;
+varying float vLit;
 
 void main() {
   float d = length(vUv) * 2.0;
@@ -167,7 +202,7 @@ void main() {
   float halo = smoothstep(1.0, 0.15, d);
   float alpha = (core * core * uCore + halo * uSoftness) * vAlpha;
   if (alpha < 0.004) discard;
-  vec3 color = mix(uColor, uColorAlt, vTint);
+  vec3 color = mix(mix(uColor, uColorAlt, vTint), uLit, vLit);
   gl_FragColor = vec4(color, alpha);
 }
 `;
@@ -197,6 +232,7 @@ export class ParticleField {
       softness = additive ? 0.35 : 0.6,
       peak = 1,
       nearFade = 0,
+      answer,
     } = options;
 
     const rand = mulberry32(seed + kind.length * 7919);
@@ -254,6 +290,9 @@ export class ParticleField {
         uAspect: { value: aspect },
         uPeak: { value: peak },
         uNearFade: { value: nearFade },
+        uRings: { value: new Vector4(-1000, -1000, -1000, -1000) },
+        uAnswer: { value: new Vector3(answer?.lift ?? 0, answer?.push ?? 0, answer?.swell ?? 0) },
+        uLit: { value: new Color(answer?.color ?? color) },
         uWindDirection: { value: new Vector3(1, 0, 0.35).normalize() },
         uWindStrength: { value: 1 },
       },
@@ -277,6 +316,11 @@ export class ParticleField {
     this.material.uniforms.uTime.value = time;
     this.material.uniforms.uWindDirection.value.copy(windDirection);
     this.material.uniforms.uWindStrength.value = windStrength;
+  }
+
+  /** When the last notes were played, on the clock `update` is given. */
+  setRings(at: readonly number[]): void {
+    this.material.uniforms.uRings.value.fromArray(at);
   }
 
   /** 0 hides the field entirely; the draw call is skipped when invisible. */
@@ -349,6 +393,7 @@ export function glowBeetles(count: number): ParticleFieldOptions {
     // fade out before then and the ones that read are beside and past him.
     nearFade: 4.5,
     additive: true,
+    answer: { lift: 0.25, push: 0, swell: 0.9, color: 0xa8ff6a },
   };
 }
 
@@ -380,6 +425,7 @@ export function seedFluffTide(count: number): ParticleFieldOptions {
     extent: new Vector3(10, 1.8, 14),
     centreY: 1.9,
     size: 0.22,
+    answer: { lift: 0.5, push: 0.5, swell: 0.5, color: 0xffd873 },
   };
 }
 
@@ -412,6 +458,7 @@ export function kneeMist(count: number): ParticleFieldOptions {
     peak: 0.34,
     nearFade: 5,
     additive: false,
+    answer: { lift: 0.12, push: 0.6, swell: 0.15, color: 0xffe2a0 },
   };
 }
 
@@ -444,6 +491,7 @@ export function sunShower(count: number): ParticleFieldOptions {
     // A streak passing the lens would be a scratch across the whole frame.
     nearFade: 2.5,
     additive: false,
+    answer: { lift: 0, push: 0, swell: 0.7, color: 0xffd873 },
   };
 }
 
@@ -476,6 +524,7 @@ export function unseasonalSnow(count: number): ParticleFieldOptions {
     // A flake on the lens would be a white blot across the frame.
     nearFade: 3,
     additive: false,
+    answer: { lift: 0.45, push: 0.3, swell: 0.6, color: 0xffd873 },
   };
 }
 

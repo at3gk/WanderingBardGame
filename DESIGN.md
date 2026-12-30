@@ -56,6 +56,7 @@ fully offline. The web version is the demo and the test build.
 - They keep meeting somebody else: nobody they have just met comes again for ten or more meetings (run 525), and then they know him (run 530).
   Whoever it is waves him off, and is there until he is past (run 551).
   A meeting is with a person or an animal at least eight times in ten (run 498), and every time for the first three legs (run 574).
+  When it is only weather, each note lights and lifts what is in the air, and flies up to the first star (run 576).
 
 ### How it really teaches
 
@@ -719,6 +720,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 576) — **the weather answers the tune** (M149). From the seventh meeting about one in six is seed-fluff, mist, rain, snow or the first star: he stood with his back
+  to the player and each note went out to an empty road. Now a note goes out from him as a ring, and what it passes lifts and turns gold for a moment (the beetles flash green, "about
+  one to a bar"). The first star is too far for a ring, so the note flies up to it and it flares as the note goes in. The air also comes in a second instead of four: it used to be thickest
+  as he left. Rejected: cutting these stops, since a quiet one among people is welcome once it does something; a first, narrower ring, which lit two motes on a phone and looked like chance.
+  `meeting-tune.mjs` had met no weather since run 574 (it posed as the sixth meeting, always with somebody); it does now, and checks that the air answers.
 - 2026-12-30 (run 575) — **people in clothes you can tell apart** (M148). Everybody at a busk and nearly everybody met was slate, dust or navy, chosen in the
   first weeks so that nobody took the picture off the bard. But they always face him, so the camera sees their shaded side, and there it all came out as
   near black: at noon a pedlar and his cart were one lump. Now each has a colour: at a busk a blue coat, a plum shawl, a sea-green child and a pedlar

@@ -5,7 +5,7 @@ import { seedFluffTide, sunShower, unseasonalSnow } from './Particles';
 // the seed-fluff meeting's tide and not as the sun-shower's rain.
 describe('unseasonalSnow', () => {
   const o = unseasonalSnow(1100);
-  const fluff = seedFluffTide(260);
+  const fluff = seedFluffTide(480);
   const rain = sunShower(900);
 
   it('is whiter than the fluff: no warm or green cast', () => {

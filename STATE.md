@@ -1,24 +1,24 @@
 # STATE
 
-Run counter: **575**. Next review: run **578**.
+Run counter: **576**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2314 tests, 1.06 MB.
+- Live on web. 2321 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M149.
+M147.
 
 ## Needs human playtest
 
 PLAYTEST.md
-1. On a real phone, is the walk smooth, and does it get hot? Which? (M12)
+1. On a real phone: smooth? Hot? Which phone? (M12)
 2. Do letters fade too fast for a child? (`FIRST_SITTING_CAP`)
-3. A call, a lock, a podcast: silent, back at a tap?
+3. A call, a podcast: silent, back at a tap?
 
 ## Blocked on human
 
@@ -41,7 +41,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
 - Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- Sky hue past 35 is lemon. Changed: `sky-hues.mjs`, twice.
+- Sky hue past 35 is lemon. `sky-hues.mjs`, twice.
 - Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. Full-screen things: `covered`.
@@ -106,11 +106,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first six meetings, and four after weather, show somebody (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Long animals stand side-on.
+  look: `actors/meetingLooks.ts`. Long animals: side-on.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
 - Figures have `fill` (a uniform): light on the shaded side. Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
-  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs` (`PAY=1`).
+  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Nobody there: each note
+  is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
 - A view is `core/viewTune.ts`: the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap plays
@@ -147,7 +148,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row**
 - All words hang on one sheet, scaled past a 600 px short side (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three 48 px marks (`hudChrome`). Add none.
+- Three 48 px marks. Add none.
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
@@ -212,4 +213,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 575** (art). **Clothes you can tell apart** (M148); no gift hides a face (M151).
+**Run 576** (core feel). **Weather answers the tune** (M149).

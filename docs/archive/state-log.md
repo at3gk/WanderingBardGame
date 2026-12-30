@@ -6085,3 +6085,5 @@ were repeats, word for word.
 **Run 570** (2026-12-29, area: core feel). **A view's line is on the staff** (M142).
 
 **Run 572** (core feel). **A tune draws breath** (M143): 112 s without a gap, now 46.
+
+**Run 575** (art). **Clothes you can tell apart** (M148); no gift hides a face (M151).

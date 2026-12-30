@@ -85,6 +85,7 @@ import { beginEscort, CRAB, type Escort, looksBack, stepEscort } from '../core/e
 import { bringsYoung, knowsHim, metAgain, partFor } from '../core/meetingAgain';
 import { ROOTED, castFor, type CastPart } from '../core/meetingCast';
 import { MeetingStaff, meetingBeats } from '../core/meetingStaff';
+import { AirRings, MEETING_AIR_RATE, starFlare } from '../core/airAnswer';
 import { type MeetingVoice, meetingLine, meetingPlaces, MEETING_PATIENCE_MS, MeetingTune } from '../core/meetingTune';
 import { Deer } from './actors/Deer';
 import { Cat, Dog, Fox, type StagedCreature } from './actors/SmallCreatures';
@@ -668,6 +669,8 @@ export class RoadStage implements Stage {
   /** Set by `pose`: a posed stage has nobody to wait for. */
   private posed = false;
   /** The air the current meeting lifts (task 307); null when nobody is met. */
+  /** The notes the air is still answering (core/airAnswer.ts). */
+  private readonly rings = new AirRings();
   private metAir: Partial<Record<AirField, number>> | null = null;
   /**
    * The one thing in the sky: a meeting's first star (task 313), or the fire's ringed moon or
@@ -1579,6 +1582,9 @@ export class RoadStage implements Stage {
     if (theirs) animal?.heard.sing();
     else animal?.heard.note();
     animal?.young?.heard.note();
+    // The weather, or the star: whatever is there instead of somebody.
+    this.rings.note(this.app.globals.uTime.value);
+    for (const { field } of this.fields) field.setRings(this.rings.at);
   }
 
   /** The note, seen going from the one who played it to the other. With nobody there it goes up. */
@@ -1593,8 +1599,17 @@ export class RoadStage implements Stage {
       ? this.onGlass(person.group, 1.2)
       : animal
         ? this.onGlass(animal.group, 0.6)
-        : { x: him.x + pageViewport().width * 0.12, y: him.y - 90 };
+        : this.metStar
+          ? this.skyOnGlass(this.metStarDir)
+          : { x: him.x + pageViewport().width * 0.12, y: him.y - 90 };
     driftNote(this.hudHost, back ? them : him, back ? him : them, note.beats, birdHeight(tune.notes, note.semitone));
+  }
+
+  /** Where something in the sky is on the page. */
+  private skyOnGlass(dir: Vector3): Glass {
+    const { width, height } = pageViewport();
+    const at = this.avoidScratch.copy(this.rig.camera.position).addScaledVector(dir, 100).project(this.rig.camera);
+    return { x: ((at.x + 1) / 2) * width, y: Math.max(34, ((1 - at.y) / 2) * height) };
   }
 
   /** Where a figure is on the page, `up` metres above its feet. While the camera still turns to it, the edge it will come in by. */
@@ -4547,11 +4562,11 @@ export class RoadStage implements Stage {
     );
     add('dust', new ParticleField(sunDust(budget(120)), this.road.seed + 7));
     add('firefly', new ParticleField(fireflies(budget(80)), this.road.seed + 11));
-    add('tide', new ParticleField(seedFluffTide(budget(260)), this.road.seed + 13));
+    add('tide', new ParticleField(seedFluffTide(budget(480)), this.road.seed + 13));
     add('mist', new ParticleField(kneeMist(budget(110)), this.road.seed + 17));
     add('rain', new ParticleField(sunShower(budget(900)), this.road.seed + 19));
     add('snow', new ParticleField(unseasonalSnow(budget(1100)), this.road.seed + 23));
-    add('beetles', new ParticleField(glowBeetles(budget(64)), this.road.seed + 29));
+    add('beetles', new ParticleField(glowBeetles(budget(130)), this.road.seed + 29));
   }
 
   /**
@@ -4594,7 +4609,8 @@ export class RoadStage implements Stage {
 
     for (const entry of this.fields) {
       const target = targets[entry.id] ?? 0;
-      entry.opacity += (target - entry.opacity) * blend;
+      const met = this.metAir?.[entry.id as AirField];
+      entry.opacity += (target - entry.opacity) * (met ? Math.min(1, dt * MEETING_AIR_RATE) : blend);
       entry.field.setOpacity(entry.opacity);
       if (entry.opacity > 0.001) {
         entry.field.update(this.subject.position, time, wind, strength);
@@ -4982,7 +4998,7 @@ export class RoadStage implements Stage {
     const sd = this.metStarDir;
     const kind = this.metSkyKind;
     const shown = this.metStarShown;
-    this.sky.setMeetingStar(sd.x, sd.y, sd.z, kind === 'star' ? shown : 0);
+    this.sky.setMeetingStar(sd.x, sd.y, sd.z, kind === 'star' ? shown * (1 + starFlare(this.rings.at, this.app.globals.uTime.value)) : 0);
     if (this.journey.legIndex < 1) this.sky.setMeetingMoon(sd.x, sd.y, sd.z, kind === 'moon' ? shown : 0, this.metMoonRing);
     this.sky.setMeetingGreen(sd.x, sd.z, kind === 'green' ? shown : 0);
 
