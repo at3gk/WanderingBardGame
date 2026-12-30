@@ -4,7 +4,7 @@ Run counter: **580**. Next review: run **588**.
 
 ## Where things stand
 
-- Live on web. 2332 tests.
+- On the web. 2332 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
@@ -211,4 +211,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 580** (reasons to return). **Book Two comes onto the road** (M154), a tune a leg.
+**Run 580** (reasons to return). **Book Two comes onto the road** (M154).
