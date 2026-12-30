@@ -44,7 +44,6 @@ import {
   PAGE_MAX_WIDTH,
   tonightsPageBox,
 } from './hudLayout';
-import privacyPage from '../../public/privacy.html?raw';
 import { passagesOf } from '../core/privacyWords';
 import { menuHeading, MENU_PICTURE, MenuPage, menuReading, menuRow, menuWords, onPress } from './menuPage';
 import { BUTTON_FACE, DUSK_PAPER, PAGE_INK, PAGE_INK_QUIET, PAGE_INK_SOFT, paperOutside, paperSlip, skyInk } from './paper';
@@ -319,7 +318,12 @@ export class Hud {
 
   private readonly onResize = () => this.resize();
 
-  constructor(host: HTMLElement, private readonly stillDrumming: () => boolean = () => false) {
+  constructor(
+    host: HTMLElement,
+    private readonly stillDrumming: () => boolean = () => false,
+    /** The privacy page's own html, or null while it is on its way: then the row does nothing yet. */
+    private readonly privacyPage: () => string | null = () => null,
+  ) {
     this.root = element('div', {
       position: 'fixed',
       inset: '0',
@@ -1767,8 +1771,10 @@ export class Hud {
 
   /** Open the book at the privacy words, or turn back to the page that led there. */
   private readPrivacy(open: boolean): void {
+    const page = open ? this.privacyPage() : null;
+    if (open && !page) return;
     const hadFocus = this.menuPage.hasFocus;
-    this.privacy = open ? menuReading(passagesOf(privacyPage)) : null;
+    this.privacy = page ? menuReading(passagesOf(page)) : null;
     this.drawMenu();
     if (hadFocus) this.menuPage.focusFirst();
   }

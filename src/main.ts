@@ -10,8 +10,10 @@
  */
 
 import { App } from './three/App';
-import { RoadStage } from './three/RoadStage';
-import type { Phase } from './core/journey';
+import { RoadStage, type LateParts } from './three/RoadStage';
+import { loadJourney, type Phase } from './core/journey';
+import { LatePart } from './core/latePart';
+import { dayKey } from './core/rng';
 import { bootMark } from './core/bootMarks';
 import { IS_APP } from './core/appBuild';
 import { restoreFromShelf } from './core/appShelf';
@@ -53,15 +55,22 @@ function fail(message: string, detail?: unknown): void {
   if (detail) console.error(detail);
 }
 
-try {
+/** After the road starts: past its first few frames, and minutes before any fire. */
+const LATE_MS = 500;
+
+/** Asked for once the road is on screen; at once, and waited for, when the walk was left at the fire. */
+const late = new LatePart<LateParts>(() => import('./late'));
+
+async function begin(host: HTMLElement): Promise<void> {
   restoreFromShelf();
+  if (loadJourney(dayKey(), Date.now())?.phase === 'resting') await late.fetch().catch(() => {});
   const app = new App(host);
   bootMark('app');
   // The heads-up chrome lives inside the game element rather than loose in
   // the body, so it inherits the touch and selection rules index.html sets
   // there — a HUD that could be text-selected would turn a mistimed tap
   // into a highlight instead of a note.
-  const stage = new RoadStage(app, { hudHost: host });
+  const stage = new RoadStage(app, late, { hudHost: host });
   bootMark('stage');
   app.setStage(stage);
   // Link the shaders before the first frame instead of inside it (task
@@ -72,6 +81,8 @@ try {
     bootMark(`warm-${how}`);
     app.start();
     liftOpening();
+    // After the first frames, so that reading it in delays none of them.
+    window.setTimeout(() => void late.fetch().catch(() => {}), LATE_MS);
   });
 
   /**
@@ -94,21 +105,24 @@ try {
     kept: (safe: boolean) => stage.kept(safe),
   };
 
-  // The precache worker (task 172): the whole build is one JS file and a
+  // The precache worker (task 172): the whole build is two JS files and a
   // shell, and caching it is what makes the game load in the back of a car
   // and cold-load fast on school wifi. Production only — a worker caching
   // the dev server would serve yesterday's code forever — and registered
   // after load so it never competes with the first paint. The phone app has
   // no worker: its files are already on the phone (vite.config.ts).
   if ('serviceWorker' in navigator && import.meta.env.PROD && !IS_APP) {
-    window.addEventListener('load', () => {
+    const register = (): void => {
       navigator.serviceWorker
         .register(import.meta.env.BASE_URL + 'sw.js')
         .catch(() => {
           // An uninstallable worker costs nothing: the game simply stays
           // online-only, which is where it started.
         });
-    });
+    };
+    // `begin` may have waited for the camp until after the page had loaded.
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register);
   }
 
   // Ask the browser — once, after the first real gesture — to mark this
@@ -129,9 +143,11 @@ try {
     },
     { once: true },
   );
-} catch (error) {
+}
+
+begin(host).catch((error: unknown) => {
   fail(
     'The road will not open in this browser. It needs WebGL 2 — a different browser, or turning hardware acceleration back on, usually does it.',
     error,
   );
-}
+});

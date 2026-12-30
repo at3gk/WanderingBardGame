@@ -720,6 +720,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 577) — **a smaller first download** (M147): 335 to 294 kB, and the first tap 3.9 to 3.7 s on the throttled phone profile. The camp, the festival,
+  the practice screens, saves, the postcard and the privacy words (22 kB) come half a second after the road is on screen, minutes before any of them is wanted; a walk left at
+  the fire waits for them. Without a connection the fire is a page without its picture, "Walk on" works, and the camp comes in when it can. three.js loses its headset code,
+  its blurred reflections and its uniform blocks, the corner-shade table is a letter a leaf instead of a byte, and Terser packs the code (a build tool, nothing at run time).
+  Rejected: splitting the songbook and the meetings too, since both can be wanted within the first minute. The app gains only a shorter script to read. What is left is mostly three.js.
+  Also: `licenses.txt` ships with the game. Neither build carried the notice three.js and Capacitor ask for, and a store release must.
 - 2026-12-30 (run 576) — **the weather answers the tune** (M149). From the seventh meeting about one in six is seed-fluff, mist, rain, snow or the first star: he stood with his back
   to the player and each note went out to an empty road. Now a note goes out from him as a ring, and what it passes lifts and turns gold for a moment (the beetles flash green, "about
   one to a bar"). The first star is too far for a ring, so the note flies up to it and it flares as the note goes in. The air also comes in a second instead of four: it used to be thickest

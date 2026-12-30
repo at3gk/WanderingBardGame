@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import { readdirSync, readFileSync } from 'node:fs';
-import { pruneShaders, shaderPiecesAsked } from './src/core/pruneShaders';
+import { checkPartsUnused, pruneParts, pruneShaders, shaderPiecesAsked } from './src/core/pruneShaders';
 import { stripGlsl } from './src/core/stripGlsl';
 // @ts-expect-error -- a plain script the icon tools share, with no types of its own
 import { markSvg } from './tools/mark.mjs';
@@ -19,7 +19,7 @@ function fnv(text: string): string {
  * The precache service worker (ROADMAP task 172), written by the build
  * itself rather than by a plugin dependency.
  *
- * The whole game is one hashed JS file plus an HTML shell, a manifest and
+ * The whole game is two hashed JS files (the second is src/late.ts) plus an HTML shell, a manifest and
  * three icons — a workbox pipeline for that is a lorry for a letter. This
  * plugin waits for the bundle, lists what actually shipped, and writes a
  * ~40-line service worker with that list baked in. The cache name carries
@@ -112,9 +112,13 @@ function onlyOurShaders(): Plugin {
     transform(code, id) {
       if (!id.endsWith('/three/build/three.module.js')) return null;
       const asked = (readdirSync('src', { recursive: true }) as string[])
-        .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
-        .flatMap((f) => shaderPiecesAsked(readFileSync(`src/${f}`, 'utf8'), f));
-      return { code: pruneShaders(code, asked), map: null };
+        .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts') && !f.endsWith('pruneShaders.ts'))
+        .flatMap((f) => {
+          const source = readFileSync(`src/${f}`, 'utf8');
+          checkPartsUnused(source, f);
+          return shaderPiecesAsked(source, f);
+        });
+      return { code: pruneParts(pruneShaders(code, asked)), map: null };
     },
   };
 }
@@ -126,6 +130,12 @@ function openingPicture(): Plugin {
     transformIndexHtml: (html) => html.replace('<!--the mark-->', markSvg({ sky: false })),
   };
 }
+
+/**
+ * What both builds share. Terser packs the code 10 kB smaller than esbuild
+ * does. The preload helper is for pages with many chunks: this one has two.
+ */
+const smaller = { modulePreload: false, minify: 'terser', terserOptions: { compress: { passes: 2 } } } as const;
 
 const ours = (): Plugin[] => [bareShaders(), onlyOurShaders(), openingPicture()];
 
@@ -139,6 +149,6 @@ const ours = (): Plugin[] => [bareShaders(), onlyOurShaders(), openingPicture()]
  */
 export default defineConfig(({ mode }) =>
   mode === 'app'
-    ? { base: './', plugins: ours(), build: { outDir: 'dist-app' } }
-    : { base: '/WanderingBardGame/', plugins: [...ours(), precacheWorker()] },
+    ? { base: './', plugins: ours(), build: { ...smaller, outDir: 'dist-app' } }
+    : { base: '/WanderingBardGame/', plugins: [...ours(), precacheWorker()], build: smaller },
 );

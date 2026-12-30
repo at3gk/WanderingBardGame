@@ -60,18 +60,26 @@ export function aoKey(
   return `${count.toString(36)}-${h[0].toString(16).padStart(8, '0')}${h[1].toString(16).padStart(8, '0')}`;
 }
 
+/**
+ * One letter a factor, 32 steps between AO_LEAST and 1. A byte each was 14 kB
+ * of the first download, and half a step here is 0.008: two levels of 255 on
+ * the brightest leaf (run 577).
+ */
+const AO_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef';
+const AO_LEAST = 0.5;
+export const AO_STEP = (1 - AO_LEAST) / (AO_LETTERS.length - 1);
+
 export function encodeAO(factors: ArrayLike<number>): string {
   let text = '';
   for (let i = 0; i < factors.length; i++) {
-    text += String.fromCharCode(Math.round(Math.min(1, Math.max(0, factors[i])) * 255));
+    text += AO_LETTERS[Math.round((Math.min(1, Math.max(AO_LEAST, factors[i])) - AO_LEAST) / AO_STEP)];
   }
-  return btoa(text);
+  return text;
 }
 
 export function decodeAO(encoded: string): Float64Array {
-  const text = atob(encoded);
-  const out = new Float64Array(text.length);
-  for (let i = 0; i < out.length; i++) out[i] = text.charCodeAt(i) / 255;
+  const out = new Float64Array(encoded.length);
+  for (let i = 0; i < out.length; i++) out[i] = AO_LEAST + AO_LETTERS.indexOf(encoded[i]) * AO_STEP;
   return out;
 }
 

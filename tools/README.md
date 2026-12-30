@@ -600,6 +600,11 @@ session's own natural reading, never from an earlier piece's label. See
 ROADMAP task 189's piece-5 done-note and `docs/research/art-quality.md`'s
 findings section for the full account.
 
+## `late-part.mjs`
+
+The second download (`src/late.ts`, run 577): there soon after the road, and
+the game holds up while it is blocked. About 30 s.
+
 ## `first-tap.mjs`
 
 Pillar 1 ("playable in under 5 seconds"), measured as the first tap the

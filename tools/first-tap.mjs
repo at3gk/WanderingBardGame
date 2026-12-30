@@ -11,7 +11,7 @@
 // `window.bard` appears and records three moments (all ms since navigation
 // start, performance.now()), plus the bundle's arrival from resource timing:
 //   paint — the first thing on screen: the hat in index.html (run 534), 1 s at most
-//   js    — the last script finished downloading
+//   js    — the first script finished downloading (src/late.ts comes after the road, and is not counted in kB)
 //   boot  — main.ts finished: world generated, stage built, loop started
 //           (the walk's tune starts here too: `tune` is recorded, = boot)
 //   frame — two animation frames after boot: the first frame on screen
@@ -106,7 +106,7 @@ async function measure(page) {
     // starts as soon as the bundle is in).
     const js = performance
       .getEntriesByType('resource')
-      .filter((e) => e.initiatorType === 'script' || /\.js$/.test(e.name))
+      .filter((e) => /\/index-[^/]*\.js$/.test(e.name))
       .reduce((max, e) => Math.max(max, e.responseEnd), 0);
     const kb = performance
       .getEntriesByType('resource')
