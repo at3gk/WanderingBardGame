@@ -164,13 +164,14 @@ export const RUT_HALF = 0.42;
  * How deep the worn rut is cut into the carriageway, metres.
  *
  * A rut is here for its *normal*, not as a hole: the raised cosine below is
- * steepest at `pi * depth / (2 * half)`, a slope of 0.08, about 5 degrees.
- * At the old 7 cm (15 degrees) a low sun put a whole wall into the shader's
- * darkest band, for the length of the road. Looked at from the bard's shoulder
- * at six hours (run 522), 3.5 cm still did that at evening; this does not.
+ * steepest at `pi * depth / (2 * half)`, a slope of 0.037, about 2 degrees.
+ * It must stay under the height of the sun at the hour a leg opens. At 2.2 cm
+ * (5 degrees, run 522) the opening sun was no higher than a wall is steep, so
+ * one side of each rut was out of the light and the other faced it: navy and
+ * rust stripes for the length of the road, in the first picture (run 589).
  * The bard walks the crown (`FOOTFALL_HALF`) and never enters one.
  */
-export const RUT_DEPTH_M = 0.022;
+export const RUT_DEPTH_M = 0.01;
 
 /**
  * The lane's colours across (run 522): two worn tracks with grass between them.

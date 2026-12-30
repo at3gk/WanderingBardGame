@@ -726,6 +726,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 589) — **the first picture is clear** (M163). The lane opened in navy and rust stripes. The cause was plain geometry: the sun stood about 4.5 degrees up when a leg began and a rut's wall was
+  5 degrees steep, so one side of each rut was out of the light and the other faced it. Ruts are 1 cm deep now, not 2.2, and a leg starts at twenty to seven, not ten to six. Either alone was tried: the hour alone
+  kept the stripes, the depth alone kept the dusk. The land between the words and the staff is about a tenth lighter, the sky is still pink, and the two tracks still show later in the day because they are
+  painted as well as cut. A test holds the sun above the walls. The forest is still the darkest opening (M167). NOTHING CUT.
 - 2026-12-30 (run 588, the review) — **the cat is white** (M166). Days one and two played whole, the second from the first one's save. The tunes, the river, the bridge, the castle and both
   fires held up. The three weakest: a grey cat on a grey wall, met on day one, whose words named an animal that at phone size was more wall; the murky first seconds of a leg (M163); a
   pedlar whose cart is behind the bard at day two's busk (M164). The cat, and its kitten, is now white with grey patches, so the grey fur on his sleeve is still true. Looked at from dawn to night.
