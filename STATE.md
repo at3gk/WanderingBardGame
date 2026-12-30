@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **571**. Next review: run **578**.
+Run counter: **572**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2306 tests, 1.06 MB.
+- Live on web. 2310 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M143.
+M144.
 
 ## Needs human playtest
 
@@ -25,7 +25,7 @@ PLAYTEST.md
 `docs/store/release.md` is the list: play it, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
 - iPhone, later: the same file, "The iPhone".
-- Close #446, #409
+- Close #446, 409
 
 ## Know before touching
 
@@ -33,7 +33,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A part in a merged mesh needs `made('<surface>', ...)`.
 - Ordinary surfaces: one shader program (`PAINTERLY_SHARED`). A new
   difference is a uniform, never a define or a constant array (Android drew nothing).
-  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
+  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
 - First half second: plain (`render/lateStart.ts`). `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
@@ -58,7 +58,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
 - Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
-- A note's position is the timing cue: never nudge one near the barline.
+- A note's position is the timing cue: never nudge one.
 - Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
@@ -70,10 +70,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   note being waited for, on opening the game and whenever the bard has stopped.
   It waits on for late finders (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
   `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
-- A tune that starts by itself (`core/staffReturn.ts`) starts its clock below zero, so
-  the first note crosses the paper. `staff-return.mjs`.
+- A tune that starts by itself (`core/staffReturn.ts`) starts below zero: its
+  first note crosses the paper. `staff-return.mjs`.
 - The sound switch is the gain on `master`, never a stopped context (it is the tune's clock). Send every sound through `master`.
-- The first stretch goes over to a second tune (`turnWalkTune`); note indexes run on, so count from `fromIndex`. Run `second-tune.mjs`.
+- The walk rests a bar each 30 s (`breath` in `core/walk.ts`), then goes on or over to a second tune (`turnWalkTune`). Indexes run on: count with `sungIndex`. `second-tune.mjs`.
 - Each voice has a measured `level`, each land 12 dB under the tune. Run `phone-mix.mjs`.
 
 **Learning**
@@ -120,7 +120,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. Run `busk-gathers.mjs`.
-- Bars start at `firstBarMs`, not zero. Run `band-bars.mjs`.
+- Bars start at `firstBarMs`: `band-bars.mjs`.
 - A busk: two people each side (`roadStaging.ts`). Run `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
 - Somebody comes the other way, at most twice a leg (`core/passerBy.ts`). Run `passer-by.mjs`.
@@ -212,4 +212,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 571** (learning). **Something to recall at a meeting** (M141).
+**Run 572** (core feel). **A tune draws breath** (M143): 112 s without a gap, now 46.

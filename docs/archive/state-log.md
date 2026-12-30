@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 571** (2026-12-29, area: learning). **Something to recall at a meeting** (M141).
+
 **Run 568** (2026-12-29, area: core feel, and the review). **The staff stays at a meeting** (M138, M139). `whole-leg.mjs`.
 
 **Run 567** (2026-12-29, area: art). **Bushes are leaves** (M137).

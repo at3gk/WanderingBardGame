@@ -73,7 +73,7 @@ import { skylightSatGate } from './skylightGate';
 import { isPrimaryContact } from './inputGesture';
 import { birdHeight, viewLine, viewPlaces, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
 import { PASSER_GONE_M, PASSER_MPS, PASSER_RIGHT_M, PASSER_RIGHT_WIDE_M, PASSER_SEEN_M, passerLooks, passerSpots, passerWaves } from '../core/passerBy';
-import { birdPitchHz, RoadAnswer } from '../core/roadAnswer';
+import { ANSWER_GAP_MS, birdPitchHz, RoadAnswer } from '../core/roadAnswer';
 import { answerPath, birdPath, bloomSpot, STOP_HALT_M } from './viewStaging';
 import { roadSurfaceHeight, TERRAIN_REACH, TRAILHEAD_M, WorldStreamer } from './world/WorldStreamer';
 import { Bard } from './actors/Bard';
@@ -204,7 +204,7 @@ import {
   instrumentsBy,
   type Instrument,
 } from '../core/instruments';
-import { beatIntervalMs } from '../core/beats';
+import { beatIntervalMs, TRAVEL_TIME_MS } from '../core/beats';
 import { expandSong, songDurationMs, songKey, type Song, type SongBeat } from '../core/song';
 import { rehearsalLine } from '../core/rehearsal';
 import { buskThanks } from '../core/buskWords';
@@ -214,8 +214,11 @@ import { rotationPass, songForPass, tuneOnTheWay } from '../core/songChoice';
 import { deleteCustomSong, letGoFarewell, loadCustomSongs } from '../core/customSongs';
 import {
   extendWalkTune,
+  isBreath,
   startWalkTune as newWalkTune,
+  sungIndex,
   turnWalkTune,
+  untilBreathMs,
   WALK_SPEED,
   walkPaceFactor,
   type WalkTune,
@@ -1628,7 +1631,13 @@ export class RoadStage implements Stage {
    * grass ahead and call that note back (core/roadAnswer.ts).
    */
   private answerLine(beat: SongBeat): void {
-    const count = this.roadAnswer.hit(beat.index, beat.hitTimeMs, this.nothingAhead());
+    const { walkTune } = this;
+    if (!walkTune) return;
+    // The line that leads into a breath is the one to answer: then there is time to look up.
+    const untilMs = untilBreathMs(walkTune, beat);
+    const last = untilMs <= 4 * beatIntervalMs(this.tuneBpm) + 1;
+    const free = this.nothingAhead() && (last || untilMs > ANSWER_GAP_MS);
+    const count = this.roadAnswer.hit(sungIndex(walkTune, beat.index), beat.hitTimeMs, free);
     if (count === 0) return;
     const side = this.answerSide;
     this.answerSide = -side;
@@ -2170,7 +2179,8 @@ export class RoadStage implements Stage {
     const touchedMs = globalThis.performance.now() - lagMs;
     if (!beat) {
       // Before the tune has begun there is nothing on the staff to have missed.
-      if (now >= 0 && this.attention.stray(touchedMs)) {
+      // Nor in a breath between two verses: a thumb that keeps the beat through it is keeping time.
+      if (now >= 0 && !isBreath(this.beats, now) && this.attention.stray(touchedMs)) {
         this.outOfStep.tapped(false);
         this.followIfLost();
       }
@@ -2272,15 +2282,18 @@ export class RoadStage implements Stage {
    * in flight keep the lead they were born with.
    */
   private refreshLeads(): void {
-    const steps = this.beats.map((b) => (b.rest ? null : staffStepAt(b.semitone)));
+    const sung = this.beats.filter((b) => !b.breath);
+    const steps = sung.map((b) => (b.rest ? null : staffStepAt(b.semitone)));
     const struggling = this.performance ? this.performance.meter < 0.5 : false;
     const help = { struggling, lost: this.performance ? this.performance.meter < 0.15 : false };
     // Each tune's passes are counted from its own first note.
-    const cuts = [0, this.walkTune?.fromIndex ?? 0, this.walkTune?.next?.fromIndex ?? steps.length];
+    const before = (index: number) => sung.filter((b) => b.index < index).length;
+    const cuts = [0, before(this.walkTune?.fromIndex ?? 0), before(this.walkTune?.next?.fromIndex ?? Infinity)];
     const lengths = [this.tuneNotesPerPass, this.tuneNotesPerPass, this.walkTune?.next?.song.notes.length ?? 0];
     const leads = cuts.flatMap((from, i) => revealLeads(this.scaffold, steps.slice(from, cuts[i + 1]), lengths[i], help));
     this.tuneLeads.length = 0;
-    this.tuneLeads.push(...leads);
+    let at = 0;
+    for (const beat of this.beats) this.tuneLeads.push(beat.breath ? TRAVEL_TIME_MS : leads[at++]);
   }
 
   // --- busking -----------------------------------------------------------
@@ -2723,7 +2736,7 @@ export class RoadStage implements Stage {
     // Pass boundary: the stumble help withdraws, and a pass that was
     // actually played (at least one hit — an idle stretch is not
     // carrying) writes the diary fact the by-heart ladder reads.
-    const pass = tune.passLengthMs > 0 ? Math.floor((now - tune.fromMs) / tune.passLengthMs) : 0;
+    const pass = Math.floor((sungIndex(tune, performance.noteIndex) - tune.fromIndex) / Math.max(1, tune.song.notes.length));
     if (pass > this.lastWalkPass) {
       this.lastWalkPass = pass;
       this.passStumbles = 0;
@@ -2820,11 +2833,12 @@ export class RoadStage implements Stage {
   private closeWalkTune(): void {
     if (this.tuneMode !== 'walk') return;
     if (this.walkTune) {
-      const { song, fromIndex } = this.walkTune;
+      const { walkTune } = this;
+      const { song, fromIndex } = walkTune;
       // The first note neither played nor gone by.
       const from = this.performance?.noteIndex ?? 0;
       const next = this.beats.find((beat) => !beat.rest && beat.index >= from);
-      this.brokeOffAt = { song, place: next ? Math.max(0, next.index - fromIndex) % song.notes.length : 0 };
+      this.brokeOffAt = { song, place: next ? (sungIndex(walkTune, next.index) - fromIndex) % song.notes.length : 0 };
     }
     this.performance = null;
     this.tuneMode = null;

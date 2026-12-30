@@ -1,5 +1,5 @@
 // Does the walk up to the first busk go over to a second tune, in time and
-// without a break? (M113, run 543) Plays the first stretch as a newcomer, every
+// with one bar's breath between them? (M113, run 543; the breath M143, run 572) Plays the first stretch as a newcomer, every
 // note as it reaches the barline, until the busk has begun.
 //
 // Usage: npm run build && npx vite preview &  node tools/second-tune.mjs
@@ -43,10 +43,10 @@ async function look(screen) {
         got.tunes.push({ id: st.playingId, atSec: +(now / 1000).toFixed(1), said: st.hud.journalLine.textContent, fromIndex: st.walkTune.fromIndex, leads: st.tuneLeads.length === st.beats.length });
       }
       const next = st.walkTune?.next;
-      if (next && from >= next.fromIndex - 1 && !got.seam) {
-        const last = st.beats[next.fromIndex - 1];
+      if (next && from >= next.fromIndex - st.walkTune.breath.length && !got.seam) {
+        const rests = st.beats.filter((b) => b.breath && b.index < next.fromIndex);
         const first = st.beats[next.fromIndex];
-        got.seam = { gapBeats: ((first.hitTimeMs - last.hitTimeMs) * st.tuneBpm) / 60000, lastBeats: last.beats };
+        got.seam = { restBeats: +(((first.hitTimeMs - rests[0].hitTimeMs) * st.tuneBpm) / 60000).toFixed(2), bar: st.tuneBeatsPerBar };
       }
       if (st.tuneMode === 'busk' && !got.busk) got.busk = { id: st.playingId, hits: 0 };
       if (st.tuneMode === 'walk' && st.performance) { got.hits = st.performance.hits; got.misses = st.performance.misses; got.meter = st.performance.meter; }
@@ -55,7 +55,10 @@ async function look(screen) {
   });
   const until = (test, ms) => page.waitForFunction(test, null, { timeout: ms }).then(() => true, () => false);
   check('the change comes up', await until(() => window.__got.seam, 90000));
-  await page.screenshot({ path: `${OUT}/${screen}-seam.png` });
+  for (const part of ['a', 'b', 'c', 'd', 'e']) {
+    await page.screenshot({ path: `${OUT}/${screen}-breath-${part}.png` });
+    await page.waitForTimeout(500);
+  }
   check('there is a second tune', await until(() => window.__got.tunes.length > 1, 15000));
   await page.waitForTimeout(2300);
   await page.screenshot({ path: `${OUT}/${screen}-second.png` });
@@ -64,7 +67,7 @@ async function look(screen) {
   await page.close();
   const [first, second] = got.tunes;
   check('after 30 s or more', second?.atSec >= 29, `${first?.id}, then ${second?.id} at ${second?.atSec} s`);
-  check('no gap', got.seam && Math.abs(got.seam.gapBeats - got.seam.lastBeats) < 0.01, JSON.stringify(got.seam));
+  check('a bar of rest between', got.seam && Math.abs(got.seam.restBeats - got.seam.bar) < 0.01, JSON.stringify(got.seam));
   check('its name is said', !!second?.said, second?.said);
   check('its notes have their letters', !!second?.leads);
   check('both count as played', got.tunes.every(({ id }) => got.carried.includes(id)), got.carried);

@@ -8,15 +8,18 @@ import {
   createPerformance,
 } from './performance';
 import { applyHit, applyMiss } from './songMeter';
-import { HOT_CROSS_BUNS, MARY_HAD_A_LITTLE_LAMB } from './songs';
+import { HOT_CROSS_BUNS, MARY_HAD_A_LITTLE_LAMB, SONGS } from './songs';
 import {
   WALK_STOP_METER,
   WALK_TUNE_HORIZON_MS,
   extendWalkTune,
   startWalkTune,
   turnWalkTune,
-  CHANGE_AFTER_MS,
   CHANGE_LEAVES_MS,
+  VERSE_MS,
+  isBreath,
+  sungIndex,
+  untilBreathMs,
   walkPaceFactor,
 } from './walk';
 
@@ -188,21 +191,18 @@ describe('a second tune on the way to the busk (M113)', () => {
   const BPM = 92;
   const change = (roadMs: number) => startWalkTune(MARY_HAD_A_LITTLE_LAMB, BPM, { song: HOT_CROSS_BUNS, roadMs });
 
-  it('goes over on the seam between passes, with no gap and no lost index', () => {
+  it('goes over after the first breath, with no lost index', () => {
     const tune = change(90_000);
     const { fromMs, fromIndex } = tune.next!;
-    expect(fromMs).toBeGreaterThanOrEqual(CHANGE_AFTER_MS);
-    expect(fromIndex % MARY_HAD_A_LITTLE_LAMB.notes.length).toBe(0);
+    expect(fromMs).toBeGreaterThanOrEqual(VERSE_MS);
     extendWalkTune(tune, 90_000);
     tune.beats.forEach((beat, i) => expect(beat.index).toBe(i));
-    // The same clock as one tune run on: the first note a beat after the seam.
-    const last = tune.beats[fromIndex - 1];
-    const lastBeats = MARY_HAD_A_LITTLE_LAMB.notes.at(-1)!.beats;
-    expect(tune.beats[fromIndex].hitTimeMs - last.hitTimeMs).toBeCloseTo((lastBeats * 60_000) / BPM, 6);
+    expect(tune.beats[fromIndex - 1].breath).toBe(true);
+    // A bar's rest in front of it, and not a beat more.
+    expect(tune.beats[fromIndex].hitTimeMs - tune.beats[fromIndex - 1].hitTimeMs).toBeCloseTo((4 * 60_000) / BPM, 6);
     const n = HOT_CROSS_BUNS.notes.length;
-    for (let i = fromIndex; i < tune.beats.length; i++) {
-      expect(tune.beats[i].semitone).toBe(HOT_CROSS_BUNS.notes[(i - fromIndex) % n].semitone);
-    }
+    const second = tune.beats.slice(fromIndex).filter((b) => !b.breath);
+    second.forEach((beat, i) => expect(beat.semitone).toBe(HOT_CROSS_BUNS.notes[i % n].semitone));
   });
 
   it('is the first tune until its last note is behind, then the second, and goes on', () => {
@@ -227,5 +227,61 @@ describe('a second tune on the way to the busk (M113)', () => {
     const { fromMs } = change(90_000).next!;
     expect(change(fromMs + CHANGE_LEAVES_MS - 1).next).toBeNull();
     expect(change(fromMs + CHANGE_LEAVES_MS).next).not.toBeNull();
+  });
+});
+
+describe('a breath between verses (M143)', () => {
+  const BPM = 92;
+  const beatMs = 60_000 / BPM;
+
+  it('comes in every tune, after half a minute and before a minute', () => {
+    for (const song of SONGS) {
+      const tune = startWalkTune(song, BPM);
+      extendWalkTune(tune, 240_000);
+      let sinceMs = 0;
+      for (const [i, beat] of tune.beats.entries()) {
+        if (!beat.breath || tune.beats[i - 1].breath) continue;
+        expect(beat.hitTimeMs - sinceMs, song.id).toBeGreaterThan(VERSE_MS - 100);
+        expect(beat.hitTimeMs - sinceMs, song.id).toBeLessThan(60_000);
+        const next = tune.beats.slice(i).find((b) => !b.breath);
+        if (next) sinceMs = next.hitTimeMs;
+      }
+      expect(sinceMs, song.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('is one whole bar, so the bars the band counts run on', () => {
+    for (const song of SONGS) {
+      const tune = startWalkTune(song, BPM);
+      extendWalkTune(tune, 120_000);
+      tune.beats.forEach((beat, i) => {
+        expect(beat.index).toBe(i);
+        if (i > 0) expect(beat.hitTimeMs).toBeGreaterThan(tune.beats[i - 1].hitTimeMs);
+        const bars = (beat.hitTimeMs / beatMs - 1 - (song.pickupBeats ?? 0)) / song.beatsPerBar;
+        expect(Math.abs(bars - Math.round(bars)) < 1e-6, `${song.id} ${i}`).toBe(beat.opensBar === true);
+      });
+    }
+  });
+
+  it('leaves no trace in the count of notes sung', () => {
+    for (const song of SONGS) {
+      const tune = startWalkTune(song, BPM);
+      extendWalkTune(tune, 120_000);
+      const sung = tune.beats.filter((b) => !b.breath);
+      sung.forEach((beat, i) => expect(sungIndex(tune, beat.index)).toBe(i));
+      for (const [i, beat] of tune.beats.entries()) {
+        const breath = tune.beats.slice(i).find((b) => b.breath);
+        if (breath && !beat.breath) expect(untilBreathMs(tune, beat)).toBeCloseTo(breath.hitTimeMs - beat.hitTimeMs, 6);
+      }
+    }
+  });
+
+  it('is only while the staff says rest', () => {
+    const { beats } = startWalkTune(SONGS.find((s) => s.id === 'twinkle')!, BPM);
+    const rest = beats.at(-1)!;
+    expect(rest.breath).toBe(true);
+    expect(isBreath(beats, rest.hitTimeMs - 1)).toBe(false);
+    expect(isBreath(beats, rest.hitTimeMs + 1)).toBe(true);
+    expect(isBreath(beats, -100)).toBe(false);
   });
 });

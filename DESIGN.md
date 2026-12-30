@@ -37,6 +37,7 @@ fully offline. The web version is the demo and the test build.
 - The fire says three things: what you played, that a festival is ahead, and
   what tomorrow's road looks like. Then it lets you go.
 - Two tunes on the way to the busk, and there the first of them again, for people (run 543).
+  A tune draws breath for a bar after every half minute or so: a written rest, and birds to look up at (run 572).
 - Between the stops somebody may come the other way, and waves if the tune is going (run 541). By the river, the lane crosses it (run 554).
 - At least one line of a tune has been *found* on the staff, not only tapped.
 
@@ -717,6 +718,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-30 (run 572) — **a tune draws breath** (M143). A whole leg played as a tired newcomer: the stops were rest enough, but from the first note to the
+  end of the busk it was 112 seconds and 132 taps with no gap of three seconds. Every tune ran straight back into itself. Now, after 30 to 42 seconds, there is a bar's
+  rest before it comes round or gives way to the next. It is written on the staff as a whole rest, so it is also the first rest most players
+  will read; the band plays on, the stride does not slacken, and a tap in it counts for nothing and against nobody. The birds that answer a finished line are kept
+  for that moment, when there is time to look up, and the next tune says its name in it. The busk has no breath: it is short, and
+  people are listening. Rejected: thinning the notes, which spoils a tune a child knows; two bars, which looked like a stall. CUT: birds in the 20 seconds before a breath.
 
 - 2026-12-29 (run 570) — **a view is written as well as flown** (M142). The bard plays a tune's last line at a view and a bird goes up for every note, but
   the staff went away there, so nothing said that a tap plays the next one. Now the line stands on the paper as it does at a meeting. Its first note waits at

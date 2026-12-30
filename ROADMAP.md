@@ -8,7 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M143 | core feel | **Is there still a rest in a leg?** The staff is up at meetings (run 568) and views (run 570) now, so from the first note to the fire it is hardly ever away. Play a leg with `whole-leg.mjs` as a tired newcomer; if it is relentless, find the breath in the walk, not by hiding what a tap does. |
+| M144 | reasons to return | **Which tunes does the fire name?** Five were walked in run 572's leg and the page named three: *Are You Sleeping?* and *London Bridge*, both played, were left out. Find out whether that is the rule or a fault, and make "what you played" true at a glance. |
+| M145 | performance | **Is the first tap still under 4 s?** Last measured in run 534 (3.88 s). Bridges, leafy trees and staves at stops have come since. Run `first-tap.mjs`, and win back what they cost. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

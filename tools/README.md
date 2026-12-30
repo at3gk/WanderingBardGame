@@ -823,7 +823,7 @@ Pictures go to `OUT` (default `/tmp/passer-by`).
 
 ## `second-tune.mjs`
 
-The way to the first busk goes over to a second tune (run 543): after 30 s, with no gap, its name
+The way to the first busk goes over to a second tune (run 543): after 30 s, with one bar's written rest between (run 572), its name
 said, both counted as played, and the busk plays the first again. Two screens side by side, about
 100 s. `DATE=` is another road, `VIEWPORT=` one screen, `OUT=` the pictures. Exits 1 on a failure.
 
