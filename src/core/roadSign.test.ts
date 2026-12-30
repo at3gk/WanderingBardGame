@@ -44,6 +44,7 @@ describe('the road sign (M15)', () => {
         expect(wordCount(sign.line), sign.line).toBeLessThanOrEqual(10);
         if (walks === ALL) {
           expect(sign.tune).toBeUndefined();
+          expect(sign.country).toEqual(countryOf(road));
           for (const word of countryOf(road)) expect(sign.line.toLowerCase()).toContain(word);
         } else expect(sign.line).toContain(SONGS.find((s) => s.id === sign.tune)!.title);
       }

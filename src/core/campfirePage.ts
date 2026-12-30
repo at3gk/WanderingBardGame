@@ -364,7 +364,7 @@ export function campfirePage(
  * would read as a verdict on a day that simply had no audience.
  */
 export function otherBookmarkPage(
-  peeked: PeekedJournal,
+  peeked: Pick<PeekedJournal, 'dayKey' | 'entries'>,
   roadNameText: string | null = null,
 ): CampfirePage {
   const kept = peeked.entries.slice(Math.max(0, peeked.entries.length - PAGE_MOMENTS_MAX));

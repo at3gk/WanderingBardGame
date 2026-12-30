@@ -4,7 +4,7 @@ import { bindRowActivation, fireRow, INK } from './Hud';
 import { PAGE_INK, paperSlip } from './paper';
 import type { HudChrome } from './hudLayout';
 import { CLOAKS } from '../core/cloaks';
-import { cloakMark, instrumentMark } from './pageMarks';
+import { cloakMark, instrumentMark, landMarks } from './pageMarks';
 import { tuneScrap } from './tuneMarks';
 
 /** Something on the sign that is pressed: whose journey this is, or what was found last night. */
@@ -95,8 +95,9 @@ export class RoadSignBoard {
       // The longest name with the largest words still fits the narrowest phone.
       Object.assign(node.style, { margin: '6px 0 8px', padding: '0 16px 0 11px', gap: '8px', fontSize: `min(${type(17)}, 6.8vw)` });
     } else {
-      const line = row({ display: 'flex', alignItems: 'center', gap: '9px', marginTop: sign.tune ? '4px' : '0', fontSize: type(17), lineHeight: '1.4' });
+      const line = row({ display: 'flex', alignItems: 'center', gap: '9px', marginTop: sign.tune || sign.country ? '4px' : '0', fontSize: type(17), lineHeight: '1.4' });
       if (sign.tune) line.appendChild(tuneScrap([sign.tune], '2em'));
+      if (sign.country) line.appendChild(landMarks(sign.country, '1.7em'));
       // A long title breaks in the middle, not before its last word.
       const words = document.createElement('span');
       words.style.setProperty('text-wrap', 'balance');

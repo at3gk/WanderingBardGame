@@ -35,7 +35,7 @@ fully offline. The web version is the demo and the test build.
 - Stopping halfway is safe. A call, a locked screen or a swipe away costs
   nothing, and the walk resumes from where it was.
 - The fire says three things: what you played (every tune, as a picture; run 573), that a festival is ahead, and
-  what tomorrow's road looks like. Then it lets you go.
+  what tomorrow's road looks like. That road waits however many days it takes to come back (run 594). Then it lets you go.
 - Its tunes stay low on the staff: seven places, middle C to the C above (run 578).
 - Two tunes on the way to the busk, and there the first of them again, for people (run 543). It does not come a third time (run 584).
   A tune draws breath for a bar after every half minute or so: a written rest, and birds to look up at (run 572).
@@ -2512,3 +2512,9 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   them, a deer until he was nearly beside it; no people. It is 6.4 to 7.6 m out now, as far short of the stop as before: 0 hidden,
   still in the picture from 60 m every time, and in landscape no longer a pillar at the edge of the meeting's own shot.
   Rejected: behind them, where it would stand up out of an animal's back. NOTHING CUT.
+- 2026-12-30 (run 594) — **The road the fire promised waits** (M172). Legs 7 to 9, played two days apart: each fire named and drew
+  tomorrow's road, and each time another one was there, because a day's road was gone when the day was. The player this game is for walks
+  about three days a week, so for them the promise was mostly broken. Now the next walk is on that road whenever it is, and the sign draws
+  its lands as the fire did, so a child who can't read knows it again. Whoever walks daily still shares the day's road with everyone.
+  CUT: the shared road for somebody back after a gap; nobody could see that sharing, and the promise is seen every night.
+  Rejected: saying "next time" for "tomorrow", which would have mended the words and not the promise.

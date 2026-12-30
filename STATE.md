@@ -1,17 +1,16 @@
 # STATE
 
-Run counter: **593**. Next review: run **598**.
+Run counter: **594**. Next review: run **598**.
 
 ## Where things stand
 
-- On the web. 2357 tests.
+- On the web. 2362 tests.
 - Android, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators.
 
 ## Next
 
-M171, then M172.
+M171, then M173.
 
 ## Needs human playtest
 
@@ -23,8 +22,7 @@ PLAYTEST.md
 ## Blocked on human
 
 `docs/store/release.md` is the list: play it, hand it to a child, a
-Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
-- iPhone: same.
+Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit. iPhone: same.
 - Close #446, 409
 
 ## Know before touching
@@ -94,11 +92,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - A new full-screen thing closes from `RoadStage.back()`.
-- Days turn at midnight **UTC**; a walk left < 4 h ago keeps its road (`staysOnRoad`).
+- Days turn at midnight **UTC**; a walk left < 4 h ago goes on (`staysOnRoad`).
 
 **Words**
 - All words lie on `ui/paper.ts`; only buttons are dark. Pictures: `INK_EDGE`.
-  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`. The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
+  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`. Run `word-contrast.mjs` (`SIGN=1`).
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
@@ -107,7 +105,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The first six meetings, and four after weather, show one (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
-  look: `actors/meetingLooks.ts`. Long animals: side-on.
+  look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
 - Figures have `fill` (a uniform): light on the shaded side. Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
@@ -136,8 +134,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `HudChrome.text`. `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back**
+- The road the fire promised waits, however many days (`roadDay`, `roadWalked` in `core/journey.ts`); never seed leg 0 from `dayKey`.
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing.
-  A tap plays the note.
 - Its buttons: the other bookmark, if any; what the last fire gave
   (`newlyFound`), at night too; at the third, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
@@ -152,7 +150,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
-  Rows: pictures (`tuneMarks.ts`). `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
+  `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
 - The purse buys cloaks (`core/cloaks.ts`: colours only).
   It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. `cloaks.mjs`.
 
@@ -168,7 +166,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, by the page 0.9 s (4 s drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
-  Too long: `Hud.layoutPage` drops rows. Never set a row's `display` to ''.
+  Too long: `Hud.layoutPage` drops rows (`display` is never '').
   Off the flame's tip (`flameTipM`): `flame-seen.mjs`.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
@@ -180,7 +178,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper: stripes.
   Then `staff-contrast.mjs`.
 - A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`).
-- Stops stand 70 to 150 m apart after the busk (`buildStops`).
+- Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
 - Tree, stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
@@ -210,4 +208,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 593** (art). **Forest tufts are sunlit** (M168); M170 cut.
+**Run 594** (reasons to return). **The promised road waits** (M172).
