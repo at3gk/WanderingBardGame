@@ -16,7 +16,8 @@ import {
   rememberLine,
 } from './fireLine';
 import { BOOK_TWO_SONGS, HOT_CROSS_BUNS, MARY_HAD_A_LITTLE_LAMB, ODE_TO_JOY, SONGS } from './songs';
-import type { Song } from './song';
+import { markInKey } from './notation';
+import { songKey, type Song } from './song';
 
 const mary = fireLine(MARY_HAD_A_LITTLE_LAMB);
 
@@ -170,5 +171,25 @@ describe('nameWasEnough', () => {
     const helped = helpLine(askedAt);
     expect(nameWasEnough(askedAt, helped, mary)).toBe(false);
     expect(nameWasEnough(helped, lineTap(helped, 1, mary), mary)).toBeNull();
+  });
+});
+
+describe('an evening with a tune from the second book (M156, run 582)', () => {
+  const asksMarked = (got: ReturnType<typeof mostUsefulLine>) =>
+    got!.line.some((note) => note.asked && markInKey(note.step, songKey(got!.song)) !== null);
+
+  it('asks for a sharp or a flat, whichever tunes were walked beside it', () => {
+    for (const song of BOOK_TWO_SONGS) {
+      const tonight = [SONGS[3], song, SONGS[5]];
+      const got = mostUsefulLine(tonight, () => true, () => 1);
+      expect(got!.song.id).toBe(song.id);
+      expect(asksMarked(got), song.id).toBe(true);
+    }
+  });
+
+  it('still asks for another line once that one has been asked lately', () => {
+    const tonight = [SONGS[3], BOOK_TWO_SONGS[0]];
+    const first = lineKey(mostUsefulLine(tonight, () => true, () => 1)!.line);
+    expect(lineKey(mostUsefulLine(tonight, () => true, () => 1, [first])!.line)).not.toBe(first);
   });
 });

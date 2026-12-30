@@ -20,6 +20,7 @@
  * where strength has been earned.
  */
 
+import { markInKey, type KeySignature } from './notation';
 import {
   displaySupport,
   leadMsFor,
@@ -32,6 +33,8 @@ export interface TuneContext {
   struggling: boolean;
   /** The player is plainly lost — full help, whatever the model says. */
   lost: boolean;
+  /** The tune's key, if its signature alters anything. */
+  key?: KeySignature | null;
 }
 
 /**
@@ -66,6 +69,7 @@ export function revealLeads(
     seen.add(step);
     const support = displaySupport(supportFor(scaffold, step), {
       firstInPass,
+      altered: markInKey(step, ctx.key ?? null) !== null,
       struggling: ctx.struggling,
       lost: ctx.lost,
     });

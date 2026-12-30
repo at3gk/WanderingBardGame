@@ -32,8 +32,7 @@ import {
   alteredLetters,
   letterForStep,
   semitoneAtStep,
-  spellInKey,
-  staffStepAt,
+  stepInKey,
 } from './notation';
 
 /**
@@ -127,18 +126,6 @@ export function freePlayStepAt(y: number, staff: FreePlayStaff): number {
   return Math.max(FREE_PLAY_LOW_STEP, Math.min(FREE_PLAY_HIGH_STEP, Math.round(raw))) + 0;
 }
 
-/**
- * A note's staff step as its song writes it. Book One (keyless) keeps the
- * naturals-only refusal — an accidental is null — exactly as before. A
- * keyed Book Two song spells through its key (task 236), so *Yankee
- * Doodle*'s F♯ sits on the F line and *Amazing Grace*'s E♭ on the E line,
- * the way the walk's notes draw them; before this, practice silently
- * dropped every one of those notes.
- */
-function writtenStep(semitone: number, key: KeySignature | null): number | null {
-  return key ? spellInKey(semitone, key).step : staffStepAt(semitone);
-}
-
 /** The key practice tunes the ladder to: the song's own, or null for a keyless (Book One / family) tune. */
 export function practiceKey(song: Song | null | undefined): KeySignature | null {
   if (!song || song.key === undefined) return null;
@@ -184,7 +171,7 @@ function writtenNotes(song: Song | null | undefined): { step: number; beats: num
   const written: { step: number; beats: number }[] = [];
   for (const note of song.notes) {
     if (note.rest) continue;
-    const step = writtenStep(note.semitone, key);
+    const step = stepInKey(note.semitone, key);
     if (step !== null) written.push({ step, beats: note.beats });
   }
   return written;

@@ -235,6 +235,8 @@ export function leadMsFor(support: number, table: readonly number[] = SUPPORT_LE
 export interface DisplayContext {
   /** First time this position appears in the current pass of the tune. */
   firstInPass: boolean;
+  /** The key's signature alters this place: it says F and sounds F♯. */
+  altered?: boolean;
   /** Meter has fallen below the walking threshold. */
   struggling: boolean;
   /** Meter has been on the floor long enough that the child is plainly lost. */
@@ -251,9 +253,13 @@ export interface DisplayContext {
  * faded position is named at least once per tune, so there is structurally
  * no dead end. Struggling restores help immediately, which doubles as the
  * difficulty adjustment we are not allowed to put in a menu.
+ *
+ * A place the signature alters is named whole the first time in each pass,
+ * however well its plain letter is known: somebody who reads that line as F has
+ * still to be told that this tune makes it F♯. After that it fades with its place.
  */
 export function displaySupport(storedBand: number, ctx: DisplayContext): number {
-  if (ctx.lost) return MAX_SUPPORT;
+  if (ctx.lost || (ctx.altered && ctx.firstInPass)) return MAX_SUPPORT;
   let support = storedBand;
   if (ctx.firstInPass) support += 1;
   if (ctx.struggling) support += 1;

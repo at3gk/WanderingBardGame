@@ -269,6 +269,22 @@ export function spellInKey(semitoneFromC4: number, key: KeySignature): SpeltNote
   return spelt(semitoneFromC4, letter, direction, accidental, inSignature ? null : accidental);
 }
 
+/**
+ * The staff step a tune's note is written on: spelt through its key, or
+ * naturals only when it has none, where an accidental answers null. Everything
+ * that asks "which place is this note?" of a tune asks here (M156, run 582):
+ * the walk's learning once asked `staffStepAt`, and took every F♯ for a rest.
+ */
+export function stepInKey(semitoneFromC4: number, key: KeySignature | null): number | null {
+  return key && clampFifths(key) !== 0 ? spellInKey(semitoneFromC4, key).step : staffStepAt(semitoneFromC4);
+}
+
+/** What the key's signature does to the note on this step, or null when it leaves it alone. */
+export function markInKey(step: number, key: KeySignature | null): 'sharp' | 'flat' | null {
+  if (!key || !alteredLetters(key).includes(letterForStep(step))) return null;
+  return key.fifths > 0 ? 'sharp' : 'flat';
+}
+
 /** The audible semitone of a spelt letter+accidental — the round-trip's other half. */
 export function semitoneOfSpelling(step: number, accidental: Accidental | null): number {
   const alt = accidental === 'sharp' ? 1 : accidental === 'flat' ? -1 : 0;
