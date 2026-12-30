@@ -1,23 +1,23 @@
 # STATE
 
-Run counter: **591**. Next review: run **598**.
+Run counter: **592**. Next review: run **598**.
 
 ## Where things stand
 
-- On the web. 2351 tests.
-- Android test app, each push:
+- On the web. 2355 tests.
+- Android, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M169, then M168.
+M168, then M170.
 
 ## Needs human playtest
 
 PLAYTEST.md
 1. On a real phone: smooth? Hot? Which phone? (M12)
-2. Do letters fade too fast for a child? (`FIRST_SITTING_CAP`)
+2. Letters fade too fast for a child? (`FIRST_SITTING_CAP`)
 3. A call, a podcast: silent, back at a tap?
 
 ## Blocked on human
@@ -81,7 +81,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A tune's note finds its place through `stepInKey`, never `staffStepAt` (an F♯ is null). `keyed-letters.mjs`.
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never shown. `who-learns.mjs`.
-- A note that goes by takes back two of today's steps (`passedBy`), only while
+- A note that goes by, or that the tune had to wait for (`TuneWait.sought`), takes back two of today's steps (`passedBy`), only while
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away. `monthOfWalking.test.ts` says which leg letters go on.
 
 **Interruptions**
@@ -152,7 +152,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
-  Rows need pictures (`tuneMarks.ts`). `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
+  Rows: pictures (`tuneMarks.ts`). `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
 - The purse buys cloaks (`core/cloaks.ts`: colours only).
   It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. `cloaks.mjs`.
 
@@ -168,8 +168,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, by the page 0.9 s (4 s drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
-  Too long, `Hud.layoutPage` drops things. Never reset a row's `display` to ''.
-  It keeps off the flame's tip (`flameTipM`): `flame-seen.mjs`.
+  Too long: `Hud.layoutPage` drops rows. Never set a row's `display` to ''.
+  Off the flame's tip (`flameTipM`): `flame-seen.mjs`.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`). No three.js lights (relinks shaders). `fire-ahead.mjs`.
@@ -197,18 +197,17 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
 - Capacitor's CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`). iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
-  changes as a draft PR and mark it ready when both are green.
+  changes as a draft PR, ready when both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
-  asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
-- The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
-  in `build.gradle` and the Xcode project.
+  asks for is written in first (`offer`). Checks: `ios/App/Smoke`.
+- The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0: `build.gradle`, the Xcode project.
 - `ios-release.yml`: by hand. Keep `debug.keystore`, app id.
 
 ## In this container
 
-- `npm ci && npm run build`, `npx vite preview --port 4173 &`, `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then
+- `npm ci && npm run build`, `npx vite preview &`, `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then
   `node tools/<name>.mjs`.
 
 ## Recent runs
 
-**Run 591** (art). **Sun pools in a forest** (M167).
+**Run 592** (learning). **A waited-for note is not a known one** (M169).

@@ -726,6 +726,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-30, run 592.** **A waited-for note is not a known one** (M169). Legs 4 to 6 were played as a child who misses
+  four notes in ten. The staff read well throughout; the letters were leaving too soon. When somebody falls behind, the tune
+  waits for each note (run 513), and a note found only because it waited cost nothing, while one that went by took back two
+  steps (run 581). So the child who most needed the letters was the one the rule missed: in a minute of each tune, finding
+  three notes in five in time took off 0.80 of what a perfect player's did. Now it is 0.29; four in five is as before. The
+  first note after a stop, and one left standing while the phone was down, still say nothing. Rejected: raising the
+  thresholds, which would have kept letters from everybody. NOTHING CUT.
 - **2026-12-30, run 591.** A forest's floor has pools of warm sun (M167). It opened in one
   blue-green shade, 91 to 93 light against 101 to 117 elsewhere; now 94 to 106. Its palette is
   unchanged: the wood is still the deep green land, with light coming through it.

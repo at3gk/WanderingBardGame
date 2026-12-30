@@ -86,6 +86,14 @@ export class TuneWait {
   }
 
   /**
+   * The tune had to wait for this note, and not because it had only just begun or
+   * stopped: without the waiting it would have gone by (run 592).
+   */
+  get sought(): boolean {
+    return this.foundLate && !this.first;
+  }
+
+  /**
    * Wait for the first playable note at or after `fromMs`, and the few after it.
    * Notes before `settledBefore` are done with, even one still to come: tapped a
    * little early, it would be waited for and never come.

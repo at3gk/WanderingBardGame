@@ -11,18 +11,21 @@ import {
 } from './performance';
 import { extendWalkTune, startWalkTune } from './walk';
 import { SONGS } from './songs';
+import { staffStepAt } from './notation';
+import { createScaffold, encounter, passedBy } from './scaffold';
 
 /**
  * Somebody who looks at a note, sees it reach the barline, and only then taps
  * (run 513). Joined up as RoadStage joins it: tap, judge, wait, a tune at 92.
  */
-function play(songId: string, opts: { delayMs: number; busk?: boolean; follows?: boolean; plays?: (n: number) => boolean }) {
+function play(songId: string, opts: { delayMs: number; busk?: boolean; follows?: boolean; plays?: (n: number) => boolean; seeks?: (n: number) => boolean; costs?: boolean }) {
   const song = SONGS.find((s) => s.id === songId)!;
   const config = opts.busk ? DEFAULT_PERFORMANCE_CONFIG : WALK_PERFORMANCE_CONFIG;
   const tune = startWalkTune(song, 92);
   const perf = createPerformance();
   const wait = new TuneWait();
   const step = new OutOfStep();
+  const scaffold = createScaffold();
   if (!opts.busk) wait.begin(tune.beats, 0);
   let seed = 7;
   const wobble = () => {
@@ -53,7 +56,9 @@ function play(songId: string, opts: { delayMs: number; busk?: boolean; follows?:
       );
       if (next && now >= next.hitTimeMs) {
         looked = next.index;
-        if (opts.plays?.(asked++) !== false) tapAt = t + Math.max(0, opts.delayMs + wobble());
+        const n = asked++;
+        const slow = opts.seeks?.(n) ? 700 : 0;
+        if (opts.plays?.(n) !== false) tapAt = t + Math.max(0, opts.delayMs + slow + wobble());
       }
     }
     if (tapAt >= 0 && t >= tapAt) {
@@ -64,7 +69,11 @@ function play(songId: string, opts: { delayMs: number; busk?: boolean; follows?:
       else {
         const how = judge(beat, now, config);
         applyJudgement(perf, how, config, { beatIndex: beat.index });
-        step.tapped(!wait.foundLate && (how === 'perfect' || how === 'good'));
+        const inTime = !wait.foundLate && (how === 'perfect' || how === 'good');
+        step.tapped(inTime);
+        const place = staffStepAt(beat.semitone) as number;
+        if (inTime) encounter(scaffold, place);
+        else if (wait.sought && opts.costs !== false) passedBy(scaffold, place);
         wait.played(tune.beats, beat.index);
         if (beat.index === looked) meant += 1;
         looked = Math.max(looked, beat.index);
@@ -72,10 +81,15 @@ function play(songId: string, opts: { delayMs: number; busk?: boolean; follows?:
       follow();
     }
     const { missed } = tickPerformance(perf, now, tune.beats, config);
-    if (t - lastTap < 4000) missed.forEach(() => step.wentBy());
+    if (t - lastTap < 4000) {
+      for (const index of missed) {
+        step.wentBy();
+        passedBy(scaffold, staffStepAt(tune.beats.find((b) => b.index === index)!.semitone) as number);
+      }
+    }
     follow();
   }
-  return { hits: perf.hits, meant, misses: perf.misses, everFollowed };
+  return { hits: perf.hits, meant, misses: perf.misses, everFollowed, today: Object.values(scaffold.positions).reduce((sum, p) => sum + p.gained, 0) };
 }
 
 describe('the tune goes at the pace of whoever is playing', () => {
@@ -115,6 +129,25 @@ describe('the tune goes at the pace of whoever is playing', () => {
   it('lets somebody look at the view and play one note in three', () => {
     const out = play('mary', { delayMs: 60, busk: true, plays: (n) => n % 3 === 0 });
     expect(out.everFollowed).toBe(false);
+  });
+});
+
+describe('a letter goes from a place found in time, not from one the tune waited for (M169, run 592)', () => {
+  /** What a minute of every tune in the first book takes off the letters, for somebody who finds `inFive` notes of five in time. */
+  const today = (inFive: number, costs: boolean) =>
+    SONGS.reduce((sum, { id }) => sum + play(id, { delayMs: 40, seeks: (n) => (n * 7) % 5 >= inFive, costs }).today, 0);
+
+  it('took letters from a child finding three notes in five nearly as fast as from anybody', () => {
+    // Kept as the reason: a note found only because the tune stood still cost nothing.
+    expect(today(3, false) / today(5, true)).toBeGreaterThan(0.75);
+  });
+
+  it('now leaves that child most of them', () => {
+    expect(today(3, true) / today(5, true)).toBeLessThan(0.4);
+  });
+
+  it('changes nothing for somebody who finds four in five', () => {
+    expect(today(4, true)).toBe(today(4, false));
   });
 });
 
@@ -158,6 +191,21 @@ describe('following', () => {
     wait.tick(650, 5000);
     wait.played(beats, 0);
     expect(wait.following).toBe(false);
+  });
+
+  it('knows a note it had to wait for from one found in time, and from a first one (run 592)', () => {
+    // Only the first kind takes back a step: without the waiting it would have gone by.
+    const wait = new TuneWait();
+    wait.follow(beats, 0);
+    wait.tick(650, IN_STEP_MS + 1);
+    expect(wait.sought).toBe(false);
+    wait.played(beats, 0);
+    wait.tick(1300, IN_STEP_MS - 50);
+    expect(wait.sought).toBe(false);
+    wait.tick(1300, 100);
+    expect(wait.sought).toBe(true);
+    wait.played(beats, 1);
+    expect(wait.sought).toBe(false);
   });
 
   it('outlives the tune it began in, unless the phone was put down', () => {

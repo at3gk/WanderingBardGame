@@ -180,7 +180,8 @@ export function encounter(state: ScaffoldState, step: number): ScaffoldState {
 }
 
 /**
- * Records one note that went by while somebody was playing (`Attention.passed`).
+ * Records one note that went by while somebody was playing (`Attention.passed`),
+ * or would have if the tune had not waited for it (`TuneWait.sought`, run 592).
  *
  * It takes back two of today's steps and nothing older: a slip is not a sign of
  * having forgotten. A beginner who misses four notes in ten keeps their letters,
