@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M157 | mobile features | **The waiting ring keeps off the sound button.** Under a low B♭ (*Amazing Grace*, 360x740) the rings around the note that waits lie over the sound button. See whether middle C does it too on small phones; give the ring or the row its room. |
-| M158 | first minutes | **Play the first leg again as a newcomer** at 360x740, taps late and early, and write down the weakest thing as the next tasks: the list is nearly empty before the review. |
+| M159 | first minutes | **A different tune to end the first leg on.** Played as a newcomer (run 583), *Mary* comes three times in under six minutes: setting out, at the busk, and again from the last meeting to the fire. The busk's return is meant (run 543); the third is only the rotation coming round. End on another low tune, or on the one heard once, and keep to day one's seven places (`tunesOf`, `turnWalkTune`). |
+| M160 | reasons to return | **Something to look for between the view and the last meeting.** On that leg the 140 m from 201 s to 265 s are the plainest minute: same camera, same lane, birds and flowers only. See first whether somebody coming the other way (`core/passerBy.ts`) can fall there, before making anything new. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

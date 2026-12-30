@@ -6099,3 +6099,5 @@ were repeats, word for word.
 **Run 580** (reasons to return). **Book Two comes onto the road** (M154).
 
 **Run 581** (learning). **A slow child keeps their letters** (M155).
+
+**Run 582** (learning). **A sharp says so** (M156), on the walk and at the fire.

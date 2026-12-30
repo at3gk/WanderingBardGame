@@ -42,6 +42,7 @@ import {
   hudChrome,
   orderBookRows,
   PAGE_MAX_WIDTH,
+  roomByMarks,
   tonightsPageBox,
 } from './hudLayout';
 import { passagesOf } from '../core/privacyWords';
@@ -272,6 +273,8 @@ export class Hud {
   private practising = false;
 
   private chrome: HudChrome;
+  /** The screen it was laid out for, in the sheet's own pixels. */
+  private sheet = { width: 0, height: 0 };
   private coins = -1;
   private mode: HudMode = 'walking';
 
@@ -717,6 +720,12 @@ export class Hud {
   /** Where everything stands now, for a screen laid over this one. */
   get layout(): HudChrome {
     return this.chrome;
+  }
+
+  /** How far a point is from the nearest bottom mark. All shares: see `SongNotes.roomAt`. */
+  roomAt(across: number, down: number): number {
+    const { width, height } = this.sheet;
+    return roomByMarks(this.chrome, across * width, down * height) / Math.max(1, height);
   }
 
   /**
@@ -1524,6 +1533,7 @@ export class Hud {
   resize(): void {
     const insets = this.readInsets();
     const { width, height } = pageViewport();
+    this.sheet = { width, height };
     this.chrome = hudChrome({ width, height, insets, text: TEXT_SCALE });
 
     place(this.coinsBox, this.chrome.coins);
