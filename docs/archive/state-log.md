@@ -6101,3 +6101,5 @@ were repeats, word for word.
 **Run 581** (learning). **A slow child keeps their letters** (M155).
 
 **Run 582** (learning). **A sharp says so** (M156), on the walk and at the fire.
+
+**Run 583** (mobile). **The waiting ring keeps off the buttons** (M157). A leg played (M158) gave M159, M160.

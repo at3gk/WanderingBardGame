@@ -25,7 +25,7 @@ describe('the road sign (M15)', () => {
       const played: string[] = [];
       let from = 0;
       road.stops.forEach((stop, passed) => {
-        played.push(songOnRoad(null, biomeAt(road, from), campfires, passed).title);
+        played.push(songOnRoad(null, biomeAt(road, from), campfires, passed, biomeAt(road, 0)).title);
         from = stop.s;
       });
       expect(newTuneOn(road, campfires, null, {})).toMatchObject({ title: played[0] });

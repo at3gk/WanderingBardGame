@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { bookTwoTune, songForPass, songOnRoad, tuneOnTheWay } from './songChoice';
 import { SONGS_BY_BIOME, SONGS } from './songs';
 import { FESTIVAL_LEGS } from './journey';
+import { dailySeed, dayKey } from './rng';
+import { biomeAt, generateRoad } from './road';
 import { MIN_CUSTOM_SONG_NOTES, saveCustomSong } from './customSongs';
 
 // Same in-memory localStorage stub customSongs.test.ts uses — the node test
@@ -97,10 +99,10 @@ describe('the second tune of a morning (M113)', () => {
   it('is neither the one before it nor the one after the busk', () => {
     for (const biome of Object.keys(SONGS_BY_BIOME)) {
       for (let fires = 0; fires < 8; fires++) {
-        const first = songOnRoad(null, biome, fires, 0);
+        const first = songOnRoad(null, biome, fires, 0, biome);
         const other = tuneOnTheWay(first, null, biome, fires, 0);
         expect(other).not.toBeNull();
-        expect([first.id, songOnRoad(null, biome, fires, 1).id]).not.toContain(other!.id);
+        expect([first.id, songOnRoad(null, biome, fires, 1, biome).id]).not.toContain(other!.id);
       }
     }
   });
@@ -116,10 +118,10 @@ describe('Book Two on the road, after the festival (M154)', () => {
   it('sets out with one of its tunes each leg, and plays the land\'s after the busk', () => {
     const opened: string[] = [];
     for (let fires = FESTIVAL_LEGS; fires < FESTIVAL_LEGS + 14; fires++) {
-      const first = songOnRoad(null, 'forest', fires, 0);
+      const first = songOnRoad(null, 'forest', fires, 0, 'forest');
       opened.push(first.id);
       expect(tuneOnTheWay(first, null, 'forest', fires, 0), 'it is played as far as the busk').toBeNull();
-      for (const passed of [1, 2, 3]) expect(SONGS_BY_BIOME.forest).toContain(songOnRoad(null, 'forest', fires, passed));
+      for (const passed of [1, 2, 3]) expect(SONGS_BY_BIOME.forest).toContain(songOnRoad(null, 'forest', fires, passed, 'forest'));
     }
     const book = BOOK_TWO_SONGS.map((song) => song.id);
     expect(opened).toEqual([...book, ...book]);
@@ -127,7 +129,42 @@ describe('Book Two on the road, after the festival (M154)', () => {
 
   it('waits for the festival, and never takes the place of a chosen tune', () => {
     for (let fires = 0; fires < FESTIVAL_LEGS; fires++) expect(bookTwoTune(fires, 0)).toBeNull();
-    expect(songOnRoad('twinkle', 'village', FESTIVAL_LEGS, 0).id).toBe('twinkle');
-    expect(songOnRoad('a-song-that-was-cut', 'village', FESTIVAL_LEGS, 0).id).toBe(BOOK_TWO_SONGS[0].id);
+    expect(songOnRoad('twinkle', 'village', FESTIVAL_LEGS, 0, 'village').id).toBe('twinkle');
+    expect(songOnRoad('a-song-that-was-cut', 'village', FESTIVAL_LEGS, 0, 'village').id).toBe(BOOK_TWO_SONGS[0].id);
+  });
+});
+
+describe('the end of a leg (M159)', () => {
+  it('never comes back to the tune it set out with, on any road before Book Two', () => {
+    let longLegs = 0;
+    for (let day = 0; day < 60; day++) {
+      const date = new Date(Date.UTC(2026, 11, 24 + day));
+      const road = generateRoad(dailySeed(date), dayKey(date));
+      const home = biomeAt(road, 0);
+      for (let fires = 0; fires < FESTIVAL_LEGS; fires++) {
+        let from = 0;
+        const played = road.stops.map((stop, passed) => {
+          const id = songOnRoad(null, biomeAt(road, from), fires, passed, home).id;
+          from = stop.s;
+          return id;
+        });
+        if (played.length > 4) longLegs++;
+        expect(played.slice(1), `day ${day}, fire ${fires}`).not.toContain(played[0]);
+        // Nor the same one twice running, which is what leaving one out could do.
+        played.slice(1).forEach((id, i) => expect(id).not.toBe(played[i]));
+      }
+    }
+    expect(longLegs).toBeGreaterThan(0);
+  });
+
+  it('ends the first leg on the tune heard once, right after the busk', () => {
+    const first = [0, 1, 2, 3, 4].map((passed) => songOnRoad(null, 'forest', 0, passed, 'riverside').id);
+    expect(first).toEqual(['mary', 'oldman', 'buns', 'row', 'oldman']);
+  });
+
+  it('takes nothing out where the land has changed, after Book Two, or from a chosen tune', () => {
+    expect(songOnRoad(null, 'forest', 4, 4, 'village')).toBe(SONGS_BY_BIOME.forest[0]);
+    expect(songOnRoad(null, 'forest', FESTIVAL_LEGS, 4, 'forest')).toBe(SONGS_BY_BIOME.forest[(FESTIVAL_LEGS + 4) % 4]);
+    expect(songOnRoad('twinkle', 'village', 0, 4, 'village').id).toBe('twinkle');
   });
 });

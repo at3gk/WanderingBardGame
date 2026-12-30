@@ -1,6 +1,6 @@
 import { FESTIVAL_LEGS } from './journey';
 import { Song } from './song';
-import { BOOK_TWO_SONGS, SONGS, songForBiome } from './songs';
+import { BOOK_TWO_SONGS, SONGS, SONGS_BY_BIOME, songForBiome } from './songs';
 import { isCustomSongId, loadCustomSongs } from './customSongs';
 
 /**
@@ -65,12 +65,31 @@ export function bookTwoTune(campfires: number, stopsPassed: number): Song | null
   return BOOK_TWO_SONGS[Math.floor(campfires - FESTIVAL_LEGS) % BOOK_TWO_SONGS.length];
 }
 
-/** The tune for a stretch of road: the chosen one, or the next in its turn. */
-export function songOnRoad(choice: SongChoice, biomeId: string, campfires: number, stopsPassed: number): Song {
+/**
+ * How far on in the rotation a stretch of today's road is.
+ *
+ * A set has four tunes, so the stretch after the fourth stop came round to the one the leg
+ * set out with, which the busk had already brought back: *Mary* three times in a first six
+ * minutes (M159, run 584). Where the set is still the same one, that tune is left out from the busk
+ * on, and the leg ends on the tune heard once, just after it.
+ */
+function turnToday(sameSet: boolean, tunes: number, stopsPassed: number): number {
+  return sameSet && stopsPassed >= tunes ? 1 + ((stopsPassed - 1) % (tunes - 1)) : stopsPassed;
+}
+
+/**
+ * The tune for a stretch of road: the chosen one, or the next in its turn.
+ * `setOutIn` is the land the leg began in.
+ */
+export function songOnRoad(choice: SongChoice, biomeId: string, campfires: number, stopsPassed: number, setOutIn: string): Song {
   const second = bookTwoTune(campfires, stopsPassed);
   // An id that is no longer a tune is no choice.
   if (second && songForPass(choice, biomeId, 0).id !== choice) return second;
-  return songForPass(choice, tunesOf(biomeId, campfires, stopsPassed), rotationPass(campfires, stopsPassed));
+  const set = tunesOf(biomeId, campfires, stopsPassed);
+  // A leg that set out with Book Two has none of the land's to leave out.
+  const sameSet = set === tunesOf(setOutIn, campfires, 0) && !bookTwoTune(campfires, 0);
+  const turn = turnToday(sameSet, SONGS_BY_BIOME[set]?.length ?? Infinity, stopsPassed);
+  return songForPass(choice, set, rotationPass(campfires, turn));
 }
 
 /**

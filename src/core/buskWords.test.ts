@@ -90,7 +90,7 @@ describe('a month of busks (M100)', () => {
           const road = generateRoad(dailySeed(date), dayKey(date));
           road.stops.forEach((stop, passed) => {
             if (stop.kind !== 'busk') return;
-            const song = songOnRoad(null, biomeAt(road, stop.s), fires, passed);
+            const song = songOnRoad(null, biomeAt(road, stop.s), fires, passed, biomeAt(road, 0));
             const pass = songDurationMs(song, 92);
             const beats = Array.from({ length: Math.ceil(30_000 / pass) }, (_, p) => expandSong(song, 92, pass * p, song.notes.length * p)).flat();
             const taps = beats

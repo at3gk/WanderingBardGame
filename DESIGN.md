@@ -37,7 +37,7 @@ fully offline. The web version is the demo and the test build.
 - The fire says three things: what you played (every tune, as a picture; run 573), that a festival is ahead, and
   what tomorrow's road looks like. Then it lets you go.
 - Its tunes stay low on the staff: seven places, middle C to the C above (run 578).
-- Two tunes on the way to the busk, and there the first of them again, for people (run 543).
+- Two tunes on the way to the busk, and there the first of them again, for people (run 543). It does not come a third time (run 584).
   A tune draws breath for a bar after every half minute or so: a written rest, and birds to look up at (run 572).
 - Between the stops somebody may come the other way, and waves if the tune is going (run 541). By the river, the lane crosses it (run 554).
 - At least one line of a tune has been *found* on the staff, not only tapped.
@@ -726,6 +726,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 584) — **the first leg ends on another tune** (M159). A set has four tunes, so after the fourth stop the
+  rotation came back to the one the leg set out with: *Mary* setting out, at the busk, and again up to the fire, in under six
+  minutes. The busk's return is meant; the third was only counting. Where the land's set is still the one he set out with,
+  that tune is left out after the busk, and the last stretch plays the one heard once: on day one *This Old Man*. It holds for
+  every leg to the festival. Day one keeps its seven places. NOTHING CUT.
 - 2026-12-30 (run 582) — **a sharp says so** (M156). In *My Bonnie* the note on the F line was lettered F and sounded F♯. Now the letter in the head is what sounds: F♯, B♭, fa♯. No sign is printed beside
   the note, because the signature at the clef carries it and that is the notation being taught. Looking for it turned up something worse: the walk's learning asked for a note's place without its key, so it took
   all 74 sharps and flats of the second book for rests. They taught nothing and their letters never faded. They count for their place now, and fade with it, but the first of each in a pass is named the
