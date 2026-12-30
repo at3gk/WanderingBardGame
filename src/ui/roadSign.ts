@@ -4,7 +4,6 @@ import { bindRowActivation, fireRow, INK } from './Hud';
 import { PAGE_INK, paperSlip } from './paper';
 import type { HudChrome } from './hudLayout';
 import { CLOAKS } from '../core/cloaks';
-import { doorMark } from './doorMarks';
 import { cloakMark, instrumentMark } from './pageMarks';
 import { tuneScrap } from './tuneMarks';
 
@@ -89,16 +88,20 @@ export class RoadSignBoard {
       bindRowActivation(node, true, open);
       return node;
     };
-    if ((sign.offer || sign.cloak || sign.book) && take) {
+    if ((sign.offer || sign.cloak) && take) {
       // In the place of the line, as it is the one new thing today.
-      const node = press({ label: sign.line, open: take }, sign.offer ? instrumentMark(sign.offer, '2em') : sign.book ? doorMark('bookTwo', '2em') : cloakMark(CLOAKS[1]!, '2em'));
-      node.dataset.offer = sign.offer ?? (sign.book ? 'book' : 'cloak');
+      const node = press({ label: sign.line, open: take }, sign.offer ? instrumentMark(sign.offer, '2em') : cloakMark(CLOAKS[1]!, '2em'));
+      node.dataset.offer = sign.offer ?? 'cloak';
       // The longest name with the largest words still fits the narrowest phone.
       Object.assign(node.style, { margin: '6px 0 8px', padding: '0 16px 0 11px', gap: '8px', fontSize: `min(${type(17)}, 6.8vw)` });
     } else {
       const line = row({ display: 'flex', alignItems: 'center', gap: '9px', marginTop: sign.tune ? '4px' : '0', fontSize: type(17), lineHeight: '1.4' });
       if (sign.tune) line.appendChild(tuneScrap([sign.tune], '2em'));
-      line.appendChild(document.createTextNode(sign.line));
+      // A long title breaks in the middle, not before its last word.
+      const words = document.createElement('span');
+      words.style.setProperty('text-wrap', 'balance');
+      words.textContent = sign.line;
+      line.appendChild(words);
     }
     if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total, { onPaper: true }));
     if (door) this.door = press(door);

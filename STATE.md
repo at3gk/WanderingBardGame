@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **579**. Next review: run **588**.
+Run counter: **580**. Next review: run **588**.
 
 ## Where things stand
 
-- Live on web. 2330 tests.
+- Live on web. 2332 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M154.
+M155.
 
 ## Needs human playtest
 
@@ -43,8 +43,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - Sky hue past 35 is lemon: `sky-hues.mjs`.
-- Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
-  says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
+- Drawing rate, `framePace.ts`: 60, 30 when `looking`
+  is calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. Full-screen things: `covered`.
   `frame-pace.mjs`.
 
@@ -68,7 +68,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
 - The tune waits (`core/tuneWait.ts`): `tuneNowMs` never passes the
-  note being waited for, on opening the game and whenever the bard has stopped.
+  note being waited for, on opening and whenever the bard has stopped.
   It waits on for late finders (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
   `pose` switches waiting off. A tool on its own clock calls `stage.wait.cancel()`.
 - A tune that starts by itself (`core/staffReturn.ts`) starts below zero: its
@@ -78,7 +78,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Each voice has a measured `level`, each land 12 dB under the tune. Run `phone-mix.mjs`.
 
 **Learning**
-- Legs 1 to 3 play set tunes, low to high (`tunesOf`): ask `songOnRoad`.
+- Legs 1 to 3 play set tunes, low to high (`tunesOf`); from 14 each opens with Book Two (`bookTwoTune`), to the busk: ask `songOnRoad`.
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never shown. Run `who-learns.mjs`.
 - A note that goes by takes back one of today's steps (`passedBy`), only while
@@ -123,11 +123,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. Run `busk-gathers.mjs`.
 - Bars start at `firstBarMs`: `band-bars.mjs`. A busk: two people each side: `busk-faces.mjs`.
-- The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
+- The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). Run `busk-leave.mjs`, `MEET=1`.
 - Somebody comes the other way (`core/passerBy.ts`): `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
-- Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
+- Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves; `FIRES=13` is the second month.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Pressed things need a role, a name and `aria-hidden` while
@@ -137,9 +137,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Coming back**
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing.
-  A tap puts it away and plays the note.
-- Its buttons: the other bookmark, if that has a journey; and what the last fire gave
-  (`newlyFound`), at night too; from the third fire, a cloak (`CLOAK_FIRE`).
+  A tap plays the note.
+- Its buttons: the other bookmark, if any; what the last fire gave
+  (`newlyFound`), at night too; at the third, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
 - After four notes, what was in the case (`core/caseLeft.ts`). `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
@@ -211,4 +211,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 579** (first minutes). **The fire is seen whole** (M153): the page keeps 20 px off the flame's tip.
+**Run 580** (reasons to return). **Book Two comes onto the road** (M154), a tune a leg.

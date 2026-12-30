@@ -28,8 +28,6 @@ export interface RoadSign {
   offer?: InstrumentId;
   /** The first cloak can be bought. As with `offer`, the line is what its button says. */
   cloak?: true;
-  /** The second songbook, on the road after the festival. As with `offer`. */
-  book?: true;
   /** The way to the festival, once a fire has been reached since the last one. */
   fires?: { lit: number; total: number };
 }
@@ -39,7 +37,6 @@ export const FRESH_LINE = 'Tap the note to begin.';
 export const FESTIVAL_TONIGHT_LINE = "Tonight's fire is the festival.";
 
 export const CLOAK_LINE = 'Choose a new cloak';
-export const BOOK_LINE = 'Open Book Two';
 
 /**
  * The road from this fire is the first with no instrument to hold out, and by
@@ -134,9 +131,6 @@ export function roadSign(
     } else if (journey.campfires === CLOAK_FIRE && journey.cloaks.length === 0 && journey.coins >= CLOAKS[1]!.price) {
       sign.line = CLOAK_LINE;
       sign.cloak = true;
-    } else if (journey.festivals > 0 && lit === 0 && !openedBookTwo(journey, walks)) {
-      sign.line = BOOK_LINE;
-      sign.book = true;
     } else if (tune) {
       sign.line = `New today: ${tune.title}`;
       sign.tune = tune.id;

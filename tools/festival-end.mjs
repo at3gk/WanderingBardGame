@@ -3,7 +3,7 @@
 // Starts with the set all but over, so it takes under a minute. Look at the pictures.
 //
 // Fails if a door does not do what it says, if a drumming thumb presses one, if the
-// bard is covered, or if the next morning does not hold out Book Two.
+// bard is covered, or if the next morning does not bring the first tune of Book Two.
 // Usage: npm run build && npx vite preview & OUT=<dir> node tools/festival-end.mjs
 // AGAIN=1 is the second festival, by somebody who carries a tune from Book Two: two
 // doors, no word of the book, and fire 27 starts the row of fires again.
@@ -142,9 +142,7 @@ await page.clock.setFixedTime(new Date(NOW + 20 * 3_600_000));
 await open();
 await page.waitForTimeout(2500);
 await shot('next-morning');
-const sign = page.locator('[data-offer="book"]');
 if (AGAIN) {
-  expect((await sign.count()) === 0, 'the sign offers a book that is carried');
   await page.evaluate(() => {
     const st = window.bard.stage;
     st.journey = { ...st.journey, visited: st.road.stops.map((x) => x.id).slice(0, -1) };
@@ -162,12 +160,10 @@ if (AGAIN) {
   const words = await page.evaluate(() => { const st = window.bard.stage; const { fires, festival } = st.composeTonightsPage(); return { fires, festival, at: st.journey.campfires }; });
   console.log('the next fire', JSON.stringify(words));
   expect(words.at === 27 && words.fires?.lit === 1 && /comes round again/.test(words.festival), 'the way to the next festival did not start');
-} else if ((await sign.count()) !== 1) failed.push('the next morning says nothing of Book Two');
-else {
-  const box = await sign.boundingBox();
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-  await page.waitForTimeout(700);
-  expect(await page.evaluate(() => window.bard.stage.hud.isMenuOpen), 'the sign did not open the book');
+} else {
+  const morning = await page.evaluate(() => { const st = window.bard.stage; return { sign: st.hud.sign?.box.textContent, playing: st.playingId }; });
+  console.log('the next morning', JSON.stringify(morning));
+  expect(/New today: My Bonnie/.test(morning.sign) && morning.playing === 'my-bonnie', 'the next morning brings nothing of Book Two');
 }
 await browser.close();
 for (const line of failed) console.log('FAIL', line);

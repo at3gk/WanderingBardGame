@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M154 | reasons to return | **The second month.** Play legs 14 to 17 (`FIRES=13 week.mjs`; its save needs a festival behind it). What is new after the first festival, and what is said twice? Fix the weakest. |
 | M155 | learning | **A slow child keeps their letters.** With seven places on day one each comes more often: play days 1 to 3 as a slow child (`LOOSE=250 MISS=0.4 whole-leg.mjs`) and see that letters still stay for them. |
+| M156 | learning | **A sharp says so.** In a Book Two tune the F with a sharp in the signature is lettered plain F, and sounds F sharp. Now that everybody meets these tunes (run 580), let the letter say F♯ and B♭ on the walk, and see that the fire's line can ask for one. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

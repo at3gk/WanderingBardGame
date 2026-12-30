@@ -6093,3 +6093,5 @@ were repeats, word for word.
 **Run 577** (load time). **A smaller first download** (M147): 335 to 294 kB, first tap 3.9 to 3.7 s.
 
 **Run 578** (learning, review). **The first legs climb the staff** (M152): day one shows 7 places, not 11. M150.
+
+**Run 579** (first minutes). **The fire is seen whole** (M153): the page keeps 20 px off the flame's tip.

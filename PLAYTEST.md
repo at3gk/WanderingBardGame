@@ -212,6 +212,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 
 **Book Two** (after the first festival)
 
+- [ ] **A new tune each day** (run 580, 1 minute). The road after the festival begins with a tune from Book Two. Does a child
+  know it, and do they ask about the new mark beside the clef?
 - [ ] Do *Amazing Grace*, *Oh! Susanna* and *When the Saints* match the tunes
   as you know them?
 - [ ] Does the low B under middle C's short line look right, and is it easy to
