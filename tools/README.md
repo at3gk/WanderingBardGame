@@ -822,6 +822,11 @@ grounds were seen, if there is no button, if nobody comes while notes are played
 is a child). `LOOK=1` (40 s) puts everybody on the ground at once, counts draws, reloads in mid-set and walks on.
 `DATE=` is another road, `VIEWPORT=` another screen, `OUT=` the pictures: look at them.
 
+## `meeting-ahead.mjs`
+
+Are the people of a meeting on the road before he gets there (run 585)? In the picture at 60, 30 and
+12 m, the same people, and nobody jumps or turns when he halts. About 20 s. `SHOTS=dir`, `DAYS`, `FROM`, `LEG`.
+
 ## `passer-by.mjs`
 
 Somebody coming the other way (run 541): seen far off, waves when the tune is played and

@@ -96,17 +96,19 @@ export function clearOfStops(s: number, stops: readonly { s: number }[]): number
  * then behind the listeners' heads, and a clump there grew out of them (M132, `tools/busk-flowers.mjs`). */
 const BUSK_RIGHT_M = 10;
 
-/** Where a note played `from` metres along the road flowers: `bloomPlace`, kept clear of the stops. Before a busk all are on the left. */
+/** Where a note played `from` metres along the road flowers: `bloomPlace`, kept clear of the stops. Before a busk all are on the left, and while somebody comes by on the right (`keepRight`). */
 export function bloomSpot(
   index: number,
   semitone: number,
   wide: boolean,
   from: number,
   stops: readonly { s: number; kind: string }[],
+  keepRight = false,
 ): { u: number; s: number; size: number } {
   let place = bloomPlace(index, semitone, wide);
   const s = from + place.forward;
-  if (place.u < 0 && stops.some((at) => at.kind === 'busk' && s > at.s - STOP_BEFORE_M && s < at.s + BUSK_RIGHT_M)) {
+  const busk = stops.some((at) => at.kind === 'busk' && s > at.s - STOP_BEFORE_M && s < at.s + BUSK_RIGHT_M);
+  if (place.u < 0 && (keepRight || busk)) {
     place = bloomPlace(index, semitone, wide, true);
   }
   return { u: place.u, s: clearOfStops(from + place.forward, stops), size: place.size };

@@ -63,6 +63,11 @@ export function passerLooks(forward: number): number {
   return Math.max(0, Math.min(1, (LOOK_FROM_M - forward) / 6));
 }
 
+/** A clump opening on their side now would stand between them and him, and hide all but the face (run 585). */
+export function passerNeedsVerge(forward: number): boolean {
+  return forward > 3 && forward < 32;
+}
+
 export function passerWaves(forward: number, sinceNoteSec: number): boolean {
   return forward < WAVE_FROM_M && forward > -1 && sinceNoteSec < STILL_PLAYING_SEC;
 }

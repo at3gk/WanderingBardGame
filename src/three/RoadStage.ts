@@ -73,7 +73,7 @@ import { fogReachAt } from './fogReach';
 import { skylightSatGate } from './skylightGate';
 import { isPrimaryContact } from './inputGesture';
 import { birdHeight, viewLine, viewPlaces, VIEW_MAX_NOTES, ViewTune, type ViewNote } from '../core/viewTune';
-import { PASSER_GONE_M, PASSER_MPS, PASSER_RIGHT_M, PASSER_RIGHT_WIDE_M, PASSER_SEEN_M, passerLooks, passerSpots, passerWaves } from '../core/passerBy';
+import { PASSER_GONE_M, PASSER_MPS, PASSER_RIGHT_M, PASSER_RIGHT_WIDE_M, PASSER_SEEN_M, passerLooks, passerNeedsVerge, passerSpots, passerWaves } from '../core/passerBy';
 import { ANSWER_GAP_MS, birdPitchHz, RoadAnswer } from '../core/roadAnswer';
 import { answerPath, birdPath, bloomSpot, STOP_HALT_M } from './viewStaging';
 import { roadSurfaceHeight, TERRAIN_REACH, TRAILHEAD_M, WorldStreamer } from './world/WorldStreamer';
@@ -125,6 +125,7 @@ import {
   stepAside,
   watchHeading,
   WAITING_SEEN_M,
+  MET_SEEN_M,
   animalRadius,
   MEETING_BEARING,
   companyBearing,
@@ -258,6 +259,7 @@ import {
   wantsCompany,
   type MeetingPay,
   type EncounterDef,
+  type EncounterRoll,
   type MeetingSky,
 } from '../core/encounters';
 import { fireSky, type FireSky } from '../core/fireSky';
@@ -495,6 +497,13 @@ export class RoadStage implements Stage {
    * stood: `departing` flips when the walk resumes (`updateCreature`).
    */
   private readonly creatures = new Map<string, StagedCreature>();
+  /** The next meeting, settled once he is near enough to see who it is; `people` while they stand there. */
+  private nextMet: {
+    readonly stop: RoadStop;
+    readonly roll: EncounterRoll;
+    readonly known: boolean;
+    people: { person: Traveller; heading: number; rooted: boolean; side: number }[];
+  } | null = null;
   /** Whoever is met here has met him before (`meetingAgain.ts`). */
   private knownHere = false;
   /** How much longer they wave at him for it. */
@@ -1228,6 +1237,7 @@ export class RoadStage implements Stage {
     // background) whenever `placeMeeting` next repositioned it.
     this.updateCreature(dt, travelled);
     this.updateWaiting(dt);
+    this.updateNextMet(dt);
     this.updateFarewell(dt);
     this.updatePasser(dt);
 
@@ -1640,7 +1650,14 @@ export class RoadStage implements Stage {
     this.sinceNoteSec = 0;
     const index = this.bloomed++;
     const wide = isWideFrame(this.rig.camera.aspect);
-    const { u, s, size } = bloomSpot(index, beat.semitone, wide, this.journey.s, this.road.stops);
+    const { u, s, size } = bloomSpot(
+      index,
+      beat.semitone,
+      wide,
+      this.journey.s,
+      this.road.stops,
+      this.passer !== null && passerNeedsVerge(this.passer.s - this.journey.s),
+    );
     // Not among the camp's stones.
     if (s > this.road.lengthM - BLOOM_CAMP_M) return;
     // On the bridge, by the rail. On a wide screen that is behind the staff, so there they float beside it.
@@ -2904,22 +2921,28 @@ export class RoadStage implements Stage {
    * pose, every staged figure sits within a millimetre of the surface.
    */
   private stand(person: Traveller, bearing: number, radius: number, attention: number, side = 0): void {
-    const angle = this.subject.heading + bearing;
-    const x = this.subject.position.x + Math.sin(angle) * radius - Math.cos(angle) * side;
-    const z = this.subject.position.z + Math.cos(angle) * radius + Math.sin(angle) * side;
+    const { position, heading } = this.subject;
+    this.standAt(person, position, heading + bearing, radius, side);
+    person.setAttention(attention);
+    this.shown.push(person);
+  }
+
+  /** `stand`, for a bard at `from`, who need not be there yet. */
+  private standAt(person: Traveller, from: { x: number; z: number }, angle: number, radius: number, side: number): void {
+    const x = from.x + Math.sin(angle) * radius - Math.cos(angle) * side;
+    const z = from.z + Math.cos(angle) * radius + Math.sin(angle) * side;
     // The drawn surface, not the landform: a listener who stops in a wheel
     // rut stands in it rather than on the flat road that used to be there.
     person.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
     // Facing back down their own bearing, which is the bard.
     person.setHeading(angle + Math.PI);
-    person.setAttention(attention);
     person.group.visible = true;
-    this.shown.push(person);
   }
 
   private disposeMet(): void {
-    // Some of them may still be waving behind him.
+    // Some of them may still be waving behind him, or waiting.
     this.waveOff([]);
+    this.nextMet = null;
     for (const person of this.met.values()) {
       this.actors.remove(person.group);
       person.dispose();
@@ -2937,6 +2960,89 @@ export class RoadStage implements Stage {
     this.shown.length = 0;
     this.waveOff([]);
     this.sendWaitingHome();
+    this.sendNextMetHome();
+  }
+
+  /** Off the road; who they are stays settled, for the meeting itself. */
+  private sendNextMetHome(): void {
+    if (!this.nextMet) return;
+    for (const { person } of this.nextMet.people) {
+      person.group.visible = false;
+      person.group.scale.setScalar(1);
+      person.setCheer(0);
+    }
+    this.nextMet.people = [];
+  }
+
+  /** Who is met at a stop, and whether they know him. */
+  private rollMeeting(seed: number, s: number, count: number): { roll: EncounterRoll; known: boolean } {
+    const { met, toldOnce, dayFraction } = this.journey;
+    // The land behind them in the picture, not the last of the one he halts in (M133).
+    const roll = rollEncounter(seed, biomeAt(this.road, s), dayFraction, { exclude: met, company: wantsCompany(met, count) });
+    return { roll, known: knowsHim(roll.def.id, toldOnce) };
+  }
+
+  /** The people of a meeting, each built the first time, and where they stand from him. */
+  private companyMet(met: EncounterDef, seed: number): { bearing: number; radius: number; people: { person: Traveller; part: CastPart; side: number }[] } {
+    const rand = mulberry32(subSeed(seed, 'meeting'));
+    const drawn = withinBand(MEETING_BEARING, rand());
+    // Who it is comes from the words, not from this draw (M38). It is still
+    // taken, so everybody goes on standing where they always stood.
+    rand();
+    const radius = withinBand(MEETING_RADIUS, rand());
+    const cast = castFor(met.id);
+    const people = cast.map(({ part, side }, i) => {
+      let person = this.met.get(part);
+      if (!person) {
+        person = buildPart(this.app.globals, part, this.road.seed + i * 17);
+        this.met.set(part, person);
+        this.actors.add(person.group);
+      }
+      return { person, part, side };
+    });
+    return { bearing: companyBearing(drawn, cast.length), radius, people };
+  }
+
+  /**
+   * Whoever he will meet next, stood there while he is still walking up (M160, run 585). They
+   * were not on the road until he halted, and then they were beside him. They turn with him as he
+   * comes, and somebody who knows him waves.
+   */
+  private updateNextMet(dt: number): void {
+    if (this.journey.phase !== 'walking') return;
+    const stop = nextStop(this.road, this.journey.s + ARRIVE_RADIUS);
+    const at = stop && (stop.kind === 'encounter' || stop.kind === 'crossroads') && !this.journey.visited.includes(stop.id) ? stop.s - ARRIVE_RADIUS : Infinity;
+    const toGo = at - this.journey.s;
+    // The same person may still be waving from the last meeting.
+    if (!stop || toGo > MET_SEEN_M || this.farewell.length > 0) {
+      this.sendNextMetHome();
+      return;
+    }
+    if (this.nextMet?.stop !== stop) {
+      this.sendNextMetHome();
+      this.nextMet = { stop, ...this.rollMeeting(stop.seed, stop.s, this.journey.totalEncounters + 1), people: [] };
+    }
+    const { nextMet } = this;
+    if (meetingFigureFor(nextMet.roll.def) !== 'person') return;
+    if (nextMet.people.length === 0) {
+      const { bearing, radius, people } = this.companyMet(nextMet.roll.def, stop.seed);
+      const { x, heading } = sampleRoad(this.road, at);
+      nextMet.people = people.map(({ person, part, side }) => {
+        this.standAt(person, { x, z: at }, heading + bearing, radius, side);
+        person.setAttention(1);
+        return { person, heading: person.group.rotation.y, rooted: ROOTED.has(part), side };
+      });
+    }
+    const { position } = this.subject;
+    for (const { person, heading, rooted, side } of nextMet.people) {
+      const { x, z } = person.group.position;
+      // To the place beside him that each of them faces once he is there, so nobody turns when he halts.
+      const toHim = Math.atan2(position.x + Math.cos(heading) * side - x, position.z - Math.sin(heading) * side - z);
+      if (!rooted) person.setHeading(watchHeading(heading, toHim));
+      person.group.scale.setScalar(farFigureScale(toGo));
+      person.setCheer(nextMet.known ? hailing(toGo) : 0, true);
+      person.update(dt);
+    }
   }
 
   private sendWaitingHome(): void {
@@ -3388,9 +3494,8 @@ export class RoadStage implements Stage {
   }
 
   private placeMeeting(met: EncounterDef): void {
-    const rand = mulberry32(
-      subSeed(this.currentStop ? this.currentStop.seed : this.road.seed, 'meeting'),
-    );
+    const seed = this.currentStop ? this.currentStop.seed : this.road.seed;
+    const rand = mulberry32(subSeed(seed, 'meeting'));
     let bearing = withinBand(MEETING_BEARING, rand());
     // The staging follows the writing (meetingFigureFor): a person for a
     // traveller, the creature's own figure where one exists, and NOTHING
@@ -3411,23 +3516,13 @@ export class RoadStage implements Stage {
     if (this.perch) this.perch.visible = false;
     this.perch = null;
     if (figure === 'person') {
-      // Who it is comes from the words, not from this draw (M38). It is still
-      // taken, so everybody goes on standing where they always stood.
-      rand();
-      const radius = withinBand(MEETING_RADIUS, rand());
-      const cast = castFor(met.id);
-      bearing = companyBearing(bearing, cast.length);
-      cast.forEach(({ part, side }, i) => {
-        let person = this.met.get(part);
-        if (!person) {
-          person = buildPart(this.app.globals, part, this.road.seed + i * 17);
-          this.met.set(part, person);
-          this.actors.add(person.group);
-        }
-        this.stand(person, bearing, radius, 1, side);
+      const company = this.companyMet(met, seed);
+      bearing = company.bearing;
+      for (const { person, side } of company.people) {
+        this.stand(person, bearing, company.radius, 1, side);
         // Arms up already as the camera comes round to them.
         if (this.knownHere) person.setCheer(HAIL_CHEER, true);
-      });
+      }
       if (this.knownHere) this.hailSec = HAIL_SEC;
     } else if (figure) {
       let creature = this.creatures.get(figure);
@@ -3636,16 +3731,14 @@ export class RoadStage implements Stage {
 
   private startEncounter(): EncounterDef {
     const stop = this.currentStop;
-    const roll = rollEncounter(
-      stop ? stop.seed : this.road.seed,
-      // The land behind them in the picture, not the last of the one he halts in (M133).
-      biomeAt(this.road, stop ? stop.s : this.journey.s),
-      this.journey.dayFraction,
-      // Counted on the way in, so 1 is the first of the whole journey.
-      { exclude: this.journey.met, company: wantsCompany(this.journey.met, this.journey.totalEncounters) },
-    );
+    // Whoever he saw as he came is who it is, whatever the hour has turned to since.
+    const settled = stop && this.nextMet?.stop === stop ? this.nextMet : null;
+    this.nextMet = null;
+    // Counted on the way in, so 1 is the first of the whole journey.
+    const { roll, known } =
+      settled ?? this.rollMeeting(stop ? stop.seed : this.road.seed, stop ? stop.s : this.journey.s, this.journey.totalEncounters);
     // Asked before it is noted: somebody met before knows him (`meetingAgain.ts`).
-    this.knownHere = knowsHim(roll.def.id, this.journey.toldOnce);
+    this.knownHere = known;
     if (this.knownHere) roll.def = metAgain(roll.def);
     this.journey = noteMet(this.journey, roll.def.id);
     // The full telling is for the fire; it is also the one place anybody names

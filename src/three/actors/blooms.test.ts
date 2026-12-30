@@ -64,6 +64,7 @@ describe('the lane flowers for a note played (run 532)', () => {
           expect(right([{ s: 100, kind: 'busk' }])).toBe(false);
           // Anywhere else both sides flower, by turns.
           expect(bloomSpot(i, 7, wide, from, [{ s: 100, kind: 'vista' }]).u < 0).toBe(i % 2 === 0);
+          expect(bloomSpot(i, 7, wide, from, [], true).u).toBeGreaterThan(0);
         }
       }
     }
