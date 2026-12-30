@@ -78,7 +78,7 @@ export interface CampfirePage {
   title: string;
   /** What was played on this road. The purse, just above, says what it earned. */
   played?: string;
-  /** The ids of the tunes that line names, for their pictures. */
+  /** The ids of every tune that line is about, for their pictures. */
   tunes?: string[];
   /** The moments kept from the day, oldest first. */
   moments: CampfirePageLine[];
@@ -128,7 +128,7 @@ export const PAGE_STORIES_MAX = 1;
 /** The kind an instrument found at the fire is written under. */
 export const UNLOCK_KIND = 'unlock';
 
-/** The most tunes the played line names. The rest were played too, but a list is not a line. */
+/** The most tunes the played line names one by one. With more it says how many: a list is not a line. */
 export const PAGE_TUNES_MAX = 3;
 
 /** The quiet-day line. A day with no moments still deserves a page. */
@@ -218,12 +218,17 @@ export interface PlayedTune {
 }
 
 /**
- * Which of today's tunes the page names and draws. On a long day the
- * first is kept with the last few: it is the tune the day opened on, and on the
- * first day of all it is the only one a new player is sure to remember (run 474).
+ * What was played, true of the whole road. A few tunes are named; more are
+ * counted, with the first and the last for the parent to say. Until run 573 the
+ * middle ones were left out without a word, and a child who had played five
+ * was told of three. The pictures beside it are of every one.
  */
-export function tunesNamed(tunes: readonly PlayedTune[]): readonly PlayedTune[] {
-  return tunes.length > PAGE_TUNES_MAX ? [tunes[0], ...tunes.slice(1 - PAGE_TUNES_MAX)] : tunes;
+export function playedLine(titles: readonly string[]): string {
+  const said =
+    titles.length > PAGE_TUNES_MAX
+      ? `${words(titles.length)} tunes, from ${titles[0]} to ${titles[titles.length - 1]}`
+      : andList(titles);
+  return `You played ${said}.`.replace('?.', '?');
 }
 
 /**
@@ -317,8 +322,7 @@ export function campfirePage(
     room,
     returned || sky ? 0 : PAGE_STORIES_MAX,
   );
-  const tunes = tunesNamed(today);
-  const played = tunes.length > 0;
+  const played = today.length > 0;
   const lived: CampfirePageLine[] =
     kept.length > 0
       ? kept.map(pageLine)
@@ -333,7 +337,7 @@ export function campfirePage(
 
   const page: CampfirePage = {
     title: roadNameText ?? "Tonight's page",
-    ...(played ? { played: `You played ${andList(tunes.map((t) => t.title))}.`.replace('?.', '?'), tunes: tunes.map((t) => t.id) } : {}),
+    ...(played ? { played: playedLine(today.map((t) => t.title)), tunes: today.map((t) => t.id) } : {}),
     moments,
     festival: festivalLine(state),
     walkOn: WALK_ON_LINE,

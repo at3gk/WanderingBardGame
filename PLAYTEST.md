@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **All of today's tunes** (run 573, 1 minute, at any fire, with a child). A row of small pictures shows every tune just played.
+  Say nothing. Do they point at one and name it, or sing it?
 - [ ] **A bar's rest** (run 572) — every half minute the staff shows a small black block and nothing is to be tapped for three
   seconds. Do they look up, or think the game has stopped? Do they tap the block?
 - [ ] **Which one is this?** (run 571, 1 minute, from the second day on, at a person or animal). Some notes wait there with no letter,

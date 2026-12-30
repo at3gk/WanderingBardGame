@@ -4,7 +4,7 @@
 // instrument found) the last 3 m to the campfire on five screens, and checks:
 //  - the page opens within 5 s of sitting down (wall time, software drawing);
 //  - pictures lead it (run 456): the row of fires, the gift, the instrument
-//    found, the three tunes played and tomorrow's lands are all in view, drawn 24 px or taller;
+//    found, every tune played and tomorrow's lands are all in view, drawn 24 px or taller;
 //  - the purse is not shown before the first coin, and is after it;
 //  - it covers neither the fire (0.5 m up) nor the seated bard (0.9 m up);
 //  - it stays off the purse and on the screen;
@@ -14,7 +14,7 @@
 //    later walks on (phone portrait only).
 // Then the first fire of all (run 545), on each: the instrument found there is
 // told in words, even on a phone held sideways (three of those are looked at).
-// SHOTS=1 writes camp-<profile>.png (cwd). ONLY=<profile> runs one, FIRST=1 only the first fires.
+// SHOTS=1 writes camp-<profile>.png (cwd). ONLY=<profile> runs one, TUNES=<n> tunes, FIRST=1 only the first fires.
 //
 // Usage: npm run build && npx vite preview &  node tools/camp-page.mjs
 // Exits 1 on any failure. Before run 431 the page took 14 s to open.
@@ -33,6 +33,8 @@ const PROFILES = [
   ['tablet-wide', { width: 1180, height: 820, ...phone }],
   ['desktop', { width: 1280, height: 720 }],
 ].filter(([name]) => !process.env.ONLY || process.env.ONLY === name);
+// An ordinary leg has five tunes (run 573). TUNES=3 is a short one, 9 a long evening.
+const TUNES = ['mary', 'buns', 'frere', 'twinkle', 'mulberry', 'london', 'ode', 'row', 'jingle'].slice(0, Number(process.env.TUNES ?? 5));
 const browser = await launch();
 let failed = 0;
 const RUNS = PROFILES.flatMap(([name, size]) => [
@@ -47,7 +49,7 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 30000 });
   await page.waitForTimeout(1200);
   const emptyPurse = await page.evaluate(() => getComputedStyle(window.bard.stage.hud.coinsBox).opacity);
-  await page.evaluate((first) => {
+  await page.evaluate(({ first, TUNES }) => {
     const s = window.bard.stage;
     const lines = [
       ['busk', 'A few passers-by slowed down for the tune, and one of them stayed until the very end of it.'],
@@ -56,7 +58,7 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
       ['encounter', 'A tinker walked a while beside you and told you which bridge to be kind to.'],
     ];
     s.journey = {
-      ...s.journey, coins: 31, totalCoins: 60, campfires: 9, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: ['mary', 'twinkle', 'buns'],
+      ...s.journey, coins: 31, totalCoins: 60, campfires: 9, unlockedInstruments: ['lute', 'reed-flute', 'hand-drum', 'harp', 'hurdy-gurdy'], tunes: TUNES,
       journal: lines.map(([kind, line], i) => ({ s: i, dayFraction: 0.3 + i * 0.15, kind, line })),
     };
     // The first fire: one instrument in the case, and a second about to be found.
@@ -79,11 +81,11 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
       s.hud.pageBox.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       window.__earlyTapKept = s.hud.isPageOpen;
     };
-  }, first);
+  }, { first, TUNES });
   await page.waitForFunction(() => window.__opened, null, { timeout: 60000, polling: 100 });
   await page.waitForTimeout(3500); // the camera and the rows settle
   if (SHOTS) await page.screenshot({ path: `camp-${name}${first ? '-first' : ''}.png` });
-  const r = await page.evaluate(() => {
+  const r = await page.evaluate((tunes) => {
     const s = window.bard.stage;
     const cam = s.camera;
     const V = cam.position.constructor;
@@ -121,7 +123,7 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
       return o.height >= 24 && o.top >= box.top && o.bottom <= box.bottom && o.right <= box.right;
     }).length;
     const drawn = [seen('svg[viewBox$=" 26"]'), seen('[data-kept] svg, svg[data-tucked]'), seen('[role="img"] svg'), seen('[data-tunes] svg')];
-    if (drawn[0] !== 1 || drawn[1] < 2 || drawn[2] < 1 || drawn[3] !== 3) bad.push(`pictures missing ${drawn}`);
+    if (drawn[0] !== 1 || drawn[1] < 2 || drawn[2] < 1 || drawn[3] !== tunes) bad.push(`pictures missing ${drawn}`);
     if (getComputedStyle(s.hud.coinsBox).opacity === '0') bad.push('no purse');
     const offer = s.hud.campOffer.getBoundingClientRect();
     for (const b of [door, offer]) {
@@ -133,7 +135,7 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
     if (!card || card.height < 48 || card.width < 48 || !s.hud.pagePress.contains(document.elementFromPoint((card.left + card.right) / 2, (card.top + card.bottom) / 2))) bad.push('no postcard');
     const shown = s.hud.pageMoments.filter((m) => m.style.display !== 'none').length;
     return { bad, took, shown, told, fire, bard, page: round(box), door: round(door) };
-  });
+  }, TUNES.length);
   if (emptyPurse !== '0') r.bad.push('an empty purse is shown');
   if (first && !r.told) r.bad.push('what was found is not told');
   if (name === 'phone-portrait' && !first) {

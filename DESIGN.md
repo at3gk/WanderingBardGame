@@ -34,7 +34,7 @@ fully offline. The web version is the demo and the test build.
   new ideas.
 - Stopping halfway is safe. A call, a locked screen or a swipe away costs
   nothing, and the walk resumes from where it was.
-- The fire says three things: what you played, that a festival is ahead, and
+- The fire says three things: what you played (every tune, as a picture; run 573), that a festival is ahead, and
   what tomorrow's road looks like. Then it lets you go.
 - Two tunes on the way to the busk, and there the first of them again, for people (run 543).
   A tune draws breath for a bar after every half minute or so: a written rest, and birds to look up at (run 572).
@@ -719,6 +719,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 573) — **the fire draws every tune played** (M144). A leg has five tunes since the walk goes from one to the next, and the page still named three:
+  the first and the last two, as a list with nothing to say it was short. It was a rule (run 474), made when a leg had fewer. Now every tune is a picture, and past three
+  the words count them: *You played five tunes, from Mary Had a Little Lamb to London Bridge.*
+  Also M145, closed with nothing to win back: seven builds from run 534 to now, measured one after another on one machine, all reach the first counted tap in 4.7 to 5.1 s.
+  The 3.88 s of run 534 was a faster machine, so compare builds side by side, never with a number in this file.
 - 2026-12-30 (run 572) — **a tune draws breath** (M143). A whole leg played as a tired newcomer: the stops were rest enough, but from the first note to the
   end of the busk it was 112 seconds and 132 taps with no gap of three seconds. Every tune ran straight back into itself. Now, after 30 to 42 seconds, there is a bar's
   rest before it comes round or gives way to the next. It is written on the staff as a whole rest, so it is also the first rest most players

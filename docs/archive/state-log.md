@@ -6079,3 +6079,5 @@ were repeats, word for word.
 **Run 569** (2026-12-29, area: learning). **The fire's line is the bright button** (M140).
 
 **Run 570** (2026-12-29, area: core feel). **A view's line is on the staff** (M142).
+
+**Run 572** (core feel). **A tune draws breath** (M143): 112 s without a gap, now 46.

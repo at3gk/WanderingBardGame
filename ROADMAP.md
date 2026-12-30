@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M144 | reasons to return | **Which tunes does the fire name?** Five were walked in run 572's leg and the page named three: *Are You Sleeping?* and *London Bridge*, both played, were left out. Find out whether that is the rule or a fault, and make "what you played" true at a glance. |
-| M145 | performance | **Is the first tap still under 4 s?** Last measured in run 534 (3.88 s). Bridges, leafy trees and staves at stops have come since. Run `first-tap.mjs`, and win back what they cost. |
+| M146 | reasons to return | **What is a second day like, played whole?** Run 568 and 572 played the first leg from end to end and each found the weakest thing in it. Nobody has done so for the second: give `whole-leg.mjs` a save that has sat at one fire, play it, and fix the weakest thing seen. |
+| M147 | load time | **A smaller first download for the web demo.** Of 4.9 s to the first tap on the phone profile (run 573), 1.9 s is 335 kB arriving. Leave for later what the first minute never opens (the songbook, the festival, the staves at the fire, saves to a file), and measure with `first-tap.mjs`. The app gains little: say so if it is not worth it. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The
