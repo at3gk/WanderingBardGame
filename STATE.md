@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **586**. Next review: run **588**.
+Run counter: **587**. Next review: run **588**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **586**. Next review: run **588**.
 
 ## Next
 
-M162.
+The review.
 
 ## Needs human playtest
 
@@ -103,7 +103,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
-- Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`), and there from then (`lookForSpot`: one ray a frame): `meeting-ahead.mjs`.
+- Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`), and there from then (`lookForSpot`: one ray a frame): `meeting-ahead.mjs`. Stone: `meeting-stone.mjs`.
 - The first six meetings, and four after weather, show one (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
@@ -115,8 +115,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. `drumming.mjs`.
-- A view is `core/viewTune.ts`: the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap plays
-  the next, each is a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing is judged. It looks
+- A view is `core/viewTune.ts`: the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap is
+  the next, each a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing is judged. It looks
   at `world/viewPlace.ts`: each note pushes a mill's sails. `view-stop.mjs`.
 - Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
@@ -184,7 +184,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Tree, cairn, stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
-- Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. `village.mjs`.
+- Houses clear stops and views. Shade: `BUILT_FILL`. `village.mjs`.
 - No tree hides a banner or the fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
 
 **Saves**
@@ -210,4 +210,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 586** (first minutes). **Animals are seen ahead too** (M161).
+**Run 587** (art). **The stone at a stop hides nobody** (M162).

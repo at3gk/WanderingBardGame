@@ -827,6 +827,11 @@ is a child). `LOOK=1` (40 s) puts everybody on the ground at once, counts draws,
 Are the people and animals of a meeting on the road before he gets there (runs 585, 586)? In the picture at 60, 30 and
 12 m, the same people, and nobody jumps or turns when he halts. About 20 s. `SHOTS=dir`, `DAYS`, `FROM`, `LEG`.
 
+## `meeting-stone.mjs`
+
+Does the standing stone at a stop hide whoever waits there (run 587)? Sight lines from 60 m off to the meeting's own shot, 16 days,
+about a minute, nothing drawn. `GRID="6,4;-4,7"` tries other places for it (metres on from the stop, metres left). `SHOTS=dir`, `DAYS`, `FROM`, `LEG`, `SIZE`.
+
 ## `passer-by.mjs`
 
 Somebody coming the other way (run 541): seen far off, waves when the tune is played and

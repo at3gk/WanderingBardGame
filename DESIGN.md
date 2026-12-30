@@ -2473,3 +2473,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-30 (run 586) — An animal to be met is on the road from 90 m off as well, a little larger than life until he is near. It used
   to appear beside him as he halted. Its place is still the first one the meeting's camera can see, now looked for ahead of time and
   one sight line a frame, so that the tune does not stutter. It does not turn to him as people do: it is met side-on. NOTHING CUT.
+- 2026-12-30 (run 587) — **the stone at a stop hides nobody** (M162). The standing stone that says somebody is ahead stood 3.6 to
+  4.8 m left of the lane, between whoever waits and the walk's camera. Over 30 days it hid 4 of 25 animals for some of the way up to
+  them, a deer until he was nearly beside it; no people. It is 6.4 to 7.6 m out now, as far short of the stop as before: 0 hidden,
+  still in the picture from 60 m every time, and in landscape no longer a pillar at the edge of the meeting's own shot.
+  Rejected: behind them, where it would stand up out of an animal's back. NOTHING CUT.

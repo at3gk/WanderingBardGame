@@ -1715,7 +1715,11 @@ const BUSK_OFFSET_M: [number, number] = [STOP_DRESSING_CLEARANCE_M + 1.6, STOP_D
  * side. Here it hangs over the crowd's heads. Nearer runs off a tall phone's edge.
  */
 export const PITCH_AHEAD_M: [number, number] = [12, 13.6];
-const CAIRN_OFFSET_M: [number, number] = [STOP_DRESSING_CLEARANCE_M, STOP_DRESSING_CLEARANCE_M + 1.2];
+/**
+ * Out past whoever is met (M162, run 587). At 3.6 to 4.8 it stood between them and the walk's
+ * camera, and hid four animals in 25 as he came up to them. Run `tools/meeting-stone.mjs`.
+ */
+const CAIRN_OFFSET_M: [number, number] = [6.4, 7.6];
 /**
  * How far short of the meeting its marker stands (M56, run 486). It was within
  * 1.6 m of the stop either way, which is exactly where the bard's company is
