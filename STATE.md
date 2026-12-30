@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **585**. Next review: run **588**.
+Run counter: **586**. Next review: run **588**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **585**. Next review: run **588**.
 
 ## Next
 
-M161.
+M162.
 
 ## Needs human playtest
 
@@ -103,7 +103,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
-- Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`); people stand there from then: `meeting-ahead.mjs`.
+- Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`), and there from then (`lookForSpot`: one ray a frame): `meeting-ahead.mjs`.
 - The first six meetings, and four after weather, show one (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
@@ -210,4 +210,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 585** (reasons to return). **People are seen ahead** (M160). Animals not yet: M161.
+**Run 586** (first minutes). **Animals are seen ahead too** (M161).

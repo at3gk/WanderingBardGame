@@ -39,7 +39,7 @@ fully offline. The web version is the demo and the test build.
 - Its tunes stay low on the staff: seven places, middle C to the C above (run 578).
 - Two tunes on the way to the busk, and there the first of them again, for people (run 543). It does not come a third time (run 584).
   A tune draws breath for a bar after every half minute or so: a written rest, and birds to look up at (run 572).
-- Between the stops somebody may come the other way, and waves if the tune is going (run 541). People to be met are seen from 90 m off (run 585). By the river, the lane crosses it (run 554).
+- Between the stops somebody may come the other way, and waves if the tune is going (run 541). People and animals to be met are seen from 90 m off (runs 585, 586). By the river, the lane crosses it (run 554).
 - At least one line of a tune has been *found* on the staff, not only tapped.
 
 **First month.**
@@ -2470,3 +2470,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   wave. They used to appear beside him on the frame he halted, so the forty seconds before a meeting were the emptiest of a leg.
   While somebody comes the other way the flowers open on the left, because they hid all of them but the face.
   Rejected: a third passer-by, or anything new to find; the road already had people, only not shown. NOTHING CUT.
+- 2026-12-30 (run 586) — An animal to be met is on the road from 90 m off as well, a little larger than life until he is near. It used
+  to appear beside him as he halted. Its place is still the first one the meeting's camera can see, now looked for ahead of time and
+  one sight line a frame, so that the tune does not stutter. It does not turn to him as people do: it is met side-on. NOTHING CUT.
