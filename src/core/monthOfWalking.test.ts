@@ -9,7 +9,7 @@ import { dailySeed } from './rng';
 import { biomeAt, generateRoad } from './road';
 import { askedByName, beginSession, createScaffold, decayForDaysAway, encounter, passedBy, readingOf, supportFor } from './scaffold';
 import type { Song } from './song';
-import { rotationPass, songForPass, tuneOnTheWay } from './songChoice';
+import { songOnRoad, tuneOnTheWay } from './songChoice';
 import { WALK_SPEED, extendWalkTune, startWalkTune } from './walk';
 
 /**
@@ -59,12 +59,14 @@ interface Month {
   openings: string[];
   /** What each fire asked for. */
   lines: string[];
+  /** How many places had been met by the end of each leg. */
+  known: number[];
   /** The tune each fire offers by heart, or null (run 529). */
   hearts: (string | null)[];
 }
 
 function walkAMonth(firstDay: number, player: Player): Month {
-  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [], lines: [], hearts: [] };
+  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [], lines: [], known: [], hearts: [] };
   const scaffold = createScaffold();
   let dice = firstDay * 31 + 7;
   const roll = () => (dice = (dice * 48271 + 11) % 2147483647) % 100;
@@ -122,7 +124,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
     const tonight = new Set<Song>();
     let from = 0;
     road.stops.forEach((stop, passed) => {
-      const songAt = (s: number) => songForPass(null, biomeAt(road, s), rotationPass(leg, passed));
+      const songAt = (s: number) => songOnRoad(null, biomeAt(road, s), leg, passed);
       const song = songAt(from);
       if (passed === 0) month.openings.push(song.id);
       tonight.add(song);
@@ -134,6 +136,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
       }
       from = stop.s;
     });
+    month.known.push(month.met.filter((times) => times > 0).length);
     const line = mostUsefulLine(
       [...tonight].reverse(),
       (step) => supportFor(scaffold, step) <= 1,
@@ -194,6 +197,14 @@ describe('a month of walking', () => {
       // Low F is the rarest: two tunes of twelve have it.
       expect(Math.min(...steady.map((month) => month.met[step])), NAMES[step]).toBeGreaterThanOrEqual(30);
       expect(share(steady, (month) => month.faded[step]), NAMES[step]).toBeGreaterThan(0.95);
+    }
+  });
+
+  it('climbs the staff over the first three legs, and never shows it all on the first (M152)', () => {
+    for (const { known } of steady) {
+      expect(known[0]).toBeLessThanOrEqual(7);
+      expect(known[1]).toBeLessThanOrEqual(11);
+      expect(known[2]).toBe(PLACES);
     }
   });
 

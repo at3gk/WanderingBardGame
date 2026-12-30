@@ -27,6 +27,9 @@ unreachable, that is said instead of papered over.
 > **Read again in run 532.** Competence is felt note by note, and the road answered only by the line.
 > It flowers for each note now (M101): legible, uncounted, and nothing is lost by missing.
 
+> **Read again in run 578.** Nothing overturned. Competence needs few enough new things to get good at: a
+> first walk showed eleven staff places in five minutes. It shows seven now, and the next two legs add the rest (M152).
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

@@ -83,17 +83,18 @@ export interface StagedSpot {
  * | # | bearing | radius | feet x | feet y | reads as                    |
  * | - | ------- | ------ | ------ | ------ | --------------------------- |
  * | 0 |  -0.95  |  3.40  |  0.70  |  0.64  | nearest, right of the bard  |
- * | 1 |  -0.20  |  3.30  |  0.48  |  0.62  | in front of him, frame left |
+ * | 1 |  -0.16  |  3.30  |  0.47  |  0.62  | in front of him, frame left |
  * | 2 |  -1.35  |  2.90  |  0.82  |  0.70  | downstage, largest in frame |
  * | 3 |   0.25  |  3.70  |  0.34  |  0.59  | far left, a step further off |
  *
  * Slot 3 stood between 0 and 2, a metre and a half behind them, until run 470:
  * in some orders its face was behind their packs and staffs. It balances the
  * other side of the bard now. `tools/busk-faces.mjs` counts hidden faces.
+ * Slot 1 is clear of the bard on a 4:3 tablet too (M150, run 578).
  */
 export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
   { bearing: -0.95, radius: 3.4 },
-  { bearing: -0.2, radius: 3.3 },
+  { bearing: -0.16, radius: 3.3 },
   { bearing: -1.35, radius: 2.9 },
   { bearing: 0.25, radius: 3.7 },
 ];

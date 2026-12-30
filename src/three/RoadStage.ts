@@ -211,7 +211,7 @@ import { rehearsalLine } from '../core/rehearsal';
 import { buskThanks } from '../core/buskWords';
 import { byHeartTune, LeavingInk } from '../core/byHeart';
 import { BOOK_TWO_SONGS, SONGS } from '../core/songs';
-import { rotationPass, songForPass, tuneOnTheWay } from '../core/songChoice';
+import { songForPass, songOnRoad, tuneOnTheWay } from '../core/songChoice';
 import { deleteCustomSong, letGoFarewell, loadCustomSongs } from '../core/customSongs';
 import {
   extendWalkTune,
@@ -2322,7 +2322,7 @@ export class RoadStage implements Stage {
   /** The tune for this stretch of road: the chosen one, or the rotation's. */
   private roadSong(biome: string): Song {
     const { songChoice, campfires, visited } = this.journey;
-    return songForPass(songChoice, biome, rotationPass(campfires, visited.length));
+    return songOnRoad(songChoice, biome, campfires, visited.length);
   }
 
   private startBusk(): void {

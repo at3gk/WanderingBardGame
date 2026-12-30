@@ -17,7 +17,7 @@ import {
 import { dailySeed, dayKey, mulberry32 } from './rng';
 import { biomeAt, generateRoad } from './road';
 import { expandSong, songDurationMs } from './song';
-import { rotationPass, songForPass } from './songChoice';
+import { songOnRoad } from './songChoice';
 
 const KINDS: ListenerKind[] = ['walker', 'elder', 'child', 'pedlar'];
 const PARTS: (CrowdPart | null)[] = ['foot', 'hands', 'low voice', 'voice', null];
@@ -90,7 +90,7 @@ describe('a month of busks (M100)', () => {
           const road = generateRoad(dailySeed(date), dayKey(date));
           road.stops.forEach((stop, passed) => {
             if (stop.kind !== 'busk') return;
-            const song = songForPass(null, biomeAt(road, stop.s), rotationPass(fires, passed));
+            const song = songOnRoad(null, biomeAt(road, stop.s), fires, passed);
             const pass = songDurationMs(song, 92);
             const beats = Array.from({ length: Math.ceil(30_000 / pass) }, (_, p) => expandSong(song, 92, pass * p, song.notes.length * p)).flat();
             const taps = beats

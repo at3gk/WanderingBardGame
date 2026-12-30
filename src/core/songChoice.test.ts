@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { rotationPass, songForPass, tuneOnTheWay } from './songChoice';
+import { songForPass, songOnRoad, tuneOnTheWay } from './songChoice';
 import { SONGS_BY_BIOME, SONGS } from './songs';
 import { MIN_CUSTOM_SONG_NOTES, saveCustomSong } from './customSongs';
 
@@ -96,10 +96,10 @@ describe('the second tune of a morning (M113)', () => {
   it('is neither the one before it nor the one after the busk', () => {
     for (const biome of Object.keys(SONGS_BY_BIOME)) {
       for (let fires = 0; fires < 8; fires++) {
-        const first = songForPass(null, biome, rotationPass(fires, 0));
+        const first = songOnRoad(null, biome, fires, 0);
         const other = tuneOnTheWay(first, null, biome, fires, 0);
         expect(other).not.toBeNull();
-        expect([first.id, songForPass(null, biome, rotationPass(fires, 1)).id]).not.toContain(other!.id);
+        expect([first.id, songOnRoad(null, biome, fires, 1).id]).not.toContain(other!.id);
       }
     }
   });

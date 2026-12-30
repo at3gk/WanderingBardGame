@@ -16,7 +16,7 @@ import { INSTRUMENTS, type InstrumentId } from './instruments';
 import { FESTIVAL_LEGS, firesToward, legsToFestival, type JourneyState } from './journey';
 import { biomeAt, type DailyRoad } from './road';
 import { roadName } from './roadName';
-import { rotationPass, songForPass } from './songChoice';
+import { songOnRoad } from './songChoice';
 import { BOOK_TWO_SONGS } from './songs';
 
 export interface RoadSign {
@@ -83,7 +83,7 @@ export function newTuneOn(
 ): { id: string; title: string } | null {
   let from = 0;
   for (const [passed, stop] of road.stops.entries()) {
-    const song = songForPass(choice, biomeAt(road, from), rotationPass(campfires, passed));
+    const song = songOnRoad(choice, biomeAt(road, from), campfires, passed);
     if (!walks[song.id]) return song;
     from = stop.s;
   }

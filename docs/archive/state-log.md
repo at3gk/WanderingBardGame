@@ -6089,3 +6089,5 @@ were repeats, word for word.
 **Run 575** (art). **Clothes you can tell apart** (M148); no gift hides a face (M151).
 
 **Run 576** (core feel). **Weather answers the tune** (M149).
+
+**Run 577** (load time). **A smaller first download** (M147): 335 to 294 kB, first tap 3.9 to 3.7 s.
