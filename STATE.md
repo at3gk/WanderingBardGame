@@ -4,7 +4,7 @@ Run counter: **576**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2321 tests, 1.06 MB.
+- Live on web. 2321 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
@@ -18,7 +18,7 @@ M147.
 PLAYTEST.md
 1. On a real phone: smooth? Hot? Which phone? (M12)
 2. Do letters fade too fast for a child? (`FIRST_SITTING_CAP`)
-3. A call, a lock, a podcast: silent, back at a tap?
+3. A call, a podcast: silent, back at a tap?
 
 ## Blocked on human
 
