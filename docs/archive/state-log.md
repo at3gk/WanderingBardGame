@@ -6103,3 +6103,5 @@ were repeats, word for word.
 **Run 582** (learning). **A sharp says so** (M156), on the walk and at the fire.
 
 **Run 583** (mobile). **The waiting ring keeps off the buttons** (M157). A leg played (M158) gave M159, M160.
+
+**Run 584** (first minutes). **The first leg ends on a new tune** (M159).

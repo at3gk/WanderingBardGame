@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PASSER_GAP_M, PASSER_GONE_M, PASSER_MOST, PASSER_MPS, PASSER_SEEN_M, passerLooks, passerSpots, passerWaves } from './passerBy';
+import { PASSER_GAP_M, PASSER_GONE_M, PASSER_MOST, PASSER_MPS, PASSER_SEEN_M, passerLooks, passerNeedsVerge, passerSpots, passerWaves } from './passerBy';
 import { generateRoad } from './road';
 
 /** About what he does with the tune going. */
@@ -37,5 +37,9 @@ describe('somebody coming the other way', () => {
     expect(passerWaves(30, 0.4)).toBe(false);
     expect(passerLooks(40)).toBe(0);
     expect(passerLooks(8)).toBe(1);
+  });
+
+  it('has the verge clear of new flowers as they come near', () => {
+    expect([60, 20, 8, 1, -4].map(passerNeedsVerge)).toEqual([false, true, true, false, false]);
   });
 });

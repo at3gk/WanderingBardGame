@@ -301,6 +301,8 @@ export function clearestSpot(
  * they walk into view with the road and are never seen to appear (M36, run 468).
  */
 export const WAITING_SEEN_M = 130;
+/** And the people of a meeting (M160, run 585): about forty seconds of walking toward somebody. */
+export const MET_SEEN_M = 90;
 
 /** They call him over between these distances, in metres still to walk. */
 const HAIL_FROM_M = 64;

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **584**. Next review: run **588**.
+Run counter: **585**. Next review: run **588**.
 
 ## Where things stand
 
-- On the web. 2345 tests.
+- On the web. 2346 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M160.
+M161.
 
 ## Needs human playtest
 
@@ -39,7 +39,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
 - `Auto` starts Low on cheap chips.
-- Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
+- Grass: `patchAt`, culled. One chunk a frame: `crossing.mjs`.
 - Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
 - Drawing rate, `framePace.ts`: 60, 30 when `looking`
@@ -93,17 +93,17 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   goes back by itself (`audio/soundWatch.ts`). `ctx.state` alone can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
-- A new full-screen thing must close from `RoadStage.back()`.
+- A new full-screen thing closes from `RoadStage.back()`.
 - Days turn at midnight **UTC**; a walk left < 4 h ago keeps its road (`staysOnRoad`).
 
 **Words**
-- All words lie on `ui/paper.ts`, tinted by the sky; only buttons are dark. Pictures: `INK_EDGE`.
+- All words lie on `ui/paper.ts`; only buttons are dark. Pictures: `INK_EDGE`.
   A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`. The journal lies over the fire's page. Run `word-contrast.mjs` (`SIGN=1`).
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
-- Who is met comes from the land at `stop.s`: `meeting-land.mjs`.
+- Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`); people stand there from then: `meeting-ahead.mjs`.
 - The first six meetings, and four after weather, show one (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
@@ -124,7 +124,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
 - Bars start at `firstBarMs`: `band-bars.mjs`. A busk: two people each side: `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
-- Somebody comes the other way (`core/passerBy.ts`): `passer-by.mjs`.
+- Somebody comes the other way: `core/passerBy.ts`, `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves; `FIRES=13` is the second month.
@@ -152,7 +152,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
-  Rows need pictures (`tuneMarks.ts`, `doorMarks.ts`). `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
+  Rows need pictures (`tuneMarks.ts`). `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
 - The purse buys cloaks (`core/cloaks.ts`: colours only).
   It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. `cloaks.mjs`.
 
@@ -168,11 +168,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, by the page 0.9 s (4 s drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
-  Too long, `Hud.layoutPage` drops things, the find last. Never reset a row's `display` to ''.
+  Too long, `Hud.layoutPage` drops things. Never reset a row's `display` to ''.
   It keeps off the flame's tip (`flameTipM`): `flame-seen.mjs`.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
-  to it (`glanceToward`). No three.js lights: one relinks every shader. `fire-ahead.mjs`.
+  to it (`glanceToward`). No three.js lights (relinks shaders). `fire-ahead.mjs`.
 - A moon or green light is over some fires (`core/fireSky.ts`); the page then waits 4 s. `fire-sky.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
@@ -210,4 +210,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 584** (first minutes). **The first leg ends on a new tune** (M159).
+**Run 585** (reasons to return). **People are seen ahead** (M160). Animals not yet: M161.
