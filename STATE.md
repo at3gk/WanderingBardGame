@@ -211,4 +211,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 581** (learning). **A slow child keeps their letters** (M155): a miss takes back two steps, not one.
+**Run 581** (learning). **A slow child keeps their letters** (M155).
