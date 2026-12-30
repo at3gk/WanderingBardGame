@@ -1,14 +1,15 @@
 // Can every face in a busk's crowd be seen? (M40, run 470.)
 //
-// Stands all four listeners on the slot table for the screen, in all 24 orders of who
-// stands where, at the middle and the corners of the slots' jitter, and casts a ray from the
+// Stands listeners on the slot table for the screen, in every crowd of three or four the
+// game can deal (`buskPlaces`), at the middle and the corners of the slots' jitter, and casts a ray from the
 // camera to each one's eyes, mouth and cheeks. A face is hidden when somebody else,
 // the bard, or their own arm or load is in front of two or more of those five, and lost when it is
-// off the frame or down on the staff. Fails on any hidden or lost face.
+// off the frame or down on the staff. Fails on any hidden or lost face, or when under
+// 0.65 of the pedlar's cart shows wherever he is put (M164).
 //
 // It reads the slots from `roadStaging.ts`, so a new table needs no build. About
-// 10 s a screen: ONLY=360x740 for one. SHOTS=dir writes faces-<screen>.png, the four
-// in the order of ORDER (default walker,child,elder,pedlar). Needs `vite preview` on 4173.
+// 10 s a screen: ONLY=360x740 for one. SHOTS=dir writes faces-<screen>.png, the crowd
+// that comes in the order of ORDER (default elder,child,walker,pedlar). Needs `vite preview` on 4173.
 // HOUR=0.78 (default 0.5) sets the hour.
 // INSTRUMENT=harp (an id from core/instruments.ts) puts that in his hands, not the lute.
 import { build } from 'esbuild';
@@ -20,22 +21,19 @@ const { outputFiles } = await build({
   write: false,
   format: 'esm',
 });
-const { buskListenerSlots, buskSlotJitter } = await import(
+const { buskListenerSlots, buskSlotJitter, buskPlaces, cartOutward } = await import(
   `data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`
 );
 const SCREENS = (process.env.ONLY ?? '360x740,390x844,820x1180,844x390,1024x768,1600x900').split(',');
-const ORDER = (process.env.ORDER ?? 'walker,child,elder,pedlar').split(',');
+const ORDER = (process.env.ORDER ?? 'elder,child,walker,pedlar').split(',');
 let failed = false;
 
-function sweep({ slots, jitter, order }) {
+function sweep({ slots, jitter, crowds, order }) {
   const { stage: st } = window.bard;
   const cam = st.camera;
   cam.updateMatrixWorld(true);
-  const people = order.map((kind) => st.people.find((p) => p.kind === kind));
-  const orders = (list) =>
-    list.length < 2 ? [list] : list.flatMap((x, i) => orders([...list.slice(0, i), ...list.slice(i + 1)]).map((r) => [x, ...r]));
+  const people = [...st.people];
   const ray = st.sightRay;
-  const bodies = [...people, st.bard].map((p) => p.group);
   let top = 1;
   const paper = st.notes.ribbon.geometry.attributes.position;
   for (let i = 0; i < paper.count; i++) {
@@ -46,19 +44,49 @@ function sweep({ slots, jitter, order }) {
   // Jitter: nobody, then everybody at once to corners that push neighbours together or apart.
   const signs = [[0, 0, 0, 0], [1, -1, 1, -1], [-1, 1, -1, 1], [1, 1, -1, -1], [-1, -1, 1, 1]];
   const bad = {};
+  // How much of the pedlar's cart shows, slot by slot: the least and the middle over every order (M164).
+  const pedlar = people.find((p) => p.kind === 'pedlar');
+  const cart = pedlar.body.children.find((o) => o.isGroup && o !== pedlar.headPivot);
+  const carts = slots.map(() => []);
+  const cartShows = (who) => {
+    const points = [];
+    for (const mesh of cart.children) {
+      const at = mesh.geometry.attributes.position;
+      for (let i = 0; i < at.count; i += 2) points.push(mesh.localToWorld(cam.position.clone().fromBufferAttribute(at, i)));
+    }
+    const others = [...who, st.bard].map((p) => p.group).filter((g) => g !== pedlar.group);
+    const mine = pedlar.body.children.filter((o) => o !== cart);
+    const seen = points.filter((point) => {
+      const v = point.clone().project(cam);
+      if (Math.abs(v.x) > 1 || (1 - v.y) / 2 > top) return false;
+      const to = point.clone().sub(cam.position);
+      ray.near = 0;
+      ray.far = to.length() - 0.02;
+      ray.set(cam.position, to.normalize());
+      return ray.intersectObjects([...others, ...mine], true).length === 0;
+    });
+    return seen.length / points.length;
+  };
   const xs = slots.map(() => [1, 0]);
   let faces = 0;
-  const stand = (who, k) => {
-    who.forEach((p, i) => {
+  const stand = (crowd, k) => {
+    for (const p of people) p.group.visible = false;
+    crowd.forEach(({ kind, slot: i, mirrored }) => {
+      const p = people.find((x) => x.kind === kind);
+      p.setMirrored(mirrored);
       p.group.visible = true;
-      st.standCreature(p, { bearing: slots[i].bearing + jitter.bearing * signs[k][i], radius: slots[i].radius + jitter.radius * signs[k][(i + k) % 4] });
+      st.standCreature(p, { bearing: slots[i].bearing + jitter.bearing * signs[k][i], radius: slots[i].radius + jitter.radius * signs[k][(i + k) % 4] }, st.subject);
       p.group.updateMatrixWorld(true);
     });
   };
-  for (const who of orders(people)) {
+  for (const crowd of crowds) {
+    const who = crowd.map(({ kind }) => people.find((p) => p.kind === kind));
+    const bodies = [...who, st.bard].map((p) => p.group);
     for (let k = 0; k < signs.length; k++) {
-      stand(who, k);
-      who.forEach((p, i) => {
+      stand(crowd, k);
+      if (who.includes(pedlar)) carts[crowd[who.indexOf(pedlar)].slot].push(cartShows(who));
+      who.forEach((p, at) => {
+        const i = crowd[at].slot;
         const named = (n) => {
           const out = [];
           p.group.traverse((o) => o.name === n && out.push(o.getWorldPosition(cam.position.clone())));
@@ -95,9 +123,17 @@ function sweep({ slots, jitter, order }) {
       });
     }
   }
-  stand(people, 0);
-  return { faces, bad, xs };
+  stand(crowds.find((c) => c.map((x) => x.kind).join() === order.join()), 0);
+  return { faces, bad, xs, carts: carts.map((c) => c.sort((a, b) => a - b)) };
 }
+
+// Who comes, in what order: the elder is there first or not at all.
+const orders = (list, n) =>
+  n === 0 ? [[]] : list.flatMap((x) => orders(list.filter((y) => y !== x), n - 1).map((r) => [x, ...r]));
+const crowds = [3, 4]
+  .flatMap((n) => orders(['walker', 'elder', 'child', 'pedlar'], n))
+  .filter((kinds) => kinds.indexOf('elder') < 1)
+  .map((kinds) => buskPlaces(kinds).map((slot, i) => ({ kind: kinds[i], slot, mirrored: cartOutward(kinds[i], slot) })));
 
 const browser = await launch();
 for (const screen of SCREENS) {
@@ -119,12 +155,18 @@ for (const screen of SCREENS) {
     return stage.rig.screenTallness;
   }, [process.env.INSTRUMENT, Number(process.env.HOUR ?? 0.5)]);
   await page.waitForTimeout(1200);
-  const r = await page.evaluate(sweep, { slots: buskListenerSlots(tallness), jitter: buskSlotJitter(tallness), order: ORDER });
+  const r = await page.evaluate(sweep, { slots: buskListenerSlots(tallness), jitter: buskSlotJitter(tallness), crowds, order: ORDER });
   const bad = Object.entries(r.bad).sort((a, b) => b[1] - a[1]);
   const n = bad.reduce((sum, [, c]) => sum + c, 0);
   if (n) failed = true;
   console.log(`${n ? 'FAIL' : 'ok  '} ${screen.padEnd(9)} ${n} of ${r.faces} faces hidden; across at ${r.xs.map((x) => x.map((v) => v.toFixed(2)).join('-')).join('  ')}`);
   for (const [why, c] of bad.slice(0, 8)) console.log(`       ${c} x ${why}`);
+  const shown = r.carts.map((c, i) => c.length && { i, least: c[0], middle: c[c.length >> 1] }).filter(Boolean);
+  console.log(`       cart seen, least and middle: ${shown.map((c) => `slot ${c.i} ${c.least.toFixed(2)} ${c.middle.toFixed(2)}`).join('  ')}`);
+  if (shown.some((c) => c.least < 0.65)) {
+    failed = true;
+    console.log('FAIL   the cart is hidden');
+  }
   if (process.env.SHOTS) {
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${process.env.SHOTS}/faces-${screen}.png` });

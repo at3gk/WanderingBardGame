@@ -905,6 +905,11 @@ export class Traveller {
     this.baseHeadY = this.headPivot.position.y;
   }
 
+  /** Left for right, load and hand together, for whoever stands on the other side of a crowd (M164). */
+  setMirrored(on: boolean): void {
+    this.body.scale.x = on ? -1 : 1;
+  }
+
   /** How far over the ground the top of the hat is, whatever else they carry. */
   get headTop(): number {
     this.group.updateWorldMatrix(true, true);

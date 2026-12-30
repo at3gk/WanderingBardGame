@@ -108,8 +108,8 @@ export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
  * any order of who stands where (`tools/busk-faces.mjs`).
  *
  * All are ahead of him, so their faces are turned to the player. Slots 1
- * and 3 are close to the middle of the road: `stepAside` clears them. Slot 1 is
- * the nearer of the two because the pedlar's cart, in slot 3, hid a child there.
+ * and 3 are close to the middle of the road: `stepAside` clears them. Who
+ * takes which is `buskPlaces`.
  * `buskFrame.test.ts` sweeps both tall viewports, eight road headings and every
  * jitter corner. Slot 0 stands wide enough that a tablet's bard doesn't hide the elder (run 495).
  */
@@ -132,6 +132,29 @@ export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
 export const BUSK_TALL_FROM = 0.5;
 export function buskListenerSlots(tallness: number): readonly StagedSpot[] {
   return tallness >= BUSK_TALL_FROM ? BUSK_LISTENER_SLOTS_TALL : BUSK_LISTENER_SLOTS;
+}
+
+/**
+ * Which slot each of a busk's crowd takes, given who they are in the order they come (M164).
+ *
+ * They fill the slots in that order, unless there is a pedlar, whose cart needs room beside
+ * him: behind the bard only his face showed. If he was first he is on the right in slot 0,
+ * the cart outward, and slot 2 behind it stays empty. If not he is on the left in slot 1, turned
+ * about (`cartOutward`) so that the cart is outward there too, and behind it in slot 3 is
+ * nobody, or the walker, who is tall enough. Whoever was first stays on the right: the
+ * elder keeps her seat when he leaves, and on the left the frame cut her in half for two seconds.
+ */
+export function buskPlaces(kinds: readonly string[]): number[] {
+  const pedlar = kinds.indexOf('pedlar');
+  if (pedlar < 0) return kinds.map((_, i) => i);
+  if (pedlar === 0) return kinds.map((_, i) => [0, 3, 1, 2][i]);
+  const full = kinds.length > 3;
+  return kinds.map((kind, i) => (i === 0 ? 0 : kind === 'pedlar' ? 1 : full && kind === 'walker' ? 3 : 2));
+}
+
+/** Whether somebody in this slot carries their load on the other hand: on the bard's left, so it is not behind him. */
+export function cartOutward(kind: string, slot: number): boolean {
+  return kind === 'pedlar' && slot % 2 === 1;
 }
 
 /**

@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M164 | core feel | **The pedlar's cart is behind the bard** when he comes to the left at a busk (day two). Only his face and one arm show. `busk-faces.mjs`. |
 | M167 | art | **A forest leg opens gloomier than the rest.** Its land reads 91 to 93 against 101 to 117 elsewhere (`opening-frame.mjs`, 2026-12-31), the grass blue-green in one shade. Look at the first 30 s; let sun patches fall on the lane before touching any colour. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 

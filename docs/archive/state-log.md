@@ -6113,3 +6113,5 @@ were repeats, word for word.
 **Run 587** (art). **The stone at a stop hides nobody** (M162).
 
 **Run 588** (art, review). **The cat is white** (M166).
+
+**Run 589** (first minutes). **The first picture is clear** (M163).

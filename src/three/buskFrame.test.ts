@@ -19,7 +19,9 @@ import {
   BUSK_LISTENER_SLOTS_TALL,
   BUSK_SLOT_JITTER_TALL,
   buskListenerSlots,
+  buskPlaces,
   buskSlotJitter,
+  cartOutward,
   type StagedSpot,
 } from './roadStaging';
 
@@ -117,6 +119,22 @@ describe('the busk frame on a tall screen', () => {
       const b = f.at(BUSK_LISTENER_SLOTS[1]).x - f.bard.x;
       expect(Math.sign(a)).not.toBe(Math.sign(b));
     }
+  });
+});
+
+describe('buskPlaces', () => {
+  it('fills the slots in order when no pedlar comes', () => {
+    expect(buskPlaces(['elder', 'child', 'walker'])).toEqual([0, 1, 2]);
+  });
+
+  it('gives a cart room on the outside, and hides nobody small behind it', () => {
+    expect(buskPlaces(['pedlar', 'child', 'walker'])).toEqual([0, 3, 1]);
+    expect(buskPlaces(['elder', 'child', 'pedlar'])).toEqual([0, 2, 1]);
+    expect(buskPlaces(['walker', 'pedlar', 'child'])).toEqual([0, 1, 2]);
+    expect(buskPlaces(['elder', 'child', 'walker', 'pedlar'])).toEqual([0, 2, 3, 1]);
+    expect(cartOutward('pedlar', 1)).toBe(true);
+    expect(cartOutward('pedlar', 0)).toBe(false);
+    expect(cartOutward('walker', 3)).toBe(false);
   });
 });
 
