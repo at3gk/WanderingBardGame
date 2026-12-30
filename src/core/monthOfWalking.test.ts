@@ -124,7 +124,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
     const tonight = new Set<Song>();
     let from = 0;
     road.stops.forEach((stop, passed) => {
-      const songAt = (s: number) => songOnRoad(null, biomeAt(road, s), leg, passed);
+      const songAt = (s: number) => songOnRoad(null, biomeAt(road, s), leg, passed, biomeAt(road, 0));
       const song = songAt(from);
       if (passed === 0) month.openings.push(song.id);
       tonight.add(song);

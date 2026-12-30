@@ -80,7 +80,7 @@ export function newTuneOn(
 ): { id: string; title: string } | null {
   let from = 0;
   for (const [passed, stop] of road.stops.entries()) {
-    const song = songOnRoad(choice, biomeAt(road, from), campfires, passed);
+    const song = songOnRoad(choice, biomeAt(road, from), campfires, passed, biomeAt(road, 0));
     if (!walks[song.id]) return song;
     from = stop.s;
   }

@@ -2325,7 +2325,7 @@ export class RoadStage implements Stage {
   /** The tune for this stretch of road: the chosen one, or the rotation's. */
   private roadSong(biome: string): Song {
     const { songChoice, campfires, visited } = this.journey;
-    return songOnRoad(songChoice, biome, campfires, visited.length);
+    return songOnRoad(songChoice, biome, campfires, visited.length, biomeAt(this.road, 0));
   }
 
   private startBusk(): void {

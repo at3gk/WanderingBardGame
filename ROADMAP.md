@@ -8,8 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M159 | first minutes | **A different tune to end the first leg on.** Played as a newcomer (run 583), *Mary* comes three times in under six minutes: setting out, at the busk, and again from the last meeting to the fire. The busk's return is meant (run 543); the third is only the rotation coming round. End on another low tune, or on the one heard once, and keep to day one's seven places (`tunesOf`, `turnWalkTune`). |
-| M160 | reasons to return | **Something to look for between the view and the last meeting.** On that leg the 140 m from 201 s to 265 s are the plainest minute: same camera, same lane, birds and flowers only. See first whether somebody coming the other way (`core/passerBy.ts`) can fall there, before making anything new. |
+| M160 | reasons to return | **Something to look for between the view and the last meeting.** On that leg the 140 m from 201 s to 265 s are the plainest minute: same camera, same lane, birds and flowers only. See first whether somebody coming the other way (`core/passerBy.ts`) can fall there, before making anything new. (Run 584: by the rules one already comes there, into view at 332 m of the 311 to 452 m stretch on the 30 December road. So first look at whether they are noticed, and what the metres after them hold.) |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The
