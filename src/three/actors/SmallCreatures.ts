@@ -335,9 +335,12 @@ export class Cat implements StagedCreature {
     this.phase = (seed % 79) * 0.61;
     this.group.name = 'cat';
     const solid = solidFactory(globals, this.materials);
-    const coat = solid(0x736f7c, 0.55);
+    // White with grey patches (run 588). All grey, on a grey wall, a child at a phone
+    // saw a wall. The grey that is left is the fur that comes away on his sleeve.
+    const coat = solid(0xe9e2d4, 0.55, 0.35);
     const dark = solid(0x4d4954, 0.35);
-    const pale = solid(0xd0c9bc, 0.45);
+    const patch = solid(0x6b6674, 0.45);
+    const pale = solid(0xf6f0e4, 0.45, 0.35);
     const eye = solid(0xc9b45a, 0.2);
     const add = adder(this.group);
 
@@ -363,15 +366,20 @@ export class Cat implements StagedCreature {
     for (const side of [-1, 1]) add(boxPart(0.05, 0.12, 0.06, 0.9), pale, side * 0.045, top, 0.11);
     add(boxPart(0.19, 0.15, 0.15, 0.88), coat, 0, top + 0.28, 0.045);
     add(boxPart(0.085, 0.055, 0.04, 0.8), pale, 0, top + 0.295, 0.12);
+    // A grey cap over the eyes, a white blaze between them, and a grey back.
+    for (const side of [-1, 1]) add(boxPart(0.07, 0.07, 0.03, 0.9), patch, side * 0.055, top + 0.345, 0.107);
+    add(boxPart(0.24, 0.13, 0.16, 0.86), patch, 0, top + 0.03, -0.085);
+    const nose = solid(0xc98a86, 0.2);
+    add(boxPart(0.03, 0.02, 0.012, 0.9), nose, 0, top + 0.33, 0.142);
     const earGeo = boxPart(0.075, 0.12, 0.04, 0.12);
     for (const side of [-1, 1]) {
       add(earGeo, dark, side * 0.062, top + 0.405, 0.04).rotation.z = side * -0.16;
-      add(boxPart(0.026, 0.032, 0.012, 0.9), eye, side * 0.045, top + 0.36, 0.117);
+      add(boxPart(0.026, 0.032, 0.012, 0.9), eye, side * 0.05, top + 0.365, 0.122);
     }
     // The tail, going: it hangs down the face of the wall and swings.
     this.tail.position.set(0.15, top + 0.03, 0.19);
     const tailAdd = adder(this.tail);
-    tailAdd(boxPart(0.05, 0.3, 0.05, 1), coat, 0, -0.29, 0);
+    tailAdd(boxPart(0.05, 0.3, 0.05, 1), patch, 0, -0.29, 0);
     tailAdd(boxPart(0.052, 0.09, 0.052, 1), dark, 0, -0.37, 0);
     this.group.add(this.tail);
   }

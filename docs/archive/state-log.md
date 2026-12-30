@@ -6109,3 +6109,5 @@ were repeats, word for word.
 **Run 585** (reasons to return). **People are seen ahead** (M160).
 
 **Run 586** (first minutes). **Animals are seen ahead too** (M161).
+
+**Run 587** (art). **The stone at a stop hides nobody** (M162).

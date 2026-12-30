@@ -30,6 +30,9 @@ unreachable, that is said instead of papered over.
 > **Read again in run 578.** Nothing overturned. Competence needs few enough new things to get good at: a
 > first walk showed eleven staff places in five minutes. It shows seven now, and the next two legs add the rest (M152).
 
+> **Read again in run 588** (findings 1 to 3 and the summary). Nothing overturned. Two days played in a row keep what the first fire
+> promised; what was weak was seeing who is met, not a reason to come back.
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

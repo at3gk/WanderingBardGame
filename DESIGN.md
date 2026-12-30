@@ -726,6 +726,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 588, the review) — **the cat is white** (M166). Days one and two played whole, the second from the first one's save. The tunes, the river, the bridge, the castle and both
+  fires held up. The three weakest: a grey cat on a grey wall, met on day one, whose words named an animal that at phone size was more wall; the murky first seconds of a leg (M163); a
+  pedlar whose cart is behind the bard at day two's busk (M164). The cat, and its kitten, is now white with grey patches, so the grey fur on his sleeve is still true. Looked at from dawn to night.
+  Rejected: ginger (only the bard wears red or orange, and the fox is that colour) and a paler wall, which would lose the cat the other way. NOTHING CUT.
 - 2026-12-30 (run 584) — **the first leg ends on another tune** (M159). A set has four tunes, so after the fourth stop the
   rotation came back to the one the leg set out with: *Mary* setting out, at the busk, and again up to the fire, in under six
   minutes. The busk's return is meant; the third was only counting. Where the land's set is still the one he set out with,
