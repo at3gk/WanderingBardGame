@@ -4,11 +4,15 @@ import {
   needsLedger,
   noteNameAt,
   letterForStep,
+  markInKey,
+  stepInKey,
   semitoneAtStep,
   solfegeAtStep,
   staffStepAt,
   stemDown,
 } from './notation';
+import { songKey } from './song';
+import { BOOK_TWO_SONGS, SONGS } from './songs';
 
 describe('noteNameAt', () => {
   it('names the naturals of the C4 octave', () => {
@@ -293,5 +297,24 @@ describe('spellInKey', () => {
   it('leaves Book One untouched: the naturals-only functions still refuse accidentals', () => {
     expect(noteNameAt(6)).toBeNull();
     expect(staffStepAt(6)).toBeNull();
+  });
+});
+
+describe('a tune asks for its places through its key (M156, run 582)', () => {
+  it('gives every note of both books a place, and says which are altered', () => {
+    for (const song of [...SONGS, ...BOOK_TWO_SONGS]) {
+      const key = songKey(song);
+      for (const note of song.notes) {
+        if (note.rest) continue;
+        const step = stepInKey(note.semitone, key);
+        expect(step, song.id).not.toBeNull();
+        // The letter in the note's head is what it sounds.
+        expect(semitoneOfSpelling(step as number, markInKey(step as number, key)), song.id).toBe(note.semitone);
+      }
+    }
+  });
+  it('refuses an accidental in a tune with no key', () => {
+    expect(stepInKey(6, null)).toBeNull();
+    expect(stepInKey(6, { fifths: 0 })).toBeNull();
   });
 });

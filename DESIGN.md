@@ -48,6 +48,7 @@ fully offline. The web version is the demo and the test build.
   (13 legs) and play the songs they carried, from its stage, to the people they met (run 523).
   It comes round again every 13 legs, with other songs and people (run 528).
   After the first, each of the next seven legs sets out with a new tune, from Book Two, and plays it at the busk (run 580).
+  In its key a note says what it sounds, F♯ and not F, and that evening's fire asks for one (run 582).
 - Most letters have faded from the notes they meet often.
 - They can name the notes from middle C to the G above the staff with no
   letters shown. This is the claim the whole game stands on. Only a person can
@@ -725,6 +726,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 582) — **a sharp says so** (M156). In *My Bonnie* the note on the F line was lettered F and sounded F♯. Now the letter in the head is what sounds: F♯, B♭, fa♯. No sign is printed beside
+  the note, because the signature at the clef carries it and that is the notation being taught. Looking for it turned up something worse: the walk's learning asked for a note's place without its key, so it took
+  all 74 sharps and flats of the second book for rests. They taught nothing and their letters never faded. They count for their place now, and fade with it, but the first of each in a pass is named the
+  whole way in, since somebody who reads that line as F has still to be told that this tune makes it F♯. The fire weighed lines by place alone and nearly always chose a plain one from the same day; a line that
+  asks for a sharp or flat now comes first, once, then others get their turn. NOTHING CUT.
 - 2026-12-30 (run 581) — **a slow child keeps their letters** (M155). A miss took back one step and a hit gave one,
   but a day never falls below where it began, so even somebody catching half the notes drifted up. In 120 simulated
   months a child who misses four notes in ten had letters coming late at 6 of 12 places by the fourth walk, against 10 for a

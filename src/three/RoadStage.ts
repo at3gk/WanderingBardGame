@@ -291,7 +291,7 @@ import {
   isFestivalEve,
 } from '../core/festival';
 import { revealLeads } from '../core/reveal';
-import { keyDisplayName, staffStepAt, type KeySignature } from '../core/notation';
+import { keyDisplayName, stepInKey, type KeySignature } from '../core/notation';
 import { HEADS_ALPHA, headsLevel, shownLevel, type HeadsLevel } from '../core/mastery';
 import { Ambience, dayShape, playBirdCall } from '../audio/ambience';
 import { playCoin, playMeetingVoice } from '../audio/meetingPart';
@@ -1479,10 +1479,10 @@ export class RoadStage implements Stage {
   /** The line on the staff, so that the next note is there to be seen and tapped, as everywhere else. */
   private writeStandingLine(song: Song, beats: SongBeat[], leads?: readonly number[]): void {
     this.standingStaff = new MeetingStaff(beats);
-    const steps = beats.map((beat) => (beat.rest ? null : staffStepAt(beat.semitone)));
+    const steps = beats.map((beat) => (beat.rest ? null : stepInKey(beat.semitone, songKey(song))));
     this.notes.setHeadsAlpha(1);
     this.notes.setKey(songKey(song));
-    this.notes.setBeats(beats, revealLeads(this.scaffold, steps, steps.length, { struggling: false, lost: false }, leads));
+    this.notes.setBeats(beats, revealLeads(this.scaffold, steps, steps.length, { struggling: false, lost: false, key: songKey(song) }, leads));
     this.notes.setActive(true);
   }
 
@@ -1939,7 +1939,7 @@ export class RoadStage implements Stage {
       const steps = new Set<number>();
       for (const note of song.notes) {
         if (note.rest) continue;
-        const step = staffStepAt(note.semitone);
+        const step = stepInKey(note.semitone, songKey(song));
         if (step !== null) steps.add(step);
       }
       earned = headsLevel(this.scaffold, [...steps], songWalksFor(song.id));
@@ -2172,7 +2172,7 @@ export class RoadStage implements Stage {
       if (!playing) continue;
       this.outOfStep.wentBy();
       const beat = this.beats.find((b) => b.index === index);
-      const step = beat && !beat.rest ? staffStepAt(beat.semitone) : null;
+      const step = beat && !beat.rest ? stepInKey(beat.semitone, this.tuneKey) : null;
       if (step !== null) passedBy(this.scaffold, step);
     }
     this.followIfLost();
@@ -2223,7 +2223,7 @@ export class RoadStage implements Stage {
       this.applyHeadsAlpha();
     }
     if (learned) {
-      const step = staffStepAt(beat.semitone);
+      const step = stepInKey(beat.semitone, this.tuneKey);
       if (step !== null) {
         encounter(this.scaffold, step);
         saveScaffold(this.scaffold);
@@ -2276,7 +2276,7 @@ export class RoadStage implements Stage {
    * song can fade — carrying is the by-heart claim, and the wander
    * rotation's tunes were never carried (core/mastery.ts's header).
    */
-  private refreshHeads(song: { id: string; notes: readonly { semitone: number; rest?: true }[] }): void {
+  private refreshHeads(song: Song): void {
     const pinned = this.journey.songChoice === song.id && this.tuneMode === 'walk';
     if (!pinned) {
       this.headsEarned = 0;
@@ -2286,7 +2286,7 @@ export class RoadStage implements Stage {
     const steps = new Set<number>();
     for (const note of song.notes) {
       if (note.rest) continue;
-      const step = staffStepAt(note.semitone);
+      const step = stepInKey(note.semitone, songKey(song));
       if (step !== null) steps.add(step);
     }
     this.headsEarned = headsLevel(this.scaffold, [...steps], songWalksFor(song.id));
@@ -2306,9 +2306,9 @@ export class RoadStage implements Stage {
    */
   private refreshLeads(): void {
     const sung = this.beats.filter((b) => !b.breath);
-    const steps = sung.map((b) => (b.rest ? null : staffStepAt(b.semitone)));
+    const steps = sung.map((b) => (b.rest ? null : stepInKey(b.semitone, this.tuneKey)));
     const struggling = this.performance ? this.performance.meter < 0.5 : false;
-    const help = { struggling, lost: this.performance ? this.performance.meter < 0.15 : false };
+    const help = { struggling, lost: this.performance ? this.performance.meter < 0.15 : false, key: this.tuneKey };
     // Each tune's passes are counted from its own first note.
     const before = (index: number) => sung.filter((b) => b.index < index).length;
     const cuts = [0, before(this.walkTune?.fromIndex ?? 0), before(this.walkTune?.next?.fromIndex ?? Infinity)];
@@ -4442,7 +4442,7 @@ export class RoadStage implements Stage {
     const easy = (id: string) => {
       const song = songForPass(id, biome, 0);
       return song.id === id && song.notes.every((note) => {
-        const step = note.rest ? null : staffStepAt(note.semitone);
+        const step = note.rest ? null : stepInKey(note.semitone, songKey(song));
         return step === null || supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT;
       });
     };

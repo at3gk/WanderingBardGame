@@ -16,7 +16,7 @@
  */
 
 import { FREE_PLAY_HIGH_STEP, FREE_PLAY_LOW_STEP, practiceKey } from './freePlay';
-import { spellInKey, staffStepAt } from './notation';
+import { markInKey, stepInKey } from './notation';
 import type { Song } from './song';
 
 export interface LineNote {
@@ -82,7 +82,7 @@ function lineOf(song: Song, [from, to]: Phrase, known: (step: number) => boolean
       if (line.length > 0) line[line.length - 1].beats += note.beats;
       continue;
     }
-    const step = key ? spellInKey(note.semitone, key).step : staffStepAt(note.semitone);
+    const step = stepInKey(note.semitone, key);
     if (step === null || step < FREE_PLAY_LOW_STEP || step > FREE_PLAY_HIGH_STEP) continue;
     line.push({ step, semitone: note.semitone, beats: note.beats, value: note.beats, asked: line.at(-1)?.step !== step && (seen.has(step) || known(step)) });
     seen.add(step);
@@ -123,6 +123,10 @@ export function rememberLine(lately: readonly string[], line: readonly LineNote[
  * the last few fires waits until the others have had their turn (run 487): a
  * child whose letters are slow to come was asked the same one three nights running.
  *
+ * A line that asks for a sharp or a flat comes before the rest (M156, run 582).
+ * Only an evening with a tune from the second book has one, and weighed by its
+ * place alone it lost nearly every time to a plain line walked the same day.
+ *
  * Openings alone never ask for low F, and hardly ever for A or B, in the whole
  * songbook (run 437). `reading` is `readingOf` in `core/scaffold.ts`.
  */
@@ -134,6 +138,7 @@ export function mostUsefulLine(
 ): { song: Song; line: LineNote[] } | null {
   let best: { song: Song; line: LineNote[] } | null = null;
   let weakest = Infinity;
+  let marked = false;
   let recent = Infinity;
   for (const song of songs) {
     for (const phrase of phrases(song)) {
@@ -141,9 +146,12 @@ export function mostUsefulLine(
       if (!asksSomething(line)) continue;
       const least = Math.min(...line.filter((note) => note.asked).map((note) => reading(note.step)));
       const last = lately.indexOf(lineKey(line)); // -1 is not lately; then the longest ago
-      if (last > recent || (last === recent && least >= weakest)) continue;
+      const marks = line.some((note) => note.asked && markInKey(note.step, practiceKey(song)) !== null);
+      if (last > recent) continue;
+      if (last === recent && (marks === marked ? least >= weakest : marked)) continue;
       best = { song, line };
       weakest = least;
+      marked = marks;
       recent = last;
     }
   }

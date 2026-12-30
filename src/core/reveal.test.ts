@@ -112,3 +112,19 @@ describe('a line whose next note stands to be tapped (M141)', () => {
     expect(answerAlpha(ANSWER_MS)).toBe(0);
   });
 });
+
+describe('a place the key alters (M156, run 582)', () => {
+  const G = { fifths: 1 };
+  it('is named whole the first time in each pass, however well its letter is known', () => {
+    const s = learned(10, 40);
+    const [first, second, again] = revealLeads(s, [10, 10, 10, 10], 2, { ...CALM, key: G });
+    expect(first).toBe(leadMsFor(4));
+    expect(second).toBe(leadMsFor(supportFor(s, 10)));
+    expect(second).toBeLessThan(first);
+    expect(again).toBe(leadMsFor(4));
+  });
+  it('changes nothing for the places the key leaves alone', () => {
+    const s = learned(2, 40);
+    expect(revealLeads(s, [2, 2], 2, { ...CALM, key: G })).toEqual(revealLeads(s, [2, 2], 2, CALM));
+  });
+});

@@ -8,7 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M156 | learning | **A sharp says so.** In a Book Two tune the F with a sharp in the signature is lettered plain F, and sounds F sharp. Now that everybody meets these tunes (run 580), let the letter say F♯ and B♭ on the walk, and see that the fire's line can ask for one. |
+| M157 | mobile features | **The waiting ring keeps off the sound button.** Under a low B♭ (*Amazing Grace*, 360x740) the rings around the note that waits lie over the sound button. See whether middle C does it too on small phones; give the ring or the row its room. |
+| M158 | first minutes | **Play the first leg again as a newcomer** at 360x740, taps late and early, and write down the weakest thing as the next tasks: the list is nearly empty before the review. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

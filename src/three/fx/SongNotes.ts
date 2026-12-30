@@ -74,9 +74,9 @@ import {
   alteredLetters,
   ledgerLineSteps,
   letterForStep,
+  markInKey,
   solfegeAtStep,
-  spellInKey,
-  staffStepAt,
+  stepInKey,
   stemDown,
   type KeySignature,
 } from '../../core/notation';
@@ -1053,6 +1053,7 @@ export class SongNotes {
   setKey(key: KeySignature | null): void {
     const fifths = key && Number.isFinite(key.fifths) ? Math.trunc(key.fifths) : 0;
     const next = fifths === 0 ? null : { fifths };
+    if (next?.fifths !== this.key?.fifths) repaintNoteGlyphs(this.atlas, this.atlasStyle, next, this.key);
     this.key = next;
     this.signature = signatureGlyphs(next);
   }
@@ -1064,8 +1065,7 @@ export class SongNotes {
    */
   private stepOf(beat: SongBeat): number | null {
     if (beat.rest) return null;
-    if (this.key) return spellInKey(beat.semitone, this.key).step;
-    return staffStepAt(beat.semitone);
+    return stepInKey(beat.semitone, this.key);
   }
 
   /**
@@ -1171,7 +1171,7 @@ export class SongNotes {
     const style = currentLabelStyle();
     if (style !== this.atlasStyle) {
       this.atlasStyle = style;
-      repaintNoteGlyphs(this.atlas, style);
+      repaintNoteGlyphs(this.atlas, style, this.key);
     }
 
     const dtMs = Math.min(100, Math.max(0, nowMs - this.nowMs));
@@ -2019,7 +2019,7 @@ function buildGlyphAtlas(style: LabelStyle): CanvasTexture {
   if (!ctx) throw new Error('no 2d context for the note atlas');
 
   for (let cell = 0; cell < SHARP_CELL; cell++) {
-    paintGlyphCell(ctx, cell, style);
+    paintGlyphCell(ctx, cell, style, null);
   }
 
   // The three accidental marks (task 165).
@@ -2084,7 +2084,7 @@ function buildClefTexture(): CanvasTexture {
  * the clear and a family that has toggled the style twice would be reading
  * two solfège syllables laid on top of each other.
  */
-function paintGlyphCell(ctx: CanvasRenderingContext2D, cell: number, style: LabelStyle): void {
+function paintGlyphCell(ctx: CanvasRenderingContext2D, cell: number, style: LabelStyle, key: KeySignature | null): void {
   const col = cell % ATLAS_COLS;
   const row = Math.floor(cell / ATLAS_COLS);
   ctx.clearRect(col * ATLAS_CELL_PX, row * ATLAS_CELL_PX, ATLAS_CELL_PX, ATLAS_CELL_PX);
@@ -2094,29 +2094,44 @@ function paintGlyphCell(ctx: CanvasRenderingContext2D, cell: number, style: Labe
     ctx.fillStyle = ctx.strokeStyle = 'rgb(0,0,0)';
     paintRest(ctx, NOTE_VALUES[cell - FIRST_REST_CELL], STEP_PX * 2);
   } else {
-    drawNote(ctx, cell, style);
+    drawNote(ctx, cell, style, key);
   }
   ctx.restore();
 }
 
 /**
  * Repaint the note cells in place when the family's label-style choice changes
- * mid-session (task 191). In place, and not a second set of cells, so that a
+ * mid-session (task 191), or a tune in another key comes up (run 582): in G an F's
+ * letter is F♯. A change of key (`was` given) repaints only the places either key
+ * alters. In place, and not a second set of cells, so that a
  * note already on its way changes its label too. The rests and accidentals
  * carry no letter.
  */
-function repaintNoteGlyphs(atlas: CanvasTexture, style: LabelStyle): void {
+function repaintNoteGlyphs(
+  atlas: CanvasTexture,
+  style: LabelStyle,
+  key: KeySignature | null,
+  was?: KeySignature | null,
+): void {
   const canvas = atlas.image as HTMLCanvasElement;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   for (let cell = 0; cell < NOTE_CELLS; cell++) {
-    paintGlyphCell(ctx, cell, style);
+    const step = stepOfCell(cell);
+    if (was !== undefined && !markInKey(step, key) && !markInKey(step, was)) continue;
+    paintGlyphCell(ctx, cell, style, key);
   }
   atlas.needsUpdate = true;
 }
 
-function drawNote(ctx: CanvasRenderingContext2D, cell: number, style: LabelStyle): void {
-  const step = LOWEST_DRAWN_STEP + Math.floor(cell / NOTE_VALUES.length);
+/** The staff step a note's cell is drawn for. */
+function stepOfCell(cell: number): number {
+  return LOWEST_DRAWN_STEP + Math.floor(cell / NOTE_VALUES.length);
+}
+
+function drawNote(ctx: CanvasRenderingContext2D, cell: number, style: LabelStyle, key: KeySignature | null): void {
+  const step = stepOfCell(cell);
+  const mark = markInKey(step, key);
   const shape = noteShape(NOTE_VALUES[cell % NOTE_VALUES.length]);
   const label = style === 'solfege' ? solfegeAtStep(step) : letterForStep(step);
   const space = STEP_PX * 2;
@@ -2157,19 +2172,57 @@ function drawNote(ctx: CanvasRenderingContext2D, cell: number, style: LabelStyle
   // that already fits would only have repeated the opacity-fade mistake
   // DESIGN.md's Pedagogy section rejects for the letters: smaller but still
   // legible teaches nothing extra and reads worse for no reason.
-  ctx.font = 'bold 36px Georgia, "Times New Roman", serif';
+  const font = (px: number) => `bold ${px}px Georgia, "Times New Roman", serif`;
+  ctx.font = font(36);
+  // A sharp or flat stands close behind its letter, the pair centred. Only a
+  // solfège syllable is too wide to have one beside it, and gives up some size.
+  const room = mark ? LETTER_MARK_PX + 1 : 0;
+  const most = (shape.hollow ? 44 : 50) - room;
+  if (mark) ctx.font = font(Math.min(36, Math.floor((36 * most) / ctx.measureText(label).width)));
+  const x = -room / 2;
+  if (mark) drawLetterMark(ctx, mark, x + ctx.measureText(label).width / 2 + 1 + LETTER_MARK_PX / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   // Optical centre, not geometric: capital letters in most serif faces sit
   // slightly high of the middle baseline.
-  ctx.fillText(label, 0, 1.5);
+  ctx.fillText(label, x, 1.5);
   if (shape.hollow) {
     // Dark on light looks thinner than light on dark, so it gets a little more.
     ctx.strokeStyle = ctx.fillStyle;
     ctx.lineWidth = 1.6;
-    ctx.strokeText(label, 0, 1.5);
+    ctx.strokeText(label, x, 1.5);
   }
   ctx.globalCompositeOperation = 'source-over';
+}
+
+/** How wide the sharp or flat behind a letter is, in atlas pixels. */
+const LETTER_MARK_PX = 13;
+
+/**
+ * The sharp or flat behind a letter, centred on `x` and a little raised. Drawn,
+ * not typed: a phone's serif face may have neither sign.
+ */
+function drawLetterMark(ctx: CanvasRenderingContext2D, kind: 'sharp' | 'flat', x: number): void {
+  ctx.save();
+  ctx.translate(x, -4);
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.beginPath();
+  if (kind === 'sharp') {
+    for (const side of [-2.6, 2.6]) {
+      ctx.moveTo(side, -10);
+      ctx.lineTo(side, 10);
+      ctx.moveTo(-6.5, side * 1.4 + 1.3);
+      ctx.lineTo(6.5, side * 1.4 - 1.3);
+    }
+  } else {
+    ctx.moveTo(-4, -13);
+    ctx.lineTo(-4, 9);
+    ctx.bezierCurveTo(1, 7, 5, 3, 4, -1);
+    ctx.bezierCurveTo(3, -4, -2, -3, -4, 1);
+  }
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  ctx.restore();
 }
 
 /**
@@ -2247,9 +2300,9 @@ function makeLive(
   // The step arrives spelt (SongNotes.stepOf): through the key for a Book
   // Two song, naturals-only for Book One — where an accidental still answers
   // null, and guessing a spelling for one would be worse than drawing a
-  // rest. The head shows the step's LETTER either way; a keyed song's
-  // alteration is carried by the signature, which is the notation being
-  // taught.
+  // rest. In a key the letter in the head says what it sounds, F♯ and not
+  // F (`repaintNoteGlyphs`, run 582); by the head there is no sign, because the
+  // signature carries it, which is the notation being taught.
   return {
     index: beat.index,
     hitTimeMs: beat.hitTimeMs,

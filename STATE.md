@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **581**. Next review: run **588**.
+Run counter: **582**. Next review: run **588**.
 
 ## Where things stand
 
-- On the web. 2333 tests.
+- On the web. 2339 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M156.
+M157.
 
 ## Needs human playtest
 
@@ -42,7 +42,6 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
 - Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- Sky hue past 35 is lemon: `sky-hues.mjs`.
 - Drawing rate, `framePace.ts`: 60, 30 when `looking`
   is calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. Full-screen things: `covered`.
@@ -70,7 +69,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The tune waits (`core/tuneWait.ts`): `tuneNowMs` never passes the
   note being waited for, on opening and whenever the bard has stopped.
   It waits on for late finders (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
-  `pose` switches waiting off. A tool on its own clock calls `stage.wait.cancel()`.
+  `pose` switches waiting off.
 - A tune that starts by itself (`core/staffReturn.ts`) starts below zero: its
   first note crosses the paper. `staff-return.mjs`.
 - The sound switch is the gain on `master`, never a stopped context (it is the tune's clock). Send every sound through `master`.
@@ -79,6 +78,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Learning**
 - Legs 1 to 3 play set tunes, low to high (`tunesOf`); from 14 each opens with Book Two (`bookTwoTune`), to the busk: ask `songOnRoad`.
+- A tune's note finds its place through `stepInKey`, never `staffStepAt` (an F♯ is null). `keyed-letters.mjs`.
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never shown. Run `who-learns.mjs`.
 - A note that goes by takes back two of today's steps (`passedBy`), only while
@@ -104,7 +104,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
 - Who is met comes from the land at `stop.s`: `meeting-land.mjs`.
-- The first six meetings, and four after weather, show somebody (`wantsCompany`). A new one must be seen (`isSeen`).
+- The first six meetings, and four after weather, show one (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Long animals: side-on.
@@ -182,7 +182,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   at evening. Then `staff-contrast.mjs`.
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Tree, cairn, ridge stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
+- Tree, cairn, stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
@@ -196,7 +196,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
-- Capacitor's CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
+- Capacitor's CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`). iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
   changes as a draft PR and mark it ready when both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
@@ -211,4 +211,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 581** (learning). **A slow child keeps their letters** (M155).
+**Run 582** (learning). **A sharp says so** (M156), on the walk and at the fire.

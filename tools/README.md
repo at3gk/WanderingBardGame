@@ -1261,6 +1261,10 @@ Is every touch on the road felt? (M43, run 475) Real touches on a phone, a table
 with less motion: each must raise one ring at the finger, note or no note, and a corner mark
 none. `SHOTS=dir`. About 45 s.
 
+## `keyed-letters.mjs`
+
+In a tune with a key, is an F♯ lettered F♯, learned from, and asked for at the fire? (M156, run 582) `FIRES=13,17`, `STYLE=solfege`.
+
 ## `meeting-letters.mjs`
 
 Whether a half-known note stands bare at a meeting, and whether everybody is
