@@ -48,7 +48,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `frame-pace.mjs`.
 
 **Camera and staff**
-- One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
+- One **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
   level, barline at the left, notes from the right, always drawn over the world. Layouts
   (`core/frameShape.ts`): edge to edge under the bard, or past 1.2 wide a sheet along the foot. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
@@ -187,15 +187,15 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - No tree hides a busk's banner or the fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
 
 **Saves**
-- Safari deletes saves after 7 days away; the iPhone app has its own shelf.
+- Safari deletes saves after 7 days away; the app has its shelf.
 - A file goes out through `core/phoneFiles.ts`, never a download link. A new
   save key goes in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
   Run `keepsake.mjs`.
 
 **The app**
 - Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1` first).
-- Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
-- The Capacitor CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
+- `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
+- Capacitor's CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
   changes as a draft PR and mark it ready when both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
