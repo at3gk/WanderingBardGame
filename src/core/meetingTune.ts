@@ -99,7 +99,7 @@ export function meetingPart(id: string): MeetingPart {
 
 /** Two fingers, or a bounce, are one tap. */
 const BOUNCE_MS = 110;
-/** After a note the meeting waits at least this long for the next. */
+/** Once the next note stands at the barline the meeting waits at least this long for it, so its letter has long come. */
 export const MEETING_PATIENCE_MS = 3000;
 /** From the last note, theirs or the player's, to walking on. */
 export const MEETING_TAIL_MS = 1500;

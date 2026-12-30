@@ -49,6 +49,8 @@ export function revealLeads(
   steps: ReadonlyArray<number | null>,
   notesPerPass: number,
   ctx: TuneContext,
+  /** `STANDING_LEAD_MS` where the notes wait to be tapped. */
+  table?: readonly number[],
 ): number[] {
   const per = notesPerPass > 0 ? Math.floor(notesPerPass) : steps.length;
   const leads: number[] = [];
@@ -67,7 +69,43 @@ export function revealLeads(
       struggling: ctx.struggling,
       lost: ctx.lost,
     });
-    leads.push(leadMsFor(support));
+    leads.push(leadMsFor(support, table));
   }
   return leads;
+}
+
+/** The answer arrives rather than pops. */
+const LETTER_IN_MS = 150;
+
+/**
+ * How much of a coming note's letter is to be seen, 0 to 1, `remainingMs`
+ * before it is at the barline and `stoodMs` after it began to wait there.
+ */
+export function letterShown(leadMs: number, remainingMs: number, stoodMs = 0): number {
+  return Math.min(1, Math.max(0, (leadMs - remainingMs + stoodMs) / LETTER_IN_MS));
+}
+
+/** A letter up for less than this has not been read. */
+const READ_MS = 600;
+
+/**
+ * Struck after it stood `stoodMs`: has it still to say its letter? Only where notes
+ * stand to be tapped; on the walk the letter is always there before the tap.
+ */
+export function owesAnswer(leadMs: number, stoodMs: number): boolean {
+  return leadMs < 0 && stoodMs < READ_MS - leadMs;
+}
+
+/**
+ * A note struck before its letter could be read stays on the paper this long with the
+ * letter in it, then goes. A struck note is otherwise gone in under half a
+ * second, which would be asking and not telling.
+ */
+export const ANSWER_MS = 1100;
+/** The last part of it, in which the note fades; it begins at once when the next is struck, or two letters lie on each other. */
+export const ANSWER_OUT_MS = 300;
+
+/** How present such a note is, `sinceMs` after it was struck. */
+export function answerAlpha(sinceMs: number): number {
+  return Math.min(1, Math.max(0, (ANSWER_MS - sinceMs) / ANSWER_OUT_MS));
 }

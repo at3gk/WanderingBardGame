@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { revealLeads } from './reveal';
+import { ANSWER_MS, answerAlpha, letterShown, owesAnswer, revealLeads } from './reveal';
 import {
   createScaffold,
   encounter,
   leadMsFor,
   MAX_SUPPORT,
+  STANDING_LEAD_MS,
   SUPPORT_LEAD_MS,
   supportFor,
 } from './scaffold';
@@ -72,5 +73,42 @@ describe('revealLeads', () => {
     // `supportFor` creates untouched positions at full support on read; the
     // learned position itself must be unmoved.
     expect(JSON.parse(JSON.stringify(s)).positions[2]).toEqual(JSON.parse(before).positions[2]);
+  });
+});
+
+describe('a line whose next note stands to be tapped (M141)', () => {
+  it("gives a beginner's first day the letters of the walk", () => {
+    expect(STANDING_LEAD_MS.slice(3)).toEqual(SUPPORT_LEAD_MS.slice(3));
+    const s = learned(2, 40); // as much as one sitting can teach
+    const steps = [2, 4, 2, 4, 2];
+    expect(revealLeads(s, steps, 5, CALM, STANDING_LEAD_MS)).toEqual(revealLeads(s, steps, 5, CALM));
+  });
+
+  it('lets a half-known place stand bare, and names it by itself soon after', () => {
+    for (const lead of STANDING_LEAD_MS.slice(0, 3)) {
+      expect(letterShown(lead, 0, 0)).toBe(0);
+      expect(letterShown(lead, 0, 250)).toBe(0);
+      // Before anybody could think that nothing will come, and well inside a watcher's stop.
+      expect(letterShown(lead, 0, 1500)).toBe(1);
+    }
+  });
+
+  it('asks more of a place the better it is known', () => {
+    expect([...STANDING_LEAD_MS].sort((a, b) => a - b)).toEqual(STANDING_LEAD_MS);
+  });
+
+  it('owes the letter to whoever taps before it, or just as it comes, and never on the walk', () => {
+    for (const lead of STANDING_LEAD_MS.slice(0, 3)) {
+      expect(owesAnswer(lead, 0)).toBe(true);
+      expect(owesAnswer(lead, 200 - lead)).toBe(true);
+      expect(owesAnswer(lead, 700 - lead)).toBe(false);
+    }
+    for (const lead of SUPPORT_LEAD_MS) expect(owesAnswer(lead, 0)).toBe(false);
+  });
+
+  it('keeps the answer up long enough to be read, whoever was quicker than the letter', () => {
+    expect(answerAlpha(0)).toBe(1);
+    expect(answerAlpha(700)).toBe(1);
+    expect(answerAlpha(ANSWER_MS)).toBe(0);
   });
 });

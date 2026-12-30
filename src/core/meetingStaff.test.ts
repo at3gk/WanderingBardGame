@@ -52,6 +52,27 @@ describe('the staff at a meeting', () => {
     expect(staff.waiting(1)).toBe(1);
   });
 
+  it('says how long the next note takes to come', () => {
+    const staff = new MeetingStaff(beats);
+    run(staff, 3000, 0);
+    expect(staff.comingMs(0)).toBe(0);
+    expect(staff.comingMs(1)).toBe(hits[1] - hits[0]);
+    expect(staff.comingMs(hits.length)).toBe(0);
+  });
+
+  it('counts how long a note has stood, and begins again with the next', () => {
+    const staff = new MeetingStaff(beats);
+    run(staff, hits[0], 0);
+    expect(staff.stoodMs).toBeLessThan(40);
+    run(staff, 1000, 0);
+    expect(staff.stoodMs).toBeGreaterThan(950);
+    run(staff, 100, 1);
+    expect(staff.stoodMs).toBe(0);
+    run(staff, hits[1] - hits[0] + 500, 1);
+    expect(staff.stoodMs).toBeGreaterThan(550);
+    expect(staff.stoodMs).toBeLessThan(650);
+  });
+
   it('keeps up with a thumb that is far ahead of it', () => {
     const staff = new MeetingStaff(beats);
     run(staff, 200, 4);

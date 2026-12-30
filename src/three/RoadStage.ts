@@ -270,7 +270,7 @@ import { cloakById } from '../core/cloaks';
 import { CLOAK_FIRE, newlyFound, openedBookTwo, roadSign } from '../core/roadSign';
 import { giftShown } from '../core/gifts';
 import { Attention } from '../core/attention';
-import { askedByName, encounter, passedBy, readingOf, supportFor } from '../core/scaffold';
+import { askedByName, encounter, passedBy, readingOf, STANDING_LEAD_MS, supportFor } from '../core/scaffold';
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
 import {
@@ -1457,17 +1457,17 @@ export class RoadStage implements Stage {
   private tuneForMeeting(met: EncounterDef): MeetingTune {
     const { song, place } = this.brokeOffAt ?? { song: this.roadSong(biomeAt(this.road, this.journey.s)), place: 0 };
     const beatMs = beatIntervalMs(this.tuneBpm);
-    this.writeStandingLine(song, meetingBeats(song, meetingPlaces(song, place), beatMs));
+    this.writeStandingLine(song, meetingBeats(song, meetingPlaces(song, place), beatMs), STANDING_LEAD_MS);
     return new MeetingTune(meetingLine(song, place), partFor(met.id, this.knownHere), beatMs, this.pay !== null);
   }
 
   /** The line on the staff, so that the next note is there to be seen and tapped, as everywhere else. */
-  private writeStandingLine(song: Song, beats: SongBeat[]): void {
+  private writeStandingLine(song: Song, beats: SongBeat[], leads?: readonly number[]): void {
     this.standingStaff = new MeetingStaff(beats);
     const steps = beats.map((beat) => (beat.rest ? null : staffStepAt(beat.semitone)));
     this.notes.setHeadsAlpha(1);
     this.notes.setKey(songKey(song));
-    this.notes.setBeats(beats, revealLeads(this.scaffold, steps, steps.length, { struggling: false, lost: false }));
+    this.notes.setBeats(beats, revealLeads(this.scaffold, steps, steps.length, { struggling: false, lost: false }, leads));
     this.notes.setActive(true);
   }
 
@@ -1475,7 +1475,7 @@ export class RoadStage implements Stage {
   private moveStandingLine(dt: number, played: number): void {
     if (!this.standingStaff) return;
     this.standingStaff.tick(dt * 1000, played);
-    this.notes.setWaiting(this.standingStaff.waiting(played));
+    this.notes.setWaiting(this.standingStaff.waiting(played), this.standingStaff.stoodMs);
     this.notes.update(this.standingStaff.nowMs);
   }
 
@@ -1514,7 +1514,8 @@ export class RoadStage implements Stage {
     if (!note) return;
     this.notes.strike(tune.played - 1, 'perfect');
     if (tune.played === 1) this.bard.setPose('playing', 0.5);
-    this.holdSec = Math.max(this.holdSec, MEETING_PATIENCE_MS / 1000);
+    const coming = this.standingStaff?.comingMs(tune.played) ?? 0;
+    this.holdSec = Math.max(this.holdSec, (coming + MEETING_PATIENCE_MS) / 1000);
     this.bard.pluck(1);
     this.sound(note, MELODY_GAIN);
     touchTick();

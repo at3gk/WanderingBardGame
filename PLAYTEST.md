@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **Which one is this?** (run 571, 1 minute, from the second day on, at a person or animal). Some notes wait there with no letter,
+  and it comes a moment later. Say nothing. Does a child say the letter first, or only wait for it? Is the pause too long, or not noticed?
 - [ ] **Notes and birds** (run 570, 1 minute, at the mill, tower or castle partway along). The notes stay up there now, and each one sends up a bird.
   Say nothing. Does a child tap the first note, or watch? Do they say that the birds go up and down like the notes?
 - [ ] **The bright button** (run 569, 1 minute, at any fire, with a child). *Find the tune* is the bright button now and *Walk on* the dark one.
