@@ -20,8 +20,8 @@
  *   read as one person recoloured four times.
  * - **Cooler and flatter than the bard.** DESIGN.md reserves warmth for the
  *   bard and the music, and it is a rule worth defending precisely here: a
- *   crowd painted in the bard's rust would take the frame off him. These are
- *   slate, moss, oatmeal and dust — clearly people, clearly not the subject.
+ *   crowd painted in the bard's rust would take the frame off him. They wear
+ *   blue, plum, sea green and moss — clearly people, clearly not the subject.
  * - **They sway and they do not walk.** A standing figure with no motion at
  *   all reads as a statue within about two seconds. A full walk cycle is not
  *   worth it for something seen from twenty metres for six seconds, so they
@@ -117,51 +117,51 @@ function carriedTone(cloth: number, carried: number): number {
 }
 
 /**
- * Palettes, one per kind.
+ * Palettes, one per kind, each with a colour of its own.
  *
- * Every one of these is inside a narrow band of value as well as of hue: a
- * traveller is meant to be legible as a person and then to stop asking for
- * attention. The saturations are roughly a third of the bard's, and none of
- * them contains a red.
+ * Until run 575 they were slate, slate, moss and dust in one narrow band of
+ * value, so as not to take the picture off the bard. The side of them the camera
+ * sees is the shaded one, and there it all came out as near black: at noon a
+ * pedlar and his cart were one lump. The bard needs no such help. He is the
+ * largest thing in the frame and the only red one, so the rule that is left is
+ * that nobody else wears red or orange, and nobody is as strong a colour as he is.
+ * `CLOTH_LIGHT` in `meetingLooks.test.ts` holds the floor.
  */
-const PALETTES: Record<TravellerKind, TravellerPalette> = {
+export const PALETTES: Record<TravellerKind, TravellerPalette> = {
   walker: {
-    cloth: 0x6f7d8a,
-    under: 0x4b5560,
+    // A blue coat and a brown hat.
+    cloth: 0x86a9cc,
+    under: 0x65758e,
     skin: 0xc59a76,
-    crown: 0x59636e,
-    carried: 0x8a7455,
+    crown: 0x96734a,
+    carried: 0xa88758,
   },
   elder: {
-    // The first pass had this shawl at 0x8a8b95, a pale grey, and the seated
-    // figure came out the brightest object on that side of the frame — a
-    // chess piece on a plinth. A seated person is a *dark* mass with one
-    // light note at the top; that is the whole of the read.
-    cloth: 0x5a6270,
-    under: 0x424a58,
+    // Plum. The shawl was once a pale grey and stood on that side of the busk like
+    // a chess piece on a plinth; a colour is seen without being the lightest thing.
+    cloth: 0xa184b0,
+    under: 0x786689,
     skin: 0xc7a488,
-    // The hood, only a shade off the shawl. Age is carried by the seated,
-    // rounded posture rather than by white hair. It has been down twice: at
-    // 0xd8d3c8 as hair and at 0x9a958a as a hood it was still the lightest
-    // value on that side of the frame, which turned a dark seated figure
-    // with a pale top into a lamp rather than a person.
-    crown: 0x6e6a61,
-    carried: 0x6a6a63,
+    // The hood is a shade off the shawl. As pale hair it was a lamp, not a person.
+    crown: 0x8d7f9a,
+    carried: 0x8a7a5c,
     seat: 0x8b8579,
   },
   child: {
-    cloth: 0x7f9a86,
-    under: 0x57675f,
+    // Sea green, bluer than any grass.
+    cloth: 0x6ebca8,
+    under: 0x5a8480,
     skin: 0xd3a882,
-    crown: 0x6b5540,
+    crown: 0x8a6844,
     carried: 0x7f9a86,
   },
   pedlar: {
-    cloth: 0x7b7360,
-    under: 0x544d44,
+    // Moss, with a cart of plain wood behind it.
+    cloth: 0xb6c284,
+    under: 0x7a6a54,
     skin: 0xc2996f,
-    crown: 0x6a6152,
-    carried: 0x8a7355,
+    crown: 0x97794e,
+    carried: 0xa07c50,
   },
 };
 

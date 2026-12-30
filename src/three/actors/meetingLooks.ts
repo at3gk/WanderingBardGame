@@ -56,7 +56,7 @@ function lampPole({ body, solid, add }: PropKit): void {
 
 /** An apron, and a tray of what will not keep until morning. */
 function breadTray({ body, solid, add }: PropKit): void {
-  add(body, boxPart(0.25, 0.5, 0.03, 0.8), solid(0xb9ae9a), 0, 0.26, 0.105);
+  add(body, boxPart(0.25, 0.5, 0.03, 0.8), solid(0xd0c6b2), 0, 0.26, 0.105);
   add(body, boxPart(0.52, 0.035, 0.28, 1.06), solid(0x6a5238, 'wood'), 0, 0.6, 0.3);
   const crust = solid(0xb07c42, 'leather');
   const loaf = boxPart(0.14, 0.09, 0.2, 0.62);
@@ -163,64 +163,65 @@ function lanternAndPost({ body, solid, add }: PropKit): void {
 const HAND_ON_STAFF = [0.29, 0.66, 0.17] as const;
 
 export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; readonly look: TravellerLook }>> = {
-  tinker: { kind: 'pedlar', look: { props: hangingPans, rightHand: [0.34, 0.5, 0.2] } },
+  // Tin blue beside his copper. In cream he looked bare-chested at sunset.
+  tinker: { kind: 'pedlar', look: { props: hangingPans, rightHand: [0.34, 0.5, 0.2], palette: { cloth: 0x9fb4cc, under: 0x7e6a55 } } },
   lamplighter: {
     kind: 'walker',
     look: {
       load: 'none', skirt: true, head: 'scarf', props: lampPole, rightHand: [0.36, 0.72, 0.2], holds: 1,
-      palette: { cloth: 0x6f7a94, under: 0x4d5260, crown: 0xb8935f },
+      palette: { cloth: 0x9aaed0, under: 0x74809f, crown: 0xcfa566 },
     },
   },
   baker: {
     kind: 'walker',
     look: {
       load: 'none', head: 'cap', props: breadTray, holds: -1, leftHand: [-0.24, 0.6, 0.26], rightHand: [0.24, 0.6, 0.26],
-      palette: { cloth: 0x857868, under: 0x5c5348, crown: 0xada28e },
+      palette: { cloth: 0xc9ac5a, under: 0x86705e, crown: 0xd2c7b0 },
     },
   },
-  bigChild: { kind: 'child', look: { load: 'none', skirt: true, palette: { cloth: 0x8a8b9a, under: 0x767787 } } },
+  bigChild: { kind: 'child', look: { load: 'none', skirt: true, palette: { cloth: 0xaaa3cc, under: 0x8a86ab } } },
   smallChild: {
     kind: 'child',
-    look: { load: 'none', skirt: true, head: 'cap', rightHand: [0.25, 0.2, 0.06], palette: { cloth: 0x94866f, under: 0x7d7160 } },
+    look: { load: 'none', skirt: true, head: 'cap', rightHand: [0.25, 0.2, 0.06], palette: { cloth: 0xc0ab72, under: 0x988760 } },
   },
-  burner: { kind: 'walker', look: { load: 'staff', beard: 0x3c342d, palette: { cloth: 0x5d5750, under: 0x3f3a36, crown: 0x3f3831, skin: 0xb08a6a } } },
-  fiddler: { kind: 'elder', look: { head: 'hat', beard: 0x9b958a, load: 'none', props: fiddleInLap, palette: { cloth: 0x66604f, crown: 0x54493a } } },
-  ferryman: { kind: 'elder', look: { head: 'hat', beard: 0x5a4a3a, load: 'none', props: boatAndOar, palette: { cloth: 0x4f6272, crown: 0x6b5d45 } } },
+  burner: { kind: 'walker', look: { load: 'staff', beard: 0x57483b, palette: { cloth: 0x9a918c, under: 0x6f6762, crown: 0xa5854f, skin: 0xb08a6a } } },
+  fiddler: { kind: 'elder', look: { head: 'hat', beard: 0x9b958a, load: 'none', props: fiddleInLap, palette: { cloth: 0xc6c8cc, under: 0x86705a, crown: 0x8d7346 } } },
+  ferryman: { kind: 'elder', look: { head: 'hat', beard: 0x7a644c, load: 'none', props: boatAndOar, palette: { cloth: 0x74a0c0, under: 0x587a94, crown: 0xbda268 } } },
   washer: {
     kind: 'walker',
     look: {
       load: 'none', skirt: true, head: 'scarf', props: wetSheet, holds: 1, leftHand: [0.2, 0.62, 0.27], rightHand: [0.14, 0.62, 0.27],
-      palette: { cloth: 0x7d6f78, under: 0x55505c, crown: 0x4f6080 },
+      palette: { cloth: 0xba94b0, under: 0x87708e, crown: 0x7f98c6 },
     },
   },
   otherWasher: {
     kind: 'walker',
     look: {
       load: 'none', skirt: true, head: 'scarf', holds: -1, leftHand: [-0.14, 0.62, 0.27], rightHand: [-0.2, 0.62, 0.27],
-      palette: { cloth: 0x6c7c74, under: 0x4c5650, crown: 0x5e4a62 },
+      palette: { cloth: 0x88b4a0, under: 0x64897a, crown: 0xc6ab6c },
     },
   },
   bargeman: {
     kind: 'walker',
-    look: { load: 'none', props: whistle, holds: 1, leftHand: [-0.03, 0.84, 0.27], rightHand: [0.03, 0.79, 0.33], palette: { cloth: 0x4f6272, under: 0x46423e, crown: 0x5a4d3c } },
+    look: { load: 'none', props: whistle, holds: 1, leftHand: [-0.03, 0.84, 0.27], rightHand: [0.03, 0.79, 0.33], palette: { cloth: 0x62a4b0, under: 0x7e6c58, crown: 0xb0905c } },
   },
   // Pale robes, three colours: the first ones were brown, and with the sun
   // behind them three people in black.
   pilgrim: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xb0905e, under: 0x957850, crown: 0x7a6042 } },
+    look: { load: 'none', skirt: true, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xccac74, under: 0xb0905e, crown: 0x8e7048 } },
   },
   pilgrimWoman: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, head: 'scarf', props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0x9aa88c, under: 0x7f8e74, crown: 0xb8a684 } },
+    look: { load: 'none', skirt: true, head: 'scarf', props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xb0c2a0, under: 0x92a486, crown: 0xc8b48e } },
   },
   oldPilgrim: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, beard: 0x9b958a, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0x9a8a9c, under: 0x7f7184, crown: 0x6a5c66 } },
+    look: { load: 'none', skirt: true, beard: 0x9b958a, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xb4a0b8, under: 0x94849a, crown: 0x86727f } },
   },
   post: {
     kind: 'walker',
-    look: { load: 'none', props: lanternAndPost, rightHand: [0.31, 0.56, 0.26], holds: 1, palette: { cloth: 0x4d5a78, under: 0x3d414f, crown: 0x3a4258 } },
+    look: { load: 'none', props: lanternAndPost, rightHand: [0.31, 0.56, 0.26], holds: 1, palette: { cloth: 0x708cc8, under: 0x5d6a90, crown: 0x5a72ac } },
   },
   // Hooded, on her stone, with her staff: the elder as she always was.
   teacher: { kind: 'elder', look: {} },
@@ -240,16 +241,16 @@ function marketBasket({ body, solid, add }: PropKit): void {
 }
 
 /** Who comes the other way (run 541): plain people, none of them anybody he meets. */
-const PASSERS: readonly { readonly kind: TravellerKind; readonly look: TravellerLook }[] = [
+export const PASSERS: readonly { readonly kind: TravellerKind; readonly look: TravellerLook }[] = [
   {
     kind: 'walker',
     look: {
       load: 'none', skirt: true, head: 'scarf', props: marketBasket, rightHand: [0.3, 0.55, 0.12], holds: 1,
-      palette: { cloth: 0x5f8f86, under: 0x47635f, crown: 0xd0a35a },
+      palette: { cloth: 0x5f8f86, under: 0x4f706a, crown: 0xd0a35a },
     },
   },
   { kind: 'child', look: { load: 'none', rightHand: [0.2, 0.2, 0.06], palette: { cloth: 0x86b8d8, under: 0x6f86a8, crown: 0x8a5a34 } } },
-  { kind: 'walker', look: { load: 'none', palette: { cloth: 0x8a6fa0, under: 0x54506a, crown: 0xc4a468 } } },
+  { kind: 'walker', look: { load: 'none', palette: { cloth: 0x9a80b2, under: 0x6a6684, crown: 0xc4a468 } } },
 ];
 
 export function buildPasser(globals: PainterlyGlobals, turn: number): Traveller {

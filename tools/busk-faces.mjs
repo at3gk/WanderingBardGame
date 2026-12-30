@@ -9,6 +9,7 @@
 // It reads the slots from `roadStaging.ts`, so a new table needs no build. About
 // 10 s a screen: ONLY=360x740 for one. SHOTS=dir writes faces-<screen>.png, the four
 // in the order of ORDER (default walker,child,elder,pedlar). Needs `vite preview` on 4173.
+// HOUR=0.78 (default 0.5) sets the hour.
 // INSTRUMENT=harp (an id from core/instruments.ts) puts that in his hands, not the lute.
 import { build } from 'esbuild';
 import { launch, BASE_URL } from './browser.mjs';
@@ -106,17 +107,17 @@ for (const screen of SCREENS) {
   page.on('pageerror', (e) => { failed = true; console.log('PAGEERROR', e.message); });
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
-  const tallness = await page.evaluate((id) => {
+  const tallness = await page.evaluate(([id, hour]) => {
     const { stage } = window.bard;
     stage.hud.putSignAway();
-    stage.pose({ s: 148.2, phase: 'busking', dayFraction: 0.5 });
+    stage.pose({ s: 148.2, phase: 'busking', dayFraction: hour });
     if (id) stage.bard.setInstrument({ id, color: 0xc98a4b, accent: 0xf2c98a });
     // He plays, so it is in his hands.
     stage.bard.pluck(1);
     // Held where the sweep stands them, whatever the busk's own crowd is.
     stage.updateListeners = () => {};
     return stage.rig.screenTallness;
-  }, process.env.INSTRUMENT);
+  }, [process.env.INSTRUMENT, Number(process.env.HOUR ?? 0.5)]);
   await page.waitForTimeout(1200);
   const r = await page.evaluate(sweep, { slots: buskListenerSlots(tallness), jitter: buskSlotJitter(tallness), order: ORDER });
   const bad = Object.entries(r.bad).sort((a, b) => b[1] - a[1]);

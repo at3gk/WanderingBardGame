@@ -719,6 +719,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 575) — **people in clothes you can tell apart** (M148). Everybody at a busk and nearly everybody met was slate, dust or navy, chosen in the
+  first weeks so that nobody took the picture off the bard. But they always face him, so the camera sees their shaded side, and there it all came out as
+  near black: at noon a pedlar and his cart were one lump. Now each has a colour: at a busk a blue coat, a plum shawl, a sea-green child and a pedlar
+  in moss beside a cart of plain wood; on the road a tinker in tin blue, a post-blue postman, a baker in yellow, a ferryman under a straw hat. The rule that is left: only the bard wears red or orange, and he is
+  the largest thing in the frame. A test holds a floor under how light cloth may be. Looked at at noon, afternoon, dusk and night, and at the festival, where the crowd is now people.
+  The charcoal burner stays the greyest of them, on purpose, but not black. Rejected: more fill light, which greys everybody alike and washes out the faces;
+  a cream shirt for the tinker, who looked bare-chested at sunset. Found while redrawing the store pictures (M151): on a short phone, or with large type, the card holding up a gift covered
+  the face of whoever gave it, since the staff came up at meetings (run 568). There its name now goes beside its picture. The same on the walk, where the case's find was over his hat.
 - 2026-12-30 (run 574) — **somebody at every meeting of the first three legs** (M146). The second day played whole, from the save the first day left. The sign, the find in
   the case, the busk, the tower and the fire all held up. The weakest thing was its last meeting: seed-fluff. He stopped with his back to the player, played
   a line to an empty road and walked on. Only the very first meeting had to be with somebody; now the first six do. Weather is a pleasant change once
