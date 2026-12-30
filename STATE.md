@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **587**. Next review: run **588**.
+Run counter: **588**. Next review: run **598**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **587**. Next review: run **588**.
 
 ## Next
 
-The review.
+M163.
 
 ## Needs human playtest
 
@@ -210,4 +210,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 587** (art). **The stone at a stop hides nobody** (M162).
+**Run 588** (art, review). **The cat is white** (M166).
