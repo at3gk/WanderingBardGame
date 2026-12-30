@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **570**. Next review: run **578**.
+Run counter: **571**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2299 tests, 1.06 MB.
+- Live on web. 2306 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M141.
+M143.
 
 ## Needs human playtest
 
@@ -48,7 +48,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `frame-pace.mjs`.
 
 **Camera and staff**
-- One staff, the **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
+- One **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
   level, barline at the left, notes from the right, always drawn over the world. Layouts
   (`core/frameShape.ts`): edge to edge under the bard, or past 1.2 wide a sheet along the foot. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
@@ -109,8 +109,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   look: `actors/meetingLooks.ts`. Long animals stand side-on.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
 - Figures have `fill` (a uniform): light on the shaded side. `HOURS=0.6,0.95 who-is-met.mjs`.
-- At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`). A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
-  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs`, and with `PAY=1`.
+- At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
+  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs` (`PAY=1`).
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. Run `drumming.mjs`.
 - A view is `core/viewTune.ts`: the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap plays
@@ -147,7 +147,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row**
 - All words hang on one sheet, scaled past a 600 px short side (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks, 48 px: case (from two things), sound, songbook (`hudChrome`). Add none.
+- Three marks, 48 px (`hudChrome`). Add none.
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
@@ -187,16 +187,15 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - No tree hides a busk's banner or the fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
 
 **Saves**
-- Safari deletes saves after 7 days away; the iPhone app has its own shelf.
+- Safari deletes saves after 7 days away; the app has its shelf.
 - A file goes out through `core/phoneFiles.ts`, never a download link. A new
   save key goes in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
   Run `keepsake.mjs`.
 
 **The app**
 - Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1` first).
-- Two builds: `build` (web, `dist`), `build:app` (phone, `dist-app`, no service worker); `IS_APP` tells.
-- The Capacitor CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); the
-  logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
+- `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
+- Capacitor's CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
   changes as a draft PR and mark it ready when both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
@@ -213,4 +212,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 570** (core feel). **A view's line is on the staff** (M142). 
+**Run 571** (learning). **Something to recall at a meeting** (M141).

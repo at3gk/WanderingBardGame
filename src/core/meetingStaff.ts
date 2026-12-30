@@ -54,6 +54,9 @@ export function meetingBeats(song: Song, places: readonly number[], beatMs: numb
 export class MeetingStaff {
   /** The staff's own clock, on which `beats` are scheduled. */
   nowMs = 0;
+  /** How long the next note has stood at the barline, untapped: its letter goes by this. */
+  stoodMs = 0;
+  private standing = -1;
   private readonly hits: number[];
 
   constructor(readonly beats: readonly SongBeat[]) {
@@ -64,7 +67,15 @@ export class MeetingStaff {
   tick(dtMs: number, played: number): void {
     const behind = Math.max(0, (this.hits[played - 1] ?? 0) - this.nowMs);
     const pulled = Math.min(behind, dtMs * (CATCH_UP - 1));
+    const next = this.waiting(played);
+    this.stoodMs = next !== null && next === this.standing ? this.stoodMs + dtMs : 0;
+    this.standing = next ?? -1;
     this.nowMs = Math.min(this.nowMs + dtMs + pulled, this.hits[played] ?? Infinity);
+  }
+
+  /** How long until the next note is at the barline, if nobody hurries it. */
+  comingMs(played: number): number {
+    return Math.max(0, (this.hits[played] ?? 0) - this.nowMs);
   }
 
   /** The note standing at the barline to be tapped, or null while it is on its way or there is none. */

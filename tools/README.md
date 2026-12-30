@@ -1254,6 +1254,12 @@ Is every touch on the road felt? (M43, run 475) Real touches on a phone, a table
 with less motion: each must raise one ring at the finger, note or no note, and a corner mark
 none. `SHOTS=dir`. About 45 s.
 
+## `meeting-letters.mjs`
+
+Whether a half-known note stands bare at a meeting, and whether everybody is
+told its letter, tapping sooner or later than it comes (M141). About a minute.
+`BAND=` how much help the places have, `GAP=` ms before each tap, `SHOTS=dir`.
+
 ## `meeting-tune.mjs`
 
 Does a tap at a meeting play the tune's next note, and does whoever is there answer?

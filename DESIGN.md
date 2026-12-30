@@ -59,7 +59,7 @@ fully offline. The web version is the demo and the test build.
 ### How it really teaches
 
 A tap on the walk proves timing, not reading: anyone who knows *Mary Had a
-Little Lamb* can tap it blind. So v1.0 rests on two things together:
+Little Lamb* can tap it blind. So v1.0 rests on three things together:
 
 1. **The walk shows.** Position, letter and sound arrive together, hundreds of
    times, and the letters fade. This only works if the staff can be *read* at
@@ -72,6 +72,8 @@ Little Lamb* can tap it blind. So v1.0 rests on two things together:
    434): a dot shows a place the first time, and when it comes back only its name
    is given. Another line each night (run 487). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
    Then a tune heard on three roads, its letters gone, is asked for by heart, chosen or not (run 529).
+3. **A meeting leaves room to recall** (run 571). Nothing is timed there, so a half-known note stands bare for a moment
+   and then its letter comes. Whoever taps sooner finds the letter left on the paper behind the tap. Day one is as on the walk.
 
 No new mechanic. Both exist today; v1.0 makes the first legible and brings the
 second to where players already are.
@@ -2378,3 +2380,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   The first tune of a visit is named after five notes, so the picture answers what a child has just heard; a
   later one as its staff comes back. Never over another line, and a tune of their own choosing is not named again
   at every stop. NOTHING CUT.
+- 2026-12-29 (run 571) — At a meeting a half-known note stands without its letter for 0.3 to 1.2 s, longer the better it is
+  known; then the letter comes. A tap before that leaves the note on the paper as ink for a second, with its letter: a struck
+  note used to be gone in under half a second, which would be asking and not telling. The three seconds a meeting waits for a tap
+  now begin when the note stands there, so waiting for its letter costs nobody the line. Nothing is counted or kept
+  from it. Rejected at a view: the bard plays there himself, so a watcher's letter would come after its note. NOTHING CUT.

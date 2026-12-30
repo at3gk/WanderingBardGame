@@ -83,6 +83,7 @@ import {
 import type { Judgement } from '../../core/performance';
 import { currentLabelStyle } from '../../core/scaffoldStorage';
 import type { SongBeat } from '../../core/song';
+import { ANSWER_MS, ANSWER_OUT_MS, answerAlpha, letterShown, owesAnswer } from '../../core/reveal';
 import { staffPresence } from '../../core/staffReturn';
 import {
   createPainterlyGlobals,
@@ -623,6 +624,8 @@ interface LiveNote {
    * is both the new-player default and the pre-pedagogy behaviour.
    */
   revealLeadMs: number;
+  /** Struck before its letter could be read, so it stays a moment to say it. */
+  answers: boolean;
   /** How long after the note before it, when a bar line stands between them; or null. */
   barAfterMs: number | null;
 }
@@ -755,6 +758,7 @@ export class SongNotes {
   private lastWallMs = 0;
   /** The note standing at the barline to be tapped, and since when. */
   private waitingIndex: number | null = null;
+  private stoodMs = 0;
   private waitingSinceMs = 0;
   private readonly ring: Mesh;
   private readonly ringMaterial: ShaderMaterial;
@@ -1108,6 +1112,10 @@ export class SongNotes {
   strike(index: number, judgement: Judgement): void {
     const note = this.live.get(index);
     if (!note || note.state !== 'travelling') return;
+    for (const before of this.live.values()) {
+      if (before.answers) before.changedMs = Math.min(before.changedMs, this.fxMs - (ANSWER_MS - ANSWER_OUT_MS));
+    }
+    note.answers = owesAnswer(note.revealLeadMs, note.index === this.waitingIndex ? this.stoodMs : 0);
     note.state = 'struck';
     note.changedMs = this.fxMs;
     this.burst(note, judgement);
@@ -1121,8 +1129,12 @@ export class SongNotes {
     note.changedMs = this.fxMs;
   }
 
-  /** The note to ring at the barline, or null for none. Safe every frame. */
-  setWaiting(index: number | null): void {
+  /**
+   * The note to ring at the barline, or null for none, and how long it has stood
+   * there where its letter goes by that. Safe every frame.
+   */
+  setWaiting(index: number | null, stoodMs = 0): void {
+    this.stoodMs = stoodMs;
     if (index === this.waitingIndex) return;
     this.waitingIndex = index;
     this.waitingSinceMs = this.fxMs;
@@ -1374,7 +1386,7 @@ export class SongNotes {
     for (const [index, note] of this.live) {
       const done =
         note.state === 'struck'
-          ? this.fxMs - note.changedMs > STRIKE_MS
+          ? this.fxMs - note.changedMs > (note.answers ? ANSWER_MS : STRIKE_MS)
           : nowMs > note.hitTimeMs + PAST_MS;
       if (done) this.live.delete(index);
     }
@@ -1424,7 +1436,13 @@ export class SongNotes {
       let scaleMul = env.scale;
       let paleness = 0;
 
-      if (note.state === 'struck') {
+      if (note.state === 'struck' && note.answers) {
+        // Its light goes up as any note's does; the note itself is ink on the
+        // paper for a moment, with the letter it was struck without.
+        const since = this.fxMs - note.changedMs;
+        paleness = smoothstep(0, 150, since);
+        a *= answerAlpha(since);
+      } else if (note.state === 'struck') {
         const t = clamp((this.fxMs - note.changedMs) / STRIKE_MS, 0, 1);
         // Blooms outward and gives its light to the burst. Alpha falls
         // faster than the scale grows, so it reads as dissolving into the
@@ -1463,11 +1481,7 @@ export class SongNotes {
       // (the new-player default), and any judged note — struck or softened
       // — shows its letter unconditionally: fade the prompt, never the
       // answer.
-      let letterA = 1;
-      if (note.state === 'travelling' && note.revealLeadMs < TRAVEL_TIME_MS) {
-        const remaining = note.hitTimeMs - nowMs;
-        letterA = clamp((note.revealLeadMs - remaining) / 150, 0, 1);
-      }
+      const letterA = this.letterOf(note, nowMs);
 
       // The by-heart fade: travelling heads thin toward the settled fade,
       // ghosting or clearing a well-carried song's staff. Judged notes
@@ -1530,6 +1544,13 @@ export class SongNotes {
     this.barLineGeometry.setDrawRange(0, n * 18);
     this.barLinePos.needsUpdate = true;
     this.barLineAlpha.needsUpdate = true;
+  }
+
+  /** How much of a note's letter is to be seen. */
+  private letterOf(note: LiveNote, nowMs: number): number {
+    if (note.state !== 'travelling' || note.revealLeadMs >= TRAVEL_TIME_MS) return 1;
+    const stood = note.index === this.waitingIndex ? this.stoodMs : 0;
+    return letterShown(note.revealLeadMs, note.hitTimeMs - nowMs, stood);
   }
 
   /** Where a note is, in metres from the barline: before it, then a short drift past. */
@@ -2237,6 +2258,7 @@ function makeLive(
     state: 'travelling',
     changedMs: 0,
     revealLeadMs,
+    answers: false,
     // A tune's very first bar has no line in front of it, as printed.
     barAfterMs: beat.opensBar && before ? beat.hitTimeMs - before.hitTimeMs : null,
   };

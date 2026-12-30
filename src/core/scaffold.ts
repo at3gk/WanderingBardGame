@@ -42,6 +42,20 @@ import { letterForStep } from './notation';
  */
 export const SUPPORT_LEAD_MS = [350, 600, 950, 1350, 1800];
 
+/**
+ * The same, for a line whose next note stands at the barline until it is tapped
+ * (a meeting, `core/meetingStaff.ts`; M141, run 571). Below zero is after the
+ * note has come to stand there.
+ *
+ * On the walk the letter has to be there before the tap, so all there is to
+ * recall in is the flight, with a tune to keep up with. Here nothing hurries,
+ * so a place at least half known stands a moment as a bare note. The answer still
+ * always comes: it arrives by itself, and to somebody quicker than that the
+ * struck note stays on the paper and says it (`ANSWER_MS` in `core/reveal.ts`).
+ * The two bands of a beginner's first day are the walk's own.
+ */
+export const STANDING_LEAD_MS = [-1200, -700, -300, 1350, 1800];
+
 export const MAX_SUPPORT = 4;
 export const MAX_STRENGTH = 40;
 /**
@@ -206,8 +220,8 @@ export function readingOf(state: ScaffoldState, step: number): number {
 }
 
 /** Milliseconds before the hit line at which the letter becomes readable. */
-export function leadMsFor(support: number): number {
-  return SUPPORT_LEAD_MS[Math.max(0, Math.min(MAX_SUPPORT, Math.round(support)))];
+export function leadMsFor(support: number, table: readonly number[] = SUPPORT_LEAD_MS): number {
+  return table[Math.max(0, Math.min(MAX_SUPPORT, Math.round(support)))];
 }
 
 export interface DisplayContext {
