@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **592**. Next review: run **598**.
+Run counter: **593**. Next review: run **598**.
 
 ## Where things stand
 
-- On the web. 2355 tests.
+- On the web. 2357 tests.
 - Android, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M168, then M170.
+M171, then M172.
 
 ## Needs human playtest
 
@@ -210,4 +210,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 592** (learning). **A waited-for note is not a known one** (M169).
+**Run 593** (art). **Forest tufts are sunlit** (M168); M170 cut.

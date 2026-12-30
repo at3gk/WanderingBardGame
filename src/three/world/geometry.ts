@@ -2006,11 +2006,11 @@ export function pebbleGeometry(seed = 41): BufferGeometry {
   // A shallow gradient over the few centimetres the stone actually occupies.
   // Painted over a taller span the whole pebble came out at the dark end and
   // a gravelled verge read as a scatter of holes.
-  paintGradient(merged, 0x968f84, 0xffffff, -0.01, 0.07);
+  paintGradient(merged, 0xc4bdb0, 0xffffff, -0.01, 0.04);
   // Centimetres, not metres: the stones in a scatter are a hand's width
   // apart, and at the file's default reach every stone would shade every
   // other one and the whole patch would come back uniformly grey.
-  bakeVertexAO(merged, { maxDist: 0.14, seed: 1041 });
+  bakeVertexAO(merged, { maxDist: 0.14, seed: 1041, strength: 0.25 });
   addSway(merged, 0, 1, 0);
   return merged;
 }

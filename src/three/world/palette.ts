@@ -85,6 +85,11 @@ export interface BiomePalette {
    */
   grassShade: number;
   grassDry: number;
+  /**
+   * What the tufts and ferns are drawn toward where the floor lies in pools of sun, which only
+   * the ground's shader paints (M168, run 593). Absent where there are none.
+   */
+  sunlitGrowth?: number;
   /** Packed earth of the road itself. */
   road: number;
   rock: number;
@@ -321,6 +326,7 @@ export const BIOME_PALETTES: Record<string, BiomePalette> = {
     grassVariant: 0x82a55c,
     grassShade: 0x162720,
     grassDry: 0xa9ad65,
+    sunlitGrowth: 0xb4b04a,
     // Chroma 1.35 about luma with the village's (wave 15's road-colour-
     // hole family): 0x8f785d → 0x967752, S 0.35 → 0.45.
     road: 0x967752,

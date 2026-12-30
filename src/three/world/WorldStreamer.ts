@@ -856,6 +856,14 @@ interface ScatterKind {
   colorOf?: (palette: BiomePalette, rand: Rand) => number;
 }
 
+/** How far what grows on a wood's floor is drawn toward the sun lying there. */
+const POOL_SHARE = 0.5;
+
+/** A low plant's colour, warmed where the ground it stands on is lit in pools (M168). */
+export function inPools(p: BiomePalette, color: number): number {
+  return p.sunlitGrowth === undefined ? color : mixColor(color, p.sunlitGrowth, POOL_SHARE);
+}
+
 /** Seeds for the four grass silhouettes and the four ferns. Arbitrary primes. */
 const GRASS_SEEDS = [7, 11, 19, 23];
 const FERN_SEEDS = [9, 13, 29, 37];
@@ -941,8 +949,10 @@ export const SCATTER_KINDS: ScatterKind[] = [
     material: 'solid',
     // Pulled well toward the road's own earth. Drawn nearer the field's
     // boulder grey the stones came out lighter than the track they lie on,
-    // and a handful of them at the bard's feet read as spilled chalk.
-    colorOf: (p, rand) => mixColor(p.rock, p.road, 0.4 + rand() * 0.45),
+    // and a handful of them at the bard's feet read as spilled chalk. Then
+    // toward the dry grass: a stone's near side is its shaded one, and at the
+    // road's own value a scatter was black crumbs on it (run 593).
+    colorOf: (p, rand) => mixColor(mixColor(p.rock, p.road, 0.4 + rand() * 0.45), p.grassDry, 0.4),
   },
   {
     key: 'grass',
@@ -1023,11 +1033,11 @@ export const SCATTER_KINDS: ScatterKind[] = [
      * the other.
      */
     colorOf: (p, rand) =>
-      mixColor(
+      inPools(p, mixColor(
         mixColor(p.grass, p.grassVariant, rand() * 0.45),
         p.grassShade,
         0.06 + rand() * 0.26,
-      ),
+      )),
   },
   {
     key: 'fern',
@@ -1047,7 +1057,7 @@ export const SCATTER_KINDS: ScatterKind[] = [
     material: 'foliage',
     // Between the trees and the meadow. Toward `grassShade`, a near-black, it was litter on
     // bright grass (M129, run 559): darks belong to big shapes.
-    colorOf: (p, rand) => mixColor(p.canopyVariant, p.grass, 0.25 + rand() * 0.3),
+    colorOf: (p, rand) => inPools(p, mixColor(p.canopyVariant, p.grass, 0.25 + rand() * 0.3)),
   },
   {
     key: 'flower',

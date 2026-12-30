@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fernGeometry, reedClumpGeometry } from './geometry';
 import { BIOME_PALETTES } from './palette';
-import { SCATTER_KINDS } from './WorldStreamer';
+import { inPools, SCATTER_KINDS } from './WorldStreamer';
 
 /** Run 559: in daylight a fern or a reed was a black speck on bright grass. */
 const light = (hex: number): number =>
@@ -19,10 +19,27 @@ describe('ferns and reeds', () => {
     for (const p of Object.values(BIOME_PALETTES)) for (const key of ['fern', 'reed', 'bankreed']) {
       const kind = SCATTER_KINDS.find((k) => k.key === key)!;
       for (const roll of [0, 0.5, 0.99]) {
-        const of = light(kind.colorOf!(p, () => roll)) / light(p.grass);
+        const of = light(kind.colorOf!(p, () => roll)) / light(inPools(p, p.grass));
         expect(of, key).toBeGreaterThan(0.5);
         expect(of, key).toBeLessThan(0.95);
       }
     }
+  });
+});
+
+describe('what grows on a wood\'s floor (M168)', () => {
+  /** Red over blue: how warm a colour is. */
+  const warmth = (hex: number): number => ((hex >> 16) & 0xff) / (hex & 0xff);
+  const { forest, village } = BIOME_PALETTES;
+
+  it('is warmer than the unlit grass, as the pools it stands in are', () => {
+    for (const key of ['grass', 'fern']) {
+      const kind = SCATTER_KINDS.find((k) => k.key === key)!;
+      for (const roll of [0, 0.5, 0.99]) expect(warmth(kind.colorOf!(forest, () => roll)), key).toBeGreaterThan(1.3 * warmth(forest.grass));
+    }
+  });
+
+  it('is left alone where the ground has no pools', () => {
+    expect(inPools(village, village.grass)).toBe(village.grass);
   });
 });
