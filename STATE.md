@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **589**. Next review: run **598**.
+Run counter: **590**. Next review: run **598**.
 
 ## Where things stand
 
-- On the web. 2347 tests.
+- On the web. 2349 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M164.
+M167.
 
 ## Needs human playtest
 
@@ -111,7 +111,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
 - Figures have `fill` (a uniform): light on the shaded side. Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
-  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Nobody there: each note
+  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Alone, each note
   is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. `drumming.mjs`.
@@ -122,7 +122,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
-- Bars start at `firstBarMs`: `band-bars.mjs`. A busk, two each side: `busk-faces.mjs`.
+- Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
 - Somebody comes the other way: `core/passerBy.ts`, `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
@@ -210,4 +210,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 589** (first minutes). **The first picture is clear** (M163).
+**Run 590** (core feel). **The pedlar's cart shows** (M164).

@@ -115,6 +115,8 @@ import { BIOME_PALETTES, DEFAULT_PALETTE } from './world/palette';
 import {
   BUSK_FACING_OFFSET,
   buskListenerSlots,
+  buskPlaces,
+  cartOutward,
   festivalSlots,
   buskSlotJitter,
   FAREWELL_GONE_M,
@@ -3124,10 +3126,12 @@ export class RoadStage implements Stage {
       Math.min(this.people.length, 3 + Math.floor(rand() * 2)),
     );
     const who = order.slice(0, count).sort((a, b) => seated(a) - seated(b));
+    const places = buskPlaces(who.map((i) => this.people[i].kind));
+    who.forEach((i, at) => this.people[i].setMirrored(cartOutward(this.people[i].kind, places[at])));
     return who.map((i, at) => ({
       person: this.people[i],
-      bearing: slots[at].bearing + randRange(rand, -jitter.bearing, jitter.bearing),
-      radius: slots[at].radius + randRange(rand, -jitter.radius, jitter.radius),
+      bearing: slots[places[at]].bearing + randRange(rand, -jitter.bearing, jitter.bearing),
+      radius: slots[places[at]].radius + randRange(rand, -jitter.radius, jitter.radius),
     }));
   }
 
@@ -3369,6 +3373,7 @@ export class RoadStage implements Stage {
     });
     // Children in front, then whoever sits, and the pedlar's pack at the back.
     const place = (person: Traveller): number => ['child', 'elder', 'walker', 'pedlar'].indexOf(person.kind);
+    for (const person of this.people) person.setMirrored(false);
     const company = [...this.people, ...friends].sort((a, b) => place(a) - place(b));
     const slots = festivalSlots(this.rig.screenTallness).map((spot, i) => ({ ...spot, person: company[i] })).filter(({ person }) => person);
     // Whoever sits was here first: they cannot walk up.

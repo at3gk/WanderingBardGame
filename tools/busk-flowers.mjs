@@ -73,7 +73,7 @@ await Promise.all(screens.map(async (screen) => {
       // Everybody where they will stand, whoever has come over yet.
       for (const { person, angle, radius } of st.listenerSlots) {
         person.group.visible = true;
-        st.standCreature(person, { bearing: angle - st.subject.heading, radius });
+        st.standCreature(person, { bearing: angle - st.subject.heading, radius }, st.subject);
       }
       const heads = [['him', of(st.bard)], ...st.listenerSlots.map((l) => [l.person.kind, of(l.person)])];
       // A head measured as nothing would pass every clump.

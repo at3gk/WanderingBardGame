@@ -726,6 +726,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 590) — **the pedlar's cart shows at a busk** (M164). On the left of the crowd his cart stood behind the bard, as little as 0.40 of it in sight, and he was a face and an arm. Now
+  the cart is always on the outside: he is turned about when he stands on the left, and only the tall walker, or nobody, stands behind it. At least 0.73 of it shows, on six screens and in every crowd
+  the game deals, with no face hidden. Rejected: always on the right, which hid the seated elder behind the tray; and the elder on the left, where the frame cut her in half for two seconds
+  as he walked on. `busk-faces.mjs` had stopped running (run 586 changed what it calls); it runs again and measures the cart. NOTHING CUT.
 - 2026-12-30 (run 589) — **the first picture is clear** (M163). The lane opened in navy and rust stripes. The cause was plain geometry: the sun stood about 4.5 degrees up when a leg began and a rut's wall was
   5 degrees steep, so one side of each rut was out of the light and the other faced it. Ruts are 1 cm deep now, not 2.2, and a leg starts at twenty to seven, not ten to six. Either alone was tried: the hour alone
   kept the stripes, the depth alone kept the dusk. The land between the words and the staff is about a tenth lighter, the sky is still pink, and the two tracks still show later in the day because they are
