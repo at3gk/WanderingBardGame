@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **576**. Next review: run **578**.
+Run counter: **577**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2321 tests.
+- Live on web. 2328 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M147.
+The review, run 578.
 
 ## Needs human playtest
 
@@ -31,17 +31,18 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`.
-- Ordinary surfaces: one shader program (`PAINTERLY_SHARED`). A new
-  difference is a uniform, never a define or a constant array (Android drew nothing).
+- Ordinary surfaces: one shader program (`PAINTERLY_SHARED`). A difference is a uniform, never a define or constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
-- First half second: plain (`render/lateStart.ts`). `App.linkEarly` must match the real materials.
+- First half second: plain (`render/lateStart.ts`). `App.linkEarly`: as the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
+- `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
+  use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
 - `Auto` starts Low on cheap chips.
 - Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
 - Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- Sky hue past 35 is lemon. `sky-hues.mjs`, twice.
+- Sky hue past 35 is lemon: `sky-hues.mjs`, twice.
 - Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. Full-screen things: `covered`.
@@ -69,7 +70,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The tune waits (`core/tuneWait.ts`): `tuneNowMs` never passes the
   note being waited for, on opening the game and whenever the bard has stopped.
   It waits on for late finders (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
-  `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
+  `pose` switches waiting off. A tool on its own clock calls `stage.wait.cancel()`.
 - A tune that starts by itself (`core/staffReturn.ts`) starts below zero: its
   first note crosses the paper. `staff-return.mjs`.
 - The sound switch is the gain on `master`, never a stopped context (it is the tune's clock). Send every sound through `master`.
@@ -121,10 +122,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. Run `busk-gathers.mjs`.
-- Bars start at `firstBarMs`: `band-bars.mjs`.
-- A busk: two people each side (`roadStaging.ts`). Run `busk-faces.mjs`.
+- Bars start at `firstBarMs`: `band-bars.mjs`. A busk: two people each side: `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). Run `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand keeps what it carries). Run `busk-leave.mjs`, `MEET=1`.
-- Somebody comes the other way, at most twice a leg (`core/passerBy.ts`). Run `passer-by.mjs`.
+- Somebody comes the other way (`core/passerBy.ts`): `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves.
@@ -148,13 +148,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row**
 - All words hang on one sheet, scaled past a 600 px short side (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three 48 px marks. Add none.
+- Three marks only.
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
   Rows need pictures (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
-- The still staves: inks in `ui/paper.ts`. Run `practice.mjs`.
-- The purse keeps and buys cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
+- Still staves: `practice.mjs`.
+- The purse buys cloaks (`core/cloaks.ts`: colours only).
   It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. Run `cloaks.mjs`.
 
 **The fire**
@@ -173,7 +173,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
-- A moon or green light is over some fires (`core/fireSky.ts`), never where an instrument is found; the page then waits 4 s. Run `fire-sky.mjs`.
+- A moon or green light is over some fires (`core/fireSky.ts`); the page then waits 4 s. Run `fire-sky.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. Run `moonlit-road.mjs`.
 
 **The road**
@@ -188,13 +188,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - No tree hides a busk's banner or the fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
 
 **Saves**
-- Safari deletes saves after 7 days away; the app has its shelf.
 - A file goes out through `core/phoneFiles.ts`, never a download link. A new
   save key goes in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
   Run `keepsake.mjs`.
 
 **The app**
-- Icons: `tools/mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1` first).
+- Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
 - Capacitor's CLI needs Node 24. Apps build only in Actions (`android.yml`, `ios.yml`); logs hold screenshots as base64. iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
   changes as a draft PR and mark it ready when both are green.
@@ -202,15 +201,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
-- `ios-release.yml` runs only by hand: keep it so.
-- Keep `debug.keystore`, app id.
+- `ios-release.yml`: only by hand. Keep `debug.keystore`, app id.
 
 ## In this container
 
-- `npm ci && npm run build`, `npx vite preview --port 4173 &`.
-- `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then
+- `npm ci && npm run build`, `npx vite preview --port 4173 &`, `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then
   `node tools/<name>.mjs`.
 
 ## Recent runs
 
-**Run 576** (core feel). **Weather answers the tune** (M149).
+**Run 577** (load time). **A smaller first download** (M147): 335 to 294 kB, first tap 3.9 to 3.7 s.

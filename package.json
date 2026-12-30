@@ -21,6 +21,7 @@
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",
     "@types/three": "^0.185.1",
+    "terser": "^5.51.4",
     "typescript": "^5.9.3",
     "vite": "^7.1.11",
     "vitest": "^3.2.4"

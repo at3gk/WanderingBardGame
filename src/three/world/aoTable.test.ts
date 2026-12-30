@@ -10,7 +10,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { aoKey, decodeAO, encodeAO, liveBakeCount, setAORecorder, storedAO } from './aoCache';
+import { AO_STEP, aoKey, decodeAO, encodeAO, liveBakeCount, setAORecorder, storedAO } from './aoCache';
 import { STORED_AO } from './aoTable.generated';
 import {
   bakeVertexAO,
@@ -85,7 +85,7 @@ const SOURCES: Array<() => void> = [
 ];
 
 /** The most a stored factor can be off, with room for float rounding. */
-const HALF_STEP = 0.5 / 255 + 1e-6;
+const HALF_STEP = AO_STEP / 2 + 1e-6;
 
 function recordAll(): Map<string, Float64Array> {
   const recorded = new Map<string, Float64Array>();
@@ -101,8 +101,8 @@ function recordAll(): Map<string, Float64Array> {
 afterEach(() => setAORecorder(null));
 
 describe('aoCache', () => {
-  it('round-trips factors within half a step of 255', () => {
-    const factors = [0, 0.55, 0.731234, 0.999999, 1];
+  it('round-trips factors within half a step', () => {
+    const factors = [0.5, 0.55, 0.731234, 0.999999, 1];
     const back = decodeAO(encodeAO(factors));
     expect(back.length).toBe(factors.length);
     for (let i = 0; i < factors.length; i++) expect(Math.abs(back[i] - factors[i])).toBeLessThanOrEqual(HALF_STEP);
@@ -131,7 +131,7 @@ describe('aoCache', () => {
 
   it('a stored answer colours the geometry as the live bake does', () => {
     // Same shape twice: once forced live through the recorder, once from
-    // the table. The table stores one byte a factor, so allow half a step.
+    // the table. The table stores one letter a factor, so allow half a step.
     const build = () => treeGeometry('broadleaf', { trunkColor: 0x6b5a40, canopyColor: 0x5a8a40, seed: treeSeed('broadleaf', 2) });
     setAORecorder(() => {});
     const live = build().attributes.color.array as Float32Array;

@@ -95,8 +95,8 @@ import { Flock } from './actors/Flock';
 import { Bird, Heron, Kingfisher, Nightingale, Owl } from './actors/Birds';
 import { Hares } from './actors/Hares';
 import { activeBookmark, setActiveBookmark } from '../core/profiles';
-import { Campfire } from './scenes/Campfire';
-import { FestivalGrounds } from './scenes/FestivalGrounds';
+import type { Campfire } from './scenes/Campfire';
+import type { FestivalGrounds } from './scenes/FestivalGrounds';
 import {
   ParticleField,
   fallingLeaves,
@@ -151,11 +151,11 @@ import {
   playCrowdBeat,
   soundsOn,
 } from '../audio/crowdPart';
-import { FreePlayScreen } from '../ui/freePlayScreen';
-import { FireLineScreen } from '../ui/fireLineScreen';
+import type { FreePlayScreen } from '../ui/freePlayScreen';
+import type { FireLineScreen } from '../ui/fireLineScreen';
 import { fireLine, lineFoundLine, mostUsefulLine, rememberLine, type LineNote } from '../core/fireLine';
 import { freePlayRowLabel } from '../core/freePlay';
-import { ImportSongDialog } from '../ui/importSongDialog';
+import type { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
 import { settingOffPace } from '../core/settingOff';
 import { STAFF_BACK_SEC, staffPresence, tuneLeadSec } from '../core/staffReturn';
@@ -262,13 +262,13 @@ import {
 import { fireSky, type FireSky } from '../core/fireSky';
 import { leftThing, type LeftThing } from '../core/caseLeft';
 import { idleYield, IDLE_JOURNAL_KIND, loadIdle, saveIdle } from '../core/idle';
-import { exportKeepsake, importKeepsake, KEEPSAKE_FILENAME } from '../core/keepsake';
+import type { LatePart } from '../core/latePart';
 import { campfirePage, fireOffer, UNLOCK_KIND,
   otherBookmarkPage, type CampfirePage } from '../core/campfirePage';
 import { HALF_STEP_SEC } from '../ui/choiceCard';
 import { doorMark } from '../ui/doorMarks';
 import { postcardMark } from '../ui/pageMarks';
-import { festivalPostcard, postcardLines, POSTCARD_FILENAME, type PostcardCard } from '../core/postcardCard';
+import type { PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
 import { cloakById } from '../core/cloaks';
 import { CLOAK_FIRE, newlyFound, openedBookTwo, roadSign } from '../core/roadSign';
@@ -452,6 +452,9 @@ const HAIL_CHEER = 0.85;
 
 /** Nothing on screen for tonight's page to keep off (no camp). */
 const NO_POINTS: readonly { x: number; y: number }[] = [];
+
+/** The second download (src/late.ts). */
+export type LateParts = typeof import('../late');
 
 export interface RoadStageOptions {
   /** Override the day, for the postcard tool and for tests. */
@@ -864,7 +867,7 @@ export class RoadStage implements Stage {
    */
   private restoring = false;
 
-  constructor(app: App, options: RoadStageOptions = {}) {
+  constructor(app: App, private readonly lateParts: LatePart<LateParts>, options: RoadStageOptions = {}) {
     this.app = app;
 
     const today = options.dayKeyOverride ?? dayKey();
@@ -969,7 +972,10 @@ export class RoadStage implements Stage {
 
     this.hudHost = pageHost(options.hudHost ?? document.body);
     this.touchRing = new TouchRing(this.hudHost);
-    this.hud = new Hud(this.hudHost, () => this.drumming.going);
+    this.hud = new Hud(this.hudHost, () => this.drumming.going, () => {
+      // Still on its way only in the first second or two, or without a connection.
+      return this.lateOr(() => {})?.privacyPage ?? null;
+    });
     this.hud.setCoins(this.journey.coins);
     this.hud.setInstrument(this.instrument().name);
     this.hud.onMenu((open) => this.holdForMenu(open));
@@ -3669,6 +3675,11 @@ export class RoadStage implements Stage {
     const metres = stop.s - this.journey.s;
     this.world.showSmoke(metres);
     if (!this.campfire && this.journey.phase === 'walking' && metres < CAMP_IN_SIGHT_M) this.pitchCamp(1);
+    // He is already sitting: the camp was still on its way when he got here.
+    if (!this.campfire && this.journey.phase === 'resting') {
+      if (this.lateParts.here) this.settleCamp();
+      else this.lateParts.fetch().catch(() => {});
+    }
   }
 
   /** The last stretch of the walk turns toward the fire, so that it is still in the picture when he gets there. */
@@ -3689,8 +3700,20 @@ export class RoadStage implements Stage {
     return legsToFestival(this.journey) <= (this.journey.phase === 'resting' ? 0 : 1);
   }
 
+  /** What arrives after the first note, or null: then `again` runs once it is here, and a lost connection is said. */
+  private lateOr(again: () => void): LateParts | null {
+    const { here } = this.lateParts;
+    if (!here) this.lateParts.fetch().then(again, () => this.hud.say('That needs a connection, just once.', 6));
+    return here;
+  }
+
   /** Everything of the camp that is there without him. */
   private pitchCamp(across: number): void {
+    const late = this.lateParts.here;
+    if (!late) {
+      this.lateParts.fetch().catch(() => {});
+      return;
+    }
     const stop = this.road.stops[this.road.stops.length - 1];
     const at = sampleRoad(this.road, stop ? stop.s : this.journey.s);
     const anchor = new Vector3(at.x, at.y, at.s);
@@ -3700,7 +3723,7 @@ export class RoadStage implements Stage {
     // ground query has to be translated into world space to match.
     const groundHeightAt = (x: number, z: number): number => terrainHeight(this.road, anchor.x + x, anchor.z + z) - anchor.y;
 
-    this.campfire = new Campfire(this.app.globals, seed, {
+    this.campfire = new late.Campfire(this.app.globals, seed, {
       heading: at.heading,
       palette,
       particleDensity: this.app.quality.particleDensity,
@@ -3715,7 +3738,7 @@ export class RoadStage implements Stage {
     // camp is pitched at the festival's rim (task 163's last piece). The grounds
     // place themselves beyond the camp, on its far side from the road.
     if (this.festivalAhead()) {
-      this.festivalGrounds = new FestivalGrounds(this.app.globals, seed, {
+      this.festivalGrounds = new late.FestivalGrounds(this.app.globals, seed, {
         heading: at.heading,
         palette,
         groundHeightAt,
@@ -3727,13 +3750,8 @@ export class RoadStage implements Stage {
     }
   }
 
-  private makeCamp(): void {
-    // Sitting belongs to the camp, not to the transition: a day RESUMED at
-    // the fire comes through the constructor rather than `setPhase`, and
-    // until this line that bard stood in the flames all night. Found by
-    // reading a resumed-resting frame (2026-08-01); idempotent for the
-    // ordinary path, which set the pose a frame earlier.
-    this.bard.setPose('sitting');
+  /** The camp round him, and him at his place in it. */
+  private settleCamp(): void {
     if (!this.campfire) this.pitchCamp(0);
     this.campfire?.setAcross(0);
     if (this.festivalGrounds) {
@@ -3748,6 +3766,16 @@ export class RoadStage implements Stage {
     const off = this.subject.position.clone();
     this.syncSubject();
     this.rig.carry(this.subject.position.clone().sub(off));
+  }
+
+  private makeCamp(): void {
+    // Sitting belongs to the camp, not to the transition: a day RESUMED at
+    // the fire comes through the constructor rather than `setPhase`, and
+    // until this line that bard stood in the flames all night. Found by
+    // reading a resumed-resting frame (2026-08-01); idempotent for the
+    // ordinary path, which set the pose a frame earlier.
+    this.bard.setPose('sitting');
+    this.settleCamp();
 
     // What the day turned up is named here, and only here.
     //
@@ -4118,10 +4146,13 @@ export class RoadStage implements Stage {
    * DOM glue by design.
    */
   private keepsake(action: 'save' | 'restore'): void {
+    const late = this.lateOr(() => this.keepsake(action));
+    if (!late) return;
     if (action === 'save') {
       // Write the newest state out first, so the file holds this very
       // moment rather than the last throttled save.
       this.persist();
+      const { exportKeepsake, KEEPSAKE_FILENAME } = late;
       const text = exportKeepsake();
       if (!text) {
         this.hud.say('There is no walk to save yet.', 5);
@@ -4146,7 +4177,7 @@ export class RoadStage implements Stage {
       file
         .text()
         .then((text) => {
-          const result = importKeepsake(text);
+          const result = late.importKeepsake(text);
           if (result === 'restored') {
             // From here the records in storage are truer than this stage's
             // memory. Hold every save until the reload re-reads them — see
@@ -4195,6 +4226,8 @@ export class RoadStage implements Stage {
    * from GL, so they are flipped on the way into the image.
    */
   private pressPostcard(): void {
+    const late = this.lateOr(() => this.pressPostcard());
+    if (!late) return;
     const renderer = this.app.renderer;
     const gl = renderer.getContext();
     const w = gl.drawingBufferWidth;
@@ -4226,8 +4259,8 @@ export class RoadStage implements Stage {
     const carried = this.journey.songChoice
       ? songForPass(this.journey.songChoice, biomeAt(this.road, this.journey.s), 0).title
       : null;
-    const card = onStage ? festivalPostcard(this.journey.festivals) : postcardLines(roadName(this.road.seed), carried, this.journey.campfires);
-    this.paintPostcard(frame, card);
+    const card = onStage ? late.festivalPostcard(this.journey.festivals) : late.postcardLines(roadName(this.road.seed), carried, this.journey.campfires);
+    this.paintPostcard(frame, card, late.POSTCARD_FILENAME);
   }
 
   /**
@@ -4240,7 +4273,7 @@ export class RoadStage implements Stage {
    * of the dark warm ink the HUD uses for its washes, which is the only
    * thing keeping a dusk frame from bleeding into the cream.
    */
-  private paintPostcard(frame: HTMLCanvasElement, card: PostcardCard): void {
+  private paintPostcard(frame: HTMLCanvasElement, card: PostcardCard, filename: string): void {
     const w = frame.width;
     const margin = Math.round(w * 0.06);
     const mat = Math.max(1, Math.round(w * 0.006));
@@ -4286,7 +4319,7 @@ export class RoadStage implements Stage {
         this.hud.say('The postcard would not take the ink. The road walks on.', 7);
         return;
       }
-      void handOver('send', POSTCARD_FILENAME, blob).then(
+      void handOver('send', filename, blob).then(
         (how) => how === 'downloaded' && this.hud.say('The postcard is pressed. Keep it, or send it to somebody.', 8),
         () => this.hud.say('The postcard would not take the ink. The road walks on.', 7),
       );
@@ -4368,7 +4401,9 @@ export class RoadStage implements Stage {
     const ctx = this.ctx;
     const destination = this.musicBus ?? this.master;
     if (!ctx || !destination) return;
-    this.freePlayScreen = new FreePlayScreen(this.hudHost, ctx, destination, {
+    const late = this.lateOr(() => this.openFreePlay());
+    if (!late) return;
+    this.freePlayScreen = new late.FreePlayScreen(this.hudHost, ctx, destination, {
       voice: this.instrument().voice,
       scaffold: this.scaffold,
       // Task 233: a tune pinned in the songbook comes with the ladder as
@@ -4418,12 +4453,14 @@ export class RoadStage implements Stage {
     const tonight = this.lineFor();
     if (this.lineScreen || this.freePlayScreen || !tonight) return;
     this.startAudio();
+    const late = this.lateOr(() => this.openLine());
+    if (!late) return;
     this.lineAnswered = true;
     this.scaffold.lines = rememberLine(this.scaffold.lines ?? [], tonight.line);
     saveScaffold(this.scaffold, true);
     const { ctx } = this;
     const destination = this.musicBus ?? this.master;
-    this.lineScreen = new FireLineScreen(this.hudHost, {
+    this.lineScreen = new late.FireLineScreen(this.hudHost, {
       ...tonight,
       voice: this.instrument().voice,
       sound: ctx && destination ? { ctx, destination } : null,
@@ -4467,7 +4504,9 @@ export class RoadStage implements Stage {
    */
   private openImportMidi(): void {
     if (this.importDialog) return;
-    this.importDialog = new ImportSongDialog(this.hudHost, {
+    const late = this.lateOr(() => this.openImportMidi());
+    if (!late) return;
+    this.importDialog = new late.ImportSongDialog(this.hudHost, {
       onSaved: () => this.refreshSongbook(),
       onDone: () => this.closeImportMidi(),
     });

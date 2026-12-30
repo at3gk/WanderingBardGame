@@ -68,3 +68,55 @@ export function pruneShaders(three: string, asked: Iterable<string>): string {
     empty.has(variable) ? `${head}"";` : line,
   );
 }
+
+/**
+ * Whole parts of three's renderer this game never reaches, and what stands in
+ * for each: headsets, blurred reflections of a surrounding picture, and
+ * uniform blocks. The renderer makes the first and third at every start.
+ */
+const PARTS: ReadonlyArray<{ readonly head: string; readonly stub: string; readonly used: RegExp }> = [
+  {
+    head: 'class WebXRManager extends EventDispatcher {',
+    stub: `class WebXRManager extends EventDispatcher {
+	constructor() { super(); this.enabled = false; this.isPresenting = false; this.cameraAutoUpdate = true; }
+	setAnimationLoop() {}
+	dispose() {}
+	hasDepthSensing() { return false; }
+	getEnvironmentBlendMode() {}
+}`,
+    used: /\.xr\b/,
+  },
+  {
+    head: 'class PMREMGenerator {',
+    stub: `class PMREMGenerator {
+	constructor() { throw new Error( 'PMREMGenerator is left out of this build: see pruneShaders.ts' ); }
+}`,
+    used: /\bPMREMGenerator\b|\bscene\.(?:environment|background)\b|EquirectangularReflectionMapping/,
+  },
+  {
+    head: 'function WebGLUniformsGroups( gl, info, capabilities, state ) {',
+    stub: `function WebGLUniformsGroups() {
+	return { bind() {}, update() {}, dispose() {} };
+}`,
+    used: /\bUniformsGroup\b|\.uniformsGroups\b/,
+  },
+];
+
+/** Stops the build if the game's own source starts to use a part `pruneParts` takes out. */
+export function checkPartsUnused(source: string, file: string): void {
+  for (const { head, used } of PARTS) {
+    if (used.test(source)) throw new Error(`${file} needs "${head}", which the build leaves out: take it off PARTS in pruneShaders.ts`);
+  }
+}
+
+/** three.module.js with those parts swapped for their stand-ins. */
+export function pruneParts(three: string): string {
+  let code = three;
+  for (const { head, stub } of PARTS) {
+    const start = code.indexOf(`\n${head}\n`);
+    const end = code.indexOf('\n}\n', start);
+    if (start < 0 || end < 0) throw new Error(`pruneParts: three no longer has "${head}"`);
+    code = `${code.slice(0, start + 1)}${stub}${code.slice(end + 2)}`;
+  }
+  return code;
+}

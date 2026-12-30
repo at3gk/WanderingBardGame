@@ -6087,3 +6087,5 @@ were repeats, word for word.
 **Run 572** (core feel). **A tune draws breath** (M143): 112 s without a gap, now 46.
 
 **Run 575** (art). **Clothes you can tell apart** (M148); no gift hides a face (M151).
+
+**Run 576** (core feel). **Weather answers the tune** (M149).

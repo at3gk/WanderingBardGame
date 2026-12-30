@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M147 | load time | **A smaller first download for the web demo.** Of 4.9 s to the first tap on the phone profile (run 573), 1.9 s is 335 kB arriving. Leave for later what the first minute never opens (the songbook, the festival, the staves at the fire, saves to a file), and measure with `first-tap.mjs`. The app gains little: say so if it is not worth it. |
 | M150 | art and sound | **A tablet's busk hides nobody.** At 1024x768 `busk-faces.mjs` finds the seated elder behind the bard in 12 of 480 stands (there before run 575; every other screen is clear). Move that slot in `buskListenerSlots`, small. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
