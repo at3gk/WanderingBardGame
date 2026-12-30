@@ -21,9 +21,9 @@ import { letterForStep } from './notation';
  * confounded by melodic memory of a tune the child already knows. So this
  * is a *dosage* schedule driven by exposure, not an assessment. Which taps
  * count as exposure at all is `core/attention.ts`: drumming does not (run 445).
- * A note that goes by while somebody is playing takes back one of today's
- * steps (`passedBy`, run 447), so a letter goes only from a place that is played
- * more often than not. Below where the day began, only the fire, which asks for
+ * A note that goes by while somebody is playing takes back two of today's
+ * steps (`passedBy`, runs 447 and 581), so a letter goes only from a place that is
+ * caught more than two times in three. Below where the day began, only the fire, which asks for
  * a place by name, can bring a letter back.
  */
 
@@ -69,6 +69,14 @@ export const SESSION_GAIN_CAP = 12;
 /** Peak strength that buys one more step a sitting. */
 const PEAK_PER_STEP = 4;
 const HIT_GAIN = 1;
+/**
+ * What a note that goes by takes back. Twice a hit, because a day never goes
+ * below where it began: at one for one, somebody catching half the notes
+ * still drifted up, and had half the places' letters coming late by the fourth
+ * walk (M155, run 581). At two, a letter goes from a place caught more than two
+ * times in three, and a steady player's month is the same as it was.
+ */
+const SLIP_LOSS = 2;
 /** What needing the dot at the fire costs. */
 const DOT_LOSS = 3;
 /** Finding a place from its name, unshown, says more about reading than any tap in time. */
@@ -174,13 +182,13 @@ export function encounter(state: ScaffoldState, step: number): ScaffoldState {
 /**
  * Records one note that went by while somebody was playing (`Attention.passed`).
  *
- * It takes back one of today's steps and nothing older: a slip is not a sign of
- * having forgotten. Hits and slips cancel, so a beginner who catches half the
- * notes keeps their letters, and nobody is told either way.
+ * It takes back two of today's steps and nothing older: a slip is not a sign of
+ * having forgotten. A beginner who misses four notes in ten keeps their letters,
+ * and nobody is told either way.
  */
 export function passedBy(state: ScaffoldState, step: number): ScaffoldState {
   const p = positionState(state, step);
-  const loss = Math.min(HIT_GAIN, p.gained, p.strength);
+  const loss = Math.min(SLIP_LOSS, p.gained, p.strength);
   if (loss <= 0) return state;
   p.gained -= loss;
   p.strength -= loss;

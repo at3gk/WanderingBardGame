@@ -725,6 +725,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 581) — **a slow child keeps their letters** (M155). A miss took back one step and a hit gave one,
+  but a day never falls below where it began, so even somebody catching half the notes drifted up. In 120 simulated
+  months a child who misses four notes in ten had letters coming late at 6 of 12 places by the fourth walk, against 10 for a
+  steady player. A miss now takes back two: 2 of 12 by then, 10 by the festival, and the last step at hardly any. The
+  steady player's month is the same. Three was tried and holds back a child who catches four in five.
+  Played in the real game for three days that way: 12 of 13 places had begun to go before, 8 now. NOTHING CUT.
 - 2026-12-30 (run 580) — **Book Two comes onto the road** (M154). Legs 14 to 17 played from a save with the festival behind it. Meetings told a second time, the case, the sky over the fire and the
   row of fires all held up. What did not: the twelve tunes of the first book are all known by the seventh leg, so nothing to play was ever new again, and the sign could only say
   *River and forest today*. Seven finished tunes, in six real keys, waited behind a button for whoever pressed it. Now each leg after the festival sets out with the next of them, plays it as far as the busk

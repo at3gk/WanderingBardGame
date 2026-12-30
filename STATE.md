@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **580**. Next review: run **588**.
+Run counter: **581**. Next review: run **588**.
 
 ## Where things stand
 
-- On the web. 2332 tests.
+- On the web. 2333 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M155.
+M156.
 
 ## Needs human playtest
 
@@ -81,7 +81,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Legs 1 to 3 play set tunes, low to high (`tunesOf`); from 14 each opens with Book Two (`bookTwoTune`), to the busk: ask `songOnRoad`.
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never shown. Run `who-learns.mjs`.
-- A note that goes by takes back one of today's steps (`passedBy`), only while
+- A note that goes by takes back two of today's steps (`passedBy`), only while
   somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away. `monthOfWalking.test.ts` says which leg letters go on.
 
 **Interruptions**
@@ -211,4 +211,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 580** (reasons to return). **Book Two comes onto the road** (M154).
+**Run 581** (learning). **A slow child keeps their letters** (M155).
