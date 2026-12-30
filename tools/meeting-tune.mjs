@@ -6,6 +6,7 @@
 //   - the line stands on the staff, its next note ringed at the barline until it is tapped (run 568),
 //     and whoever is there stands clear of the paper,
 //   - whoever is there answers (ID=<encounter id> picks them; default a few of each sort),
+//   - and where it is only weather, the air does, or the star (src/core/airAnswer.ts),
 //   - a line played to its end walks on by itself, and not before 5 s,
 //   - somebody who does not touch the screen waits no longer than before.
 // PAY=1 asks for a traveller who holds up a coin (M86), PAY=0 for one who does not: the coin must reach
@@ -47,7 +48,7 @@ for (const { want, day } of queue) {
       }
       const kept = st.journey;
       st.currentStop = { ...stop, seed: i };
-      st.journey = { ...kept, met: ['wall-cat'], totalEncounters: 6, dayFraction: (i % 20) / 20 };
+      st.journey = { ...kept, met: ['wall-cat'], totalEncounters: 7, dayFraction: (i % 20) / 20 };
       const def = start();
       const frac = st.journey.dayFraction;
       st.journey = kept;
@@ -61,7 +62,7 @@ for (const { want, day } of queue) {
     if (!picked) return null;
     stop.seed = picked.seed;
     st.startEncounter = () => {
-      st.journey = { ...st.journey, met: ['wall-cat'], totalEncounters: 6, dayFraction: picked.frac };
+      st.journey = { ...st.journey, met: ['wall-cat'], totalEncounters: 7, dayFraction: picked.frac };
       return start();
     };
     st.shownDayFraction = picked.frac;
@@ -94,6 +95,7 @@ for (const { want, day } of queue) {
     let held = false;
     let ringed = false;
     let feet = null;
+    let air = 0; // the most a ring lights the air, or the star, when nobody is there (run 576)
     const purse = () => Number(st.hud.coinsValue.textContent);
     const had = purse();
     while (st.meetingTune === tune) {
@@ -111,6 +113,8 @@ for (const { want, day } of queue) {
         const middle = (1 - flat.middleY / (flat.depth * Math.tan((cam.fov * Math.PI) / 360))) / 2;
         feet = Math.round((middle - 4 * flat.stepShare) * innerHeight - y);
       }
+      const strongest = Math.max(...st.rings.at.map((t) => Math.max(0, 1 - (clock() - t) / 1.5)));
+      if (!who) air = Math.max(air, st.metStar ? st.sky.uniforms.uMeetingStar.value.w - 1 : strongest * Math.max(...Object.keys(st.metAir ?? {}).map((id) => st.fields.find((f) => f.id === id).opacity)));
       const animal = st.creatureDrift && st.creatures.get(st.creatureDrift.figure);
       heard = Math.max(heard, animal ? animal.heard.shown : 0, ...st.shown.map((p) => p.beatShown));
       if (!watch && !tune.over && clock() - last >= gap / 1000) {
@@ -120,7 +124,7 @@ for (const { want, day } of queue) {
       }
       await new Promise((r) => requestAnimationFrame(r));
     }
-    return { sec: +(clock() - t0).toFixed(1), notes: tune.notes.length, played: tune.played, heard: +heard.toFixed(2), who, ringed, feet, held, paid, walking: st.walking, touches, line: tune.notes.map((n) => n.semitone).join(' ') };
+    return { sec: +(clock() - t0).toFixed(1), notes: tune.notes.length, played: tune.played, heard: +heard.toFixed(2), air: +air.toFixed(2), who, ringed, feet, held, paid, walking: st.walking, touches, line: tune.notes.map((n) => n.semitone).join(' ') };
   }, { gap: GAP, watch });
   let done = false;
   run.finally(() => { done = true; });
@@ -144,6 +148,7 @@ for (const { want, day } of queue) {
     if (got.touches > got.played + 1) bad.push(`${got.touches} touches, ${got.played} notes`);
     if (drift.length < got.notes) bad.push('a note was not seen');
     if (got.sec < 4.2) /* this clock starts up to 0.7 s late */ bad.push('over before anybody could look');
+    if (!got.who && got.air < 0.5) bad.push('the air did not answer');
     if (got.who && got.heard < 0.2) bad.push('they did not answer');
   }
   if (got.held !== found.pays) bad.push(found.pays ? 'no coin is held up' : 'a coin nobody owes');
