@@ -22,10 +22,15 @@
  *     because a busk ends; the walk does not end, so passes are appended as
  *     the clock approaches the horizon, seamlessly (the seam between passes
  *     is exactly the last note's written length — `expandSong`'s contract).
+ *     Every half minute or so the seam has a bar's rest in it (M143, run 572):
+ *     the tune used to run into itself from the first note to the busk, 112
+ *     seconds and 132 taps with nowhere to look up. It is written on the
+ *     staff like any other rest, and the band plays through it.
  */
 
 import { PERFORMANCE_METER_CONFIG } from './performance';
 import type { SongMeterConfig } from './songMeter';
+import { beatIntervalMs } from './beats';
 import { expandSong, songDurationMs, type Song, type SongBeat } from './song';
 
 /**
@@ -111,40 +116,102 @@ interface TunePart {
   fromMs: number;
   /** The index of its first note. */
   fromIndex: number;
+  /** Passes played before he draws breath. */
+  versePasses: number;
+  /** The rests that make up that breath, in beats: together, one bar. */
+  breath: number[];
 }
 
-/** The tune a stretch sets out with is played for at least this long before another takes over. */
-export const CHANGE_AFTER_MS = 30_000;
+/**
+ * A tune is played for at least this long before a breath, in whole passes. Then it
+ * comes round again, or another takes over.
+ */
+export const VERSE_MS = 30_000;
 /** With less road than this left after the change, there is no change: a tune begun and dropped is worse. */
-export const CHANGE_LEAVES_MS = 12_000;
+export const CHANGE_LEAVES_MS = 10_000;
+
+function tunePart(song: Song, bpm: number, fromMs = 0, fromIndex = 0): TunePart {
+  const passLengthMs = songDurationMs(song, bpm);
+  const pickup = song.pickupBeats ?? 0;
+  return {
+    song,
+    passLengthMs,
+    passes: 0,
+    fromMs,
+    fromIndex,
+    // Not a hair over 30 s: a pass that ends at 29.99 is not worth another.
+    versePasses: passLengthMs > 0 ? Math.max(1, Math.ceil((VERSE_MS - 50) / passLengthMs)) : 1,
+    // A tune with an upbeat ends in a short bar: that is filled first, and the next one left short for the upbeat.
+    breath: pickup > 0 ? [pickup, song.beatsPerBar - pickup] : [song.beatsPerBar],
+  };
+}
+
+const breathMs = (part: TunePart, bpm: number) => part.breath.reduce((sum, beats) => sum + beats, 0) * beatIntervalMs(bpm);
+
+/** Schedule one more pass, and the breath after it if it ends a verse. */
+function appendPass(part: TunePart, bpm: number, beats: SongBeat[]): void {
+  const { song, passLengthMs, versePasses, breath } = part;
+  const breaths = Math.floor(part.passes / versePasses);
+  const startMs = part.fromMs + passLengthMs * part.passes + breaths * breathMs(part, bpm);
+  const startIndex = part.fromIndex + song.notes.length * part.passes + breaths * breath.length;
+  beats.push(...expandSong(song, bpm, startMs, startIndex));
+  part.passes += 1;
+  if (part.passes % versePasses !== 0) return;
+  let atMs = startMs + passLengthMs + beatIntervalMs(bpm);
+  breath.forEach((length, i) => {
+    const rest: SongBeat = { index: startIndex + song.notes.length + i, hitTimeMs: atMs, semitone: 0, beats: length, rest: true, breath: true };
+    // A bar's silence is written as a whole rest, however many beats the bar has.
+    if (length === song.beatsPerBar) rest.beats = 4;
+    if (i === breath.length - 1) rest.opensBar = true;
+    beats.push(rest);
+    atMs += length * beatIntervalMs(bpm);
+  });
+}
+
+/** `index` with the breaths left out: what it would be if the passes ran straight on. */
+export function sungIndex(part: Pick<TunePart, 'song' | 'fromIndex' | 'versePasses' | 'breath'>, index: number): number {
+  const verse = part.versePasses * part.song.notes.length;
+  const per = verse + part.breath.length;
+  const since = Math.max(0, index - part.fromIndex);
+  const verses = Math.floor(since / per);
+  return part.fromIndex + verses * verse + Math.min(since - verses * per, verse);
+}
+
+/** How long after `index` is struck the next breath begins, in ms. */
+export function untilBreathMs(tune: WalkTune, beat: SongBeat): number {
+  const verse = tune.versePasses * tune.song.notes.length + tune.breath.length;
+  const verses = Math.floor(Math.max(0, beat.index - tune.fromIndex) / verse);
+  const verseMs = tune.versePasses * tune.passLengthMs;
+  return tune.fromMs + (verses + 1) * verseMs + verses * breathMs(tune, tune.bpm) + beatIntervalMs(tune.bpm) - beat.hitTimeMs;
+}
+
+/** Is `nowMs` inside a breath, when there is nothing to tap? */
+export function isBreath(beats: readonly SongBeat[], nowMs: number): boolean {
+  for (let i = beats.length - 1; i >= 0; i--) if (beats[i].hitTimeMs <= nowMs) return beats[i].breath === true;
+  return false;
+}
 
 /**
  * Begin a tune at clock zero, with one pass scheduled.
  *
- * `change` is a second tune to go over to, on the seam between two passes, and how much
+ * `change` is a second tune to go over to, after the first breath, and how much
  * road (in ms at full stride) there is to play both on (M113, run 543).
  */
 export function startWalkTune(song: Song, bpm: number, change?: { song: Song; roadMs: number }): WalkTune {
-  const passLengthMs = songDurationMs(song, bpm);
-  const tune: WalkTune = { song, bpm, passLengthMs, passes: 1, fromMs: 0, fromIndex: 0, beats: expandSong(song, bpm), next: null };
-  if (change && change.song.id !== song.id && passLengthMs > 0) {
-    // Not a hair over 30 s: a pass that ends at 29.99 is not worth another.
-    const passes = Math.max(1, Math.ceil((CHANGE_AFTER_MS - 50) / passLengthMs));
-    const fromMs = passes * passLengthMs;
+  const part = tunePart(song, bpm);
+  const tune: WalkTune = { ...part, bpm, beats: [], next: null };
+  appendPass(tune, bpm, tune.beats);
+  if (change && change.song.id !== song.id && part.passLengthMs > 0) {
+    const fromMs = part.versePasses * part.passLengthMs + breathMs(part, bpm);
     if (change.roadMs - fromMs >= CHANGE_LEAVES_MS) {
-      tune.next = {
-        song: change.song,
-        passLengthMs: songDurationMs(change.song, bpm),
-        passes: 0,
-        fromMs,
-        fromIndex: passes * song.notes.length,
-      };
+      const fromIndex = part.versePasses * song.notes.length + part.breath.length;
+      tune.next = tunePart(change.song, bpm, fromMs, fromIndex);
     }
   }
   return tune;
 }
 
-/** Go over to the next tune once every note of this one is behind (`noteIndex`). True when it just did. */
+/** Go over to the next tune once this one, and the breath after it, is behind (`noteIndex`). True when it just did. */
 export function turnWalkTune(tune: WalkTune, noteIndex: number): boolean {
   if (!tune.next || noteIndex < tune.next.fromIndex) return false;
   Object.assign(tune, tune.next);
@@ -172,15 +239,7 @@ export function extendWalkTune(
     const last = tune.beats[tune.beats.length - 1];
     if (last && last.hitTimeMs >= target) break;
     const part = tune.next && tune.beats.length >= tune.next.fromIndex ? tune.next : tune;
-    tune.beats.push(
-      ...expandSong(
-        part.song,
-        tune.bpm,
-        part.fromMs + part.passLengthMs * part.passes,
-        part.fromIndex + part.song.notes.length * part.passes,
-      ),
-    );
-    part.passes += 1;
+    appendPass(part, tune.bpm, tune.beats);
     appended += 1;
   }
   return appended;

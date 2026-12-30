@@ -74,6 +74,8 @@ export interface SongBeat extends Beat {
   rest?: true;
   /** The first of a bar: the staff draws a bar line in front of it (run 503). */
   opensBar?: true;
+  /** A rest the walk puts between two verses, not one of the song's own (core/walk.ts). */
+  breath?: true;
 }
 
 /** Total length of one repetition, in beats. */
