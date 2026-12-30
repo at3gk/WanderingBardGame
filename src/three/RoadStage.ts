@@ -55,7 +55,7 @@ import { wantsCalm } from '../core/calm';
 import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import type { Looking } from './framePace';
 import { loadQualityOverride, saveQualityOverride, type App, type Stage } from './App';
-import { CameraRig, encounterMood, glanceToward, type CameraMood } from './CameraRig';
+import { CameraRig, encounterMood, glanceToward, type CameraMood, type CameraSubject } from './CameraRig';
 import {
   MEETING_STAR_RATE,
   firstStarDirection,
@@ -260,6 +260,7 @@ import {
   type MeetingPay,
   type EncounterDef,
   type EncounterRoll,
+  type MeetingFigure,
   type MeetingSky,
 } from '../core/encounters';
 import { fireSky, type FireSky } from '../core/fireSky';
@@ -467,6 +468,21 @@ export interface RoadStageOptions {
   hudHost?: HTMLElement;
 }
 
+type AnimalFigure = Exclude<MeetingFigure, 'person' | null>;
+
+/** How far up an animal the camera is asked whether it can see it. */
+const SIGHT_LINES = [0.25, 0.5, 0.75] as const;
+
+/** An animal to be met: the spots it might stand at, how hidden each tried so far is, and the one it got. */
+interface MetAnimal {
+  readonly creature: StagedCreature;
+  readonly spots: readonly StagedSpot[];
+  readonly blocked: number[];
+  /** Which of `SIGHT_LINES` is next. */
+  line: number;
+  spot: StagedSpot | null;
+}
+
 export class RoadStage implements Stage {
   readonly scene = new Scene();
   catchingUp = false;
@@ -497,12 +513,13 @@ export class RoadStage implements Stage {
    * stood: `departing` flips when the walk resumes (`updateCreature`).
    */
   private readonly creatures = new Map<string, StagedCreature>();
-  /** The next meeting, settled once he is near enough to see who it is; `people` while they stand there. */
+  /** The next meeting, settled once he is near enough to see who it is; `people` while they stand there, `animal` once its place is looked for. */
   private nextMet: {
     readonly stop: RoadStop;
     readonly roll: EncounterRoll;
     readonly known: boolean;
     people: { person: Traveller; heading: number; rooted: boolean; side: number }[];
+    animal: MetAnimal | null;
   } | null = null;
   /** Whoever is met here has met him before (`meetingAgain.ts`). */
   private knownHere = false;
@@ -2942,6 +2959,7 @@ export class RoadStage implements Stage {
   private disposeMet(): void {
     // Some of them may still be waving behind him, or waiting.
     this.waveOff([]);
+    this.sendNextMetHome();
     this.nextMet = null;
     for (const person of this.met.values()) {
       this.actors.remove(person.group);
@@ -2972,6 +2990,7 @@ export class RoadStage implements Stage {
       person.setCheer(0);
     }
     this.nextMet.people = [];
+    if (this.nextMet.animal?.spot) this.showAnimal(this.nextMet.animal.creature, false);
   }
 
   /** Who is met at a stop, and whether they know him. */
@@ -3020,10 +3039,12 @@ export class RoadStage implements Stage {
     }
     if (this.nextMet?.stop !== stop) {
       this.sendNextMetHome();
-      this.nextMet = { stop, ...this.rollMeeting(stop.seed, stop.s, this.journey.totalEncounters + 1), people: [] };
+      this.nextMet = { stop, ...this.rollMeeting(stop.seed, stop.s, this.journey.totalEncounters + 1), people: [], animal: null };
     }
     const { nextMet } = this;
-    if (meetingFigureFor(nextMet.roll.def) !== 'person') return;
+    const figure = meetingFigureFor(nextMet.roll.def);
+    if (figure && figure !== 'person') this.awaitAnimal(figure, at, toGo, dt);
+    if (figure !== 'person') return;
     if (nextMet.people.length === 0) {
       const { bearing, radius, people } = this.companyMet(nextMet.roll.def, stop.seed);
       const { x, heading } = sampleRoad(this.road, at);
@@ -3042,6 +3063,35 @@ export class RoadStage implements Stage {
       person.group.scale.setScalar(farFigureScale(toGo));
       person.setCheer(nextMet.known ? hailing(toGo) : 0, true);
       person.update(dt);
+    }
+  }
+
+  /**
+   * An animal waits for him as people do (M161, run 586). Its place is looked for from where he
+   * will halt, one sight line a frame, as each is a search of the whole view and the tune is going.
+   */
+  private awaitAnimal(figure: AnimalFigure, at: number, toGo: number, dt: number): void {
+    const { nextMet } = this;
+    // It may still be sitting where he last met it.
+    if (!nextMet || this.creatureDrift?.figure === figure) return;
+    nextMet.animal ??= this.animalMet(nextMet.roll.def, figure, nextMet.stop.seed, nextMet.known);
+    const { animal } = nextMet;
+    const { creature } = animal;
+    if (!animal.spot) {
+      const { x, y, heading } = sampleRoad(this.road, at);
+      this.lookForSpot(animal, { position: new Vector3(x, y, at), heading });
+      return;
+    }
+    this.showAnimal(creature, true, farFigureScale(toGo));
+    creature.update(dt);
+    creature.young?.update(dt);
+  }
+
+  private showAnimal(creature: StagedCreature, visible: boolean, scale = 1): void {
+    for (const part of [creature.group, creature.perch]) {
+      if (!part) continue;
+      part.visible = visible;
+      part.scale.setScalar(scale);
     }
   }
 
@@ -3368,11 +3418,11 @@ export class RoadStage implements Stage {
     }
   }
 
-  /** A met creature stood at `spot` off the bard, facing him. */
-  private standCreature(creature: StagedCreature, spot: StagedSpot): void {
-    const angle = this.subject.heading + spot.bearing;
-    const x = this.subject.position.x + Math.sin(angle) * spot.radius;
-    const z = this.subject.position.z + Math.cos(angle) * spot.radius;
+  /** A met creature stood at `spot` off a bard at `from`, facing him. */
+  private standCreature(creature: StagedCreature, spot: StagedSpot, from: CameraSubject): void {
+    const angle = from.heading + spot.bearing;
+    const x = from.position.x + Math.sin(angle) * spot.radius;
+    const z = from.position.z + Math.cos(angle) * spot.radius;
     creature.group.position.set(x, roadSurfaceHeight(this.road, x, z), z);
     creature.setHeading(angle + Math.PI);
     creature.leaving = false;
@@ -3387,40 +3437,33 @@ export class RoadStage implements Stage {
   private readonly sightAim = new Vector3();
 
   /**
-   * How many of three sight lines to a creature stood at `spot` the world
-   * blocks (task 302): from where the encounter camera settles on this
+   * Whether the world blocks a sight line to a creature stood at `spot`, one of
+   * the three in `SIGHT_LINES` (task 302): from where the encounter camera settles on this
    * screen (`CameraRig.settledPosition`) to a quarter, half and three
    * quarters up the figure. The same three lines `tools/meeting-frame.mjs` checks
    * against the live camera; only the world (terrain, scatter, trees,
    * dressing) is asked, since nothing else stands in a meeting's way.
    */
-  private blockedSight(creature: StagedCreature, spot: StagedSpot): number {
-    this.standCreature(creature, spot);
+  private blockedSight(creature: StagedCreature, spot: StagedSpot, from: CameraSubject, k: number): boolean {
+    this.standCreature(creature, spot, from);
     creature.group.updateMatrixWorld(true);
     const box = this.sightBox.setFromObject(creature.group);
-    if (box.isEmpty()) return 0;
-    const eye = this.rig.settledPosition('encounter', this.subject, this.sightEye);
+    if (box.isEmpty()) return false;
+    const eye = this.rig.settledPosition('encounter', from, this.sightEye);
     // The rig's own hillside clearance (`CameraRig.update`), so a camera
     // lifted off a slope is asked from where it really stands.
     eye.y = Math.max(eye.y, terrainHeight(this.road, eye.x, eye.z) + 1.1);
     this.world.group.updateMatrixWorld(true);
-    let blocked = 0;
-    for (const k of [0.25, 0.5, 0.75]) {
-      const aim = this.sightAim.set(
-        (box.min.x + box.max.x) / 2,
-        box.min.y + (box.max.y - box.min.y) * k,
-        (box.min.z + box.max.z) / 2,
-      );
-      const dist = aim.distanceTo(eye);
-      this.sightRay.set(eye, aim.sub(eye).normalize());
-      this.sightRay.near = 0.05;
-      this.sightRay.far = dist - 0.05;
-      const hit = this.sightRay
-        .intersectObject(this.world.group, true)
-        .some((x) => seenBy(x.object));
-      if (hit) blocked++;
-    }
-    return blocked;
+    const aim = this.sightAim.set(
+      (box.min.x + box.max.x) / 2,
+      box.min.y + (box.max.y - box.min.y) * k,
+      (box.min.z + box.max.z) / 2,
+    );
+    const dist = aim.distanceTo(eye);
+    this.sightRay.set(eye, aim.sub(eye).normalize());
+    this.sightRay.near = 0.05;
+    this.sightRay.far = dist - 0.05;
+    return this.sightRay.intersectObject(this.world.group, true).some((x) => seenBy(x.object));
   }
 
   /**
@@ -3493,10 +3536,93 @@ export class RoadStage implements Stage {
     this.sky.setMeetingMoon(m.x, m.y, m.z, roadMoonAmount(starness), this.roadMoonRing, 0);
   }
 
+  /** The animal of a meeting, built the first time it is met, and the spots it might stand at. */
+  private animalMet(met: EncounterDef, figure: AnimalFigure, seed: number, known: boolean): MetAnimal {
+    const rand = mulberry32(subSeed(seed, 'meeting'));
+    const bearing = withinBand(MEETING_BEARING, rand());
+    let creature = this.creatures.get(figure);
+    if (!creature) {
+      creature =
+        figure === 'deer'
+          ? new Deer(this.app.globals, this.road.seed)
+          : figure === 'fox'
+            ? new Fox(this.app.globals, this.road.seed)
+            : figure === 'dog'
+              ? new Dog(this.app.globals, this.road.seed)
+              : figure === 'owl'
+                ? new Owl(this.app.globals, this.road.seed)
+                : figure === 'nightingale'
+                  ? new Nightingale(this.app.globals, this.road.seed)
+                  : figure === 'kingfisher'
+                    ? new Kingfisher(this.app.globals, this.road.seed)
+                    : figure === 'heron'
+                      ? new Heron(this.app.globals, this.road.seed)
+                      : figure === 'hares'
+                        ? new Hares(this.app.globals, this.road.seed)
+                        : new Cat(this.app.globals, this.road.seed);
+      this.creatures.set(figure, creature);
+      this.actors.add(creature.group);
+      if (creature.perch) this.actors.add(creature.perch);
+    }
+    // Each animal keeps its own distance. The deer stands furthest — a
+    // wild thing at conversation distance would read as tame, and its
+    // line is about choosing to stay. The fox sits a little closer; the
+    // cat closest of all, because a cat concedes nothing by proximity.
+    // The dog stands at meeting distance — he has a job, and the job is
+    // you; the wild things keep theirs. The owl sits with the fox: not
+    // tame, but not shy either — it means to be looked at. The
+    // nightingale sits further out again, just inside the deer's own
+    // band: a hidden singer does not come close to be seen. The
+    // kingfisher shares the cat/dog band, the closest of all — "a thrown
+    // stone" is a close-range image, and it is gone almost as soon as
+    // it is seen either way. The heron stands with the fox and owl: the
+    // line has you playing quietly *around* it, which needs room, and a
+    // bird nearly a metre tall reads plainly at six. The hares' circle
+    // (1.1 m in radius) is centred in the fox's band, so its near side
+    // sits at the cat's distance: half-metre animals in verge grass are
+    // lost behind the tufts much further out (landscape phone, run 403).
+    const young = known && bringsYoung(met.id);
+    if (young) addYoung(creature, this.app.globals, this.road.seed);
+    if (creature.young) creature.young.group.visible = young;
+    const wideRadius =
+      figure === 'hares'
+        ? 4.5 + rand()
+        : figure === 'deer'
+        ? 6.5 + rand() * 2.5
+        : figure === 'nightingale'
+          ? 6 + rand() * 2
+          : figure === 'fox' || figure === 'owl' || figure === 'heron'
+            ? 5 + rand() * 2
+            : 3.5 + rand() * 1.5;
+    // The hares are a ring of nine: any nearer and the bard stands in it.
+    const radius =
+      figure === 'hares' ? wideRadius : animalRadius(wideRadius, this.rig.screenTallness);
+    // Out of the picture until it has a place.
+    this.showAnimal(creature, false);
+    // The drawn spot is tried first, so a meeting that was always clear is
+    // exactly the meeting it always was.
+    return { creature, spots: sightCandidates({ bearing, radius }), blocked: [], line: 0, spot: null };
+  }
+
+  /**
+   * One more sight line tried for an animal (task 302), and once a spot's are done it is stood at the first the camera
+   * can see it at from there, or failing that the clearest: see `sightCandidates`.
+   */
+  private lookForSpot(animal: MetAnimal, from: CameraSubject): void {
+    const { creature, spots, blocked } = animal;
+    if (animal.line === 0) blocked.push(0);
+    const at = blocked.length - 1;
+    if (this.blockedSight(creature, spots[at], from, SIGHT_LINES[animal.line])) blocked[at]++;
+    animal.line = (animal.line + 1) % SIGHT_LINES.length;
+    if (animal.line > 0) return;
+    if (blocked[at] > 0 && blocked.length < spots.length) return;
+    animal.spot = clearestSpot(spots.slice(0, blocked.length), (s) => blocked[spots.indexOf(s)]);
+    this.standCreature(creature, animal.spot, from);
+  }
+
   private placeMeeting(met: EncounterDef): void {
     const seed = this.currentStop ? this.currentStop.seed : this.road.seed;
-    const rand = mulberry32(subSeed(seed, 'meeting'));
-    let bearing = withinBand(MEETING_BEARING, rand());
+    let bearing = withinBand(MEETING_BEARING, mulberry32(subSeed(seed, 'meeting'))());
     // The staging follows the writing (meetingFigureFor): a person for a
     // traveller, the creature's own figure where one exists, and NOTHING
     // where one does not — for most of this game's life every encounter
@@ -3525,80 +3651,20 @@ export class RoadStage implements Stage {
       }
       if (this.knownHere) this.hailSec = HAIL_SEC;
     } else if (figure) {
-      let creature = this.creatures.get(figure);
-      if (!creature) {
-        creature =
-          figure === 'deer'
-            ? new Deer(this.app.globals, this.road.seed)
-            : figure === 'fox'
-              ? new Fox(this.app.globals, this.road.seed)
-              : figure === 'dog'
-                ? new Dog(this.app.globals, this.road.seed)
-                : figure === 'owl'
-                  ? new Owl(this.app.globals, this.road.seed)
-                  : figure === 'nightingale'
-                    ? new Nightingale(this.app.globals, this.road.seed)
-                    : figure === 'kingfisher'
-                      ? new Kingfisher(this.app.globals, this.road.seed)
-                      : figure === 'heron'
-                        ? new Heron(this.app.globals, this.road.seed)
-                        : figure === 'hares'
-                          ? new Hares(this.app.globals, this.road.seed)
-                          : new Cat(this.app.globals, this.road.seed);
-        this.creatures.set(figure, creature);
-        this.actors.add(creature.group);
-        if (creature.perch) this.actors.add(creature.perch);
-      }
-      // Each animal keeps its own distance. The deer stands furthest — a
-      // wild thing at conversation distance would read as tame, and its
-      // line is about choosing to stay. The fox sits a little closer; the
-      // cat closest of all, because a cat concedes nothing by proximity.
-      // The dog stands at meeting distance — he has a job, and the job is
-      // you; the wild things keep theirs. The owl sits with the fox: not
-      // tame, but not shy either — it means to be looked at. The
-      // nightingale sits further out again, just inside the deer's own
-      // band: a hidden singer does not come close to be seen. The
-      // kingfisher shares the cat/dog band, the closest of all — "a thrown
-      // stone" is a close-range image, and it is gone almost as soon as
-      // it is seen either way. The heron stands with the fox and owl: the
-      // line has you playing quietly *around* it, which needs room, and a
-      // bird nearly a metre tall reads plainly at six. The hares' circle
-      // (1.1 m in radius) is centred in the fox's band, so its near side
-      // sits at the cat's distance: half-metre animals in verge grass are
-      // lost behind the tufts much further out (landscape phone, run 403).
-      const young = this.knownHere && bringsYoung(met.id);
-      if (young) addYoung(creature, this.app.globals, this.road.seed);
-      if (creature.young) creature.young.group.visible = young;
-      const wideRadius =
-        figure === 'hares'
-          ? 4.5 + rand()
-          : figure === 'deer'
-          ? 6.5 + rand() * 2.5
-          : figure === 'nightingale'
-            ? 6 + rand() * 2
-            : figure === 'fox' || figure === 'owl' || figure === 'heron'
-              ? 5 + rand() * 2
-              : 3.5 + rand() * 1.5;
-      // The hares are a ring of nine: any nearer and the bard stands in it.
-      const radius =
-        figure === 'hares' ? wideRadius : animalRadius(wideRadius, this.rig.screenTallness);
-      // Stood where the camera can see it (task 302): the drawn spot if
-      // nothing is in the way, else the nearest clear one — see
-      // `sightCandidates`. The drawn spot is tried first, so a meeting that
-      // was always clear is exactly the meeting it always was.
-      const spot = clearestSpot(sightCandidates({ bearing, radius }), (s) =>
-        this.blockedSight(creature, s),
-      );
-      this.standCreature(creature, spot);
-      creature.group.visible = true;
+      // Where he saw it as he came, if he did.
+      const seen = this.nextMet?.animal;
+      const animal = seen && seen.creature === this.creatures.get(figure) ? seen : this.animalMet(met, figure, seed, this.knownHere);
+      while (!animal.spot) this.lookForSpot(animal, this.subject);
+      const { creature, spot } = animal;
+      this.showAnimal(creature, true);
       this.perch = creature.perch ?? null;
-      if (this.perch) this.perch.visible = true;
       this.creatureDrift = {
         figure,
         departing: false,
       };
       bearing = spot.bearing;
     }
+    this.nextMet = null;
     // The bard turns toward what the line describes even when nothing is
     // stood there — a creature the frame cannot show yet still happened in
     // a particular direction. Weather is everywhere, so he stays square.
@@ -3733,7 +3799,8 @@ export class RoadStage implements Stage {
     const stop = this.currentStop;
     // Whoever he saw as he came is who it is, whatever the hour has turned to since.
     const settled = stop && this.nextMet?.stop === stop ? this.nextMet : null;
-    this.nextMet = null;
+    // `placeMeeting` has still to ask where it stands.
+    if (!settled) this.nextMet = null;
     // Counted on the way in, so 1 is the first of the whole journey.
     const { roll, known } =
       settled ?? this.rollMeeting(stop ? stop.seed : this.road.seed, stop ? stop.s : this.journey.s, this.journey.totalEncounters);
