@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 573** (2026-12-30, area: reasons to return). **The fire draws every tune played** (M144). M145: no slower.
+
 **Run 571** (2026-12-29, area: learning). **Something to recall at a meeting** (M141).
 
 **Run 568** (2026-12-29, area: core feel, and the review). **The staff stays at a meeting** (M138, M139). `whole-leg.mjs`.

@@ -32,6 +32,7 @@ import {
   candidatesFor,
   keepsCompany,
   wantsCompany,
+  COMPANY_AT_FIRST,
   isSeen,
   COMPANY_AFTER_WEATHER,
   encounterLine,
@@ -1096,10 +1097,15 @@ describe('a meeting is with somebody (M71)', () => {
     }
   });
 
+  it('is somebody every time for the first few legs, and weather after that', () => {
+    for (const month of months) expect(month.slice(0, COMPANY_AT_FIRST)).not.toContain(false);
+    expect(months.some((month) => month[COMPANY_AT_FIRST] === false)).toBe(true);
+  });
+
   it('counts a meeting that has been cut since as nobody', () => {
     expect(wantsCompany(['far-bells'], 9)).toBe(true);
     expect(wantsCompany(['far-bells', 'wall-cat', 'still-deer', 'lamplighter', 'late-baker'], 9)).toBe(false);
-    expect(wantsCompany([], 1)).toBe(true);
+    expect(wantsCompany([], COMPANY_AT_FIRST)).toBe(true);
     expect(wantsCompany([], 9)).toBe(false);
   });
 });

@@ -55,7 +55,7 @@ fully offline. The web version is the demo and the test build.
   Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
 - They keep meeting somebody else: nobody they have just met comes again for ten or more meetings (run 525), and then they know him (run 530).
   Whoever it is waves him off, and is there until he is past (run 551).
-  A meeting is with a person or an animal at least eight times in ten (run 498).
+  A meeting is with a person or an animal at least eight times in ten (run 498), and every time for the first three legs (run 574).
 
 ### How it really teaches
 
@@ -719,6 +719,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 574) — **somebody at every meeting of the first three legs** (M146). The second day played whole, from the save the first day left. The sign, the find in
+  the case, the busk, the tower and the fire all held up. The weakest thing was its last meeting: seed-fluff. He stopped with his back to the player, played
+  a line to an empty road and walked on. Only the very first meeting had to be with somebody; now the first six do. Weather is a pleasant change once
+  a player knows that meetings are with people. Before that it looks as if nobody came. On the same day, at the same stone, a silent pilgrim now stands
+  there, gives the name of an inn and waves him off. Weather keeps its place from the seventh meeting. Seen on the way and queued: dark clothes (M148), weather that ignores the tune (M149).
 - 2026-12-30 (run 573) — **the fire draws every tune played** (M144). A leg has five tunes since the walk goes from one to the next, and the page still named three:
   the first and the last two, as a list with nothing to say it was short. It was a rule (run 474), made when a leg had fewer. Now every tune is a picture, and past three
   the words count them: *You played five tunes, from Mary Had a Little Lamb to London Bridge.*
