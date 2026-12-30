@@ -5,7 +5,7 @@
 //
 // Usage: npm run build && npx vite preview &  OUT=<dir> node tools/whole-leg.mjs
 // About 8 minutes. VIEWPORT=360x740, EVERY=6, LOOSE=110, MISS=0.12, DATE=.
-// SECONDS=60 stops early.
+// SECONDS=60 stops early. A slow child is MISS=0.4 LOOSE=180. `learn` at the end says what each place gained today.
 // The save is left in OUT/save.json. SAVE=<that file> plays on from it, so a second day
 // is really the day after the first (M146): SAVE=<dir>/save.json DATE=2026-12-30.
 import fs from 'node:fs';
@@ -63,6 +63,8 @@ await page.evaluate(({ loose, miss }) => {
         const off = plan.get(b.index);
         if (off === 'done') continue;
         const waited = st.wait.beat?.index === b.index;
+        // A note they would have missed, but the tune waits for: found late, not at once (run 592).
+        if (off === null && waited && st.wait.heldMs < 350 + (b.index * 137) % 500) break;
         if (off === null && !waited) { if (at > b.hitTimeMs + 260) plan.set(b.index, 'done'); if (at > b.hitTimeMs - 200) break; continue; }
         if (at < b.hitTimeMs - 200) break;
         if (at >= b.hitTimeMs + (waited ? 0 : off)) { plan.set(b.index, 'done'); if (at < b.hitTimeMs + 400 || waited) tap(); }
@@ -83,7 +85,7 @@ for (let i = 0; Date.now() - from < Number(process.env.SECONDS ?? 900) * 1000 &&
   if (at.page) atFire++;
   await page.waitForTimeout(Math.max(0, from + (i + 1) * EVERY * 1000 - Date.now()));
 }
-console.log(JSON.stringify(await page.evaluate(() => ({ ...window.__sum, learn: Object.fromEntries(Object.entries(window.bard.stage.scaffold.positions).map(([k, p]) => ['CDEFGABcdefgab'[k] ?? k, `${p.strength} band ${p.band}`])) }))));
+console.log(JSON.stringify(await page.evaluate(() => ({ ...window.__sum, learn: Object.fromEntries(Object.entries(window.bard.stage.scaffold.positions).map(([k, p]) => ['CDEFGABcdefgab'[k] ?? k, `${p.strength} band ${p.band} today ${p.gained}`])) }))));
 // Put away, as a phone does it, so what is only written on leaving is in the save too.
 await page.evaluate(() => window.bard.stage.leave());
 fs.writeFileSync(`${OUT}/save.json`, JSON.stringify(await page.evaluate(() => ({ ...localStorage })), null, 1));

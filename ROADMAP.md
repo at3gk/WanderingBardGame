@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M169 | learning | **Play legs 4 to 6 as a slow child and find where reading stalls.** `whole-leg.mjs` with `SAVE=`, `MISS=0.3`, in short pieces. The last review played days one and two whole (run 588), not these. Fix the worst moment found; write the rest here. |
 | M168 | art | **Tufts and ferns in a forest stay blue-green on a sunlit floor.** The ground has pools of warm light (run 591), what grows in them does not. Warm the forest's tuft colours a little; no new shader. |
+| M170 | learning | **Low F is hardly met.** A month shows F above middle C about 80 times and the other low places 250 or more (`monthOfWalking.test.ts`, the slow child), so its letter never goes. Let one fire in the first week ask for it, or bring a tune that has it round sooner. No new tune. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

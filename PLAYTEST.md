@@ -15,8 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
-- [ ] **Letters that stay** (run 581, days one to four, with a child who misses many notes). A place's letter now comes late only once
-  it is caught more than two times in three. Say nothing. Does a note ever stand there bare that they can't name, and do they mind?
+- [ ] **Letters that stay** (runs 581, 592, days one to six, with a child who misses many notes). A place's letter now comes late only once
+  it is caught in time more than two times in three; a note the tune waits for does not count. Say nothing. Does a note ever stand there bare that they can't name, and do they mind?
 - [ ] **Fewer new notes** (run 578, days one to three, with a child who can't read music). Day one stays with the low notes; day two goes higher after the
   busk, day three higher still. Say nothing. By the end of day one, does the child name any note before its letter comes? Which? Are four tunes on day one too few?
 - [ ] **All of today's tunes** (run 573, 1 minute, at any fire, with a child). A row of small pictures shows every tune just played.

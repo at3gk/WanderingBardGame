@@ -2254,6 +2254,8 @@ export class RoadStage implements Stage {
     // being looked for, and it would have waited for anybody's tap.
     const found = this.wait.foundLate ? 'late' : judgement;
     this.outOfStep.tapped(found === 'perfect' || found === 'good');
+    // Asked before this tap is counted: a phone put down for a while says nothing.
+    const sought = this.wait.sought && this.wait.beat?.index === beat.index && this.attention.passed(touchedMs);
     const learned = this.attention.hit(found, touchedMs);
     if (this.ink && judgement !== 'miss') {
       this.ink.found(learned);
@@ -2265,6 +2267,10 @@ export class RoadStage implements Stage {
         encounter(this.scaffold, step);
         saveScaffold(this.scaffold);
       }
+    } else if (sought) {
+      // It would have gone by, so it takes back what a note gone by does.
+      const step = stepInKey(beat.semitone, this.tuneKey);
+      if (step !== null) passedBy(this.scaffold, step);
     }
 
     if (judgement === 'miss') {
