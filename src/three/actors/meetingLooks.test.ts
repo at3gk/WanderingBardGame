@@ -3,7 +3,8 @@ import { Box3, Mesh, Vector3, type ShaderMaterial } from 'three';
 import { MEETING_CAST, type CastPart } from '../../core/meetingCast';
 import { createPainterlyGlobals } from '../painterly';
 import { Cat, CAT_WALL_M } from './SmallCreatures';
-import { LOOKS, buildPart } from './meetingLooks';
+import { LOOKS, PASSERS, buildPart } from './meetingLooks';
+import { PALETTES } from './Traveller';
 
 const parts = Object.keys(LOOKS) as CastPart[];
 const built = (part: CastPart) => {
@@ -103,6 +104,44 @@ describe('the people met on the road (M38)', () => {
   it('dresses no two of them alike', () => {
     const cloth = parts.map((p) => `${LOOKS[p].kind}/${LOOKS[p].look.palette?.cloth ?? 'own'}`);
     expect(new Set(cloth).size).toBe(parts.length);
+  });
+
+  describe('their clothes (M148)', () => {
+    /** Of 255. Under this, in the shade they are always seen from, cloth is black. */
+    const CLOTH_LIGHT = 130;
+    const UNDER_LIGHT = 95;
+    const rgb = (hex: number) => [(hex >> 16) & 0xff, (hex >> 8) & 0xff, hex & 0xff];
+    const light = (hex: number) => {
+      const [r, g, b] = rgb(hex);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const worn = [
+      ...Object.values(PALETTES),
+      ...parts.map((p) => ({ ...PALETTES[LOOKS[p].kind], ...LOOKS[p].look.palette })),
+      ...PASSERS.map((p) => ({ ...PALETTES[p.kind], ...p.look.palette })),
+    ];
+
+    it('are light enough to have a colour in the shade, over something darker', () => {
+      for (const w of worn) {
+        expect(light(w.cloth), w.cloth.toString(16)).toBeGreaterThan(CLOTH_LIGHT);
+        expect(light(w.under), w.under.toString(16)).toBeGreaterThan(UNDER_LIGHT);
+        expect(light(w.under)).toBeLessThan(light(w.cloth) - 15);
+      }
+    });
+
+    it('leave red and orange to the bard', () => {
+      for (const { cloth } of worn) {
+        const [r, g] = rgb(cloth);
+        expect(r / g, cloth.toString(16)).toBeLessThan(1.3);
+      }
+    });
+
+    it('tell the four at a busk apart by colour as well as shape', () => {
+      const cloths = Object.values(PALETTES).map((p) => rgb(p.cloth));
+      cloths.forEach((a, i) => cloths.slice(i + 1).forEach((b) => {
+        expect(Math.hypot(...a.map((v, k) => v - b[k]))).toBeGreaterThan(40);
+      }));
+    });
   });
 
   it('gives every woman stood up a skirt and a scarf, and no man a scarf', () => {

@@ -2,14 +2,14 @@
 // the walk raises it, with a thumb still tapping the tune.
 //
 // Fails if a tap in the first second sends the bard past it, if the gift is not
-// up and inside the screen and clear of the card's words, if the stop runs past
+// up and inside the screen and clear of the card's words, if it hides a face (M151, run 575), if the stop runs past
 // 8 s, if the gift outlives the stop, or if tonight's page does not draw it.
 // SHOTS=dir writes gift-<w>x<h>.png and the page that follows.
 // About 40 s. Needs `vite preview` on 4173.
 import { launch, BASE_URL } from "./browser.mjs";
 
 const SHOTS = process.env.SHOTS;
-const SIZES = (process.env.VIEWPORTS ?? "360x740,390x844,844x390")
+const SIZES = (process.env.VIEWPORTS ?? "360x640,360x740,390x844,844x390")
   .split(",")
   .map((v) => v.split("x").map(Number));
 let failed = false;
@@ -62,6 +62,23 @@ try {
       box && box.top >= box.words && box.bottom <= height && box.left >= 0 && box.right <= width && box.size >= 48,
       `the gift is in view: ${JSON.stringify(box, (_, v) => (typeof v === "number" ? Math.round(v) : v))}`,
     );
+    // Eyes and mouths of whoever is met, in CSS px, with room above the eyes for a brow.
+    const hidden = await page.evaluate(() => {
+      const { stage: st, app } = window.bard;
+      const b = st.hud.giftBox.getBoundingClientRect();
+      const under = [];
+      st.scene.traverseVisible((o) => {
+        if (o.name !== "eye" && o.name !== "mouth") return;
+        let who = o;
+        while (who && !who.name.startsWith("met-")) who = who.parent;
+        if (!who) return;
+        const v = o.getWorldPosition(st.camera.position.clone()).project(st.camera);
+        const [x, y] = [((v.x + 1) / 2) * app.renderer.domElement.clientWidth, ((1 - v.y) / 2) * app.renderer.domElement.clientHeight];
+        if (x > b.left && x < b.right && y - 6 < b.bottom && y > b.top) under.push(`${who.name} ${o.name} at ${Math.round(x)},${Math.round(y)}`);
+      });
+      return under;
+    });
+    check(hidden.length === 0, `no face is under it ${hidden.join("  ")}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/gift-${width}x${height}.png` });
     check(met.hold <= 8, "the stop is short");
     await page.waitForFunction(() => window.bard.stage.journey.phase === "walking", null, { timeout: 60000 }).catch(() => {});

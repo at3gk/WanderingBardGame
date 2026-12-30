@@ -1367,7 +1367,8 @@ export class Hud {
       lineHeight: '1.3',
       textAlign: 'center',
     });
-    box.append(this.giftSlip, giftMark(gift.picture, '64px'), document.createTextNode(gift.name));
+    const picture = giftMark(gift.picture, '64px');
+    box.append(this.giftSlip, picture, document.createTextNode(gift.name));
     const { width, height } = pageViewport();
     if (walking && width > height) {
       const words = this.journalLine;
@@ -1377,9 +1378,11 @@ export class Hud {
       if (room() < wanted) words.style.width = `${Math.ceil(words.offsetWidth * 0.6)}px`;
       const wide = Math.min(wanted, room());
       Object.assign(box.style, { top: '0', left: `${words.offsetLeft}px`, width: `${wide}px`, marginTop: '0', marginLeft: `${-14 - wide}px` });
-    } else if (walking && TEXT_SCALE > 1) {
-      // Two rows of big words above it already: its name goes beside it, or it hides his hat.
-      Object.assign(box.style, { flexDirection: 'row', justifyContent: 'center', gap: '10px', width: type(164), marginLeft: `-${type(82)}`, padding: '4px 0', marginTop: '14px' });
+    } else if (height > width && (walking || TEXT_SCALE > 1 || height < width * 2)) {
+      // Its name goes beside it, or on the walk it hides his hat, and at a meeting, with big
+      // words or a short phone, the face of whoever gave it (M151, run 575).
+      picture.style.width = picture.style.height = '54px';
+      Object.assign(box.style, { flexDirection: 'row', justifyContent: 'center', gap: '10px', left: '0', right: '0', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', padding: '4px 18px 4px 12px', marginTop: '10px' });
     }
     this.journalBox.appendChild(box);
     this.giftBox = box;

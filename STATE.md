@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **574**. Next review: run **578**.
+Run counter: **575**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2311 tests, 1.06 MB.
-- Android test app, rebuilt by each push:
+- Live on web. 2314 tests, 1.06 MB.
+- Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M148.
+M149.
 
 ## Needs human playtest
 
@@ -101,14 +101,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
-  tonight's page. A new gift needs both. `meeting-gift.mjs`.
+  tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
 - Who is met comes from the land at `stop.s`: `meeting-land.mjs`.
 - The first six meetings, and four after weather, show somebody (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Long animals stand side-on.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
-- Figures have `fill` (a uniform): light on the shaded side. `HOURS=0.6,0.95 who-is-met.mjs`.
+- Figures have `fill` (a uniform): light on the shaded side. Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Run `meeting-tune.mjs` (`PAY=1`).
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
@@ -212,4 +212,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 574** (reasons to return, twice now). **Somebody at the first six meetings** (M146). `SAVE= whole-leg.mjs`: a next day.
+**Run 575** (art). **Clothes you can tell apart** (M148); no gift hides a face (M151).
