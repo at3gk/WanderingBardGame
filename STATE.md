@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **590**. Next review: run **598**.
+Run counter: **591**. Next review: run **598**.
 
 ## Where things stand
 
-- On the web. 2349 tests.
+- On the web. 2351 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M167.
+M169, then M168.
 
 ## Needs human playtest
 
@@ -24,7 +24,7 @@ PLAYTEST.md
 
 `docs/store/release.md` is the list: play it, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
-- iPhone: same file.
+- iPhone: same.
 - Close #446, 409
 
 ## Know before touching
@@ -74,7 +74,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   first note crosses the paper. `staff-return.mjs`.
 - The sound switch is the gain on `master`, never a stopped context (the tune's clock). Every sound goes through it.
 - The walk rests a bar each 30 s (`breath` in `core/walk.ts`), then goes on or over to a second tune (`turnWalkTune`). Indexes run on: count with `sungIndex`. `second-tune.mjs`.
-- Each voice has a measured `level`, each land 12 dB under the tune. `phone-mix.mjs`.
+- Each voice has a `level`, each land 12 dB under the tune. `phone-mix.mjs`.
 
 **Learning**
 - Legs 1 to 3 play set tunes, low to high (`tunesOf`); from 14 each opens with Book Two (`bookTwoTune`), to the busk: ask `songOnRoad`. Only the busk repeats the first tune.
@@ -130,9 +130,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves; `FIRES=13` is the second month.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
-  `core/calm.ts` says so (Android: `BardMotion`). Pressed things need a role, a name and `aria-hidden` while
+  `core/calm.ts` says so (Android: `BardMotion`). Buttons need a role, a name and `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. `calm.mjs`.
-- Font sizes go through `type(px)` in `ui/textScale.ts`: 1 to 1.5 (shell: `BardText`). A box that holds words must grow by
+- Font sizes: `type(px)` in `ui/textScale.ts`, 1 to 1.5 (shell: `BardText`). A box that holds words must grow by
   `HudChrome.text`. `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back**
@@ -177,11 +177,12 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
 **The road**
-- The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper: stripes
-  in a low sun. Then `staff-contrast.mjs`.
+- The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper: stripes.
+  Then `staff-contrast.mjs`.
+- A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`).
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Tree, cairn, stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
+- Tree, stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses clear stops and views. Shade: `BUILT_FILL`. `village.mjs`.
@@ -210,4 +211,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 590** (core feel). **The pedlar's cart shows** (M164).
+**Run 591** (art). **Sun pools in a forest** (M167).

@@ -325,9 +325,9 @@ uniform vec3 uWindDirection;
 #endif
 #ifdef PAINTERLY_GROUND_TONES
   attribute vec3 aToneLo;
-  attribute vec3 aToneHi;
+  attribute vec4 aToneHi;
   varying vec3 vToneLo;
-  varying vec3 vToneHi;
+  varying vec4 vToneHi;
 #endif
 /*
  * Declared unconditionally, and so is its twin in the fragment shader.
@@ -1396,8 +1396,10 @@ varying vec3 vInstanceColor;
 #endif
 #ifdef PAINTERLY_GROUND_TONES
   uniform float uGroundTones;
+  const float WOOD_POOL_SCALE = 0.34;
+  const vec3 WOOD_POOL_LIGHT = vec3(1.9, 1.62, 1.0);
   varying vec3 vToneLo;
-  varying vec3 vToneHi;
+  varying vec4 vToneHi;
 #endif
 
 float hash31f(vec3 p) {
@@ -1820,7 +1822,7 @@ void main() {
      * the NEW albedos rather than reinstating these numbers.
      */
     albedo = mix(albedo, vToneLo, smoothstep(0.50, 0.27, drift) * uGroundTones * 0.72);
-    albedo = mix(albedo, vToneHi, smoothstep(0.56, 0.82, drift) * uGroundTones * 0.62);
+    albedo = mix(albedo, vToneHi.rgb, smoothstep(0.56, 0.82, drift) * uGroundTones * 0.62);
 
     /*
      * --- and then the same thing again at a metre, for the near ground ----
@@ -1994,6 +1996,18 @@ void main() {
   // must never brighten). See SHADOW_GAIN_CAP.
   float sunFacing = sunResponse(ndl, uSunDirection.y);
   float sunAmount = sunFacing * mix(uShadowDepth, 1.0, shadowMask);
+
+  #ifdef PAINTERLY_GROUND_TONES
+    // Sun through leaves (M167): pools of warm light on a wood's floor, where
+    // aToneHi.w says it is a wood and no trunk's own shadow lies. A few metres
+    // across, so a phone's near ground holds several; a cloud's would hold one.
+    if (vToneHi.w > 0.0 && uSunDirection.y > 0.0) {
+      float pool = noise21f(vWorldPosition.xz * WOOD_POOL_SCALE + 61.3) * 0.75
+        + noise21f(vWorldPosition.xz * WOOD_POOL_SCALE * 2.7 + 9.2) * 0.25;
+      pool = smoothstep(0.41, 0.55, pool) * shadowMask * vToneHi.w * smoothstep(0.0, 0.06, uSunDirection.y);
+      albedo *= mix(vec3(1.0), WOOD_POOL_LIGHT, pool);
+    }
+  #endif
 
   /*
    * --- what is NOT here: a cloud shadow ---------------------------------

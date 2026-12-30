@@ -13,6 +13,7 @@
 //
 // INSTRUMENT=harp (an id from core/instruments.ts) puts that in his hands: the
 // heads wear its colour.
+// DATE=2026-12-31 walks that day's road (that one opens in a forest).
 // VIEWPORT=360x740, HOURS=0.02,..., POSES=60,300,500. SHOTS=1 writes one
 // picture an hour. About 60 s. Needs `vite preview` on 4173 (or BARD_URL).
 import { launch, BASE_URL } from './browser.mjs';
@@ -26,6 +27,7 @@ const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+if (process.env.DATE) await page.clock.setFixedTime(new Date(`${process.env.DATE}T12:00:00Z`));
 await page.goto(BASE_URL);
 await page.waitForFunction(() => window.bard?.stage);
 await page.evaluate(() => {

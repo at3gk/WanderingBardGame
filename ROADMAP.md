@@ -8,7 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M167 | art | **A forest leg opens gloomier than the rest.** Its land reads 91 to 93 against 101 to 117 elsewhere (`opening-frame.mjs`, 2026-12-31), the grass blue-green in one shade. Look at the first 30 s; let sun patches fall on the lane before touching any colour. |
+| M169 | learning | **Play legs 4 to 6 as a slow child and find where reading stalls.** `whole-leg.mjs` with `SAVE=`, `MISS=0.3`, in short pieces. The last review played days one and two whole (run 588), not these. Fix the worst moment found; write the rest here. |
+| M168 | art | **Tufts and ferns in a forest stay blue-green on a sunlit floor.** The ground has pools of warm light (run 591), what grows in them does not. Warm the forest's tuft colours a little; no new shader. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

@@ -1483,6 +1483,11 @@ export function treeOffset(road: DailyRoad, s: number, draw: number): number {
   return VERGE.tree + Math.pow(draw, wood ? WOOD_CROWD : FIELD_CROWD) * (TREE_REACH_M - VERGE.tree);
 }
 
+/** How much of a wood stands over the road, 0 to 1, across the join of two lands (M167). */
+export function woodOver(here: string, ahead: string, blend: number): number {
+  return (here === 'forest' ? 1 - blend : 0) + (ahead === 'forest' ? blend : 0);
+}
+
 /** How far up the road a view is kept open, how wide at the bard, and how fast it widens. */
 const VIEW_AHEAD_M = 55;
 const VIEW_BEHIND_M = 8;
@@ -3138,7 +3143,8 @@ export class WorldStreamer {
     const positions = new Float32Array(vertexCount * 3);
     const colors = new Float32Array(vertexCount * 3);
     const toneLo = new Float32Array(vertexCount * 3);
-    const toneHi = new Float32Array(vertexCount * 3);
+    // The fourth number is how much of a wood stands over this ground.
+    const toneHi = new Float32Array(vertexCount * 4);
     /** `d(rut drop)/du` per vertex, and the road's lateral direction per row. */
     const lateralSlope = new Float32Array(vertexCount);
     const rowNx = new Float32Array(rows);
@@ -3199,6 +3205,7 @@ export class WorldStreamer {
         dryColor,
         paleDrift * 0.2,
       );
+      const wood = woodOver(palette.id, blendPalette.id, bandBlend);
       const laneY = sample.y;
 
       const river = this.riverAt(s);
@@ -3364,7 +3371,8 @@ export class WorldStreamer {
 
         writeLinear(colors, i, color);
         writeLinear(toneLo, i, lo);
-        writeLinear(toneHi, i, hi);
+        writeLinear(toneHi, (i / 3) * 4, hi);
+        toneHi[(i / 3) * 4 + 3] = wood;
       }
     }
 
@@ -3372,7 +3380,7 @@ export class WorldStreamer {
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     geometry.setAttribute('color', new BufferAttribute(colors, 3));
     geometry.setAttribute('aToneLo', new BufferAttribute(toneLo, 3));
-    geometry.setAttribute('aToneHi', new BufferAttribute(toneHi, 3));
+    geometry.setAttribute('aToneHi', new BufferAttribute(toneHi, 4));
     geometry.setIndex(new BufferAttribute(ribbonIndex(rows, cols), 1));
 
     /*
