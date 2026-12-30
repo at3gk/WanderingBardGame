@@ -977,6 +977,7 @@ export class RoadStage implements Stage {
       // Still on its way only in the first second or two, or without a connection.
       return this.lateOr(() => {})?.privacyPage ?? null;
     });
+    this.notes.roomAt = (across, down) => this.hud.roomAt(across, down);
     this.hud.setCoins(this.journey.coins);
     this.hud.setInstrument(this.instrument().name);
     this.hud.onMenu((open) => this.holdForMenu(open));

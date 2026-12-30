@@ -2458,3 +2458,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   note used to be gone in under half a second, which would be asking and not telling. The three seconds a meeting waits for a tap
   now begin when the note stands there, so waiting for its letter costs nobody the line. Nothing is counted or kept
   from it. Rejected at a view: the bard plays there himself, so a watcher's letter would come after its note. NOTHING CUT.
+- 2026-12-30 (run 583) — The rings round a waiting note fit the room between it and the buttons, and the bottom row stands 10 px
+  lower on an upright phone. A waiting middle C had its rings over the sound button on small phones, and on a short one with a
+  gesture bar the note itself passed under it. Rejected: lifting the staff, which would cover his hands. NOTHING CUT.

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **582**. Next review: run **588**.
+Run counter: **583**. Next review: run **588**.
 
 ## Where things stand
 
-- On the web. 2339 tests.
+- On the web. 2342 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M157.
+M159.
 
 ## Needs human playtest
 
@@ -131,7 +131,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. Run `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Pressed things need a role, a name and `aria-hidden` while
-  faded; `ui/helperTap.ts` makes a screen reader's click a touch. Run `calm.mjs`.
+  faded; `ui/helperTap.ts` makes a screen reader's click a touch. `calm.mjs`.
 - Font sizes go through `type(px)` in `ui/textScale.ts`: 1 to 1.5 (shell: `BardText`). A box that holds words must grow by
   `HudChrome.text`. Run `big-text.mjs`; `TEXT=1.5` works on any tool.
 
@@ -148,12 +148,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row**
 - All words hang on one sheet, scaled past a 600 px short side (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks only.
+- Three marks only, low (`ROW_FOOT`): low notes need the room. The waiting ring fits what is left (`roomAt`).
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
-  Rows need pictures (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
-- Still staves: `practice.mjs`.
+  Rows need pictures (`tuneMarks.ts`, `doorMarks.ts`). `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
 - The purse buys cloaks (`core/cloaks.ts`: colours only).
   It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. Run `cloaks.mjs`.
 
@@ -191,7 +190,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Saves**
 - A file goes out through `core/phoneFiles.ts`, never a download link. A new
   save key goes in `keepsake.ts`'s list. Open a file picker through `whenFingerLifts`.
-  Run `keepsake.mjs`.
+  `keepsake.mjs`.
 
 **The app**
 - Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
@@ -211,4 +210,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 582** (learning). **A sharp says so** (M156), on the walk and at the fire.
+**Run 583** (mobile). **The waiting ring keeps off the buttons** (M157). A leg played (M158) gave M159, M160.

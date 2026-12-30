@@ -140,6 +140,15 @@ const STRIKE_MS = 420;
 /** The waiting note's ring: how wide it grows, in staff metres, and how often one goes out. */
 const RING_M = 0.95;
 const RING_PERIOD_SEC = 1.5;
+/** The outermost ring as a share of the quad's half width: 0.92, and half the ink it is drawn with. */
+const RING_REACH = 0.94;
+/** Never smaller than this, or it would be hidden behind the head it goes out from. */
+const RING_LEAST_M = 0.48;
+
+/** The ring's size in staff metres where the nearest button is `roomM` from the note (M157). */
+export function ringSizeM(roomM: number): number {
+  return clamp((roomM * 2) / RING_REACH, RING_LEAST_M, RING_M);
+}
 
 /**
  * The end of a note's flight, as shares of it: between these two the ink
@@ -760,6 +769,12 @@ export class SongNotes {
   private waitingIndex: number | null = null;
   private stoodMs = 0;
   private waitingSinceMs = 0;
+  /**
+   * How far the nearest button is from a point on the frame, both as shares:
+   * the point across and down, the answer of the frame's height. The rings keep
+   * inside it. Unset, they have all the room they like.
+   */
+  roomAt: ((across: number, down: number) => number) | null = null;
   private readonly ring: Mesh;
   private readonly ringMaterial: ShaderMaterial;
   private readonly ringGeometry = new BufferGeometry();
@@ -1470,6 +1485,10 @@ export class SongNotes {
         this.ring.visible = true;
         this.ring.position.set(this.scratch.x, y, this.scratch.z);
         this.ringMaterial.uniforms.uTime.value = t;
+        const heightM = STEP_M / this.flat.stepShare;
+        const across = 0.5 + this.scratch.x / (heightM * this.camera.aspect);
+        const room = this.roomAt?.(across, 0.5 - y / heightM) ?? Infinity;
+        this.ringMaterial.uniforms.uSize.value = ringSizeM(room * heightM);
       }
 
       const col = note.cell % ATLAS_COLS;

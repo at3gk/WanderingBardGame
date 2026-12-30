@@ -52,6 +52,12 @@ async function run(name, viewport, calm) {
     if (process.env.SHOTS && i === 7) await page.screenshot({ path: `${process.env.SHOTS}/ring-${name}.png` });
     await page.waitForTimeout(230);
   }
+  // Two at once: real touches here can be 690 ms apart, on the beat by luck, and all twelve meet a note.
+  await page.evaluate(() => {
+    const canvas = window.bard.app.renderer.domElement;
+    for (let i = 0; i < 2; i++) canvas.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true, clientX: 150, clientY: 400 }));
+  });
+  sent += 2;
   const { rings, met } = await page.evaluate(() => ({ rings: window.rings, met: window.met }));
   check(rings.length === sent, `${name}: ${rings.length} rings for ${sent} touches`);
   check(met.hit > 0 && met.stray > 0, `${name}: some met a note (${met.hit}) and some did not (${met.stray})`);

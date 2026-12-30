@@ -136,6 +136,13 @@ export const SOUND_SIZE = 48;
  */
 export const BOTTOM_KINDNESS = 12;
 
+/**
+ * Under the bottom row on a phone held upright, over the clearance above: less
+ * than the side gutter, because every pixel here is one the low notes need. At
+ * 14 a middle C passed under the sound switch on a short phone (M157, run 583).
+ */
+const ROW_FOOT = 4;
+
 export function hudChrome(viewport: HudViewport): HudChrome {
   const width = size(viewport?.width);
   const height = size(viewport?.height);
@@ -184,12 +191,13 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   // switch and the songbook. The two corners were labels until run 435, which
   // took half the row's taps away from the road to say very little.
   const cell = Math.max(0, Math.min(SOUND_SIZE, innerWidth / 3, innerHeight));
-  const onRow = (left: number): HudBox => ({ left, top: innerBottom - cell, width: cell, height: cell });
   // On a wide screen the staff lies along the foot, so the switch gives up the
   // middle and takes the left corner, with the case on top of it (run 458). That
   // way round because a new player has no case, and the right thumb is the one
   // that taps.
   const wide = isWideFrame(width / Math.max(1, height));
+  const rowBottom = compact && !wide ? Math.max(innerBottom, safe.top + safe.height - ROW_FOOT) : innerBottom;
+  const onRow = (left: number): HudBox => ({ left, top: rowBottom - cell, width: cell, height: cell });
   const instrument = onRow(innerLeft);
   if (wide) instrument.top = Math.max(innerTop, instrument.top - cell);
   const sound = onRow(wide ? innerLeft : innerLeft + (innerWidth - cell) / 2);
@@ -254,6 +262,13 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   };
 
   return { safe, gutter, text, compact, coins, instrument, song, sound, journal };
+}
+
+/** How far a point on the screen is from the nearest mark on the bottom row, px. */
+export function roomByMarks(chrome: HudChrome, x: number, y: number): number {
+  const to = (b: HudBox): number =>
+    Math.hypot(Math.max(b.left - x, 0, x - b.left - b.width), Math.max(b.top - y, 0, y - b.top - b.height));
+  return Math.min(to(chrome.instrument), to(chrome.sound), to(chrome.song));
 }
 
 /** A row on a menu page: a whole thumb, and 17 px type with air around it. */
