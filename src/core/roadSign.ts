@@ -24,6 +24,8 @@ export interface RoadSign {
   line: string;
   /** The id of the tune the line is about, so its picture can be drawn beside it. */
   tune?: string;
+  /** The road's lands, when the line names them: drawn as the fire drew them, so that a child knows the road again. */
+  country?: Country[];
   /** The instrument found at the last fire, held out. The line is then what its button says. */
   offer?: InstrumentId;
   /** The first cloak can be bought. As with `offer`, the line is what its button says. */
@@ -124,7 +126,8 @@ export function roadSign(
   } else {
     const found = newlyFound(journey);
     const tune = newTuneOn(road, journey.campfires, journey.songChoice, { ...Object.fromEntries(journey.known.map((id) => [id, 1])), ...walks });
-    const country = andList(countryOf(road));
+    const lands = countryOf(road);
+    const country = andList(lands);
     if (found) {
       sign.line = `Try the ${found.name}`;
       sign.offer = found.id;
@@ -136,6 +139,7 @@ export function roadSign(
       sign.tune = tune.id;
     } else if (country) {
       sign.line = `${country[0].toUpperCase()}${country.slice(1)} today.`;
+      sign.country = lands;
     }
   }
   return sign;

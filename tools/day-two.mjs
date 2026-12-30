@@ -94,6 +94,8 @@ try {
           tune: sign?.querySelector('[data-tunes] svg')?.getBoundingClientRect().height ?? 0,
           door: door && { ...rect(door), label: door.textContent },
           offer: offer && { ...rect(offer), id: offer.dataset.offer },
+          road: s.road.dayKey,
+          lands: sign?.querySelectorAll('[role=img][aria-label] svg').length ?? 0,
           held: s.journey.instrumentId,
           hits: s.performance?.hits ?? 0,
           waiting: !!s.wait.beat,
@@ -111,6 +113,10 @@ try {
       const wants = { mid: /kept your place/, eve: /festival/, fresh: /Tap the note/, two: /New today/, ten: / today\./, family: /New today/, found: /^Try the Reed Flute$/, foundfam: /^Try the Hurdy-Gurdy$/, night: /^Try the Hand Drum$/ }[name];
       check(wants.test(before.rows[1]), 'it says what is true of this walk');
       check(/New today/.test(before.rows[1]) ? before.tune >= 30 : before.tune === 0, `a new tune is drawn, and only then (${Math.round(before.tune)} px)`);
+      if (name === 'ten') {
+        check(before.road === key(DAY), `two days on, it is the road the fire promised (${before.road})`);
+        check(before.lands > 0, 'its lands are drawn, as they were at the fire');
+      }
       check(!!before.door === (name === 'family' || name === 'fresh' || name === 'foundfam'), 'a bookmark is offered only to a family');
       if (before.door) check(before.door.bottom - before.door.top >= 48, 'the bookmark is a thumb tall');
       if (before.door) check(height > width || (before.door.left > width * 0.5 && before.door.right <= width && before.door.top >= before.coins.bottom), 'the bookmark is clear of the note and the purse');

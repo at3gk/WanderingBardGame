@@ -165,7 +165,7 @@ import { settingOffPace } from '../core/settingOff';
 import { STAFF_BACK_SEC, staffPresence, tuneLeadSec } from '../core/staffReturn';
 import { TuneName } from '../core/tuneName';
 import { OutOfStep, TuneWait } from '../core/tuneWait';
-import { dayKey, legRoadKey, legSeed, mulberry32, randRange, subSeed } from '../core/rng';
+import { dayKey, mulberry32, randRange, subSeed } from '../core/rng';
 import {
   biomeAt,
   generateRoad,
@@ -186,6 +186,8 @@ import {
   earn,
   enterPhase,
   loadJourney,
+  roadWalked,
+  SETTING_OUT_M,
   staysOnRoad,
   noteFestival,
   noteMet,
@@ -904,12 +906,12 @@ export class RoadStage implements Stage {
     // Usually today; yesterday's when the day turned during this very walk.
     const key = resumed?.dayKey ?? today;
     // The road is the *leg's* road: a tab closed on a moonlit leg reopens on
-    // that same moonlit road, not on the morning's shared one. Leg 0 keeps
-    // the old identity exactly — `legSeed(key, 0)` is `dailySeed` and
-    // `legRoadKey(key, 0)` is the key, both pinned by test in rng.test.ts.
-    const leg = resumed?.legIndex ?? 0;
-    const seed = options.seedOverride ?? legSeed(key, leg);
-    this.road = generateRoad(seed, legRoadKey(key, leg));
+    // that same moonlit road, not on the morning's shared one. Leg 0 is the
+    // road the last fire promised, or today's (`roadWalked`). A day asked for
+    // by name is that day's.
+    const roadDay = options.dayKeyOverride ? key : (resumed?.roadDay ?? key);
+    const walked = roadWalked({ dayKey: key, roadDay, legIndex: resumed?.legIndex ?? 0 });
+    this.road = generateRoad(options.seedOverride ?? walked.seed, walked.key);
     bootMark('road');
 
     this.journey = fromTrailhead(resumed ?? createJourney(key, this.road.lengthM));
@@ -1042,7 +1044,7 @@ export class RoadStage implements Stage {
         const other: 0 | 1 = activeBookmark() === 1 ? 0 : 1;
         const peeked = peekJournal(other);
         if (!peeked) return;
-        this.hud.showPage(otherBookmarkPage(peeked, roadName(legSeed(peeked.dayKey, 0))));
+        this.hud.showPage(otherBookmarkPage(peeked, roadName(roadWalked(peeked).seed)));
       });
     }
     this.hud.setMode(this.journey.phase === 'resting' ? 'resting' : 'walking');
@@ -1052,12 +1054,12 @@ export class RoadStage implements Stage {
     // therefore gains its entries.
     this.refreshCase();
     this.refreshSongbook();
-    // The road introduces itself. Everyone opening the game today is standing on
+    // The road introduces itself. Everyone who walks daily is standing on
     // this same named road, which is the only sharedness this game wants. To a
     // newcomer it is one line said at the trailhead; somebody with a road behind
     // them, or beside a bookmark that has one, gets the sign (M15). Not at the
     // fire, where tonight's page says all of it.
-    const setting = this.journey.s < 50;
+    const setting = this.journey.s < SETTING_OUT_M;
     if (this.journey.phase !== 'resting') {
       if (this.journey.totalMetres > 0 || hasJourneyRecord(activeBookmark() === 1 ? 0 : 1)) {
         this.showSign(setting);
@@ -1791,11 +1793,8 @@ export class RoadStage implements Stage {
     // and the travellers are both built around one road's seed, so both are
     // rebuilt — the same construction a resumed moonlit leg gets, which is
     // what keeps walking on and reloading indistinguishable.
-    const key = this.journey.dayKey;
-    this.road = generateRoad(
-      legSeed(key, this.journey.legIndex),
-      legRoadKey(key, this.journey.legIndex),
-    );
+    const walked = roadWalked(this.journey);
+    this.road = generateRoad(walked.seed, walked.key);
     this.blooms.clear();
     this.scene.remove(this.world.group);
     this.world.dispose();
@@ -1814,7 +1813,7 @@ export class RoadStage implements Stage {
     // next day is the same day), new heading to hang it on.
     const roadEnd = sampleRoad(this.road, this.road.lengthM);
     this.sky.setTomorrowRoad(
-      tomorrowSkyline(key),
+      tomorrowSkyline(this.journey.dayKey),
       Math.sin(roadEnd.heading),
       Math.cos(roadEnd.heading),
     );

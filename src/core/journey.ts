@@ -47,6 +47,7 @@
 import { HEARTS_REMEMBERED } from './byHeart';
 import { CLOAKS, costOf, FIRST_CLOAK } from './cloaks';
 import { bookmarkKey } from './profiles';
+import { legRoadKey, legSeed, nextDayKey } from './rng';
 
 export type Phase = 'waking' | 'walking' | 'busking' | 'encounter' | 'resting';
 
@@ -64,6 +65,12 @@ export interface JournalEntry {
 export interface JourneyState {
   /** The UTC day this walk belongs to, from `dayKey()` in `rng.ts`. */
   dayKey: string;
+  /**
+   * The day whose shared road is being walked. The same as `dayKey` for whoever
+   * comes back the next day; an earlier one for whoever comes later, because the
+   * road the last fire promised waits for them (`roadDayAfter`, run 594).
+   */
+  roadDay: string;
   phase: Phase;
   /** Arc distance along the day's road, in metres. Clamped to `[0, roadLengthM]`. */
   s: number;
@@ -315,6 +322,7 @@ export function hasArrived(state: object, roadLengthM: number): boolean {
 export function createJourney(dayKey: string, roadLengthM: number): JourneyState {
   return {
     dayKey: typeof dayKey === 'string' ? dayKey : '',
+    roadDay: typeof dayKey === 'string' ? dayKey : '',
     phase: 'waking',
     s: 0,
     dayFraction: dayFractionAt(0, roadLengthM),
@@ -502,6 +510,7 @@ export function startNextLeg(state: object): JourneyState {
   const legIndex = previous.legIndex + 1;
   return {
     dayKey: previous.dayKey,
+    roadDay: previous.roadDay,
     phase: 'waking',
     s: 0,
     dayFraction: dayFractionAt(0, 1, legIndex),
@@ -683,6 +692,35 @@ export function chooseSong(state: object, songId: string | null): JourneyState {
 // The day rollover
 // ---------------------------------------------------------------------------
 
+/** Less far along than this and the road has been opened, not walked. */
+export const SETTING_OUT_M = 50;
+
+/**
+ * Which day's road is walked by somebody who comes back on `dayKey`.
+ *
+ * The fire names tomorrow's road and draws its lands, and that road waits
+ * however long they are away: with a road a day, whoever walks every other day
+ * was promised one and given another every time (M172, run 594). A road opened
+ * and not set out on goes on waiting. One left halfway does not: nothing was
+ * promised there, and its start has been seen.
+ */
+function roadDayAfter(previous: JourneyState, dayKey: string): string {
+  if (dayKey === previous.dayKey) return dayKey;
+  // Any moonlit leg began at a fire that made the same promise.
+  if (previous.phase === 'resting' || previous.legIndex > 0) {
+    const promised = nextDayKey(previous.dayKey);
+    return promised === previous.dayKey ? dayKey : promised;
+  }
+  const waiting = previous.campfires > 0 && previous.s < SETTING_OUT_M && previous.roadDay !== '';
+  return waiting ? previous.roadDay : dayKey;
+}
+
+/** The seed of the road a journey is on, and the key its stops are named by. */
+export function roadWalked({ dayKey, roadDay, legIndex }: Pick<JourneyState, 'dayKey' | 'roadDay' | 'legIndex'>): { seed: number; key: string } {
+  const day = legIndex > 0 ? dayKey : roadDay;
+  return { seed: legSeed(day, legIndex), key: legRoadKey(day, legIndex) };
+}
+
 /**
  * Close out a journey and open a fresh one for `dayKey`.
  *
@@ -700,6 +738,7 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
   const previous = normalize(state);
   return {
     dayKey: typeof dayKey === 'string' ? dayKey : '',
+    roadDay: typeof dayKey === 'string' ? roadDayAfter(previous, dayKey) : '',
     phase: 'waking',
     s: 0,
     dayFraction: DAWN_FRACTION,
@@ -719,8 +758,8 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
     hearts: previous.hearts.slice(),
     met: previous.met.slice(),
     toldOnce: previous.toldOnce.slice(),
-    // Every dawn is the shared daily road, however far last night's moonlit
-    // walking went. The communal first leg is the appointment worth keeping.
+    // Every dawn is a shared daily road, however far last night's moonlit
+    // walking went.
     legIndex: 0,
     rehearsed: false,
     totalMetres: previous.totalMetres,
@@ -758,6 +797,8 @@ type StoredEntry = [s: number, dayFraction: number, kind: string, line: string];
 interface Stored {
   v: number;
   day: string;
+  /** `roadDay`, when it is not `day`. Absent in saves from before run 594 too. */
+  road?: string;
   /** When this was written, epoch ms. Absent in saves from before run 430. */
   t?: number;
   phase: string;
@@ -831,6 +872,7 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
     const record: Stored = {
       v: SCHEMA_VERSION,
       day: j.dayKey,
+      ...(j.roadDay !== j.dayKey ? { road: j.roadDay } : {}),
       t: now,
       phase: j.phase,
       s: round(j.s, 1),
@@ -904,6 +946,8 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
  */
 export interface PeekedJournal {
   dayKey: string;
+  roadDay: string;
+  legIndex: number;
   entries: Array<{ line: string; dayFraction: number; kind: string }>;
 }
 
@@ -913,7 +957,7 @@ export function peekJournal(bookmark: 0 | 1): PeekedJournal | null {
   try {
     const raw = store.getItem(bookmarkKey(JOURNEY_STORAGE_KEY, bookmark));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { day?: unknown; journal?: unknown } | null;
+    const parsed = JSON.parse(raw) as { day?: unknown; road?: unknown; leg?: unknown; journal?: unknown } | null;
     if (!parsed || typeof parsed.day !== 'string') return null;
     const journal = Array.isArray(parsed.journal) ? parsed.journal : [];
     const entries = journal
@@ -926,7 +970,12 @@ export function peekJournal(bookmark: 0 | 1): PeekedJournal | null {
         dayFraction: typeof e[1] === 'number' && Number.isFinite(e[1]) ? e[1] : 0.5,
         kind: e[2],
       }));
-    return { dayKey: parsed.day, entries };
+    return {
+      dayKey: parsed.day,
+      roadDay: typeof parsed.road === 'string' ? parsed.road : parsed.day,
+      legIndex: Math.max(0, Math.floor(finiteOr(parsed.leg, 0))),
+      entries,
+    };
   } catch {
     return null;
   }
@@ -959,6 +1008,7 @@ export function loadJourney(dayKey: string, nowMs?: number): JourneyState | null
     // nobody exercises by playing.
     const candidate = normalize({
       dayKey: parsed.day,
+      roadDay: parsed.road,
       phase: parsed.phase,
       s: parsed.s,
       dayFraction: parsed.f,
@@ -1046,6 +1096,7 @@ function normalize(input: unknown): JourneyState {
 
   return {
     dayKey: typeof raw.dayKey === 'string' ? raw.dayKey : '',
+    roadDay: typeof raw.roadDay === 'string' ? raw.roadDay : typeof raw.dayKey === 'string' ? raw.dayKey : '',
     // An unrecognised phase resolves to `walking`, not `waking`. Walking is
     // the hub every other phase is reachable from, so it is the state a
     // confused save recovers from without replaying the morning.

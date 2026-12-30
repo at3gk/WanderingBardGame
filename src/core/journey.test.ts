@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, beforeEach } from 'vitest';
+import { tomorrowRoad } from './campfirePage';
+import { roadName } from './roadName';
 import {
   DAWN_FRACTION,
   DEFAULT_INSTRUMENT_ID,
@@ -32,6 +34,7 @@ import {
   MET_REMEMBERED,
   recordEntry,
   saveJourney,
+  roadWalked,
   startNewDay,
   startNextLeg,
   unlockInstrument,
@@ -485,6 +488,45 @@ function spentDay(): JourneyState {
   return enterPhase(j, 'resting');
 }
 
+describe('the road the fire promised', () => {
+  const nameOf = (j: JourneyState) => roadName(roadWalked(j).seed);
+  const promise = (j: JourneyState) => tomorrowRoad(j.dayKey)!.text.replace('Tomorrow: ', '');
+  const atFire = () => walking({ phase: 'resting', s: LENGTH, campfires: 3 });
+
+  it('is there the next day, and it is the road everyone walks that day', () => {
+    const j = startNewDay(atFire(), NEXT_DAY);
+    expect(j.roadDay).toBe(NEXT_DAY);
+    expect(nameOf(j)).toBe(promise(atFire()));
+  });
+
+  it('is there however long he was away, after a moonlit leg too', () => {
+    for (const back of ['2026-07-30', '2026-08-20', '2027-07-28']) {
+      expect(nameOf(startNewDay(atFire(), back))).toBe(promise(atFire()));
+      const moonlit = startNextLeg(atFire());
+      expect(nameOf(startNewDay({ ...moonlit, phase: 'walking', s: 300 }, back))).toBe(promise(moonlit));
+    }
+  });
+
+  it('is a new one after every fire, whatever days are walked', () => {
+    let j = atFire();
+    const seen = new Set<string>();
+    for (const day of ['2026-07-30', '2026-07-31', '2026-08-05', '2026-08-06', '2026-08-09']) {
+      const promised = promise(j);
+      j = startNewDay(j, day);
+      expect(nameOf(j)).toBe(promised);
+      seen.add(roadWalked(j).key);
+      j = { ...j, phase: 'resting', s: LENGTH };
+    }
+    expect(seen.size).toBe(5);
+  });
+
+  it('waits when it was only looked at, and not when it was left halfway', () => {
+    const looked = startNewDay(atFire(), '2026-08-01');
+    expect(startNewDay(looked, '2026-08-04').roadDay).toBe(NEXT_DAY);
+    expect(startNewDay({ ...looked, phase: 'walking', s: 300 }, '2026-08-04').roadDay).toBe('2026-08-04');
+  });
+});
+
 describe('startNewDay', () => {
   it('carries everything about the bard forward', () => {
     const yesterday = spentDay();
@@ -703,6 +745,17 @@ describe('saveJourney / loadJourney', () => {
     installStorage(null);
     expect(loadJourney(DAY)).toBeNull();
     expect(() => saveJourney(spentDay(), true)).not.toThrow();
+  });
+
+  it('keeps the road the fire promised, and an older save at its fire is given it', () => {
+    installStorage(memoryStorage());
+    const fire = walking({ phase: 'resting', s: LENGTH, campfires: 3 });
+    const late = { ...startNewDay(fire, '2026-08-01'), phase: 'walking' as const, s: 300 };
+    saveJourney(late, true);
+    expect(loadJourney('2026-08-01')?.roadDay).toBe(NEXT_DAY);
+    saveJourney(fire, true);
+    expect(localStorage.getItem(JOURNEY_STORAGE_KEY)).not.toContain('"road"');
+    expect(loadJourney('2026-08-01')?.roadDay).toBe(NEXT_DAY);
   });
 
   it('degrades quietly when touching localStorage at all throws', () => {
