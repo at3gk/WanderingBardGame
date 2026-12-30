@@ -91,6 +91,8 @@ describe('a meeting has its ground to itself (M56)', () => {
         if (site?.shape !== 'wayside') continue;
         expect(stop.s - site.s).toBeGreaterThanOrEqual(CAIRN_BEFORE_M[0]);
         expect(stop.s - site.s).toBeLessThanOrEqual(CAIRN_BEFORE_M[1]);
+        // Out past whoever is met, or it hides them as he comes (M162).
+        expect(-site.u).toBeGreaterThan(6);
         const meeting = site.meeting!;
         expect(Math.hypot(site.x - meeting.x, site.z - meeting.z)).toBeGreaterThan(4.5);
       }
