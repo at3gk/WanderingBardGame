@@ -25,7 +25,7 @@ PLAYTEST.md
 `docs/store/release.md` is the list: play it, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
 - iPhone, later: the same file, "The iPhone".
-- Close #446, #409
+- Close #446, 409
 
 ## Know before touching
 
@@ -33,7 +33,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A part in a merged mesh needs `made('<surface>', ...)`.
 - Ordinary surfaces: one shader program (`PAINTERLY_SHARED`). A new
   difference is a uniform, never a define or a constant array (Android drew nothing).
-  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. Budget: `first-tap.mjs` (`QUICK=1`).
+  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
 - First half second: plain (`render/lateStart.ts`). `App.linkEarly` must match the real materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
@@ -70,8 +70,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   note being waited for, on opening the game and whenever the bard has stopped.
   It waits on for late finders (`follow`, `OutOfStep`). Run `slow-finder.mjs`.
   `pose` switches waiting off. A tool on its own clock taps late, or calls `stage.wait.cancel()`.
-- A tune that starts by itself (`core/staffReturn.ts`) starts its clock below zero, so
-  the first note crosses the paper. `staff-return.mjs`.
+- A tune that starts by itself (`core/staffReturn.ts`) starts below zero: its
+  first note crosses the paper. `staff-return.mjs`.
 - The sound switch is the gain on `master`, never a stopped context (it is the tune's clock). Send every sound through `master`.
 - The walk rests a bar each 30 s (`breath` in `core/walk.ts`), then goes on or over to a second tune (`turnWalkTune`). Indexes run on: count with `sungIndex`. `second-tune.mjs`.
 - Each voice has a measured `level`, each land 12 dB under the tune. Run `phone-mix.mjs`.
