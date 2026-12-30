@@ -47,6 +47,7 @@ fully offline. The web version is the demo and the test build.
 - Walking about three days a week, they reach the Festival of the Long Road
   (13 legs) and play the songs they carried, from its stage, to the people they met (run 523).
   It comes round again every 13 legs, with other songs and people (run 528).
+  After the first, each of the next seven legs sets out with a new tune, from Book Two, and plays it at the busk (run 580).
 - Most letters have faded from the notes they meet often.
 - They can name the notes from middle C to the G above the staff with no
   letters shown. This is the claim the whole game stands on. Only a person can
@@ -723,6 +724,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- 2026-12-30 (run 580) — **Book Two comes onto the road** (M154). Legs 14 to 17 played from a save with the festival behind it. Meetings told a second time, the case, the sky over the fire and the
+  row of fires all held up. What did not: the twelve tunes of the first book are all known by the seventh leg, so nothing to play was ever new again, and the sign could only say
+  *River and forest today*. Seven finished tunes, in six real keys, waited behind a button for whoever pressed it. Now each leg after the festival sets out with the next of them, plays it as far as the busk
+  and then there, for people; the rest of the leg is the land's tunes as before. The sign says *New today: My Bonnie Lies Over the Ocean*, with its picture. After seven legs they come round again.
+  Kept to one tune before the busk, as a chosen one is: it is new, and a change of key while notes are on the staff would put them in the wrong places. A chosen tune still wins.
+  Rejected: mixing them into every stretch, which would crowd out the plain staff before it is sure. CUT: the *Open Book Two* button on the morning's sign (the tune is simply there, and choosing
+  one from the book would have stopped the others coming). The festival's own card still opens the book. Seen and queued: a sharp's letter does not say it is one (M156).
 
 - 2026-12-30 (run 579) — **the fire is seen whole** (M153). Thirteen fires sat down at, on 360x740 and 390x844. The page kept off a point half way up the flame, so where
   the ground rises to the fire (the tenth) the paper lay on its tip, and everywhere else the two all but touched. It now keeps 20 px off the highest the tip ever reaches. The room came from

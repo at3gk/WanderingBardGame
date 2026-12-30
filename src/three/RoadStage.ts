@@ -1814,7 +1814,6 @@ export class RoadStage implements Stage {
         this.hud.putSignAway();
         if (sign.offer) this.takeOut(sign.offer);
         else if (sign.cloak) this.hud.openCloaks();
-        else if (sign.book) this.hud.openBookTwo();
       },
     );
   }

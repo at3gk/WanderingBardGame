@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { songForPass, songOnRoad, tuneOnTheWay } from './songChoice';
+import { bookTwoTune, songForPass, songOnRoad, tuneOnTheWay } from './songChoice';
 import { SONGS_BY_BIOME, SONGS } from './songs';
+import { FESTIVAL_LEGS } from './journey';
 import { MIN_CUSTOM_SONG_NOTES, saveCustomSong } from './customSongs';
 
 // Same in-memory localStorage stub customSongs.test.ts uses — the node test
@@ -108,5 +109,25 @@ describe('the second tune of a morning (M113)', () => {
     const twinkle = SONGS.find((s) => s.id === 'twinkle')!;
     expect(tuneOnTheWay(twinkle, 'twinkle', 'village', 0, 0)).toBeNull();
     expect(tuneOnTheWay(twinkle, null, 'village', 0, 1)).toBeNull();
+  });
+});
+
+describe('Book Two on the road, after the festival (M154)', () => {
+  it('sets out with one of its tunes each leg, and plays the land\'s after the busk', () => {
+    const opened: string[] = [];
+    for (let fires = FESTIVAL_LEGS; fires < FESTIVAL_LEGS + 14; fires++) {
+      const first = songOnRoad(null, 'forest', fires, 0);
+      opened.push(first.id);
+      expect(tuneOnTheWay(first, null, 'forest', fires, 0), 'it is played as far as the busk').toBeNull();
+      for (const passed of [1, 2, 3]) expect(SONGS_BY_BIOME.forest).toContain(songOnRoad(null, 'forest', fires, passed));
+    }
+    const book = BOOK_TWO_SONGS.map((song) => song.id);
+    expect(opened).toEqual([...book, ...book]);
+  });
+
+  it('waits for the festival, and never takes the place of a chosen tune', () => {
+    for (let fires = 0; fires < FESTIVAL_LEGS; fires++) expect(bookTwoTune(fires, 0)).toBeNull();
+    expect(songOnRoad('twinkle', 'village', FESTIVAL_LEGS, 0).id).toBe('twinkle');
+    expect(songOnRoad('a-song-that-was-cut', 'village', FESTIVAL_LEGS, 0).id).toBe(BOOK_TWO_SONGS[0].id);
   });
 });

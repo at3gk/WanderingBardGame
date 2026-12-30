@@ -1,3 +1,4 @@
+import { FESTIVAL_LEGS } from './journey';
 import { Song } from './song';
 import { BOOK_TWO_SONGS, SONGS, songForBiome } from './songs';
 import { isCustomSongId, loadCustomSongs } from './customSongs';
@@ -51,8 +52,24 @@ export function tunesOf(biomeId: string, campfires: number, stopsPassed: number)
   return sets ? sets[stopsPassed > 0 ? 1 : 0] : biomeId;
 }
 
+/**
+ * The tune from the second book that a leg sets out with, once the way to the first
+ * festival is walked, or null (M154, run 580). It is played as far as the busk and then there.
+ *
+ * All twelve tunes of the first book are known by the seventh leg, so nothing on the road was
+ * new again, while these seven waited behind a button. One a leg, in the book's order, and
+ * then round again; the rest of the leg is the land's, as before.
+ */
+export function bookTwoTune(campfires: number, stopsPassed: number): Song | null {
+  if (!(campfires >= FESTIVAL_LEGS) || stopsPassed > 0) return null;
+  return BOOK_TWO_SONGS[Math.floor(campfires - FESTIVAL_LEGS) % BOOK_TWO_SONGS.length];
+}
+
 /** The tune for a stretch of road: the chosen one, or the next in its turn. */
 export function songOnRoad(choice: SongChoice, biomeId: string, campfires: number, stopsPassed: number): Song {
+  const second = bookTwoTune(campfires, stopsPassed);
+  // An id that is no longer a tune is no choice.
+  if (second && songForPass(choice, biomeId, 0).id !== choice) return second;
   return songForPass(choice, tunesOf(biomeId, campfires, stopsPassed), rotationPass(campfires, stopsPassed));
 }
 
@@ -62,9 +79,10 @@ export function songOnRoad(choice: SongChoice, biomeId: string, campfires: numbe
  *
  * Two on in the rotation, not one: the next is what the road after the busk plays. The
  * busk still plays the tune he set out with, so it is one they have warmed up on.
+ * One from the second book is kept to for the same reason: it is new, and in another key.
  */
 export function tuneOnTheWay(playing: Song, choice: SongChoice, biomeId: string, campfires: number, stopsPassed: number): Song | null {
-  if (stopsPassed > 0 || playing.id === choice) return null;
+  if (stopsPassed > 0 || playing.id === choice || bookTwoTune(campfires, stopsPassed)) return null;
   return songForPass(null, tunesOf(biomeId, campfires, 0), rotationPass(campfires, 2));
 }
 
@@ -72,8 +90,8 @@ export function tuneOnTheWay(playing: Song, choice: SongChoice, biomeId: string,
 export function songForPass(choice: SongChoice, biomeId: string, pass: number): Song {
   if (choice) {
     // Both books resolve: a pinned Book Two song is the walk's tune like any
-    // other (task 165). The rotation itself stays Book One — the road's own
-    // scenery-matched curriculum; Book Two is only ever chosen.
+    // other (task 165). The rotation itself stays Book One, the road's own
+    // scenery-matched curriculum; `bookTwoTune` is how the other gets onto the road.
     const chosen = SONGS.find((s) => s.id === choice) ?? BOOK_TWO_SONGS.find((s) => s.id === choice);
     if (chosen) return chosen;
     // A family's own tune (task 176) resolves the same way — a saved song

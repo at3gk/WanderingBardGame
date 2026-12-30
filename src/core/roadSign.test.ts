@@ -4,10 +4,10 @@ import { createJourney, FESTIVAL_LEGS, type JourneyState } from './journey';
 import { biomeAt, generateRoad } from './road';
 import { roadName } from './roadName';
 import { INSTRUMENTS } from './instruments';
-import { BOOK_LINE, CLOAK_FIRE, CLOAK_LINE, countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
+import { CLOAK_FIRE, CLOAK_LINE, countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
 import { dailySeed } from './rng';
 import { songOnRoad } from './songChoice';
-import { SONGS } from './songs';
+import { BOOK_TWO_SONGS, SONGS } from './songs';
 
 const START = Date.UTC(2026, 11, 24);
 const roadOf = (day: number) => {
@@ -115,13 +115,17 @@ describe('the road sign (M15)', () => {
     expect(INSTRUMENTS.some((i) => i.fire === CLOAK_FIRE)).toBe(false);
   });
 
-  it('holds out Book Two on the road after the festival, until it has been opened', () => {
-    const road = roadOf(0);
-    const after = bard({ totalMetres: 8300, campfires: FESTIVAL_LEGS, festivals: 1 });
-    expect(roadSign(after, road, {}, true)).toMatchObject({ line: BOOK_LINE, book: true });
-    expect(roadSign(after, road, { 'yankee-doodle': 1 }, true).book).toBeUndefined();
-    expect(roadSign({ ...after, songChoice: 'yankee-doodle' }, road, {}, true).book).toBeUndefined();
-    expect(roadSign({ ...after, campfires: FESTIVAL_LEGS + 1 }, road, {}, true).book).toBeUndefined();
+  it('has a new tune every road for a week after the festival, one from Book Two', () => {
+    const known = SONGS.map((song) => song.id);
+    const told: (string | undefined)[] = [];
+    for (let leg = 0; leg < 9; leg++) {
+      const walker = bard({ totalMetres: 8300, campfires: FESTIVAL_LEGS + leg, festivals: 1, festivalAt: FESTIVAL_LEGS, known });
+      const { tune, line } = roadSign(walker, roadOf(leg), {}, true);
+      told.push(tune);
+      expect(wordCount(line), line).toBeLessThanOrEqual(10);
+      if (tune) known.push(tune);
+    }
+    expect(told).toEqual([...BOOK_TWO_SONGS.map((song) => song.id), undefined, undefined]);
   });
 
   it('calls no tune new that was played while wandering', () => {
