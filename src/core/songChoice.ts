@@ -25,11 +25,35 @@ export type SongChoice = string | null;
  * started again at every launch, so a household walking one leg at a time
  * opened a third of its evenings on the same tune as the last, and the later
  * tunes of each set, the only ones with a low F, were hardly met (run 437;
- * `monthOfWalking.test.ts`). The first leg is unchanged, and the busk still
- * plays the tune just walked if the country is the same.
+ * `monthOfWalking.test.ts`). The busk plays the tune just walked if the country is the same.
  */
 export function rotationPass(campfires: number, stopsPassed: number): number {
   return campfires + stopsPassed;
+}
+
+/**
+ * Whose tunes the first three legs play, before the busk is done and after it (M152, run 578).
+ *
+ * The three sets are the curriculum: low, middle and upper staff. But the land chose the set,
+ * and a leg crosses two or three lands, so a first walk showed eleven of the twelve places
+ * from middle C to high G in five minutes. Now it stays low (seven places), the
+ * second goes on to the middle, the third to the top. From the fourth the land chooses.
+ */
+const FIRST_SETS: readonly (readonly [busk: string, after: string])[] = [
+  ['village', 'village'],
+  ['village', 'forest'],
+  ['forest', 'riverside'],
+];
+
+/** Whose tunes are played here: the land's, once the first legs have climbed the staff. */
+export function tunesOf(biomeId: string, campfires: number, stopsPassed: number): string {
+  const sets = FIRST_SETS[campfires];
+  return sets ? sets[stopsPassed > 0 ? 1 : 0] : biomeId;
+}
+
+/** The tune for a stretch of road: the chosen one, or the next in its turn. */
+export function songOnRoad(choice: SongChoice, biomeId: string, campfires: number, stopsPassed: number): Song {
+  return songForPass(choice, tunesOf(biomeId, campfires, stopsPassed), rotationPass(campfires, stopsPassed));
 }
 
 /**
@@ -41,7 +65,7 @@ export function rotationPass(campfires: number, stopsPassed: number): number {
  */
 export function tuneOnTheWay(playing: Song, choice: SongChoice, biomeId: string, campfires: number, stopsPassed: number): Song | null {
   if (stopsPassed > 0 || playing.id === choice) return null;
-  return songForPass(null, biomeId, rotationPass(campfires, 2));
+  return songForPass(null, tunesOf(biomeId, campfires, 0), rotationPass(campfires, 2));
 }
 
 /** The chosen song, or the rotation's pick when wandering. Falls back to rotation for an unknown id. */

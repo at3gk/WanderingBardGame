@@ -6,7 +6,7 @@ import { roadName } from './roadName';
 import { INSTRUMENTS } from './instruments';
 import { BOOK_LINE, CLOAK_FIRE, CLOAK_LINE, countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
 import { dailySeed } from './rng';
-import { rotationPass, songForPass } from './songChoice';
+import { songOnRoad } from './songChoice';
 import { SONGS } from './songs';
 
 const START = Date.UTC(2026, 11, 24);
@@ -25,7 +25,7 @@ describe('the road sign (M15)', () => {
       const played: string[] = [];
       let from = 0;
       road.stops.forEach((stop, passed) => {
-        played.push(songForPass(null, biomeAt(road, from), rotationPass(campfires, passed)).title);
+        played.push(songOnRoad(null, biomeAt(road, from), campfires, passed).title);
         from = stop.s;
       });
       expect(newTuneOn(road, campfires, null, {})).toMatchObject({ title: played[0] });

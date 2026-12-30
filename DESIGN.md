@@ -36,12 +36,14 @@ fully offline. The web version is the demo and the test build.
   nothing, and the walk resumes from where it was.
 - The fire says three things: what you played (every tune, as a picture; run 573), that a festival is ahead, and
   what tomorrow's road looks like. Then it lets you go.
+- Its tunes stay low on the staff: seven places, middle C to the C above (run 578).
 - Two tunes on the way to the busk, and there the first of them again, for people (run 543).
   A tune draws breath for a bar after every half minute or so: a written rest, and birds to look up at (run 572).
 - Between the stops somebody may come the other way, and waves if the tune is going (run 541). By the river, the lane crosses it (run 554).
 - At least one line of a tune has been *found* on the staff, not only tapped.
 
 **First month.**
+- The first three legs climb the staff: low, then the middle, then up to high G. After that the land picks the tunes (run 578).
 - Walking about three days a week, they reach the Festival of the Long Road
   (13 legs) and play the songs they carried, from its stage, to the people they met (run 523).
   It comes round again every 13 legs, with other songs and people (run 528).
@@ -591,6 +593,8 @@ real music and an ascending tour of the staff:
   *Ode to Joy* keeps the only dotted rhythm of the founding three — the
   advanced vignette the set grew up around.
 
+The first three legs play the sets in that order whatever land they cross (run 578): village; village, then forest
+after the busk; forest, then riverside. From the fourth leg the land picks the set.
 Each biome rotates its own four in order, from one leg to the next (run 437),
 rather than repeating one song,
 so a full walk is well past its first lap before anything sounds twice.
@@ -720,6 +724,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 578, the review) — **the first legs climb the staff** (M152). A first leg played whole, and days three to five. The stops, the people and the fires held up. What did not was what the
+  game is for: a first walk showed eleven of the twelve places from middle C to high G in five minutes, five of them in one tune. The three sets of tunes were always the
+  curriculum (low, middle, top), but the land chose the set and every leg crosses two or three lands. So day one is now low tunes only (*Mary*, *Hot Cross Buns*, *This Old Man*, *Row, Row*: seven places),
+  day two starts there and goes on to the middle after the busk, day three from the middle to the top. From the fourth leg the land chooses again. A chosen tune still wins.
+  `monthOfWalking.test.ts` holds the ladder, and everything it already promised about the month still stands. Rejected: *Twinkle* on day one because it is the best known (four more places);
+  a slower ladder of a set a week, which would play the same four tunes for days. Also M150: the seated elder at a busk is clear of the bard on a 4:3 tablet. CUT: the land choosing the tunes of the first three legs.
 - 2026-12-30 (run 577) — **a smaller first download** (M147): 335 to 294 kB, and the first tap 3.9 to 3.7 s on the throttled phone profile. The camp, the festival,
   the practice screens, saves, the postcard and the privacy words (22 kB) come half a second after the road is on screen, minutes before any of them is wanted; a walk left at
   the fire waits for them. Without a connection the fire is a page without its picture, "Walk on" works, and the camp comes in when it can. three.js loses its headset code,

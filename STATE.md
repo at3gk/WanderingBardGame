@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **577**. Next review: run **578**.
+Run counter: **578**. Next review: run **588**.
 
 ## Where things stand
 
-- Live on web. 2328 tests.
+- Live on web. 2329 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-The review, run 578.
+M153.
 
 ## Needs human playtest
 
@@ -24,7 +24,7 @@ PLAYTEST.md
 
 `docs/store/release.md` is the list: play it, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit.
-- iPhone, later: the same file, "The iPhone".
+- iPhone: same file.
 - Close #446, 409
 
 ## Know before touching
@@ -34,7 +34,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Ordinary surfaces: one shader program (`PAINTERLY_SHARED`). A difference is a uniform, never a define or constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
-- First half second: plain (`render/lateStart.ts`). `App.linkEarly`: as the real materials.
+- First half second: plain (`render/lateStart.ts`). `App.linkEarly`.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
@@ -42,7 +42,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Grass: patches (`patchAt`), culled. One chunk a frame: `crossing.mjs`.
 - Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
-- Sky hue past 35 is lemon: `sky-hues.mjs`, twice.
+- Sky hue past 35 is lemon: `sky-hues.mjs`.
 - Drawing rate, `framePace.ts`: 60, 30 when `RoadStage.looking`
   says calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
   that can't hold 60. Full-screen things: `covered`.
@@ -78,11 +78,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Each voice has a measured `level`, each land 12 dB under the tune. Run `phone-mix.mjs`.
 
 **Learning**
+- Legs 1 to 3 play set tunes, low to high (`tunesOf`): ask `songOnRoad`.
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never shown. Run `who-learns.mjs`.
 - A note that goes by takes back one of today's steps (`passedBy`), only while
-  somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away, not when
-  the app closes. `monthOfWalking.test.ts` says which leg letters go on.
+  somebody plays. `sittingCap` is a day's most. A sitting ends after 4 h away. `monthOfWalking.test.ts` says which leg letters go on.
 
 **Interruptions**
 - Audio focus: `core/soundTurn.ts` (Android), never with the switch off; losing it is `hush`. iPhone: `audioSession.ts`.
@@ -185,7 +185,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses (`cottageSites`) clear stops and views. Shade: `BUILT_FILL`. Run `village.mjs`.
-- No tree hides a busk's banner or the fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
+- No tree hides a banner or the fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
 
 **Saves**
 - A file goes out through `core/phoneFiles.ts`, never a download link. A new
@@ -201,7 +201,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   asks for is written in before it starts (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0 stands
   in `build.gradle` and the Xcode project.
-- `ios-release.yml`: only by hand. Keep `debug.keystore`, app id.
+- `ios-release.yml`: by hand. Keep `debug.keystore`, app id.
 
 ## In this container
 
@@ -210,4 +210,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 577** (load time). **A smaller first download** (M147): 335 to 294 kB, first tap 3.9 to 3.7 s.
+**Run 578** (learning, review). **The first legs climb the staff** (M152): day one shows 7 places, not 11. M150.
