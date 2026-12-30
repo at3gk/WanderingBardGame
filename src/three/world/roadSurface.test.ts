@@ -31,6 +31,8 @@ import {
   rutDrop,
   rutSlope,
 } from './WorldStreamer';
+import { DAWN_FRACTION } from '../../core/journey';
+import { skyStateAt } from '../sky';
 
 describe('the rut profile', () => {
   it('is a hollow: deepest on its centre, flat by its lips', () => {
@@ -58,6 +60,13 @@ describe('the rut profile', () => {
     expect(Math.abs(inner)).toBeCloseTo(peak, 6);
     expect(Math.abs(outer)).toBeCloseTo(peak, 6);
     expect(Math.sign(inner)).toBe(-Math.sign(outer));
+  });
+
+  it('has no wall steeper than the sun is high when a leg opens', () => {
+    // Else one side of each rut is unlit and the lane opens in stripes (run 589).
+    const steepest = Math.atan((Math.PI * RUT_DEPTH_M) / (2 * RUT_HALF));
+    const sun = Math.asin(skyStateAt(DAWN_FRACTION).sunDirection.y);
+    expect(sun).toBeGreaterThan(steepest * 3);
   });
 
   it('is mirrored about the centreline', () => {
