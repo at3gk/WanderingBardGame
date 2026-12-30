@@ -44,6 +44,7 @@
  */
 
 import { pageHost, pageViewport } from '../ui/bigScreen';
+import { PAGE_TIP_CLEAR } from '../ui/hudLayout';
 import { listenForHelperTaps } from '../ui/helperTap';
 import { TouchRing } from '../ui/touchRing';
 import { driftNote, type Glass } from '../ui/driftNote';
@@ -1061,10 +1062,11 @@ export class RoadStage implements Stage {
   }
 
   /**
-   * Where the fire (its flame, 0.5 m up) and the seated bard (head height,
-   * 0.9 m up) are on screen, handed to the HUD so tonight's page keeps off
-   * them (task 290). Empty when there is no camp. The same two points
-   * `tools/camp-page.mjs` checks.
+   * Where the fire (its flame, 0.5 m up, and its tip at its tallest) and the
+   * seated bard (head height, 0.9 m up) are on screen, handed to the HUD so
+   * tonight's page keeps off them (task 290). Empty when there is no camp.
+   * `tools/camp-page.mjs` checks the first and last, `tools/flame-seen.mjs` the tip:
+   * where the ground rises to the fire, the paper lay over it (M153).
    */
   private updatePageAvoid(): void {
     if (!this.campfire || this.journey.phase !== 'resting') {
@@ -1080,10 +1082,11 @@ export class RoadStage implements Stage {
     const g = this.campfire.group.position;
     const f = this.campfire.layout.fire;
     const fire = toScreen(this.avoidScratch.set(g.x + f.x, g.y + 0.5, g.z + f.z));
+    const tip = toScreen(this.avoidScratch.set(g.x + f.x, g.y + this.campfire.flameTipM, g.z + f.z));
     this.bard.group.getWorldPosition(this.avoidScratch);
     this.avoidScratch.y += 0.9;
     const bard = toScreen(this.avoidScratch);
-    this.hud.setPageAvoid([fire, bard]);
+    this.hud.setPageAvoid([fire, { ...tip, clear: PAGE_TIP_CLEAR }, bard]);
   }
 
   get state(): JourneyState {

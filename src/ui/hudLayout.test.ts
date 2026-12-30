@@ -7,6 +7,7 @@ import {
   JOURNAL_MAX_WIDTH,
   JOURNAL_SKY_FRACTION,
   PAGE_HEAD_CLEAR,
+  PAGE_TIP_CLEAR,
   PAGE_MAX_WIDTH,
   PAGE_MIN_WIDTH,
   PAGE_SIDE_CLEAR,
@@ -424,6 +425,18 @@ describe('tonightsPageBox (task 290: the page keeps off the fire)', () => {
     const usual = tonightsPageBox(chrome, 1280, 720, 200, []);
     const footY = 720 - usual.bottom;
     expect(tonightsPageBox(chrome, 1280, 720, 200, [{ x: 100, y: footY + 5 }])).toEqual(usual);
+  });
+
+  it('keeps off the tip of a flame that stands higher than his hat (M153)', () => {
+    const bard = { x: 286, y: 403 };
+    const fire = { x: 142, y: 405 };
+    const tip = { x: 142, y: 361, clear: PAGE_TIP_CLEAR };
+    const placed = tonightsPageBox(at(360, 740), 360, 740, 300, [fire, tip, bard]);
+    expect(740 - placed.bottom).toBe(361 - PAGE_TIP_CLEAR);
+    // On its side the page is a column beside the fire: a tip there changes nothing.
+    const wide = at(844, 390);
+    const low = [{ x: 401, y: 227 }, { x: 488, y: 206 }];
+    expect(tonightsPageBox(wide, 844, 390, 210, [...low, { x: 401, y: 190, clear: PAGE_TIP_CLEAR }])).toEqual(tonightsPageBox(wide, 844, 390, 210, low));
   });
 
   it('falls back to the usual column when neither answer fits, and ignores non-finite points', () => {

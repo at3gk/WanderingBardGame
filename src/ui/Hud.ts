@@ -245,6 +245,8 @@ export class Hud {
   private pageMoments: HTMLElement[] = [];
   /** The words of the festival's line, when the row of fires is there to say it too. */
   private pageFestival: HTMLElement | null = null;
+  /** More tunes than can be named beside their pictures: only a screen reader is told. */
+  private playedDrawnOnly = false;
   /** The names of the tunes played, beside their pictures. */
   private pagePlayed: HTMLElement | null = null;
   /** The postcard's row. */
@@ -845,9 +847,10 @@ export class Hud {
     if (page.played) {
       const tunes = page.tunes ?? [];
       const row = drawn(tuneScrap(tunes, '1.7em'), page.played, { marginTop: '10px' });
-      // A long row of them leaves no room beside it: the words go under (M144).
-      if (tunes.length > PAGE_TUNES_MAX) Object.assign(row.style, { flexDirection: 'column', alignItems: 'flex-start', gap: '3px' });
+      // A long row of them leaves no room beside it, and two lines under it only said
+      // the pictures over again, at the cost of the fire: those are for a screen reader (M153).
       if (page.tunes?.length) this.pagePlayed = row.lastElementChild as HTMLElement;
+      this.playedDrawnOnly = tunes.length > PAGE_TUNES_MAX;
     }
 
     this.pageMoments = page.moments.flatMap((moment) => {
@@ -1248,7 +1251,7 @@ export class Hud {
 
   /** The tunes' names beside their pictures, or only said to a screen reader. */
   private setPlayedNamed(on: boolean): void {
-    if (this.pagePlayed) setWritten(this.pagePlayed, on);
+    if (this.pagePlayed) setWritten(this.pagePlayed, on && !this.playedDrawnOnly);
   }
 
   private setFestivalNamed(on: boolean): void {
