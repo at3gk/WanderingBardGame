@@ -100,14 +100,14 @@ describe('a note that goes by', () => {
     expect(supportFor(s, 2)).toBe(3);
   });
 
-  it('keeps the letter for someone who catches half, and not for someone who catches most', () => {
-    const half = createScaffold();
+  it('keeps the letter for someone who catches three in five, and not for someone who catches most', () => {
+    const some = createScaffold();
     const most = createScaffold();
     for (let i = 0; i < 100; i++) {
-      (i % 2 ? encounter : passedBy)(half, 2);
+      (i % 5 < 3 ? encounter : passedBy)(some, 2);
       (i % 5 ? encounter : passedBy)(most, 2);
     }
-    expect(supportFor(half, 2)).toBe(MAX_SUPPORT);
+    expect(supportFor(some, 2)).toBe(MAX_SUPPORT);
     expect(supportFor(most, 2)).toBe(3);
   });
 });

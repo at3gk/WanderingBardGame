@@ -6095,3 +6095,5 @@ were repeats, word for word.
 **Run 578** (learning, review). **The first legs climb the staff** (M152): day one shows 7 places, not 11. M150.
 
 **Run 579** (first minutes). **The fire is seen whole** (M153): the page keeps 20 px off the flame's tip.
+
+**Run 580** (reasons to return). **Book Two comes onto the road** (M154).

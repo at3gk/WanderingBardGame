@@ -179,6 +179,8 @@ const drumming = (perSec: number): Player['taps'] => (_due, until, roll) => {
 
 const steady = monthsOf({ taps: answering(92, 0, 200), finds: 70 });
 const beginner = monthsOf({ taps: answering(60, 120, 400), finds: 40 });
+/** A slow child: on the beat when they tap, but four notes in ten go by (M155). */
+const slow = monthsOf({ taps: answering(60, 0, 250), finds: 40 });
 const drummer = monthsOf({ taps: drumming(3), finds: 10 });
 const share = (months: Month[], test: (month: Month) => boolean) => months.filter(test).length / months.length;
 /** The leg on which a letter first comes late, over every place and walker. */
@@ -234,6 +236,15 @@ describe('a month of walking', () => {
     for (let step = 0; step < PLACES; step++) {
       expect(share(beginner, (month) => month.asked[step] > 0), NAMES[step]).toBeGreaterThan(0.8);
     }
+  });
+
+  it('leaves a slow child their letters through the first week, and hardly any to the floor in the month (M155)', () => {
+    const late = (leg: number) => slow.reduce((sum, month) => sum + month.fadedOn.filter((on) => on <= leg).length, 0) / slow.length;
+    expect(late(3)).toBeLessThan(1);
+    expect(late(4)).toBeLessThan(3);
+    // Not for ever: by the festival most places have begun to go.
+    expect(late(FESTIVAL_LEGS)).toBeGreaterThan(PLACES / 2);
+    expect(slow.reduce((sum, month) => sum + month.goneOn.filter((on) => on <= FESTIVAL_LEGS).length, 0) / slow.length).toBeLessThan(2);
   });
 
   it('leaves every letter to someone who only drums, though every note sounds', () => {
