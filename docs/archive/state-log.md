@@ -6119,3 +6119,5 @@ were repeats, word for word.
 **Run 589** (first minutes). **The first picture is clear** (M163).
 
 **Run 591** (art). **Sun pools in a forest** (M167).
+
+**Run 592** (learning). **A waited-for note is not a known one** (M169).

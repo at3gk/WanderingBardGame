@@ -726,6 +726,17 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-30, run 593.** **Forest tufts are sunlit** (M168). The pools of run 591 are in the ground's shader alone, so what
+  grew in them was blue-green marks lying on yellow-green. Tufts and ferns there are now drawn half way to a sunlit green
+  (`sunlitGrowth`): no new shader, other lands untouched, looked at from dawn to midnight. The loose stones on every lane
+  read as black crumbs; they are paler now, 0.83 to 0.92 of the road's light and not 0.78 to 0.84. Their edges are still
+  dark (M171).
+  CUT: M170, more low F. It was asked for because a slow child's letter for it never goes. Built and measured: letting the
+  tune before the busk be the one with most of the place a player knows least raised low F by less than a tenth, because no tune
+  has much of it. Nor is there a fault: somebody who catches 72 to 80 notes in 100 has that letter coming late by leg 6 or
+  7, and it is late for at least eight in ten of them by the festival. Who catches 60 keeps it, which is the rule of run 581
+  doing its work.
+
 - **2026-12-30, run 592.** **A waited-for note is not a known one** (M169). Legs 4 to 6 were played as a child who misses
   four notes in ten. The staff read well throughout; the letters were leaving too soon. When somebody falls behind, the tune
   waits for each note (run 513), and a note found only because it waited cost nothing, while one that went by took back two

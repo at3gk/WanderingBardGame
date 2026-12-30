@@ -1,4 +1,4 @@
-// Do ferns and reeds sit in the grass or lie on it as black litter? (M129, run 559)
+// Do ferns, reeds, flowers and stones sit in the grass or lie on it as black litter? (M129, run 559; stones, 593)
 //
 // On an upright phone, draws the road with and without each kind and compares the
 // brightness of every pixel it covers with what it covers. Prints the middle ratio and
@@ -49,7 +49,7 @@ try {
         const light = (p, i) => 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2];
         const kinds = {};
         st.world.group.traverse((o) => {
-          const kind = /(^|[^a-z])(fern|reed|bankreed|shrub)([^a-z]|$)/.exec(o.name)?.[2];
+          const kind = /(^|[^a-z])(fern|reed|bankreed|shrub|roadstone|flower)([^a-z]|$)/.exec(o.name)?.[2];
           if (o.isMesh && kind && o.visible) (kinds[kind] ??= []).push(o);
         });
         const out = {};
