@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **578**. Next review: run **588**.
+Run counter: **579**. Next review: run **588**.
 
 ## Where things stand
 
-- Live on web. 2329 tests.
+- Live on web. 2330 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
-  Emulators only.
+  Emulators.
 
 ## Next
 
-M153.
+M154.
 
 ## Needs human playtest
 
@@ -168,8 +168,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, by the page 0.9 s (4 s drumming).
-- The page leads with pictures (`ui/pageMarks.ts`); a new instrument or land needs one.
-  Too long, `Hud.layoutPage` drops things, the find last. A row there is `flex`: never reset its `display` to ''.
+- The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
+  Too long, `Hud.layoutPage` drops things, the find last. Never reset a row's `display` to ''.
+  It keeps off the flame's tip (`flameTipM`): `flame-seen.mjs`.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short of him (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`). No three.js lights: one relinks every shader. Run `fire-ahead.mjs`.
@@ -210,4 +211,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 578** (learning, review). **The first legs climb the staff** (M152): day one shows 7 places, not 11. M150.
+**Run 579** (first minutes). **The fire is seen whole** (M153): the page keeps 20 px off the flame's tip.

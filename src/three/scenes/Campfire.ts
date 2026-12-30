@@ -269,6 +269,9 @@ const SEGMENT_BASE_Y = [0.02, 0.2, 0.4, 0.6];
 const SEGMENT_HEIGHT = [0.44, 0.4, 0.34, 0.26];
 const SEGMENT_RADIUS = [0.3, 0.25, 0.19, 0.13];
 
+/** How far a tongue is drawn upward at most, as a share of its height, times its amplitude. */
+const SEGMENT_STRETCH = 0.2;
+
 function wobble(t: number, frequency: number, phase: number): number {
   // Three partials rather than one: a single sine is instantly readable as a
   // machine, and two beat visibly against each other. Weights fall off so
@@ -283,6 +286,8 @@ function wobble(t: number, frequency: number, phase: number): number {
 export class Campfire {
   readonly group = new Group();
   readonly layout: CampfireLayout;
+  /** The highest the flame's tip ever reaches, metres over the ground: tonight's page keeps off it (M153). */
+  readonly flameTipM = Math.max(...SEGMENT_BASE_Y.map((y, i) => y + SEGMENT_HEIGHT[i] * (1 + SEGMENT_STRETCH * SEGMENT_AMPLITUDE[i])));
   private readonly globals: PainterlyGlobals;
   private readonly fireGroup = new Group();
   private readonly flameGroup = new Group();
@@ -425,7 +430,7 @@ export class Campfire {
       // Taller means thinner. Scaling one axis alone makes the flame pump
       // like a bellows; trading height against width reads as a tongue of
       // fire being drawn upward, which is what is actually happening.
-      const sy = 1 + stretch * 0.2 * amplitude;
+      const sy = 1 + stretch * SEGMENT_STRETCH * amplitude;
       const sxz = 1 - stretch * 0.12 * amplitude;
       const segment = this.segments[i];
       segment.scale.set(sxz, sy, sxz);

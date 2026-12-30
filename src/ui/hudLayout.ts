@@ -455,6 +455,8 @@ function size(value: unknown): number {
 export interface ScreenPoint {
   x: number;
   y: number;
+  /** Room a page laid above it keeps, where that is not `PAGE_HEAD_CLEAR`. */
+  clear?: number;
 }
 
 /** Where tonight's page goes: a column pinned by its foot (`bottom` is CSS `bottom`). */
@@ -474,6 +476,8 @@ export const PAGE_MIN_WIDTH = 170;
 export const PAGE_SIDE_CLEAR = 36;
 /** Room kept above a point the page must not cover (the bard's hat rises ~20 px over his projected head). */
 export const PAGE_HEAD_CLEAR = 44;
+/** The same above the flame's very tip: dark enough to see it burn against (M153). */
+export const PAGE_TIP_CLEAR = 20;
 /** A page laid above the fire needs at least this much room under the journal card, or it stays where it was. */
 const PAGE_MIN_BAND = 120;
 /** On an upright screen, room enough above the fire to go there without trying a column first. */
@@ -527,7 +531,7 @@ export function tonightsPageBox(
   const points = avoid.filter(
     (p) => Number.isFinite(p.x) && Number.isFinite(p.y) && p.y <= footY,
   );
-  const bandFoot = Math.min(...points.map((p) => p.y)) - PAGE_HEAD_CLEAR;
+  const bandFoot = Math.min(...points.map((p) => p.y - (p.clear ?? PAGE_HEAD_CLEAR)));
   const band: PagePlacement = {
     left,
     width: Math.min(PAGE_MAX_WIDTH, safe.left + safe.width - left),

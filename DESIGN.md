@@ -724,6 +724,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2026-12-30 (run 579) — **the fire is seen whole** (M153). Thirteen fires sat down at, on 360x740 and 390x844. The page kept off a point half way up the flame, so where
+  the ground rises to the fire (the tenth) the paper lay on its tip, and everywhere else the two all but touched. It now keeps 20 px off the highest the tip ever reaches. The room came from
+  *You played five tunes, from ... to ...*, two lines that repeated the pictures over them; what that left over gives *Make a postcard* its row back on a small phone. CUT: the
+  names of more than three tunes, for anybody but a screen reader. Each tune has already said its name on the walk. `tools/flame-seen.mjs`.
 - 2026-12-30 (run 578, the review) — **the first legs climb the staff** (M152). A first leg played whole, and days three to five. The stops, the people and the fires held up. What did not was what the
   game is for: a first walk showed eleven of the twelve places from middle C to high G in five minutes, five of them in one tune. The three sets of tunes were always the
   curriculum (low, middle, top), but the land chose the set and every leg crosses two or three lands. So day one is now low tunes only (*Mary*, *Hot Cross Buns*, *This Old Man*, *Row, Row*: seven places),
