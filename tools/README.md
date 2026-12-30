@@ -613,7 +613,9 @@ wire, bundle arrival, boot (main.ts done), first frame and first hit, and
 exits 1 if any first visit is over 5 s. Needs `vite preview` on 4173.
 Headless SwiftShader: load and boot cost only, never frame rate.
 `QUICK=1` plays only the upright phone (15 s), for comparing two builds;
-`BARD_URL` points it at the other one; `TIER=medium` is what most phones get.
+`BARD_URL` points it at the other one. Containers differ by 25% and the first run or two in a
+fresh one is slow (run 573), so measure an old build beside the new one, never against a written-down
+number. `TIER=medium` is what most phones get.
 
 The `links` column counts shader programs linked before that first hit, and the
 tool fails over a budget (run 432), or when a program linked early
@@ -1044,7 +1046,7 @@ two at a time with `ONLY`.
 Tonight's page on seven screens, with a full day behind it: opens promptly, fits,
 keeps off the fire, the bard, the purse and the buttons, ignores a stray early tap, and its
 button is in the thumb's reach and walks on (run 431). Its pictures, the tunes played among them, are in view, and
-an empty purse is not (run 456). Exits 1 on a failure.
+an empty purse is not (run 456). The day has five tunes; `TUNES=3` or `9` for a short or a long one. Exits 1 on a failure.
 
 ## `by-heart.mjs`
 

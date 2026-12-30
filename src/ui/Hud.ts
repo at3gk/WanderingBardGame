@@ -31,7 +31,7 @@ import { MEMENTO_KIND } from '../core/encounters';
 import type { GiftPicture, GiftShown } from '../core/gifts';
 import { MAKE_A_SONG_LABEL, PRACTISE_LABEL } from '../core/freePlay';
 import { LET_GO_YES_LABEL, letGoArmed, letGoQuestion } from '../core/customSongs';
-import { offerLeads } from '../core/campfirePage';
+import { offerLeads, PAGE_TUNES_MAX } from '../core/campfirePage';
 import type { FireOffer, TomorrowRoad } from '../core/campfirePage';
 import { pageScale, pageViewport } from './bigScreen';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
@@ -839,7 +839,10 @@ export class Hud {
     }
     this.pagePlayed = null;
     if (page.played) {
-      const row = drawn(tuneScrap(page.tunes ?? [], '1.7em'), page.played, { marginTop: '10px' });
+      const tunes = page.tunes ?? [];
+      const row = drawn(tuneScrap(tunes, '1.7em'), page.played, { marginTop: '10px' });
+      // A long row of them leaves no room beside it: the words go under (M144).
+      if (tunes.length > PAGE_TUNES_MAX) Object.assign(row.style, { flexDirection: 'column', alignItems: 'flex-start', gap: '3px' });
       if (page.tunes?.length) this.pagePlayed = row.lastElementChild as HTMLElement;
     }
 
@@ -1264,7 +1267,7 @@ export class Hud {
     const small = scrap.cloneNode(true) as HTMLElement;
     small.dataset.playedUp = '';
     small.setAttribute('aria-hidden', 'true');
-    Object.assign(small.style, { fontSize: '0.8em', marginLeft: '0.5em', verticalAlign: 'middle', display: 'inline-flex' });
+    Object.assign(small.style, { fontSize: '0.8em', marginLeft: '0.5em', verticalAlign: 'middle', display: 'inline-flex', maxWidth: 'none' });
     this.pageTitle?.append(small);
     return (this.pageTitle?.offsetHeight ?? 0) < small.offsetHeight * 1.5;
   }

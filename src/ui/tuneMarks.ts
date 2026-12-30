@@ -215,7 +215,7 @@ export function tuneMark(id: string | null, size: string): SVGSVGElement {
 
 /**
  * The same pictures away from the book (M51), over the road or the night: a
- * scrap of its paper with up to three on it. Their ink edge needs the paper, and
+ * scrap of its paper with one or more on it. Their ink edge needs the paper, and
  * the lamb on the sign is then plainly the lamb in the songbook.
  */
 export function tuneScrap(ids: readonly string[], size: string): HTMLElement {
@@ -223,12 +223,19 @@ export function tuneScrap(ids: readonly string[], size: string): HTMLElement {
   Object.assign(scrap.style, {
     display: 'flex',
     flex: 'none',
+    maxWidth: '100%',
+    boxSizing: 'border-box',
     gap: '3px',
     padding: '3px 4px',
     borderRadius: '7px',
     background: PAPER,
   });
   scrap.dataset.tunes = ids.join(' ');
-  for (const id of ids) scrap.appendChild(tuneMark(id, size));
+  for (const id of ids) {
+    const mark = tuneMark(id, size);
+    // Always one row: a long evening's pictures narrow to fit it.
+    Object.assign(mark.style, { flex: '0 1 auto', minWidth: '0' });
+    scrap.appendChild(mark);
+  }
   return scrap;
 }

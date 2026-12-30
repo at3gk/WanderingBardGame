@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **572**. Next review: run **578**.
+Run counter: **573**. Next review: run **578**.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Run counter: **572**. Next review: run **578**.
 
 ## Next
 
-M144.
+M146.
 
 ## Needs human playtest
 
@@ -166,7 +166,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   feeds the scaffold through `askedByName` only, once a place a line.
   Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
   Run `fire-line.mjs` (`ONLY=small`).
-- Taps are ignored for 0.8 s, by the page 0.9 s (4 s if drumming).
+- Taps are ignored for 0.8 s, by the page 0.9 s (4 s drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); a new instrument or land needs one.
   Too long, `Hud.layoutPage` drops things, the find last. A row there is `flex`: never reset its `display` to ''.
   Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
@@ -212,4 +212,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 572** (core feel). **A tune draws breath** (M143): 112 s without a gap, now 46.
+**Run 573** (reasons to return). **The fire draws every tune played** (M144). M145: no slower.

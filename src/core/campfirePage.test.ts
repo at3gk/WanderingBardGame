@@ -9,6 +9,7 @@ import {
   offerLeads,
   UNLOCK_KIND,
   otherBookmarkPage,
+  playedLine,
 } from './campfirePage';
 import { MEMENTO_KIND } from './encounters';
 import { leftThing } from './caseLeft';
@@ -293,10 +294,12 @@ describe('campfirePage — the evening in three things (run 431)', () => {
     expect(page.tunes).toEqual(['a', 'b']);
     // Something was played, so the day was not "a quiet road".
     expect(page.moments).toEqual([]);
-    // The pictures are of the tunes the line names, and no others.
+    // Three are named. More are counted, and every one of them is drawn (M144).
+    expect(campfirePage(atFire(1), undefined, null, named('A', 'B', 'C')).played).toBe('You played A, B and C.');
     const long = campfirePage(atFire(1), undefined, null, named('A', 'B', 'C', 'D'));
-    expect(long.played).toBe('You played A, C and D.');
-    expect(long.tunes).toEqual(['a', 'c', 'd']);
+    expect(long.played).toBe('You played four tunes, from A to D.');
+    expect(long.tunes).toEqual(['a', 'b', 'c', 'd']);
+    expect(playedLine(['A', 'B', 'C', 'Are You Sleeping?'])).toBe('You played four tunes, from A to Are You Sleeping?');
     expect(campfirePage(atFire(1)).played).toBeUndefined();
     expect(campfirePage(atFire(1)).tunes).toBeUndefined();
   });
