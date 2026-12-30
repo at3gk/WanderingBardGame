@@ -1,7 +1,7 @@
 /** A forest you walk through, and a view with nothing across it (M64, M66, run 493). */
 import { describe, expect, it } from 'vitest';
 import { biomeAt, generateRoad } from '../../core/road';
-import { CHUNK_LENGTH, inView, treeOffset, waysideSentinelSites } from './WorldStreamer';
+import { CHUNK_LENGTH, inView, treeOffset, woodOver, waysideSentinelSites } from './WorldStreamer';
 
 const ROADS = Array.from({ length: 40 }, (_, i) => generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
 const DRAWS = Array.from({ length: 200 }, (_, i) => (i + 0.5) / 200);
@@ -50,5 +50,18 @@ describe('where trees stand', () => {
       }
     }
     expect(views).toBeGreaterThan(10);
+  });
+});
+
+describe('how much of a wood stands over the road (M167)', () => {
+  it('is all of it inside a forest and none outside', () => {
+    expect(woodOver('forest', 'forest', 0.4)).toBeCloseTo(1);
+    expect(woodOver('village', 'riverside', 0.4)).toBe(0);
+  });
+
+  it('comes in and goes out along the join, with no step', () => {
+    expect(woodOver('village', 'forest', 0)).toBe(0);
+    expect(woodOver('village', 'forest', 1)).toBe(1);
+    expect(woodOver('forest', 'riverside', 0.25)).toBeCloseTo(0.75);
   });
 });

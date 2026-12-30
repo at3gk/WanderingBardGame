@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **590**. Next review: run **598**.
+Run counter: **591**. Next review: run **598**.
 
 ## Where things stand
 
-- On the web. 2349 tests.
+- On the web. 2351 tests.
 - Android test app, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators.
 
 ## Next
 
-M167.
+M169, then M168.
 
 ## Needs human playtest
 
@@ -177,8 +177,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
 **The road**
-- The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper: stripes
-  in a low sun. Then `staff-contrast.mjs`.
+- The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper: stripes.
+  Then `staff-contrast.mjs`.
+- A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`).
 - Stops stand 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
 - Tree, cairn, stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
@@ -210,4 +211,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 590** (core feel). **The pedlar's cart shows** (M164).
+**Run 591** (art). **Sun through leaves in a forest** (M167).

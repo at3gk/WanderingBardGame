@@ -726,6 +726,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-30, run 591.** A forest's floor has pools of warm sun (M167). It opened in one
+  blue-green shade, 91 to 93 light against 101 to 117 elsewhere; now 94 to 106. Its palette is
+  unchanged: the wood is still the deep green land, with light coming through it.
+
 - 2026-12-30 (run 590) — **the pedlar's cart shows at a busk** (M164). On the left of the crowd his cart stood behind the bard, as little as 0.40 of it in sight, and he was a face and an arm. Now
   the cart is always on the outside: he is turned about when he stands on the left, and only the tall walker, or nobody, stands behind it. At least 0.73 of it shows, on six screens and in every crowd
   the game deals, with no face hidden. Rejected: always on the right, which hid the seated elder behind the tray; and the elder on the left, where the frame cut her in half for two seconds
