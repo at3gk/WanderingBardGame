@@ -1002,7 +1002,15 @@ export function keepsCompany(def: EncounterDef): boolean {
 export const COMPANY_AFTER_WEATHER = 4;
 
 /**
- * Whether the next meeting has to be with somebody (M71, run 498): the first of
+ * The first this many meetings of a journey, about its first three legs, are all with somebody (M146,
+ * run 574). Played whole, a second day's second meeting was seed-fluff: the bard stopped with his
+ * back to the player, played a line to an empty road, and went on. Weather is a change
+ * once meetings are known to be with people; before that it looks like nobody came.
+ */
+export const COMPANY_AT_FIRST = 6;
+
+/**
+ * Whether the next meeting has to be with somebody (M71, run 498): the first few of
  * a journey, and the few after the sky was all there was. Four meetings in ten
  * were weather until then, sometimes two in a row: the bard stopped, words came
  * up, and nobody was there. An id that is no longer in the table was cut
@@ -1011,7 +1019,7 @@ export const COMPANY_AFTER_WEATHER = 4;
  * `met` is the ids met lately, the newest last; `count` includes this meeting.
  */
 export function wantsCompany(met: readonly string[], count: number): boolean {
-  if (count <= 1) return true;
+  if (count <= COMPANY_AT_FIRST) return true;
   return met.slice(-COMPANY_AFTER_WEATHER).some((id) => {
     const def = ENCOUNTERS.find((d) => d.id === id);
     return !def || !keepsCompany(def);

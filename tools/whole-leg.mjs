@@ -5,6 +5,9 @@
 //
 // Usage: npm run build && npx vite preview &  OUT=<dir> node tools/whole-leg.mjs
 // About 8 minutes. VIEWPORT=360x740, EVERY=6, LOOSE=110, MISS=0.12, DATE=.
+// SECONDS=60 stops early.
+// The save is left in OUT/save.json. SAVE=<that file> plays on from it, so a second day
+// is really the day after the first (M146): SAVE=<dir>/save.json DATE=2026-12-30.
 import fs from 'node:fs';
 import { launch, BASE_URL } from './browser.mjs';
 
@@ -17,6 +20,11 @@ const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleF
 const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 await page.clock.setFixedTime(new Date(`${process.env.DATE ?? '2026-12-29'}T16:00:00Z`));
+if (process.env.SAVE) {
+  await page.addInitScript((records) => {
+    if (!localStorage.length) for (const [k, v] of Object.entries(records)) localStorage.setItem(k, v);
+  }, JSON.parse(fs.readFileSync(process.env.SAVE, 'utf8')));
+}
 await page.goto(BASE_URL);
 await page.waitForFunction(() => window.bard?.stage?.beats?.length, null, { timeout: 60000 });
 await page.evaluate(({ loose, miss }) => {
@@ -68,7 +76,7 @@ await page.evaluate(({ loose, miss }) => {
 const from = Date.now();
 let printed = 0;
 let atFire = 0;
-for (let i = 0; Date.now() - from < 900_000 && atFire < 3; i++) {
+for (let i = 0; Date.now() - from < Number(process.env.SECONDS ?? 900) * 1000 && atFire < 3; i++) {
   await page.screenshot({ path: `${OUT}/${String(i * EVERY).padStart(3, '0')}s.png` });
   const at = await page.evaluate(() => ({ log: window.__log, page: window.bard.stage.hud.isPageOpen }));
   for (; printed < at.log.length; printed++) console.log(at.log[printed]);
@@ -76,4 +84,7 @@ for (let i = 0; Date.now() - from < 900_000 && atFire < 3; i++) {
   await page.waitForTimeout(Math.max(0, from + (i + 1) * EVERY * 1000 - Date.now()));
 }
 console.log(JSON.stringify(await page.evaluate(() => ({ ...window.__sum, learn: Object.fromEntries(Object.entries(window.bard.stage.scaffold.positions).map(([k, p]) => ['CDEFGABcdefgab'[k] ?? k, `${p.strength} band ${p.band}`])) }))));
+// Put away, as a phone does it, so what is only written on leaving is in the save too.
+await page.evaluate(() => window.bard.stage.leave());
+fs.writeFileSync(`${OUT}/save.json`, JSON.stringify(await page.evaluate(() => ({ ...localStorage })), null, 1));
 await browser.close();

@@ -1,17 +1,17 @@
 # STATE
 
-Run counter: **573**. Next review: run **578**.
+Run counter: **574**. Next review: run **578**.
 
 ## Where things stand
 
-- Live on web. 2310 tests, 1.06 MB.
+- Live on web. 2311 tests, 1.06 MB.
 - Android test app, rebuilt by each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
   Emulators only.
 
 ## Next
 
-M146.
+M148.
 
 ## Needs human playtest
 
@@ -58,7 +58,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
 - Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
-- A note's position is the timing cue: never nudge one.
+- A note's position is its timing: never nudge one.
 - Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
@@ -103,7 +103,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. `meeting-gift.mjs`.
 - Who is met comes from the land at `stop.s`: `meeting-land.mjs`.
-- The first meeting, and four after weather, are somebody seen (`wantsCompany`). A new one must be seen (`isSeen`).
+- The first six meetings, and four after weather, show somebody (`wantsCompany`). A new one must be seen (`isSeen`).
   `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`. Long animals stand side-on.
@@ -136,7 +136,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Coming back**
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing.
-  A tap puts it away *and* plays the note. None at the fire.
+  A tap puts it away and plays the note.
 - Its buttons: the other bookmark, if that has a journey; and what the last fire gave
   (`newlyFound`), at night too; from the third fire, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
@@ -147,11 +147,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row**
 - All words hang on one sheet, scaled past a 600 px short side (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks, 48 px (`hudChrome`). Add none.
+- Three 48 px marks (`hudChrome`). Add none.
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
-  Every row needs a picture (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
+  Rows need pictures (`tuneMarks.ts`, `doorMarks.ts`). Run `songbook.mjs`, `picture-quality.mjs`.
 - The still staves: inks in `ui/paper.ts`. Run `practice.mjs`.
 - The purse keeps and buys cloaks (`core/cloaks.ts`, `Bard.setCloak`: colours only).
   It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. Run `cloaks.mjs`.
@@ -212,4 +212,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 573** (reasons to return). **The fire draws every tune played** (M144). M145: no slower.
+**Run 574** (reasons to return, twice now). **Somebody at the first six meetings** (M146). `SAVE= whole-leg.mjs`: a next day.
