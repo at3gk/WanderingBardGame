@@ -235,7 +235,7 @@ export function buildPart(globals: PainterlyGlobals, part: CastPart, seed: numbe
 }
 
 /** A basket on the arm, with something green out of the top. */
-function marketBasket({ body, solid, add }: PropKit): void {
+export function marketBasket({ body, solid, add }: PropKit): void {
   add(body, boxPart(0.26, 0.17, 0.2, 1.2), solid(0xa07a48, 'wood'), 0.3, 0.36, 0.1);
   add(body, boxPart(0.2, 0.12, 0.15, 0.8), solid(0x7f9a4e), 0.3, 0.52, 0.1);
 }

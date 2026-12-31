@@ -79,7 +79,8 @@ import { answerPath, birdPath, bloomSpot, STOP_HALT_M } from './viewStaging';
 import { roadSurfaceHeight, TERRAIN_REACH, TRAILHEAD_M, WorldStreamer } from './world/WorldStreamer';
 import { Bard } from './actors/Bard';
 import { ContactShadow } from './actors/ContactShadow';
-import { TRAVELLER_KINDS, Traveller } from './actors/Traveller';
+import type { Traveller } from './actors/Traveller';
+import { buildBuskCompany } from './actors/buskLooks';
 import { buildPart, buildPasser } from './actors/meetingLooks';
 import { FLOWN_SEC, flightAt } from '../core/birdFlight';
 import { beginEscort, CRAB, type Escort, looksBack, stepEscort } from '../core/escort';
@@ -214,6 +215,7 @@ import {
 import { beatIntervalMs, TRAVEL_TIME_MS } from '../core/beats';
 import { expandSong, songDurationMs, songKey, type Song, type SongBeat } from '../core/song';
 import { rehearsalLine } from '../core/rehearsal';
+import { CALLED, buskCompanyOf } from '../core/buskCompany';
 import { buskThanks } from '../core/buskWords';
 import { byHeartTune, LeavingInk } from '../core/byHeart';
 import { BOOK_TWO_SONGS, SONGS } from '../core/songs';
@@ -1868,12 +1870,11 @@ export class RoadStage implements Stage {
     return world;
   }
 
-  /** One traveller of each silhouette, seeded by the current road. See `people`. */
+  /** The four who may stop at this road's busk, one of each silhouette. See `people`. */
   private buildPeople(): void {
     this.sendPasserOff();
     this.passersDue = passerSpots(this.road.stops);
-    for (let i = 0; i < TRAVELLER_KINDS.length; i++) {
-      const person = new Traveller(this.app.globals, TRAVELLER_KINDS[i], this.road.seed + i * 17);
+    for (const person of buildBuskCompany(this.app.globals, this.journey.campfires, this.road.seed)) {
       person.group.visible = false;
       this.people.push(person);
       this.actors.add(person.group);
@@ -2553,10 +2554,11 @@ export class RoadStage implements Stage {
     const here = this.listenerSlots.filter((slot) => !slot.away);
     // Somebody whose bar came round only at the very end was not heard joining in.
     const heardBy = (this.beats.at(-1)?.hitTimeMs ?? 0) - JOINED_IN_MS;
+    const called = CALLED[buskCompanyOf(this.journey.campfires)];
     const { said, who } = buskThanks(
       summary,
       this.buskCrowd,
-      here.map(({ person, part, joinsMs }) => ({ kind: person.kind, part: joinsMs < heardBy ? part : null })),
+      here.map(({ person, part, joinsMs }) => ({ kind: person.kind, called: called[person.kind], part: joinsMs < heardBy ? part : null })),
       this.journey.campfires,
     );
     this.journey = recordEntry(this.journey, { kind: 'busk', line: said });
@@ -3174,7 +3176,7 @@ export class RoadStage implements Stage {
   /** Somebody walking the other way, who waves if there is a tune to wave at (core/passerBy.ts). */
   private updatePasser(dt: number): void {
     this.sinceNoteSec += dt;
-    const { s, legIndex, phase } = this.journey;
+    const { s, campfires, phase } = this.journey;
     if (phase !== 'walking') {
       this.sendPasserOff();
       return;
@@ -3185,7 +3187,8 @@ export class RoadStage implements Stage {
       // A walk taken up again past the place has missed them.
       while (this.passersDue.length > 0 && s > this.passersDue[0] + PASSER_LATE_M) this.passersDue.shift();
       if (this.passersDue.length === 0 || s < this.passersDue[0]) return;
-      const turn = legIndex * 2 + this.passersDue.length;
+      // By fires, not by the day's leg: that begins again each morning, and so did they (M180).
+      const turn = campfires * 2 + this.passersDue.length;
       this.passersDue.shift();
       const person = buildPasser(this.app.globals, turn);
       this.actors.add(person.group);

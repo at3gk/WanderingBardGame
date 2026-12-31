@@ -11,13 +11,13 @@ const OUT = process.env.OUT ?? '/tmp/passer-by';
 fs.mkdirSync(OUT, { recursive: true });
 const browser = await launch();
 const SCENES = [
-  { screen: [360, 740], leg: 0, nth: 0, plays: true }, // the man
-  { screen: [360, 740], leg: 0, nth: 1, plays: true }, // the child
-  { screen: [844, 390], leg: 1, nth: 1, plays: true }, // the woman with a basket
-  { screen: [360, 740], leg: 0, nth: 0, plays: false },
+  { screen: [360, 740], fires: 0, nth: 0, plays: true }, // the man
+  { screen: [360, 740], fires: 0, nth: 1, plays: true }, // the child
+  { screen: [844, 390], fires: 1, nth: 1, plays: true }, // the woman with a basket
+  { screen: [360, 740], fires: 0, nth: 0, plays: false },
 ];
 let failed = 0;
-await Promise.all(SCENES.map(async ({ screen: [width, height], leg, nth, plays }, i) => {
+await Promise.all(SCENES.map(async ({ screen: [width, height], fires, nth, plays }, i) => {
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const bad = [];
@@ -31,7 +31,7 @@ await Promise.all(SCENES.map(async ({ screen: [width, height], leg, nth, plays }
   });
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage?.world?.waterReady, null, { timeout: 60000 });
-  const start = await page.evaluate(({ leg, nth, plays }) => {
+  const start = await page.evaluate(({ fires, nth, plays }) => {
     const { app, stage: st } = window.bard;
     app.stop();
     let now = performance.now();
@@ -39,7 +39,7 @@ await Promise.all(SCENES.map(async ({ screen: [width, height], leg, nth, plays }
     const due = [...st.passersDue];
     const from = due[nth];
     if (from === undefined) return { due };
-    st.journey = { ...st.journey, legIndex: leg };
+    st.journey = { ...st.journey, campfires: fires };
     window.bard.pose({ s: from - 1, dayFraction: 0.55 });
     const played = new Set();
     window.go = (until) => {
@@ -65,7 +65,7 @@ await Promise.all(SCENES.map(async ({ screen: [width, height], leg, nth, plays }
       return { forward: s - st.journey.s, cheer: person.cheerShown, apart: Math.hypot(p.x - him.x, p.z - him.z), x: ((on.x + 1) / 2) * innerWidth };
     };
     return { due };
-  }, { leg, nth, plays });
+  }, { fires, nth, plays });
   if (start.due[nth] === undefined) bad.push(`nobody is due (${start.due})`);
   else {
     const far = await page.evaluate(() => window.go(60));
@@ -80,7 +80,7 @@ await Promise.all(SCENES.map(async ({ screen: [width, height], leg, nth, plays }
     if (!(beside?.apart > 1.2)) bad.push(`walks into him (${beside?.apart})`);
     if (await page.evaluate(() => window.go('gone'))) bad.push('never gone');
   }
-  console.log(`${bad.length ? 'FAIL' : 'ok  '} ${width}x${height} leg ${leg}, ${nth + 1} of ${start.due.length}, ${plays ? 'played to' : 'in silence'} ${bad.join('; ')}`);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} ${width}x${height} after ${fires} fires, ${nth + 1} of ${start.due.length}, ${plays ? 'played to' : 'in silence'} ${bad.join('; ')}`);
   failed += bad.length;
   await ctx.close();
 }));

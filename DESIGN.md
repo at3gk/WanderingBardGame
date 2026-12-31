@@ -59,6 +59,7 @@ fully offline. The web version is the demo and the test build.
   family added.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
   Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
+- A busk has other people at it than the three before it: four companies take turns, one of each outline (run 600).
 - They keep meeting somebody else: nobody they have just met comes again for ten or more meetings (run 525), and then they know him (run 530).
   Whoever it is waves him off, and is there until he is past (run 551).
   A meeting is with a person or an animal at least eight times in ten (run 498), and every time for the first three legs (run 574).
@@ -767,6 +768,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   blue-green shade, 91 to 93 light against 101 to 117 elsewhere; now 94 to 106. Its palette is
   unchanged: the wood is still the deep green land, with light coming through it.
 
+- 2026-12-30 (run 600) — **other people at each busk** (M180). Days four to seven, played in a row: new gifts, people met, views and fires every day, and one picture that never changed, the busk. The same four
+  stood there in the same clothes. There are four companies now, by the fires behind him: a gardener, a goose-boy and a cart of cabbages; a farmer with a rake and a girl with plaits; an angler and a cart of
+  cloth. Still one of each outline, so places and parts in the tune hold, and the thanks call them by trade. The first road is unchanged. The two who walk the other way were the same two every day as
+  well: they went by the day's leg, which restarts each morning. The walker's load is on the outside now, like the cart's. In the worst of the places the new carts show 0.59, not 0.73, so the check asks for 0.55 (0.40 was the fault).
+  Rejected: people already met turning up at a busk, which is what the festival is for; mixing the companies, which put two blues side by side.
 - 2026-12-30 (run 590) — **the pedlar's cart shows at a busk** (M164). On the left of the crowd his cart stood behind the bard, as little as 0.40 of it in sight, and he was a face and an arm. Now
   the cart is always on the outside: he is turned about when he stands on the left, and only the tall walker, or nobody, stands behind it. At least 0.73 of it shows, on six screens and in every crowd
   the game deals, with no face hidden. Rejected: always on the right, which hid the seated elder behind the tray; and the elder on the left, where the frame cut her in half for two seconds
