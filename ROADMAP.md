@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M182 | art and sound | **Every afternoon and evening is one sky.** The mornings differ since run 602 (`three/mornings.ts`), but from the busk on each day has the same noon, gold and dusk. Play three days side by side (`week.mjs`) at the view and the fire; if they look alike, give the `golden hour` key two or three siblings the same way, by the fires. Staff and words must stay readable: the contrast tools with `FIRES`. |
+| M183 | reasons to return | **The page covers the evening.** Since run 603 each day's dusk is its own, but about two seconds after he sits down the fire's page lies over most of the sky (`evenings.mjs`, the `fire` pictures), and only on a moon or green night does it wait. Time what a player really sees of dusk between the glow ahead and the page. If it is short, let the sky have a breath first on every night, or a shorter page; never a wait that holds up "Walk on". Not before `flame-seen.mjs` and `camp-page.mjs` pass. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

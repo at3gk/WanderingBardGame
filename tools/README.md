@@ -1353,6 +1353,13 @@ toward the low sun. `SHOTS=file.png` puts the hours side by side. About 30 s.
 Eight mornings in a row for somebody coming back, each with the road's sign up (run 602). For
 looking at side by side: is each road its own, and is the land seen over the sign? About 40 s.
 
+## `evenings.mjs`
+
+Five days in a row, each at its view, half way on from there, and at the fire (run 603). For looking
+at side by side: does each day end its own way, and does the fire still glow? About 50 s. For all four
+evenings on one road: `DAYS=1` with `FIRES=0` to `3`. Contrast: `FIRES=1 HOURS=0.77,0.82,0.86,0.9,0.95`
+with `staff-contrast.mjs` and `word-contrast.mjs`.
+
 ## `opening-frame.mjs`
 
 Does a leg's first picture show whole trees? (run 491) Opens `DAYS` days (12) from `FROM`

@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **602**. Next review: run **608**.
+Run counter: **603**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **602**. Next review: run **608**.
 
 ## Next
 
-M182.
+M183.
 
 ## Needs human playtest
 
@@ -133,7 +133,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Coming back**
 - The road the fire promised waits, however many days (`roadDay`, `roadWalked` in `core/journey.ts`); never seed leg 0 from `dayKey`.
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing. Upright, it stands over the hat (`setSignFoot`), off the view.
-- Five dawns by fires (`three/mornings.ts`): `mornings.mjs`; contrast tools with `FIRES=1` to `4`.
+- Five dawns (`three/mornings.ts`: `mornings.mjs`), four evenings (`three/evenings.ts`: `evenings.mjs`), by fires; contrast tools with `FIRES=1` to `4`.
+  The evening must not turn as he sits or walks on: `eveningOf` counts back to the day's start.
 - Its buttons: the other bookmark, if any; what the last fire gave
   (`newlyFound`), at night too; at the third, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
@@ -204,4 +205,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 602** (first minutes). **Each morning its own** (M181): sign lower, five dawns.
+**Run 603** (art). **Each evening its own** (M182): four sunsets and dusks. Checked in pictures and by the contrast tools, not on a phone.

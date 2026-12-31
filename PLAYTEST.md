@@ -17,6 +17,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   quality to Low (last page of the songbook) and say whether that fixed it.
 - [ ] **This morning** (run 602, 1 minute, on two days running). The sky is different each day now, and the road's sign stands lower, with the
   land above it. Say nothing. Does a child say what is coming ("a bridge!"), or that it is foggy? On the misty day, can they still see the notes well?
+- [ ] **This evening** (run 603, 1 minute, at the end of two days running). The sunset and the sky over the fire differ each day now. Say nothing. Does
+  anybody look up, or say it is another colour? On the red one, is the bard still easy to see on the road?
 - [ ] **Letters that stay** (runs 581, 592, days one to six, with a child who misses many notes). A place's letter now comes late only once
   it is caught in time more than two times in three; a note the tune waits for does not count. Say nothing. Does a note ever stand there bare that they can't name, and do they mind?
 - [ ] **Fewer new notes** (run 578, days one to three, with a child who can't read music). Day one stays with the low notes; day two goes higher after the

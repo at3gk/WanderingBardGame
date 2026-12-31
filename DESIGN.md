@@ -727,6 +727,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 603.** **Each evening is its own** (M182). Five days side by side went down into one orange and one magenta, and the fire is
+  where a day is looked at longest. Four evenings take turns by the fires (the old one on the first road, then clear and blue, red, haze), in the
+  sky's `golden hour` and `dusk` keys only. With five mornings, twenty days pass before one comes back whole. The sky does not turn as he sits down,
+  nor as he walks on by moonlight. The sun, the stars and the light's strength are untouched, so the staff reads as it did (heads 3.9 to 1 at worst).
+  Rejected: siblings for the noon and afternoon keys, where the lands and the view already differ and the greens are measured;
+  a first red that stained the whole land and drowned the fire; cool dusks with a cool sun, which turned the red coat brown. NOTHING CUT.
+
 - **2026-12-31, run 602.** **Each morning is its own** (M181). Two faults in one picture. The sign covered the horizon, the only part of a
   first picture that differs from day to day (a roof, the bridge, the wood), while the bare lane under it stood empty: on an upright phone it stands
   on the lane now, just over the bard's hat, and grows upward. And every day opened on the same pink sky: five dawns take turns by the fires behind him

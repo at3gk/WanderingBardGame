@@ -38,6 +38,7 @@ import type { PainterlyGlobals } from './painterly';
 import { hourKeyMode } from './landKey';
 import { lowSunFloorAmount } from './valueFloor';
 import type { Morning } from './mornings';
+import type { Evening } from './evenings';
 // The one number the shader and the profile generator must agree on. Imported
 // rather than written twice: a silent mismatch here would read as a skyline
 // that is *nearly* tomorrow's road, which is the worst possible failure for a
@@ -514,7 +515,7 @@ export interface SkyState {
   exposure: number;
   starness: number;
   cloudiness: number;
-  /** What the haze's reach is multiplied by: under 1 in a morning mist. */
+  /** What the haze's reach is multiplied by: under 1 in a mist or a haze. */
   reach: number;
   /** Blend label, for debug overlays and the journal. */
   label: string;
@@ -523,9 +524,9 @@ export interface SkyState {
 /**
  * Sample the palette. `t` wraps, so 1.05 and 0.05 are the same moment —
  * the day loop never has to clamp at its own seam. `morning` stands in for the
- * dawn key (`mornings.ts`).
+ * dawn key (`mornings.ts`), `evening` for golden hour and dusk (`evenings.ts`).
  */
-export function skyStateAt(t: number, morning: Morning | null = null): SkyState {
+export function skyStateAt(t: number, morning: Morning | null = null, evening: Evening | null = null): SkyState {
   const time = ((t % 1) + 1) % 1;
   const keys = SKY_KEYS;
 
@@ -533,8 +534,12 @@ export function skyStateAt(t: number, morning: Morning | null = null): SkyState 
   for (let k = 0; k < keys.length; k++) {
     if (keys[k].t <= time) i = k;
   }
-  const keyed = (key: SkyKey): SkyKey & { reach?: number } =>
-    morning && key.name === 'dawn' ? { ...key, ...morning } : key;
+  const keyed = (key: SkyKey): SkyKey & { reach?: number } => {
+    if (morning && key.name === 'dawn') return { ...key, ...morning };
+    if (evening && key.name === 'golden hour') return { ...key, ...evening.golden };
+    if (evening && key.name === 'dusk') return { ...key, ...evening.dusk };
+    return key;
+  };
   const a = keyed(keys[i]);
   const b = keyed(keys[(i + 1) % keys.length]);
   let span = b.t - a.t;
