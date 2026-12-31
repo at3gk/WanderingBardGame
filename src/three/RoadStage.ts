@@ -308,7 +308,7 @@ import {
 } from '../core/festival';
 import { revealLeads } from '../core/reveal';
 import { keyDisplayName, stepInKey, type KeySignature } from '../core/notation';
-import { HEADS_ALPHA, headsLevel, shownLevel, type HeadsLevel } from '../core/mastery';
+import { HEADS_ALPHA, headsLevel, type HeadsLevel } from '../core/mastery';
 import { Ambience, dayShape, playBirdCall } from '../audio/ambience';
 import { playCoin, playMeetingVoice } from '../audio/meetingPart';
 import {
@@ -811,13 +811,9 @@ export class RoadStage implements Stage {
   private tuneNotesPerPass = 0;
 
   /**
-   * The by-heart ladder's walk-side state (core/mastery.ts): the level the
-   * pinned song has earned, the stumbles that are holding ink on the staff
-   * for the rest of this pass, and the bookkeeping that turns completed,
-   * actually-played passes into the diary fact the ladder reads.
+   * The bookkeeping that turns completed, actually-played passes of the
+   * pinned song into the diary fact the by-heart ladder reads (core/mastery.ts).
    */
-  private headsEarned: HeadsLevel = 0;
-  private passStumbles = 0;
   private lastWalkPass = 0;
   private hitsAtPassStart = 0;
   /**
@@ -1987,11 +1983,10 @@ export class RoadStage implements Stage {
     const biome = biomeAt(this.road, this.journey.s);
 
     // The festival eve turns the one attempt into the set: the carried
-    // songs in carried order, each performed AS IT STANDS — a by-heart
-    // song from the clean staff, a still-learning one with its ink. At an
-    // ordinary fire the notes leave while it is played.
+    // songs in carried order, each performed AS IT STANDS: the notes leave
+    // while it is played as far as that song has earned, and a still-learning
+    // one keeps its ink. At an ordinary fire they leave altogether.
     let song: Song;
-    let earned: HeadsLevel;
     if (isFestivalEve(this.journey)) {
       if (!this.festivalQueue) {
         this.festivalQueue = this.festivalSongs();
@@ -2000,18 +1995,11 @@ export class RoadStage implements Stage {
         this.festivalHits = 0;
       }
       song = this.festivalQueue[0];
-      const steps = new Set<number>();
-      for (const note of song.notes) {
-        if (note.rest) continue;
-        const step = stepInKey(note.semitone, songKey(song));
-        if (step !== null) steps.add(step);
-      }
-      earned = headsLevel(this.scaffold, [...steps], songWalksFor(song.id));
+      this.ink = new LeavingInk(this.headsEarnedBy(song));
     } else {
       song = this.heartTune() ?? songForPass(this.journey.songChoice, biome, 0);
-      earned = 0;
+      this.ink = new LeavingInk();
     }
-    this.ink = this.festivalQueue ? null : new LeavingInk();
     this.inkBackFor = -1;
     const instrument = this.instrument();
 
@@ -2038,15 +2026,13 @@ export class RoadStage implements Stage {
     }
     this.walkTune = null;
     this.anchorNewTune(tuneLeadSec(this.beats, 0));
-    if (this.ink && !this.posed) this.wait.begin(this.beats, Number.NEGATIVE_INFINITY);
+    if (!this.festivalQueue && !this.posed) this.wait.begin(this.beats, Number.NEGATIVE_INFINITY);
     this.rehearsalEndMs =
       this.beats[this.beats.length - 1].hitTimeMs + lateWindowMs() + BUSK_TAIL_MS;
 
     this.tuneNotesPerPass = song.notes.length;
     this.refreshLeads();
-    this.headsEarned = earned;
-    this.passStumbles = 0;
-    this.notes.setHeadsAlpha(HEADS_ALPHA[shownLevel(this.headsEarned, 0)]);
+    this.applyHeadsAlpha();
     this.notes.setInstrument(instrument);
     // The song's key rides with its beats (task 165): a Book Two song's
     // paper carries its signature and spells its steps; every Book One
@@ -2126,28 +2112,11 @@ export class RoadStage implements Stage {
     const performance = this.performance;
     if (!performance) return;
     const now = this.tuneNowOrHeld(dt);
-    if (this.ink) {
-      const held = this.wait.beat;
-      // Looked for on an empty staff: it has to be there to be found.
-      if (held && this.wait.foundLate && this.inkBackFor !== held.index) {
-        this.inkBackFor = held.index;
-        this.ink.stumbled();
-        this.applyHeadsAlpha();
-      }
-      if (this.wait.heldMs > HEART_LEFT_MS && !this.hud.isMenuOpen) return this.finishRehearsal(true);
-    }
+    if (!this.festivalQueue && this.wait.heldMs > HEART_LEFT_MS && !this.hud.isMenuOpen) return this.finishRehearsal(true);
 
     const result = tickPerformance(performance, now, this.beats, this.judgingConfig());
     this.notesWentBy(result.missed);
-    // The same catch as the walk: on a faded staff, a silent gone-by note
-    // is the stumble, and the ink answers it.
-    if (this.ink) {
-      for (const _ of result.missed) this.ink.stumbled();
-      if (result.missed.length > 0) this.applyHeadsAlpha();
-    } else if (result.missed.length > 0 && this.headsEarned > 0) {
-      this.passStumbles += result.missed.length;
-      this.applyHeadsAlpha();
-    }
+    this.inkForMissed(result.missed.length);
 
     if (this.festivalPlace === 'stage') {
       this.callOver((this.festivalHits + performance.hits) * FESTIVAL_EAGER);
@@ -2167,7 +2136,8 @@ export class RoadStage implements Stage {
     if (!performance || !song) return;
 
     const notes = song.notes.filter((note) => !note.rest).length;
-    const ink = this.ink;
+    // The festival is told of what was played, not of what was remembered.
+    const ink = this.festivalQueue ? null : this.ink;
     this.ink = null;
     const line = rehearsalLine(song.title, ink ? ink.share(performance.hits, notes) : performance.hits / Math.max(1, notes));
     this.stopWaiting();
@@ -2301,17 +2271,9 @@ export class RoadStage implements Stage {
     }
 
     if (judgement === 'miss') {
-      // A recall stumble returns one level of heads instantly, for the
-      // rest of the pass — quick to help; the pass boundary is what
-      // withdraws it again (slow to withdraw). The rehearsal rides the
-      // same rule: its whole staff is a recall surface.
-      if (this.ink) {
-        this.ink.stumbled();
-        this.applyHeadsAlpha();
-      } else if ((this.tuneMode === 'walk' || this.tuneMode === 'rehearsal') && this.headsEarned > 0) {
-        this.passStumbles += 1;
-        this.applyHeadsAlpha();
-      }
+      // A recall stumble returns one level of heads at once, on the walk, at
+      // the fire and at the festival; a few found in time send it away again.
+      this.inkForMissed(1);
       this.notes.soften(beat.index);
       return;
     }
@@ -2340,31 +2302,43 @@ export class RoadStage implements Stage {
     } else if (this.tuneMode === 'busk' || this.festivalPlace === 'stage') this.crowdHums(beat);
   }
 
-  /**
-   * Re-derive the pinned song's earned heads level and hand the staff the
-   * alpha the current pass has a right to show. Only a *pinned* walking
-   * song can fade — carrying is the by-heart claim, and the wander
-   * rotation's tunes were never carried (core/mastery.ts's header).
-   */
-  private refreshHeads(song: Song): void {
-    const pinned = this.journey.songChoice === song.id && this.tuneMode === 'walk';
-    if (!pinned) {
-      this.headsEarned = 0;
-      this.notes.setHeadsAlpha(1);
-      return;
-    }
+  /** How far `song` has earned its note heads away (core/mastery.ts). */
+  private headsEarnedBy(song: Song): HeadsLevel {
     const steps = new Set<number>();
     for (const note of song.notes) {
-      if (note.rest) continue;
-      const step = stepInKey(note.semitone, songKey(song));
+      const step = note.rest ? null : stepInKey(note.semitone, songKey(song));
       if (step !== null) steps.add(step);
     }
-    this.headsEarned = headsLevel(this.scaffold, [...steps], songWalksFor(song.id));
+    return headsLevel(this.scaffold, [...steps], songWalksFor(song.id));
+  }
+
+  /**
+   * The walking tune's ink, as far as it has been earned by now. Only a *pinned*
+   * song can lose it: carrying is the by-heart claim, and the wander rotation's
+   * tunes were never carried (core/mastery.ts's header). It is written when the
+   * tune sets out and leaves as it is played, as at the fire (M201, run 617).
+   */
+  private refreshHeads(song: Song): void {
+    const earned = this.journey.songChoice === song.id ? this.headsEarnedBy(song) : 0;
+    if (earned === 0) this.ink = null;
+    else if (this.ink) this.ink.most = earned;
+    else this.ink = new LeavingInk(earned);
     this.applyHeadsAlpha();
   }
 
   private applyHeadsAlpha(): void {
-    this.notes.setHeadsAlpha(HEADS_ALPHA[this.ink ? this.ink.level : shownLevel(this.headsEarned, this.passStumbles)]);
+    this.notes.setHeadsAlpha(HEADS_ALPHA[this.ink?.level ?? 0]);
+  }
+
+  /** Notes missed or gone by, and one looked for: on an empty staff it has to be there to be found. */
+  private inkForMissed(missed: number): void {
+    if (!this.ink) return;
+    const held = this.wait.beat;
+    const sought = held !== null && this.wait.foundLate && this.inkBackFor !== held.index;
+    if (sought) this.inkBackFor = held.index;
+    const stumbles = missed + (sought ? 1 : 0);
+    for (let i = 0; i < stumbles; i++) this.ink.stumbled();
+    if (stumbles > 0) this.applyHeadsAlpha();
   }
 
   /**
@@ -2438,8 +2412,8 @@ export class RoadStage implements Stage {
     this.tuneNotesPerPass = song.notes.length;
     this.refreshLeads();
     // A busk performs to a crowd from the page, ink and all: the by-heart
-    // fade belongs to the walk (and, later, to the campfire rehearsal).
-    this.headsEarned = 0;
+    // fade belongs to the walk, the fire and the festival.
+    this.ink = null;
     this.notes.setHeadsAlpha(1);
     this.notes.setInstrument(instrument);
     // The song's key rides with its beats (task 165): a Book Two song's
@@ -2776,9 +2750,10 @@ export class RoadStage implements Stage {
 
     this.tuneNotesPerPass = song.notes.length;
     this.refreshLeads();
-    this.passStumbles = 0;
     this.lastWalkPass = 0;
     this.hitsAtPassStart = 0;
+    this.ink = null;
+    this.inkBackFor = -1;
     this.refreshHeads(song);
     this.notes.setInstrument(instrument);
     // The song's key rides with its beats (task 165): a Book Two song's
@@ -2826,31 +2801,27 @@ export class RoadStage implements Stage {
     // notes track the scaffold as it learns tonight's playing.
     if (this.beats.length !== beatsBefore) this.refreshLeads();
 
-    // Pass boundary: the stumble help withdraws, and a pass that was
+    // Pass boundary: a pass that was
     // actually played (at least one hit — an idle stretch is not
     // carrying) writes the diary fact the by-heart ladder reads.
     const pass = Math.floor((sungIndex(tune, performance.noteIndex) - tune.fromIndex) / Math.max(1, tune.song.notes.length));
     if (pass > this.lastWalkPass) {
       this.lastWalkPass = pass;
-      this.passStumbles = 0;
       const played = performance.hits > this.hitsAtPassStart;
       this.hitsAtPassStart = performance.hits;
       if (played && this.journey.songChoice === tune.song.id) {
         recordSongWalk(tune.song.id, this.scaffold);
       }
+      // After a breath there has to be something to come in on.
+      if (pass % tune.versePasses === 0) this.ink?.breathed();
       this.refreshHeads(tune.song);
     }
 
     const result = tickPerformance(performance, now, this.beats, this.judgingConfig());
     this.notesWentBy(result.missed);
     // On a ghosted or clean staff, a note lapsing untapped IS the recall
-    // stumble the design promises to answer — the child was keeping the
-    // rhythm from memory and the note went by silent, so the ink comes
-    // back a level for the rest of the pass.
-    if (result.missed.length > 0 && this.headsEarned > 0) {
-      this.passStumbles += result.missed.length;
-      this.applyHeadsAlpha();
-    }
+    // stumble the design promises to answer: the ink comes back a level.
+    this.inkForMissed(result.missed.length);
 
     this.turnTune(performance.noteIndex);
     this.stepOnPlanks(now);
@@ -4964,7 +4935,7 @@ export class RoadStage implements Stage {
     if (this.importDialog) this.closeImportMidi();
     else if (this.freePlayScreen) this.freePlayScreen.back();
     else if (this.lineScreen) this.lineScreen.back();
-    else if (this.ink && !this.hud.isMenuOpen) this.finishRehearsal(true);
+    else if (this.rehearsalSong && !this.festivalQueue && !this.hud.isMenuOpen) this.finishRehearsal(true);
     else return this.hud.closeTop();
     return true;
   }

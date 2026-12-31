@@ -10,7 +10,8 @@ import type { HeadsLevel } from './mastery';
  * And it began on an empty staff, with the first note already on its way and
  * two misses bringing everything back for good. Now the tune starts written,
  * the notes leave as they are played, and a stumble only brings them back until
- * a few more have been found.
+ * a few more have been found. The walk and the festival still did it the old way
+ * until run 617; now all three go by this, as far as the tune has earned (core/mastery.ts).
  *
  * Pure: no DOM, no audio, no Three.js.
  */
@@ -55,6 +56,9 @@ export class LeavingInk {
   /** Notes found on an empty staff. */
   private kept = 0;
 
+  /** `most`: how faint it may get. */
+  constructor(public most: HeadsLevel = CLEAN) {}
+
   /**
    * A note that sounded. On an empty staff any of them was from memory; only
    * one in time, by somebody not just drumming (`sure`), sends the ink away.
@@ -63,7 +67,7 @@ export class LeavingInk {
     if (this.level === CLEAN) this.kept += 1;
     if (!sure) return;
     this.row += 1;
-    if (this.row < NOTES_A_STEP || this.level === CLEAN) return;
+    if (this.row < NOTES_A_STEP || this.level >= this.most) return;
     this.row = 0;
     this.level = (this.level + 1) as HeadsLevel;
   }
@@ -72,6 +76,15 @@ export class LeavingInk {
   stumbled(): void {
     this.row = 0;
     this.level = Math.max(0, this.level - 1) as HeadsLevel;
+  }
+
+  /**
+   * The tune has rested a bar. On an empty staff nothing says when it goes on, so
+   * the next notes are there, faintly, to come in on.
+   */
+  breathed(): void {
+    this.row = 0;
+    this.level = Math.min(this.level, 1) as HeadsLevel;
   }
 
   /**

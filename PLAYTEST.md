@@ -15,6 +15,8 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
+- [ ] **By heart, on the road** (run 617, 3 minutes, with a tune chosen in the songbook and walked with for some days). Once its letters are gone, its
+  notes leave the staff while it is played, and come back faintly after a slip or a rest. Say nothing. Does a child go on playing, or think the game broke?
 - [ ] **This morning** (run 602, 1 minute, on two days running). The sky is different each day now, and the road's sign stands lower, with the
   land above it. Say nothing. Does a child say what is coming ("a bridge!"), or that it is foggy? On the misty day, can they still see the notes well?
 - [ ] **Sitting down** (run 604, 1 minute, at any fire). The sky stands clear for two seconds before the page comes. Say nothing. Do they look at it, or tap to be rid of it?

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLEAN_WALKS, GHOST_WALKS, HEADS_ALPHA, headsLevel, shownLevel } from './mastery';
+import { CLEAN_WALKS, GHOST_WALKS, HEADS_ALPHA, headsLevel } from './mastery';
 import { beginSession, createScaffold, encounter, supportFor, type ScaffoldState } from './scaffold';
 
 const STEPS = [0, 2, 4];
@@ -53,16 +53,7 @@ describe('headsLevel', () => {
   });
 });
 
-describe('shownLevel — the stumble arithmetic', () => {
-  it('each stumble returns one level of ink, floored at full heads', () => {
-    expect(shownLevel(2, 0)).toBe(2);
-    expect(shownLevel(2, 1)).toBe(1);
-    expect(shownLevel(2, 2)).toBe(0);
-    expect(shownLevel(2, 7)).toBe(0);
-    expect(shownLevel(1, 1)).toBe(0);
-    expect(shownLevel(0, 3)).toBe(0);
-  });
-
+describe('HEADS_ALPHA', () => {
   it('the alphas run full, ghost, clean', () => {
     expect(HEADS_ALPHA[0]).toBe(1);
     expect(HEADS_ALPHA[1]).toBeGreaterThan(0);
