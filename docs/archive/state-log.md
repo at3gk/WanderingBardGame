@@ -6157,3 +6157,5 @@ were repeats, word for word.
 **Run 608** (learning, review). **What was found is told** (M189); logs lie down (M187).
 
 **Run 610** (art). **No flowers on his hat, anywhere** (M191).
+
+**Run 611** (core feel). **A busk's name clears its banner** (M192).

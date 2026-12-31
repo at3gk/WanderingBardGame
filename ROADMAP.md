@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M193 | first minutes | **The first listener stands on his hat.** For the last 10 m before the busk whoever waits there is exactly behind the bard's head, and his wave is lost (run 610, day one, 70 s). `rightOfHat` in `viewStaging.ts` says where the line runs. `busk-ahead.mjs`. |
+| M194 | first minutes | **Whoever is met stays in the picture too.** As he halts for a meeting they slide to the right edge of an upright phone before the shot comes round (seen run 612, the old fiddler, day one, 165 s). `greetTurn` in `roadStaging.ts` cured it at the busk; measure it at a meeting first, animals as well, as `wave-seen.mjs` does. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

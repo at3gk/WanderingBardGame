@@ -1,28 +1,28 @@
 # STATE
 
-Run counter: **611**. Next review: run **618**.
+Run counter: **612**. Next review: run **618**.
 
 ## Where things stand
 
-- Web. Android, each push:
+- Android, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
 
 ## Next
 
-M193.
+M194
 
 ## Needs human playtest
 
 PLAYTEST.md
 1. On a real phone: smooth? Hot? Which phone?
 2. Letters fade too fast?
-3. A call, a podcast: silent, back at a tap?
+3. A call or podcast: silent, back at a tap?
 
 ## Blocked on human
 
 `docs/store/release.md` is the list: play it, hand it to a child, a
 Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit. iPhone too.
-- Close #446, 409
+- Close #446, #409
 
 ## Know before touching
 
@@ -117,7 +117,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
 - Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. Who: `buskCompany.ts`, by fires. `COMPANY=1 busk-faces.mjs`.
-- The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
+- The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them (`greetTurn`): `wave-seen.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
 - The other way: `passer-by.mjs`. `legIndex` restarts daily: go by `campfires`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
@@ -159,9 +159,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line.
   Songs, order or fade changed: `monthOfWalking.test.ts`. Run `fire-line.mjs` (`ONLY=small`).
-- Deaf to taps 0.8 s, the page 0.9 s (4 s drumming).
+- Deaf to taps 0.8 s, the page 0.9.
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
-  Too long: `Hud.layoutPage` drops rows (`display` is never ''); `playedBrief`.
+  Too long: `Hud.layoutPage` drops rows; `playedBrief`.
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`). No three.js lights. `fire-ahead.mjs`.
@@ -188,10 +188,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
-- Capacitor's CLI needs Node 24. Built in Actions (`android.yml`, `ios.yml`). iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: app
+- Capacitor's CLI needs Node 24. Built by `android.yml`, `ios.yml`. iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: app
   changes go as a draft PR till both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
-  asks for is written in first (`offer`). Checks: `ios/App/Smoke`.
+  asks for is written first (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0: `build.gradle`, the Xcode project.
 - `ios-release.yml`: by hand. Keep `debug.keystore`, app id.
 
@@ -202,4 +202,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 611** (core feel). **A busk's name clears its banner** (M192).
+**Run 612** (core feel). **Who waits stays in the picture** (M193).
