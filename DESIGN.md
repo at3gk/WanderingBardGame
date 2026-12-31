@@ -59,7 +59,7 @@ fully offline. The web version is the demo and the test build.
   family added.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
   Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
-- Whoever he met comes to hear him at a later busk, from the second day (run 600).
+- A busk has other people at it than the three before it: four companies take turns, one of each outline (run 600).
 - They keep meeting somebody else: nobody they have just met comes again for ten or more meetings (run 525), and then they know him (run 530).
   Whoever it is waves him off, and is there until he is past (run 551).
   A meeting is with a person or an animal at least eight times in ten (run 498), and every time for the first three legs (run 574).
@@ -79,7 +79,7 @@ Little Lamb* can tap it blind. So v1.0 rests on three things together:
    short line of the tune just walked, to find by thumb. It can be skipped, it
    is never marked, and a wrong note only sounds. **Shown, then asked** (run
    434): a dot shows a place the first time, and when it comes back only its name
-   is given. Another line each night (run 487). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
+   is given. Another line each night (run 487), and none a second time before the festival (run 607). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
    Then a tune heard on three roads, its letters gone, is asked for by heart, chosen or not (run 529).
 3. **A meeting leaves room to recall** (run 571). Nothing is timed there, so a half-known note stands bare for a moment
    and then its letter comes. Whoever taps sooner finds the letter left on the paper behind the tap. Day one is as on the walk.
@@ -372,7 +372,8 @@ eager Saturday.
 *learning it → know it → by heart* — runs on two surfaces: on the road,
 a well-known song's note heads fade to ghosts and then to a clean staff,
 kept alive from memory (rhythm recall), with a stumble gently bringing
-the notes back (quick to help, slow to withdraw, one level up); in
+the notes back (quick to help, slow to withdraw, one level up; since run 617
+each tune sets out written and the notes leave as it is played); in
 practice, *by heart* means unguided pitch-finding — playing the melody
 by choosing positions yourself. At **each campfire the player may
 attempt the song they carried without the notes** — rehearsal for the
@@ -727,13 +728,74 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
-- **2026-12-31, run 600.** **Friends come to the busk** (M180). Days four to seven were played at 360x740. Most of it held up: another view,
-  another find in the case and other tunes each day. The worst thing was the busk, the largest moment of a walk: the same four people in
-  the same clothes came to every one, for ever. Now from the second day somebody he has met is there, usually from the last road, and on
-  two fires in three waves him over; a second one comes as he plays. They take the places of those most like them, so the crowd is no
-  larger. The words at the end name them. In twenty simulated months, fewer than 15 in 100 of them had also come to the busk before that one.
-  Nobody is ever said to be missing. The old teacher wears ochre: in the elder's plum she was the woman from that morning's busk.
-  Rejected: more plain strangers in other colours, which would be new and mean nothing. NEXT: the sign (M181). NOTHING CUT.
+- **2026-12-31, run 617.** **A tune known by heart sets out written** (M201). The second week was played whole (M199, legs 6 and 7 with saves of five and six
+  fires): nothing in it needed fixing. What nobody had seen was a tune chosen in the songbook and walked with until its letters were gone, because the saves
+  the tools made for "the second month" gave each place a strength of 0.85 out of 40, a beginner's. Played with a true one, the staff went blank within a second of
+  setting out and again after every bar's rest, with nothing to come in on, and one slip brought all the ink back for the rest of the verse. The fire
+  had been cured of this in run 529. The walk and the festival now go by the same rule (`LeavingInk`), as far as the tune has earned: written at first, gone after
+  about eight notes in time, a step back for a slip, faint after a rest. Rejected: a row on the fire's page saying which letters are gone (see "Showing progress").
+
+- **2026-12-31, run 616.** **A missed note gives way to the next one** (M200). A note that goes by slows down past the barline, so when a quick note
+  was missed the next one arrived half on top of it: 0.55 of a head apart in *Row, Row, Row Your Boat*. Now the coming note pushes it along, always a
+  head clear (1.08), and it goes out early if there is no room left before the clef. Nothing before the barline moves. Rejected: fading it at once
+  (its letter is the answer, and has to be seen). **M197 closed with no change**: counted over 120 months of walking, somebody who catches seven notes in
+  eight ends the day with nothing on a place in 0 to 3% of cases, only where it came ten times or fewer; every place but low F still loses its letter by the
+  ninth walk. Low F is in two tunes of twelve.
+
+- **2026-12-31, run 614.** **No bough hangs over a meeting** (M195). On 2 of 31 meetings over sixteen days a tree nine metres from the eye had only its lowest
+  boughs in an upright phone's picture: big, sharp and dark over the people met. Both were in the first three days. Such a tree is not
+  planted now; one that stands whole behind them stays. 0 of 31, and 0 of 18 on other days. Rejected: shrinking it to fit (nine metres off, it would have to be a bush on a stick).
+
+- **2026-12-31, run 613.** **Whoever is met stays in the picture too** (M194). On an upright phone everybody he met, animals too, went off the right edge as
+  he halted: for 1.4 to 4.1 seconds at twelve meetings out of twelve, on day one as well. Now the shot turns half of the way to them over the last nine
+  metres, to the one furthest round if they are several, and lets go exactly as the meeting's own shot comes in; the busk's does the same. The last of three
+  pilgrims still touches the edge for half a second. Rejected: turning further (it added up with the meeting's shot, went past them, and his hat
+  covered a face for a second) and letting go by its own clock (it swung back).
+
+- **2026-12-31, run 612.** **Whoever waits at a busk stays in the picture** (M193). The task said the bard's hat hid them. It does not: on 30 roads,
+  on two screens, their face was never behind it. What a phone did lose was the last step. As he halted the first listener swung out to the
+  right edge and back, and a pedlar's cart was nearly half as far again out as the edge, for over a second. Now the shot turns toward them over the
+  last five metres, the way the busk's own shot is about to go, so the two are one movement. Only on upright screens; a wide one has the
+  room. Rejected: standing them further in (they would be behind him at the busk) and starting the busk's shot early (it is made for a man standing still).
+
+- **2026-12-31, run 611.** **A busk's tune is named above its banner** (M192). The card with the name and picture came up as he arrived, on top of
+  the banner's own note, for four seconds: the busk's sign was hidden at the one moment it is for. Upright, the name now goes in the purse's row
+  over the banner, and the purse waits until it has gone; on its side it takes the left corner. For the first second, on a 320 px screen
+  or with big words, the banner still swings past under the paper as the camera turns. Rejected: naming it later (the name belongs to the first
+  notes) and not naming it (the picture is how a child knows which tune this is).
+
+- **2026-12-31, run 610.** **No flowers on his hat** (M191). Not only after a meeting: the camera stands to his left, so the line past his hat
+  runs out over the right verge, and wherever the lane bent left each note's flowers grew out of his crown for a second or two (2.2 s apiece on one
+  whole stretch). A clump on the right now stands as far out as that line asks, up to 3.2 m, and past that goes on the left. Just past somebody
+  met there are none on the right for 9 m, where the camera's swing back drew them across him. Rejected: flowers on the left only (an upright
+  phone loses sight of them as he comes up) and moving the camera (every shot is built on it).
+
+- **2026-12-31, run 609.** **No roof behind a busk's banner** (M190). On one road in five, somebody's second day among them, a cottage stood right
+  behind the banner and its lamp all the way up to the busk. For 70 m past a busk the houses now stand across the lane. Rejected: setting that house
+  further back (it still crosses the line of sight, or leaves the picture) and the banner across the lane (the busk's shot is built round it).
+  The price: an upright phone passes those houses close by without seeing them; they are seen from down the lane.
+
+- **2026-12-31, run 608 (the review).** Day one played whole, and days 14 and 15, at 360x740. The three weakest: (1) on a night with a gift
+  and a moon, somebody who had just found a line of a long-titled tune came back to a page with the tune's picture and no words: the one true
+  thing they had done was the thing dropped. *Done* (M189): "You found a line of it." when the title will not fit. (2) Fallen logs hung in
+  the air: each was tilted by the ground at one end only, so one in twenty was 14 cm or more off it and the worst 92. *Done* (M187): laid by
+  both ends, 15 cm in. (3) A long title's sign ran edge to edge. *Done* (M188). Next: the banner before a roof (M190), flowers on the hat (M191).
+  Rejected: a painted shadow under each log, another thing drawn for what sinking does. CUT: logs beside the bridge and over the river's bank.
+
+- **2026-12-31, run 603.** **Each evening is its own** (M182). Five days side by side went down into one orange and one magenta, and the fire is
+  where a day is looked at longest. Four evenings take turns by the fires (the old one on the first road, then clear and blue, red, haze), in the
+  sky's `golden hour` and `dusk` keys only. With five mornings, twenty days pass before one comes back whole. The sky does not turn as he sits down,
+  nor as he walks on by moonlight. The sun, the stars and the light's strength are untouched, so the staff reads as it did (heads 3.9 to 1 at worst).
+  Rejected: siblings for the noon and afternoon keys, where the lands and the view already differ and the greens are measured;
+  a first red that stained the whole land and drowned the fire; cool dusks with a cool sun, which turned the red coat brown. NOTHING CUT.
+
+- **2026-12-31, run 602.** **Each morning is its own** (M181). Two faults in one picture. The sign covered the horizon, the only part of a
+  first picture that differs from day to day (a roof, the bridge, the wood), while the bare lane under it stood empty: on an upright phone it stands
+  on the lane now, just over the bard's hat, and grows upward. And every day opened on the same pink sky: five dawns take turns by the fires behind him
+  (pink on the first road, then clear blue, mist, gold, rose), each gone by the first busk. By fires and not by date, so none is missed by
+  staying away. No new shader; the sun's height is untouched, since the ruts and shadows are measured for it.
+  Rejected: holding the sign back a second or two, a wait before the words for no gain; a first rose and gold that turned the
+  whole land red and mustard. NOTHING CUT.
 
 - **2026-12-31, run 599.** **Trees by the lane are leaves in the shade** (M178). By a river in the afternoon an oak or a willow
   overhead was one navy shape, trunk and all: the low sun is behind it, and its shaded side got only blue sky. Every tree gets a little over
@@ -776,6 +838,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   blue-green shade, 91 to 93 light against 101 to 117 elsewhere; now 94 to 106. Its palette is
   unchanged: the wood is still the deep green land, with light coming through it.
 
+- 2026-12-30 (run 600) — **other people at each busk** (M180). Days four to seven, played in a row: new gifts, people met, views and fires every day, and one picture that never changed, the busk. The same four
+  stood there in the same clothes. There are four companies now, by the fires behind him: a gardener, a goose-boy and a cart of cabbages; a farmer with a rake and a girl with plaits; an angler and a cart of
+  cloth. Still one of each outline, so places and parts in the tune hold, and the thanks call them by trade. The first road is unchanged. The two who walk the other way were the same two every day as
+  well: they went by the day's leg, which restarts each morning. The walker's load is on the outside now, like the cart's. In the worst of the places the new carts show 0.59, not 0.73, so the check asks for 0.55 (0.40 was the fault).
+  Rejected: people already met turning up at a busk, which is what the festival is for; mixing the companies, which put two blues side by side.
 - 2026-12-30 (run 590) — **the pedlar's cart shows at a busk** (M164). On the left of the crowd his cart stood behind the bard, as little as 0.40 of it in sight, and he was a face and an arm. Now
   the cart is always on the outside: he is turned about when he stands on the left, and only the tall walker, or nobody, stands behind it. At least 0.73 of it shows, on six screens and in every crowd
   the game deals, with no face hidden. Rejected: always on the right, which hid the seated elder behind the tray; and the elder on the left, where the frame cut her in half for two seconds
@@ -2560,3 +2627,31 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   as the mill turns to it, so two of the first three walks have a view that answers the thumb.
   CUT: that a mill means a village and a castle the river; a mill stands well among pines, and the rule cost the surprise.
   Rejected: remembering the last views in the save, for the same reason as run 596. The bell makes no sound: it would talk over the tune.
+- 2026-12-31 (run 601) — **Shadows are shade, not water** (M179). On Medium and High a shadow over the brown lane was navy, and a tree's at
+  dawn looked like a river. The skylight greyed the brown and the sky's hue then turned it blue. Now it keeps the ground's own hue with a tenth of
+  sky: 118,91,44 in the sun is 60,64,48 in the shade (was 40,67,87). `shade-colour.mjs`.
+- 2026-12-31 (run 604) — **The evening is seen before the page** (M183). Each day's dusk is its own, but the camera landed on it at 1.6 s and the
+  paper lay over it at 2: 0.4 s of a sky the whole day had been walking toward. Now "Walk on" and the fire's offer still come at 2 s and work at once,
+  under a bare sky, and the paper comes at 4, or at a tap. Nobody waits for it who does not want to.
+  CUT: the separate, longer wait on a night with a moon; every night has it, and that night's doors come two seconds sooner than they did.
+  Rejected: a shorter page (it is already down to pictures), and a longer look: at 4 s a child is asking what happens next.
+- 2026-12-31 (run 605) — **The ringed moon stays whole above the page** (M184). On an upright phone the page covered the foot of its ring, on the
+  one night in five a child is told to look up. Two causes: the camera's breath carried the moon 14 px down, and the page took all the room up to the
+  purse. Now the moon keeps its place on the screen, level with the purse, and on that night the page stands a little lower. Only "Your walk is kept" or
+  the postcard's words give way, by the rule there already was.
+  CUT: nothing. Rejected: a stiller camera at the fire (the scene needs its breath), and a smaller ring (it is the thing to look at).
+- 2026-12-31 (run 606) — **The cat's wall and the birds' posts are lit** (M185). All afternoon the side toward the camera was near black, a hole in
+  a sunlit field, and darker than the cat, owl, nightingale or kingfisher on it. They now have the light the animals have, and the wall reads as stone and
+  the posts as wood at every hour. The wall's upper course is a little deeper: lit, its ledge was a dashed white line. The other meetings' props (cart, hull, staffs) had
+  this light already. CUT: the rule that kept it from them. Rejected: the houses' weaker light, because the animals beside it have the full one.
+- 2026-12-31 (run 607) — **The fire's line is new all the way to the festival** (M186). Four lines were remembered, so in thirteen fires about two came
+  back, and a line that comes back can be played from memory. Twelve are remembered now: in the simulated months every one of thirteen is new for
+  every kind of player, and in a second month none returns within twelve fires. The places still come round, in other lines, which is the practice that
+  counts. The cost: after the seven Book Two tunes have each had their turn, a few evenings ask a new plain line before an old one with a sharp.
+  CUT: nothing. Rejected: remembering every line for ever, since the oldest coming back after a month is a fair question again.
+- 2026-12-31 (run 615) — **Nobody met is the colour of the wood** (M196). The charcoal burner wore ash grey, and in an evening forest that is the
+  ground's own tone: at his worst place under a quarter of him stood off it. Measuring everybody there found one worse at every hour, the pilgrim woman, in sage green on
+  grass (a third of her, in the middle case; four fifths now). She wears pale blue; he a washed shirt and blue trousers, with a straw basket heaped with
+  charcoal, so that a child can say what he does. His worst place is now twice what it was; by day he stands out a little less than he did.
+  CUT: the rule that sleeves are always the darker cloth; a shirt is one cloth. Rejected: more light on everybody (`fill`), which flattens people who
+  are plain already, and leather braces, which ran into his beard. `people-clear.mjs`.

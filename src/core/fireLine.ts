@@ -103,8 +103,13 @@ export function fireLine(song: Song, known: (step: number) => boolean = () => fa
 
 const asksSomething = (line: readonly LineNote[]) => line.some((note) => note.asked);
 
-/** How many fires back a line is remembered, so the next ones ask for another. */
-export const LINES_REMEMBERED = 4;
+/**
+ * How many fires back a line is remembered, so the next ones ask for another.
+ *
+ * Every fire from the first to the festival's: a line that comes back can be played from memory,
+ * and that is not reading (M186, run 607). With 4, two of the thirteen had been asked before.
+ */
+export const LINES_REMEMBERED = 12;
 
 /** What makes two lines the same to somebody finding them: the places, in order. */
 export function lineKey(line: readonly LineNote[]): string {
@@ -119,8 +124,8 @@ export function rememberLine(lately: readonly string[], line: readonly LineNote[
 
 /**
  * Of all the lines in tonight's tunes, the one that asks for the place this
- * player knows least; the earlier one when nothing is between them. A line from
- * the last few fires waits until the others have had their turn (run 487): a
+ * player knows least; the earlier one when nothing is between them. A line
+ * that is remembered waits until the others have had their turn (run 487): a
  * child whose letters are slow to come was asked the same one three nights running.
  *
  * A line that asks for a sharp or a flat comes before the rest (M156, run 582).
@@ -221,6 +226,9 @@ export function nameWasEnough(
 export function lineFoundLine(title: string): string {
   return `You found a line of ${title} on the staff.`;
 }
+
+/** The same beside the tune's picture, where there is no room for its name. */
+export const LINE_FOUND_BRIEF = 'You found a line of it.';
 
 /** The same place as the note just written: its dot is up because nothing is being asked. */
 export function isAgain(index: number, line: readonly LineNote[]): boolean {

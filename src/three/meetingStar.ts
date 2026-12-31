@@ -148,18 +148,22 @@ export const MEETING_STAR_RATE = 1 / 3;
 
 /**
  * Where the ringed moon stands over the fire (task 314; the fire's since run
- * 509). On a tall screen above tonight's page, clear of the purse. On a wide one
+ * 509). On a tall screen it stands level with the purse, above tonight's page:
+ * `row` is that height as a share of the screen's (`Hud.skyRow`). On a wide one
  * the page holds the left and the purse the right corner, so it stands between.
  * A tablet's strip above the page is a smaller share of it, so its ring is smaller.
  */
-export function moonScreen(aspect: number): { x: number; y: number } {
+export function moonScreen(aspect: number, row: number): { x: number; y: number } {
   if (aspect >= 1) return { x: 0.3, y: 0.72 };
-  return TALL_SPOTS[0];
+  return { x: TALL_SPOTS[0].x, y: 1 - 2 * row };
 }
 
-export function moonDirection(eye: Vec3Like, target: Vec3Like, fovDeg: number, aspect: number): Vec3Like {
-  return meetingStarDirection(eye, target, fovDeg, aspect, moonScreen(aspect));
+export function moonDirection(eye: Vec3Like, target: Vec3Like, fovDeg: number, aspect: number, row: number): Vec3Like {
+  return meetingStarDirection(eye, target, fovDeg, aspect, moonScreen(aspect, row));
 }
+
+/** The camera is on the fire's own shot once it looks within this of it (cosine, 4 degrees). */
+export const MOON_SETTLED_COS = Math.cos((4 * Math.PI) / 180);
 
 /** A real 22-degree halo's angular radius, radians: the most it is ever drawn. */
 export const MOON_HALO_RADIUS = (22 * Math.PI) / 180;

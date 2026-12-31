@@ -14,6 +14,7 @@
 // INSTRUMENT=harp (an id from core/instruments.ts) puts that in his hands: the
 // heads wear its colour.
 // DATE=2026-12-31 walks that day's road (that one opens in a forest).
+// FIRES=1 to 4 is each of the other mornings (run 602): with HOURS=0.28,0.32.
 // VIEWPORT=360x740, HOURS=0.02,..., POSES=60,300,500. SHOTS=1 writes one
 // picture an hour. About 60 s. Needs `vite preview` on 4173 (or BARD_URL).
 import { launch, BASE_URL } from './browser.mjs';
@@ -30,6 +31,8 @@ page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 if (process.env.DATE) await page.clock.setFixedTime(new Date(`${process.env.DATE}T12:00:00Z`));
 await page.goto(BASE_URL);
 await page.waitForFunction(() => window.bard?.stage);
+// The kind of morning goes by the fires (three/mornings.ts).
+if (process.env.FIRES) await page.evaluate((n) => { const { stage } = window.bard; stage.journey = { ...stage.journey, campfires: n }; }, Number(process.env.FIRES));
 await page.evaluate(() => {
   window.bard.app.renderer.domElement.dispatchEvent(
     new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }));

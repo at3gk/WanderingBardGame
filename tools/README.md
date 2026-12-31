@@ -850,6 +850,12 @@ Does each tune's own picture stand beside its name (run 557), on the paper, on t
 purse and the marks, and gone with the next line? Every tune at three screens, the phone turned with one up, and
 the busk's own. `SHOTS=dir`, `VIEWPORT=`, `TEXT=1.5`. About 25 s.
 
+## `hat-flowers.mjs`
+
+Does a clump of the lane's flowers grow out of his hat? (M191, run 610.) Sows both verges on the way to
+a meeting and as he leaves it, and times each clump behind his hat. `VIEW=1` leaves a view instead,
+`PLAIN=1` walks the open road. Run it after any change to the walk's camera or to `bloomSpot`.
+
 ## `road-flowers.mjs`
 
 Does the lane flower for each note played, in sight, and only for those (run
@@ -991,6 +997,11 @@ Is a tree by the lane leaves, or a dark slab? (M178, run 599) Stands every `STEP
 draws it with and without its trees and prints how light they are. Fails when in daylight trees over 8 per cent of the frame
 have a middle light under 88. `TREE=broadleaf`, `FROM`, `TO`, `HOUR`, `QUALITY=medium`, `FILL=2` (tries a value with no build), `SHOTS=<dir>`. About 2 s a place.
 
+## `shade-colour.mjs`
+
+Is a shadow on the lane shade, or a puddle? (M179, run 601) Draws a still frame with and without cast shadows at Medium and prints what
+colour they turn brown ground and grass. Fails if over 5 per cent of either is navy. `AT=5,60`, `HOURS=0.34,0.78`, `DAY=`, `QUALITY=high`, `SHOTS=<dir>`. About 25 s.
+
 ## `far-trees.mjs`
 
 Are far trees darker than the hill behind them? Draws eight places on the road
@@ -1019,6 +1030,14 @@ Do the people met belong to the land in the picture, and is there water behind t
 river's own? Prints each meeting by the riverside, what was said and the share of
 the picture that is river; fails if one of the river's own is met off its land, or a meeting on it has under 1% of river.
 `DAYS=0,2,15` days from today, `SHOTS=dir` for pictures. About a minute.
+
+## `people-clear.mjs`
+
+Can whoever is met be told from what is behind them? (M196, run 615) Stands them at the real meeting
+places of `DAYS` days, in each place's own light, and compares the picture with and without each. Fails
+when somebody's middle place is under `MIN_CLEAR` (0.3 of their pixels). Before run 615 the forest had the pilgrim
+woman at 34%, now 81%, and the burner's worst place at 23%, now 48%. `LAND=forest`, `ONLY=id,id`,
+`EACH=9` (everybody at each place), `LOG=1`, `SHOTS=dir`. Up to a minute: name a land or a person.
 
 ## `meeting-frame.mjs`
 
@@ -1106,6 +1125,13 @@ fire -1.67 then in by the next frame. `SHOTS=1` writes
 `arrival-<profile>-<ms>.png`, `DUMP=1` prints the first 30 frames.
 Needs `vite preview` on 4173.
 
+## `note-clear.mjs`
+
+Does a note that went by stand clear of the note to tap? Plays a tune with
+eighths, missing every third note, and fails if the two are ever under 0.9 of a
+head apart (run 616; before it, 0.55). `SONG=row`, `VIEWPORT=`, `OUT=<dir>` for a
+picture of the closest moment. 30 seconds.
+
 ## `note-lead.mjs`
 
 Run 419's check on the core mechanic: how long before its beat can a note be
@@ -1168,7 +1194,7 @@ that each is heard on the beat and seen on it, and not before the first note. Ab
 ## `busk-faces.mjs`
 
 Can every face in a busk's crowd be seen (M40, run 470)? Stands all four listeners in every order on
-the slot table, and everybody met who may come (run 600; `ORDER=baker,post,child,pedlar` for the picture), and casts rays from the camera to each face, on six screens. Reads
+the slot table and casts rays from the camera to each face, on six screens. Reads
 the slots from the source, so a new table needs no build. About 40 s; `ONLY=360x740`, `SHOTS=dir`.
 
 ## `busk-frame.mjs`
@@ -1342,6 +1368,23 @@ page for 5.5 s before each file picker, because that is what broke it. `VIEWPORT
 Is any of the walk's sky a hard yellow? (run 527) Poses the walk at eight hours and fails when over
 `MAX` (1.5) per cent of the sky is. Run it again with `DAY=2026-12-28 AT=0.75`, which looks
 toward the low sun. `SHOTS=file.png` puts the hours side by side. About 30 s.
+
+## `mornings.mjs`
+
+Eight mornings in a row for somebody coming back, each with the road's sign up (run 602). For
+looking at side by side: is each road its own, and is the land seen over the sign? About 40 s.
+
+## `evenings.mjs`
+
+Five days in a row, each at its view, half way on from there, and at the fire (run 603). For looking
+at side by side: does each day end its own way, and does the fire still glow? About 50 s. For all four
+evenings on one road: `DAYS=1` with `FIRES=0` to `3`. Contrast: `FIRES=1 HOURS=0.77,0.82,0.86,0.9,0.95`
+with `staff-contrast.mjs` and `word-contrast.mjs`.
+
+## `dusk-seen.mjs`
+
+Is the evening seen before the page covers it, and is nobody kept waiting? (run 604) Four evenings, a
+tap, and a "Walk on" under the bare sky, by the game's own clock. `SHOTS=<dir>`, `VIEWPORT=`. 40 s.
 
 ## `opening-frame.mjs`
 

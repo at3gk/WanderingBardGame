@@ -96,7 +96,7 @@ export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
   { bearing: -0.95, radius: 3.4 },
   { bearing: -0.16, radius: 3.3 },
   { bearing: -1.35, radius: 2.9 },
-  { bearing: 0.25, radius: 3.7 },
+  { bearing: 0.28, radius: 3.7 },
 ];
 
 /**
@@ -117,7 +117,7 @@ export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
   { bearing: -0.55, radius: 2.5 },
   { bearing: 0.04, radius: 2.6 },
   { bearing: -0.67, radius: 3.6 },
-  { bearing: 0.28, radius: 2.9 },
+  { bearing: 0.305, radius: 3 },
 ];
 
 /**
@@ -152,9 +152,9 @@ export function buskPlaces(kinds: readonly string[]): number[] {
   return kinds.map((kind, i) => (i === 0 ? 0 : kind === 'pedlar' ? 1 : full && kind === 'walker' ? 3 : 2));
 }
 
-/** Whether somebody in this slot carries their load on the other hand: on the bard's left, so it is not behind him. */
+/** Whether somebody in this slot carries their load on the other hand: on the bard's left, so it is not behind him. The walker's too (M180): next to the cart, a basket or a skirt hid it. */
 export function cartOutward(kind: string, slot: number): boolean {
-  return kind === 'pedlar' && slot % 2 === 1;
+  return (kind === 'pedlar' || kind === 'walker') && slot % 2 === 1;
 }
 
 /**
@@ -171,10 +171,10 @@ export function cartOutward(kind: string, slot: number): boolean {
 export const BUSK_SLOT_JITTER = { bearing: 0.07, radius: 0.25 } as const;
 
 /**
- * Half that on a tall screen, where two people share the third of the frame
+ * Less than half that on a tall screen, where two people share the third of the frame
  * either side of the bard and the full wander stands one in another.
  */
-export const BUSK_SLOT_JITTER_TALL = { bearing: 0.035, radius: 0.125 } as const;
+export const BUSK_SLOT_JITTER_TALL = { bearing: 0.025, radius: 0.1 } as const;
 export function buskSlotJitter(tallness: number): { bearing: number; radius: number } {
   return tallness >= BUSK_TALL_FROM ? BUSK_SLOT_JITTER_TALL : BUSK_SLOT_JITTER;
 }
@@ -347,6 +347,32 @@ export function hailing(toGo: number): number {
 export function farFigureScale(toGo: number): number {
   const t = Math.max(0, Math.min(1, (toGo - 10) / 35));
   return 1 + 0.6 * t * t * (3 - 2 * t);
+}
+
+/**
+ * How the walk's shot turns to somebody he is coming to: from `from` metres short of the halt, all there by
+ * `full`, and `turn` of the way round to them. Then it lets go as the stop's own shot arrives.
+ */
+export interface Greeting {
+  readonly from: number;
+  readonly full: number;
+  readonly turn: number;
+}
+
+/** Whoever waits at a busk. More of a turn, and they are behind his hat. */
+export const GREET_LISTENER: Greeting = { from: 5, full: 1, turn: 0.6 };
+/** Whoever is met stands further round: it starts sooner. More of a turn adds up with the meeting's own, and his hat goes over their face. */
+export const GREET_MET: Greeting = { from: 9, full: 1, turn: 0.5 };
+
+/**
+ * How far to turn the walk's shot to somebody `bearing` off his heading (M193, run 612; M194, run 613).
+ * He halts about three metres from them, and an upright phone had them swing out over its edge there,
+ * before the stop's own shot fetched them back. It turns the way that shot goes, so
+ * the two are one movement. A wide screen (`tallness` 0) has the room.
+ */
+export function greetTurn(bearing: number, toGo: number, tallness: number, how: Greeting = GREET_LISTENER): number {
+  const t = Math.max(0, Math.min(1, (how.from - toGo) / (how.from - how.full)));
+  return bearing * how.turn * t * t * (3 - 2 * t) * tallness;
 }
 
 /** How long a crowd goes on waving after the bard sets off. */

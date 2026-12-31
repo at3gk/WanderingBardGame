@@ -15,8 +15,13 @@ on an Android phone. Best first: the top three decide what gets built next.
 - [ ] **Smooth and cool?** Walk for ten minutes (run 440 changed this). Does it stutter, hitch about
   twice a second, or get hot? Say which phone. If it stutters, set Picture
   quality to Low (last page of the songbook) and say whether that fixed it.
-- [ ] **Somebody you know** (run 600, 2 minutes, from the second day on, at the busk, with a child). Somebody met on an earlier road is in the crowd. Say nothing.
-  Does the child say "that's the baker", or wave back?
+- [ ] **By heart, on the road** (run 617, 3 minutes, with a tune chosen in the songbook and walked with for some days). Once its letters are gone, its
+  notes leave the staff while it is played, and come back faintly after a slip or a rest. Say nothing. Does a child go on playing, or think the game broke?
+- [ ] **This morning** (run 602, 1 minute, on two days running). The sky is different each day now, and the road's sign stands lower, with the
+  land above it. Say nothing. Does a child say what is coming ("a bridge!"), or that it is foggy? On the misty day, can they still see the notes well?
+- [ ] **Sitting down** (run 604, 1 minute, at any fire). The sky stands clear for two seconds before the page comes. Say nothing. Do they look at it, or tap to be rid of it?
+- [ ] **This evening** (run 603, 1 minute, at the end of two days running). The sunset and the sky over the fire differ each day now. Say nothing. Does
+  anybody look up, or say it is another colour? On the red one, is the bard still easy to see on the road?
 - [ ] **Letters that stay** (runs 581, 592, days one to six, with a child who misses many notes). A place's letter now comes late only once
   it is caught in time more than two times in three; a note the tune waits for does not count. Say nothing. Does a note ever stand there bare that they can't name, and do they mind?
 - [ ] **Fewer new notes** (run 578, days one to three, with a child who can't read music). Day one stays with the low notes; day two goes higher after the

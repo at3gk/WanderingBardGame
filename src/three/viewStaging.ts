@@ -96,7 +96,52 @@ export function clearOfStops(s: number, stops: readonly { s: number }[]): number
  * then behind the listeners' heads, and a clump there grew out of them (M132, `tools/busk-flowers.mjs`). */
 const BUSK_RIGHT_M = 10;
 
-/** Where a note played `from` metres along the road flowers: `bloomPlace`, kept clear of the stops. Before a busk all are on the left, and while somebody comes by on the right (`keepRight`). */
+/** From the mark of somebody met: a clump on the right short of this crossed behind his hat as the camera swung back to
+ * the road (M191, `tools/hat-flowers.mjs`). One due among them goes on the left; one due past them opens beyond this, closer together. */
+const MEETING_RIGHT_M = 9;
+
+/** The walk's camera, metres behind him, and half his brim, with a little air. */
+const HAT_CAMERA_M = 5.17;
+const HAT_HALF_M = 0.36;
+/** How high the camera is over the top of his hat, on an upright and on a wide frame. */
+const OVER_HAT_M = 0.85;
+const OVER_HAT_WIDE_M = 0.4;
+const HAT_TOP_M = 1.4;
+/** Looked at while the clump is this far ahead of him. */
+const HAT_FROM_M = 12;
+const HAT_TO_M = 3;
+/** Further out than this is no longer the lane's verge. */
+const HAT_MOST_M = 3.2;
+const HAT_MOST_WIDE_M = 4.9;
+
+/** A road's middle, height and bearing at `s`. */
+export type RoadAt = (s: number) => { x: number; y: number; heading: number };
+
+/**
+ * How far right of the lane's middle a clump at `s` must stand to stay out from behind his hat all the way up to it. The
+ * camera is `side` metres to his left, so the line past his hat runs out over the right verge, and where the road
+ * bends left it lies along it: each clump there grew out of his hat for a second or two (M191).
+ * One whose foot is above his crown on the picture stands clear of him; where the lane goes down it is behind him from further off.
+ */
+export function rightOfHat(s: number, size: number, roadAt: RoadAt, side: number, wide: boolean): number {
+  const there = roadAt(s);
+  const slope = (side + HAT_HALF_M) / HAT_CAMERA_M;
+  const over = wide ? OVER_HAT_WIDE_M : OVER_HAT_M;
+  let most = 0;
+  for (let ahead = HAT_TO_M; ahead <= HAT_FROM_M; ahead += 1) {
+    const { x, y, heading } = roadAt(s - ahead);
+    const sin = Math.sin(heading), cos = Math.cos(heading);
+    // The lane's middle there, as he sees it from here.
+    const right = -((there.x - x) * cos - ahead * sin);
+    const forward = (there.x - x) * sin + ahead * cos;
+    if ((y + HAT_TOP_M + over - there.y) / (forward + HAT_CAMERA_M) < over / HAT_CAMERA_M) continue;
+    const need = (forward + HAT_CAMERA_M) * slope - side + 0.6 * BLOOM_REACH_M * size - right;
+    most = Math.max(most, need / (cos + slope * sin));
+  }
+  return most;
+}
+
+/** Where a note played `from` metres along the road flowers: `bloomPlace`, kept clear of the stops and of his hat. Before a busk all are on the left, and while somebody comes by on the right (`keepRight`). */
 export function bloomSpot(
   index: number,
   semitone: number,
@@ -104,12 +149,24 @@ export function bloomSpot(
   from: number,
   stops: readonly { s: number; kind: string }[],
   keepRight = false,
+  view?: { roadAt: RoadAt; side: number },
 ): { u: number; s: number; size: number } {
-  let place = bloomPlace(index, semitone, wide);
-  const s = from + place.forward;
-  const busk = stops.some((at) => at.kind === 'busk' && s > at.s - STOP_BEFORE_M && s < at.s + BUSK_RIGHT_M);
-  if (place.u < 0 && (keepRight || busk)) {
-    place = bloomPlace(index, semitone, wide, true);
+  const right = bloomPlace(index, semitone, wide);
+  const left = bloomPlace(index, semitone, wide, true);
+  const onLeft = { u: left.u, s: clearOfStops(from + left.forward, stops), size: left.size };
+  if (right.u > 0 || keepRight) return onLeft;
+  let s = from + right.forward;
+  if (stops.some((at) => at.kind === 'busk' && s > at.s - STOP_BEFORE_M && s < at.s + BUSK_RIGHT_M)) return onLeft;
+  const met = stops.find((at) => isMeeting(at.kind) && s > at.s - STOP_BEFORE_M && s < at.s + MEETING_RIGHT_M);
+  if (met) {
+    // On a wide frame there is no such place on the right, and the left is in the picture all the way.
+    if (wide || s < met.s + STOP_PAST_M) return onLeft;
+    s = met.s + MEETING_RIGHT_M + (s - met.s - STOP_PAST_M) * STOP_BED;
   }
-  return { u: place.u, s: clearOfStops(from + place.forward, stops), size: place.size };
+  s = clearOfStops(s, stops);
+  const out = Math.max(-right.u, view ? rightOfHat(s, right.size, view.roadAt, view.side, wide) : 0);
+  if (out > (wide ? HAT_MOST_WIDE_M : HAT_MOST_M)) return onLeft;
+  return { u: -out, s, size: right.size };
 }
+
+const isMeeting = (kind: string): boolean => kind === 'encounter' || kind === 'crossroads';

@@ -58,6 +58,29 @@ describe('LeavingInk', () => {
     expect(ink.level).toBe(0);
   });
 
+  it('goes no fainter than the tune has earned', () => {
+    const ink = new LeavingInk(1);
+    play(ink, 40);
+    expect(ink.level).toBe(1);
+    ink.most = 2;
+    play(ink, NOTES_A_STEP);
+    expect(ink.level).toBe(2);
+    const learning = new LeavingInk(0);
+    play(learning, 40);
+    expect(learning.level).toBe(0);
+  });
+
+  it('shows the next note after a rest, and never takes ink away for one', () => {
+    const ink = new LeavingInk();
+    ink.breathed();
+    expect(ink.level).toBe(0);
+    play(ink, NOTES_A_STEP * 2);
+    ink.breathed();
+    expect(ink.level).toBe(1);
+    play(ink, NOTES_A_STEP);
+    expect(ink.level).toBe(2);
+  });
+
   it('calls it from memory only for what was played with the notes gone', () => {
     const all = new LeavingInk();
     play(all, 26);

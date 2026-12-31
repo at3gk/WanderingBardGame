@@ -8,7 +8,7 @@
 // OUT=<dir> node tools/week.mjs
 // FIRES=3 starts as somebody with three legs behind them, so that two halves of a
 // week can run side by side. From 13 on the festival is behind them (run 580): every tune of
-// the first book known, BOOK=1 with the second one opened at the festival, cloaks bought. DAYS=7, START=2026-12-27, GAP=1 (days between walks), VIEWPORT=360x740, FINDS=0.7 (of names, at the fire).
+// the first book known and its letters gone (strength runs to 40, core/scaffold.ts), BOOK=1 with the second one opened at the festival, cloaks bought. DAYS=7, START=2026-12-27, GAP=1 (days between walks), VIEWPORT=360x740, FINDS=0.7 (of names, at the fire).
 import fs from 'node:fs';
 import { launch, BASE_URL } from './browser.mjs';
 
@@ -30,8 +30,7 @@ if (FIRES > 0) {
   // About twelve people in by the seventh fire: met once each, so whoever comes round knows him.
   const MET = ['escort-dog', 'wall-cat', 'late-baker', 'lamplighter', 'listening-fox', 'pan-cart-tinker', 'night-post', 'charcoal-burner', 'upstairs-window', 'nightingale', 'standing-heron', 'still-deer', 'ferryman-off-duty', 'three-pilgrims', 'hedge-fiddler', 'late-washing', 'old-teacher', 'barge-family', 'kingfisher', 'hares-meeting', 'answering-owl'].slice(0, 2 * FIRES);
   const past = FIRES >= 13;
-  // The first three legs play all twelve of the first book (`FIRST_LEGS` in songChoice.ts).
-  const known = songs.slice(0, 4 * FIRES);
+  const known = songs.slice(0, 3 * FIRES);
   const pinned = past && process.env.BOOK ? 'my-bonnie' : undefined;
   const save = {
     'wb.journey.v1': {
@@ -39,7 +38,7 @@ if (FIRES > 0) {
       ...(past ? { fests: 1, festAt: 13, heard: ['mary', 'row', 'twinkle'], known, roads: Object.fromEntries(known.map((id) => [id, 5])), hearts: ['mary', 'buns', 'row'], cloaks: ['marigold', 'river'], cloak: 'river', ...(pinned ? { song: pinned } : {}) } : {}),
     },
     'wb.idle.v1': { v: 1, since: t, i: 'lute', q: 0.5 },
-    'wb.learn.v1': { v: 1, t, p: past ? Object.fromEntries(Array.from({ length: 12 }, (_, step) => [step, [0.85, 0.9, 3]])) : {}, w: past ? {} : Object.fromEntries(known.map((id) => [id, 1])), ...(pinned ? { s: pinned } : {}) },
+    'wb.learn.v1': { v: 1, t, p: past ? Object.fromEntries(Array.from({ length: 12 }, (_, step) => [step, [36, 36, 0]])) : {}, w: past ? {} : Object.fromEntries(known.map((id) => [id, 1])), ...(pinned ? { s: pinned } : {}) },
   };
   await ctx.addInitScript((records) => {
     if (!localStorage.length) for (const [k, v] of Object.entries(records)) localStorage.setItem(k, JSON.stringify(v));

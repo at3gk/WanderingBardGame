@@ -17,9 +17,13 @@ const FADE_MS = 500;
 const DOOR_HEIGHT = 48;
 /** Bare paper each side of the words, px. */
 const SLIP_MARGIN = 16;
+/** From the words' foot to the hat, px: the paper hangs 11 below the words. */
+const HAT_GAP = 20;
 
 /**
- * The road's sign, up in the sky where the journal speaks (M15, run 438).
+ * The road's sign (M15, run 438). On an upright phone it stands on the bare lane
+ * over the bard's hat, so that the river, the roofs or the wood show above it (M181);
+ * anywhere else up in the sky, where the journal speaks.
  * Taps go straight through it to the road, except on the bookmark, which is
  * there only when somebody else keeps a journey on this phone, and on the
  * instrument the last fire gave (M72, run 499).
@@ -28,6 +32,8 @@ export class RoadSignBoard {
   private readonly box: HTMLDivElement;
   private readonly slip = paperSlip('-9px 0 -11px');
   private readonly name: HTMLDivElement;
+  /** The one new thing's words, when they are not a button. */
+  private words: HTMLElement | null = null;
   private readonly door: HTMLDivElement | null = null;
   private gone = false;
 
@@ -103,6 +109,7 @@ export class RoadSignBoard {
       words.style.setProperty('text-wrap', 'balance');
       words.textContent = sign.line;
       line.appendChild(words);
+      this.words = words;
     }
     if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total, { onPaper: true }));
     if (door) this.door = press(door);
@@ -114,7 +121,8 @@ export class RoadSignBoard {
     );
   }
 
-  layout(chrome: HudChrome): void {
+  /** `foot`: where the bard's hat begins, px down the screen. */
+  layout(chrome: HudChrome, foot: number | null = null): void {
     const { journal, compact } = chrome;
     let { width } = journal;
     Object.assign(this.box.style, { left: `${journal.left}px`, top: `${journal.top}px` });
@@ -149,6 +157,7 @@ export class RoadSignBoard {
       const fits = Math.floor((parseFloat(style.fontSize) * (width - 2)) / wanted);
       if (fits >= plain) style.fontSize = `${fits}px`;
     }
+    if (this.words) closeUp(this.words);
     // The paper is as wide as the widest thing written on it. A bookmark that
     // stands beside it is a button of its own.
     let widest = 0;
@@ -160,6 +169,9 @@ export class RoadSignBoard {
     const most = beside && this.door ? 4 : Math.max(0, Math.min(SLIP_MARGIN, journal.left - 6));
     const side = Math.max(-most, (width - widest) / 2 - SLIP_MARGIN);
     this.slip.style.left = this.slip.style.right = `${side}px`;
+    if (foot !== null && !beside) {
+      this.box.style.top = `${signTop(journal.top, foot, this.box.offsetHeight)}px`;
+    }
   }
 
   /** The colour of the paper in this light. */
@@ -178,6 +190,27 @@ export class RoadSignBoard {
     }
     window.setTimeout(() => box.remove(), FADE_MS + 100);
   }
+}
+
+/**
+ * Broken words keep the box of the unbroken ones, so the paper ran to both edges of the
+ * phone with the picture far off from them (M188, run 608). This fits the box to the rows.
+ */
+function closeUp(words: HTMLElement): void {
+  words.style.width = '';
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  const rows = [...range.getClientRects()];
+  const whole = words.getBoundingClientRect().width;
+  if (rows.length < 2 || whole === 0) return;
+  // Measured on the glass, set in the sheet's own px (`pageScale`).
+  const share = Math.max(...rows.map((row) => row.width)) / whole;
+  if (share < 1) words.style.width = `${Math.ceil(share * words.offsetWidth) + 1}px`;
+}
+
+/** The sign's top: its foot a little over the hat, but never up into the purse's row. */
+export function signTop(sky: number, hat: number, height: number): number {
+  return Math.max(sky, Math.round(hat - HAT_GAP - height));
 }
 
 function div(style: Partial<Record<string, string>>): HTMLDivElement {

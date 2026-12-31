@@ -20,13 +20,10 @@
  *   faded would remove two prompts at once, which is not "one level up",
  *   it is a cliff.
  *
- * The safety rule is unchanged from the letters level — fade the prompt,
- *   never the answer — plus the stumble rule: a miss returns one level of
- * heads *instantly* for the rest of the pass (quick to help), and the
- * fade only resumes at the next pass boundary (slow to withdraw). That
- * arithmetic lives with the caller, because "the rest of the pass" is a
- * clock this module does not have; `shownLevel` is the one line of it
- * that must not drift.
+ * The safety rule is unchanged from the letters level: fade the prompt, never
+ * the answer. A level here is only how far the ink *may* leave. How it leaves
+ * while the tune is played, and comes back at a stumble, is `LeavingInk`
+ * (core/byHeart.ts), on the walk, at the fire and at the festival alike.
  */
 
 import { supportFor, type ScaffoldState } from './scaffold';
@@ -68,15 +65,4 @@ export function headsLevel(
   if (carried >= CLEAN_WALKS) return 2;
   if (carried >= GHOST_WALKS) return 1;
   return 0;
-}
-
-/**
- * What the staff actually shows right now: the earned level, less one per
- * stumble this pass, floored at full heads. Kept as its own function so
- * the demotion arithmetic is pinned by test rather than living loose in
- * a scene.
- */
-export function shownLevel(earned: HeadsLevel, stumblesThisPass: number): HeadsLevel {
-  const stumbles = Math.max(0, Math.floor(Number.isFinite(stumblesThisPass) ? stumblesThisPass : 0));
-  return Math.max(0, earned - stumbles) as HeadsLevel;
 }

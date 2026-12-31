@@ -21,10 +21,10 @@ export type ListenerKind = 'walker' | 'elder' | 'child' | 'pedlar';
 
 export interface Listener {
   kind: ListenerKind;
+  /** What this one is called, if not by the kind (`buskCompany.ts`). */
+  called?: string;
   /** What they were really doing by the end. Null for somebody who only listened. */
   part: ListenerPart | null;
-  /** "The baker": somebody he has met, who has come to hear him (`buskFriends.ts`). */
-  name?: string;
 }
 
 export interface BuskThanks {
@@ -120,12 +120,10 @@ export function buskThanks(
   if (summary.hits === 0) return { said: QUIET[night % QUIET.length], who: null };
   if (night % 2 === 1 && listeners.length > 0) {
     const way = pair % 3;
-    // A friend is who it is about, if one came: they are what is new in the picture.
-    const friend = listeners.findIndex(({ name }) => name);
-    const who = friend < 0 ? pair % listeners.length : friend;
-    const { kind, part, name } = listeners[who];
-    const did = way > 0 && part ? DID[part][way - 1] : name ? 'came to hear you again.' : OWN[kind];
-    return { said: `${name ?? NAMES[kind]} ${did}`, who };
+    const who = pair % listeners.length;
+    const { kind, part, called } = listeners[who];
+    const did = way === 0 || !part ? OWN[kind] : DID[part][way - 1];
+    return { said: `${called ?? NAMES[kind]} ${did}`, who };
   }
   const lines = ofThemAll(summary, crowd?.present ?? 0);
   return { said: lines[pair % lines.length], who: null };

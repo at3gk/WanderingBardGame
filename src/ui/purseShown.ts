@@ -27,11 +27,14 @@ export interface PurseMoment {
   sign: boolean;
   /** The cloaks are open: a price is being read. */
   cloaks: boolean;
+  /** A busk's tune is being named, in the purse's own row. */
+  covered: boolean;
 }
 
 /** 0 is away: not drawn, not pressed, not read out. */
-export function purseOpacity({ mode, coins, lately, awaited, sign, cloaks }: PurseMoment): number {
+export function purseOpacity({ mode, coins, lately, awaited, sign, cloaks, covered }: PurseMoment): number {
   if (cloaks) return 1;
+  if (covered) return 0;
   // Nothing in it is nothing to show: a nought on an empty road is a question
   // (run 456). It comes up with the first coin.
   if (coins <= 0) return 0;

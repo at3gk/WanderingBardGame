@@ -275,6 +275,8 @@ export interface PropKit {
   readonly body: Group;
   /** The head; its origin is the chin of a standing figure, the ground of a seated one. */
   readonly head: Group;
+  /** The pedlar's barrow, if there is one; its tray's floor is hidden from 0.52 up. */
+  readonly cart: Group | null;
   solid(color: number, surface?: SurfaceName, glow?: number): ShaderMaterial;
   add(parent: Group, geometry: BufferGeometry, material: ShaderMaterial, x: number, y: number, z: number): Mesh;
 }
@@ -283,8 +285,8 @@ type Point = readonly [number, number, number];
 
 /**
  * How somebody met differs from the figure of that kind who comes to a busk
- * (M38, run 467): their colours, their hat, and what they carry. A busk's
- * crowd passes none, and is exactly who it was.
+ * (M38, run 467): their colours, their hat, and what they carry. A busk's crowd
+ * has its own (`buskLooks.ts`); the first road's passes none.
  */
 export interface TravellerLook {
   readonly palette?: Partial<TravellerPalette>;
@@ -293,8 +295,12 @@ export interface TravellerLook {
   /** `scarf` is a cloth tied over the hair, `cap` a hat with no brim. An elder with none keeps her hood. */
   readonly head?: 'hat' | 'scarf' | 'cap';
   readonly beard?: number;
+  /** Standing figures' sleeves, for a shirt of one cloth. Theirs are `under` without it. */
+  readonly sleeves?: number;
   /** What of the kind's own load to keep. `staff` is the walker's staff without his pack. */
   readonly load?: 'own' | 'staff' | 'none';
+  /** False takes the bundle off the pedlar's barrow, for props that load it. */
+  readonly bundle?: boolean;
   readonly leftHand?: Point;
   readonly rightHand?: Point;
   /** The hand (-1 left, 1 right) that keeps hold of what they carry while the other waves. */
@@ -352,6 +358,7 @@ export class Traveller {
 
     const palette: TravellerPalette = { ...PALETTES[kind], ...look.palette };
     const load = look.load ?? 'own';
+    let barrow: Group | null = null;
     const solid = (
       color: number,
       rim = 0.4,
@@ -607,8 +614,9 @@ export class Traveller {
       const armGeo = hangingLimb(0.076 * tall, armLen, 0.086 * tall, 0.84);
       const handGeo = boxPart(0.08 * tall, 0.078 * tall, 0.086 * tall, 0.92);
       const shoulderX = 0.158 * tall;
+      const sleeve = look.sleeves === undefined ? under : solid(look.sleeves, 0.32);
       const reach = (side: -1 | 1, target: readonly [number, number, number]) => {
-        const arm = new Mesh(armGeo, under);
+        const arm = new Mesh(armGeo, sleeve);
         arm.castShadow = true;
         // A hand's width short of the sleeve's end, so the two overlap: a
         // butt joint between two boxes opens into a visible seam the moment
@@ -855,7 +863,7 @@ export class Traveller {
         cart.add(add(boxPart(0.4, 0.3, 0.56, 1.14, 1), carried, 0, 0.24, 0));
         // The load: one bundle standing proud of the tray, so the cart has a
         // top edge that is not a straight line.
-        cart.add(add(boxPart(0.28, 0.17, 0.24, 0.86), cloth, 0, 0.53, -0.06));
+        if (look.bundle !== false) cart.add(add(boxPart(0.28, 0.17, 0.24, 0.86), cloth, 0, 0.53, -0.06));
         const wheel = wheelGeometry(0.22, 0.06);
         for (const side of [-1, 1]) {
           const disc = new Mesh(wheel, under);
@@ -884,6 +892,7 @@ export class Traveller {
         // instead of leaving it pointing off into the field.
         cart.rotation.y = -0.26;
         this.body.add(cart);
+        barrow = cart;
       }
     }
 
@@ -892,6 +901,7 @@ export class Traveller {
         palette,
         body: this.body,
         head: this.headPivot,
+        cart: barrow,
         solid: (color, surface = 'cloth', glow = 0) => solid(color, 0.4, 0.6, surface, glow),
         add: (parent, geometry, material, x, y, z) => {
           const mesh = add(geometry, material, x, y, z);

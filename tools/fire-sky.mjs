@@ -4,14 +4,15 @@
 //  - before the page opens the moon stands on the screen, or the green light is
 //    up, and the page then opens by itself within 7 s of sitting down (1.6 s of
 //    camera, 4 s of sky, and a slow software frame or two);
-//  - the moon and its whole ring stay clear of the page and the purse;
+//  - the moon and its whole ring stay clear of the page and the purse through 15 s of
+//    the camera's breath (M184): one moment can pass by luck;
 //  - the page has the sky's picture, in view;
 //  - a phone turned on its side at the fire still has its moon in the sky;
 //  - closing the game at the fire and opening it again keeps the moon;
 //  - an ordinary fire (4) has nothing up there.
 // SHOTS=1 writes fire-sky-<screen>-<fire>-{before,page}.png to OUT (or here).
 //
-// Usage: npm run build && npx vite preview &  node tools/fire-sky.mjs   (75 s; ONLY=<screen> 15 s)
+// Usage: npm run build && npx vite preview &  node tools/fire-sky.mjs   (2 min; ONLY=<screen> 40 s)
 import { launch, BASE_URL } from './browser.mjs';
 const OUT = process.env.OUT ?? '.';
 const SCREENS = [['small', 360, 740], ['portrait', 390, 844], ['landscape', 844, 390], ['tablet', 820, 1180], ['tablet-big', 1032, 1376]]
@@ -55,10 +56,10 @@ async function fire(name, width, height, n) {
     s.shownDayFraction = 0.89; // the sky a walker brings to the fire, not this jump's morning
     window.__clock = 0;
     const tick = s.updateCampPage.bind(s);
-    s.updateCampPage = (dt) => { if (s.journey.phase === 'resting' && !s.hud.isPageOpen) window.__clock += dt; tick(dt); };
+    s.updateCampPage = (dt) => { if (s.journey.phase === 'resting' && s.hud.paperLaidAt === null) window.__clock += dt; tick(dt); };
     // Just before the page opens by itself, what is up there?
-    const show = s.hud.showPage.bind(s.hud);
-    s.hud.showPage = (p) => { window.__before ??= { shown: s.metStarShown, clock: window.__clock }; show(p); };
+    const lay = s.hud.layPaper.bind(s.hud);
+    s.hud.layPaper = () => { window.__before ??= { shown: s.metStarShown, clock: window.__clock }; lay(); };
   }, n);
   if (process.env.SHOTS === '1' && n !== 4) {
     await page.waitForFunction(() => window.bard.stage.metStarShown > 0.85, null, { timeout: 60000, polling: 50 });
@@ -67,6 +68,23 @@ async function fire(name, width, height, n) {
   await page.waitForFunction(() => window.bard.stage.hud.isPageOpen && window.__before, null, { timeout: 60000, polling: 100 });
   await page.waitForTimeout(3000);
   const m = await page.evaluate(look);
+  let ring = '';
+  if (n === 3) {
+    const t0 = await page.evaluate(() => window.bard.stage.rig.elapsed);
+    const ys = [];
+    const tops = [];
+    let hidden = 0;
+    for (let now = t0; now < t0 + 15; ) {
+      const at = await page.evaluate(look);
+      ys.push(at.y);
+      tops.push(at.page[1]);
+      if (!inFrame(at) || over(at, at.page) || over(at, at.purse)) hidden++;
+      await page.waitForTimeout(400);
+      now = await page.evaluate(() => window.bard.stage.rig.elapsed);
+    }
+    if (hidden) bad.push(`the moon is covered or off the screen in ${hidden} of ${ys.length} looks`);
+    ring = ` over 15 s y ${Math.min(...ys)}-${Math.max(...ys)}, page top ${Math.min(...tops)}-${Math.max(...tops)}`;
+  }
   const before = await page.evaluate(() => window.__before);
   if (n === 4) {
     if (m.kind || m.shown > 0) bad.push('something in the sky of an ordinary fire');
@@ -76,7 +94,6 @@ async function fire(name, width, height, n) {
     if (before.clock > 7) bad.push(`the page took ${before.clock.toFixed(1)} s`);
     if (m.pictures !== 1) bad.push('no picture on the page');
   }
-  if (n === 3 && (!inFrame(m) || over(m, m.page) || over(m, m.purse))) bad.push('the moon is covered or off the screen');
   if (process.env.SHOTS === '1') await page.screenshot({ path: `${OUT}/fire-sky-${name}-${n}-page.png` });
   if (n === 3 && name === 'portrait') {
     await page.reload();
@@ -89,7 +106,7 @@ async function fire(name, width, height, n) {
     if (!inFrame(t) || over(t, t.page) || over(t, t.purse)) bad.push(`turned on its side: moon at ${t.x},${t.y} r ${t.r}, page ${t.page}`);
   }
   if (bad.length) failed++;
-  console.log(`${bad.length ? `FAILED (${bad.join('; ')})` : 'ok    '} ${name.padEnd(10)} fire ${n} ${m.kind ?? 'nothing'} at ${m.x},${m.y} r ${m.r} page=${m.page} purse=${m.purse} waited ${before.clock.toFixed(1)} s`);
+  console.log(`${bad.length ? `FAILED (${bad.join('; ')})` : 'ok    '} ${name.padEnd(10)} fire ${n} ${m.kind ?? 'nothing'} at ${m.x},${m.y} r ${m.r} page=${m.page} purse=${m.purse} waited ${before.clock.toFixed(1)} s${ring}`);
   await ctx.close();
 }
 const jobs = SCREENS.flatMap(([n, w, h]) => (n.startsWith('tablet') && !process.env.ONLY ? [3] : [3, 5]).map((f) => [n, w, h, f]));

@@ -23,6 +23,7 @@
  */
 
 import { wantsCalm } from '../core/calm';
+import { isWideFrame } from '../core/frameShape';
 import { TEXT_SCALE, type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { RoadSignBoard, type SignDoor } from './roadSign';
@@ -36,6 +37,7 @@ import type { FireOffer, TomorrowRoad } from '../core/campfirePage';
 import { pageScale, pageViewport } from './bigScreen';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
 import {
+  buskNameBox,
   campDoorBox,
   campOfferBox,
   practiceSoundBox,
@@ -135,6 +137,8 @@ export interface PageContent {
   title: string;
   /** What was played today, and the ids of those tunes. */
   played?: string;
+  /** The same in a few words, for a short screen: the picture beside it says which tune. */
+  playedBrief?: string;
   tunes?: string[];
   moments: PageMoment[];
   festival: string;
@@ -248,6 +252,7 @@ export class Hud {
   private pageFestival: HTMLElement | null = null;
   /** More tunes than can be named beside their pictures: only a screen reader is told. */
   private playedDrawnOnly = false;
+  private playedWords: { full: string; brief: string | null } = { full: '', brief: null };
   /** The names of the tunes played, beside their pictures. */
   private pagePlayed: HTMLElement | null = null;
   /** The postcard's row. */
@@ -256,6 +261,10 @@ export class Hud {
   private pageShown = false;
   /** When the page went up (performance.now ms). See `isPageArriving`. */
   private pageShownAt = 0;
+  /** When its paper started to appear, or null while the doors stand under a bare sky (M183). */
+  private paperLaidAt: number | null = null;
+  private skySec = 0;
+  private pageRows: readonly HTMLElement[] = [];
   /** Where the fire and the seated bard are on screen (task 290); the page keeps off them. */
   private pageTitle: HTMLElement | null = null;
   private pageAvoid: readonly ScreenPoint[] = [];
@@ -312,12 +321,16 @@ export class Hud {
 
   /** Seconds of brightness left on each piece. */
   private coinsAttention = 0;
+  /** A busk's tune is being named, clear of its banner. */
+  private nameHigh = false;
   /** A coin is held out to him, or on its way. */
   private coinsAwaited = false;
   /** The fires already lit when the page was last open, so tonight's catches only once. */
   private firesSeen = 0;
   private readonly journal = new JournalSlot();
   private sign: RoadSignBoard | null = null;
+  /** Where the bard's hat begins on the screen, px down, for the sign to stand over. */
+  private signFoot: number | null = null;
   /** Last sky colour the wash was built from, quantised. See `setTone`. */
   private toneKey = -1;
 
@@ -564,7 +577,7 @@ export class Hud {
     this.campDoor = door();
     this.campOffer = door();
     const takeWalkOn = () => {
-      if (!this.pageShown || this.isPageArriving) return;
+      if (!this.pageShown || this.areDoorsArriving) return;
       this.hidePage();
       this.walkOnCb?.();
     };
@@ -574,7 +587,7 @@ export class Hud {
     });
     bindRowActivation(this.campDoor, false, takeWalkOn);
     const takeOffer = () => {
-      if (!this.pageShown || this.isPageArriving || !this.offered) return;
+      if (!this.pageShown || this.areDoorsArriving || !this.offered) return;
       const offer = this.offered;
       this.hidePage();
       this.offerCb?.(offer);
@@ -623,6 +636,7 @@ export class Hud {
       awaited: this.coinsAwaited,
       sign: this.sign !== null,
       cloaks: this.menu === 'cloaks',
+      covered: this.nameHigh && !this.nameBeside,
     });
   }
 
@@ -796,9 +810,16 @@ export class Hud {
    * must not fold it, or walk on, before anybody has seen it.
    */
   get isPageArriving(): boolean {
-    if (!this.pageShown) return false;
-    const upMs = performance.now() - this.pageShownAt;
-    return upMs < (this.stillDrumming() ? PAGE_DRUMMED_MS : PAGE_ARRIVING_MS);
+    return this.pageShown && (this.paperLaidAt === null || this.justUp(this.paperLaidAt));
+  }
+
+  /** The same for the two doors, which do not wait for the paper. */
+  private get areDoorsArriving(): boolean {
+    return this.pageShown && this.justUp(this.pageShownAt);
+  }
+
+  private justUp(since: number): boolean {
+    return performance.now() - since < (this.stillDrumming() ? PAGE_DRUMMED_MS : PAGE_ARRIVING_MS);
   }
 
   /**
@@ -806,8 +827,11 @@ export class Hud {
    * reveal one by one, the way a page is read aloud, and each moment is
    * inked in the light it happened under. A tap folds it away; `strikeCamp`
    * folds it away too, so it cannot outlive the fire.
+   *
+   * With `skySec` the doors come at once and the paper that much later, so the
+   * evening is seen and nobody is kept (M183). A tap brings it sooner: `hurryPage`.
    */
-  showPage(page: PageContent): void {
+  showPage(page: PageContent, skySec = 0): void {
     this.pageShown = true;
     this.pageShownAt = performance.now();
     // A line from before the page would lie across its first words.
@@ -860,6 +884,7 @@ export class Hud {
       // the pictures over again, at the cost of the fire: those are for a screen reader (M153).
       if (page.tunes?.length) this.pagePlayed = row.lastElementChild as HTMLElement;
       this.playedDrawnOnly = tunes.length > PAGE_TUNES_MAX;
+      this.playedWords = { full: page.played, brief: page.playedBrief ?? null };
     }
 
     this.pageMoments = page.moments.flatMap((moment) => {
@@ -991,9 +1016,24 @@ export class Hud {
       this.pageBox.appendChild(row);
     }
 
+    this.pageRows = rows;
     this.layoutPage();
+    this.paperLaidAt = null;
+    this.skySec = skySec;
+    if (skySec <= 0) this.layPaper();
+  }
+
+  /** A tap under the bare sky: the paper comes now. Not for a thumb still going from the tune. */
+  hurryPage(): void {
+    if (!this.areDoorsArriving) this.layPaper();
+  }
+
+  private layPaper(): void {
+    if (!this.pageShown || this.paperLaidAt !== null) return;
+    this.paperLaidAt = performance.now();
     this.pageBox.style.opacity = '1';
     this.pageBox.style.pointerEvents = 'auto';
+    const rows = this.pageRows;
     // Two frames, so the rows' transitions start from their styled zero
     // rather than being collapsed into the same style flush.
     requestAnimationFrame(() =>
@@ -1110,7 +1150,7 @@ export class Hud {
     this.sign?.putAway();
     this.sign = new RoadSignBoard(this.root, sign, door, take);
     this.sign.setPaper(this.paper);
-    this.sign.layout(this.chrome);
+    this.sign.layout(this.chrome, this.signFoot);
     // Told now, so the words about it need not be.
     this.applyPickable();
   }
@@ -1123,6 +1163,13 @@ export class Hud {
     // It goes a little after the sign does, not with it.
     this.coinsAttention = ATTENTION_SEC;
     this.applyPickable();
+  }
+
+  /** He breathes and the camera settles: only a real move is worth laying it out again. */
+  setSignFoot(y: number): void {
+    if (!Number.isFinite(y) || (this.signFoot !== null && Math.abs(y - this.signFoot) < 8)) return;
+    this.signFoot = y;
+    this.sign?.layout(this.chrome, y);
   }
 
   get isSignUp(): boolean {
@@ -1187,7 +1234,7 @@ export class Hud {
     this.setPressInCorner(false);
     this.pageBox.style.width = `${Math.min(PAGE_MAX_WIDTH, 0.52 * width)}px`;
     const contentHeight = this.pageShown ? this.pageBox.offsetHeight : 0;
-    const placed = tonightsPageBox(this.chrome, width, height, contentHeight, this.pageAvoid);
+    const placed = tonightsPageBox(this.chrome, width, height, contentHeight, this.pageAvoid, this.pageSkyClear);
     this.pageBox.style.left = `${placed.left}px`;
     this.pageBox.style.bottom = `${placed.bottom}px`;
     this.pageBox.style.width = `${placed.width}px`;
@@ -1229,6 +1276,7 @@ export class Hud {
       // What was found keeps its words before the postcard keeps a row, and before
       // tunes already drawn are named as well (run 545).
       if (!fits()) this.setPressInCorner(true);
+      if (!fits()) this.setPlayedNamed('brief');
       if (!fits()) this.setPlayedNamed(false);
       // Smaller still: the tunes' pictures go up beside the road's name, then the
       // row of fires says alone how far the festival is.
@@ -1253,14 +1301,24 @@ export class Hud {
       }
       // That made room: the tunes may be named again.
       if (!told) this.setPlayedNamed(true);
+      if (!fits()) this.setPlayedNamed('brief');
       if (!fits()) this.setPlayedNamed(false);
     }
     this.pageAvoidUsed = this.pageAvoid;
   }
 
-  /** The tunes' names beside their pictures, or only said to a screen reader. */
-  private setPlayedNamed(on: boolean): void {
-    if (this.pagePlayed) setWritten(this.pagePlayed, on && !this.playedDrawnOnly);
+  /**
+   * The tunes' names beside their pictures, or only said to a screen reader. In between,
+   * what was done at the fire without the tune's name: a long title takes a second row,
+   * and used to leave the picture alone with nothing said of it (M189, run 608).
+   */
+  private setPlayedNamed(how: boolean | 'brief'): void {
+    const at = this.pagePlayed;
+    if (!at) return;
+    const { full, brief } = this.playedWords;
+    if (how === 'brief' && brief === null) return;
+    at.textContent = how === 'brief' ? brief : full;
+    setWritten(at, how !== false && !this.playedDrawnOnly);
   }
 
   private setFestivalNamed(on: boolean): void {
@@ -1300,13 +1358,22 @@ export class Hud {
     if (this.pageTitle) this.pageTitle.style.paddingRight = on ? '56px' : '';
   }
 
+  private pageSkyClear = 0;
+
+  /** The middle of the purse's row, as a share of the screen's height: the sky an upright page leaves bare. */
+  get skyRow(): number {
+    const { top, height } = this.chrome.coins;
+    return (top + height / 2) / Math.max(1, pageViewport().height);
+  }
+
   /**
    * Tell the page where the fire and the bard are on screen (task 290). The
    * stage calls this every resting frame; the page is relaid only when it is
    * up and a point has moved more than a few pixels since it was placed.
    */
-  setPageAvoid(points: readonly ScreenPoint[]): void {
+  setPageAvoid(points: readonly ScreenPoint[], skyClear = 0): void {
     this.pageAvoid = points;
+    this.pageSkyClear = skyClear;
     if (!this.pageShown) return;
     const used = this.pageAvoidUsed;
     const moved =
@@ -1343,6 +1410,34 @@ export class Hud {
     const hold = this.say(line, holdSec);
     if (hold > 0) this.showTunePicture(id);
     return hold;
+  }
+
+  /** The same as a busk begins: up out of the way of its banner (`buskNameBox`), until the line goes. */
+  nameBusk(id: string, line: string, holdSec = DEFAULT_HOLD_SEC): void {
+    if (this.sayTune(id, line, holdSec) <= 0) return;
+    this.setNameHigh(true);
+    this.fitLine();
+  }
+
+  private setNameHigh(on: boolean): void {
+    if (on !== this.nameHigh) {
+      this.nameHigh = on;
+      this.applyPickable();
+    }
+    if (on) this.placeLine();
+  }
+
+  /** On its side there is room for the name and the purse both. */
+  private get nameBeside(): boolean {
+    return isWideFrame(this.chrome.safe.width / Math.max(1, this.chrome.safe.height));
+  }
+
+  /** Where the line's card is: its own place, or a busk's name's. */
+  private placeLine(): void {
+    const high = this.nameHigh;
+    place(this.journalBox, high ? buskNameBox(this.chrome) : this.chrome.journal);
+    this.journalBox.style.alignItems = high ? 'flex-start' : 'center';
+    this.journalBox.style.justifyContent = high && this.nameBeside ? 'flex-start' : 'center';
   }
 
   /**
@@ -1436,6 +1531,8 @@ export class Hud {
   private showJournalLine(line: string): void {
     this.putSignAway();
     this.dropGift();
+    this.setNameHigh(false);
+    this.placeLine();
     this.journalLine.replaceChildren(this.lineSlip, line);
     this.journalLine.style.display = '';
     this.fitLine();
@@ -1468,7 +1565,13 @@ export class Hud {
   private applyJournal(change: JournalChange): void {
     if (!change) return;
     if (change.kind === 'show') this.showJournalLine(change.line);
-    else this.journalBox.style.opacity = '0';
+    else this.putLineAway();
+  }
+
+  /** It fades where it stands; the next line finds its own place. */
+  private putLineAway(): void {
+    this.journalBox.style.opacity = '0';
+    this.setNameHigh(false);
   }
 
   /**
@@ -1498,7 +1601,7 @@ export class Hud {
   /** Take the card down early, when the moment it described has passed. */
   clearSay(): void {
     this.journal.clear();
-    this.journalBox.style.opacity = '0';
+    this.putLineAway();
   }
 
   /**
@@ -1526,6 +1629,8 @@ export class Hud {
       if (this.coinsAttention === 0) this.applyPickable();
     }
 
+    if (this.pageShown && this.paperLaidAt === null && (this.skySec -= step) <= 0) this.layPaper();
+
     this.applyJournal(this.journal.tick(step));
   }
 
@@ -1540,7 +1645,7 @@ export class Hud {
     place(this.instrumentBox, this.chrome.instrument);
     place(this.songBox, this.chrome.song);
     this.placeSound();
-    place(this.journalBox, this.chrome.journal);
+    this.placeLine();
 
     const scale = this.chrome.compact ? 0.88 : 1;
     this.coinsBox.style.fontSize = type(Math.round(20 * scale));
@@ -1549,7 +1654,7 @@ export class Hud {
     this.journalLine.style.fontSize = type(Math.round(17 * (this.chrome.compact ? 0.94 : 1)));
     this.fitLine();
     this.menuPage.layout(this.chrome);
-    this.sign?.layout(this.chrome);
+    this.sign?.layout(this.chrome, this.signFoot);
     this.choice?.layout(this.chrome);
     this.layoutPage();
     this.applyOpacity();

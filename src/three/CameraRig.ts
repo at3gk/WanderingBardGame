@@ -806,6 +806,11 @@ export class CameraRig {
    */
   private sideNarrow = 1;
 
+  /** How far to his left the walk's camera stands on this screen, metres. */
+  get walkSide(): number {
+    return tallFrame(FRAMINGS.walking, this.sideNarrow, this.tallness).side;
+  }
+
   /**
    * How tall the screen is, 0 on 16:9 and 1 on a phone held upright.
    * Scales `TALL_LIFT_MAX`. See `applyAspect`.
@@ -877,6 +882,12 @@ export class CameraRig {
   /** How tall the screen is: 0 at 16:9 or wider, 1 on a phone held upright. See `applyAspect`. */
   get screenTallness(): number {
     return this.tallness;
+  }
+
+  /** How much of the last shot is still in this one: 1 as the mood changes, 0 once the new one is all there. */
+  get leftOfLastShot(): number {
+    const t = Math.min(1, this.moodBlend);
+    return 1 - t * t * (3 - 2 * t);
   }
 
   get currentMood(): CameraMood {

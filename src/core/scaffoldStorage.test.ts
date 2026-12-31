@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { rememberLine } from './fireLine';
 import { askedByName, createScaffold, encounter } from './scaffold';
 import { currentLabelStyle, loadScaffold, saveScaffold, setLabelStyle } from './scaffoldStorage';
 
@@ -165,5 +166,21 @@ describe('the lines the fire has asked for (run 487)', () => {
     expect(loadScaffold(NOW).lines).toBeUndefined();
     store.map.set(LEARN_KEY, JSON.stringify({ v: 1, t: NOW, p: {}, f: [3, null, '2 1 0'] }));
     expect(loadScaffold(NOW).lines).toEqual(['2 1 0']);
+  });
+
+  it('keep the four of an older save, and grow to every fire before the festival (M186)', () => {
+    const store = memoryStorage();
+    installStorage(store);
+    const four = ['2 1 0', '4 2 4', '0 0 4', '5 4 3'];
+    store.map.set(LEARN_KEY, JSON.stringify({ v: 1, t: NOW, p: {}, f: four }));
+    const state = loadScaffold(NOW);
+    expect(state.lines).toEqual(four);
+    for (let fire = 0; fire < 12; fire++) {
+      state.lines = rememberLine(state.lines ?? [], [{ step: fire, semitone: 0, beats: 1, value: 1, asked: true }]);
+      saveScaffold(state, true, NOW);
+      expect(loadScaffold(NOW).lines).toEqual(state.lines);
+    }
+    expect(state.lines).toHaveLength(12);
+    expect(state.lines![0]).toBe('0');
   });
 });

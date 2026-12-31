@@ -49,7 +49,7 @@ interface Stored {
    * `setLabelStyle`'s own comment).
    */
   l?: 'solfege';
-  /** The last few lines found at the fire, so tonight's is another (run 487). */
+  /** The lines the last twelve fires asked for, so tonight's is another (run 487). */
   f?: string[];
 }
 

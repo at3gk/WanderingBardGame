@@ -4,7 +4,8 @@ import { MEETING_CAST, type CastPart } from '../../core/meetingCast';
 import { createPainterlyGlobals } from '../painterly';
 import { Cat, CAT_WALL_M } from './SmallCreatures';
 import { LOOKS, PASSERS, buildPart } from './meetingLooks';
-import { PALETTES } from './Traveller';
+import { BUSK_LOOKS } from './buskLooks';
+import { PALETTES, TRAVELLER_KINDS } from './Traveller';
 
 const parts = Object.keys(LOOKS) as CastPart[];
 const built = (part: CastPart) => {
@@ -119,6 +120,7 @@ describe('the people met on the road (M38)', () => {
       ...Object.values(PALETTES),
       ...parts.map((p) => ({ ...PALETTES[LOOKS[p].kind], ...LOOKS[p].look.palette })),
       ...PASSERS.map((p) => ({ ...PALETTES[p.kind], ...p.look.palette })),
+      ...BUSK_LOOKS.flatMap((looks) => TRAVELLER_KINDS.map((kind) => ({ ...PALETTES[kind], ...looks[kind].palette }))),
     ];
 
     it('are light enough to have a colour in the shade, over something darker', () => {
@@ -137,10 +139,12 @@ describe('the people met on the road (M38)', () => {
     });
 
     it('tell the four at a busk apart by colour as well as shape', () => {
-      const cloths = Object.values(PALETTES).map((p) => rgb(p.cloth));
-      cloths.forEach((a, i) => cloths.slice(i + 1).forEach((b) => {
-        expect(Math.hypot(...a.map((v, k) => v - b[k]))).toBeGreaterThan(40);
-      }));
+      for (const looks of BUSK_LOOKS) {
+        const cloths = TRAVELLER_KINDS.map((kind) => rgb(looks[kind].palette?.cloth ?? PALETTES[kind].cloth));
+        cloths.forEach((a, i) => cloths.slice(i + 1).forEach((b) => {
+          expect(Math.hypot(...a.map((v, k) => v - b[k]))).toBeGreaterThan(40);
+        }));
+      }
     });
   });
 

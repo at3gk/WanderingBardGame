@@ -8,6 +8,12 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 616** (core feel). **A missed note gives way to the next** (M200). M197 closed: no fault.
+
+**Run 614** (art). **No bough over a meeting** (M195).
+
+**Run 609** (first minutes). **No roof behind a busk's banner** (M190).
+
 **Run 597** (reasons to return). **Another view each walk** (M173).
 
 **Run 594** (reasons to return). **The promised road waits** (M172).
@@ -6135,3 +6141,31 @@ were repeats, word for word.
 **Run 598** (art, review). **Bushes, stones, logs are lit** (M176); the kingfisher's words fit (M177); a lost tap is not silence (M175).
 
 **Run 599** (art). **Trees by the lane are leaves in the shade** (M178, `crowns.mjs`): `LEAF_FILL` 0.8.
+
+**Run 600** (reasons to return). **Other people at each busk** (M180).
+
+**Run 601** (art). **Shadows are shade, not water** (M179).
+
+**Run 602** (first minutes). **Each morning its own** (M181): sign lower, five dawns.
+
+**Run 603** (art). **Each evening its own** (M182).
+
+**Run 604** (return). **The evening is seen before the page** (M183).
+
+**Run 605** (art). **The ringed moon stays whole above the page** (M184).
+
+**Run 606** (art). **The cat's wall and birds' posts are lit** (M185).
+
+**Run 607** (learning). **Each fire's line is new** (M186): 12 remembered.
+
+**Run 608** (learning, review). **What was found is told** (M189); logs lie down (M187).
+
+**Run 610** (art). **No flowers on his hat, anywhere** (M191).
+
+**Run 611** (core feel). **A busk's name clears its banner** (M192).
+
+**Run 612** (core feel). **Who waits stays in the picture** (M193).
+
+**Run 613** (first minutes). **Who is met stays in the picture** (M194).
+
+**Run 615** (art). **The burner shows** (M196).

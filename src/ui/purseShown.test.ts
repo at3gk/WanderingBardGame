@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { purseOpacity, type PurseMoment } from './purseShown';
 
 const at = (moment: Partial<PurseMoment>) =>
-  purseOpacity({ mode: 'walking', coins: 86, lately: false, awaited: false, sign: false, cloaks: false, ...moment });
+  purseOpacity({ mode: 'walking', coins: 86, lately: false, awaited: false, sign: false, cloaks: false, covered: false, ...moment });
 
 describe('when the purse is shown (M111)', () => {
   it('is away while nothing happens to it on the walk or at a meeting', () => {
@@ -17,6 +17,11 @@ describe('when the purse is shown (M111)', () => {
   it('is there at the busk, faintly, and at the fire', () => {
     expect(at({ mode: 'busking' })).toBeGreaterThan(0);
     expect(at({ mode: 'resting' })).toBeGreaterThan(at({ mode: 'busking' }));
+  });
+
+  it("waits while a busk's tune is named in its row (M192)", () => {
+    expect(at({ mode: 'busking', covered: true })).toBe(0);
+    expect(at({ mode: 'busking', covered: true, lately: true })).toBe(0);
   });
 
   it('never shows a nought, but where a price is being read', () => {

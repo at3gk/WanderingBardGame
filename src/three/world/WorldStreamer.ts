@@ -77,6 +77,7 @@ import {
   type LandmarkOptions,
 } from './geometry';
 import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, meetingsByRiver, onPlanks, riverHeard, riverSideAt } from './bridge';
+import { STOP_HALT_M } from '../viewStaging';
 import { VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaceOfLeg, viewPlaces, type ViewPlace } from './viewPlace';
 import { BELL_PIVOT, bellGeometry, MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
@@ -190,6 +191,10 @@ const CROWN_EDGE = RUT_CENTRE - RUT_HALF * 0.5;
 
 /** The steepest a bedded prop is laid over, as a slope. tan(30 deg). */
 const BEDDED_MAX_SLOPE = 0.577;
+/** Where along a fallen log the ground is asked for, and how far it is pressed in, m:
+ * past the undercut of its round side, which is what looks like air under it. */
+const LIE_AT = Array.from({ length: 11 }, (_, i) => i / 10);
+const LIE_SUNK_M = 0.15;
 
 /**
  * The rut's profile: how far the carriageway drops at lateral offset `u`,
@@ -882,6 +887,12 @@ export const SHRUB_SEEDS = [23, 31, 43, 59];
 export const ROCK_SEEDS = [17, 47, 61];
 /** The fallen log's one seed. */
 export const LOG_SEED = 29;
+/** How far the log's geometry reaches along its own x, m. */
+const logLength = (): number => {
+  const log = cachedGeometry('log', () => fallenLogGeometry(LOG_SEED));
+  if (!log.boundingBox) log.computeBoundingBox();
+  return log.boundingBox!.max.x;
+};
 
 export const SCATTER_KINDS: ScatterKind[] = [
   /**
@@ -1538,6 +1549,35 @@ export function openingTreeFit(ahead: number, aside: number, rise: number, heigh
   return fit >= 1 ? 1 : fit < OPENING_MIN_FIT ? 0 : fit;
 }
 
+/**
+ * A meeting's settled picture on a phone held upright, from `CameraRig`'s `encounter`: where the eye stands from
+ * the bard's halt (metres back, metres aside), how far round from the road it looks, the half-width of
+ * the frame at a metre, and how high its top edge is there over the eye.
+ */
+const MET_EYE_BACK_M = 4.1;
+const MET_EYE_ASIDE_M = 3;
+const MET_EYE_UP_M = 2.1;
+const MET_TURN = -0.78;
+const MET_HALF_WIDTH = 0.25;
+const MET_TOP = 0.27;
+/** Past this a tree cut by the top of the frame still reads as a tree. */
+const MET_NEAR_M = 26;
+
+/**
+ * Would a tree hang over that picture as a bough with no tree to it (M195, run 614)? `ahead` and `aside` are
+ * metres from the halt, along the road's heading and across it; `rise` is its foot over the road there.
+ */
+export function hangsOverMeeting(ahead: number, aside: number, rise: number, height: number, reach: number): boolean {
+  const along = ahead + MET_EYE_BACK_M;
+  const across = aside - MET_EYE_ASIDE_M;
+  const sin = Math.sin(MET_TURN);
+  const cos = Math.cos(MET_TURN);
+  const deep = along * cos + across * sin;
+  const wide = Math.abs(across * cos - along * sin);
+  if (deep < -reach || deep > MET_NEAR_M) return false;
+  return wide - reach < Math.max(0, deep + reach) * MET_HALF_WIDTH && rise + height > MET_EYE_UP_M + Math.max(0, deep) * MET_TOP;
+}
+
 /* ======================================================================
  * Large-form scatter anchors (task 190 piece 1, the "scatter lower-left"
  * question from run 136's `tools/scatter-probe.mjs`).
@@ -1916,8 +1956,12 @@ const COTTAGE_MAX = 5;
 const COTTAGE_BAND_MARGIN_M = 22;
 /** Clear of the place where people are stood, and of the fire. */
 const COTTAGE_STOP_MARGIN_M = 13;
-/** And past a busk's pitch, by half a house and room to see between. */
-const COTTAGE_PITCH_M = 7;
+/**
+ * This far past a busk the houses stand across the lane from its banner (M190, run 609). On its
+ * side one was right behind it all the way there, whatever its setback, and the cloth and the lamp were
+ * lost on an orange roof: one road in five. Further on a house is small and in the haze.
+ */
+export const COTTAGE_BUSK_AHEAD_M = 70;
 /** A view looks up the road. Nobody's roof belongs in it. */
 const COTTAGE_VIEW_AHEAD_M = 60;
 /** More fall than this from corner to corner and the ground is no place to build. */
@@ -1961,7 +2005,8 @@ export function cottageSites(road: DailyRoad): CottageSite[] {
     while (s <= to && built < COTTAGE_MAX) {
       // Two in three on `DRESSING_SIDE`, where the camera looks; the others are
       // what makes it a lane between houses from further down the road.
-      const side = built % 3 === 1 ? -DRESSING_SIDE : DRESSING_SIDE;
+      const behindBanner = road.stops.some((stop) => stop.kind === 'busk' && s > stop.s && s - stop.s < COTTAGE_BUSK_AHEAD_M);
+      const side = built % 3 === 1 || behindBanner ? -DRESSING_SIDE : DRESSING_SIDE;
       const u = side * randRange(rand, COTTAGE_OFFSET_M[0], COTTAGE_OFFSET_M[1]);
       const scale = randRange(rand, 0.95, 1.15);
       const turn = randRange(rand, 0.35, 0.75);
@@ -1993,9 +2038,6 @@ function standCottage(
     const ahead = s - stop.s;
     if (Math.abs(ahead) < COTTAGE_STOP_MARGIN_M) return null;
     if (stop.kind === 'vista' && ahead > 0 && ahead < COTTAGE_VIEW_AHEAD_M) return null;
-    // Nor at the foot of a busk's banner, on the banner's side (M118).
-    const pitchSide = Math.sign(u) === DRESSING_SIDE;
-    if (stop.kind === 'busk' && pitchSide && ahead > 0 && ahead < PITCH_AHEAD_M[1] + COTTAGE_PITCH_M) return null;
   }
   const at = sampleRoad(road, s);
   const x = at.x + Math.cos(at.heading) * u;
@@ -2353,7 +2395,7 @@ export class WorldStreamer {
        * a 40% bite. "Blurred and only one step dark... they read as smudges
        * of dirt rather than as shapes with a caster" is four lenses saying
        * that same ratio in words. The colour side was fixed first
-       * (CAST_SHADOW_HUE's chroma restore), so what deepens here deepens as
+       * (CAST_SHADOW_HUE), so what deepens here deepens as
        * COLOUR, not as grey — the order of those two changes matters.
        * Depth only, one variable: the fray/edge work is untouched, and if
        * the next wave still reads smear, softness is its own run.
@@ -2779,6 +2821,40 @@ export class WorldStreamer {
   private hidesStop(s: number, u: number): boolean {
     if (this.camp !== null && hidesFire(this.camp.u, s - this.camp.s, u)) return true;
     return this.dressings.some((site) => site.shape === 'pitch' && hidesFire(site.u, s - site.s, u));
+  }
+
+  /** The bare ground off the lane at a world point, or null on the river's bank and in it. */
+  private dryGround(x: number, z: number): number | null {
+    const lane = sampleRoad(this.road, z);
+    const u = (x - lane.x) * Math.cos(lane.heading);
+    const river = this.riverAt(z);
+    if (river.strength > 0 && riverDistance(river, u) < river.half + RIVER_BANK_M) return null;
+    return riverShape(river, u, terrainHeight(this.road, x, z));
+  }
+
+  /**
+   * Lie a long thing (it runs `length` along its own x from `pos`) on the ground by
+   * both its ends (M187, run 608). The slope at one end says nothing of the ground
+   * four metres on: tilted by that alone, one log in twenty hung 14 cm or more off it.
+   * Then it is let down until nothing under it is bare. False where it would reach over the
+   * river's bank, or by the bridge, where the drawn ground is too coarse to lie on.
+   */
+  private lieAlong(quat: Quaternion, pos: Vector3, turn: number, length: number): boolean {
+    const [dx, dz] = [Math.cos(turn), -Math.sin(turn)];
+    if (this.nearBridge(pos.z)) return false;
+    const heights: number[] = [];
+    for (const k of LIE_AT) {
+      const height = this.dryGround(pos.x + dx * length * k, pos.z + dz * length * k);
+      if (height === null) return false;
+      heights.push(height);
+    }
+    const slope = clamp((heights[heights.length - 1] - heights[0]) / length, -BEDDED_MAX_SLOPE, BEDDED_MAX_SLOPE);
+    let gap = 0;
+    LIE_AT.forEach((k, i) => (gap = Math.max(gap, heights[0] + slope * length * k - heights[i])));
+    pos.y = heights[0] - gap - LIE_SUNK_M;
+    this.scratchNormal.set(-dx * slope, 1, -dz * slope).normalize();
+    quat.premultiply(this.scratchTilt.setFromUnitVectors(this.upAxis, this.scratchNormal));
+    return true;
   }
 
   /**
@@ -3832,8 +3908,9 @@ export class WorldStreamer {
       this.scratchPos.set(x, y, z);
       const turn = rand();
       this.scratchQuat.setFromAxisAngle(this.upAxis, turn * Math.PI * 2);
-      if (kind.bedded) this.bedInGround(this.scratchQuat, x, z);
       const scale = randRange(rand, kind.scale[0], kind.scale[1]) * clumpScale;
+      const lies = kind.key !== 'log' || this.lieAlong(this.scratchQuat, this.scratchPos, turn * Math.PI * 2, logLength() * scale);
+      if (kind.bedded && kind.key !== 'log') this.bedInGround(this.scratchQuat, x, z);
       // Non-uniform scaling on the vertical axis: a field where every tuft
       // is a scaled copy of one tuft reads as wallpaper. Kept narrow —
       // at 1.3 the tallest grass came out half again as tall as the
@@ -3852,7 +3929,7 @@ export class WorldStreamer {
       // giving a shadow map is a thing big enough to stand in front of a
       // campfire, and grass and flowers growing up to the stone ring are
       // exactly what a camp in a meadow should look like.
-      if (drowned) continue;
+      if (drowned || !lies) continue;
       if (
         kind.castShadow &&
         (this.inClearing(x, z) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z))
@@ -3882,16 +3959,20 @@ export class WorldStreamer {
       const ground = riverShape(river, site.u, terrainHeight(this.road, site.x, site.z));
       const y = ground + rutDrop(site.u);
       this.scratchPos.set(site.x, y, site.z);
-      this.scratchQuat.setFromAxisAngle(this.upAxis, look() * Math.PI * 2);
-      if (kind.bedded) this.bedInGround(this.scratchQuat, site.x, site.z);
+      const turn = look() * Math.PI * 2;
+      this.scratchQuat.setFromAxisAngle(this.upAxis, turn);
       const scale = randRange(look, kind.scale[0], kind.scale[1]);
+      const lies = kind.key !== 'log' || this.lieAlong(this.scratchQuat, this.scratchPos, turn, logLength() * scale);
+      if (kind.bedded && kind.key !== 'log') this.bedInGround(this.scratchQuat, site.x, site.z);
       this.scratchScale.set(scale, scale * randRange(look, 0.85, 1.15), scale);
       const variant = variants === 1 ? 0 : Math.floor(look() * variants);
       const color = kind.colorOf ? kind.colorOf(palette, look) : 0xffffff;
-      buckets[variant].push({
-        matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale),
-        color,
-      });
+      if (lies) {
+        buckets[variant].push({
+          matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale),
+          color,
+        });
+      }
     }
 
     const material = { foliage: this.foliageMaterial, bush: this.bushMaterial, solid: this.solidMaterial }[kind.material];
@@ -4101,7 +4182,7 @@ export class WorldStreamer {
           seed: treeSeed(kind, variant),
         }),
       );
-      const list = this.fitOpening(index, geometry, placed);
+      const list = this.clearMeetings(index, geometry, this.fitOpening(index, geometry, placed));
       if (list.length === 0) continue;
       const mesh = new InstancedMesh(geometry, this.treeMaterial(kind), list.length);
       mesh.castShadow = this.castShadows;
@@ -4117,6 +4198,28 @@ export class WorldStreamer {
       meshes.push(mesh);
     }
     return meshes;
+  }
+
+  /** A chunk's trees without those that would hang over the picture of somebody met. */
+  private clearMeetings<T extends { matrix: Matrix4 }>(index: number, geometry: BufferGeometry, placed: T[]): T[] {
+    const middle = (index + 0.5) * CHUNK_LENGTH;
+    const halts = this.road.stops
+      .filter(({ kind, s }) => (kind === 'encounter' || kind === 'crossroads') && Math.abs(s - middle) < CHUNK_LENGTH / 2 + MET_NEAR_M + STOP_HALT_M)
+      .map(({ s }) => sampleRoad(this.road, s - STOP_HALT_M));
+    if (halts.length === 0) return placed;
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox!;
+    const reach = Math.max(max.x, max.z, -min.x, -min.z);
+    return placed.filter(({ matrix: { elements: e } }) =>
+      halts.every((halt) => {
+        const dx = e[12] - halt.x;
+        const dz = e[14] - roadZ(halt);
+        const sin = Math.sin(halt.heading);
+        const cos = Math.cos(halt.heading);
+        const rise = e[13] - terrainHeight(this.road, halt.x, roadZ(halt));
+        return !hangsOverMeeting(dx * sin + dz * cos, dx * cos - dz * sin, rise, max.y * e[5], reach * Math.hypot(e[0], e[2]));
+      }),
+    );
   }
 
   /** The leg's first two chunks, with every tree shrunk to stand whole in the opening picture. */

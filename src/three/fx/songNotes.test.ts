@@ -28,6 +28,7 @@ import {
   HEAD_LUMINANCE,
   PAINTERLY_CONSTANTS,
   barLineAt,
+  giveWay,
   cellFor,
   flatEnvelope,
   headColor,
@@ -702,5 +703,27 @@ describe('bar lines (run 503)', () => {
       }
       expect(seen).toBeGreaterThan(0.85);
     }
+  });
+});
+
+describe('a note that has gone by gives way to the one behind it (run 616)', () => {
+  const EIGHTH = 0.35;
+  it('keeps a head clear of the note to tap', () => {
+    // Left to itself it would stand 0.13 m past the barline when the next eighth is on it.
+    const { arc, room } = giveWay(-0.13, 0, EIGHTH);
+    expect(arc).toBeLessThanOrEqual(-0.21);
+    expect(room).toBe(1);
+  });
+  it('moves nothing that already has room', () => {
+    expect(giveWay(-0.13, 0.4, EIGHTH)).toEqual({ arc: -0.13, room: 1 });
+  });
+  it('never moves a note further than it was written', () => {
+    expect(giveWay(-0.01, 0.09, 0.1).arc).toBeCloseTo(-0.01);
+    expect(giveWay(-0.05, -0.05, 0).arc).toBeCloseTo(-0.05);
+  });
+  it('stops short of the clef, and goes out there when it is crowded', () => {
+    const { arc, room } = giveWay(-0.2, -0.24, EIGHTH);
+    expect(arc).toBe(-0.25);
+    expect(room).toBe(0);
   });
 });

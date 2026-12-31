@@ -264,6 +264,20 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   return { safe, gutter, text, compact, coins, instrument, song, sound, journal };
 }
 
+/** How far across a wide screen the name of a busk's tune may reach: his banner hangs near the middle. */
+const BUSK_NAME_WIDE = 0.4;
+
+/**
+ * Where a busk's tune is named (M192, run 611). The card's usual place is right over the
+ * busk's banner as he walks up to it. Upright, the name goes in the purse's row, over the banner,
+ * and the purse waits for it; on its side, into the left corner, beside it.
+ */
+export function buskNameBox(chrome: HudChrome): HudBox {
+  const { safe, gutter, coins, journal } = chrome;
+  if (!isWideFrame(safe.width / Math.max(1, safe.height))) return { ...journal, top: coins.top };
+  return { ...journal, left: safe.left + gutter, top: coins.top, width: Math.min(journal.width, safe.width * BUSK_NAME_WIDE) };
+}
+
 /** How far a point on the screen is from the nearest mark on the bottom row, px. */
 export function roomByMarks(chrome: HudChrome, x: number, y: number): number {
   const to = (b: HudBox): number =>
@@ -493,6 +507,8 @@ export const PAGE_SIDE_CLEAR = 36;
 export const PAGE_HEAD_CLEAR = 44;
 /** The same above the flame's very tip: dark enough to see it burn against (M153). */
 export const PAGE_TIP_CLEAR = 20;
+/** More than the purse row kept bare over an upright page, on a night with a moon to look up at (M184). */
+export const PAGE_MOON_CLEAR = 16;
 /** A page laid above the fire needs at least this much room under the journal card, or it stays where it was. */
 const PAGE_MIN_BAND = 120;
 /** On an upright screen, room enough above the fire to go there without trying a column first. */
@@ -526,6 +542,7 @@ export function tonightsPageBox(
   viewportHeight: number,
   contentHeight: number,
   avoid: readonly ScreenPoint[],
+  skyClear = 0,
 ): PagePlacement {
   const { instrument, safe, coins } = chrome;
   const left = Math.max(0, instrument.left - 22);
@@ -554,7 +571,7 @@ export function tonightsPageBox(
     maxHeight: bandFoot - ceiling,
   };
   // Upright, the buttons stand above the bottom row, where a column's foot would be.
-  if (points.length > 0 && !isWideFrame(viewportWidth / Math.max(1, viewportHeight)) && band.maxHeight >= PAGE_GOOD_BAND) return band;
+  if (points.length > 0 && !isWideFrame(viewportWidth / Math.max(1, viewportHeight)) && band.maxHeight >= PAGE_GOOD_BAND) return { ...band, maxHeight: band.maxHeight - skyClear };
 
   const height = Number.isFinite(contentHeight) && contentHeight > 0 ? contentHeight : 0;
   const topY = footY - height;

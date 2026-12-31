@@ -14,6 +14,7 @@
 //    later walks on (phone portrait only).
 // Then the first fire of all (run 545), on each: the instrument found there is
 // told in words, even on a phone held sideways (three of those are looked at).
+// Held upright, a line of a tune with a long title is then found, and must be told in words (M189, run 608).
 // SHOTS=1 writes camp-<profile>.png (cwd). ONLY=<profile> runs one, TUNES=<n> tunes, FIRST=1 only the first fires.
 //
 // Usage: npm run build && npx vite preview &  node tools/camp-page.mjs
@@ -72,8 +73,8 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
     // Tapped in the same breath as it opens. From a timer, one slow frame could
     // hold the tap until the page was fairly listening (run 433).
     const show = s.hud.showPage.bind(s.hud);
-    s.hud.showPage = (page) => {
-      show(page);
+    s.hud.showPage = (page, sky) => {
+      show(page, sky);
       if (window.__opened) return;
       window.__opened = performance.now();
       window.__sat ??= window.__opened;
@@ -83,6 +84,7 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
     };
   }, { first, TUNES });
   await page.waitForFunction(() => window.__opened, null, { timeout: 60000, polling: 100 });
+  await page.waitForFunction(() => window.bard.stage.hud.paperLaidAt !== null, null, { timeout: 30000, polling: 100 });
   await page.waitForTimeout(3500); // the camera and the rows settle
   if (SHOTS) await page.screenshot({ path: `camp-${name}${first ? '-first' : ''}.png` });
   const r = await page.evaluate((tunes) => {
@@ -138,13 +140,31 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
   }, TUNES.length);
   if (emptyPurse !== '0') r.bad.push('an empty purse is shown');
   if (first && !r.told) r.bad.push('what was found is not told');
+  if (height > width) {
+    // A line of the tune with the longest title was found there (M189): it is told, in fewer words if it must be.
+    const said = await page.evaluate(() => {
+      const s = window.bard.stage;
+      s.lineFoundIn = { id: 'my-bonnie', title: 'My Bonnie Lies Over the Ocean' };
+      // With a gift and a sky to look up at, as on a second month's evening.
+      const dayFraction = 0.9;
+      s.hud.showPage({ ...s.composeTonightsPage(), moments: [
+        { gift: 'button', text: 'Someone left a big blue button in your case.', dayFraction, kind: 'memento' },
+        { gift: 'moon', text: 'A ring stands around the moon. Look up.', dayFraction, kind: 'sky' },
+      ] });
+      const at = s.hud.pagePlayed;
+      return at && !at.style.clipPath && !at.parentElement.style.clipPath ? at.textContent : '';
+    });
+    if (!said.startsWith('You found a line')) r.bad.push('the line found is not told');
+    if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `camp-${name}${first ? '-first' : ''}-line.png` }); }
+    r.said = said;
+  }
   if (name === 'phone-portrait' && !first) {
     await page.touchscreen.tap((r.door[0] + r.door[2]) / 2, (r.door[1] + r.door[3]) / 2);
     const leg = await page.waitForFunction(() => window.bard.stage.journey.legIndex === 1 && window.bard.stage.journey.phase === 'walking', null, { timeout: 15000 }).catch(() => null);
     if (!leg) r.bad.push('the button did not walk on');
   }
   if (r.bad.length) failed++;
-  console.log(`${r.bad.length ? `FAILED (${r.bad.join(', ')})` : 'ok    '} ${(name + (first ? ' first' : '')).padEnd(26)} told=${r.told} opened=${r.took.toFixed(1)}s moments=${r.shown} fire=${r.fire} bard=${r.bard} page=${r.page} button=${r.door}`);
+  console.log(`${r.bad.length ? `FAILED (${r.bad.join(', ')})` : 'ok    '} ${(name + (first ? ' first' : '')).padEnd(26)} told=${r.told} opened=${r.took.toFixed(1)}s moments=${r.shown}${r.said ? ` "${r.said}"` : ''} fire=${r.fire} bard=${r.bard} page=${r.page} button=${r.door}`);
   await ctx.close();
 };
 // Three at a time: each draws in software, so more would slow the timed opening.
