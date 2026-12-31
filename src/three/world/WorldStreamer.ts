@@ -946,7 +946,8 @@ export const SCATTER_KINDS: ScatterKind[] = [
     scale: [0.55, 1.25],
     lodRange: CHUNK_LENGTH * 2.6,
     castShadow: false,
-    material: 'solid',
+    // Not `solid`: its flat shading takes no notice of the stones' own normals (M171, run 595).
+    material: 'foliage',
     // Pulled well toward the road's own earth. Drawn nearer the field's
     // boulder grey the stones came out lighter than the track they lie on,
     // and a handful of them at the bard's feet read as spilled chalk. Then

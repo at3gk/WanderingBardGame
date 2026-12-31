@@ -945,12 +945,22 @@ export function fernGeometry(seed = 9): BufferGeometry {
 /**
  * A small flower: a green stalk and a four-petal head.
  *
- * The stalk is painted almost to black-green so that the instance colour —
- * which is the *petal* colour, an accent chosen to dissent from the biome's
- * greens — does not also paint a bright orange stem. Vertex colour
- * multiplies the instance colour, so darkening is the only move available;
- * it happens to be the right one, because a stem in grass is in shadow.
+ * The instance colour is the *petal* colour, an accent chosen to dissent from
+ * the biome's greens, and it multiplies the stalk too. `STALK` turns it green.
+ * Darkened instead, as it was until run 595, a stalk was a black wire (M171).
  */
+const STALK = [0.4, 1.1, 0.4] as const;
+/** The same for the clump that opens for a note, whose petals are paler. */
+const BLOOM_STALK = [0.13, 0.62, 0.16] as const;
+
+/** Paint a stalk so that it comes out green under any petal colour. */
+function paintStalk(geometry: BufferGeometry, stalk: readonly [number, number, number] = STALK): BufferGeometry {
+  paint(geometry, 0xffffff);
+  const color = geometry.attributes.color as BufferAttribute;
+  for (let i = 0; i < color.count; i++) color.setXYZ(i, ...stalk);
+  return geometry;
+}
+
 export function flowerGeometry(seed = 13): BufferGeometry {
   const rand = mulberry32(seed);
   const height = 0.20 + rand() * 0.13;
@@ -958,12 +968,11 @@ export function flowerGeometry(seed = 13): BufferGeometry {
   const parts: BufferGeometry[] = [];
 
   parts.push(
-    paint(
+    paintStalk(
       fromPositions([
         -0.009, 0, 0, 0, height, 0, 0.009, 0, 0,
         0, 0, -0.009, 0, height, 0, 0, 0, 0.009,
       ]),
-      0x4e5a3c,
     ),
   );
 
@@ -985,6 +994,9 @@ export function flowerGeometry(seed = 13): BufferGeometry {
 
   const merged = mergeGeometries(parts);
   merged.computeVertexNormals();
+  // Petals and stalk are lit as the grass is, whichever way they are wound.
+  turnNormalsUp(merged);
+  skywardNormals(merged, 0.7);
   addSway(merged, 0, height, 0.85);
   return merged;
 }
@@ -1003,15 +1015,15 @@ export function bloomGeometry(seed = 29): BufferGeometry {
     const x = Math.cos(around) * out;
     const z = Math.sin(around) * out;
     const height = f === 6 ? 0.44 : 0.22 + rand() * 0.14;
-    parts.push(paint(fromPositions([
+    parts.push(paintStalk(fromPositions([
       x - 0.014, 0, z, x, height, z, x + 0.014, 0, z,
       x, 0, z - 0.014, x, height, z, x, 0, z + 0.014,
-    ]), 0x24401c));
+    ]), BLOOM_STALK));
     // A leaf at its foot, leaning out.
     const lx = Math.cos(around + 0.7), lz = Math.sin(around + 0.7);
-    parts.push(paint(fromPositions([
+    parts.push(paintStalk(fromPositions([
       x - lz * 0.03, 0, z + lx * 0.03, x + lx * 0.13, 0.17, z + lz * 0.13, x + lz * 0.03, 0, z - lx * 0.03,
-    ]), 0x35572a));
+    ]), BLOOM_STALK));
     const petal = 0.12 + rand() * 0.025;
     for (let p = 0; p < 5; p++) {
       const a = (p / 5) * Math.PI * 2 + around;
@@ -1025,6 +1037,7 @@ export function bloomGeometry(seed = 29): BufferGeometry {
   }
   const merged = mergeGeometries(parts);
   merged.computeVertexNormals();
+  turnNormalsUp(merged);
   skywardNormals(merged, 0.6);
   addSway(merged, 0, 0.5, 0.6);
   return merged;
@@ -1966,7 +1979,7 @@ export function willowGeometry(options: TreeOptions): BufferGeometry {
  * picture — and a scatter placed as a scatter clusters the way loose stone
  * actually lies, instead of speckling evenly like a texture.
  *
- * Six segments and one ring, which is twelve triangles per stone. A pebble
+ * Six segments and one ring, and only the upper half: six triangles per stone. A pebble
  * is never more than a few pixels across; what it has to do is catch a
  * slightly different band of the light than the packed earth around it, and
  * for that any faceted lump will do.
@@ -1976,8 +1989,8 @@ export function willowGeometry(options: TreeOptions): BufferGeometry {
  * five-sided bipyramids on a road does not read as stones at all — it reads
  * as a row of little tents, or caltrops. A stone lying on a track is three
  * or four times wider than it is high, and it is bedded in, so the flatten
- * comes down to a third and the whole shape is then lifted until its lower
- * apex is under the ground and only the cap shows.
+ * comes down to a third and only the cap is kept, its edge a centimetre under
+ * the ground (run 595): lifted, its widest ring hung in the air.
  *
  * Checked against run 133's shape-vocabulary piece and deliberately left
  * alone. Yes, this shares `lumpDome` with the shrub — but at one ring it is
@@ -1994,8 +2007,10 @@ export function pebbleGeometry(seed = 41): BufferGeometry {
   const count = 2 + Math.floor(rand() * 3);
   for (let i = 0; i < count; i++) {
     const r = 0.05 + rand() * 0.07;
-    const stone = lumpDome(r, 6, 1, 0.3, 0.3, rand);
-    translateY(stone, r * 0.26);
+    // The fan from the top comes first in a dome's triangles; the rest is its underside.
+    const dome = lumpDome(r, 6, 1, 0.42, 0.3, rand);
+    const stone = fromPositions(Array.from(dome.attributes.position.array.slice(0, 6 * 9)));
+    translateY(stone, -0.01);
     const a = rand() * Math.PI * 2;
     const d = Math.sqrt(rand()) * 0.3;
     translateXZ(stone, Math.cos(a) * d, Math.sin(a) * d);
@@ -2011,6 +2026,10 @@ export function pebbleGeometry(seed = 41): BufferGeometry {
   // apart, and at the file's default reach every stone would shade every
   // other one and the whole patch would come back uniformly grey.
   bakeVertexAO(merged, { maxDist: 0.14, seed: 1041, strength: 0.25 });
+  // Lit as the lane they are bedded in, with a little of each facet's own turn. The sun
+  // stands at 21 degrees for much of the day and shines toward the camera: a facet that
+  // leans 23 degrees to us got none of it, and was near black on sunlit earth (M171).
+  skywardNormals(merged, 0.65);
   addSway(merged, 0, 1, 0);
   return merged;
 }
