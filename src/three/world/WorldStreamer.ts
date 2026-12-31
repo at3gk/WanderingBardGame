@@ -77,6 +77,7 @@ import {
   type LandmarkOptions,
 } from './geometry';
 import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, meetingsByRiver, onPlanks, riverHeard, riverSideAt } from './bridge';
+import { STOP_HALT_M } from '../viewStaging';
 import { VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaceOfLeg, viewPlaces, type ViewPlace } from './viewPlace';
 import { BELL_PIVOT, bellGeometry, MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
@@ -1546,6 +1547,35 @@ export function openingTreeFit(ahead: number, aside: number, rise: number, heigh
   if (Math.abs(aside) > Math.max(0, ahead) * 1.1 + 3) return 1;
   const fit = (OPENING_EYE_M + ahead * OPENING_CLIMB - rise) / height;
   return fit >= 1 ? 1 : fit < OPENING_MIN_FIT ? 0 : fit;
+}
+
+/**
+ * A meeting's settled picture on a phone held upright, from `CameraRig`'s `encounter`: where the eye stands from
+ * the bard's halt (metres back, metres aside), how far round from the road it looks, the half-width of
+ * the frame at a metre, and how high its top edge is there over the eye.
+ */
+const MET_EYE_BACK_M = 4.1;
+const MET_EYE_ASIDE_M = 3;
+const MET_EYE_UP_M = 2.1;
+const MET_TURN = -0.78;
+const MET_HALF_WIDTH = 0.25;
+const MET_TOP = 0.27;
+/** Past this a tree cut by the top of the frame still reads as a tree. */
+const MET_NEAR_M = 26;
+
+/**
+ * Would a tree hang over that picture as a bough with no tree to it (M195, run 614)? `ahead` and `aside` are
+ * metres from the halt, along the road's heading and across it; `rise` is its foot over the road there.
+ */
+export function hangsOverMeeting(ahead: number, aside: number, rise: number, height: number, reach: number): boolean {
+  const along = ahead + MET_EYE_BACK_M;
+  const across = aside - MET_EYE_ASIDE_M;
+  const sin = Math.sin(MET_TURN);
+  const cos = Math.cos(MET_TURN);
+  const deep = along * cos + across * sin;
+  const wide = Math.abs(across * cos - along * sin);
+  if (deep < -reach || deep > MET_NEAR_M) return false;
+  return wide - reach < Math.max(0, deep + reach) * MET_HALF_WIDTH && rise + height > MET_EYE_UP_M + Math.max(0, deep) * MET_TOP;
 }
 
 /* ======================================================================
@@ -4152,7 +4182,7 @@ export class WorldStreamer {
           seed: treeSeed(kind, variant),
         }),
       );
-      const list = this.fitOpening(index, geometry, placed);
+      const list = this.clearMeetings(index, geometry, this.fitOpening(index, geometry, placed));
       if (list.length === 0) continue;
       const mesh = new InstancedMesh(geometry, this.treeMaterial(kind), list.length);
       mesh.castShadow = this.castShadows;
@@ -4168,6 +4198,28 @@ export class WorldStreamer {
       meshes.push(mesh);
     }
     return meshes;
+  }
+
+  /** A chunk's trees without those that would hang over the picture of somebody met. */
+  private clearMeetings<T extends { matrix: Matrix4 }>(index: number, geometry: BufferGeometry, placed: T[]): T[] {
+    const middle = (index + 0.5) * CHUNK_LENGTH;
+    const halts = this.road.stops
+      .filter(({ kind, s }) => (kind === 'encounter' || kind === 'crossroads') && Math.abs(s - middle) < CHUNK_LENGTH / 2 + MET_NEAR_M + STOP_HALT_M)
+      .map(({ s }) => sampleRoad(this.road, s - STOP_HALT_M));
+    if (halts.length === 0) return placed;
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox!;
+    const reach = Math.max(max.x, max.z, -min.x, -min.z);
+    return placed.filter(({ matrix: { elements: e } }) =>
+      halts.every((halt) => {
+        const dx = e[12] - halt.x;
+        const dz = e[14] - roadZ(halt);
+        const sin = Math.sin(halt.heading);
+        const cos = Math.cos(halt.heading);
+        const rise = e[13] - terrainHeight(this.road, halt.x, roadZ(halt));
+        return !hangsOverMeeting(dx * sin + dz * cos, dx * cos - dz * sin, rise, max.y * e[5], reach * Math.hypot(e[0], e[2]));
+      }),
+    );
   }
 
   /** The leg's first two chunks, with every tree shrunk to stand whole in the opening picture. */

@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M195 | art and sound | **No branch across a meeting's sky.** On an upright phone a near conifer's boughs hang big and sharp over the top of the settled shot (seen run 613 at 360x740: the three pilgrims at 452 m on 30 December, the lamplighter at 495 m on 1 January). Find how often on `meeting-seen.mjs`'s roads, then keep such trees out of that shot as `treeOffset` and `inView` do for others. |
 | M196 | art and sound | **The charcoal burner at dusk.** Grey on dark green, he is nearly lost in the evening (seen run 613, 3 January, 483 m). Measure him against what is behind him, with everyone else met late, before changing `fill` or his coat. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 

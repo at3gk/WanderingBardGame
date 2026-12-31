@@ -727,6 +727,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 614.** **No bough hangs over a meeting** (M195). On 2 of 31 meetings over sixteen days a tree nine metres from the eye had only its lowest
+  boughs in an upright phone's picture: big, sharp and dark over the people met. Both were in the first three days. Such a tree is not
+  planted now; one that stands whole behind them stays. 0 of 31, and 0 of 18 on other days. Rejected: shrinking it to fit (nine metres off, it would have to be a bush on a stick).
+
 - **2026-12-31, run 613.** **Whoever is met stays in the picture too** (M194). On an upright phone everybody he met, animals too, went off the right edge as
   he halted: for 1.4 to 4.1 seconds at twelve meetings out of twelve, on day one as well. Now the shot turns half of the way to them over the last nine
   metres, to the one furthest round if they are several, and lets go exactly as the meeting's own shot comes in; the busk's does the same. The last of three
