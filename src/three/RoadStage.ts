@@ -1502,7 +1502,7 @@ export class RoadStage implements Stage {
 
   /** The tune the walk broke off goes on at a meeting, from the note it had come to. */
   private tuneForMeeting(met: EncounterDef): MeetingTune {
-    const { song, place } = this.brokeOffAt ?? { song: this.roadSong(biomeAt(this.road, this.journey.s)), place: 0 };
+    const { song, place } = this.brokeOffAt ?? { song: this.roadSong(), place: 0 };
     const beatMs = beatIntervalMs(this.tuneBpm);
     this.writeStandingLine(song, meetingBeats(song, meetingPlaces(song, place), beatMs), STANDING_LEAD_MS);
     return new MeetingTune(meetingLine(song, place), partFor(met.id, this.knownHere), beatMs, this.pay !== null);
@@ -2363,16 +2363,15 @@ export class RoadStage implements Stage {
 
   // --- busking -----------------------------------------------------------
 
-  /** The tune for this stretch of road: the chosen one, or the rotation's. */
-  private roadSong(biome: string): Song {
+  /** The tune for this stretch of road: the chosen one, or the next in its turn. */
+  private roadSong(): Song {
     const { songChoice, campfires, visited } = this.journey;
-    return songOnRoad(songChoice, biome, campfires, visited.length, biomeAt(this.road, 0));
+    return songOnRoad(songChoice, this.road, campfires, visited.length);
   }
 
   private startBusk(): void {
     const instrument = this.instrument();
-    const biome = biomeAt(this.road, this.journey.s);
-    const song = this.roadSong(biome);
+    const song = this.roadSong();
 
     // The instrument bends the clock around the songbook rather than the
     // other way about: the tune is the tune, and a bell plays it slowly.
@@ -2709,7 +2708,7 @@ export class RoadStage implements Stage {
    * is the meter's (see `update`).
    *
    * The song comes from the player's pinned choice when there is one, and
-   * from the biome rotation when they are wandering, one song per stretch of
+   * from the road's own turn (`tunesOfLeg`) when they are wandering, one song per stretch of
    * walking. A pinned song repeats for as long as it is pinned, which is the
    * point — repetition is how the letters come off the notes.
    */
@@ -2718,8 +2717,7 @@ export class RoadStage implements Stage {
     // must not restart the schedule under the notes already flying.
     if (this.performance) return;
     const instrument = this.instrument();
-    const biome = biomeAt(this.road, this.journey.s);
-    const song = this.roadSong(biome);
+    const song = this.roadSong();
 
     this.tuneBpm = BASE_BPM * instrument.tempoFeel;
     this.tuneBeatsPerBar = song.beatsPerBar;
@@ -2727,7 +2725,7 @@ export class RoadStage implements Stage {
     this.tuneKey = song.key === undefined ? null : songKey(song);
     this.playingId = song.id;
     const { songChoice, campfires, visited } = this.journey;
-    const other = tuneOnTheWay(song, songChoice, biome, campfires, visited.length);
+    const other = tuneOnTheWay(song, songChoice, this.road, campfires, visited.length);
     const stop = nextStop(this.road, this.journey.s);
     this.walkTune = newWalkTune(
       song,

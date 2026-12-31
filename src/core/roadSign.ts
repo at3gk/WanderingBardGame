@@ -14,7 +14,7 @@
 import { CLOAKS } from './cloaks';
 import { INSTRUMENTS, type InstrumentId } from './instruments';
 import { FESTIVAL_LEGS, firesToward, legsToFestival, type JourneyState } from './journey';
-import { biomeAt, type DailyRoad } from './road';
+import { type DailyRoad } from './road';
 import { roadName } from './roadName';
 import { songOnRoad } from './songChoice';
 import { BOOK_TWO_SONGS } from './songs';
@@ -72,7 +72,7 @@ export function countryOf(road: DailyRoad): Country[] {
 
 /**
  * The first tune this road will play that has never been carried,
- * or null. Asked of the same rotation the walk uses, so it is kept.
+ * or null. Asked of the same turn the walk uses, so it is kept.
  */
 export function newTuneOn(
   road: DailyRoad,
@@ -80,11 +80,9 @@ export function newTuneOn(
   choice: string | null,
   walks: Readonly<Record<string, number>>,
 ): { id: string; title: string } | null {
-  let from = 0;
-  for (const [passed, stop] of road.stops.entries()) {
-    const song = songOnRoad(choice, biomeAt(road, from), campfires, passed, biomeAt(road, 0));
+  for (const passed of road.stops.keys()) {
+    const song = songOnRoad(choice, road, campfires, passed);
     if (!walks[song.id]) return song;
-    from = stop.s;
   }
   return null;
 }

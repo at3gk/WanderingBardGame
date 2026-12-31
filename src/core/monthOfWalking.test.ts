@@ -6,7 +6,7 @@ import { lineKey, mostUsefulLine, rememberLine } from './fireLine';
 import { staffStepAt } from './notation';
 import { WALK_PERFORMANCE_CONFIG, applyJudgement, createPerformance, judge, lateWindowMs, pickBeat } from './performance';
 import { dailySeed } from './rng';
-import { biomeAt, generateRoad } from './road';
+import { generateRoad } from './road';
 import { askedByName, beginSession, createScaffold, decayForDaysAway, encounter, passedBy, readingOf, supportFor } from './scaffold';
 import type { Song } from './song';
 import { songOnRoad, tuneOnTheWay } from './songChoice';
@@ -124,15 +124,13 @@ function walkAMonth(firstDay: number, player: Player): Month {
     const tonight = new Set<Song>();
     let from = 0;
     road.stops.forEach((stop, passed) => {
-      const songAt = (s: number) => songOnRoad(null, biomeAt(road, s), leg, passed, biomeAt(road, 0));
-      const song = songAt(from);
+      const song = songOnRoad(null, road, leg, passed);
       if (passed === 0) month.openings.push(song.id);
       tonight.add(song);
-      const change = play(song, ((stop.s - from) / WALK_SPEED) * 1000, tuneOnTheWay(song, null, biomeAt(road, from), leg, passed));
+      const change = play(song, ((stop.s - from) / WALK_SPEED) * 1000, tuneOnTheWay(song, null, road, leg, passed));
       if (change) tonight.add(change);
       if (stop.kind === 'busk') {
-        tonight.add(songAt(stop.s));
-        play(songAt(stop.s), BUSK_MS);
+        play(song, BUSK_MS);
       }
       from = stop.s;
     });

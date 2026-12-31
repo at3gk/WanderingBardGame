@@ -17,9 +17,8 @@ import { Song } from './song';
  *   riverside — Ode to Joy, Jingle Bells, Old MacDonald Had a Farm, The
  *               Itsy Bitsy Spider. Upper staff, an octave up from village.
  *
- * Each biome plays its four in rotation (`SONGS_BY_BIOME` below), not one
- * tune on repeat, so a full walk is well past its first repeat before
- * anything is heard twice. A separate Book Two set (below, task 165) adds
+ * Which of them a leg plays is `tunesOfLeg` in `songChoice.ts`: two of each
+ * land's four, and the other two on the next leg. A separate Book Two set (below, task 165) adds
  * the game's first accidental for a family that has finished all twelve.
  *
  * Semitones are measured from middle C. Naturals only, enforced by test.
@@ -289,13 +288,13 @@ export const MULBERRY_BUSH: Song = {
 };
 
 /**
- * Each biome's set, played in rotation so a long walk isn't one tune on
- * repeat. Every song in a set lives in the same region of the staff, so the
+ * Each biome's set. `tunesOfLeg` deals it by halves, the first and third on one
+ * leg and the other two on the next. Every song in a set lives in the same region of the staff, so the
  * curriculum (low → middle → upper) survives the variety.
  */
 export const SONGS_BY_BIOME: Record<string, Song[]> = {
-  // This Old Man and Row are the only tunes with a low F, so they take turns
-  // with the two that have none: any two village stretches running meet it.
+  // This Old Man and Row are the only tunes with a low F, so they are
+  // one half of the set: every other leg meets it twice.
   village: [MARY_HAD_A_LITTLE_LAMB, THIS_OLD_MAN, HOT_CROSS_BUNS, ROW_YOUR_BOAT],
   forest: [TWINKLE_TWINKLE, LONDON_BRIDGE, ARE_YOU_SLEEPING, MULBERRY_BUSH],
   riverside: [ODE_TO_JOY, JINGLE_BELLS, OLD_MACDONALD, ITSY_BITSY_SPIDER],

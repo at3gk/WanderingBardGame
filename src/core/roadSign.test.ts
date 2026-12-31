@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { wordCount } from '../ui/readingHold';
 import { createJourney, FESTIVAL_LEGS, type JourneyState } from './journey';
-import { biomeAt, generateRoad } from './road';
+import { generateRoad } from './road';
 import { roadName } from './roadName';
 import { INSTRUMENTS } from './instruments';
 import { CLOAK_FIRE, CLOAK_LINE, countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
@@ -23,11 +23,7 @@ describe('the road sign (M15)', () => {
       const road = roadOf(day);
       const campfires = 1 + (day % 12);
       const played: string[] = [];
-      let from = 0;
-      road.stops.forEach((stop, passed) => {
-        played.push(songOnRoad(null, biomeAt(road, from), campfires, passed, biomeAt(road, 0)).title);
-        from = stop.s;
-      });
+      road.stops.forEach((_, passed) => played.push(songOnRoad(null, road, campfires, passed).title));
       expect(newTuneOn(road, campfires, null, {})).toMatchObject({ title: played[0] });
       const { [SONGS.find((s) => s.title === played[played.length - 1])!.id]: _, ...walks } = ALL;
       expect(played).toContain(newTuneOn(road, campfires, null, walks)?.title);
