@@ -4,6 +4,8 @@
 // 60 and 35 m short of the first busk. Fails if a tree, a house or anything else is between the
 // eye and the banner's middle, or if its note and its cloth are less than 3 to 1 apart once
 // it is 18 px wide (smaller than that, in haze, the figure is only told).
+// Two more roads, after the first fire and the third, have their busk in a village: there no
+// cottage may stand right behind the cloth and the lamp either (M190, run 609).
 //
 // Then the busk itself (M118, run 549), upright and on its side: the banner's cloth must be
 // inside the picture, over the heads under it, with nothing in front of its middle.
@@ -20,8 +22,17 @@ const [width, height] = (process.env.VIEWPORT ?? '360x740').split('x').map(Numbe
 const browser = await launch();
 let failed = false;
 
-async function look(d) {
-  const page = await (await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true })).newPage();
+async function look(d, fires = 0) {
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+  if (fires) {
+    await context.addInitScript(({ fires, t }) => {
+      localStorage.setItem('wb.journey.v1', JSON.stringify({
+        v: 1, day: new Date(t).toISOString().slice(0, 10), t, phase: 'resting', s: 600, f: 0.9, coins: 50, delight: 5, instrument: 'lute', unlocked: ['lute'],
+        visited: [], tunes: ['mary'], metres: 630 * fires, earned: 90 * fires, encounters: 2 * fires, campfires: fires, journal: [],
+      }));
+    }, { fires, t: FROM + (d - 1) * 86_400_000 });
+  }
+  const page = await context.newPage();
   await page.clock.setFixedTime(new Date(FROM + d * 86_400_000));
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
@@ -55,10 +66,20 @@ async function look(d) {
       const solid = [];
       scene.traverseVisible((o) => { if (/^(tree|sentinel|cottage|landmark|vista)/.test(o.name)) solid.push(o); });
       const hit = ray.intersectObjects(solid, false)[0];
+      // The cloth's corners and the lamp: how many have a cottage for their background.
+      let roof = 0;
+      for (const [x, y] of [[-0.9, 4.6], [-0.3, 4.6], [-0.6, 3.7], [-0.9, 2.8], [-0.3, 2.8], [0.6, 4.4]]) {
+        const at = spot(x, y);
+        ray.set(eye, at.clone().sub(eye).normalize());
+        ray.near = eye.distanceTo(at) + 1;
+        ray.far = 300;
+        if (/^cottage/.test(ray.intersectObjects(solid, false)[0]?.object.name ?? '')) roof++;
+      }
+      const homes = st.world.cottages.filter((c) => c.s > pitch.position.z && c.s < pitch.position.z + 60).length;
       const px = (v) => { const p = v.project(camera); return [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight]; };
-      return { hides: hit?.object.name ?? null, a: px(spot(-1.05, 4.7)), b: px(spot(-0.15, 2.7)) };
+      return { roof, homes, hides: hit?.object.name ?? null, a: px(spot(-1.05, 4.7)), b: px(spot(-0.15, 2.7)) };
     });
-    const name = `day ${d}, ${back} m, hour ${hour}`;
+    const name = `day ${d}${fires ? `, fire ${fires}` : ''}, ${back} m, hour ${hour}`;
     if (!at) { failed = true; console.log(`FAIL ${name}: no banner`); continue; }
     const x = Math.min(at.a[0], at.b[0]);
     const clip = { x: Math.max(0, x), y: Math.min(at.a[1], at.b[1]), width: Math.max(3, Math.abs(at.a[0] - at.b[0])), height: Math.abs(at.a[1] - at.b[1]) };
@@ -76,10 +97,11 @@ async function look(d) {
       all.sort((p, q) => p - q);
       return (all[Math.floor(all.length * 0.85)] + 0.05) / (all[Math.floor(all.length * 0.06)] + 0.05);
     }, png);
-    const ok = !at.hides && (clip.width < 18 || ratio >= 3);
+    // One lone house a long way on may show past an edge. A village road without a village proves nothing.
+    const ok = !at.hides && at.roof <= 3 && (!fires || at.homes > 0) && (clip.width < 18 || ratio >= 3);
     if (!ok) failed = true;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${at.hides ? `behind ${at.hides}` : 'in sight'}, ${ratio.toFixed(1)} to 1, ${clip.width.toFixed(0)} px wide`);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${d}-${back}-${hour}.png`, clip: { x: 0, y: 0, width, height: Math.min(height, 420) } });
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${at.hides ? `behind ${at.hides}` : 'in sight'}, ${ratio.toFixed(1)} to 1, ${clip.width.toFixed(0)} px wide${fires ? `, ${at.homes} houses past it, behind ${at.roof} points of 6` : ''}`);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${d}${fires ? `f${fires}` : ''}-${back}-${hour}.png`, clip: { x: 0, y: 0, width, height: Math.min(height, 420) } });
   }
   await page.context().close();
 }
@@ -143,7 +165,7 @@ async function play(d, [width, height]) {
 // Three at a time, each on its own page.
 const days = Array.from({ length: DAYS }, (_, d) => d);
 const jobs = [
-  ...(process.env.ONLY === 'busk' ? [] : days.map((d) => () => look(d))),
+  ...(process.env.ONLY === 'busk' ? [] : [() => look(0, 1), () => look(2, 3), ...days.map((d) => () => look(d))]),
   ...(process.env.ONLY === 'road' ? [] : days.flatMap((d) => [[390, 844], [844, 390]].map((screen) => () => play(d, screen)))),
 ];
 await Promise.all([0, 1, 2].map(async () => { for (let job; (job = jobs.shift()); ) await job(); }));

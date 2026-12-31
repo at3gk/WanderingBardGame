@@ -727,6 +727,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 609.** **No roof behind a busk's banner** (M190). On one road in five, somebody's second day among them, a cottage stood right
+  behind the banner and its lamp all the way up to the busk. For 70 m past a busk the houses now stand across the lane. Rejected: setting that house
+  further back (it still crosses the line of sight, or leaves the picture) and the banner across the lane (the busk's shot is built round it).
+  The price: an upright phone passes those houses close by without seeing them; they are seen from down the lane.
+
 - **2026-12-31, run 608 (the review).** Day one played whole, and days 14 and 15, at 360x740. The three weakest: (1) on a night with a gift
   and a moon, somebody who had just found a line of a long-titled tune came back to a page with the tune's picture and no words: the one true
   thing they had done was the thing dropped. *Done* (M189): "You found a line of it." when the title will not fit. (2) Fallen logs hung in

@@ -6151,3 +6151,5 @@ were repeats, word for word.
 **Run 606** (art). **The cat's wall and birds' posts are lit** (M185).
 
 **Run 607** (learning). **Each fire's line is new** (M186): 12 remembered.
+
+**Run 608** (learning, review). **What was found is told** (M189); logs lie down (M187).
