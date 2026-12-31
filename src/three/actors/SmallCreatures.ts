@@ -353,8 +353,10 @@ export class Cat implements StagedCreature {
     if (wall) {
       add(boxPart(0.46, top * 0.52, 0.3, 0.97), stone, -0.33, 0, 0);
       add(boxPart(0.62, top * 0.46, 0.31, 0.98), stone, 0.24, 0, 0.005);
-      add(boxPart(0.62, top * 0.38, 0.28, 0.98), stone, -0.24, top * 0.5, 0);
-      add(boxPart(0.46, top * 0.44, 0.285, 0.97), stone, 0.32, top * 0.44, 0);
+      // The upper course is the deeper one: a ledge a few mm wide in the sun was a
+      // dashed white line across the wall (run 606).
+      add(boxPart(0.62, top * 0.38, 0.33, 0.98), stone, -0.24, top * 0.5, 0);
+      add(boxPart(0.46, top * 0.44, 0.335, 0.97), stone, 0.32, top * 0.44, 0);
       add(boxPart(1.2, 0.07, 0.36, 0.97), capping, 0, top - 0.07, 0);
     }
 
