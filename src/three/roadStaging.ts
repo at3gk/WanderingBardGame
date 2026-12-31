@@ -349,6 +349,25 @@ export function farFigureScale(toGo: number): number {
   return 1 + 0.6 * t * t * (3 - 2 * t);
 }
 
+/** The shot turns to whoever waits from this many metres short of the halt, and is there by the second. */
+const GREET_FROM_M = 5;
+const GREET_FULL_M = 1;
+/** How much of the way round to them. More, and they are behind his hat. */
+const GREET_TURN = 0.6;
+/** And then it lets go over about this long, while the busk's shot arrives. */
+export const GREET_LET_GO_SEC = 0.7;
+
+/**
+ * How far to turn the walk's shot to the person waiting at a busk, `bearing` off his heading (M193, run 612).
+ * He halts two and a half metres from them, and an upright phone had them swing out to its edge there, a
+ * pedlar's cart well over it, before the busk's shot fetched them back. It turns the way that shot goes, so
+ * the two are one movement. A wide screen (`tallness` 0) has the room.
+ */
+export function greetTurn(bearing: number, toGo: number, tallness: number): number {
+  const t = Math.max(0, Math.min(1, (GREET_FROM_M - toGo) / (GREET_FROM_M - GREET_FULL_M)));
+  return bearing * GREET_TURN * t * t * (3 - 2 * t) * tallness;
+}
+
 /** How long a crowd goes on waving after the bard sets off. */
 export const FAREWELL_SEC = 4;
 /** They are taken off the road once he is this far past, behind the camera. */

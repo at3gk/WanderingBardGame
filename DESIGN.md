@@ -727,6 +727,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 612.** **Whoever waits at a busk stays in the picture** (M193). The task said the bard's hat hid them. It does not: on 30 roads,
+  on two screens, their face was never behind it. What a phone did lose was the last step. As he halted the first listener swung out to the
+  right edge and back, and a pedlar's cart was nearly half as far again out as the edge, for over a second. Now the shot turns toward them over the
+  last five metres, the way the busk's own shot is about to go, so the two are one movement. Only on upright screens; a wide one has the
+  room. Rejected: standing them further in (they would be behind him at the busk) and starting the busk's shot early (it is made for a man standing still).
+
 - **2026-12-31, run 611.** **A busk's tune is named above its banner** (M192). The card with the name and picture came up as he arrived, on top of
   the banner's own note, for four seconds: the busk's sign was hidden at the one moment it is for. Upright, the name now goes in the purse's row
   over the banner, and the purse waits until it has gone; on its side it takes the left corner. For the first second, on a 320 px screen

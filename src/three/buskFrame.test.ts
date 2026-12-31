@@ -22,6 +22,7 @@ import {
   buskPlaces,
   buskSlotJitter,
   cartOutward,
+  greetTurn,
   type StagedSpot,
 } from './roadStaging';
 
@@ -148,5 +149,15 @@ describe('tallFrame turn', () => {
     expect(full.lookYaw).toBeCloseTo(-0.8);
     expect(full.distance).toBeCloseTo(6.4);
     expect(tallFrame(f, 0.5, 0.5).lookYaw).toBeCloseTo(-0.4);
+  });
+});
+
+describe('greetTurn', () => {
+  it('turns toward whoever waits over the last steps only, never all the way, and not on a wide screen', () => {
+    expect(greetTurn(-0.3, 6, 1)).toBeCloseTo(0);
+    expect(greetTurn(-0.5, 2, 1)).toBeLessThan(0);
+    expect(greetTurn(-0.5, 0, 1)).toBeCloseTo(-0.3);
+    expect(greetTurn(-0.5, 0, 0)).toBeCloseTo(0);
+    for (let m = 5; m > 0; m -= 0.5) expect(Math.abs(greetTurn(-0.5, m - 0.5, 1))).toBeGreaterThanOrEqual(Math.abs(greetTurn(-0.5, m, 1)));
   });
 });
