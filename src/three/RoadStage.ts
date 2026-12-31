@@ -214,6 +214,7 @@ import {
 import { beatIntervalMs, TRAVEL_TIME_MS } from '../core/beats';
 import { expandSong, songDurationMs, songKey, type Song, type SongBeat } from '../core/song';
 import { rehearsalLine } from '../core/rehearsal';
+import { buskFriends, FRIEND_NAMES, joinCrowd } from '../core/buskFriends';
 import { buskThanks } from '../core/buskWords';
 import { byHeartTune, LeavingInk } from '../core/byHeart';
 import { BOOK_TWO_SONGS, SONGS } from '../core/songs';
@@ -2552,11 +2553,15 @@ export class RoadStage implements Stage {
     const summary = performanceSummary(performance);
     const here = this.listenerSlots.filter((slot) => !slot.away);
     // Somebody whose bar came round only at the very end was not heard joining in.
+    const friendName = (person: Traveller) => {
+      const met = [...this.met].find(([, one]) => one === person);
+      return met && FRIEND_NAMES[met[0]];
+    };
     const heardBy = (this.beats.at(-1)?.hitTimeMs ?? 0) - JOINED_IN_MS;
     const { said, who } = buskThanks(
       summary,
       this.buskCrowd,
-      here.map(({ person, part, joinsMs }) => ({ kind: person.kind, part: joinsMs < heardBy ? part : null })),
+      here.map(({ person, part, joinsMs }) => ({ kind: person.kind, part: joinsMs < heardBy ? part : null, name: friendName(person) })),
       this.journey.campfires,
     );
     this.journey = recordEntry(this.journey, { kind: 'busk', line: said });
@@ -3007,7 +3012,19 @@ export class RoadStage implements Stage {
     return { roll, known: knowsHim(roll.def.id, toldOnce) };
   }
 
-  /** The people of a meeting, each built the first time, and where they stand from him. */
+  /** Somebody met on the road, built the first time. `turn` keeps a company from breathing as one. */
+  private castPerson(part: CastPart, turn: number): Traveller {
+    let person = this.met.get(part);
+    if (!person) {
+      person = buildPart(this.app.globals, part, this.road.seed + turn * 17);
+      this.met.set(part, person);
+      this.actors.add(person.group);
+      person.group.visible = false;
+    }
+    return person;
+  }
+
+  /** The people of a meeting, and where they stand from him. */
   private companyMet(met: EncounterDef, seed: number): { bearing: number; radius: number; people: { person: Traveller; part: CastPart; side: number }[] } {
     const rand = mulberry32(subSeed(seed, 'meeting'));
     const drawn = withinBand(MEETING_BEARING, rand());
@@ -3017,13 +3034,7 @@ export class RoadStage implements Stage {
     const radius = withinBand(MEETING_RADIUS, rand());
     const cast = castFor(met.id);
     const people = cast.map(({ part, side }, i) => {
-      let person = this.met.get(part);
-      if (!person) {
-        person = buildPart(this.app.globals, part, this.road.seed + i * 17);
-        this.met.set(part, person);
-        this.actors.add(person.group);
-      }
-      return { person, part, side };
+      return { person: this.castPerson(part, i), part, side };
     });
     return { bearing: companyBearing(drawn, cast.length), radius, people };
   }
@@ -3111,29 +3122,29 @@ export class RoadStage implements Stage {
 
   /**
    * Who listens at a busk, in the order the crowd model counts, and where each
-   * of them stands. All of it from the stop's own seed.
+   * of them stands. The stop's own seed deals the four who come to any busk; whoever he
+   * met on the way here takes the place of one or two of them (core/buskFriends.ts).
    */
   private buskCompany(seed: number): Array<{ person: Traveller; bearing: number; radius: number }> {
     const rand = mulberry32(subSeed(seed, 'busk/listeners'));
-    const order = this.people.map((_, i) => i);
+    const order = [...this.people];
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    // The elder is sitting on a stone, so he was here first: he cannot walk up.
-    const seated = (i: number): number => (this.people[i].kind === 'elder' ? 0 : 1);
     const slots = buskListenerSlots(this.rig.screenTallness);
     const jitter = buskSlotJitter(this.rig.screenTallness);
-    const count = Math.min(
-      slots.length,
-      // Three or four: with two, nothing happened after the fifth note (M102).
-      Math.min(this.people.length, 3 + Math.floor(rand() * 2)),
-    );
-    const who = order.slice(0, count).sort((a, b) => seated(a) - seated(b));
-    const places = buskPlaces(who.map((i) => this.people[i].kind));
-    who.forEach((i, at) => this.people[i].setMirrored(cartOutward(this.people[i].kind, places[at])));
-    return who.map((i, at) => ({
-      person: this.people[i],
+    // Three or four: with two, nothing happened after the fifth note (M102).
+    const count = Math.min(slots.length, this.people.length, 3 + Math.floor(rand() * 2));
+    const { met, visited, campfires } = this.journey;
+    // Nobody from a meeting on this same road: they are behind him, still waving.
+    const today = this.road.stops.filter(({ id, kind }) => (kind === 'encounter' || kind === 'crossroads') && visited.includes(id)).length;
+    const { first, second } = buskFriends(met.slice(0, met.length - today), campfires);
+    const who = joinCrowd(order, first ? this.castPerson(first, 5) : null, second ? this.castPerson(second, 6) : null, count);
+    const places = buskPlaces(who.map(({ kind }) => kind));
+    who.forEach((person, at) => person.setMirrored(cartOutward(person.kind, places[at])));
+    return who.map((person, at) => ({
+      person,
       bearing: slots[places[at]].bearing + randRange(rand, -jitter.bearing, jitter.bearing),
       radius: slots[places[at]].radius + randRange(rand, -jitter.radius, jitter.radius),
     }));
@@ -3366,15 +3377,7 @@ export class RoadStage implements Stage {
    */
   private gatherFestival(): void {
     const { stageHeading } = this.festivalGrounds!;
-    const friends = festivalFriends(this.journey.met).map((part, i) => {
-      let person = this.met.get(part);
-      if (!person) {
-        person = buildPart(this.app.globals, part, this.road.seed + i * 17);
-        this.met.set(part, person);
-        this.actors.add(person.group);
-      }
-      return person;
-    });
+    const friends = festivalFriends(this.journey.met).map((part, i) => this.castPerson(part, i));
     // Children in front, then whoever sits, and the pedlar's pack at the back.
     const place = (person: Traveller): number => ['child', 'elder', 'walker', 'pedlar'].indexOf(person.kind);
     for (const person of this.people) person.setMirrored(false);

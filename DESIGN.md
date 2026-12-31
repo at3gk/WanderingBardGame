@@ -59,6 +59,7 @@ fully offline. The web version is the demo and the test build.
   family added.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
   Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
+- Whoever he met comes to hear him at a later busk, from the second day (run 600).
 - They keep meeting somebody else: nobody they have just met comes again for ten or more meetings (run 525), and then they know him (run 530).
   Whoever it is waves him off, and is there until he is past (run 551).
   A meeting is with a person or an animal at least eight times in ten (run 498), and every time for the first three legs (run 574).
@@ -725,6 +726,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- **2026-12-31, run 600.** **Friends come to the busk** (M180). Days four to seven were played at 360x740. Most of it held up: another view,
+  another find in the case and other tunes each day. The worst thing was the busk, the largest moment of a walk: the same four people in
+  the same clothes came to every one, for ever. Now from the second day somebody he has met is there, usually from the last road, and on
+  two fires in three waves him over; a second one comes as he plays. They take the places of those most like them, so the crowd is no
+  larger. The words at the end name them. In twenty simulated months, fewer than 15 in 100 of them had also come to the busk before that one.
+  Nobody is ever said to be missing. The old teacher wears ochre: in the elder's plum she was the woman from that morning's busk.
+  Rejected: more plain strangers in other colours, which would be new and mean nothing. NEXT: the sign (M181). NOTHING CUT.
 
 - **2026-12-31, run 599.** **Trees by the lane are leaves in the shade** (M178). By a river in the afternoon an oak or a willow
   overhead was one navy shape, trunk and all: the low sun is behind it, and its shaded side got only blue sky. Every tree gets a little over

@@ -110,9 +110,9 @@ export const FESTIVAL_FRIENDS_MAX = 4;
 
 /**
  * Who does not stand well in a crowd: a cart, a boat, a wet sheet between two people.
- * The teacher is drawn as the elder, who is there already.
+ * The teacher sits on her stone and would be a second old woman on one.
  */
-const NOT_IN_A_CROWD: readonly CastPart[] = ['tinker', 'ferryman', 'washer', 'otherWasher', 'teacher'];
+export const NOT_IN_A_CROWD: readonly CastPart[] = ['tinker', 'ferryman', 'washer', 'otherWasher', 'teacher'];
 
 /**
  * Who has come to hear him: the people met on the way here, the latest met

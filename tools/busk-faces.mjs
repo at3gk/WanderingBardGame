@@ -7,7 +7,7 @@
 // off the frame or down on the staff. Fails on any hidden or lost face, or when under
 // 0.65 of the pedlar's cart shows wherever he is put (M164).
 //
-// It reads the slots from `roadStaging.ts`, so a new table needs no build. About
+// ONLY and ORDER take the names in FRIENDS too: ORDER=baker,post,child,pedlar. It reads the slots from `roadStaging.ts`, so a new table needs no build. About
 // 10 s a screen: ONLY=360x740 for one. SHOTS=dir writes faces-<screen>.png, the crowd
 // that comes in the order of ORDER (default elder,child,walker,pedlar). Needs `vite preview` on 4173.
 // HOUR=0.78 (default 0.5) sets the hour.
@@ -32,7 +32,9 @@ function sweep({ slots, jitter, crowds, order }) {
   const { stage: st } = window.bard;
   const cam = st.camera;
   cam.updateMatrixWorld(true);
+  // The four who come to any busk by their kind, and whoever he met by who they are (`who`).
   const people = [...st.people];
+  const find = (who) => people.find((x) => x.kind === who) ?? st.castPerson(who, 5);
   const ray = st.sightRay;
   let top = 1;
   const paper = st.notes.ribbon.geometry.attributes.position;
@@ -70,9 +72,9 @@ function sweep({ slots, jitter, crowds, order }) {
   const xs = slots.map(() => [1, 0]);
   let faces = 0;
   const stand = (crowd, k) => {
-    for (const p of people) p.group.visible = false;
-    crowd.forEach(({ kind, slot: i, mirrored }) => {
-      const p = people.find((x) => x.kind === kind);
+    for (const p of [...people, ...st.met.values()]) p.group.visible = false;
+    crowd.forEach(({ who: kind, slot: i, mirrored }) => {
+      const p = find(kind);
       p.setMirrored(mirrored);
       p.group.visible = true;
       st.standCreature(p, { bearing: slots[i].bearing + jitter.bearing * signs[k][i], radius: slots[i].radius + jitter.radius * signs[k][(i + k) % 4] }, st.subject);
@@ -80,7 +82,7 @@ function sweep({ slots, jitter, crowds, order }) {
     });
   };
   for (const crowd of crowds) {
-    const who = crowd.map(({ kind }) => people.find((p) => p.kind === kind));
+    const who = crowd.map(({ who }) => find(who));
     const bodies = [...who, st.bard].map((p) => p.group);
     for (let k = 0; k < signs.length; k++) {
       stand(crowd, k);
@@ -111,29 +113,42 @@ function sweep({ slots, jitter, crowds, order }) {
           const hit = ray.intersectObjects(others, true)[0];
           if (hit) {
             const q = who.find((w) => { let o = hit.object; while (o && o !== w.group) o = o.parent; return o; });
-            by.push(q === p ? 'their own arm or load' : (q?.kind ?? 'the bard'));
+            by.push(q === p ? 'their own arm or load' : q ? crowd[who.indexOf(q)].who : 'the bard');
           }
         }
         faces++;
-        const why = lost ? 'out of the picture' : by.length >= 2 ? `behind ${by[0]}` : '';
+        // Her pole is as thin as a finger: down one eye and the cheek under it, it hides nobody.
+        const onlyAPole = by.length === 2 && by.every((who) => who === 'lamplighter');
+        const why = lost ? 'out of the picture' : by.length >= 2 && !onlyAPole ? `behind ${by[0]}` : '';
         if (why) {
-          const key = `slot ${i} ${p.kind} ${why}`;
+          const key = `slot ${i} ${crowd[at].who} ${why}`;
           bad[key] = (bad[key] ?? 0) + 1;
         }
       });
     }
   }
-  stand(crowds.find((c) => c.map((x) => x.kind).join() === order.join()), 0);
+  stand(crowds.find((c) => c.map((x) => x.who).join() === order.join()), 0);
   return { faces, bad, xs, carts: carts.map((c) => c.sort((a, b) => a - b)) };
 }
 
 // Who comes, in what order: the elder is there first or not at all.
 const orders = (list, n) =>
   n === 0 ? [[]] : list.flatMap((x) => orders(list.filter((y) => y !== x), n - 1).map((r) => [x, ...r]));
+const deal = (kinds, who) => buskPlaces(kinds).map((slot, i) => ({ who: who[i], kind: kinds[i], slot, mirrored: cartOutward(kinds[i], slot) }));
+// Everybody met who comes to a busk (M180), first there and second, with each crowd they can be dealt.
+const FRIENDS = { lamplighter: 'walker', baker: 'walker', burner: 'walker', bargeman: 'walker', pilgrim: 'walker', pilgrimWoman: 'walker', oldPilgrim: 'walker', post: 'walker', bigChild: 'child', smallChild: 'child', fiddler: 'elder' };
+const kindOf = (who) => FRIENDS[who] ?? who;
+const friendly = Object.keys(FRIENDS).flatMap((friend) =>
+  Object.keys(FRIENDS).filter((x) => x !== 'fiddler' && x !== friend).flatMap((second) => {
+    const rest = ['walker', 'child', 'pedlar'].filter((kind) => kind !== kindOf(second));
+    return [[friend, second, ...rest], [friend, second, ...rest.reverse()], ['elder', second, ...rest], [friend, second, rest[0]]];
+  }).concat(orders(['walker', 'child', 'pedlar'], 3).map((rest) => [friend, ...rest])),
+);
 const crowds = [3, 4]
   .flatMap((n) => orders(['walker', 'elder', 'child', 'pedlar'], n))
   .filter((kinds) => kinds.indexOf('elder') < 1)
-  .map((kinds) => buskPlaces(kinds).map((slot, i) => ({ kind: kinds[i], slot, mirrored: cartOutward(kinds[i], slot) })));
+  .concat(friendly)
+  .map((who) => deal(who.map(kindOf), who));
 
 const browser = await launch();
 for (const screen of SCREENS) {

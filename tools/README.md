@@ -1168,7 +1168,7 @@ that each is heard on the beat and seen on it, and not before the first note. Ab
 ## `busk-faces.mjs`
 
 Can every face in a busk's crowd be seen (M40, run 470)? Stands all four listeners in every order on
-the slot table and casts rays from the camera to each face, on six screens. Reads
+the slot table, and everybody met who may come (run 600; `ORDER=baker,post,child,pedlar` for the picture), and casts rays from the camera to each face, on six screens. Reads
 the slots from the source, so a new table needs no build. About 40 s; `ONLY=360x740`, `SHOTS=dir`.
 
 ## `busk-frame.mjs`

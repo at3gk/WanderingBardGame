@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **599**. Next review: run **608**.
+Run counter: **600**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **599**. Next review: run **608**.
 
 ## Next
 
-M180 (not art), then M179.
+M179, then M181.
 
 ## Needs human playtest
 
@@ -119,7 +119,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
-- Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. `busk-faces.mjs`.
+- Bars start at `firstBarMs`: `band-bars.mjs`. Places: `buskPlaces`; friends: `joinCrowd`. `busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
 - Somebody comes the other way: `core/passerBy.ts`, `passer-by.mjs`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
@@ -205,4 +205,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 599** (art). **Trees by the lane are leaves in the shade** (M178, `crowns.mjs`): `LEAF_FILL` 0.8.
+**Run 600** (reasons to return). **Friends come to the busk** (M180, `core/buskFriends.ts`).
