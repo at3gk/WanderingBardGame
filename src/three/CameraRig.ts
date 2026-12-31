@@ -806,6 +806,11 @@ export class CameraRig {
    */
   private sideNarrow = 1;
 
+  /** How far to his left the walk's camera stands on this screen, metres. */
+  get walkSide(): number {
+    return tallFrame(FRAMINGS.walking, this.sideNarrow, this.tallness).side;
+  }
+
   /**
    * How tall the screen is, 0 on 16:9 and 1 on a phone held upright.
    * Scales `TALL_LIFT_MAX`. See `applyAspect`.

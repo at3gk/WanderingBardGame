@@ -850,6 +850,12 @@ Does each tune's own picture stand beside its name (run 557), on the paper, on t
 purse and the marks, and gone with the next line? Every tune at three screens, the phone turned with one up, and
 the busk's own. `SHOTS=dir`, `VIEWPORT=`, `TEXT=1.5`. About 25 s.
 
+## `hat-flowers.mjs`
+
+Does a clump of the lane's flowers grow out of his hat? (M191, run 610.) Sows both verges on the way to
+a meeting and as he leaves it, and times each clump behind his hat. `VIEW=1` leaves a view instead,
+`PLAIN=1` walks the open road. Run it after any change to the walk's camera or to `bloomSpot`.
+
 ## `road-flowers.mjs`
 
 Does the lane flower for each note played, in sight, and only for those (run

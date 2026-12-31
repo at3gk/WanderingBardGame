@@ -1701,6 +1701,7 @@ export class RoadStage implements Stage {
       this.journey.s,
       this.road.stops,
       this.passer !== null && passerNeedsVerge(this.passer.s - this.journey.s),
+      { roadAt: (at) => sampleRoad(this.road, at), side: this.rig.walkSide },
     );
     // Not among the camp's stones.
     if (s > this.road.lengthM - BLOOM_CAMP_M) return;
@@ -1708,7 +1709,7 @@ export class RoadStage implements Stage {
     const room = wide ? Infinity : this.world.laneRoomAt(s);
     const across = Math.max(-room, Math.min(room, u));
     const x = sampleRoad(this.road, s).x + across;
-    const at = new Vector3(x, wide ? this.world.drawnHeight(s, across) : roadSurfaceHeight(this.road, x, s), s);
+    const at = new Vector3(x, this.world.drawnHeight(s, across), s);
     this.blooms.open(at, size, BLOOM_COLORS[index % BLOOM_COLORS.length]);
   }
 

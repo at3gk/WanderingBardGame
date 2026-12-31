@@ -727,6 +727,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 610.** **No flowers on his hat** (M191). Not only after a meeting: the camera stands to his left, so the line past his hat
+  runs out over the right verge, and wherever the lane bent left each note's flowers grew out of his crown for a second or two (2.2 s apiece on one
+  whole stretch). A clump on the right now stands as far out as that line asks, up to 3.2 m, and past that goes on the left. Just past somebody
+  met there are none on the right for 9 m, where the camera's swing back drew them across him. Rejected: flowers on the left only (an upright
+  phone loses sight of them as he comes up) and moving the camera (every shot is built on it).
+
 - **2026-12-31, run 609.** **No roof behind a busk's banner** (M190). On one road in five, somebody's second day among them, a cottage stood right
   behind the banner and its lamp all the way up to the busk. For 70 m past a busk the houses now stand across the lane. Rejected: setting that house
   further back (it still crosses the line of sight, or leaves the picture) and the banner across the lane (the busk's shot is built round it).
