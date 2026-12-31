@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **613**. Next review: run **618**.
+Run counter: **614**. Next review: run **618**.
 
 ## Where things stand
 
@@ -9,12 +9,12 @@ Run counter: **613**. Next review: run **618**.
 
 ## Next
 
-M195
+M196
 
 ## Needs human playtest
 
 PLAYTEST.md
-1. On a real phone: smooth? Hot? Which phone?
+1. Real phone: smooth? Hot? Which?
 2. Letters fade too fast?
 3. A call: silent, back at a tap?
 
@@ -117,7 +117,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
 - Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. Who: `buskCompany.ts`, by fires. `COMPANY=1 busk-faces.mjs`.
-- The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them, and to whoever is met (`greetTurn`): `wave-seen.mjs`, `meeting-seen.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
+- The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them, and to whoever is met (`greetTurn`): `wave-seen.mjs`, `meeting-seen.mjs`. As he leaves they walk home (`homewardSpeed`). Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
 - The other way: `passer-by.mjs`. `legIndex` restarts daily: go by `campfires`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
@@ -174,9 +174,9 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Sun pools: `WOOD_POOL_*`. A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`): `opening-frame.mjs`.
-- Logs: `lieAlong`. AO: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
+- Logs: `lieAlong`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
-  `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
+  `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`. Over a meeting (`hangsOverMeeting`): `meeting-sky.mjs`.
 - Houses clear stops and views; 70 m past a busk, across the lane. `BUILT_FILL`. `village.mjs`.
 - No tree hides banner or fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
 
@@ -202,4 +202,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 613** (first minutes). **Who is met does too** (M194).
+**Run 614** (art). **No bough over a meeting** (M195).

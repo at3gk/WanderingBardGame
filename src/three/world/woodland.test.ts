@@ -1,7 +1,7 @@
 /** A forest you walk through, and a view with nothing across it (M64, M66, run 493). */
 import { describe, expect, it } from 'vitest';
 import { biomeAt, generateRoad } from '../../core/road';
-import { CHUNK_LENGTH, inView, treeOffset, woodOver, waysideSentinelSites } from './WorldStreamer';
+import { CHUNK_LENGTH, hangsOverMeeting, inView, treeOffset, woodOver, waysideSentinelSites } from './WorldStreamer';
 
 const ROADS = Array.from({ length: 40 }, (_, i) => generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
 const DRAWS = Array.from({ length: 200 }, (_, i) => (i + 0.5) / 200);
@@ -63,5 +63,26 @@ describe('how much of a wood stands over the road (M167)', () => {
     expect(woodOver('village', 'forest', 0)).toBe(0);
     expect(woodOver('village', 'forest', 1)).toBe(1);
     expect(woodOver('forest', 'riverside', 0.25)).toBeCloseTo(0.75);
+  });
+});
+
+// The numbers are the drawn frame's, from the settled shot of `CameraRig`; `tools/meeting-sky.mjs` asks the picture.
+describe('a tree over a meeting (M195)', () => {
+  it('is not left where only its boughs would be in the picture', () => {
+    expect(hangsOverMeeting(3, -5, 0, 9, 2.5)).toBe(true);
+    expect(hangsOverMeeting(8, -9, 0, 12, 2.5)).toBe(true);
+  });
+
+  it('may stand whole behind them, or out of the picture', () => {
+    expect(hangsOverMeeting(12, -13, 0, 5, 2)).toBe(false);
+    expect(hangsOverMeeting(3, -5, 0, 2, 1)).toBe(false);
+    expect(hangsOverMeeting(3, 8, 0, 12, 2.5)).toBe(false);
+    expect(hangsOverMeeting(-14, -8, 0, 12, 2.5)).toBe(false);
+    expect(hangsOverMeeting(30, -30, 0, 14, 3)).toBe(false);
+  });
+
+  it('counts the ground it stands on', () => {
+    expect(hangsOverMeeting(12, -13, 0, 7, 2)).toBe(false);
+    expect(hangsOverMeeting(12, -13, 3, 7, 2)).toBe(true);
   });
 });
