@@ -161,7 +161,7 @@ import {
 } from '../audio/crowdPart';
 import type { FreePlayScreen } from '../ui/freePlayScreen';
 import type { FireLineScreen } from '../ui/fireLineScreen';
-import { fireLine, lineFoundLine, mostUsefulLine, rememberLine, type LineNote } from '../core/fireLine';
+import { fireLine, LINE_FOUND_BRIEF, lineFoundLine, mostUsefulLine, rememberLine, type LineNote } from '../core/fireLine';
 import { freePlayRowLabel } from '../core/freePlay';
 import type { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
@@ -4067,10 +4067,12 @@ export class RoadStage implements Stage {
     // short screen never drops.
     if (this.lineFoundIn) {
       page.played = lineFoundLine(this.lineFoundIn.title);
+      page.playedBrief = LINE_FOUND_BRIEF;
       page.tunes = [this.lineFoundIn.id];
     }
     if (this.heartHeard) {
       page.played = this.heartHeard.line;
+      page.playedBrief = 'You played it by heart.';
       page.tunes = [this.heartHeard.id];
       page.moments = page.moments.filter(({ text }) => text !== page.played);
     }

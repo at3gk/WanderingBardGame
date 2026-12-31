@@ -8,6 +8,7 @@ import {
   helpLine,
   isAgain,
   lineFound,
+  LINE_FOUND_BRIEF,
   lineFoundLine,
   lineKey,
   lineTap,
@@ -107,7 +108,7 @@ describe('finding the line', () => {
 
   it('is written down without a verdict', () => {
     expect(lineFoundLine('Ode to Joy')).toContain('Ode to Joy');
-    expect(lineFoundLine('x')).not.toMatch(/fail|lose|lost|wrong|miss|streak|score|perfect|well done/i);
+    for (const said of [lineFoundLine('x'), LINE_FOUND_BRIEF]) expect(said).not.toMatch(/fail|lose|lost|wrong|miss|streak|score|perfect|well done/i);
   });
 });
 

@@ -33,6 +33,9 @@ unreachable, that is said instead of papered over.
 > **Read again in run 588** (findings 1 to 3 and the summary). Nothing overturned. Two days played in a row keep what the first fire
 > promised; what was weak was seeing who is met, not a reason to come back.
 
+> **Read again in run 608** (the summary). Nothing overturned. The page after the fire's line dropped the words for what
+> had just been done when space ran out. Competence is the best-evidenced reason to return, so that goes last, not first (M189).
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

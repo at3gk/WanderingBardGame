@@ -727,6 +727,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 608 (the review).** Day one played whole, and days 14 and 15, at 360x740. The three weakest: (1) on a night with a gift
+  and a moon, somebody who had just found a line of a long-titled tune came back to a page with the tune's picture and no words: the one true
+  thing they had done was the thing dropped. *Done* (M189): "You found a line of it." when the title will not fit. (2) Fallen logs hung in
+  the air: each was tilted by the ground at one end only, so one in twenty was 14 cm or more off it and the worst 92. *Done* (M187): laid by
+  both ends, 15 cm in. (3) A long title's sign ran edge to edge. *Done* (M188). Next: the banner before a roof (M190), flowers on the hat (M191).
+  Rejected: a painted shadow under each log, another thing drawn for what sinking does. CUT: logs beside the bridge and over the river's bank.
+
 - **2026-12-31, run 603.** **Each evening is its own** (M182). Five days side by side went down into one orange and one magenta, and the fire is
   where a day is looked at longest. Four evenings take turns by the fires (the old one on the first road, then clear and blue, red, haze), in the
   sky's `golden hour` and `dusk` keys only. With five mornings, twenty days pass before one comes back whole. The sky does not turn as he sits down,

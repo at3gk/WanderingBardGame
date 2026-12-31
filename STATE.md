@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **607**. Next review: run **608**.
+Run counter: **608**. Next review: run **618**.
 
 ## Where things stand
 
@@ -9,13 +9,13 @@ Run counter: **607**. Next review: run **608**.
 
 ## Next
 
-Review; M187.
+M190.
 
 ## Needs human playtest
 
 PLAYTEST.md
-1. On a real phone: smooth? Hot? Which phone? (M12)
-2. Letters fade too fast for a child?
+1. On a real phone: smooth? Hot? Which phone?
+2. Letters fade too fast?
 3. A call, a podcast: silent, back at a tap?
 
 ## Blocked on human
@@ -28,7 +28,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`.
-- Surfaces: one shader program (`PAINTERLY_SHARED`). A difference is a uniform, never a define or constant array (Android drew nothing).
+- Surfaces: one shader program (`PAINTERLY_SHARED`). A difference is a uniform, never a define or constant array.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening`: up till frame two. The build drops lit materials (`pruneShaders.ts`).
 - First 0.5 s: plain (`render/lateStart.ts`). `App.linkEarly`.
@@ -162,7 +162,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Songs, order or fade changed: `monthOfWalking.test.ts`. Run `fire-line.mjs` (`ONLY=small`).
 - Deaf to taps 0.8 s, the page 0.9 s (4 s drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
-  Too long: `Hud.layoutPage` drops rows (`display` is never '').
+  Too long: `Hud.layoutPage` drops rows (`display` is never ''); `playedBrief`.
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`). No three.js lights. `fire-ahead.mjs`.
@@ -175,7 +175,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`). A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Tree, stone: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
+- Logs: `lieAlong`. Tree, stone: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses clear stops and views. Shade: `BUILT_FILL`. `village.mjs`.
@@ -203,4 +203,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 607** (learning). **Each fire's line is new** (M186): 12 remembered.
+**Run 608** (learning, review). **What was found is told** (M189); logs lie down (M187).
