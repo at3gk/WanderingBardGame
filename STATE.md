@@ -1,16 +1,16 @@
 # STATE
 
-Run counter: **595**. Next review: run **598**.
+Run counter: **596**. Next review: run **598**.
 
 ## Where things stand
 
-- On the web. 2366 tests.
+- On the web. 2367 tests.
 - Android, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
 
 ## Next
 
-M174, then M173.
+M173, then the review (598).
 
 ## Needs human playtest
 
@@ -75,7 +75,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Each voice has a `level`, each land 12 dB under the tune. `phone-mix.mjs`.
 
 **Learning**
-- Legs 1 to 3 play set tunes, low to high (`tunesOf`); from 14 each opens with Book Two (`bookTwoTune`), to the busk: ask `songOnRoad`. Only the busk repeats the first tune.
+- `tunesOfLeg` (`songChoice.ts`): legs 1 to 3 are set; then the twelve by halves, none two legs running. From 14 Book Two opens (`bookTwoTune`). Ask `songOnRoad`. Only the busk repeats the first.
 - A tune's note finds its place through `stepInKey`, never `staffStepAt` (an F♯ is null). `keyed-letters.mjs`.
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never shown. `who-learns.mjs`.
@@ -208,4 +208,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 595** (art). **Lane stones and flower stems lit** (M171).
+**Run 596** (learning). **A tune rests a leg** (M174).

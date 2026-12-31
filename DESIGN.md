@@ -43,7 +43,8 @@ fully offline. The web version is the demo and the test build.
 - At least one line of a tune has been *found* on the staff, not only tapped.
 
 **First month.**
-- The first three legs climb the staff: low, then the middle, then up to high G. After that the land picks the tunes (run 578).
+- The first three legs climb the staff: low, then the middle, then up to high G. After that the land underfoot picks first (run 578)
+  from half of the twelve tunes: none is heard on two legs running, and each comes back the leg after (run 596).
 - Walking about three days a week, they reach the Festival of the Long Road
   (13 legs) and play the songs they carried, from its stage, to the people they met (run 523).
   It comes round again every 13 legs, with other songs and people (run 528).
@@ -596,10 +597,8 @@ real music and an ascending tour of the staff:
   advanced vignette the set grew up around.
 
 The first three legs play the sets in that order whatever land they cross (run 578): village; village, then forest
-after the busk; forest, then riverside. From the fourth leg the land picks the set.
-Each biome rotates its own four in order, from one leg to the next (run 437),
-rather than repeating one song,
-so a full walk is well past its first lap before anything sounds twice.
+after the busk; forest, then riverside. From the fourth leg the twelve take turns by halves, two
+of each set a leg (run 596): the land picks first from its own two, then from a land today's road never comes to.
 Recognition is still the point: a child who already knows how *Twinkle*
 goes has something to attach the symbols to, which a generated phrase can
 never offer. The road loops (task 35), so every biome's set returns in
@@ -2524,3 +2523,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   its lands as the fire did, so a child who can't read knows it again. Whoever walks daily still shares the day's road with everyone.
   CUT: the shared road for somebody back after a gap; nobody could see that sharing, and the promise is seen every night.
   Rejected: saying "next time" for "tomorrow", which would have mended the words and not the promise.
+- 2026-12-30 (run 596) — **A tune rests a leg, then comes back** (M174). Over 300 simulated months the rotation moved on by one place a leg,
+  so of five or six tunes two or three were the last leg's, a third of the legs opened on one of those, and two legs in three had some tune
+  for the third time running (at worst eight). Now the twelve go by halves from the fourth leg on: nothing twice in a leg (but for the busk), nothing on two
+  legs running, everything again on the next but one, which is two to five days for the player this is for: time to half forget it, which is
+  when hearing it again teaches. Each leg also meets the low, middle and upper staff, whatever land it crosses. The first three legs are as they were.
+  CUT: the per-land rotation, and that a tune always belongs to the land it is heard in; nobody could see that rule.
+  Rejected: remembering what was played lately, which would be one more thing to save for the same result.
