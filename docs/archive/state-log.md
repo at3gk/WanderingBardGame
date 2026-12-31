@@ -6127,3 +6127,5 @@ were repeats, word for word.
 **Run 592** (learning). **A waited-for note is not a known one** (M169).
 
 **Run 595** (art). **Lane stones and flower stems lit** (M171).
+
+**Run 596** (learning). **A tune rests a leg** (M174).

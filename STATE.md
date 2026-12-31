@@ -1,16 +1,16 @@
 # STATE
 
-Run counter: **596**. Next review: run **598**.
+Run counter: **597**. Next review: run **598**.
 
 ## Where things stand
 
-- On the web. 2367 tests.
+- On the web. 2368 tests.
 - Android, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
 
 ## Next
 
-M173, then the review (598).
+The review (598).
 
 ## Needs human playtest
 
@@ -115,7 +115,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`core/drumming.ts`) there and at the fire. `drumming.mjs`.
 - A view is `core/viewTune.ts`: the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap is
   the next, each a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing is judged. It looks
-  at `world/viewPlace.ts`: each note pushes a mill's sails. `view-stop.mjs`.
+  at `world/viewPlace.ts`: five, by the leg (`viewPlaceOfLeg`); notes push the mill, the bell. `view-stop.mjs`.
 - Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
@@ -208,4 +208,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 596** (learning). **A tune rests a leg** (M174).
+**Run 597** (reasons to return). **Another view each walk** (M173).

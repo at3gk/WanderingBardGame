@@ -30,6 +30,7 @@ fully offline. The web version is the demo and the test build.
 **First day.**
 - One leg takes 5 to 7 minutes and ends at a campfire, in one sitting.
 - Whoever is met, the next note stands waiting on the staff to be played to them (run 568). At a view too (run 570).
+  What stands there is another thing each walk: five take turns, and none comes back within five walks (run 597).
 - On the way: one busk, one view and one or two meetings, never a crowd of
   new ideas.
 - Stopping halfway is safe. A call, a locked screen or a swipe away costs
@@ -2530,3 +2531,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   when hearing it again teaches. Each leg also meets the low, middle and upper staff, whatever land it crosses. The first three legs are as they were.
   CUT: the per-land rotation, and that a tune always belongs to the land it is heard in; nobody could see that rule.
   Rejected: remembering what was played lately, which would be one more thing to save for the same result.
+- 2026-12-31 (run 597) — **Another view each walk** (M173). What stood at the view went by the land there, one thing to a land, so over
+  sixty simulated months of three walks a week one view in three was the last walk's again, and about once a month the same one came three
+  walks running. Now they take turns by the leg, whatever the land: a windmill, a castle, a gate with a great bell, a tower, old arches.
+  The gate and the arches are new, since three taking turns would still have been the same three all month. The bell swings to each note,
+  as the mill turns to it, so two of the first three walks have a view that answers the thumb.
+  CUT: that a mill means a village and a castle the river; a mill stands well among pines, and the rule cost the surprise.
+  Rejected: remembering the last views in the save, for the same reason as run 596. The bell makes no sound: it would talk over the tune.
