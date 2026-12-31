@@ -6145,3 +6145,5 @@ were repeats, word for word.
 **Run 603** (art). **Each evening its own** (M182).
 
 **Run 604** (return). **The evening is seen before the page** (M183).
+
+**Run 605** (art). **The ringed moon stays whole above the page** (M184).

@@ -90,8 +90,9 @@ export function solidFactory(globals: PainterlyGlobals, materials: ShaderMateria
       swayAttribute: false,
       sway: 0,
       shadowDepth,
-      // The cat's wall and the birds' post are made here too, and are not company.
-      fill: surface === 'stone' || surface === 'wood' ? 0 : COAT_FILL,
+      // The cat's wall and the birds' posts too (M185, run 606): without it they were
+      // black slabs on sunlit grass, darker than anybody sitting on them.
+      fill: COAT_FILL,
     });
     materials.push(material);
     return material;

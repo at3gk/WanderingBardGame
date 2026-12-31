@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Box3, Mesh, Vector3, type Object3D } from 'three';
+import { Box3, Mesh, Vector3, type Object3D, type ShaderMaterial } from 'three';
 import { createPainterlyGlobals } from '../painterly';
 import { Kingfisher, Nightingale, Owl } from './Birds';
 import { PERCH_M, roundPart } from './creatureParts';
@@ -18,6 +18,8 @@ describe('the small birds (run 486)', () => {
       let inside = false;
       bird.group.traverse((o) => (inside ||= o === bird.perch));
       expect(inside).toBe(false);
+      // The post has the bird's own light: without it, a black bar on sunlit grass (run 606).
+      bird.perch.traverse((o) => { if (o instanceof Mesh) expect((o.material as ShaderMaterial).uniforms.uFill.value).toBeGreaterThan(1); });
       bird.dispose();
     });
 
