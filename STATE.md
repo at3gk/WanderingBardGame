@@ -114,7 +114,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`) there and at the fire. `drumming.mjs`.
 - A view is `core/viewTune.ts`: the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap is
-  the next, each a bird (`actors/Flock.ts`; places in `viewStaging.ts`). Nothing is judged. It looks
+  the next: a bird (`actors/Flock.ts`; places in `viewStaging.ts`). It looks
   at `world/viewPlace.ts`: five, by the leg (`viewPlaceOfLeg`); notes push the mill, the bell. `view-stop.mjs`.
 - Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
@@ -176,7 +176,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper: stripes.
-  Then `staff-contrast.mjs`.
+  `staff-contrast.mjs`.
 - A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`).
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
