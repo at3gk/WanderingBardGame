@@ -1,16 +1,15 @@
 # STATE
 
-Run counter: **597**. Next review: run **598**.
+Run counter: **598**. Next review: run **608**.
 
 ## Where things stand
 
-- On the web. 2368 tests.
-- Android, each push:
+- On the web. Android, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
 
 ## Next
 
-Review (598), M175.
+M178, M179.
 
 ## Needs human playtest
 
@@ -22,7 +21,7 @@ PLAYTEST.md
 ## Blocked on human
 
 `docs/store/release.md` is the list: play it, hand it to a child, a
-Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit. iPhone: same.
+Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit. iPhone too.
 - Close #446, 409
 
 ## Know before touching
@@ -107,7 +106,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
-- Figures have `fill` (a uniform): light on the shaded side. Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`.
+- Figures have `fill` (light on the shaded side). Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, its next note waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Alone, each note
   is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
@@ -146,7 +145,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row**
 - All words hang on one sheet, scaled past a 600 px short side (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks only, low (`ROW_FOOT`): low notes need the room. The waiting ring fits what is left (`roomAt`).
+- Three marks only, low (`ROW_FOOT`): low notes need the room. The ring fits what is left (`roomAt`).
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
@@ -162,8 +161,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line.
-  Change the songs, their order or the fade: `monthOfWalking.test.ts` answers.
-  Run `fire-line.mjs` (`ONLY=small`).
+  Songs, order or fade changed: `monthOfWalking.test.ts`. Run `fire-line.mjs` (`ONLY=small`).
 - Taps are ignored for 0.8 s, by the page 0.9 s (4 s drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
   Too long: `Hud.layoutPage` drops rows (`display` is never '').
@@ -175,12 +173,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
 **The road**
-- The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. Deeper: stripes.
-  `staff-contrast.mjs`.
+- The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. `staff-contrast.mjs`.
 - A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`).
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Tree, stone: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs` (daylight).
+- Tree, stone: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses clear stops and views. Shade: `BUILT_FILL`. `village.mjs`.
@@ -194,7 +191,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
-- Capacitor's CLI needs Node 24. Built only in Actions (`android.yml`, `ios.yml`). iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze. Neither is required: open app
+- Capacitor's CLI needs Node 24. Built in Actions (`android.yml`, `ios.yml`). iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: open app
   changes as a draft PR, ready when both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in first (`offer`). Checks: `ios/App/Smoke`.
@@ -208,4 +205,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 597** (reasons to return). **Another view each walk** (M173).
+**Run 598** (art, review). **Bushes, stones, logs are lit** (M176); the kingfisher's words fit (M177); a lost tap is not silence (M175).

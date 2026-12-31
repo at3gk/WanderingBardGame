@@ -287,8 +287,9 @@ export const ENCOUNTERS: EncounterDef[] = [
     kind: 'creature',
     rarity: 'rare',
     name: "The Kingfisher's One Note",
-    line: 'A kingfisher goes downstream like a thrown stone and leaves one blue note behind it.',
-    said: 'A kingfisher goes downstream like a thrown stone.',
+    line: 'A kingfisher sat still for you, which it never does, and left one blue note behind it.',
+    // It sits on a post till he walks on, so the words may not have it gone (M177, run 598).
+    said: 'A kingfisher sits still for you. It never sits still.',
     biomes: ['riverside'],
   },
 

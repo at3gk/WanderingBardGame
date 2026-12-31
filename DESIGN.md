@@ -726,6 +726,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 598 (the review).** Days one and two played whole at 390x844. The three weakest: (1) bushes, boulders and
+  fallen logs were navy lumps on sunlit grass, right behind whoever is met: *done* (M176), they have the shaded side's light the
+  houses and trees had, on their own material and no new shader; in a wood 15 to 23 of a bush's pixels in 100 are under half as bright as
+  what they cover, from 29 to 39. (2) The words had the kingfisher gone while it sat on its post: *done* (M177). (3) An oak overhead is a slab (M178).
+  M175: the silence after a call was a tap the emulator lost. In both logs the count of notes hit never moved, so the page had
+  heard no touch. The Android check now asks the page whether it heard the tap, and only then blames the game.
+  Rejected: `BUSH_FILL` 3.6, where the leaves glow; keeping the morning gauge's floor, whose last darks were the fault. NOTHING CUT.
+
 - **2026-12-31, run 595.** **Stones on the lane and flower stems are lit** (M171). The stones were not too dark a colour, which is
   what run 593 changed: the sun is low (21 degrees in the morning) and shines toward the camera, so the side of a stone that leans to us got
   none of it. They borrow the ground's light now, as the grass does, and lie in the lane instead of on it, with no underside

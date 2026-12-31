@@ -852,7 +852,7 @@ interface ScatterKind {
    */
   patched?: boolean;
   castShadow: boolean;
-  material: 'foliage' | 'solid';
+  material: 'foliage' | 'bush' | 'solid';
   colorOf?: (palette: BiomePalette, rand: Rand) => number;
 }
 
@@ -1170,7 +1170,7 @@ export const SCATTER_KINDS: ScatterKind[] = [
     scale: [0.85, 1.5],
     lodRange: 120,
     castShadow: true,
-    material: 'foliage',
+    material: 'bush',
     /*
      * Well on the way from the trees to the meadow. A canopy colour is chosen
      * against the sky; a bush is seen against bright grass, where it was a hole.
@@ -1894,6 +1894,15 @@ export const BUILT_FILL = 0.4;
 /** Light through the leaves on a round tree's shaded side: without it a crown overhead is a black slab (run 555). */
 const LEAF_FILL = 0.35;
 
+/**
+ * The same for a bush, and for a boulder or a fallen log (M176, run 598). They stand right
+ * behind whoever is met, on sunlit grass: without it they were navy lumps there all afternoon,
+ * the darkest things in the picture. A bush's leaves face the sky, so little of this reaches the
+ * eye; at 3.6 they glow.
+ */
+const BUSH_FILL = 2.6;
+const ROCK_FILL = 1.2;
+
 /** Between the middle of a cottage and the lane. An upright phone sees 10 degrees either side: further out is never in the picture. */
 export const COTTAGE_OFFSET_M: [number, number] = [7.4, 9.6];
 /** Along the lane from one door to the next. The rest of the band is fields. */
@@ -2143,6 +2152,8 @@ export class WorldStreamer {
 
   private readonly terrainMaterial: ShaderMaterial;
   private readonly foliageMaterial: ShaderMaterial;
+  /** foliageMaterial with `BUSH_FILL`: grass is lit from the sky and needs none. */
+  private readonly bushMaterial: ShaderMaterial;
   private readonly solidMaterial: ShaderMaterial;
   private readonly houseMaterial: ShaderMaterial;
   private readonly windowMaterial: ShaderMaterial;
@@ -2373,7 +2384,7 @@ export class WorldStreamer {
      * also what the terrain's own grain is set up to do (0.11, for exactly
      * this reason, and the two are now within a hair of each other on purpose).
      */
-    this.foliageMaterial = createFoliageMaterial(globals, {
+    const plants: Parameters<typeof createFoliageMaterial>[1] = {
       color: 0xffffff,
       colorVariant: 0xefe9cf,
       grain: 0.26,
@@ -2455,7 +2466,9 @@ export class WorldStreamer {
       // buried the bottom third of every tuft in near-black.
       baseShade: 0.12,
       baseShadeHeight: 0.25,
-    });
+    };
+    this.foliageMaterial = createFoliageMaterial(globals, plants);
+    this.bushMaterial = createFoliageMaterial(globals, { ...plants, fill: BUSH_FILL });
 
     this.solidMaterial = createPainterlyMaterial(globals, {
       surface: 'stone',
@@ -2471,6 +2484,7 @@ export class WorldStreamer {
       matterAttribute: true,
       swayAttribute: true,
       sway: 0,
+      fill: ROCK_FILL,
       // Closed shapes, so nobody sees the inside. It lets the stones share the
       // plants' shader program, one fewer before the first note (run 477).
       side: DoubleSide,
@@ -3876,7 +3890,7 @@ export class WorldStreamer {
       });
     }
 
-    const material = kind.material === 'foliage' ? this.foliageMaterial : this.solidMaterial;
+    const material = { foliage: this.foliageMaterial, bush: this.bushMaterial, solid: this.solidMaterial }[kind.material];
     const meshes: InstancedMesh[] = [];
     for (let b = 0; b < buckets.length; b++) {
       const list = buckets[b];
@@ -4699,6 +4713,7 @@ export class WorldStreamer {
     this.chunks.clear();
     this.terrainMaterial.dispose();
     this.foliageMaterial.dispose();
+    this.bushMaterial.dispose();
     this.solidMaterial.dispose();
     for (const { walls, lamps } of this.villages.values()) {
       walls.dispose();

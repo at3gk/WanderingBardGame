@@ -373,7 +373,23 @@ const heard = () => [...shell('dumpsys audio').matchAll(/^.*-- pack: (\S+).*-- g
   console.log(`heard: ${now.join(', ') || 'nobody asked'}`);
   check(now[0] === `${PKG} GAIN`, "the game asks for the phone's sound, so a podcast stops");
 }
-const tapGlass = () => shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.45)}`);
+/**
+ * One tap on the road, and the game must have heard it. An emulator can lose the first
+ * tap after a call or another app: in runs 586, 594 and 597 the page counted no touch at
+ * all, and the game was blamed for staying silent (M175). A lost one is made again, once;
+ * a tap the page did hear has to do its work by itself.
+ */
+const tapGlass = async () => {
+  const count = () => app.run('window.__taps');
+  for (let tries = 1; tries <= 2; tries++) {
+    const before = await count();
+    shell(`input tap ${Math.round(w / 2)} ${Math.round(h * 0.45)}`);
+    if (await until('the touch', 8000, async () => (await count()) > before).catch(() => false)) return;
+    console.log(`note the page never heard tap ${tries}: ${shell("dumpsys window | grep -m1 mCurrentFocus || true")}`);
+    console.log(shell("dumpsys input | grep -iE 'MotionEvent|touchable|untrusted|stale|dropp' | tail -8 || true").slice(0, 2000));
+  }
+  throw new Error('two taps on the glass never reached the page');
+};
 
 await attempt('another app', async () => {
   key(HOME);
@@ -394,7 +410,7 @@ await attempt('another app', async () => {
   });
   console.log(JSON.stringify(back));
   check(back.misses <= gone.misses, 'another app: no note went by');
-  tapGlass();
+  await tapGlass();
   await until('the tune to go on', 20_000, async () => {
     const now = await state();
     return now.hits > back.hits && now.audio === 'running';
@@ -414,7 +430,7 @@ await attempt('headphones out', async () => {
   shell('su 0 am broadcast -a android.media.AUDIO_BECOMING_NOISY');
   await until('silence', 20_000, async () => (await state()).audio === 'suspended');
   check(true, 'headphones out: silent');
-  tapGlass();
+  await tapGlass();
   await until('sound', 20_000, async () => (await state()).audio === 'running');
   check(true, 'headphones out: a tap brings the sound back');
 });
@@ -486,7 +502,7 @@ await attempt('a call', async () => {
     return !now.hidden && now.ringing;
   });
   await phone('hung up');
-  tapGlass();
+  await tapGlass();
   await until('sound', 20_000, async () => (await state()).audio === 'running').catch(async (error) => {
     await phone('after the tap');
     console.log(JSON.stringify(await state()), shell("dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp' || true"));
