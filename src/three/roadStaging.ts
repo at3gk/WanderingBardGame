@@ -349,23 +349,30 @@ export function farFigureScale(toGo: number): number {
   return 1 + 0.6 * t * t * (3 - 2 * t);
 }
 
-/** The shot turns to whoever waits from this many metres short of the halt, and is there by the second. */
-const GREET_FROM_M = 5;
-const GREET_FULL_M = 1;
-/** How much of the way round to them. More, and they are behind his hat. */
-const GREET_TURN = 0.6;
-/** And then it lets go over about this long, while the busk's shot arrives. */
-export const GREET_LET_GO_SEC = 0.7;
+/**
+ * How the walk's shot turns to somebody he is coming to: from `from` metres short of the halt, all there by
+ * `full`, and `turn` of the way round to them. Then it lets go as the stop's own shot arrives.
+ */
+export interface Greeting {
+  readonly from: number;
+  readonly full: number;
+  readonly turn: number;
+}
+
+/** Whoever waits at a busk. More of a turn, and they are behind his hat. */
+export const GREET_LISTENER: Greeting = { from: 5, full: 1, turn: 0.6 };
+/** Whoever is met stands further round: it starts sooner. More of a turn adds up with the meeting's own, and his hat goes over their face. */
+export const GREET_MET: Greeting = { from: 9, full: 1, turn: 0.5 };
 
 /**
- * How far to turn the walk's shot to the person waiting at a busk, `bearing` off his heading (M193, run 612).
- * He halts two and a half metres from them, and an upright phone had them swing out to its edge there, a
- * pedlar's cart well over it, before the busk's shot fetched them back. It turns the way that shot goes, so
+ * How far to turn the walk's shot to somebody `bearing` off his heading (M193, run 612; M194, run 613).
+ * He halts about three metres from them, and an upright phone had them swing out over its edge there,
+ * before the stop's own shot fetched them back. It turns the way that shot goes, so
  * the two are one movement. A wide screen (`tallness` 0) has the room.
  */
-export function greetTurn(bearing: number, toGo: number, tallness: number): number {
-  const t = Math.max(0, Math.min(1, (GREET_FROM_M - toGo) / (GREET_FROM_M - GREET_FULL_M)));
-  return bearing * GREET_TURN * t * t * (3 - 2 * t) * tallness;
+export function greetTurn(bearing: number, toGo: number, tallness: number, how: Greeting = GREET_LISTENER): number {
+  const t = Math.max(0, Math.min(1, (how.from - toGo) / (how.from - how.full)));
+  return bearing * how.turn * t * t * (3 - 2 * t) * tallness;
 }
 
 /** How long a crowd goes on waving after the bard sets off. */

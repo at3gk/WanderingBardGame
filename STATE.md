@@ -1,27 +1,27 @@
 # STATE
 
-Run counter: **612**. Next review: run **618**.
+Run counter: **613**. Next review: run **618**.
 
 ## Where things stand
 
-- Android, each push:
+- Android:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
 
 ## Next
 
-M194
+M195
 
 ## Needs human playtest
 
 PLAYTEST.md
 1. On a real phone: smooth? Hot? Which phone?
 2. Letters fade too fast?
-3. A call or podcast: silent, back at a tap?
+3. A call: silent, back at a tap?
 
 ## Blocked on human
 
 `docs/store/release.md` is the list: play it, hand it to a child, a
-Google Play account, the upload key, a closed test (12 testers, 14 days), price, submit. iPhone too.
+Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone too.
 - Close #446, #409
 
 ## Know before touching
@@ -117,7 +117,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
 - Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. Who: `buskCompany.ts`, by fires. `COMPANY=1 busk-faces.mjs`.
-- The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them (`greetTurn`): `wave-seen.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
+- The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them, and to whoever is met (`greetTurn`): `wave-seen.mjs`, `meeting-seen.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
 - The other way: `passer-by.mjs`. `legIndex` restarts daily: go by `campfires`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
@@ -202,4 +202,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 612** (core feel). **Who waits stays in the picture** (M193).
+**Run 613** (first minutes). **Who is met does too** (M194).

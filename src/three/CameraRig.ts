@@ -884,6 +884,12 @@ export class CameraRig {
     return this.tallness;
   }
 
+  /** How much of the last shot is still in this one: 1 as the mood changes, 0 once the new one is all there. */
+  get leftOfLastShot(): number {
+    const t = Math.min(1, this.moodBlend);
+    return 1 - t * t * (3 - 2 * t);
+  }
+
   get currentMood(): CameraMood {
     return this.mood;
   }

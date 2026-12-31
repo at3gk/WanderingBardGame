@@ -22,6 +22,7 @@ import {
   buskPlaces,
   buskSlotJitter,
   cartOutward,
+  GREET_MET,
   greetTurn,
   type StagedSpot,
 } from './roadStaging';
@@ -159,5 +160,11 @@ describe('greetTurn', () => {
     expect(greetTurn(-0.5, 0, 1)).toBeCloseTo(-0.3);
     expect(greetTurn(-0.5, 0, 0)).toBeCloseTo(0);
     for (let m = 5; m > 0; m -= 0.5) expect(Math.abs(greetTurn(-0.5, m - 0.5, 1))).toBeGreaterThanOrEqual(Math.abs(greetTurn(-0.5, m, 1)));
+  });
+
+  it('starts sooner for somebody met, and turns less of the way', () => {
+    expect(greetTurn(-1, 6, 1, GREET_MET)).toBeLessThan(-0.05);
+    expect(greetTurn(-1, 0, 1, GREET_MET)).toBeCloseTo(-0.5);
+    expect(greetTurn(-1, 0, 0, GREET_MET)).toBeCloseTo(0);
   });
 });
