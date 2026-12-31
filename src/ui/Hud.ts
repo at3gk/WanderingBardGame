@@ -23,6 +23,7 @@
  */
 
 import { wantsCalm } from '../core/calm';
+import { isWideFrame } from '../core/frameShape';
 import { TEXT_SCALE, type } from './textScale';
 import type { RoadSign } from '../core/roadSign';
 import { RoadSignBoard, type SignDoor } from './roadSign';
@@ -36,6 +37,7 @@ import type { FireOffer, TomorrowRoad } from '../core/campfirePage';
 import { pageScale, pageViewport } from './bigScreen';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
 import {
+  buskNameBox,
   campDoorBox,
   campOfferBox,
   practiceSoundBox,
@@ -319,6 +321,8 @@ export class Hud {
 
   /** Seconds of brightness left on each piece. */
   private coinsAttention = 0;
+  /** A busk's tune is being named, clear of its banner. */
+  private nameHigh = false;
   /** A coin is held out to him, or on its way. */
   private coinsAwaited = false;
   /** The fires already lit when the page was last open, so tonight's catches only once. */
@@ -632,6 +636,7 @@ export class Hud {
       awaited: this.coinsAwaited,
       sign: this.sign !== null,
       cloaks: this.menu === 'cloaks',
+      covered: this.nameHigh && !this.nameBeside,
     });
   }
 
@@ -1407,6 +1412,34 @@ export class Hud {
     return hold;
   }
 
+  /** The same as a busk begins: up out of the way of its banner (`buskNameBox`), until the line goes. */
+  nameBusk(id: string, line: string, holdSec = DEFAULT_HOLD_SEC): void {
+    if (this.sayTune(id, line, holdSec) <= 0) return;
+    this.setNameHigh(true);
+    this.fitLine();
+  }
+
+  private setNameHigh(on: boolean): void {
+    if (on !== this.nameHigh) {
+      this.nameHigh = on;
+      this.applyPickable();
+    }
+    if (on) this.placeLine();
+  }
+
+  /** On its side there is room for the name and the purse both. */
+  private get nameBeside(): boolean {
+    return isWideFrame(this.chrome.safe.width / Math.max(1, this.chrome.safe.height));
+  }
+
+  /** Where the line's card is: its own place, or a busk's name's. */
+  private placeLine(): void {
+    const high = this.nameHigh;
+    place(this.journalBox, high ? buskNameBox(this.chrome) : this.chrome.journal);
+    this.journalBox.style.alignItems = high ? 'flex-start' : 'center';
+    this.journalBox.style.justifyContent = high && this.nameBeside ? 'flex-start' : 'center';
+  }
+
   /**
    * Put a line in the journal *after* the one that is up (task 279): shown
    * now if the card is down, otherwise when the current line's hold runs
@@ -1498,6 +1531,8 @@ export class Hud {
   private showJournalLine(line: string): void {
     this.putSignAway();
     this.dropGift();
+    this.setNameHigh(false);
+    this.placeLine();
     this.journalLine.replaceChildren(this.lineSlip, line);
     this.journalLine.style.display = '';
     this.fitLine();
@@ -1530,7 +1565,13 @@ export class Hud {
   private applyJournal(change: JournalChange): void {
     if (!change) return;
     if (change.kind === 'show') this.showJournalLine(change.line);
-    else this.journalBox.style.opacity = '0';
+    else this.putLineAway();
+  }
+
+  /** It fades where it stands; the next line finds its own place. */
+  private putLineAway(): void {
+    this.journalBox.style.opacity = '0';
+    this.setNameHigh(false);
   }
 
   /**
@@ -1560,7 +1601,7 @@ export class Hud {
   /** Take the card down early, when the moment it described has passed. */
   clearSay(): void {
     this.journal.clear();
-    this.journalBox.style.opacity = '0';
+    this.putLineAway();
   }
 
   /**
@@ -1604,7 +1645,7 @@ export class Hud {
     place(this.instrumentBox, this.chrome.instrument);
     place(this.songBox, this.chrome.song);
     this.placeSound();
-    place(this.journalBox, this.chrome.journal);
+    this.placeLine();
 
     const scale = this.chrome.compact ? 0.88 : 1;
     this.coinsBox.style.fontSize = type(Math.round(20 * scale));

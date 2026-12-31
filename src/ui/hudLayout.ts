@@ -264,6 +264,20 @@ export function hudChrome(viewport: HudViewport): HudChrome {
   return { safe, gutter, text, compact, coins, instrument, song, sound, journal };
 }
 
+/** How far across a wide screen the name of a busk's tune may reach: his banner hangs near the middle. */
+const BUSK_NAME_WIDE = 0.4;
+
+/**
+ * Where a busk's tune is named (M192, run 611). The card's usual place is right over the
+ * busk's banner as he walks up to it. Upright, the name goes in the purse's row, over the banner,
+ * and the purse waits for it; on its side, into the left corner, beside it.
+ */
+export function buskNameBox(chrome: HudChrome): HudBox {
+  const { safe, gutter, coins, journal } = chrome;
+  if (!isWideFrame(safe.width / Math.max(1, safe.height))) return { ...journal, top: coins.top };
+  return { ...journal, left: safe.left + gutter, top: coins.top, width: Math.min(journal.width, safe.width * BUSK_NAME_WIDE) };
+}
+
 /** How far a point on the screen is from the nearest mark on the bottom row, px. */
 export function roomByMarks(chrome: HudChrome, x: number, y: number): number {
   const to = (b: HudBox): number =>
