@@ -726,6 +726,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 599.** **Trees by the lane are leaves in the shade** (M178). By a river in the afternoon an oak or a willow
+  overhead was one navy shape, trunk and all: the low sun is behind it, and its shaded side got only blue sky. Every tree gets a little over
+  twice the light through its leaves. The middle of a near crown goes from 73 to 91 of 255 by a river, 80 to 100 in a village.
+  Rejected: 1.2, prettier by a river, but it cost a noon wood its darks; the gauge's floor stays. NOTHING CUT.
+
 - **2026-12-31, run 598 (the review).** Days one and two played whole at 390x844. The three weakest: (1) bushes, boulders and
   fallen logs were navy lumps on sunlit grass, right behind whoever is met: *done* (M176), they have the shaded side's light the
   houses and trees had, on their own material and no new shader; in a wood 15 to 23 of a bush's pixels in 100 are under half as bright as

@@ -6131,3 +6131,5 @@ were repeats, word for word.
 **Run 595** (art). **Lane stones and flower stems lit** (M171).
 
 **Run 596** (learning). **A tune rests a leg** (M174).
+
+**Run 598** (art, review). **Bushes, stones, logs are lit** (M176); the kingfisher's words fit (M177); a lost tap is not silence (M175).

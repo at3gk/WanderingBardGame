@@ -1891,8 +1891,12 @@ export function stopDressingSites(road: DailyRoad): StopDressingSite[] {
  */
 export const BUILT_FILL = 0.4;
 
-/** Light through the leaves on a round tree's shaded side: without it a crown overhead is a black slab (run 555). */
-const LEAF_FILL = 0.35;
+/**
+ * Light through the leaves on a tree's shaded side: without it a crown overhead is a black slab
+ * (run 555). At 0.35 it was still a navy one by a river, trunk and all (M178, run 599); at 1.2 a noon
+ * wood loses its darks (`frame-quality.mjs`), and at 2 a tree is a pale cut-out.
+ */
+const LEAF_FILL = 0.8;
 
 /**
  * The same for a bush, and for a boulder or a fallen log (M176, run 598). They stand right
