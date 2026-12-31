@@ -731,7 +731,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   was missed the next one arrived half on top of it: 0.55 of a head apart in *Row, Row, Row Your Boat*. Now the coming note pushes it along, always a
   head clear (1.08), and it goes out early if there is no room left before the clef. Nothing before the barline moves. Rejected: fading it at once
   (its letter is the answer, and has to be seen). **M197 closed with no change**: counted over 120 months of walking, somebody who catches seven notes in
-  eight ends the day with nothing on a place in 0 to 3% of cases, only where it came six times or fewer; every place but low F still loses its letter by the
+  eight ends the day with nothing on a place in 0 to 3% of cases, only where it came ten times or fewer; every place but low F still loses its letter by the
   ninth walk. Low F is in two tunes of twelve.
 
 - **2026-12-31, run 614.** **No bough hangs over a meeting** (M195). On 2 of 31 meetings over sixteen days a tree nine metres from the eye had only its lowest
