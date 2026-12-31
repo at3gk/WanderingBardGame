@@ -1,16 +1,16 @@
 # STATE
 
-Run counter: **594**. Next review: run **598**.
+Run counter: **595**. Next review: run **598**.
 
 ## Where things stand
 
-- On the web. 2362 tests.
+- On the web. 2366 tests.
 - Android, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
 
 ## Next
 
-M171, then M173.
+M174, then M173.
 
 ## Needs human playtest
 
@@ -180,7 +180,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`).
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Tree, stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs`.
+- Tree, stone changed: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`. `undergrowth.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses clear stops and views. Shade: `BUILT_FILL`. `village.mjs`.
@@ -208,4 +208,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 594** (reasons to return). **The promised road waits** (M172).
+**Run 595** (art). **Lane stones and flower stems lit** (M171).

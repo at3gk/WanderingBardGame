@@ -726,6 +726,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 595.** **Stones on the lane and flower stems are lit** (M171). The stones were not too dark a colour, which is
+  what run 593 changed: the sun is low (21 degrees in the morning) and shines toward the camera, so the side of a stone that leans to us got
+  none of it. They borrow the ground's light now, as the grass does, and lie in the lane instead of on it, with no underside
+  drawn. Stems were painted almost black so as not to come out petal-coloured; they are green now, and so are the stems of the
+  flowers that open for each note. In daylight no pixel of either is under half as bright as what it covers (up to 5 in 100 before).
+
 - **2026-12-30, run 593.** **Forest tufts are sunlit** (M168). The pools of run 591 are in the ground's shader alone, so what
   grew in them was blue-green marks lying on yellow-green. Tufts and ferns there are now drawn half way to a sunlit green
   (`sunlitGrowth`): no new shader, other lands untouched, looked at from dawn to midnight. The loose stones on every lane
