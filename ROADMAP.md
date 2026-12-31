@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M183 | reasons to return | **The page covers the evening.** Since run 603 each day's dusk is its own, but about two seconds after he sits down the fire's page lies over most of the sky (`evenings.mjs`, the `fire` pictures), and only on a moon or green night does it wait. Time what a player really sees of dusk between the glow ahead and the page. If it is short, let the sky have a breath first on every night, or a shorter page; never a wait that holds up "Walk on". Not before `flame-seen.mjs` and `camp-page.mjs` pass. |
+| M184 | art and sound | **The ringed moon dips behind the page.** At fires 3 and 8 the camera's slow breath carries the moon 14 px up and down on an upright phone, and for part of each swing the page covers the foot of its ring (seen on main too, run 604; `fire-sky.mjs` fails on `small` and `portrait`). The free strip is about 60 px and the ring 50. Steady the sky at the fire (less height in the `resting` drift in `CameraRig.ts`), or hold the moon to its place on the screen as `hangRoadMoon` does, then place it a little higher. Judge it over 15 s, not at one moment: make the tool do so. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

@@ -72,8 +72,8 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
     // Tapped in the same breath as it opens. From a timer, one slow frame could
     // hold the tap until the page was fairly listening (run 433).
     const show = s.hud.showPage.bind(s.hud);
-    s.hud.showPage = (page) => {
-      show(page);
+    s.hud.showPage = (page, sky) => {
+      show(page, sky);
       if (window.__opened) return;
       window.__opened = performance.now();
       window.__sat ??= window.__opened;
@@ -83,6 +83,7 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
     };
   }, { first, TUNES });
   await page.waitForFunction(() => window.__opened, null, { timeout: 60000, polling: 100 });
+  await page.waitForFunction(() => window.bard.stage.hud.paperLaidAt !== null, null, { timeout: 30000, polling: 100 });
   await page.waitForTimeout(3500); // the camera and the rows settle
   if (SHOTS) await page.screenshot({ path: `camp-${name}${first ? '-first' : ''}.png` });
   const r = await page.evaluate((tunes) => {

@@ -2575,3 +2575,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 - 2026-12-31 (run 601) — **Shadows are shade, not water** (M179). On Medium and High a shadow over the brown lane was navy, and a tree's at
   dawn looked like a river. The skylight greyed the brown and the sky's hue then turned it blue. Now it keeps the ground's own hue with a tenth of
   sky: 118,91,44 in the sun is 60,64,48 in the shade (was 40,67,87). `shade-colour.mjs`.
+- 2026-12-31 (run 604) — **The evening is seen before the page** (M183). Each day's dusk is its own, but the camera landed on it at 1.6 s and the
+  paper lay over it at 2: 0.4 s of a sky the whole day had been walking toward. Now "Walk on" and the fire's offer still come at 2 s and work at once,
+  under a bare sky, and the paper comes at 4, or at a tap. Nobody waits for it who does not want to.
+  CUT: the separate, longer wait on a night with a moon; every night has it, and that night's doors come two seconds sooner than they did.
+  Rejected: a shorter page (it is already down to pictures), and a longer look: at 4 s a child is asking what happens next.

@@ -55,10 +55,10 @@ async function fire(name, width, height, n) {
     s.shownDayFraction = 0.89; // the sky a walker brings to the fire, not this jump's morning
     window.__clock = 0;
     const tick = s.updateCampPage.bind(s);
-    s.updateCampPage = (dt) => { if (s.journey.phase === 'resting' && !s.hud.isPageOpen) window.__clock += dt; tick(dt); };
+    s.updateCampPage = (dt) => { if (s.journey.phase === 'resting' && s.hud.paperLaidAt === null) window.__clock += dt; tick(dt); };
     // Just before the page opens by itself, what is up there?
-    const show = s.hud.showPage.bind(s.hud);
-    s.hud.showPage = (p) => { window.__before ??= { shown: s.metStarShown, clock: window.__clock }; show(p); };
+    const lay = s.hud.layPaper.bind(s.hud);
+    s.hud.layPaper = () => { window.__before ??= { shown: s.metStarShown, clock: window.__clock }; lay(); };
   }, n);
   if (process.env.SHOTS === '1' && n !== 4) {
     await page.waitForFunction(() => window.bard.stage.metStarShown > 0.85, null, { timeout: 60000, polling: 50 });

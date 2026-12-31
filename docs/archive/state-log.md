@@ -6141,3 +6141,5 @@ were repeats, word for word.
 **Run 601** (art). **Shadows are shade, not water** (M179).
 
 **Run 602** (first minutes). **Each morning its own** (M181): sign lower, five dawns.
+
+**Run 603** (art). **Each evening its own** (M182).
