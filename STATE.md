@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **610**. Next review: run **618**.
+Run counter: **611**. Next review: run **618**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **610**. Next review: run **618**.
 
 ## Next
 
-M192.
+M193.
 
 ## Needs human playtest
 
@@ -93,13 +93,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Words**
 - All words lie on `ui/paper.ts`; only buttons are dark. Pictures: `INK_EDGE`.
-  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`. Run `word-contrast.mjs` (`SIGN=1`).
+  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`. A busk's (`nameBusk`), off the banner: `busk-named.mjs`. Run `word-contrast.mjs` (`SIGN=1`).
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
 - Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`), and there from then (`lookForSpot`: one ray a frame): `meeting-ahead.mjs`. Stone: `meeting-stone.mjs`.
-- The first six meetings, and four after weather, show one (`wantsCompany`). A new one must be seen: `first-meeting.mjs`.
+- The first six meetings, and four after weather, show one (`wantsCompany`). A new one is seen: `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
@@ -122,7 +122,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves; `FIRES=13` is the second month.
-- A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. `busk-end.mjs`, and `PLAYED=1,3,5`.
+- A busk ends in `finishBusk`: about 3 s of `holdSec`, still behind an open menu. `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Buttons need a role, a name, `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. `calm.mjs`.
@@ -142,7 +142,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row**
 - All words hang on one sheet, scaled past 600 px (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks only, low (`ROW_FOOT`). The ring fits what is left (`roomAt`).
+- Three marks, low (`ROW_FOOT`). The ring fits what is left (`roomAt`).
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
@@ -202,4 +202,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 610** (art). **No flowers on his hat, anywhere** (M191).
+**Run 611** (core feel). **A busk's name clears its banner** (M192).

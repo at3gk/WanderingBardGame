@@ -727,6 +727,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 611.** **A busk's tune is named above its banner** (M192). The card with the name and picture came up as he arrived, on top of
+  the banner's own note, for four seconds: the busk's sign was hidden at the one moment it is for. Upright, the name now goes in the purse's row
+  over the banner, and the purse waits until it has gone; on its side it takes the left corner. For the first second, on a 320 px screen
+  or with big words, the banner still swings past under the paper as the camera turns. Rejected: naming it later (the name belongs to the first
+  notes) and not naming it (the picture is how a child knows which tune this is).
+
 - **2026-12-31, run 610.** **No flowers on his hat** (M191). Not only after a meeting: the camera stands to his left, so the line past his hat
   runs out over the right verge, and wherever the lane bent left each note's flowers grew out of his crown for a second or two (2.2 s apiece on one
   whole stretch). A clump on the right now stands as far out as that line asks, up to 3.2 m, and past that goes on the left. Just past somebody

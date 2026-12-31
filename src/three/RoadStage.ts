@@ -2447,7 +2447,8 @@ export class RoadStage implements Stage {
     this.bard.setWarmth(0);
 
     this.playingId = song.id;
-    this.sayTuneName(song);
+    this.tuneName.said(song.id);
+    this.hud.nameBusk(song.id, song.title, 4);
   }
 
   private updateBusk(dt: number): void {

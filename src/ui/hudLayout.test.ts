@@ -1,6 +1,7 @@
 import { freePlayStaff } from '../core/freePlay';
 import { describe, expect, it } from 'vitest';
 import {
+  buskNameBox,
   BOTTOM_KINDNESS,
   COMPACT_EDGE,
   HUD_TOUCH_TARGET,
@@ -590,6 +591,26 @@ describe('bigger words (M17, run 443)', () => {
     for (const box of [door, offer]) {
       expect(contains(big.safe, box)).toBe(true);
       expect(overlaps(box, big.sound)).toBe(false);
+    }
+  });
+});
+
+describe('the name of a busk\u2019s tune (M192, run 611)', () => {
+  it('goes above its usual place upright, and beside the banner and the purse on its side', () => {
+    for (const text of [1, 1.5]) {
+      for (const [width, height] of [[320, 568], [360, 740], [390, 844], [800, 1100]]) {
+        const chrome = hudChrome({ width, height, text });
+        const box = buskNameBox(chrome);
+        expect(box.top).toBe(chrome.coins.top);
+        expect(box.width).toBe(chrome.journal.width);
+      }
+      for (const [width, height] of [[667, 375], [844, 390], [1280, 800]]) {
+        const chrome = hudChrome({ width, height, text });
+        const box = buskNameBox(chrome);
+        expect(box.left).toBeGreaterThanOrEqual(chrome.safe.left);
+        expect(box.left + box.width).toBeLessThan(width * 0.45);
+        expect(box.left + box.width).toBeLessThan(chrome.coins.left);
+      }
     }
   });
 });
