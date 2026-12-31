@@ -1348,6 +1348,11 @@ Is any of the walk's sky a hard yellow? (run 527) Poses the walk at eight hours 
 `MAX` (1.5) per cent of the sky is. Run it again with `DAY=2026-12-28 AT=0.75`, which looks
 toward the low sun. `SHOTS=file.png` puts the hours side by side. About 30 s.
 
+## `mornings.mjs`
+
+Eight mornings in a row for somebody coming back, each with the road's sign up (run 602). For
+looking at side by side: is each road its own, and is the land seen over the sign? About 40 s.
+
 ## `opening-frame.mjs`
 
 Does a leg's first picture show whole trees? (run 491) Opens `DAYS` days (12) from `FROM`

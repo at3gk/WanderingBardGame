@@ -68,6 +68,7 @@ import {
   ROAD_MOON_SIZE,
 } from './meetingStar';
 import { Sky, applyTimeOfDay, skyStateAt } from './sky';
+import { morningOf } from './mornings';
 import { LAND_KEYS } from './landKey';
 import { fogReachAt } from './fogReach';
 import { skylightSatGate } from './skylightGate';
@@ -475,6 +476,9 @@ export interface RoadStageOptions {
 }
 
 type AnimalFigure = Exclude<MeetingFigure, 'person' | null>;
+
+/** The top of the bard's hat over his feet, m. */
+const HAT_TOP_M = 1.42;
 
 /** How far up an animal the camera is asked whether it can see it. */
 const SIGHT_LINES = [0.25, 0.5, 0.75] as const;
@@ -1122,6 +1126,18 @@ export class RoadStage implements Stage {
     this.hud.setPageAvoid([fire, { ...tip, clear: PAGE_TIP_CLEAR }, bard]);
   }
 
+  /**
+   * Where the top of the bard's hat is, while the sign is up: the sign stands on
+   * the bare lane just over it, so that what the road is today is seen above (M181).
+   */
+  private updateSignFoot(): void {
+    if (!this.hud.isSignUp || this.journey.phase === 'resting') return;
+    this.bard.group.getWorldPosition(this.avoidScratch);
+    this.avoidScratch.y += HAT_TOP_M;
+    this.avoidScratch.project(this.rig.camera);
+    this.hud.setSignFoot(((1 - this.avoidScratch.y) / 2) * pageViewport().height);
+  }
+
   get state(): JourneyState {
     return this.journey;
   }
@@ -1317,6 +1333,7 @@ export class RoadStage implements Stage {
     if (this.festivalPlace === 'stage') this.lightTheStage();
     this.updateFields(dt);
     this.updatePageAvoid();
+    this.updateSignFoot();
     this.hud.update(dt);
     this.updateCampPage(dt);
 
@@ -5162,7 +5179,7 @@ export class RoadStage implements Stage {
   // --- frame -------------------------------------------------------------
 
   render(_alpha: number, frameDt: number): void {
-    const state = skyStateAt(this.shownDayFraction);
+    const state = skyStateAt(this.shownDayFraction, morningOf(this.journey.campfires, this.journey.legIndex));
     applyTimeOfDay(this.app.globals, state, this.app.sun);
     const biome = biomeAt(this.road, this.journey.s);
     // The land key's colour is the biome's; its strength is the hour's
@@ -5176,8 +5193,8 @@ export class RoadStage implements Stage {
     // noon pull it in, dawn/golden push it out, riverside's water band
     // gets its own longer reach so fog never desaturates it.
     const reach = fogReachAt(state.sunDirection.y, biome, TERRAIN_REACH);
-    this.app.globals.uFogNear.value = reach.near;
-    this.app.globals.uFogFar.value = reach.far;
+    this.app.globals.uFogNear.value = reach.near * state.reach;
+    this.app.globals.uFogFar.value = reach.far * state.reach;
     // The skylight-ambient-saturation gate (task 194 piece 3, skylightGate.ts):
     // keyed on dayFraction directly, not sun geometry, so it ranks the hours
     // the colour script needs (dawn/golden/dusk/night stay exactly 0) rather

@@ -727,6 +727,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 602.** **Each morning is its own** (M181). Two faults in one picture. The sign covered the horizon, the only part of a
+  first picture that differs from day to day (a roof, the bridge, the wood), while the bare lane under it stood empty: on an upright phone it stands
+  on the lane now, just over the bard's hat, and grows upward. And every day opened on the same pink sky: five dawns take turns by the fires behind him
+  (pink on the first road, then clear blue, mist, gold, rose), each gone by the first busk. By fires and not by date, so none is missed by
+  staying away. No new shader; the sun's height is untouched, since the ruts and shadows are measured for it.
+  Rejected: holding the sign back a second or two, a wait before the words for no gain; a first rose and gold that turned the
+  whole land red and mustard. NOTHING CUT.
+
 - **2026-12-31, run 599.** **Trees by the lane are leaves in the shade** (M178). By a river in the afternoon an oak or a willow
   overhead was one navy shape, trunk and all: the low sun is behind it, and its shaded side got only blue sky. Every tree gets a little over
   twice the light through its leaves. The middle of a near crown goes from 73 to 91 of 255 by a river, 80 to 100 in a village.

@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M181 | first minutes | **Every morning opens on one picture.** Days 4 to 7 (`FIRES=3 week.mjs`, `*-sign.png`): the same pink dawn, the same lane, the same place in the frame; only the trees differ. Let the first frame show what today's road is (the river, a roof, the wood) before the sign covers it. No slower to the first tap: `first-tap.mjs`. |
+| M182 | art and sound | **Every afternoon and evening is one sky.** The mornings differ since run 602 (`three/mornings.ts`), but from the busk on each day has the same noon, gold and dusk. Play three days side by side (`week.mjs`) at the view and the fire; if they look alike, give the `golden hour` key two or three siblings the same way, by the fires. Staff and words must stay readable: the contrast tools with `FIRES`. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

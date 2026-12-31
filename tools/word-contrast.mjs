@@ -10,6 +10,7 @@
 //   book, sound   the bottom marks    (MIN_MARKS, 3)
 // The worst of all stretches at an hour is what counts. Exit 1 under a floor.
 //
+// FIRES=1 to 4 is each of the other mornings (run 602): with HOURS=0.28,0.32.
 // VIEWPORT=360x740, HOURS=0.02,..., POSES=60,300,500. SHOTS=1 writes one
 // picture an hour. SIGN=1 reads the road sign (somebody coming back) in place
 // of the journal's line. About 45 s. Needs `vite preview` on 4173 (or BARD_URL).
@@ -38,6 +39,8 @@ await page.addInitScript(() => {
 });
 await page.goto(BASE_URL);
 await page.waitForFunction(() => window.bard?.stage);
+// The kind of morning goes by the fires (three/mornings.ts).
+if (process.env.FIRES) await page.evaluate((n) => { const { stage } = window.bard; stage.journey = { ...stage.journey, campfires: n }; }, Number(process.env.FIRES));
 await page.addStyleTag({ content: '#game * { transition: none !important; }' });
 await page.evaluate(() => {
   window.bard.app.renderer.domElement.dispatchEvent(
