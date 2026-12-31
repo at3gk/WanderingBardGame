@@ -327,8 +327,8 @@ export class Nightingale extends Bird {
 
 /**
  * The kingfisher — the third and final bird (task 186 piece 6), "the fast
- * flash". Its line describes motion, not a pose: "goes downstream like a
- * thrown stone and leaves one blue note behind it" — the one creature in
+ * flash". It sits on its post for the length of a stop and then goes like a
+ * thrown stone (its line used to have it gone already; M177) — the one creature in
  * the family defined by how quickly it is gone rather than by how it holds
  * still. It closes the three-way split the owl and nightingale started:
  * the owl's identity is its face (disc, forward eyes, tufts) and the
@@ -401,7 +401,7 @@ export class Kingfisher extends Bird {
    * Neither the owl's slow considering tilt nor the nightingale's phrasing
    * pulse — a small, fast bill-dip, the coiled-to-dive readiness a real
    * kingfisher shows right before it goes. Fastest clock of the three
-   * birds, matching the line's own "thrown stone" urgency.
+   * birds: it goes like a thrown stone when he walks on.
    */
   update(dt: number): void {
     this.elapsed += dt;

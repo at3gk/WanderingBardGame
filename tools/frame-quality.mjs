@@ -96,8 +96,8 @@ const only = process.argv[2] ?? null;
 // fault. Golden hour, night and the golden-hour busk are deliberately
 // hue-unified and carry no floor — see the note on hueSpread above.
 //
-// `minStops` overrides the global valueStops floor for one pose. Only
-// phone-portrait has one, and it is *lower* than the global floor rather
+// `minStops` overrides the global valueStops floor for one pose. The first was
+// phone-portrait's, and it is *lower* than the global floor rather
 // than absent, for the same reason minHue exists at all: a floor is a claim
 // about what a healthy frame measures, and this pose stopped being a fair
 // test of that claim once task 121 (see world/palette.ts) closed the
@@ -107,6 +107,8 @@ const only = process.argv[2] ?? null;
 // narrows *this pose's* own range even as the postcards read as a better,
 // not flatter, frame. See the long note in world/palette.ts before touching
 // either number again.
+// Morning has 2.2 since M176 (run 598): 2.53 of its stops were navy bushes and black logs;
+// with light on them it measures 2.44, and the bushes have leaves.
 // `gaugeDay` overrides GAUGE_DAY for one pose. None needs it since run 429.
 //
 // `minLandP90` (task 125) is the land-masked counterpart to `minStops`: a
@@ -124,7 +126,7 @@ const only = process.argv[2] ?? null;
 // phone-portrait 0.63, phone-landscape 0.20), the same headroom discipline
 // as the valueStops floor.
 const POSES = [
-  { name: 'morning', s: 114, day: 0.42, viewport: [1600, 900], minHue: 0.1, minLandP90: 0.22 },
+  { name: 'morning', s: 114, day: 0.42, viewport: [1600, 900], minHue: 0.1, minLandP90: 0.22, minStops: 2.2 },
   { name: 'noon', s: 300, day: 0.55, viewport: [1600, 900], minHue: 0.15, minLandP90: 0.19 },
   // The true finding under task 182's false alarm: a village noon really is
   // the flattest frame family the game draws — bright walls over bright
