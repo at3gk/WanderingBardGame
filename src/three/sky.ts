@@ -37,6 +37,7 @@ import {
 import type { PainterlyGlobals } from './painterly';
 import { hourKeyMode } from './landKey';
 import { lowSunFloorAmount } from './valueFloor';
+import type { Morning } from './mornings';
 // The one number the shader and the profile generator must agree on. Imported
 // rather than written twice: a silent mismatch here would read as a skyline
 // that is *nearly* tomorrow's road, which is the worst possible failure for a
@@ -513,15 +514,18 @@ export interface SkyState {
   exposure: number;
   starness: number;
   cloudiness: number;
+  /** What the haze's reach is multiplied by: under 1 in a morning mist. */
+  reach: number;
   /** Blend label, for debug overlays and the journal. */
   label: string;
 }
 
 /**
  * Sample the palette. `t` wraps, so 1.05 and 0.05 are the same moment —
- * the day loop never has to clamp at its own seam.
+ * the day loop never has to clamp at its own seam. `morning` stands in for the
+ * dawn key (`mornings.ts`).
  */
-export function skyStateAt(t: number): SkyState {
+export function skyStateAt(t: number, morning: Morning | null = null): SkyState {
   const time = ((t % 1) + 1) % 1;
   const keys = SKY_KEYS;
 
@@ -529,8 +533,10 @@ export function skyStateAt(t: number): SkyState {
   for (let k = 0; k < keys.length; k++) {
     if (keys[k].t <= time) i = k;
   }
-  const a = keys[i];
-  const b = keys[(i + 1) % keys.length];
+  const keyed = (key: SkyKey): SkyKey & { reach?: number } =>
+    morning && key.name === 'dawn' ? { ...key, ...morning } : key;
+  const a = keyed(keys[i]);
+  const b = keyed(keys[(i + 1) % keys.length]);
   let span = b.t - a.t;
   if (span <= 0) span += 1;
   let local = (time - a.t) / span;
@@ -557,6 +563,7 @@ export function skyStateAt(t: number): SkyState {
     exposure: a.exposure + (b.exposure - a.exposure) * e,
     starness: a.starness + (b.starness - a.starness) * e,
     cloudiness: a.cloudiness + (b.cloudiness - a.cloudiness) * e,
+    reach: (a.reach ?? 1) + ((b.reach ?? 1) - (a.reach ?? 1)) * e,
     label: e < 0.5 ? a.name : b.name,
   };
 }

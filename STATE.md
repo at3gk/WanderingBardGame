@@ -1,21 +1,21 @@
 # STATE
 
-Run counter: **601**. Next review: run **608**.
+Run counter: **602**. Next review: run **608**.
 
 ## Where things stand
 
-- On the web. Android, each push:
+- Web. Android, each push:
   https://github.com/at3gk/WanderingBardGame/releases/tag/android-test
 
 ## Next
 
-M181.
+M182.
 
 ## Needs human playtest
 
 PLAYTEST.md
 1. On a real phone: smooth? Hot? Which phone? (M12)
-2. Letters fade too fast for a child? (`FIRST_SITTING_CAP`)
+2. Letters fade too fast for a child?
 3. A call, a podcast: silent, back at a tap?
 
 ## Blocked on human
@@ -30,18 +30,17 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A part in a merged mesh needs `made('<surface>', ...)`.
 - Surfaces: one shader program (`PAINTERLY_SHARED`). A difference is a uniform, never a define or constant array (Android drew nothing).
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
-- `#opening` is up till the second frame. The build drops lit materials (`pruneShaders.ts`).
-- First half second: plain (`render/lateStart.ts`). `App.linkEarly`.
+- `#opening`: up till frame two. The build drops lit materials (`pruneShaders.ts`).
+- First 0.5 s: plain (`render/lateStart.ts`). `App.linkEarly`.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
-- `Auto` starts Low on cheap chips.
-- Grass: `patchAt`, culled. One chunk a frame: `crossing.mjs`.
+- `Auto`: Low on cheap chips.
+- Grass: `patchAt`. One chunk a frame: `crossing.mjs`.
 - Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
-- The staff, notes and sparks sit on `NOTATION_LAYER`, drawn after the blur so they stay sharp.
+- The staff, notes and sparks: `NOTATION_LAYER`, drawn after the blur.
 - Drawing rate, `framePace.ts`: 60, 30 when `looking`
-  is calm for 3 s, 1 a second behind the practice staff, a steady 30 on a phone
-  that can't hold 60. Full-screen things: `covered`.
+  is calm for 3 s or the phone can't hold 60, 1 a second behind the practice staff. Full-screen things: `covered`.
   `frame-pace.mjs`.
 
 **Camera and staff**
@@ -55,11 +54,11 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
 - Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
-- A note's position is its timing: never nudge one.
+- A note's place is its timing: never nudge one.
 - Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
-- One touch, one tap: `ui/helperTap.ts` owes each finger one click.
+- One touch, one tap: `ui/helperTap.ts`.
 - Taps: judged where the finger landed, by what is heard
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -69,7 +68,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `pose` switches waiting off.
 - A tune that starts by itself (`core/staffReturn.ts`) starts below zero: its
   first note crosses the paper. `staff-return.mjs`.
-- The sound switch is the gain on `master`, never a stopped context (the tune's clock). Every sound goes through it.
+- The sound switch is the gain on `master`, never a stopped context (it is the clock).
 - The walk rests a bar each 30 s (`breath` in `core/walk.ts`), then goes on or over to a second tune (`turnWalkTune`). Indexes run on: count with `sungIndex`. `second-tune.mjs`.
 - Each voice has a `level`, each land 12 dB under the tune. `phone-mix.mjs`.
 
@@ -90,7 +89,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   goes back by itself (`audio/soundWatch.ts`). `ctx.state` alone can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
-- A new full-screen thing closes from `RoadStage.back()`.
+- New full-screen things close from `RoadStage.back()`.
 - Days turn at midnight **UTC**; a walk left < 4 h ago goes on (`staysOnRoad`).
 
 **Words**
@@ -109,8 +108,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - At a meeting a tap is the tune's next note; the line stays on the staff, waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Alone, each note
   is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
-- Taps are ignored for the first moment of a busk's end (`holdGuardSec`), and from a drumming thumb
-  (`core/drumming.ts`) there and at the fire. `drumming.mjs`.
+- Taps are ignored as a busk ends (`holdGuardSec`), and from a drumming thumb
+  (`core/drumming.ts`), there and at the fire. `drumming.mjs`.
 - A view is `core/viewTune.ts`: the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap is
   the next: a bird (`actors/Flock.ts`; places in `viewStaging.ts`). It looks
   at `world/viewPlace.ts`: five, by the leg (`viewPlaceOfLeg`); notes push the mill, the bell. `view-stop.mjs`.
@@ -133,7 +132,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **Coming back**
 - The road the fire promised waits, however many days (`roadDay`, `roadWalked` in `core/journey.ts`); never seed leg 0 from `dayKey`.
-- A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing.
+- A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing. Upright, it stands over the hat (`setSignFoot`), off the view.
+- Five dawns by fires (`three/mornings.ts`): `mornings.mjs`; contrast tools with `FIRES=1` to `4`.
 - Its buttons: the other bookmark, if any; what the last fire gave
   (`newlyFound`), at night too; at the third, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
@@ -142,7 +142,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   this must follow. `day-two.mjs`.
 
 **The bottom row**
-- All words hang on one sheet, scaled past a 600 px short side (`ui/bigScreen.ts`). Use
+- All words hang on one sheet, scaled past 600 px (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - Three marks only, low (`ROW_FOOT`): low notes need the room. The ring fits what is left (`roomAt`).
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
@@ -204,4 +204,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 601** (art). **Shadows are shade, not water** (M179).
+**Run 602** (first minutes). **Each morning its own** (M181): sign lower, five dawns.

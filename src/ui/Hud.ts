@@ -318,6 +318,8 @@ export class Hud {
   private firesSeen = 0;
   private readonly journal = new JournalSlot();
   private sign: RoadSignBoard | null = null;
+  /** Where the bard's hat begins on the screen, px down, for the sign to stand over. */
+  private signFoot: number | null = null;
   /** Last sky colour the wash was built from, quantised. See `setTone`. */
   private toneKey = -1;
 
@@ -1110,7 +1112,7 @@ export class Hud {
     this.sign?.putAway();
     this.sign = new RoadSignBoard(this.root, sign, door, take);
     this.sign.setPaper(this.paper);
-    this.sign.layout(this.chrome);
+    this.sign.layout(this.chrome, this.signFoot);
     // Told now, so the words about it need not be.
     this.applyPickable();
   }
@@ -1123,6 +1125,13 @@ export class Hud {
     // It goes a little after the sign does, not with it.
     this.coinsAttention = ATTENTION_SEC;
     this.applyPickable();
+  }
+
+  /** He breathes and the camera settles: only a real move is worth laying it out again. */
+  setSignFoot(y: number): void {
+    if (!Number.isFinite(y) || (this.signFoot !== null && Math.abs(y - this.signFoot) < 8)) return;
+    this.signFoot = y;
+    this.sign?.layout(this.chrome, y);
   }
 
   get isSignUp(): boolean {
@@ -1549,7 +1558,7 @@ export class Hud {
     this.journalLine.style.fontSize = type(Math.round(17 * (this.chrome.compact ? 0.94 : 1)));
     this.fitLine();
     this.menuPage.layout(this.chrome);
-    this.sign?.layout(this.chrome);
+    this.sign?.layout(this.chrome, this.signFoot);
     this.choice?.layout(this.chrome);
     this.layoutPage();
     this.applyOpacity();
