@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **609**. Next review: run **618**.
+Run counter: **610**. Next review: run **618**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **609**. Next review: run **618**.
 
 ## Next
 
-M191.
+M192.
 
 ## Needs human playtest
 
@@ -112,7 +112,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A view is `core/viewTune.ts`: the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap is
   the next: a bird (`actors/Flock.ts`; places in `viewStaging.ts`). It looks
   at `world/viewPlace.ts`: five, by the leg (`viewPlaceOfLeg`); notes push the mill, the bell. `view-stop.mjs`.
-- Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`, `meeting-flowers.mjs`.
+- Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`); on the right, out from behind his hat (`rightOfHat`; `hat-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
@@ -133,8 +133,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The road the fire promised waits, however many days (`roadDay`, `roadWalked` in `core/journey.ts`); never seed leg 0 from `dayKey`.
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing. Upright, it stands over the hat (`setSignFoot`), off the view.
 - Five dawns (`three/mornings.ts`: `mornings.mjs`), four evenings (`evenings.ts`, `evenings.mjs`; none turns at the fire), by fires; contrast tools with `FIRES=1` to `4`.
-- Its buttons: the other bookmark, if any; what the last fire gave
-  (`newlyFound`), at night too; at the third, a cloak (`CLOAK_FIRE`).
+- Its buttons: the other bookmark; what the last fire gave (`newlyFound`); at the third, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
 - After four notes, what was in the case (`core/caseLeft.ts`). `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
@@ -172,10 +171,10 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. `staff-contrast.mjs`.
-- A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`). A cast shadow is the ground's own hue: `shade-colour.mjs`.
+- Sun pools: `WOOD_POOL_*`. A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
-- A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Logs: `lieAlong`. Tree, stone: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
+- A leg's first picture shows whole trees (`openingTreeFit`): `opening-frame.mjs`.
+- Logs: `lieAlong`. AO: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses clear stops and views; 70 m past a busk, across the lane. `BUILT_FILL`. `village.mjs`.
@@ -203,4 +202,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 609** (first minutes). **No roof behind a busk's banner** (M190).
+**Run 610** (art). **No flowers on his hat, anywhere** (M191).

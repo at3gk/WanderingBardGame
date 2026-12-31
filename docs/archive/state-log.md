@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 609** (first minutes). **No roof behind a busk's banner** (M190).
+
 **Run 597** (reasons to return). **Another view each walk** (M173).
 
 **Run 594** (reasons to return). **The promised road waits** (M172).

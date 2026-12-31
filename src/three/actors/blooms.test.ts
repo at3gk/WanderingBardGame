@@ -1,7 +1,7 @@
 import { InstancedMesh, Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createPainterlyGlobals } from '../painterly';
-import { bloomPlace, bloomSpot, clearOfStops } from '../viewStaging';
+import { bloomPlace, bloomSpot, clearOfStops, rightOfHat, type RoadAt } from '../viewStaging';
 import { ROAD_HALF_WIDTH } from '../world/WorldStreamer';
 import { BLOOM_COLORS, BLOOM_MOST, BLOOM_SEC, bloomSize, Blooms } from './Blooms';
 
@@ -67,6 +67,45 @@ describe('the lane flowers for a note played (run 532)', () => {
           expect(bloomSpot(i, 7, wide, from, [], true).u).toBeGreaterThan(0);
         }
       }
+    }
+  });
+
+  /** A road that bends by `bend` radians a metre; positive is to his left. */
+  const curve = (bend: number, climb = 0): RoadAt => (s) => ({ x: (bend * s * s) / 2, y: climb * s, heading: Math.atan(bend * s) });
+
+  it('stands out from behind his hat where the road bends left, and goes on the left where it cannot (run 610)', () => {
+    const size = 1.3;
+    const [right, straight, left, sharp] = [-0.01, 0, 0.008, 0.03].map((bend) => rightOfHat(9, size, curve(bend), 0.63, false));
+    expect(right).toBeLessThan(straight);
+    expect(straight).toBeLessThan(left);
+    expect(left).toBeLessThan(sharp);
+    // Where the lane goes down its foot is behind the hat from further off, so it stands further out.
+    expect(rightOfHat(9, size, curve(0, -0.04), 0.63, false)).toBeGreaterThan(straight);
+    const at = (bend: number) => bloomSpot(0, 7, false, 0, [], false, { roadAt: curve(bend), side: 0.63 });
+    expect(at(0).u).toBeLessThan(-1.7);
+    expect(at(0).u).toBeGreaterThan(-2.6);
+    expect(at(0.045).u).toBeGreaterThan(0);
+    const across = bloomSpot(0, 7, true, 0, [], false, { roadAt: curve(0), side: 1.2 });
+    expect(across.u).toBeLessThan(-3.4);
+    // Always on one verge or the other, wherever the lane goes.
+    for (let bend = -0.03; bend <= 0.03; bend += 0.002) {
+      expect(Math.abs(at(bend).u)).toBeGreaterThanOrEqual(ROAD_HALF_WIDTH);
+      expect(Math.abs(at(bend).u)).toBeLessThanOrEqual(3.21);
+    }
+  });
+
+  it('opens nothing on the right just past somebody met: it crossed behind his hat as he left (run 610)', () => {
+    const stops = [{ s: 100, kind: 'encounter' }];
+    for (const wide of [false, true]) {
+      let onRight = 0;
+      for (let from = 70; from < 110; from += 0.5) {
+        const { u, s } = bloomSpot(0, 7, wide, from, stops);
+        if (u > 0) continue;
+        onRight++;
+        expect(s > 92 && s < 109).toBe(false);
+        expect(s - from).toBeLessThan(17);
+      }
+      expect(onRight).toBeGreaterThan(20);
     }
   });
 
