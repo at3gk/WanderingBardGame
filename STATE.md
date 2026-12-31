@@ -13,10 +13,10 @@ M197
 
 ## Needs human playtest
 
-PLAYTEST.md
-1. Real phone: smooth? Hot? Which?
-2. Letters fade too fast?
-3. A call: silent, back at a tap?
+PLAYTEST.md:
+1. Phone: smooth? Hot? Which?
+2. Letters go too fast?
+3. A call: silent, back at a tap
 
 ## Blocked on human
 
