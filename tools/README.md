@@ -1125,6 +1125,13 @@ fire -1.67 then in by the next frame. `SHOTS=1` writes
 `arrival-<profile>-<ms>.png`, `DUMP=1` prints the first 30 frames.
 Needs `vite preview` on 4173.
 
+## `note-clear.mjs`
+
+Does a note that went by stand clear of the note to tap? Plays a tune with
+eighths, missing every third note, and fails if the two are ever under 0.9 of a
+head apart (run 616; before it, 0.55). `SONG=row`, `VIEWPORT=`, `OUT=<dir>` for a
+picture of the closest moment. 30 seconds.
+
 ## `note-lead.mjs`
 
 Run 419's check on the core mechanic: how long before its beat can a note be

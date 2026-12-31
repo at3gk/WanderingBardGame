@@ -6165,3 +6165,5 @@ were repeats, word for word.
 **Run 612** (core feel). **Who waits stays in the picture** (M193).
 
 **Run 613** (first minutes). **Who is met stays in the picture** (M194).
+
+**Run 615** (art). **The burner shows** (M196).

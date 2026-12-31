@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **615**. Next review: run **618**.
+Run counter: **616**. Next review: run **618**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **615**. Next review: run **618**.
 
 ## Next
 
-M197
+M199
 
 ## Needs human playtest
 
@@ -28,17 +28,16 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`.
-- Surfaces: one shader program (`PAINTERLY_SHARED`). A difference is a uniform, never a define or constant array.
+- One shader program (`PAINTERLY_SHARED`): differ by uniform, never a define or constant array.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening`: up till frame two. The build drops lit materials (`pruneShaders.ts`).
 - First 0.5 s: plain (`render/lateStart.ts`). `App.linkEarly`.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
-- `Auto`: Low on cheap chips.
 - Grass: `patchAt`. One chunk a frame: `crossing.mjs`.
-- Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
-- The staff, notes and sparks: `NOTATION_LAYER`, drawn after the blur.
+- `Auto`: Low on cheap chips. Only rivers are water (`waterSample`). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
+- Staff, notes, sparks: `NOTATION_LAYER`, after the blur.
 - Drawing rate, `framePace.ts`: 60, 30 when `looking`
   is calm for 3 s or the phone can't hold 60, 1 a second behind the practice staff. Full-screen things: `covered`.
   `frame-pace.mjs`.
@@ -53,7 +52,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
 - Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
-- A note's place is its timing: never nudge one.
+- A note's place is its timing: never nudge one before the barline. Past it, it gives way (`giveWay`): `note-clear.mjs`.
 - Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
@@ -114,7 +113,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   at `world/viewPlace.ts`: five, by the leg (`viewPlaceOfLeg`); notes push the mill, the bell. `view-stop.mjs`.
 - Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`); on the right, out from behind his hat (`rightOfHat`; `hat-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
-- A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
+- A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds: `audio/crowdPart.ts`: stamps and claps by the beat, hums by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
 - Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. Who: `buskCompany.ts`, by fires. `COMPANY=1 busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them, and to whoever is met (`greetTurn`): `wave-seen.mjs`, `meeting-seen.mjs`. As he leaves they walk home (`homewardSpeed`). Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
@@ -126,7 +125,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Buttons need a role, a name, `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. `calm.mjs`.
-- Font sizes: `type(px)` in `ui/textScale.ts`, 1 to 1.5 (shell: `BardText`). A box that holds words must grow by
+- Font sizes: `type(px)` in `ui/textScale.ts`, 1 to 1.5 (shell: `BardText`). A box of words grows by
   `HudChrome.text`. `big-text.mjs`; `TEXT=1.5` works on any tool.
 
 **Coming back**
@@ -148,7 +147,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
   `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
 - The purse buys cloaks (`core/cloaks.ts`: colours only).
-  When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. `cloaks.mjs`.
+  Shown: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. `cloaks.mjs`.
 
 **The fire**
 - One offer at a time, beside "Walk on" (`fireOffer`); the line is the bright one till answered (`offerLeads`): the line
@@ -174,11 +173,11 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Sun pools: `WOOD_POOL_*`. A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`): `opening-frame.mjs`.
-- Logs: `lieAlong`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
+- Logs: `lieAlong`. `leafyCrown`, `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`. Over a meeting (`hangsOverMeeting`): `meeting-sky.mjs`.
 - Houses clear stops and views; 70 m past a busk, across the lane. `BUILT_FILL`. `village.mjs`.
-- No tree hides banner or fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
+- No tree hides banner or fire (`hidesStop`). `busk-banner.mjs`.
 
 **Saves**
 - A file goes out through `core/phoneFiles.ts`, never a download link. A new
@@ -202,4 +201,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 615** (art, twice). **The burner shows** (M196).
+**Run 616** (core feel). **A missed note gives way to the next** (M200). M197 closed: no fault.

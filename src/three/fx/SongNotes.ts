@@ -115,6 +115,15 @@ const MIDDLE_STEP = 6;
  */
 const PAST_DRIFT_M = 0.25;
 
+/**
+ * How near a coming note may get to one that has gone by, middle to middle: a
+ * head and a sliver of paper. The drift slows a gone-by note down, and an
+ * eighth later the note to tap used to land half on top of it (run 616).
+ */
+const PAST_CLEAR_M = 0.235;
+/** Pushed this far beyond the end of its drift, a gone-by note is out. */
+const PAST_CROWDED_M = 0.12;
+
 /** How long a note stays visible after its window has closed, drifting past. */
 const PAST_MS = 620;
 
@@ -635,6 +644,10 @@ interface LiveNote {
   revealLeadMs: number;
   /** Struck before its letter could be read, so it stays a moment to say it. */
   answers: boolean;
+  /** Where it is this frame, in metres from the barline. */
+  arc: number;
+  /** How much of it is left when the note behind has no room for it, 0 to 1. */
+  room: number;
   /** How long after the note before it, when a bar line stands between them; or null. */
   barAfterMs: number | null;
 }
@@ -743,6 +756,8 @@ export class SongNotes {
   /** Where in `beats` the visible window starts. Only ever moves forward. */
   private cursor = 0;
   private readonly live = new Map<number, LiveNote>();
+  /** `live` in the order it is played, for `place`. */
+  private readonly placed: LiveNote[] = [];
   /** `live` in the order it is drawn, bottom first. See `paintOrder`. */
   private readonly painted: LiveNote[] = [];
 
@@ -1433,6 +1448,7 @@ export class SongNotes {
       i++;
     }
 
+    this.place(nowMs);
     this.painted.length = 0;
     this.painted.push(...this.live.values());
     this.painted.sort(paintOrder);
@@ -1442,12 +1458,12 @@ export class SongNotes {
 
       const progress = scrollProgress(note, nowMs, TRAVEL_TIME_MS);
       const step = note.step ?? MIDDLE_STEP;
-      this.pointOnLane(this.arcAt(progress), this.scratch);
+      this.pointOnLane(note.arc, this.scratch);
 
       let y = this.flat.middleY + (step - MIDDLE_STEP) * STEP_M;
 
       const env = flatEnvelope(progress);
-      let a = env.alpha;
+      let a = env.alpha * note.room;
       let scaleMul = env.scale;
       let paleness = 0;
 
@@ -1572,7 +1588,27 @@ export class SongNotes {
     return letterShown(note.revealLeadMs, note.hitTimeMs - nowMs, stood);
   }
 
-  /** Where a note is, in metres from the barline: before it, then a short drift past. */
+  /** Puts every note in its place for this frame, the last first: each gives way to the one behind it. */
+  private place(nowMs: number): void {
+    this.placed.length = 0;
+    for (const note of this.live.values()) this.placed.push(note);
+    let behind: LiveNote | null = null;
+    for (let i = this.placed.length - 1; i >= 0; i--) {
+      const note = this.placed[i];
+      note.arc = this.arcAt(scrollProgress(note, nowMs, TRAVEL_TIME_MS));
+      note.room = 1;
+      if (note.step === null) continue;
+      if (behind && note.arc < 0) {
+        const apart = ((behind.hitTimeMs - note.hitTimeMs) / TRAVEL_TIME_MS) * this.flat.arcM;
+        const given = giveWay(note.arc, behind.arc, apart);
+        note.arc = given.arc;
+        note.room = given.room;
+      }
+      behind = note;
+    }
+  }
+
+  /** Where a note is by itself, in metres from the barline: before it, then a short drift past. */
   private arcAt(progress: number): number {
     if (progress <= 1) return this.flat.arcM * (1 - progress);
     return -PAST_DRIFT_M * (1 - Math.exp(-(progress - 1) * 4));
@@ -1580,8 +1616,7 @@ export class SongNotes {
 
   private burst(note: LiveNote, judgement: Judgement): void {
     const step = note.step ?? MIDDLE_STEP;
-    const progress = scrollProgress(note, this.nowMs, TRAVEL_TIME_MS);
-    this.pointOnLane(this.arcAt(progress), this.scratch);
+    this.pointOnLane(note.arc, this.scratch);
     const x = this.scratch.x;
     const y = this.flat.middleY + (step - MIDDLE_STEP) * STEP_M;
     const z = this.scratch.z;
@@ -1928,6 +1963,18 @@ export function flatEnvelope(progress: number): { alpha: number; scale: number }
     alpha: smoothstep(0, 0.12, p) * (0.9 + 0.1 * urgency),
     scale: 1 + (ARRIVAL_SWELL - 1) * urgency,
   };
+}
+
+/**
+ * Where a note that has gone by stands, and how much of it is left, when the
+ * note behind it is at `behindM`. They are never nearer than `PAST_CLEAR_M`, or
+ * than they are written (`apartM`), so a note before the barline is not moved.
+ * It still stops short of the clef: with no room left there, it goes out.
+ */
+export function giveWay(arcM: number, behindM: number, apartM: number): { arc: number; room: number } {
+  const wanted = Math.min(arcM, behindM - Math.min(PAST_CLEAR_M, Math.max(0, apartM)));
+  const over = Math.max(0, -PAST_DRIFT_M - wanted);
+  return { arc: Math.max(wanted, -PAST_DRIFT_M), room: 1 - smoothstep(0, PAST_CROWDED_M, over) };
 }
 
 /**
@@ -2331,6 +2378,8 @@ function makeLive(
     changedMs: 0,
     revealLeadMs,
     answers: false,
+    arc: 0,
+    room: 1,
     // A tune's very first bar has no line in front of it, as printed.
     barAfterMs: beat.opensBar && before ? beat.hitTimeMs - before.hitTimeMs : null,
   };

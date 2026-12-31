@@ -727,6 +727,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 616.** **A missed note gives way to the next one** (M200). A note that goes by slows down past the barline, so when a quick note
+  was missed the next one arrived half on top of it: 0.55 of a head apart in *Row, Row, Row Your Boat*. Now the coming note pushes it along, always a
+  head clear (1.08), and it goes out early if there is no room left before the clef. Nothing before the barline moves. Rejected: fading it at once
+  (its letter is the answer, and has to be seen). **M197 closed with no change**: counted over 120 months of walking, somebody who catches seven notes in
+  eight ends the day with nothing on a place in 0 to 3% of cases, only where it came ten times or fewer; every place but low F still loses its letter by the
+  ninth walk. Low F is in two tunes of twelve.
+
 - **2026-12-31, run 614.** **No bough hangs over a meeting** (M195). On 2 of 31 meetings over sixteen days a tree nine metres from the eye had only its lowest
   boughs in an upright phone's picture: big, sharp and dark over the people met. Both were in the first three days. Such a tree is not
   planted now; one that stands whole behind them stays. 0 of 31, and 0 of 18 on other days. Rejected: shrinking it to fit (nine metres off, it would have to be a bush on a stick).
