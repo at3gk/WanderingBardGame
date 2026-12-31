@@ -2634,3 +2634,9 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   every kind of player, and in a second month none returns within twelve fires. The places still come round, in other lines, which is the practice that
   counts. The cost: after the seven Book Two tunes have each had their turn, a few evenings ask a new plain line before an old one with a sharp.
   CUT: nothing. Rejected: remembering every line for ever, since the oldest coming back after a month is a fair question again.
+- 2026-12-31 (run 615) — **Nobody met is the colour of the wood** (M196). The charcoal burner wore ash grey, and in an evening forest that is the
+  ground's own tone: at his worst place under a quarter of him stood off it. Measuring everybody there found one worse at every hour, the pilgrim woman, in sage green on
+  grass (a third of her, in the middle case; four fifths now). She wears pale blue; he a washed shirt and blue trousers, with a straw basket heaped with
+  charcoal, so that a child can say what he does. His worst place is now twice what it was; by day he stands out a little less than he did.
+  CUT: the rule that sleeves are always the darker cloth; a shirt is one cloth. Rejected: more light on everybody (`fill`), which flattens people who
+  are plain already, and leather braces, which ran into his beard. `people-clear.mjs`.

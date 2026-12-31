@@ -295,6 +295,8 @@ export interface TravellerLook {
   /** `scarf` is a cloth tied over the hair, `cap` a hat with no brim. An elder with none keeps her hood. */
   readonly head?: 'hat' | 'scarf' | 'cap';
   readonly beard?: number;
+  /** Standing figures' sleeves, for a shirt of one cloth. Theirs are `under` without it. */
+  readonly sleeves?: number;
   /** What of the kind's own load to keep. `staff` is the walker's staff without his pack. */
   readonly load?: 'own' | 'staff' | 'none';
   /** False takes the bundle off the pedlar's barrow, for props that load it. */
@@ -612,8 +614,9 @@ export class Traveller {
       const armGeo = hangingLimb(0.076 * tall, armLen, 0.086 * tall, 0.84);
       const handGeo = boxPart(0.08 * tall, 0.078 * tall, 0.086 * tall, 0.92);
       const shoulderX = 0.158 * tall;
+      const sleeve = look.sleeves === undefined ? under : solid(look.sleeves, 0.32);
       const reach = (side: -1 | 1, target: readonly [number, number, number]) => {
-        const arm = new Mesh(armGeo, under);
+        const arm = new Mesh(armGeo, sleeve);
         arm.castShadow = true;
         // A hand's width short of the sleeve's end, so the two overlap: a
         // butt joint between two boxes opens into a visible seam the moment
