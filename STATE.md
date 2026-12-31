@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **615**. Next review: run **618**.
+Run counter: **616**. Next review: run **618**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **615**. Next review: run **618**.
 
 ## Next
 
-M197
+M199
 
 ## Needs human playtest
 
@@ -35,9 +35,8 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
-- `Auto`: Low on cheap chips.
 - Grass: `patchAt`. One chunk a frame: `crossing.mjs`.
-- Only rivers are water (`waterSample`: its shader, early). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
+- `Auto`: Low on cheap chips. Only rivers are water (`waterSample`). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - The staff, notes and sparks: `NOTATION_LAYER`, drawn after the blur.
 - Drawing rate, `framePace.ts`: 60, 30 when `looking`
   is calm for 3 s or the phone can't hold 60, 1 a second behind the practice staff. Full-screen things: `covered`.
@@ -53,7 +52,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
 - Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
-- A note's place is its timing: never nudge one.
+- A note's place is its timing: never nudge one before the barline. Past it, it gives way (`giveWay`): `note-clear.mjs`.
 - Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
@@ -174,7 +173,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Sun pools: `WOOD_POOL_*`. A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`): `opening-frame.mjs`.
-- Logs: `lieAlong`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
+- Logs: `lieAlong`. `leafyCrown`, `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`. Over a meeting (`hangsOverMeeting`): `meeting-sky.mjs`.
 - Houses clear stops and views; 70 m past a busk, across the lane. `BUILT_FILL`. `village.mjs`.
@@ -202,4 +201,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 615** (art, twice). **The burner shows** (M196).
+**Run 616** (core feel). **A missed note gives way to the next** (M200). M197 closed: no fault.

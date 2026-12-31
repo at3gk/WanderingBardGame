@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M197 | learning | **A note met rarely ends the day with nothing.** Seen run 615, playing a whole first leg (3 January, one note in eight missed): six places gained 5 or 6 steps, A went 2, then 0. It comes a few times a walk, and one slip takes back two steps. Count how often each place comes in a leg and what is left of it at each miss rate (`monthOfWalking.test.ts`), then decide: a slip costs a rare place less, or the fire asks for it. |
+| M199 | reasons to return | **The second week, played whole.** Only first and second legs have been played through lately. Make a save of five or six fires (`week.mjs`), play that leg with `whole-leg.mjs` (`SAVE=`), look at every picture, and fix the weakest thing seen. |
 | M198 | art and sound | **The first pilgrim in the evening wood.** His ochre stands out least of anybody there now: 48% in the middle case, 28% at worst (`LAND=forest people-clear.mjs`). Not before run 617. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
