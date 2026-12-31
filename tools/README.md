@@ -991,6 +991,11 @@ Is a tree by the lane leaves, or a dark slab? (M178, run 599) Stands every `STEP
 draws it with and without its trees and prints how light they are. Fails when in daylight trees over 8 per cent of the frame
 have a middle light under 88. `TREE=broadleaf`, `FROM`, `TO`, `HOUR`, `QUALITY=medium`, `FILL=2` (tries a value with no build), `SHOTS=<dir>`. About 2 s a place.
 
+## `shade-colour.mjs`
+
+Is a shadow on the lane shade, or a puddle? (M179, run 601) Draws a still frame with and without cast shadows at Medium and prints what
+colour they turn brown ground and grass. Fails if over 5 per cent of either is navy. `AT=5,60`, `HOURS=0.34,0.78`, `DAY=`, `QUALITY=high`, `SHOTS=<dir>`. About 25 s.
+
 ## `far-trees.mjs`
 
 Are far trees darker than the hill behind them? Draws eight places on the road

@@ -6135,3 +6135,5 @@ were repeats, word for word.
 **Run 598** (art, review). **Bushes, stones, logs are lit** (M176); the kingfisher's words fit (M177); a lost tap is not silence (M175).
 
 **Run 599** (art). **Trees by the lane are leaves in the shade** (M178, `crowns.mjs`): `LEAF_FILL` 0.8.
+
+**Run 600** (reasons to return). **Other people at each busk** (M180).
