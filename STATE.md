@@ -44,8 +44,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   `frame-pace.mjs`.
 
 **Camera and staff**
-- One **flat staff** (`flatStaff` in `SongNotes.ts`): camera space,
-  level, barline at the left, notes from the right, always drawn over the world. Layouts
+- One **flat staff** (`flatStaff` in `SongNotes.ts`): camera space, barline at the left, drawn over the world. Layouts
   (`core/frameShape.ts`): edge to edge under the bard, or past 1.2 wide a sheet along the foot. `placeStaff` stands it on
   the frame each frame; the paper is rebuilt only when its shape changes. Its points go through `notes.laneToWorld`.
 - In portrait a mood with no `tall` entry in `CameraRig.ts` has its `side` halved.
@@ -133,8 +132,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **Coming back**
 - The road the fire promised waits, however many days (`roadDay`, `roadWalked` in `core/journey.ts`); never seed leg 0 from `dayKey`.
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing. Upright, it stands over the hat (`setSignFoot`), off the view.
-- Five dawns (`three/mornings.ts`: `mornings.mjs`), four evenings (`three/evenings.ts`: `evenings.mjs`), by fires; contrast tools with `FIRES=1` to `4`.
-  The evening must not turn as he sits or walks on: `eveningOf` counts back to the day's start.
+- Five dawns (`three/mornings.ts`: `mornings.mjs`), four evenings (`evenings.ts`, `evenings.mjs`; none turns at the fire), by fires; contrast tools with `FIRES=1` to `4`.
 - Its buttons: the other bookmark, if any; what the last fire gave
   (`newlyFound`), at night too; at the third, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
@@ -205,4 +203,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 603** (art). **Each evening its own** (M182): four sunsets and dusks. Checked in pictures and by the contrast tools, not on a phone.
+**Run 603** (art). **Each evening its own** (M182).
