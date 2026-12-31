@@ -2557,3 +2557,6 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   as the mill turns to it, so two of the first three walks have a view that answers the thumb.
   CUT: that a mill means a village and a castle the river; a mill stands well among pines, and the rule cost the surprise.
   Rejected: remembering the last views in the save, for the same reason as run 596. The bell makes no sound: it would talk over the tune.
+- 2026-12-31 (run 601) — **Shadows are shade, not water** (M179). On Medium and High a shadow over the brown lane was navy, and a tree's at
+  dawn looked like a river. The skylight greyed the brown and the sky's hue then turned it blue. Now it keeps the ground's own hue with a tenth of
+  sky: 118,91,44 in the sun is 60,64,48 in the shade (was 40,67,87). `shade-colour.mjs`.

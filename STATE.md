@@ -190,8 +190,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
-- Capacitor's CLI needs Node 24. Built in Actions (`android.yml`, `ios.yml`). iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: open app
-  changes as a draft PR, ready when both are green.
+- Capacitor's CLI needs Node 24. Built in Actions (`android.yml`, `ios.yml`). iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: app
+  changes go as a draft PR till both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in first (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0: `build.gradle`, the Xcode project.
@@ -204,4 +204,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 601** (art). **Shadows are shade, not water** (M179): navy on Medium and High; the hue now starts from the ground's own colour.
+**Run 601** (art). **Shadows are shade, not water** (M179).
