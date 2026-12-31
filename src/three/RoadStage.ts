@@ -1494,7 +1494,7 @@ export class RoadStage implements Stage {
     if (!view) return;
     this.notes.strike(view.played - 1, struck);
     this.bard.pluck(1);
-    this.world.pushSails();
+    this.world.pushView();
     this.sound(note, MELODY_GAIN);
     const { from, to } = birdPath(view.played - 1, view.notes.length, birdHeight(view.notes, note.semitone));
     this.flock.send(this.ahead(from, true), this.ahead(to, false));
@@ -1862,6 +1862,7 @@ export class RoadStage implements Stage {
       ahead: this.app.quality.tier === 'low' ? 5 : 7,
       behind: this.app.quality.tier === 'low' ? 2 : 3,
       festival: this.festivalAhead(),
+      campfires: this.journey.campfires,
     });
     this.scene.add(world.group);
     return world;
@@ -4791,7 +4792,7 @@ export class RoadStage implements Stage {
   private updateFields(dt: number): void {
     const biome = biomeAt(this.road, this.journey.s);
     const shape = dayShape(this.shownDayFraction);
-    this.world.turnSails(dt);
+    this.world.moveView(dt);
     // Both last over midnight, where the hour starts again from 0 (run 511).
     const hour = this.shownDayFraction;
     this.world.lightWindows(Math.max(smoothstep(0.62, 0.8, hour), 1 - smoothstep(0.02, 0.08, hour)));

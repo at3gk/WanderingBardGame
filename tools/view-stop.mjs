@@ -6,7 +6,8 @@
 //   - the line stands on the staff, and its first note waits to be tapped (M142),
 //   - a tap plays the next note, and the walk goes on by itself.
 // Usage: npm run build && npx vite preview &  node tools/view-stop.mjs
-// About 12 s a case, four cases by default. DAYLIST=2026-12-24,...
+// About 12 s a case, five by default, one for each thing a view can look at
+// (each case is a leg further on; FIRES=2 is the third leg for every case). DAYLIST=2026-12-24,...
 // VIEWPORT=390x844 for one screen. Pictures go to OUT (default /tmp/view-stop).
 // TAPS=0 or 1 for every case.
 // NIGHT=1 walks the same places by moonlight.
@@ -16,7 +17,7 @@ import { launch, BASE_URL } from './browser.mjs';
 
 const OUT = process.env.OUT ?? '/tmp/view-stop';
 fs.mkdirSync(OUT, { recursive: true });
-const days = (process.env.DAYLIST ?? '2026-12-24,2026-12-25,2026-12-26,2026-12-27').split(',');
+const days = (process.env.DAYLIST ?? '2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28').split(',');
 const screens = (process.env.VIEWPORT ?? '390x844,360x740,844x390').split(',');
 const browser = await launch();
 let failed = 0;
@@ -24,6 +25,14 @@ for (const [i, day] of days.entries()) {
   const [width, height] = screens[i % screens.length].split('x').map(Number);
   const taps = process.env.TAPS ? process.env.TAPS === '1' : i % 2 === 1;
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+  const fires = Number(process.env.FIRES ?? i);
+  if (fires > 0) {
+    await ctx.addInitScript(([day, fires]) => {
+      if (localStorage.length) return;
+      const t = Date.parse(`${day}T15:00:00Z`) - 86_400_000;
+      localStorage.setItem('wb.journey.v1', JSON.stringify({ v: 1, day: new Date(t).toISOString().slice(0, 10), t, phase: 'resting', s: 600, f: 0.9, coins: 50, delight: 5, instrument: 'lute', unlocked: ['lute'], visited: [], tunes: ['mary'], metres: 630 * fires, earned: 90 * fires, encounters: 2 * fires, campfires: fires, journal: [] }));
+    }, [day, fires]);
+  }
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { failed++; console.log('PAGEERROR', e.message); });
   await page.clock.setFixedTime(new Date(`${day}T15:00:00Z`));
@@ -94,7 +103,7 @@ for (const [i, day] of days.entries()) {
   if (taps && got.answered < got.tapped * 0.7) bad.push('taps went unanswered');
   if (got.sec > 16) bad.push('kept the walk waiting');
   failed += bad.length;
-  console.log(`${bad.length ? 'FAIL' : 'ok  '} ${day} ${width}x${height} ${taps ? 'tapping ' : 'watching'} ${JSON.stringify(got)} ${bad.join('; ')}`);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} ${day} ${width}x${height} ${await page.evaluate(() => window.bard.stage.world.viewPlaces[0]?.kind ?? 'NOTHING')} ${taps ? 'tapping ' : 'watching'} ${JSON.stringify(got)} ${bad.join('; ')}`);
   await ctx.close();
 }
 await browser.close();

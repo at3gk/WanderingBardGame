@@ -4,16 +4,16 @@ import { generateRoad, sampleRoad } from '../../core/road';
 import { createPainterlyGlobals } from '../painterly';
 import { cottageSites, ROAD_HALF_WIDTH, WorldStreamer } from './WorldStreamer';
 import { outwardFraction } from './geometry';
-import { VIEW_PLACE_HALF_M, viewPlaces, type ViewPlaceKind } from './viewPlace';
-import { millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
+import { VIEW_PLACE_HALF_M, VIEW_PLACE_ORDER, viewPlaceOfLeg, type ViewPlace } from './viewPlace';
+import { bellGeometry, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 
 const ROADS = Array.from({ length: 60 }, (_, i) => generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
-const KINDS: ViewPlaceKind[] = ['windmill', 'tower', 'castle'];
+const KINDS = VIEW_PLACE_ORDER;
 
 /** As the world makes them: with its river, and its houses. */
-const placed = ROADS.map((road) => {
-  const world = new WorldStreamer(road, createPainterlyGlobals());
-  const places = (world as unknown as { viewPlaces: ReturnType<typeof viewPlaces> }).viewPlaces;
+const placed = ROADS.map((road, campfires) => {
+  const world = new WorldStreamer(road, createPainterlyGlobals(), { campfires });
+  const places = (world as unknown as { viewPlaces: ViewPlace[] }).viewPlaces;
   world.dispose();
   return { road, places };
 });
@@ -23,7 +23,7 @@ describe('viewPlaces', () => {
     const views = ROADS.flatMap((road) => road.stops.filter((stop) => stop.kind === 'vista')).length;
     const all = placed.flatMap(({ places }) => places);
     expect(all.length / views).toBeGreaterThan(0.95);
-    for (const kind of KINDS) expect(all.filter((p) => p.kind === kind).length).toBeGreaterThan(all.length / 8);
+    for (const kind of KINDS) expect(all.filter((p) => p.kind === kind).length).toBeGreaterThan(all.length / 7);
   });
 
   it('stands off the lane, off the houses and away from every stop', () => {
@@ -55,6 +55,14 @@ describe('viewPlaces', () => {
   });
 });
 
+describe('whose turn it is (M173)', () => {
+  it('is another each walk, and none comes back within five', () => {
+    for (let fires = 0; fires < 40; fires++) {
+      expect(new Set([0, 1, 2, 3, 4].map((n) => viewPlaceOfLeg(fires + n))).size).toBe(5);
+    }
+  });
+});
+
 describe('the shapes', () => {
   it('are cheap and face outward', () => {
     for (const kind of KINDS) {
@@ -63,6 +71,7 @@ describe('the shapes', () => {
       expect(outwardFraction(walls), kind).toBeGreaterThan(0.55);
       expect(viewPlaceLampGeometry(kind).attributes.aMatter).toBeDefined();
     }
+    expect(bellGeometry().attributes.position.count).toBeLessThan(600);
     expect(millSailsGeometry().attributes.position.count).toBeLessThan(600);
   });
 });

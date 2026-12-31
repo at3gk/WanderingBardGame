@@ -77,8 +77,8 @@ import {
   type LandmarkOptions,
 } from './geometry';
 import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, meetingsByRiver, onPlanks, riverHeard, riverSideAt } from './bridge';
-import { VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaces, type ViewPlace } from './viewPlace';
-import { MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
+import { VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaceOfLeg, viewPlaces, type ViewPlace } from './viewPlace';
+import { BELL_PIVOT, bellGeometry, MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
 
 /**
@@ -2111,7 +2111,12 @@ export function nextMissingChunk(
   return best;
 }
 
+/** There and back, for the great bell: a heavy thing. */
+const BELL_SWING_SEC = 1.9;
+
 export interface WorldStreamerOptions {
+  /** Fires reached before this road: says what stands at its view. */
+  campfires?: number;
   /** Chunks kept loaded ahead of the bard. */
   ahead?: number;
   /** Chunks kept loaded behind. Fewer than ahead: you rarely look back. */
@@ -2242,10 +2247,13 @@ export class WorldStreamer {
 
   private readonly cottages: CottageSite[];
   private readonly viewPlaces: ViewPlace[];
-  /** The windmill's, while its chunk stands. They turn; nothing else in the world does. */
-  private sails: Mesh | null = null;
-  private sailSpin = 0;
-  private sailAngle = 0;
+  /** The mill's sails or the great bell, while its chunk stands. Nothing else in the world moves by itself. */
+  private mover: Mesh | null = null;
+  private moverSwings = false;
+  /** How hard the notes have pushed it. */
+  private moverPush = 0;
+  private moverAngle = 0;
+  private swingSec = 0;
   private readonly villages = new Map<number, { walls: BufferGeometry; lamps: BufferGeometry }>();
   private lampsLit = 0;
 
@@ -2284,7 +2292,7 @@ export class WorldStreamer {
       const river = this.riverAt(z);
       const at = sampleRoad(road, z);
       return river.strength > 0 && riverDistance(river, (x - at.x) * Math.cos(at.heading)) < river.reach + 1;
-    }, this.cottages);
+    }, this.cottages, viewPlaceOfLeg(options.campfires ?? 0));
 
     // Three materials for the whole world. Vertex and instance colours carry
     // every difference between a village oak and a riverside willow, which
@@ -4534,7 +4542,7 @@ export class WorldStreamer {
     return mesh;
   }
 
-  /** What the day's view looks at (`viewPlace.ts`): one draw, its lit windows, and a mill's sails. */
+  /** What the day's view looks at (`viewPlace.ts`): one draw, its lit windows, and what moves on it. */
   private buildViewPlace(index: number): InstancedMesh[] {
     const place = this.viewPlaces.find((each) => Math.floor(each.s / CHUNK_LENGTH) === index);
     if (!place) return [];
@@ -4550,16 +4558,22 @@ export class WorldStreamer {
     );
     lamps.visible = this.lampsLit > 0;
     const meshes = [walls, lamps];
-    if (kind === 'windmill') {
-      const hub = new Vector3(MILL_HUB.x, MILL_HUB.y, MILL_HUB.z)
+    if (kind === 'windmill' || kind === 'belfry') {
+      const swings = kind === 'belfry';
+      const { x, y, z } = swings ? BELL_PIVOT : MILL_HUB;
+      const hub = new Vector3(x, y, z)
         .multiplyScalar(place.scale)
         .applyAxisAngle(this.upAxis, place.rotation)
         .add(this.scratchPos.set(place.x, place.y, place.z));
-      const sails = this.standOne(cachedGeometry('millsails', millSailsGeometry), this.houseMaterial, `sails-${index}`, hub);
-      sails.rotation.order = 'YXZ';
-      sails.rotation.z = this.sailAngle;
-      this.sails = sails;
-      meshes.push(sails);
+      const mover = this.standOne(
+        swings ? cachedGeometry('greatbell', bellGeometry) : cachedGeometry('millsails', millSailsGeometry),
+        this.houseMaterial, `${swings ? 'bell' : 'sails'}-${index}`, hub,
+      );
+      mover.rotation.order = 'YXZ';
+      this.mover = mover;
+      this.moverSwings = swings;
+      this.moveView(0);
+      meshes.push(mover);
     }
     for (const mesh of meshes) {
       mesh.rotation.y = place.rotation;
@@ -4568,9 +4582,9 @@ export class WorldStreamer {
     return meshes;
   }
 
-  /** A note played at the view: the mill feels it. */
-  pushSails(): void {
-    this.sailSpin = Math.min(2.2, this.sailSpin + 0.55);
+  /** A note played at the view: the mill, or the bell, feels it. */
+  pushView(): void {
+    this.moverPush = Math.min(2.2, this.moverPush + 0.55);
   }
 
   /** The camp's smoke is drawn to be seen from far down the road. Close by it is blots on the sky, so the fire takes over. */
@@ -4579,12 +4593,17 @@ export class WorldStreamer {
     this.smokeMaterial.uniforms.uOpacity.value = SMOKE_OPACITY * far;
   }
 
-  /** The sails always turn a little, and fall back to that after a push. */
-  turnSails(dt: number): void {
-    if (!this.sails) return;
-    this.sailSpin *= Math.exp(-dt / 1.6);
-    this.sailAngle = (this.sailAngle - dt * (0.35 + this.sailSpin)) % (Math.PI * 2);
-    this.sails.rotation.z = this.sailAngle;
+  /** The sails always turn a little, and the bell always sways; both fall back to that after a push. */
+  moveView(dt: number): void {
+    if (!this.mover) return;
+    this.moverPush *= Math.exp(-dt / 1.6);
+    if (this.moverSwings) {
+      this.swingSec = (this.swingSec + dt) % BELL_SWING_SEC;
+      this.moverAngle = Math.sin((this.swingSec / BELL_SWING_SEC) * Math.PI * 2) * (0.04 + this.moverPush * 0.2);
+    } else {
+      this.moverAngle = (this.moverAngle - dt * (0.35 + this.moverPush)) % (Math.PI * 2);
+    }
+    this.mover.rotation.z = this.moverAngle;
   }
 
   /** One village's houses about its last one. */
@@ -4669,7 +4688,7 @@ export class WorldStreamer {
       if (mesh.name.startsWith('terrain-') || mesh.name.startsWith('river-')) {
         mesh.geometry.dispose();
       }
-      if (mesh === this.sails) this.sails = null;
+      if (mesh === this.mover) this.mover = null;
       if (mesh instanceof InstancedMesh) mesh.dispose();
     }
     chunk.meshes.length = 0;

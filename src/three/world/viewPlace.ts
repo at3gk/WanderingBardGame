@@ -2,18 +2,27 @@
  * What a view looks at (M73, run 500).
  *
  * The stop looked up the same empty road every day. Now one large thing stands
- * on its skyline, a different one for each land: a windmill over a village, a
- * tall tower in a wood, a castle by the river. Each is told by its outline, by
- * somebody who may not read, on a screen as wide as a hand.
+ * on its skyline: a windmill, a castle, a gate with a great bell, a tower, old
+ * arches. Each is told by its outline, by somebody who may not read, on a
+ * screen as wide as a hand.
+ *
+ * They take turns by the leg (M173, run 597). They used to go by the land, and
+ * one view in three was the last walk's again.
  *
  * This file says which and where; `viewPlaceGeometry.ts` says what shape.
  */
-import { biomeAt, sampleRoad, terrainHeight, type DailyRoad } from '../../core/road';
+import { sampleRoad, terrainHeight, type DailyRoad } from '../../core/road';
 import { mulberry32, subSeed } from '../../core/rng';
 
-export type ViewPlaceKind = 'windmill' | 'tower' | 'castle';
+export type ViewPlaceKind = 'windmill' | 'castle' | 'belfry' | 'tower' | 'arches';
 
-const KIND_OF: Record<string, ViewPlaceKind> = { village: 'windmill', forest: 'tower', riverside: 'castle' };
+/** In the order they are met. The first two that move with the notes are both in the first three walks. */
+export const VIEW_PLACE_ORDER: readonly ViewPlaceKind[] = ['windmill', 'castle', 'belfry', 'tower', 'arches'];
+
+/** What stands at the view after this many fires. */
+export function viewPlaceOfLeg(campfires: number): ViewPlaceKind {
+  return VIEW_PLACE_ORDER[Math.max(0, Math.floor(campfires)) % VIEW_PLACE_ORDER.length];
+}
 
 export interface ViewPlace {
   kind: ViewPlaceKind;
@@ -30,8 +39,8 @@ export interface ViewPlace {
 }
 
 /** Where it looks best from the bard: ahead, and to the open side of an upright phone. A tower stands back, to keep its top in the picture. */
-export const VIEW_PLACE_AHEAD_M: Record<ViewPlaceKind, number> = { windmill: 52, tower: 60, castle: 52 };
-const SIZE: Record<ViewPlaceKind, number> = { windmill: 0.9, tower: 0.84, castle: 1 };
+export const VIEW_PLACE_AHEAD_M: Record<ViewPlaceKind, number> = { windmill: 52, castle: 52, belfry: 50, tower: 60, arches: 52 };
+const SIZE: Record<ViewPlaceKind, number> = { windmill: 0.9, castle: 1, belfry: 1, tower: 0.84, arches: 1 };
 export const VIEW_PLACE_RIGHT_M = 9;
 /** Half as wide as the widest of them. */
 export const VIEW_PLACE_HALF_M = 4.6;
@@ -49,6 +58,7 @@ export function viewPlaces(
   road: DailyRoad,
   wet: (x: number, z: number) => boolean,
   houses: ReadonlyArray<{ x: number; z: number }> = [],
+  kind: ViewPlaceKind = 'windmill',
 ): ViewPlace[] {
   return road.stops.flatMap((stop) => {
     if (stop.kind !== 'vista') return [];
@@ -56,7 +66,6 @@ export function viewPlaces(
     const sin = Math.sin(eye.heading);
     const cos = Math.cos(eye.heading);
     const rand = mulberry32(subSeed(road.seed, `view-place:${stop.id}`));
-    const kind = KIND_OF[biomeAt(road, stop.s + VIEW_PLACE_AHEAD_M.castle)] ?? 'tower';
     const scale = SIZE[kind] * (0.95 + rand() * 0.15);
     // Which way each house is, seen from the view. A roof right behind a mill
     // makes one lump of the two.
@@ -66,6 +75,8 @@ export function viewPlaces(
     // A few metres either way, so that two mills are not one mill.
     const wantAhead = VIEW_PLACE_AHEAD_M[kind] + (rand() - 0.5) * 8;
     const wantRight = VIEW_PLACE_RIGHT_M + (rand() - 0.5) * 2;
+    // And a house in the opening of an arch is neither.
+    const seenThrough = kind === 'belfry' || kind === 'arches';
     let best: ViewPlace | null = null;
     let bestCost = Infinity;
     for (let ahead = 40; ahead <= 76; ahead += 3) {
@@ -73,7 +84,7 @@ export function viewPlaces(
         // The edges of an upright phone's picture. The left is for a road that bends right.
         if (right > ahead * 0.21 || right < ahead * -0.07) continue;
         const hidden = roofs.filter((roof) => Math.abs(roof.right / roof.ahead - right / ahead) < 4 / roof.ahead + 3 / ahead).length;
-        const cost = Math.abs(ahead - wantAhead) * 0.12 + Math.abs(right - wantRight) + hidden * 5;
+        const cost = Math.abs(ahead - wantAhead) * 0.12 + Math.abs(right - wantRight) + hidden * (seenThrough ? 12 : 5);
         if (cost >= bestCost) continue;
         const x = eye.x + sin * ahead - cos * right;
         const z = eye.s + cos * ahead + sin * right;
