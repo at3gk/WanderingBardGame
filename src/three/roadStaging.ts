@@ -96,7 +96,7 @@ export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
   { bearing: -0.95, radius: 3.4 },
   { bearing: -0.16, radius: 3.3 },
   { bearing: -1.35, radius: 2.9 },
-  { bearing: 0.25, radius: 3.7 },
+  { bearing: 0.28, radius: 3.7 },
 ];
 
 /**
@@ -117,7 +117,7 @@ export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
   { bearing: -0.55, radius: 2.5 },
   { bearing: 0.04, radius: 2.6 },
   { bearing: -0.67, radius: 3.6 },
-  { bearing: 0.28, radius: 2.9 },
+  { bearing: 0.305, radius: 3 },
 ];
 
 /**
@@ -152,9 +152,9 @@ export function buskPlaces(kinds: readonly string[]): number[] {
   return kinds.map((kind, i) => (i === 0 ? 0 : kind === 'pedlar' ? 1 : full && kind === 'walker' ? 3 : 2));
 }
 
-/** Whether somebody in this slot carries their load on the other hand: on the bard's left, so it is not behind him. */
+/** Whether somebody in this slot carries their load on the other hand: on the bard's left, so it is not behind him. The walker's too (M180): next to the cart, a basket or a skirt hid it. */
 export function cartOutward(kind: string, slot: number): boolean {
-  return kind === 'pedlar' && slot % 2 === 1;
+  return (kind === 'pedlar' || kind === 'walker') && slot % 2 === 1;
 }
 
 /**
@@ -171,10 +171,10 @@ export function cartOutward(kind: string, slot: number): boolean {
 export const BUSK_SLOT_JITTER = { bearing: 0.07, radius: 0.25 } as const;
 
 /**
- * Half that on a tall screen, where two people share the third of the frame
+ * Less than half that on a tall screen, where two people share the third of the frame
  * either side of the bard and the full wander stands one in another.
  */
-export const BUSK_SLOT_JITTER_TALL = { bearing: 0.035, radius: 0.125 } as const;
+export const BUSK_SLOT_JITTER_TALL = { bearing: 0.025, radius: 0.1 } as const;
 export function buskSlotJitter(tallness: number): { bearing: number; radius: number } {
   return tallness >= BUSK_TALL_FROM ? BUSK_SLOT_JITTER_TALL : BUSK_SLOT_JITTER;
 }

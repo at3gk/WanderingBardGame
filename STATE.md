@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **599**. Next review: run **608**.
+Run counter: **600**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **599**. Next review: run **608**.
 
 ## Next
 
-M180 (not art), then M179.
+M179, then M181.
 
 ## Needs human playtest
 
@@ -101,8 +101,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
 - Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`), and there from then (`lookForSpot`: one ray a frame): `meeting-ahead.mjs`. Stone: `meeting-stone.mjs`.
-- The first six meetings, and four after weather, show one (`wantsCompany`). A new one must be seen (`isSeen`).
-  `first-meeting.mjs`.
+- The first six meetings, and four after weather, show one (`wantsCompany`). A new one must be seen: `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
@@ -119,9 +118,9 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds are `audio/crowdPart.ts`: stamps and claps go by the tune's beats, hums only by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
-- Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. `busk-faces.mjs`.
+- Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. Who: `buskCompany.ts`, by fires. `COMPANY=1 busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. As he leaves they walk home (`homewardSpeed`); the elder sits. Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
-- Somebody comes the other way: `core/passerBy.ts`, `passer-by.mjs`.
+- Somebody comes the other way: `core/passerBy.ts`, `passer-by.mjs`. `legIndex` restarts daily: go by `campfires`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves; `FIRES=13` is the second month.
@@ -205,4 +204,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 599** (art). **Trees by the lane are leaves in the shade** (M178, `crowns.mjs`): `LEAF_FILL` 0.8.
+**Run 600** (reasons to return). **Other people at each busk** (M180), and passers-by.

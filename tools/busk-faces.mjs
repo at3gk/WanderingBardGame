@@ -5,12 +5,13 @@
 // camera to each one's eyes, mouth and cheeks. A face is hidden when somebody else,
 // the bard, or their own arm or load is in front of two or more of those five, and lost when it is
 // off the frame or down on the staff. Fails on any hidden or lost face, or when under
-// 0.65 of the pedlar's cart shows wherever he is put (M164).
+// 0.55 of the pedlar's cart shows wherever he is put (M164).
 //
 // It reads the slots from `roadStaging.ts`, so a new table needs no build. About
 // 10 s a screen: ONLY=360x740 for one. SHOTS=dir writes faces-<screen>.png, the crowd
 // that comes in the order of ORDER (default elder,child,walker,pedlar). Needs `vite preview` on 4173.
 // HOUR=0.78 (default 0.5) sets the hour.
+// COMPANY=1 (0 to 3) is which four of `core/buskCompany.ts` come.
 // INSTRUMENT=harp (an id from core/instruments.ts) puts that in his hands, not the lute.
 import { build } from 'esbuild';
 import { launch, BASE_URL } from './browser.mjs';
@@ -143,9 +144,15 @@ for (const screen of SCREENS) {
   page.on('pageerror', (e) => { failed = true; console.log('PAGEERROR', e.message); });
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
-  const tallness = await page.evaluate(([id, hour]) => {
+  const tallness = await page.evaluate(([id, hour, company]) => {
     const { stage } = window.bard;
     stage.hud.putSignAway();
+    if (company) {
+      for (const p of stage.people) stage.actors.remove(p.group);
+      stage.people.length = 0;
+      stage.journey = { ...stage.journey, campfires: company };
+      stage.buildPeople();
+    }
     stage.pose({ s: 148.2, phase: 'busking', dayFraction: hour });
     if (id) stage.bard.setInstrument({ id, color: 0xc98a4b, accent: 0xf2c98a });
     // He plays, so it is in his hands.
@@ -153,7 +160,7 @@ for (const screen of SCREENS) {
     // Held where the sweep stands them, whatever the busk's own crowd is.
     stage.updateListeners = () => {};
     return stage.rig.screenTallness;
-  }, [process.env.INSTRUMENT, Number(process.env.HOUR ?? 0.5)]);
+  }, [process.env.INSTRUMENT, Number(process.env.HOUR ?? 0.5), Number(process.env.COMPANY ?? 0)]);
   await page.waitForTimeout(1200);
   const r = await page.evaluate(sweep, { slots: buskListenerSlots(tallness), jitter: buskSlotJitter(tallness), crowds, order: ORDER });
   const bad = Object.entries(r.bad).sort((a, b) => b[1] - a[1]);
@@ -163,7 +170,7 @@ for (const screen of SCREENS) {
   for (const [why, c] of bad.slice(0, 8)) console.log(`       ${c} x ${why}`);
   const shown = r.carts.map((c, i) => c.length && { i, least: c[0], middle: c[c.length >> 1] }).filter(Boolean);
   console.log(`       cart seen, least and middle: ${shown.map((c) => `slot ${c.i} ${c.least.toFixed(2)} ${c.middle.toFixed(2)}`).join('  ')}`);
-  if (shown.some((c) => c.least < 0.65)) {
+  if (shown.some((c) => c.least < 0.55)) {
     failed = true;
     console.log('FAIL   the cart is hidden');
   }

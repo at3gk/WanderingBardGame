@@ -134,7 +134,8 @@ describe('buskPlaces', () => {
     expect(buskPlaces(['elder', 'child', 'walker', 'pedlar'])).toEqual([0, 2, 3, 1]);
     expect(cartOutward('pedlar', 1)).toBe(true);
     expect(cartOutward('pedlar', 0)).toBe(false);
-    expect(cartOutward('walker', 3)).toBe(false);
+    expect(cartOutward('walker', 3)).toBe(true);
+    expect(cartOutward('child', 3)).toBe(false);
   });
 });
 
