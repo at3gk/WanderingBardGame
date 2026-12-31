@@ -752,7 +752,7 @@ const FRAGMENT = /* glsl */ `
  * 0.13 → 0.08 (2026-08-05, the wave-9 form run). Waves 8 and 9 both put the
  * cast shadows' FORM at the top of the fault list under four lenses —
  * "smeared", "blurred soft wedge", "giant unattributed soft-edged masses" —
- * AFTER the colour (CAST_SHADOW_HUE chroma restore) and depth (terrain
+ * AFTER the colour (CAST_SHADOW_HUE) and depth (terrain
  * shadowDepth 0.14) runs had landed. 183's earlier "softness is not the
  * fault" claim was measured against penumbra share alone; with the other two
  * variables fixed, two independent panels read softness as the remaining
@@ -876,58 +876,18 @@ const FRAGMENT = /* glsl */ `
  */
 #define CAST_SHADOW_SKY 0.20
 /*
- * How far a fragment inside a cast shadow is rotated toward the SKY'S OWN HUE,
- * at exactly the luminance the shadow left it with.
+ * How much of the sky's hue is in a cast shadow; the rest is the surface's own
+ * (M179, run 601). At exactly the luminance the shadow left it with, so this
+ * moves colour and never the frame's values.
  *
- * The move CAST_SHADOW_SKY's note above arrives at. A shadow is not the
- * surface plus some blue; it is the surface under a different illuminant, and
- * an illuminant change is a rotation of hue, not an addition of light. Written
- * as a mix between the fragment and luminance * (sky / the sky's own
- * luminance), whose two endpoints have IDENTICAL luminance — so this moves
- * a shadow's colour and provably cannot move the frame's value structure, the
- * same guarantee the fog's hue lead and MODEL_SPLIT are both written for.
- *
- * That guarantee is why this can be large. Saturation does not collapse toward
- * the middle the way it does under an addition: the target is a colour with the
- * sky's chroma, so a shadow lands somewhere between its own hue and a blue,
- * with chroma all the way along, instead of passing through grey to get there.
- *
- * --- and THAT paragraph was measured too, and its chroma claim is wrong ---
- *
- * (Task 183/166, tools/shadowcast.mjs, final frames on the live build.)
- * A linear mix between two colours of equal luminance keeps chroma only when
- * the endpoints are neighbours on the wheel. A warm ground hue and this blue
- * sky are near-complements, so the halfway points of the mix pass close to
- * the grey axis — exactly the trap CAST_SHADOW_SKY's note works out for
- * addition, one operation later. Measured on the shipped frames: shadowed
- * land kept 34-43% of its lit saturation and its mean hue landed at
- * H 185-222° — a weakly saturated blue-grey, which a blind panel read as
- * "long dark streaks... render banding". The reference (A Short Hike,
- * rect-measured) keeps 63% and rotates +31°, staying in the surface's own
- * family: DARKER than ours, and more saturated.
- *
- * So the rotation now restores the chroma the mix loses: after mixing the
- * luminance-normalised hue toward the sky's, the result's deviation from
- * neutral is expanded back toward the fragment's own chroma magnitude,
- * capped at CAST_SHADOW_CHROMA_CAP so a hue that opposes the sky (the warm
- * road) cannot be blown into a garish blue — an opposed hue crosses near
- * grey, the expansion hits the cap, and the shadow stays a quiet slate
- * instead of either extreme. A neighbouring hue (the greens, most of the
- * world) loses little in the mix and is restored fully: green shadow stays
- * a deep saturated blue-green, the colour-script noon target. Luminance is
- * re-normalised after the expansion, so the value gate holds exactly as
- * before.
- *
- * Ridden by sunHeight, which weights it exactly where the evidence asks. The
- * frames a blind panel read as grey bands are dawn, morning, noon and the
- * portrait — sunHeight 0.59, 1, 1, 1. The one frame whose shadows the same
- * panel singled out to keep is golden hour, whose grass shadows already read
- * teal because at that hour LOW_SUN_SCATTER's tripled term lands on ground
- * dark enough for an addition to dominate it — and sunHeight there is 0.44,
- * so the frame that is already right is the one this changes least.
+ * It was half, mixed from the finished fragment. But the skylight added above
+ * has by then washed a brown lane to grey, and grey turned half way to blue is
+ * navy: 118,91,44 went to 40,67,87, and a tree's shadow over the lane at dawn
+ * looked like a river. So the mix starts from the albedo. A tenth keeps shade
+ * cooler than sun and brown brown; at two tenths the first hour is teal again.
+ * tools/shade-colour.mjs.
  */
-#define CAST_SHADOW_HUE 0.50
-#define CAST_SHADOW_CHROMA_CAP 2.2
+#define CAST_SHADOW_HUE 0.10
 /*
  * The fraction of the light a cast shadow removed that the additive skylight
  * terms are allowed to put back. Below 1.0 this is a PROOF, not a taste
@@ -983,10 +943,8 @@ const FRAGMENT = /* glsl */ `
  * and where no shadow is cast into frame there is nothing for it to bound.
  * That is the contact shadow's job -- see actors/ContactShadow.ts.
  *
- * CAST_SHADOW_HUE above is untouched and must stay untouched: it is a
- * luminance-preserving rotation applied after all of this, so it moves hue
- * and provably not value, and it is the term the wave-4 measurement credits
- * with the chroma gain in shadows.
+ * CAST_SHADOW_HUE above is a luminance-preserving mix applied after all of
+ * this, so it moves hue and provably not value.
  */
 #define SHADOW_GAIN_CAP 0.55
 /**
@@ -2230,34 +2188,18 @@ void main() {
   /*
    * --- the colour of being occluded -------------------------------------
    *
-   * See CAST_SHADOW_HUE. Everything above this line lights the fragment; this
-   * line says what illuminant it was lit BY. Inside a cast shadow the answer
-   * is the sky and nothing else, so the fragment is rotated toward the sky's
-   * own hue at the luminance the shadow already decided: castLum * skyHue
-   * has, by construction, exactly the luminance of color, so both ends of
-   * the mix weigh the same and no amount of this can move a value gate.
-   *
-   * Placed after the scattered skylight rather than before it so that what
-   * gets rotated is the finished shade colour, including the cool wash that
-   * term adds; rotating first and washing afterwards would let the wash pull
-   * the result back toward the neutral this exists to get it off.
+   * See CAST_SHADOW_HUE. Everything above lights the fragment; this says what
+   * colour its shade is: the surface's own with a little sky, at the luminance
+   * the shadow already decided. After the scattered skylight, so the wash that
+   * term adds cannot grey it again. Whole from the first low sun, when shadows
+   * are longest; nothing at night.
    */
-  float castShade = (1.0 - shadowMask) * sunHeight;
+  float castShade = (1.0 - shadowMask) * smoothstep(0.0, 0.2, sunHeight);
   float castLum = dot(color, LUMA_W);
   vec3 skyHue = uSkyColor / max(dot(uSkyColor, LUMA_W), 1e-4);
-  // The rotation, then the chroma restore CAST_SHADOW_HUE's note argues for:
-  // the mix's halfway points pass near grey when the surface opposes the sky,
-  // so the shifted hue's deviation from neutral is expanded back toward the
-  // fragment's own chroma magnitude (capped), and luminance re-normalised so
-  // the equal-luminance guarantee survives the expansion untouched.
   vec3 fragHue = color / max(castLum, 1e-4);
-  vec3 shifted = mix(fragHue, skyHue, CAST_SHADOW_HUE * castShade);
-  float ownChroma = length(fragHue - vec3(1.0));
-  float gotChroma = length(shifted - vec3(1.0));
-  shifted = vec3(1.0)
-    + (shifted - vec3(1.0)) * clamp(ownChroma / max(gotChroma, 1e-4), 1.0, CAST_SHADOW_CHROMA_CAP);
-  shifted /= max(dot(shifted, LUMA_W), 1e-4);
-  color = castLum * shifted;
+  vec3 ownHue = albedo / max(dot(albedo, LUMA_W), 1e-4);
+  color = castLum * mix(fragHue, mix(ownHue, skyHue, CAST_SHADOW_HUE), castShade);
 
   // --- rim ---------------------------------------------------------------
   float fresnel = pow(1.0 - clamp(dot(Ng, V), 0.0, 1.0), uRimPower);

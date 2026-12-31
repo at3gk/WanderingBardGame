@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **600**. Next review: run **608**.
+Run counter: **601**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **600**. Next review: run **608**.
 
 ## Next
 
-M179, then M181.
+M181.
 
 ## Needs human playtest
 
@@ -173,7 +173,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. `staff-contrast.mjs`.
-- A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`).
+- A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`). A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
 - Tree, stone: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
@@ -190,8 +190,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
-- Capacitor's CLI needs Node 24. Built in Actions (`android.yml`, `ios.yml`). iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: open app
-  changes as a draft PR, ready when both are green.
+- Capacitor's CLI needs Node 24. Built in Actions (`android.yml`, `ios.yml`). iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: app
+  changes go as a draft PR till both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in first (`offer`). Checks: `ios/App/Smoke`.
 - The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0: `build.gradle`, the Xcode project.
@@ -204,4 +204,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 600** (reasons to return). **Other people at each busk** (M180).
+**Run 601** (art). **Shadows are shade, not water** (M179).

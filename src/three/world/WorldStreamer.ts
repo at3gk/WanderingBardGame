@@ -2353,7 +2353,7 @@ export class WorldStreamer {
        * a 40% bite. "Blurred and only one step dark... they read as smudges
        * of dirt rather than as shapes with a caster" is four lenses saying
        * that same ratio in words. The colour side was fixed first
-       * (CAST_SHADOW_HUE's chroma restore), so what deepens here deepens as
+       * (CAST_SHADOW_HUE), so what deepens here deepens as
        * COLOUR, not as grey — the order of those two changes matters.
        * Depth only, one variable: the fray/edge work is untouched, and if
        * the next wave still reads smear, softness is its own run.
