@@ -84,8 +84,8 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune reads its time through
   `tuneNowOrHeld`, and `stopWaiting` when it ends.
-- No sound: the game clock (`tuneAnchorSec` is NaN); it
-  goes back by itself (`audio/soundWatch.ts`). `ctx.state` alone can lie.
+- No sound: the game clock (`tuneAnchorSec` NaN); it
+  goes back by itself (`audio/soundWatch.ts`). `ctx.state` can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - New full-screen things close from `RoadStage.back()`.
@@ -188,7 +188,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 **The app**
 - Icons: `mark.mjs`. Store: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
-- Capacitor's CLI needs Node 24. Built by `android.yml`, `ios.yml`. iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: app
+- Capacitor's CLI needs Node 24. Built by `android.yml`, `ios.yml`. iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Not required: app
   changes go as a draft PR till both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; tested). A page on iOS can't wait for the app's answer, so what it
   asks for is written first (`offer`). Checks: `ios/App/Smoke`.
