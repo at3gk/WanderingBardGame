@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **604**. Next review: run **608**.
+Run counter: **605**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **604**. Next review: run **608**.
 
 ## Next
 
-M184.
+M185.
 
 ## Needs human playtest
 
@@ -166,7 +166,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`). No three.js lights. `fire-ahead.mjs`.
-- A moon or green light is over some fires (`core/fireSky.ts`). `fire-sky.mjs` (M184).
+- A moon or green light is over some fires (`core/fireSky.ts`). The moon keeps its place on the screen (`hangFireMoon`), level with the purse (`Hud.skyRow`); the page gives it `PAGE_MOON_CLEAR`. `fire-sky.mjs`.
 - Sat down: doors at 2 s, paper at 4 or a tap. `dusk-seen.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
@@ -203,4 +203,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 604** (return). **The evening is seen before the page** (M183).
+**Run 605** (art). **The ringed moon stays whole above the page** (M184). Played legs 1 and 8: found M185.

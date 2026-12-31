@@ -18,7 +18,7 @@ import {
 import { skyStateAt } from './sky';
 import { fireSky } from '../core/fireSky';
 import { dayFractionAt } from '../core/journey';
-import { hudChrome, type HudBox } from '../ui/hudLayout';
+import { hudChrome, PAGE_MOON_CLEAR, type HudBox } from '../ui/hudLayout';
 
 /** Project a direction from the camera's eye back to NDC with three itself. */
 function project(cam: PerspectiveCamera, dir: { x: number; y: number; z: number }): Vector3 {
@@ -137,7 +137,12 @@ describe('the moon ring (task 314)', () => {
       const where = `${width}x${height}`;
       expect(px, where).toBeGreaterThan(25);
       {
-        const ndc = moonScreen(aspect);
+        const coins = hudChrome({ width, height }).coins;
+        const ndc = moonScreen(aspect, (coins.top + coins.height / 2) / height);
+        // The page keeps its top this far down on a moon's night, upright (M184).
+        if (aspect < 1) {
+          expect(((1 - ndc.y) / 2) * height + px, where).toBeLessThan(coins.top + coins.height + PAGE_MOON_CLEAR);
+        }
         const x = ((ndc.x + 1) / 2) * width;
         const y = ((1 - ndc.y) / 2) * height;
         expect(x - px, where).toBeGreaterThan(0);
@@ -158,8 +163,8 @@ describe('the moon ring (task 314)', () => {
     const target = new Vector3(1, 1.5, 4);
     for (const aspect of [2.16, 0.46]) {
       const fov = aspect < 1 ? 52 : 46;
-      const want = moonScreen(aspect);
-      const p = project(camera(eye, target, fov, aspect), moonDirection(eye, target, fov, aspect));
+      const want = moonScreen(aspect, 0.045);
+      const p = project(camera(eye, target, fov, aspect), moonDirection(eye, target, fov, aspect, 0.045));
       expect(p.x).toBeCloseTo(want.x, 3);
       expect(p.y).toBeCloseTo(want.y, 3);
     }
