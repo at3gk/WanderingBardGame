@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **614**. Next review: run **618**.
+Run counter: **615**. Next review: run **618**.
 
 ## Where things stand
 
@@ -9,19 +9,19 @@ Run counter: **614**. Next review: run **618**.
 
 ## Next
 
-M196
+M197
 
 ## Needs human playtest
 
-PLAYTEST.md
-1. Real phone: smooth? Hot? Which?
-2. Letters fade too fast?
-3. A call: silent, back at a tap?
+PLAYTEST.md:
+1. Phone: smooth? Hot? Which?
+2. Letters go too fast?
+3. A call: silent, back at a tap
 
 ## Blocked on human
 
-`docs/store/release.md` is the list: play it, hand it to a child, a
-Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone too.
+`docs/store/release.md`: play it, hand it to a child, a
+Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone.
 - Close #446, #409
 
 ## Know before touching
@@ -103,7 +103,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
-- Figures have `fill` (light on the shaded side). Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`.
+- Figures have `fill` (light on the shaded side). Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`, `people-clear.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Alone, each note
   is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
@@ -202,4 +202,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 614** (art). **No bough over a meeting** (M195).
+**Run 615** (art, twice). **The burner shows** (M196).

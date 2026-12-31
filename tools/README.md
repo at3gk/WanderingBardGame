@@ -1031,6 +1031,14 @@ river's own? Prints each meeting by the riverside, what was said and the share o
 the picture that is river; fails if one of the river's own is met off its land, or a meeting on it has under 1% of river.
 `DAYS=0,2,15` days from today, `SHOTS=dir` for pictures. About a minute.
 
+## `people-clear.mjs`
+
+Can whoever is met be told from what is behind them? (M196, run 615) Stands them at the real meeting
+places of `DAYS` days, in each place's own light, and compares the picture with and without each. Fails
+when somebody's middle place is under `MIN_CLEAR` (0.3 of their pixels). Before run 615 the forest had the pilgrim
+woman at 34%, now 81%, and the burner's worst place at 23%, now 48%. `LAND=forest`, `ONLY=id,id`,
+`EACH=9` (everybody at each place), `LOG=1`, `SHOTS=dir`. Up to a minute: name a land or a person.
+
 ## `meeting-frame.mjs`
 
 Run 379's check for task 297: is whoever the bard meets in the frame?

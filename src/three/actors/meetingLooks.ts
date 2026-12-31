@@ -138,6 +138,16 @@ function whistle({ head, solid, add }: PropKit): void {
   pipe.rotation.x = Math.PI / 2 + 0.55;
 }
 
+/** A straw basket by his foot, heaped with what he makes: pale under black, so one shows the other. */
+function charcoalBasket({ body, solid, add }: PropKit): void {
+  add(body, boxPart(0.3, 0.27, 0.26, 1.28), solid(0xd8b676, 'wood'), 0.57, 0, 0.1);
+  add(body, boxPart(0.4, 0.035, 0.35, 1), solid(0xb08a50, 'wood'), 0.57, 0.25, 0.1);
+  const coal = solid(0x35343c, 'stone');
+  for (const [x, y, z, turn] of [[0.49, 0.27, 0.12, 0.5], [0.64, 0.27, 0.16, -0.4], [0.56, 0.3, 0.03, 0.9]]) {
+    add(body, boxPart(0.17, 0.12, 0.15, 0.7), coal, x, y, z).rotation.y = turn;
+  }
+}
+
 /** A pilgrim's own staff, stood in the right hand. */
 function pilgrimStaff({ body, solid, add }: PropKit): void {
   add(body, boxPart(0.038, 1.24, 0.038, 0.86), solid(0x5b4a37, 'wood'), 0.29, 0, 0.16);
@@ -184,7 +194,8 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
     kind: 'child',
     look: { load: 'none', skirt: true, head: 'cap', rightHand: [0.25, 0.2, 0.06], palette: { cloth: 0xc0ab72, under: 0x988760 } },
   },
-  burner: { kind: 'walker', look: { load: 'staff', beard: 0x57483b, palette: { cloth: 0x9a918c, under: 0x6f6762, crown: 0xa5854f, skin: 0xb08a6a } } },
+  // A washed shirt: in ash grey he was the evening wood's own tone (M196, `people-clear.mjs`).
+  burner: { kind: 'walker', look: { load: 'staff', beard: 0x57483b, props: charcoalBasket, sleeves: 0xd0dcf0, palette: { cloth: 0xe6eefc, under: 0x6c7896, crown: 0xc09a5c, skin: 0xb08a6a } } },
   fiddler: { kind: 'elder', look: { head: 'hat', beard: 0x9b958a, load: 'none', props: fiddleInLap, palette: { cloth: 0xc6c8cc, under: 0x86705a, crown: 0x8d7346 } } },
   ferryman: { kind: 'elder', look: { head: 'hat', beard: 0x7a644c, load: 'none', props: boatAndOar, palette: { cloth: 0x74a0c0, under: 0x587a94, crown: 0xbda268 } } },
   washer: {
@@ -211,9 +222,10 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
     kind: 'walker',
     look: { load: 'none', skirt: true, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xccac74, under: 0xb0905e, crown: 0x8e7048 } },
   },
+  // In sage green she was the grass's own colour (M196).
   pilgrimWoman: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, head: 'scarf', props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xb0c2a0, under: 0x92a486, crown: 0xc8b48e } },
+    look: { load: 'none', skirt: true, head: 'scarf', props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xc2d2e8, under: 0x9db0d0, crown: 0xd6c298 } },
   },
   oldPilgrim: {
     kind: 'walker',
