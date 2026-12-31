@@ -78,6 +78,8 @@ export interface CampfirePage {
   title: string;
   /** What was played on this road. The purse, just above, says what it earned. */
   played?: string;
+  /** The same in a few words, for a short screen: the picture beside it says which tune. */
+  playedBrief?: string;
   /** The ids of every tune that line is about, for their pictures. */
   tunes?: string[];
   /** The moments kept from the day, oldest first. */

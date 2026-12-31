@@ -190,6 +190,10 @@ const CROWN_EDGE = RUT_CENTRE - RUT_HALF * 0.5;
 
 /** The steepest a bedded prop is laid over, as a slope. tan(30 deg). */
 const BEDDED_MAX_SLOPE = 0.577;
+/** Where along a fallen log the ground is asked for, and how far it is pressed in, m:
+ * past the undercut of its round side, which is what looks like air under it. */
+const LIE_AT = Array.from({ length: 11 }, (_, i) => i / 10);
+const LIE_SUNK_M = 0.15;
 
 /**
  * The rut's profile: how far the carriageway drops at lateral offset `u`,
@@ -882,6 +886,12 @@ export const SHRUB_SEEDS = [23, 31, 43, 59];
 export const ROCK_SEEDS = [17, 47, 61];
 /** The fallen log's one seed. */
 export const LOG_SEED = 29;
+/** How far the log's geometry reaches along its own x, m. */
+const logLength = (): number => {
+  const log = cachedGeometry('log', () => fallenLogGeometry(LOG_SEED));
+  if (!log.boundingBox) log.computeBoundingBox();
+  return log.boundingBox!.max.x;
+};
 
 export const SCATTER_KINDS: ScatterKind[] = [
   /**
@@ -2781,6 +2791,40 @@ export class WorldStreamer {
     return this.dressings.some((site) => site.shape === 'pitch' && hidesFire(site.u, s - site.s, u));
   }
 
+  /** The bare ground off the lane at a world point, or null on the river's bank and in it. */
+  private dryGround(x: number, z: number): number | null {
+    const lane = sampleRoad(this.road, z);
+    const u = (x - lane.x) * Math.cos(lane.heading);
+    const river = this.riverAt(z);
+    if (river.strength > 0 && riverDistance(river, u) < river.half + RIVER_BANK_M) return null;
+    return riverShape(river, u, terrainHeight(this.road, x, z));
+  }
+
+  /**
+   * Lie a long thing (it runs `length` along its own x from `pos`) on the ground by
+   * both its ends (M187, run 608). The slope at one end says nothing of the ground
+   * four metres on: tilted by that alone, one log in twenty hung 14 cm or more off it.
+   * Then it is let down until nothing under it is bare. False where it would reach over the
+   * river's bank, or by the bridge, where the drawn ground is too coarse to lie on.
+   */
+  private lieAlong(quat: Quaternion, pos: Vector3, turn: number, length: number): boolean {
+    const [dx, dz] = [Math.cos(turn), -Math.sin(turn)];
+    if (this.nearBridge(pos.z)) return false;
+    const heights: number[] = [];
+    for (const k of LIE_AT) {
+      const height = this.dryGround(pos.x + dx * length * k, pos.z + dz * length * k);
+      if (height === null) return false;
+      heights.push(height);
+    }
+    const slope = clamp((heights[heights.length - 1] - heights[0]) / length, -BEDDED_MAX_SLOPE, BEDDED_MAX_SLOPE);
+    let gap = 0;
+    LIE_AT.forEach((k, i) => (gap = Math.max(gap, heights[0] + slope * length * k - heights[i])));
+    pos.y = heights[0] - gap - LIE_SUNK_M;
+    this.scratchNormal.set(-dx * slope, 1, -dz * slope).normalize();
+    quat.premultiply(this.scratchTilt.setFromUnitVectors(this.upAxis, this.scratchNormal));
+    return true;
+  }
+
   /**
    * Tilt an instance's rotation from "up" to the ground's own normal.
    *
@@ -3832,8 +3876,9 @@ export class WorldStreamer {
       this.scratchPos.set(x, y, z);
       const turn = rand();
       this.scratchQuat.setFromAxisAngle(this.upAxis, turn * Math.PI * 2);
-      if (kind.bedded) this.bedInGround(this.scratchQuat, x, z);
       const scale = randRange(rand, kind.scale[0], kind.scale[1]) * clumpScale;
+      const lies = kind.key !== 'log' || this.lieAlong(this.scratchQuat, this.scratchPos, turn * Math.PI * 2, logLength() * scale);
+      if (kind.bedded && kind.key !== 'log') this.bedInGround(this.scratchQuat, x, z);
       // Non-uniform scaling on the vertical axis: a field where every tuft
       // is a scaled copy of one tuft reads as wallpaper. Kept narrow —
       // at 1.3 the tallest grass came out half again as tall as the
@@ -3852,7 +3897,7 @@ export class WorldStreamer {
       // giving a shadow map is a thing big enough to stand in front of a
       // campfire, and grass and flowers growing up to the stone ring are
       // exactly what a camp in a meadow should look like.
-      if (drowned) continue;
+      if (drowned || !lies) continue;
       if (
         kind.castShadow &&
         (this.inClearing(x, z) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z))
@@ -3882,16 +3927,20 @@ export class WorldStreamer {
       const ground = riverShape(river, site.u, terrainHeight(this.road, site.x, site.z));
       const y = ground + rutDrop(site.u);
       this.scratchPos.set(site.x, y, site.z);
-      this.scratchQuat.setFromAxisAngle(this.upAxis, look() * Math.PI * 2);
-      if (kind.bedded) this.bedInGround(this.scratchQuat, site.x, site.z);
+      const turn = look() * Math.PI * 2;
+      this.scratchQuat.setFromAxisAngle(this.upAxis, turn);
       const scale = randRange(look, kind.scale[0], kind.scale[1]);
+      const lies = kind.key !== 'log' || this.lieAlong(this.scratchQuat, this.scratchPos, turn, logLength() * scale);
+      if (kind.bedded && kind.key !== 'log') this.bedInGround(this.scratchQuat, site.x, site.z);
       this.scratchScale.set(scale, scale * randRange(look, 0.85, 1.15), scale);
       const variant = variants === 1 ? 0 : Math.floor(look() * variants);
       const color = kind.colorOf ? kind.colorOf(palette, look) : 0xffffff;
-      buckets[variant].push({
-        matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale),
-        color,
-      });
+      if (lies) {
+        buckets[variant].push({
+          matrix: new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale),
+          color,
+        });
+      }
     }
 
     const material = { foliage: this.foliageMaterial, bush: this.bushMaterial, solid: this.solidMaterial }[kind.material];

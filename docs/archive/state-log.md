@@ -6149,3 +6149,5 @@ were repeats, word for word.
 **Run 605** (art). **The ringed moon stays whole above the page** (M184).
 
 **Run 606** (art). **The cat's wall and birds' posts are lit** (M185).
+
+**Run 607** (learning). **Each fire's line is new** (M186): 12 remembered.

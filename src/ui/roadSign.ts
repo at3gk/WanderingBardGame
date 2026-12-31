@@ -32,6 +32,8 @@ export class RoadSignBoard {
   private readonly box: HTMLDivElement;
   private readonly slip = paperSlip('-9px 0 -11px');
   private readonly name: HTMLDivElement;
+  /** The one new thing's words, when they are not a button. */
+  private words: HTMLElement | null = null;
   private readonly door: HTMLDivElement | null = null;
   private gone = false;
 
@@ -107,6 +109,7 @@ export class RoadSignBoard {
       words.style.setProperty('text-wrap', 'balance');
       words.textContent = sign.line;
       line.appendChild(words);
+      this.words = words;
     }
     if (sign.fires) row({ width: '78%', maxWidth: '234px' }).appendChild(fireRow(sign.fires.lit, sign.fires.total, { onPaper: true }));
     if (door) this.door = press(door);
@@ -154,6 +157,7 @@ export class RoadSignBoard {
       const fits = Math.floor((parseFloat(style.fontSize) * (width - 2)) / wanted);
       if (fits >= plain) style.fontSize = `${fits}px`;
     }
+    if (this.words) closeUp(this.words);
     // The paper is as wide as the widest thing written on it. A bookmark that
     // stands beside it is a button of its own.
     let widest = 0;
@@ -186,6 +190,22 @@ export class RoadSignBoard {
     }
     window.setTimeout(() => box.remove(), FADE_MS + 100);
   }
+}
+
+/**
+ * Broken words keep the box of the unbroken ones, so the paper ran to both edges of the
+ * phone with the picture far off from them (M188, run 608). This fits the box to the rows.
+ */
+function closeUp(words: HTMLElement): void {
+  words.style.width = '';
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  const rows = [...range.getClientRects()];
+  const whole = words.getBoundingClientRect().width;
+  if (rows.length < 2 || whole === 0) return;
+  // Measured on the glass, set in the sheet's own px (`pageScale`).
+  const share = Math.max(...rows.map((row) => row.width)) / whole;
+  if (share < 1) words.style.width = `${Math.ceil(share * words.offsetWidth) + 1}px`;
 }
 
 /** The sign's top: its foot a little over the hat, but never up into the purse's row. */

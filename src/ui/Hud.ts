@@ -135,6 +135,8 @@ export interface PageContent {
   title: string;
   /** What was played today, and the ids of those tunes. */
   played?: string;
+  /** The same in a few words, for a short screen: the picture beside it says which tune. */
+  playedBrief?: string;
   tunes?: string[];
   moments: PageMoment[];
   festival: string;
@@ -248,6 +250,7 @@ export class Hud {
   private pageFestival: HTMLElement | null = null;
   /** More tunes than can be named beside their pictures: only a screen reader is told. */
   private playedDrawnOnly = false;
+  private playedWords: { full: string; brief: string | null } = { full: '', brief: null };
   /** The names of the tunes played, beside their pictures. */
   private pagePlayed: HTMLElement | null = null;
   /** The postcard's row. */
@@ -876,6 +879,7 @@ export class Hud {
       // the pictures over again, at the cost of the fire: those are for a screen reader (M153).
       if (page.tunes?.length) this.pagePlayed = row.lastElementChild as HTMLElement;
       this.playedDrawnOnly = tunes.length > PAGE_TUNES_MAX;
+      this.playedWords = { full: page.played, brief: page.playedBrief ?? null };
     }
 
     this.pageMoments = page.moments.flatMap((moment) => {
@@ -1267,6 +1271,7 @@ export class Hud {
       // What was found keeps its words before the postcard keeps a row, and before
       // tunes already drawn are named as well (run 545).
       if (!fits()) this.setPressInCorner(true);
+      if (!fits()) this.setPlayedNamed('brief');
       if (!fits()) this.setPlayedNamed(false);
       // Smaller still: the tunes' pictures go up beside the road's name, then the
       // row of fires says alone how far the festival is.
@@ -1291,14 +1296,24 @@ export class Hud {
       }
       // That made room: the tunes may be named again.
       if (!told) this.setPlayedNamed(true);
+      if (!fits()) this.setPlayedNamed('brief');
       if (!fits()) this.setPlayedNamed(false);
     }
     this.pageAvoidUsed = this.pageAvoid;
   }
 
-  /** The tunes' names beside their pictures, or only said to a screen reader. */
-  private setPlayedNamed(on: boolean): void {
-    if (this.pagePlayed) setWritten(this.pagePlayed, on && !this.playedDrawnOnly);
+  /**
+   * The tunes' names beside their pictures, or only said to a screen reader. In between,
+   * what was done at the fire without the tune's name: a long title takes a second row,
+   * and used to leave the picture alone with nothing said of it (M189, run 608).
+   */
+  private setPlayedNamed(how: boolean | 'brief'): void {
+    const at = this.pagePlayed;
+    if (!at) return;
+    const { full, brief } = this.playedWords;
+    if (how === 'brief' && brief === null) return;
+    at.textContent = how === 'brief' ? brief : full;
+    setWritten(at, how !== false && !this.playedDrawnOnly);
   }
 
   private setFestivalNamed(on: boolean): void {

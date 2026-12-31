@@ -227,6 +227,9 @@ export function lineFoundLine(title: string): string {
   return `You found a line of ${title} on the staff.`;
 }
 
+/** The same beside the tune's picture, where there is no room for its name. */
+export const LINE_FOUND_BRIEF = 'You found a line of it.';
+
 /** The same place as the note just written: its dot is up because nothing is being asked. */
 export function isAgain(index: number, line: readonly LineNote[]): boolean {
   return index > 0 && line[index]?.step === line[index - 1].step;
