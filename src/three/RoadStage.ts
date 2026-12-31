@@ -126,8 +126,10 @@ import {
   FAREWELL_GONE_M,
   FAREWELL_SEC,
   farFigureScale,
-  GREET_LET_GO_SEC,
+  GREET_LISTENER,
+  GREET_MET,
   greetTurn,
+  type Greeting,
   hailing,
   homewardSpeed,
   stepAside,
@@ -3915,20 +3917,36 @@ export class RoadStage implements Stage {
     return glanceToward(Math.atan2(Math.sin(off), Math.cos(off)), Math.hypot(dx, dz), halfWidth);
   }
 
-  /** The last steps to a busk turn to whoever waits there, so that they are not lost off the edge as he halts. */
-  private glanceAtWaiting(dt: number): number {
+  /** The last steps to a busk or a meeting turn to whoever is there, so that they are not lost off the edge as he halts. */
+  private glanceAtWaiting(): number {
     const { phase, s } = this.journey;
-    const stop = phase === 'walking' && this.waiting ? this.road.stops.find(({ id }) => id === this.waiting?.stopId) : undefined;
-    if (!this.waiting || !stop) {
-      // Let go no faster than the busk's own shot comes round.
-      this.greeting = phase === 'busking' ? this.greeting * Math.exp(-dt / GREET_LET_GO_SEC) : 0;
-      return this.greeting;
+    const ahead = phase === 'walking' ? this.whoIsAhead() : null;
+    if (!ahead) {
+      // Let go as the stop's own shot comes round, no faster and no slower: slower, and it went past them and came back.
+      if (phase !== 'busking' && phase !== 'encounter') this.greeting = 0;
+      return this.greeting * this.rig.leftOfLastShot;
     }
     const { position, heading } = this.subject;
-    const { x, z } = this.waiting.person.group.position;
-    const off = Math.atan2(x - position.x, z - position.z) - heading;
-    this.greeting = greetTurn(Math.atan2(Math.sin(off), Math.cos(off)), stop.s - ARRIVE_RADIUS - s, this.rig.screenTallness);
+    // Of several, the one furthest round: the others are nearer the middle of the picture.
+    let bearing = 0;
+    for (const { group } of ahead.who) {
+      const off = Math.atan2(group.position.x - position.x, group.position.z - position.z) - heading;
+      const round = Math.atan2(Math.sin(off), Math.cos(off));
+      if (Math.abs(round) > Math.abs(bearing)) bearing = round;
+    }
+    this.greeting = greetTurn(bearing, ahead.stop.s - ARRIVE_RADIUS - s, this.rig.screenTallness, ahead.how);
     return this.greeting;
+  }
+
+  /** Whoever he is coming to, once they are stood there. */
+  private whoIsAhead(): { stop: RoadStop; who: { group: Group }[]; how: Greeting } | null {
+    if (this.nextMet) {
+      const { stop, people, animal } = this.nextMet;
+      const who = animal?.spot ? [animal.creature] : people.map(({ person }) => person);
+      return { stop, who, how: GREET_MET };
+    }
+    const stop = this.waiting && this.road.stops.find(({ id }) => id === this.waiting?.stopId);
+    return this.waiting && stop ? { stop, who: [this.waiting.person], how: GREET_LISTENER } : null;
   }
 
   private greeting = 0;
@@ -5295,7 +5313,7 @@ export class RoadStage implements Stage {
       0.7 + Math.sin(t * 0.11) * 0.25 + Math.sin(t * 0.037 + 2.1) * 0.18;
 
     this.rig.calm = wantsCalm();
-    this.rig.glance = this.glanceAtFire() || this.glanceAtWaiting(frameDt);
+    this.rig.glance = this.glanceAtFire() || this.glanceAtWaiting();
     this.rig.update(this.subject, frameDt, (x, z) => terrainHeight(this.road, x, z));
     this.app.aimSunAt(this.subject.position);
     this.sky.mesh.position.copy(this.rig.camera.position);

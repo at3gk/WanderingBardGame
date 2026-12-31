@@ -727,6 +727,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 613.** **Whoever is met stays in the picture too** (M194). On an upright phone everybody he met, animals too, went off the right edge as
+  he halted: for 1.4 to 4.1 seconds at twelve meetings out of twelve, on day one as well. Now the shot turns half of the way to them over the last nine
+  metres, to the one furthest round if they are several, and lets go exactly as the meeting's own shot comes in; the busk's does the same. The last of three
+  pilgrims still touches the edge for half a second. Rejected: turning further (it added up with the meeting's shot, went past them, and his hat
+  covered a face for a second) and letting go by its own clock (it swung back).
+
 - **2026-12-31, run 612.** **Whoever waits at a busk stays in the picture** (M193). The task said the bard's hat hid them. It does not: on 30 roads,
   on two screens, their face was never behind it. What a phone did lose was the last step. As he halted the first listener swung out to the
   right edge and back, and a pedlar's cart was nearly half as far again out as the edge, for over a second. Now the shot turns toward them over the

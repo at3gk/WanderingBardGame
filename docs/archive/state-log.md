@@ -6159,3 +6159,5 @@ were repeats, word for word.
 **Run 610** (art). **No flowers on his hat, anywhere** (M191).
 
 **Run 611** (core feel). **A busk's name clears its banner** (M192).
+
+**Run 612** (core feel). **Who waits stays in the picture** (M193).
