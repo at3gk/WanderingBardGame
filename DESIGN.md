@@ -372,7 +372,8 @@ eager Saturday.
 *learning it → know it → by heart* — runs on two surfaces: on the road,
 a well-known song's note heads fade to ghosts and then to a clean staff,
 kept alive from memory (rhythm recall), with a stumble gently bringing
-the notes back (quick to help, slow to withdraw, one level up); in
+the notes back (quick to help, slow to withdraw, one level up; since run 617
+each tune sets out written and the notes leave as it is played); in
 practice, *by heart* means unguided pitch-finding — playing the melody
 by choosing positions yourself. At **each campfire the player may
 attempt the song they carried without the notes** — rehearsal for the
@@ -726,6 +727,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- **2026-12-31, run 617.** **A tune known by heart sets out written** (M201). The second week was played whole (M199, legs 6 and 7 with saves of five and six
+  fires): nothing in it needed fixing. What nobody had seen was a tune chosen in the songbook and walked with until its letters were gone, because the saves
+  the tools made for "the second month" gave each place a strength of 0.85 out of 40, a beginner's. Played with a true one, the staff went blank within a second of
+  setting out and again after every bar's rest, with nothing to come in on, and one slip brought all the ink back for the rest of the verse. The fire
+  had been cured of this in run 529. The walk and the festival now go by the same rule (`LeavingInk`), as far as the tune has earned: written at first, gone after
+  about eight notes in time, a step back for a slip, faint after a rest. Rejected: a row on the fire's page saying which letters are gone (see "Showing progress").
 
 - **2026-12-31, run 616.** **A missed note gives way to the next one** (M200). A note that goes by slows down past the barline, so when a quick note
   was missed the next one arrived half on top of it: 0.55 of a head apart in *Row, Row, Row Your Boat*. Now the coming note pushes it along, always a

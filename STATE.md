@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **616**. Next review: run **618**.
+Run counter: **617**. Next review: run **618**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **616**. Next review: run **618**.
 
 ## Next
 
-M199
+The review
 
 ## Needs human playtest
 
@@ -30,7 +30,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - A part in a merged mesh needs `made('<surface>', ...)`.
 - One shader program (`PAINTERLY_SHARED`): differ by uniform, never a define or constant array.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
-- `#opening`: up till frame two. The build drops lit materials (`pruneShaders.ts`).
+- `#opening`: up till frame two. `pruneShaders.ts` drops lit materials.
 - First 0.5 s: plain (`render/lateStart.ts`). `App.linkEarly`.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
@@ -72,6 +72,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **Learning**
 - `tunesOfLeg` (`songChoice.ts`): legs 1 to 3 are set; then the twelve by halves, none two legs running. From 14 Book Two opens (`bookTwoTune`). Ask `songOnRoad`. Only the busk repeats the first.
+- Note heads fade as played (`LeavingInk`), as far as `mastery.ts` allows: `heart-walk.mjs`. Strength is 0 to 40: seed saves so.
 - A tune's note finds its place through `stepInKey`, never `staffStepAt` (an F♯ is null). `keyed-letters.mjs`.
 - A hit teaches only if `core/attention.ts` says so: in time, and at most one of the last
   eight taps on nothing. Never shown. `who-learns.mjs`.
@@ -83,8 +84,8 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune reads its time through
   `tuneNowOrHeld`, and `stopWaiting` when it ends.
-- Without sound it runs on the game clock (`tuneAnchorSec` is NaN), and
-  goes back by itself (`audio/soundWatch.ts`). `ctx.state` alone can lie.
+- No sound: the game clock (`tuneAnchorSec` NaN); it
+  goes back by itself (`audio/soundWatch.ts`). `ctx.state` can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - New full-screen things close from `RoadStage.back()`.
@@ -98,7 +99,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
 - Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`), and there from then (`lookForSpot`: one ray a frame): `meeting-ahead.mjs`. Stone: `meeting-stone.mjs`.
-- The first six meetings, and four after weather, show one (`wantsCompany`). A new one is seen: `first-meeting.mjs`.
+- The first six meetings, and four after weather, have one (`wantsCompany`). A new one is seen: `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
@@ -132,7 +133,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The road the fire promised waits, however many days (`roadDay`, `roadWalked` in `core/journey.ts`); never seed leg 0 from `dayKey`.
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing. Upright, it stands over the hat (`setSignFoot`), off the view.
 - Five dawns (`three/mornings.ts`: `mornings.mjs`), four evenings (`evenings.ts`, `evenings.mjs`; none turns at the fire), by fires; contrast tools with `FIRES=1` to `4`.
-- Its buttons: the other bookmark; what the last fire gave (`newlyFound`); at the third, a cloak (`CLOAK_FIRE`).
+- Buttons: the other bookmark; what the last fire gave (`newlyFound`); at the third, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
 - After four notes, what was in the case (`core/caseLeft.ts`). `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
@@ -152,7 +153,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 **The fire**
 - One offer at a time, beside "Walk on" (`fireOffer`); the line is the bright one till answered (`offerLeads`): the line
   first, then by heart (`core/byHeart.ts`): the pinned tune, or one heard on three roads
-  whose letters have gone. The ink leaves as it is played. `by-heart.mjs`.
+  whose letters have gone. `by-heart.mjs`.
 - The festival: `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. `festival-eve.mjs` (`LOOK=1`).
   `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
@@ -185,13 +186,13 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   `keepsake.mjs`.
 
 **The app**
-- Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
+- Icons: `mark.mjs`. Store: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
-- Capacitor's CLI needs Node 24. Built by `android.yml`, `ios.yml`. iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: app
+- Capacitor's CLI needs Node 24. Built by `android.yml`, `ios.yml`. iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Not required: app
   changes go as a draft PR till both are green.
-- The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
+- The shells are twins (`MainActivity.java`, `BardViewController.swift`; tested). A page on iOS can't wait for the app's answer, so what it
   asks for is written first (`offer`). Checks: `ios/App/Smoke`.
-- The release build has no key in Gradle, on purpose; `android.yml` signs it. Version 1.0: `build.gradle`, the Xcode project.
+- `android.yml` signs the release, not Gradle, on purpose. Version 1.0: `build.gradle`, the Xcode project.
 - `ios-release.yml`: by hand. Keep `debug.keystore`, app id.
 
 ## In this container
@@ -201,4 +202,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 616** (core feel). **A missed note gives way to the next** (M200). M197 closed: no fault.
+**Run 617** (learning). **A tune known by heart sets out written** (M201). M199: closed.

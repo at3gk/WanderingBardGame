@@ -8,7 +8,7 @@
 // OUT=<dir> node tools/week.mjs
 // FIRES=3 starts as somebody with three legs behind them, so that two halves of a
 // week can run side by side. From 13 on the festival is behind them (run 580): every tune of
-// the first book known, BOOK=1 with the second one opened at the festival, cloaks bought. DAYS=7, START=2026-12-27, GAP=1 (days between walks), VIEWPORT=360x740, FINDS=0.7 (of names, at the fire).
+// the first book known and its letters gone (strength runs to 40, core/scaffold.ts), BOOK=1 with the second one opened at the festival, cloaks bought. DAYS=7, START=2026-12-27, GAP=1 (days between walks), VIEWPORT=360x740, FINDS=0.7 (of names, at the fire).
 import fs from 'node:fs';
 import { launch, BASE_URL } from './browser.mjs';
 
@@ -38,7 +38,7 @@ if (FIRES > 0) {
       ...(past ? { fests: 1, festAt: 13, heard: ['mary', 'row', 'twinkle'], known, roads: Object.fromEntries(known.map((id) => [id, 5])), hearts: ['mary', 'buns', 'row'], cloaks: ['marigold', 'river'], cloak: 'river', ...(pinned ? { song: pinned } : {}) } : {}),
     },
     'wb.idle.v1': { v: 1, since: t, i: 'lute', q: 0.5 },
-    'wb.learn.v1': { v: 1, t, p: past ? Object.fromEntries(Array.from({ length: 12 }, (_, step) => [step, [0.85, 0.9, 3]])) : {}, w: past ? {} : Object.fromEntries(known.map((id) => [id, 1])), ...(pinned ? { s: pinned } : {}) },
+    'wb.learn.v1': { v: 1, t, p: past ? Object.fromEntries(Array.from({ length: 12 }, (_, step) => [step, [36, 36, 0]])) : {}, w: past ? {} : Object.fromEntries(known.map((id) => [id, 1])), ...(pinned ? { s: pinned } : {}) },
   };
   await ctx.addInitScript((records) => {
     if (!localStorage.length) for (const [k, v] of Object.entries(records)) localStorage.setItem(k, JSON.stringify(v));
