@@ -8,8 +8,8 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M178 | art | **An oak overhead is a navy slab again.** Day two, 230 to 260 s: a round tree between the river and the wood, over a third of the sky, one flat blue-black. Bushes were cured by `fill` (M176); a crown has `LEAF_FILL` 0.35 and little to show for it. Look on the way in, from 60 m to right under it. |
-| M179 | art | **Shade across the lane looks like water.** At mid-morning in a wood the trees' shadows on the road are blue-teal, the river's own colour (`frame-quality.mjs`, morning pose, on a wide screen). Is it so on an upright phone? If so, warm the shade on bare earth only. |
+| M180 | reasons to return | **Play days four to seven and fix the worst thing.** `FIRES=3 week.mjs`, looked at as a player: which day has nothing new to look at, hear or read? Not art: runs 598 and 599 were. |
+| M179 | art | **A cast shadow on the lane is navy, like water.** Low is brown and fine. On Medium and High, upright too, the bard's own shadow by the book button and the trees' far down the lane are navy (`DAY=2026-12-31 FROM=148 TO=220 STEP=72 QUALITY=medium SHOTS=<dir> crowns.mjs`). Look at `CAST_SHADOW_HUE` and `CAST_SHADOW_SKY` in `painterly.ts`. After M180: art has had two runs. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

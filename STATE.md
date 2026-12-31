@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **598**. Next review: run **608**.
+Run counter: **599**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **598**. Next review: run **608**.
 
 ## Next
 
-M178, M179.
+M180 (not art), then M179.
 
 ## Needs human playtest
 
@@ -177,7 +177,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - A wood's sun pools: `WOOD_POOL_*` (`painterly.ts`).
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - A leg's first picture shows whole trees (`openingTreeFit`). Trees, dawn, walk camera: `opening-frame.mjs`.
-- Tree, stone: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs` (daylight).
+- Tree, stone: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
 - Houses clear stops and views. Shade: `BUILT_FILL`. `village.mjs`.
@@ -191,7 +191,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The app**
 - Icons: `mark.mjs`. Store pictures: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
-- Capacitor's CLI needs Node 24. Built in Actions (`android.yml`, `ios.yml`). iOS cancelled at 15 min: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: open app
+- Capacitor's CLI needs Node 24. Built in Actions (`android.yml`, `ios.yml`). iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Neither is required: open app
   changes as a draft PR, ready when both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; a test says so). A page on iOS can't wait for the app's answer, so what it
   asks for is written in first (`offer`). Checks: `ios/App/Smoke`.
@@ -205,4 +205,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 598** (art, review). **Bushes, stones, logs are lit** (M176); the kingfisher's words fit (M177); a lost tap is not silence (M175).
+**Run 599** (art). **Trees by the lane are leaves in the shade** (M178, `crowns.mjs`): `LEAF_FILL` 0.8.

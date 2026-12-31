@@ -985,6 +985,12 @@ land with and without each kind and compares every pixel it covers. Fails if ove
 fern's or reed's are under half as bright; a bush, whose far side is in shade, may have 45. `HOURS=0.4,0.75`
 (a page each), `SHOTS=<dir>`, `DAY=1`. 40 s.
 
+## `crowns.mjs`
+
+Is a tree by the lane leaves, or a dark slab? (M178, run 599) Stands every `STEP` metres down one day's road (`DAY=2026-12-29`),
+draws it with and without its trees and prints how light they are. Fails when in daylight trees over 8 per cent of the frame
+have a middle light under 88. `TREE=broadleaf`, `FROM`, `TO`, `HOUR`, `QUALITY=medium`, `FILL=2` (tries a value with no build), `SHOTS=<dir>`. About 2 s a place.
+
 ## `far-trees.mjs`
 
 Are far trees darker than the hill behind them? Draws eight places on the road
