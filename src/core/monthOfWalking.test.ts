@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { Attention } from './attention';
 import { byHeartTune, HEARTS_REMEMBERED } from './byHeart';
 import { FESTIVAL_LEGS } from './journey';
-import { lineKey, mostUsefulLine, rememberLine } from './fireLine';
-import { staffStepAt } from './notation';
+import { practiceKey } from './freePlay';
+import { LINES_REMEMBERED, lineKey, mostUsefulLine, rememberLine } from './fireLine';
+import { markInKey, stepInKey } from './notation';
 import { WALK_PERFORMANCE_CONFIG, applyJudgement, createPerformance, judge, lateWindowMs, pickBeat } from './performance';
 import { dailySeed } from './rng';
 import { generateRoad } from './road';
@@ -59,14 +60,19 @@ interface Month {
   openings: string[];
   /** What each fire asked for. */
   lines: string[];
+  /** Whether it asked for a sharp or a flat. */
+  marked: boolean[];
   /** How many places had been met by the end of each leg. */
   known: number[];
   /** The tune each fire offers by heart, or null (run 529). */
   hearts: (string | null)[];
 }
 
-function walkAMonth(firstDay: number, player: Player): Month {
-  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [], lines: [], known: [], hearts: [] };
+/** Where a note of this tune is written: an F♯ has a place only in its key. */
+const placeOf = (semitone: number, song: Song) => stepInKey(semitone, practiceKey(song)) as number;
+
+function walkAMonth(firstDay: number, player: Player, legs = FESTIVAL_LEGS): Month {
+  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [], lines: [], marked: [], known: [], hearts: [] };
   const scaffold = createScaffold();
   let dice = firstDay * 31 + 7;
   const roll = () => (dice = (dice * 48271 + 11) % 2147483647) % 100;
@@ -75,6 +81,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
   const play = (song: Song, ms: number, other?: Song | null) => {
     const tune = startWalkTune(song, BPM, other ? { song: other, roadMs: ms } : undefined);
     const change = tune.next?.song;
+    const placeIn = (beat: { index: number; semitone: number }) => placeOf(beat.semitone, tune.next && beat.index >= tune.next.fromIndex ? tune.next.song : song);
     extendWalkTune(tune, ms);
     const beats = tune.beats.filter((beat) => !beat.rest && beat.hitTimeMs <= ms);
     const performance = createPerformance();
@@ -88,7 +95,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
         if (closed >= now) break;
         if (beat.index < performance.noteIndex) continue;
         applyJudgement(performance, 'miss', WALK_PERFORMANCE_CONFIG, { beatIndex: beat.index });
-        if (attention.passed(clock + closed)) passedBy(scaffold, staffStepAt(beat.semitone) as number);
+        if (attention.passed(clock + closed)) passedBy(scaffold, placeIn(beat));
       }
     };
     for (const at of player.taps(beats.map((beat) => beat.hitTimeMs), ms, roll).sort((x, y) => x - y)) {
@@ -101,7 +108,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
       }
       const judgement = judge(beat, at);
       applyJudgement(performance, judgement, WALK_PERFORMANCE_CONFIG, { beatIndex: beat.index });
-      const step = staffStepAt(beat.semitone) as number;
+      const step = placeIn(beat);
       month.met[step] += 1;
       if (attention.hit(judgement, clock + at)) encounter(scaffold, step);
     }
@@ -113,7 +120,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
   const roads: Record<string, number> = {};
   let asked: string[] = [];
   let day = firstDay;
-  for (let leg = 0; leg < FESTIVAL_LEGS; leg++) {
+  for (let leg = 0; leg < legs; leg++) {
     if (leg > 0) {
       const gap = GAPS[leg % GAPS.length];
       day += gap;
@@ -135,13 +142,14 @@ function walkAMonth(firstDay: number, player: Player): Month {
       from = stop.s;
     });
     month.known.push(month.met.filter((times) => times > 0).length);
-    const line = mostUsefulLine(
+    const { song, line } = mostUsefulLine(
       [...tonight].reverse(),
       (step) => supportFor(scaffold, step) <= 1,
       (step) => readingOf(scaffold, step),
       scaffold.lines,
-    )!.line;
+    )!;
     month.lines.push(lineKey(line));
+    month.marked.push(line.some((note) => note.asked && markInKey(note.step, practiceKey(song)) !== null));
     scaffold.lines = rememberLine(scaffold.lines ?? [], line);
     for (const step of new Set(line.filter((note) => note.asked).map((note) => note.step))) {
       if (step < PLACES) month.asked[step] += 1;
@@ -149,7 +157,7 @@ function walkAMonth(firstDay: number, player: Player): Month {
     }
     for (const song of tonight) roads[song.id] = (roads[song.id] ?? 0) + 1;
     const easy = (id: string) =>
-      [...tonight].find((song) => song.id === id)!.notes.every((note) => note.rest || supportFor(scaffold, staffStepAt(note.semitone) as number) <= 1);
+      [...tonight].filter((song) => song.id === id).every((song) => song.notes.every((note) => note.rest || supportFor(scaffold, placeOf(note.semitone, song)) <= 1));
     month.hearts.push(byHeartTune(null, [...tonight].map((song) => song.id), roads, easy, asked));
     if (month.hearts.at(-1)) asked = [...asked, month.hearts.at(-1)!].slice(-HEARTS_REMEMBERED);
     month.fadedOn.forEach((on, step) => {
@@ -175,8 +183,10 @@ const drumming = (perSec: number): Player['taps'] => (_due, until, roll) => {
   return taps;
 };
 
-const steady = monthsOf({ taps: answering(92, 0, 200), finds: 70 });
-const beginner = monthsOf({ taps: answering(60, 120, 400), finds: 40 });
+const STEADY: Player = { taps: answering(92, 0, 200), finds: 70 };
+const BEGINNER: Player = { taps: answering(60, 120, 400), finds: 40 };
+const steady = monthsOf(STEADY);
+const beginner = monthsOf(BEGINNER);
 /** A slow child: on the beat when they tap, but four notes in ten go by (M155). */
 const slow = monthsOf({ taps: answering(60, 0, 250), finds: 40 });
 const drummer = monthsOf({ taps: drumming(3), finds: 10 });
@@ -214,9 +224,21 @@ describe('a month of walking', () => {
     }
   });
 
-  it('asks for another line than the last two fires did, whoever is walking', () => {
-    for (const { lines } of [...steady, ...beginner, ...drummer]) {
-      lines.slice(2).forEach((line, i) => expect(lines.slice(i, i + 2)).not.toContain(line));
+  it('asks for a line nobody has been asked before, at every fire to the festival (M186)', () => {
+    for (const { lines } of [...steady, ...beginner, ...slow, ...drummer]) {
+      expect(new Set(lines).size).toBe(FESTIVAL_LEGS);
+    }
+  });
+
+  it('goes on finding other lines in the second month, and asks for the sharps of its new tunes', () => {
+    for (const [player, atLeast] of [[STEADY, 7], [BEGINNER, 6]] as const) {
+      for (let i = 0; i < 40; i++) {
+        const { lines, marked } = walkAMonth(i * 3, player, 2 * FESTIVAL_LEGS);
+        // None from the last twelve fires.
+        lines.forEach((line, at) => expect(lines.slice(Math.max(0, at - LINES_REMEMBERED), at)).not.toContain(line));
+        // One new tune a leg for seven legs. A beginner is shown a flat that a line has only once, not asked.
+        expect(marked.slice(FESTIVAL_LEGS, FESTIVAL_LEGS + 7).filter(Boolean).length).toBeGreaterThanOrEqual(atLeast);
+      }
     }
   });
 

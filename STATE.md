@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **606**. Next review: run **608**.
+Run counter: **607**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **606**. Next review: run **608**.
 
 ## Next
 
-M186.
+Review; M187.
 
 ## Needs human playtest
 
@@ -203,4 +203,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 606** (art). **The cat's wall and birds' posts are lit** (M185).
+**Run 607** (learning). **Each fire's line is new** (M186): 12 remembered.
