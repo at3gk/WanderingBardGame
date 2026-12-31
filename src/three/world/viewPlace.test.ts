@@ -4,7 +4,7 @@ import { generateRoad, sampleRoad } from '../../core/road';
 import { createPainterlyGlobals } from '../painterly';
 import { cottageSites, ROAD_HALF_WIDTH, WorldStreamer } from './WorldStreamer';
 import { outwardFraction } from './geometry';
-import { VIEW_PLACE_HALF_M, VIEW_PLACE_ORDER, viewPlaceOfLeg, type ViewPlace } from './viewPlace';
+import { isSeenThrough, VIEW_PLACE_HALF_M, VIEW_PLACE_ORDER, viewPlaceOfLeg, type ViewPlace } from './viewPlace';
 import { bellGeometry, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 
 const ROADS = Array.from({ length: 60 }, (_, i) => generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
@@ -31,7 +31,7 @@ describe('viewPlaces', () => {
       for (const place of places) {
         const lane = sampleRoad(road, place.z);
         expect(Math.abs(place.x - lane.x) * Math.cos(lane.heading)).toBeGreaterThan(VIEW_PLACE_HALF_M + ROAD_HALF_WIDTH - 1);
-        for (const house of cottageSites(road)) expect(Math.hypot(place.x - house.x, place.z - house.z)).toBeGreaterThan(8);
+        for (const house of cottageSites(road, place.kind)) expect(Math.hypot(place.x - house.x, place.z - house.z)).toBeGreaterThan(8);
         for (const stop of road.stops) {
           expect(Math.hypot(place.x - sampleRoad(road, stop.s).x, place.z - stop.s)).toBeGreaterThanOrEqual(15);
         }
@@ -52,6 +52,28 @@ describe('viewPlaces', () => {
         expect(seen).toBe(true);
       }
     }
+  });
+});
+
+describe('what is behind it (M203)', () => {
+  it('is never a house, where it has an opening that one would fill', () => {
+    let behind = 0;
+    let all = 0;
+    for (const { road, places } of placed) {
+      for (const place of places.filter(({ kind }) => isSeenThrough(kind))) {
+        const houses = cottageSites(road, place.kind);
+        const stop = road.stops.filter(({ kind, s }) => kind === 'vista' && s < place.z).at(-1)!;
+        const eye = sampleRoad(road, stop.s);
+        const bearing = (at: { x: number; z: number }) => Math.atan2(at.x - eye.x, at.z - eye.s);
+        const away = (at: { x: number; z: number }) => Math.hypot(at.x - eye.x, at.z - eye.s);
+        all += 1;
+        const hides = houses.some((house) => away(house) > away(place) && away(house) < 140
+          && Math.abs(bearing(house) - bearing(place)) < 3.5 / away(place) + 3 / away(house));
+        if (hides) behind += 1;
+      }
+    }
+    expect(all).toBeGreaterThan(15);
+    expect(behind).toBe(0);
   });
 });
 

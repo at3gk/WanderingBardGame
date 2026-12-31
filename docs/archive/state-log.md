@@ -6169,3 +6169,5 @@ were repeats, word for word.
 **Run 613** (first minutes). **Who is met stays in the picture** (M194).
 
 **Run 615** (art). **The burner shows** (M196).
+
+**Run 617** (learning). **A tune known by heart sets out written** (M201). M199: closed.

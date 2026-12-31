@@ -157,7 +157,12 @@ export class RoadSignBoard {
       const fits = Math.floor((parseFloat(style.fontSize) * (width - 2)) / wanted);
       if (fits >= plain) style.fontSize = `${fits}px`;
     }
-    if (this.words) closeUp(this.words);
+    if (this.words) {
+      // Bare lane shows each side of the paper: a title that only just fitted ran edge to edge (M204).
+      const glass = width + 2 * journal.left;
+      this.words.parentElement!.style.maxWidth = beside ? '' : `${glass - 4 * SLIP_MARGIN}px`;
+      closeUp(this.words);
+    }
     // The paper is as wide as the widest thing written on it. A bookmark that
     // stands beside it is a button of its own.
     let widest = 0;

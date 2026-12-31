@@ -44,6 +44,10 @@ const SIZE: Record<ViewPlaceKind, number> = { windmill: 0.9, castle: 1, belfry: 
 export const VIEW_PLACE_RIGHT_M = 9;
 /** Half as wide as the widest of them. */
 export const VIEW_PLACE_HALF_M = 4.6;
+/** It has an opening, and a house in that is neither one thing nor the other. */
+export function isSeenThrough(kind: ViewPlaceKind): boolean {
+  return kind === 'belfry' || kind === 'arches';
+}
 const CLEAR_OF_LANE_M = 1.4;
 const CLEAR_OF_STOP_M = 15;
 const CLEAR_OF_HOUSE_M = 9;
@@ -75,8 +79,7 @@ export function viewPlaces(
     // A few metres either way, so that two mills are not one mill.
     const wantAhead = VIEW_PLACE_AHEAD_M[kind] + (rand() - 0.5) * 8;
     const wantRight = VIEW_PLACE_RIGHT_M + (rand() - 0.5) * 2;
-    // And a house in the opening of an arch is neither.
-    const seenThrough = kind === 'belfry' || kind === 'arches';
+    const seenThrough = isSeenThrough(kind);
     let best: ViewPlace | null = null;
     let bestCost = Infinity;
     for (let ahead = 40; ahead <= 76; ahead += 3) {

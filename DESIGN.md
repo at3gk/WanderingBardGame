@@ -728,6 +728,14 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 618 (the review).** Day one played whole at 360x740 (six minutes, no fault heard or seen in the tune), day two and days 14 and 15 stop by stop (M202).
+  The three weakest: (1) at some views with an opening, farmhouses filled the arches or the bell gate and the two made one lump. *Done* (M203): on those legs
+  the houses past the view stand across the lane; 3 views in 60 days, now none. (2) A sign with a long title still ran edge to edge at 390 px when it only just fitted.
+  *Done* (M204): there is always bare lane each side. (3) The old teacher was the old woman of the first busk to the last stitch, met as a stranger. *Done* (M205): teal, with a
+  gold hood. She stands out less than in plum (66% clear, from 81), and well over the floor. Next: people half behind the bard (M206).
+  Rejected: moving houses on every leg, which took half of them from the side a phone sees; the teacher in cream, a chess piece on a plinth; and, as in run 600, people
+  already met turning up at a busk. That was built again this run, from a stale copy of main, and dropped. NOTHING ELSE CUT.
+
 - **2026-12-31, run 617.** **A tune known by heart sets out written** (M201). The second week was played whole (M199, legs 6 and 7 with saves of five and six
   fires): nothing in it needed fixing. What nobody had seen was a tune chosen in the songbook and walked with until its letters were gone, because the saves
   the tools made for "the second month" gave each place a strength of 0.85 out of 40, a beginner's. Played with a true one, the staff went blank within a second of

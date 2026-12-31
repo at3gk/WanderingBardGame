@@ -78,7 +78,7 @@ import {
 } from './geometry';
 import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, meetingsByRiver, onPlanks, riverHeard, riverSideAt } from './bridge';
 import { STOP_HALT_M } from '../viewStaging';
-import { VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaceOfLeg, viewPlaces, type ViewPlace } from './viewPlace';
+import { isSeenThrough, VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaceOfLeg, viewPlaces, type ViewPlace, type ViewPlaceKind } from './viewPlace';
 import { BELL_PIVOT, bellGeometry, MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
 
@@ -1962,6 +1962,12 @@ const COTTAGE_STOP_MARGIN_M = 13;
  * lost on an orange roof: one road in five. Further on a house is small and in the haze.
  */
 export const COTTAGE_BUSK_AHEAD_M = 70;
+/**
+ * And as far as this past a view, across the lane from the arches or the bell gate, if one stands
+ * there (M203, run 618): roofs filled the openings, and the two made one lump. Not on other legs:
+ * an upright phone passes a house on that side without seeing it.
+ */
+const COTTAGE_VIEW_ACROSS_M = 140;
 /** A view looks up the road. Nobody's roof belongs in it. */
 const COTTAGE_VIEW_AHEAD_M = 60;
 /** More fall than this from corner to corner and the ground is no place to build. */
@@ -1991,7 +1997,7 @@ export interface CottageSite {
 }
 
 /** Every cottage on a day's road. A property of the seed, on a stream of its own. */
-export function cottageSites(road: DailyRoad): CottageSite[] {
+export function cottageSites(road: DailyRoad, view?: ViewPlaceKind): CottageSite[] {
   const sites: CottageSite[] = [];
   road.bands.forEach((band, b) => {
     if (band.biomeId !== 'village') return;
@@ -2006,7 +2012,8 @@ export function cottageSites(road: DailyRoad): CottageSite[] {
       // Two in three on `DRESSING_SIDE`, where the camera looks; the others are
       // what makes it a lane between houses from further down the road.
       const behindBanner = road.stops.some((stop) => stop.kind === 'busk' && s > stop.s && s - stop.s < COTTAGE_BUSK_AHEAD_M);
-      const side = built % 3 === 1 || behindBanner ? -DRESSING_SIDE : DRESSING_SIDE;
+      const behindView = view !== undefined && isSeenThrough(view) && road.stops.some((stop) => stop.kind === 'vista' && s > stop.s && s - stop.s < COTTAGE_VIEW_ACROSS_M);
+      const side = built % 3 === 1 || behindBanner || behindView ? -DRESSING_SIDE : DRESSING_SIDE;
       const u = side * randRange(rand, COTTAGE_OFFSET_M[0], COTTAGE_OFFSET_M[1]);
       const scale = randRange(rand, 0.95, 1.15);
       const turn = randRange(rand, 0.35, 0.75);
@@ -2340,7 +2347,8 @@ export class WorldStreamer {
       under === null ? 0 : Math.min(...[-9, -4, 0, 4, 9].map((d) => sampleRoad(road, under + d).y)) - BRIDGE_CLEAR_M;
     this.dressings = stopDressingSites(road);
     this.keepCampClear(options.festival ?? false);
-    this.cottages = cottageSites(road);
+    const view = viewPlaceOfLeg(options.campfires ?? 0);
+    this.cottages = cottageSites(road, view);
     this.riverGoesRound = [
       ...this.cottages,
       ...road.stops.flatMap(({ kind, s }) => (kind === 'vista' ? [{ s: s + VIEW_PLACE_AHEAD_M.windmill, u: -VIEW_PLACE_RIGHT_M }] : [])),
@@ -2349,7 +2357,7 @@ export class WorldStreamer {
       const river = this.riverAt(z);
       const at = sampleRoad(road, z);
       return river.strength > 0 && riverDistance(river, (x - at.x) * Math.cos(at.heading)) < river.reach + 1;
-    }, this.cottages, viewPlaceOfLeg(options.campfires ?? 0));
+    }, this.cottages, view);
 
     // Three materials for the whole world. Vertex and instance colours carry
     // every difference between a village oak and a riverside willow, which
