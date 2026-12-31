@@ -2585,3 +2585,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   purse. Now the moon keeps its place on the screen, level with the purse, and on that night the page stands a little lower. Only "Your walk is kept" or
   the postcard's words give way, by the rule there already was.
   CUT: nothing. Rejected: a stiller camera at the fire (the scene needs its breath), and a smaller ring (it is the thing to look at).
+- 2026-12-31 (run 606) — **The cat's wall and the birds' posts are lit** (M185). All afternoon the side toward the camera was near black, a hole in
+  a sunlit field, and darker than the cat, owl, nightingale or kingfisher on it. They now have the light the animals have, and the wall reads as stone and
+  the posts as wood at every hour. The wall's upper course is a little deeper: lit, its ledge was a dashed white line. The other meetings' props (cart, hull, staffs) had
+  this light already. CUT: the rule that kept it from them. Rejected: the houses' weaker light, because the animals beside it have the full one.

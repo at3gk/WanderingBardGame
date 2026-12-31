@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **605**. Next review: run **608**.
+Run counter: **606**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **605**. Next review: run **608**.
 
 ## Next
 
-M185.
+M186.
 
 ## Needs human playtest
 
@@ -203,4 +203,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 605** (art). **The ringed moon stays whole above the page** (M184).
+**Run 606** (art). **The cat's wall and birds' posts are lit** (M185).

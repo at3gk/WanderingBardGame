@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M185 | art and sound | **The cat's wall is black in daylight.** At the wall cat's meeting the side of the wall that faces the camera is near black (36,41,38 at 390x844, leg 8 in the afternoon, run 605), a hole in a sunlit field with two cats on it. It is a figure's part with no light on its shaded side: give the wall the fill that houses and stones have (`BUILT_FILL`, `fill`), in `SmallCreatures.ts`. Then look at the other props that come with a meeting (cart, boat, shrine, hedge) in the same light: `who-is-met.mjs`. The cats must still stand out from it. |
+| M186 | learning that sticks | **The fire's line is new all the way to the festival.** Only four lines are remembered, so in the 13 fires to the festival a beginner is asked about two lines a second time, and somebody who knows the line plays it from memory instead of reading it. In the simulated month (`monthOfWalking.test.ts`, run 606) different lines asked, of 13: 10.8 for a beginner and 11.2 for a steady player when 4 are remembered, 12.1 and 12.5 at 8, all 13 at 12; every other check there still passed. Set `LINES_REMEMBERED` in `core/fireLine.ts` to 12, tighten the test about the last two fires to match, check an old save with four lines loads, and check that a second month (Book Two, F# and Bb lines) still finds a line. Run `fire-line.mjs`. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The
