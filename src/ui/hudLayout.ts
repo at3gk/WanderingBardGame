@@ -493,6 +493,8 @@ export const PAGE_SIDE_CLEAR = 36;
 export const PAGE_HEAD_CLEAR = 44;
 /** The same above the flame's very tip: dark enough to see it burn against (M153). */
 export const PAGE_TIP_CLEAR = 20;
+/** More than the purse row kept bare over an upright page, on a night with a moon to look up at (M184). */
+export const PAGE_MOON_CLEAR = 16;
 /** A page laid above the fire needs at least this much room under the journal card, or it stays where it was. */
 const PAGE_MIN_BAND = 120;
 /** On an upright screen, room enough above the fire to go there without trying a column first. */
@@ -526,6 +528,7 @@ export function tonightsPageBox(
   viewportHeight: number,
   contentHeight: number,
   avoid: readonly ScreenPoint[],
+  skyClear = 0,
 ): PagePlacement {
   const { instrument, safe, coins } = chrome;
   const left = Math.max(0, instrument.left - 22);
@@ -554,7 +557,7 @@ export function tonightsPageBox(
     maxHeight: bandFoot - ceiling,
   };
   // Upright, the buttons stand above the bottom row, where a column's foot would be.
-  if (points.length > 0 && !isWideFrame(viewportWidth / Math.max(1, viewportHeight)) && band.maxHeight >= PAGE_GOOD_BAND) return band;
+  if (points.length > 0 && !isWideFrame(viewportWidth / Math.max(1, viewportHeight)) && band.maxHeight >= PAGE_GOOD_BAND) return { ...band, maxHeight: band.maxHeight - skyClear };
 
   const height = Number.isFinite(contentHeight) && contentHeight > 0 ? contentHeight : 0;
   const topY = footY - height;

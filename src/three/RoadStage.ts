@@ -44,7 +44,7 @@
  */
 
 import { pageHost, pageViewport } from '../ui/bigScreen';
-import { PAGE_TIP_CLEAR } from '../ui/hudLayout';
+import { PAGE_MOON_CLEAR, PAGE_TIP_CLEAR } from '../ui/hudLayout';
 import { listenForHelperTaps } from '../ui/helperTap';
 import { TouchRing } from '../ui/touchRing';
 import { driftNote, type Glass } from '../ui/driftNote';
@@ -62,6 +62,7 @@ import {
   greenLightDirection,
   moonDirection,
   moonHaloRadius,
+  MOON_SETTLED_COS,
   ROAD_MOON_EASE_SEC,
   roadMoonAmount,
   roadMoonDirection,
@@ -1126,7 +1127,7 @@ export class RoadStage implements Stage {
     this.bard.group.getWorldPosition(this.avoidScratch);
     this.avoidScratch.y += 0.9;
     const bard = toScreen(this.avoidScratch);
-    this.hud.setPageAvoid([fire, { ...tip, clear: PAGE_TIP_CLEAR }, bard]);
+    this.hud.setPageAvoid([fire, { ...tip, clear: PAGE_TIP_CLEAR }, bard], this.campSky === 'moon' ? PAGE_MOON_CLEAR : 0);
   }
 
   /**
@@ -3525,7 +3526,7 @@ export class RoadStage implements Stage {
     const aspect = this.rig.camera.aspect;
     const dir =
       kind === 'moon'
-        ? moonDirection(eye, this.metStarLook, fov, aspect)
+        ? moonDirection(eye, this.metStarLook, fov, aspect, this.hud.skyRow)
         : kind === 'green'
           ? greenLightDirection(eye, this.metStarLook)
           : firstStarDirection(eye, this.metStarLook, fov, aspect, sun);
@@ -3533,6 +3534,26 @@ export class RoadStage implements Stage {
     this.metMoonRing = moonHaloRadius(fov, aspect);
     this.metSkyKind = kind;
     this.metStar = true;
+  }
+
+  /**
+   * The ringed moon over the fire. While the camera swings round to the fire it
+   * waits in the sky of the shot to come; from then it keeps its place on the
+   * screen, slowly, because the camera's breath carried it 14 px down behind the
+   * page and the strip above the page has none to spare (M184).
+   */
+  private hangFireMoon(dt: number): void {
+    const cam = this.rig.camera;
+    const held = this.scratchMoon.copy(this.metStarDir);
+    const fresh = this.metStarShown === 0;
+    this.placeInSky('resting', 'moon');
+    if (fresh) return;
+    const look = cam.getWorldDirection(this.avoidScratch);
+    if (this.metStarLook.sub(this.metStarEye).normalize().dot(look) > MOON_SETTLED_COS) {
+      const d = moonDirection(cam.position, look.add(cam.position), cam.fov, cam.aspect, this.hud.skyRow);
+      this.metStarDir.set(d.x, d.y, d.z);
+    }
+    this.metStarDir.lerp(held, Math.exp(-dt / ROAD_MOON_EASE_SEC)).normalize();
   }
 
   /**
@@ -5224,7 +5245,8 @@ export class RoadStage implements Stage {
     // way after (task 313). Linear, like tomorrow's road, so a posed frame is
     // fully there inside the settle the screenshot tools wait out.
     // Placed afresh each frame at the fire, where a phone may be turned while it is up.
-    if (this.campSky) this.placeInSky('resting', this.campSky);
+    if (this.campSky === 'moon') this.hangFireMoon(frameDt);
+    else if (this.campSky) this.placeInSky('resting', this.campSky);
     const starStep = frameDt * MEETING_STAR_RATE;
     const starWanted = this.metStar ? 1 : 0;
     this.metStarShown = Math.max(

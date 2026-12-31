@@ -1225,7 +1225,7 @@ export class Hud {
     this.setPressInCorner(false);
     this.pageBox.style.width = `${Math.min(PAGE_MAX_WIDTH, 0.52 * width)}px`;
     const contentHeight = this.pageShown ? this.pageBox.offsetHeight : 0;
-    const placed = tonightsPageBox(this.chrome, width, height, contentHeight, this.pageAvoid);
+    const placed = tonightsPageBox(this.chrome, width, height, contentHeight, this.pageAvoid, this.pageSkyClear);
     this.pageBox.style.left = `${placed.left}px`;
     this.pageBox.style.bottom = `${placed.bottom}px`;
     this.pageBox.style.width = `${placed.width}px`;
@@ -1338,13 +1338,22 @@ export class Hud {
     if (this.pageTitle) this.pageTitle.style.paddingRight = on ? '56px' : '';
   }
 
+  private pageSkyClear = 0;
+
+  /** The middle of the purse's row, as a share of the screen's height: the sky an upright page leaves bare. */
+  get skyRow(): number {
+    const { top, height } = this.chrome.coins;
+    return (top + height / 2) / Math.max(1, pageViewport().height);
+  }
+
   /**
    * Tell the page where the fire and the bard are on screen (task 290). The
    * stage calls this every resting frame; the page is relaid only when it is
    * up and a point has moved more than a few pixels since it was placed.
    */
-  setPageAvoid(points: readonly ScreenPoint[]): void {
+  setPageAvoid(points: readonly ScreenPoint[], skyClear = 0): void {
     this.pageAvoid = points;
+    this.pageSkyClear = skyClear;
     if (!this.pageShown) return;
     const used = this.pageAvoidUsed;
     const moved =

@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **604**. Next review: run **608**.
+Run counter: **605**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **604**. Next review: run **608**.
 
 ## Next
 
-M184.
+M185.
 
 ## Needs human playtest
 
@@ -143,13 +143,13 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 **The bottom row**
 - All words hang on one sheet, scaled past 600 px (`ui/bigScreen.ts`). Use
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
-- Three marks only, low (`ROW_FOOT`): low notes need the room. The ring fits what is left (`roomAt`).
+- Three marks only, low (`ROW_FOOT`). The ring fits what is left (`roomAt`).
 - Case and book open on one solid page (`ui/menuPage.ts`, sized by
   `menuPageLayout`). While it is up the bard stands and the next note waits
   (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
   `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
 - The purse buys cloaks (`core/cloaks.ts`: colours only).
-  It opens with the case. When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. `cloaks.mjs`.
+  When it shows: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. `cloaks.mjs`.
 
 **The fire**
 - One offer at a time, beside "Walk on" (`fireOffer`); the line is the bright one till answered (`offerLeads`): the line
@@ -166,7 +166,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
   to it (`glanceToward`). No three.js lights. `fire-ahead.mjs`.
-- A moon or green light is over some fires (`core/fireSky.ts`). `fire-sky.mjs` (M184).
+- A moon or green light is over some fires (`core/fireSky.ts`). The moon holds its place on screen (`hangFireMoon`). `fire-sky.mjs`.
 - Sat down: doors at 2 s, paper at 4 or a tap. `dusk-seen.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
@@ -203,4 +203,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 604** (return). **The evening is seen before the page** (M183).
+**Run 605** (art). **The ringed moon stays whole above the page** (M184).

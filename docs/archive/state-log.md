@@ -6143,3 +6143,5 @@ were repeats, word for word.
 **Run 602** (first minutes). **Each morning its own** (M181): sign lower, five dawns.
 
 **Run 603** (art). **Each evening its own** (M182).
+
+**Run 604** (return). **The evening is seen before the page** (M183).

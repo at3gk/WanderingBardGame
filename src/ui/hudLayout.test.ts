@@ -410,6 +410,12 @@ describe('tonightsPageBox (task 290: the page keeps off the fire)', () => {
     expect(placed.left + placed.width).toBeLessThanOrEqual(390);
   });
 
+  it('gives up a strip of its room to the moon, and stands on the same foot (M184)', () => {
+    const points = [{ x: 172, y: 475 }, { x: 272, y: 474 }];
+    const plain = tonightsPageBox(at(390, 844), 390, 844, 331, points);
+    expect(tonightsPageBox(at(390, 844), 390, 844, 331, points, 16)).toEqual({ ...plain, maxHeight: plain.maxHeight - 16 });
+  });
+
   it('lays it above the fire on a tablet held upright, clear of the buttons (run 461)', () => {
     // An 820x1180 tablet, in the pixels its pages are laid out in.
     const chrome = at(600, 863);

@@ -2580,3 +2580,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   under a bare sky, and the paper comes at 4, or at a tap. Nobody waits for it who does not want to.
   CUT: the separate, longer wait on a night with a moon; every night has it, and that night's doors come two seconds sooner than they did.
   Rejected: a shorter page (it is already down to pictures), and a longer look: at 4 s a child is asking what happens next.
+- 2026-12-31 (run 605) — **The ringed moon stays whole above the page** (M184). On an upright phone the page covered the foot of its ring, on the
+  one night in five a child is told to look up. Two causes: the camera's breath carried the moon 14 px down, and the page took all the room up to the
+  purse. Now the moon keeps its place on the screen, level with the purse, and on that night the page stands a little lower. Only "Your walk is kept" or
+  the postcard's words give way, by the rule there already was.
+  CUT: nothing. Rejected: a stiller camera at the fire (the scene needs its breath), and a smaller ring (it is the thing to look at).
