@@ -449,10 +449,10 @@ const FESTIVAL_CHEER_SEC = 6;
 const FESTIVAL_ENCORE_SEC = 2.5;
 /** A tune by heart nobody goes on with is let go after this long. */
 const HEART_LEFT_MS = 20_000;
-/** The camera takes 1.6 s to settle on the fire; the page opens as it lands. */
+/** The camera takes 1.6 s to settle on the fire; "Walk on" comes as it lands. */
 const CAMP_PAGE_WAIT_SEC = 2;
-/** The same on a night with something in the sky: long enough to see it arrive. A tap still opens the page at once. */
-const CAMP_SKY_WAIT_SEC = 4;
+/** And the paper this much later, so that the evening is seen first (M183). A tap brings it at once. */
+const CAMP_SKY_SEC = 2;
 /** Taps this soon after sitting down were meant for the last notes. */
 const CAMP_TAP_DEAF_SEC = 0.8;
 /** Notes landed in one go before a tune counts as played. */
@@ -661,6 +661,8 @@ export class RoadStage implements Stage {
   private festivalBreathSec = 0;
   /** Seconds since camp was made while tonight's page is still to open, or null. */
   private campPageWaitSec: number | null = null;
+  /** He has only just sat down: tonight's sky has not been looked at yet. */
+  private campSkyUnseen = false;
   /** The song on the staff, for the fire to read back. */
   private playingId = '';
   /** Notes hit in this performance before the tune now playing began. */
@@ -1945,7 +1947,7 @@ export class RoadStage implements Stage {
       }
       if (this.festivalCheerSec > 0) return;
       if (this.hud.isChoiceUp) return this.cheerAgain();
-      if (this.hud.isPageArriving) return;
+      if (this.hud.isPageArriving) return this.hud.hurryPage();
     }
     // Between two songs of the set a tap means "go on".
     if (this.journey.phase === 'resting' && !this.performance && this.festivalQueue) {
@@ -3992,6 +3994,7 @@ export class RoadStage implements Stage {
     // (run 431): two readings of one day, the useful one second.
     this.hud.clearSay();
     this.campPageWaitSec = 0;
+    this.campSkyUnseen = !this.festivalPlace;
     this.campSky = isFestivalEve(this.journey) ? null : fireSky(this.journey);
   }
 
@@ -4008,13 +4011,14 @@ export class RoadStage implements Stage {
       return;
     }
     this.campPageWaitSec += dt;
-    const wait = this.festivalPlace ? FESTIVAL_PAGE_WAIT_SEC : this.campSky ? CAMP_SKY_WAIT_SEC : CAMP_PAGE_WAIT_SEC;
-    if (this.campPageWaitSec >= wait) this.openTonightsPage();
+    const wait = this.festivalPlace ? FESTIVAL_PAGE_WAIT_SEC : CAMP_PAGE_WAIT_SEC;
+    if (this.campPageWaitSec >= wait) this.openTonightsPage(this.campSkyUnseen ? CAMP_SKY_SEC : 0);
   }
 
-  private openTonightsPage(): void {
+  private openTonightsPage(skySec = 0): void {
     this.campPageWaitSec = null;
-    this.hud.showPage(this.composeTonightsPage());
+    this.campSkyUnseen = false;
+    this.hud.showPage(this.composeTonightsPage(), skySec);
   }
 
   /**

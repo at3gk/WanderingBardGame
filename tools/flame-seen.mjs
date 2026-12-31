@@ -39,7 +39,7 @@ const night = async (fires) => {
     ] };
     s.pose({ s: s.road.lengthM - 3 });
   });
-  await page.waitForFunction(() => window.bard.stage.hud.isPageOpen, null, { timeout: 60000, polling: 100 });
+  await page.waitForFunction(() => window.bard.stage.hud.paperLaidAt !== null, null, { timeout: 60000, polling: 100 });
   await page.waitForTimeout(3000);
   const r = await page.evaluate(() => {
     const s = window.bard.stage;

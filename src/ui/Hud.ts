@@ -256,6 +256,10 @@ export class Hud {
   private pageShown = false;
   /** When the page went up (performance.now ms). See `isPageArriving`. */
   private pageShownAt = 0;
+  /** When its paper started to appear, or null while the doors stand under a bare sky (M183). */
+  private paperLaidAt: number | null = null;
+  private skySec = 0;
+  private pageRows: readonly HTMLElement[] = [];
   /** Where the fire and the seated bard are on screen (task 290); the page keeps off them. */
   private pageTitle: HTMLElement | null = null;
   private pageAvoid: readonly ScreenPoint[] = [];
@@ -566,7 +570,7 @@ export class Hud {
     this.campDoor = door();
     this.campOffer = door();
     const takeWalkOn = () => {
-      if (!this.pageShown || this.isPageArriving) return;
+      if (!this.pageShown || this.areDoorsArriving) return;
       this.hidePage();
       this.walkOnCb?.();
     };
@@ -576,7 +580,7 @@ export class Hud {
     });
     bindRowActivation(this.campDoor, false, takeWalkOn);
     const takeOffer = () => {
-      if (!this.pageShown || this.isPageArriving || !this.offered) return;
+      if (!this.pageShown || this.areDoorsArriving || !this.offered) return;
       const offer = this.offered;
       this.hidePage();
       this.offerCb?.(offer);
@@ -798,9 +802,16 @@ export class Hud {
    * must not fold it, or walk on, before anybody has seen it.
    */
   get isPageArriving(): boolean {
-    if (!this.pageShown) return false;
-    const upMs = performance.now() - this.pageShownAt;
-    return upMs < (this.stillDrumming() ? PAGE_DRUMMED_MS : PAGE_ARRIVING_MS);
+    return this.pageShown && (this.paperLaidAt === null || this.justUp(this.paperLaidAt));
+  }
+
+  /** The same for the two doors, which do not wait for the paper. */
+  private get areDoorsArriving(): boolean {
+    return this.pageShown && this.justUp(this.pageShownAt);
+  }
+
+  private justUp(since: number): boolean {
+    return performance.now() - since < (this.stillDrumming() ? PAGE_DRUMMED_MS : PAGE_ARRIVING_MS);
   }
 
   /**
@@ -808,8 +819,11 @@ export class Hud {
    * reveal one by one, the way a page is read aloud, and each moment is
    * inked in the light it happened under. A tap folds it away; `strikeCamp`
    * folds it away too, so it cannot outlive the fire.
+   *
+   * With `skySec` the doors come at once and the paper that much later, so the
+   * evening is seen and nobody is kept (M183). A tap brings it sooner: `hurryPage`.
    */
-  showPage(page: PageContent): void {
+  showPage(page: PageContent, skySec = 0): void {
     this.pageShown = true;
     this.pageShownAt = performance.now();
     // A line from before the page would lie across its first words.
@@ -993,9 +1007,24 @@ export class Hud {
       this.pageBox.appendChild(row);
     }
 
+    this.pageRows = rows;
     this.layoutPage();
+    this.paperLaidAt = null;
+    this.skySec = skySec;
+    if (skySec <= 0) this.layPaper();
+  }
+
+  /** A tap under the bare sky: the paper comes now. Not for a thumb still going from the tune. */
+  hurryPage(): void {
+    if (!this.areDoorsArriving) this.layPaper();
+  }
+
+  private layPaper(): void {
+    if (!this.pageShown || this.paperLaidAt !== null) return;
+    this.paperLaidAt = performance.now();
     this.pageBox.style.opacity = '1';
     this.pageBox.style.pointerEvents = 'auto';
+    const rows = this.pageRows;
     // Two frames, so the rows' transitions start from their styled zero
     // rather than being collapsed into the same style flush.
     requestAnimationFrame(() =>
@@ -1534,6 +1563,8 @@ export class Hud {
       this.coinsAttention = Math.max(0, this.coinsAttention - step);
       if (this.coinsAttention === 0) this.applyPickable();
     }
+
+    if (this.pageShown && this.paperLaidAt === null && (this.skySec -= step) <= 0) this.layPaper();
 
     this.applyJournal(this.journal.tick(step));
   }

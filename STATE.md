@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **603**. Next review: run **608**.
+Run counter: **604**. Next review: run **608**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **603**. Next review: run **608**.
 
 ## Next
 
-M183.
+M184.
 
 ## Needs human playtest
 
@@ -124,7 +124,7 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves; `FIRES=13` is the second month.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, which stands still behind an open menu. `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
-  `core/calm.ts` says so (Android: `BardMotion`). Buttons need a role, a name and `aria-hidden` while
+  `core/calm.ts` says so (Android: `BardMotion`). Buttons need a role, a name, `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. `calm.mjs`.
 - Font sizes: `type(px)` in `ui/textScale.ts`, 1 to 1.5 (shell: `BardText`). A box that holds words must grow by
   `HudChrome.text`. `big-text.mjs`; `TEXT=1.5` works on any tool.
@@ -160,14 +160,14 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line.
   Songs, order or fade changed: `monthOfWalking.test.ts`. Run `fire-line.mjs` (`ONLY=small`).
-- Taps are ignored for 0.8 s, by the page 0.9 s (4 s drumming).
+- Deaf to taps 0.8 s, the page 0.9 s (4 s drumming).
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
   Too long: `Hud.layoutPage` drops rows (`display` is never '').
-  Off the flame's tip (`flameTipM`): `flame-seen.mjs`.
-  Run `camp-page.mjs`, and again with `TEXT=1.5 ONLY=phone-small`.
+  Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short (`comeToCamp`): a far glow, a wide light (`setAcross`), the shot turned
-  to it (`glanceToward`). No three.js lights (relinks shaders). `fire-ahead.mjs`.
-- A moon or green light is over some fires (`core/fireSky.ts`); the page then waits 4 s. `fire-sky.mjs`.
+  to it (`glanceToward`). No three.js lights. `fire-ahead.mjs`.
+- A moon or green light is over some fires (`core/fireSky.ts`). `fire-sky.mjs` (M184).
+- Sat down: doors at 2 s, paper at 4 or a tap. `dusk-seen.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
 **The road**
@@ -203,4 +203,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 603** (art). **Each evening its own** (M182).
+**Run 604** (return). **The evening is seen before the page** (M183).

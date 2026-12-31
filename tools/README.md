@@ -1360,6 +1360,11 @@ at side by side: does each day end its own way, and does the fire still glow? Ab
 evenings on one road: `DAYS=1` with `FIRES=0` to `3`. Contrast: `FIRES=1 HOURS=0.77,0.82,0.86,0.9,0.95`
 with `staff-contrast.mjs` and `word-contrast.mjs`.
 
+## `dusk-seen.mjs`
+
+Is the evening seen before the page covers it, and is nobody kept waiting? (run 604) Four evenings, a
+tap, and a "Walk on" under the bare sky, by the game's own clock. `SHOTS=<dir>`, `VIEWPORT=`. 40 s.
+
 ## `opening-frame.mjs`
 
 Does a leg's first picture show whole trees? (run 491) Opens `DAYS` days (12) from `FROM`
