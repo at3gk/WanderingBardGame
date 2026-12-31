@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **608**. Next review: run **618**.
+Run counter: **609**. Next review: run **618**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **608**. Next review: run **618**.
 
 ## Next
 
-M190.
+M191.
 
 ## Needs human playtest
 
@@ -178,8 +178,8 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 - Logs: `lieAlong`. Tree, stone: `aoTable.test.ts`. `leafyCrown` (`OAK`, `BUSH`), `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`.
-- Houses clear stops and views. Shade: `BUILT_FILL`. `village.mjs`.
-- No tree hides a banner or the fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
+- Houses clear stops and views; 70 m past a busk, across the lane. `BUILT_FILL`. `village.mjs`.
+- No tree hides banner or fire (`hidesStop`; `PITCH_AHEAD_M`). `busk-banner.mjs`.
 
 **Saves**
 - A file goes out through `core/phoneFiles.ts`, never a download link. A new
@@ -203,4 +203,4 @@ Google Play account, the upload key, a closed test (12 testers, 14 days), price,
 
 ## Recent runs
 
-**Run 608** (learning, review). **What was found is told** (M189); logs lie down (M187).
+**Run 609** (first minutes). **No roof behind a busk's banner** (M190).

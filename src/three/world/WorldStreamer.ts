@@ -1926,8 +1926,12 @@ const COTTAGE_MAX = 5;
 const COTTAGE_BAND_MARGIN_M = 22;
 /** Clear of the place where people are stood, and of the fire. */
 const COTTAGE_STOP_MARGIN_M = 13;
-/** And past a busk's pitch, by half a house and room to see between. */
-const COTTAGE_PITCH_M = 7;
+/**
+ * This far past a busk the houses stand across the lane from its banner (M190, run 609). On its
+ * side one was right behind it all the way there, whatever its setback, and the cloth and the lamp were
+ * lost on an orange roof: one road in five. Further on a house is small and in the haze.
+ */
+export const COTTAGE_BUSK_AHEAD_M = 70;
 /** A view looks up the road. Nobody's roof belongs in it. */
 const COTTAGE_VIEW_AHEAD_M = 60;
 /** More fall than this from corner to corner and the ground is no place to build. */
@@ -1971,7 +1975,8 @@ export function cottageSites(road: DailyRoad): CottageSite[] {
     while (s <= to && built < COTTAGE_MAX) {
       // Two in three on `DRESSING_SIDE`, where the camera looks; the others are
       // what makes it a lane between houses from further down the road.
-      const side = built % 3 === 1 ? -DRESSING_SIDE : DRESSING_SIDE;
+      const behindBanner = road.stops.some((stop) => stop.kind === 'busk' && s > stop.s && s - stop.s < COTTAGE_BUSK_AHEAD_M);
+      const side = built % 3 === 1 || behindBanner ? -DRESSING_SIDE : DRESSING_SIDE;
       const u = side * randRange(rand, COTTAGE_OFFSET_M[0], COTTAGE_OFFSET_M[1]);
       const scale = randRange(rand, 0.95, 1.15);
       const turn = randRange(rand, 0.35, 0.75);
@@ -2003,9 +2008,6 @@ function standCottage(
     const ahead = s - stop.s;
     if (Math.abs(ahead) < COTTAGE_STOP_MARGIN_M) return null;
     if (stop.kind === 'vista' && ahead > 0 && ahead < COTTAGE_VIEW_AHEAD_M) return null;
-    // Nor at the foot of a busk's banner, on the banner's side (M118).
-    const pitchSide = Math.sign(u) === DRESSING_SIDE;
-    if (stop.kind === 'busk' && pitchSide && ahead > 0 && ahead < PITCH_AHEAD_M[1] + COTTAGE_PITCH_M) return null;
   }
   const at = sampleRoad(road, s);
   const x = at.x + Math.cos(at.heading) * u;

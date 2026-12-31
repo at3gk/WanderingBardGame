@@ -1,7 +1,7 @@
 /** Where a village's houses stand (M55, run 485): off the lane, out of the way of people and views, and there. */
 import { describe, expect, it } from 'vitest';
-import { generateRoad } from '../../core/road';
-import { CHUNK_LENGTH, COTTAGE_SEEDS, cottageSites, ROAD_HALF_WIDTH } from './WorldStreamer';
+import { generateRoad, sampleRoad } from '../../core/road';
+import { CHUNK_LENGTH, COTTAGE_BUSK_AHEAD_M, COTTAGE_SEEDS, cottageSites, ROAD_HALF_WIDTH, stopDressingSites } from './WorldStreamer';
 import {
   AO_VERTEX_BUDGET,
   COTTAGE_HALF_DEPTH_M,
@@ -44,6 +44,27 @@ describe('cottageSites', () => {
         }
       }
     }
+  });
+
+  it('puts no house behind a busk\'s banner, from the road up to it (M190)', () => {
+    let near = 0;
+    for (const road of ROADS) {
+      const houses = cottageSites(road);
+      for (const stop of road.stops.filter(({ kind }) => kind === 'busk')) {
+        const pitch = stopDressingSites(road).find((site) => site.seed === stop.seed)!;
+        for (const house of houses.filter(({ s }) => s > stop.s && s - stop.s < COTTAGE_BUSK_AHEAD_M)) {
+          near += 1;
+          for (const back of [55, 40, 25, 12, 4]) {
+            const eye = sampleRoad(road, stop.s - back);
+            const bearing = (at: { x: number; z: number }) => Math.atan2(at.x - eye.x, at.z - eye.s);
+            const half = (COTTAGE_HALF_LENGTH_M * house.scale) / Math.hypot(house.x - eye.x, house.z - eye.s);
+            const where = `${road.dayKey}, house ${(house.s - stop.s).toFixed(0)} m on, from ${back} m`;
+            expect(Math.abs(bearing(house) - bearing(pitch)), where).toBeGreaterThan(half);
+          }
+        }
+      }
+    }
+    expect(near).toBeGreaterThan(5);
   });
 
   it('is short enough for the chunk of its last house to outlast its first on the shortest window', () => {
