@@ -79,7 +79,7 @@ Little Lamb* can tap it blind. So v1.0 rests on three things together:
    short line of the tune just walked, to find by thumb. It can be skipped, it
    is never marked, and a wrong note only sounds. **Shown, then asked** (run
    434): a dot shows a place the first time, and when it comes back only its name
-   is given. Another line each night (run 487). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
+   is given. Another line each night (run 487), and none a second time before the festival (run 607). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
    Then a tune heard on three roads, its letters gone, is asked for by heart, chosen or not (run 529).
 3. **A meeting leaves room to recall** (run 571). Nothing is timed there, so a half-known note stands bare for a moment
    and then its letter comes. Whoever taps sooner finds the letter left on the paper behind the tap. Day one is as on the walk.
@@ -2589,3 +2589,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   a sunlit field, and darker than the cat, owl, nightingale or kingfisher on it. They now have the light the animals have, and the wall reads as stone and
   the posts as wood at every hour. The wall's upper course is a little deeper: lit, its ledge was a dashed white line. The other meetings' props (cart, hull, staffs) had
   this light already. CUT: the rule that kept it from them. Rejected: the houses' weaker light, because the animals beside it have the full one.
+- 2026-12-31 (run 607) — **The fire's line is new all the way to the festival** (M186). Four lines were remembered, so in thirteen fires about two came
+  back, and a line that comes back can be played from memory. Twelve are remembered now: in the simulated months every one of thirteen is new for
+  every kind of player, and in a second month none returns within twelve fires. The places still come round, in other lines, which is the practice that
+  counts. The cost: after the seven Book Two tunes have each had their turn, a few evenings ask a new plain line before an old one with a sharp.
+  CUT: nothing. Rejected: remembering every line for ever, since the oldest coming back after a month is a fair question again.
