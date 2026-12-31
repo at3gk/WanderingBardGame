@@ -6139,3 +6139,5 @@ were repeats, word for word.
 **Run 600** (reasons to return). **Other people at each busk** (M180).
 
 **Run 601** (art). **Shadows are shade, not water** (M179).
+
+**Run 602** (first minutes). **Each morning its own** (M181): sign lower, five dawns.

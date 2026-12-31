@@ -69,6 +69,7 @@ import {
 } from './meetingStar';
 import { Sky, applyTimeOfDay, skyStateAt } from './sky';
 import { morningOf } from './mornings';
+import { eveningOf } from './evenings';
 import { LAND_KEYS } from './landKey';
 import { fogReachAt } from './fogReach';
 import { skylightSatGate } from './skylightGate';
@@ -5179,7 +5180,7 @@ export class RoadStage implements Stage {
   // --- frame -------------------------------------------------------------
 
   render(_alpha: number, frameDt: number): void {
-    const state = skyStateAt(this.shownDayFraction, morningOf(this.journey.campfires, this.journey.legIndex));
+    const state = skyStateAt(this.shownDayFraction, morningOf(this.journey.campfires, this.journey.legIndex), eveningOf(this.journey));
     applyTimeOfDay(this.app.globals, state, this.app.sun);
     const biome = biomeAt(this.road, this.journey.s);
     // The land key's colour is the biome's; its strength is the hour's
