@@ -1,24 +1,24 @@
 # STATE
 
-Run counter: **634**. Next review: **638**.
+Run counter: **635**. Next review: **638**.
 
 ## Where things stand
 
-- Android: release `android-test`.
+- Android: `android-test`.
 
 ## Next
 
-M221, or what a playtest says.
+M222, or a playtest.
 
 ## Needs human playtest
 
-PLAYTEST.md: one page, ten questions at most.
+PLAYTEST.md: one page, ten at most.
 
 ## Blocked on human
 
 `docs/store/release.md`: play it, hand it to a child, a
 Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone.
-- Close #446, #409.
+- Close PRs 446, 409.
 
 ## Know before touching
 
@@ -77,7 +77,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - `leave` saves and suspends the sound, `comeBack` lets the
   next note wait. A new mode with a tune reads its time through
   `tuneNowOrHeld`, and `stopWaiting` when it ends.
-- No sound: the game clock (`tuneAnchorSec` NaN); it
+- No sound: game clock (`tuneAnchorSec` NaN); it
   goes back by itself (`audio/soundWatch.ts`). `ctx.state` can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
@@ -184,10 +184,11 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## In this container
 
-- First `git fetch origin main`, alone.
+- Judge letters at scale 2: at 1 (`whole-leg.mjs`) C looks like G.
+- First fetch main, alone.
 - `npm ci && npm run build`, `npx vite preview &`,
   `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`.
 
 ## Recent runs
 
-**Run 634** (reasons to return). **He walks in to the festival** (M220): `festivalEdge`, `EDGE_SHOT`.
+**Run 635** (art). **The row of fires is readable sideways** (M221).

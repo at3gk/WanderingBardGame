@@ -869,7 +869,8 @@ export class Hud {
     if (page.festival) {
       if (page.fires) {
         const { lit, total } = page.fires;
-        const row = line('', { marginTop: '4px' });
+        // A little into the page's margins: at their width a small phone held sideways drew it too low to read (M221).
+        const row = line('', { margin: '4px -7px 0' });
         row.replaceChildren(fireRow(lit, total, { wide: true, onPaper: true, catching: lit !== this.firesSeen }));
         this.firesSeen = lit;
       }
