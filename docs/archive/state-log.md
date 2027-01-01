@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 621** (art). **The first pilgrim shows**: pale over deep (M198).
+
 **Run 620** (core feel, learning). **The staff is the songbook's cream sheet** (M207).
 
 **Run 619** (first minutes). **Whoever is met stands clear of him** (M206).
