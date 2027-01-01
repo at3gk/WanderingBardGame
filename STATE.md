@@ -4,7 +4,7 @@ Run counter: **642**. Next review: **648**.
 
 ## Next
 
-Play day three (`SAVE=`, `whole-leg.mjs`) for the next task.
+M229.
 
 ## Needs human playtest: PLAYTEST.md
 
