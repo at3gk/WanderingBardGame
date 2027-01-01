@@ -71,7 +71,7 @@ A tap on the walk proves timing, not reading: anyone who knows *Mary Had a
 Little Lamb* can tap it blind. So v1.0 rests on three things together:
 
 1. **The walk shows.** Position, letter and sound arrive together, hundreds of
-   times, and the letters fade. This only works if the staff can be *read* at
+   times, and the letters fade. A long note stays as long as it sounds (run 623). This only works if the staff can be *read* at
    arm's length on a phone: level lines, clear spaces, notes that do not cover
    each other. That is a teaching requirement before it is an art one.
 2. **The fire asks.** Practice, where you find the next note on a big still
@@ -727,6 +727,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- **2026-12-31, run 623.** **A long note stays on the staff while it sounds** (M210). The worry was a staff with nothing on it, which a new player may take for a game that has stopped.
+  Timed over the first walk, busk and all, it was never two seconds: about half a second after each long note on the lute, and by the tempo about twice that on the bells. The cause was worth curing anyway. A whole note is heard
+  for 2.6 seconds and was gone from the paper in 0.4, like the shortest one. Now a hollow note, two beats or more, stands just past the barline with its letter until
+  it has died away, and a long rest stays for as long as it is quiet. So how long a note is can be seen as well as heard, and when every note is played the staff is never
+  bare. Rejected: notes that come in from further off (the whole scroll would be slower or more crowded) and a bar drawn to show the length (it is not notation).
 
 - **2026-12-31, run 622.** Cut: **the near ground's two-tone mottle** (M209). It was made so that wide screens had no flat foreground. From behind the bard on an upright phone each
   patch, a metre wide, lay as a flat dark oval, and rows of them crossed the ruts like puddles in the first picture. Half strength and a finer grain were tried beside it: neither

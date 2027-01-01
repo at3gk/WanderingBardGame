@@ -145,6 +145,17 @@ const PAST_GRACE_MS = 260;
 /** How long a struck note's bloom lasts. */
 const STRIKE_MS = 420;
 
+/**
+ * A hollow note, two beats or more, stays on the paper for as long as it sounds
+ * (M210, run 623). It used to be gone as fast as a short one, so after the long note
+ * that ends a line the staff stood empty while the note was still to be heard.
+ */
+const HELD_BEATS = 2;
+/** The end of a held note, in which it goes. At once when the next is struck. */
+const HELD_OUT_MS = 260;
+/** How much of its ink is left when it goes: it dies away as the string does. */
+const HELD_LAST_INK = 0.5;
+
 /** The waiting note's ring: how wide it grows, in staff metres, and how often one goes out. */
 const RING_M = 0.95;
 const RING_PERIOD_SEC = 1.5;
@@ -647,6 +658,8 @@ interface LiveNote {
   revealLeadMs: number;
   /** Struck before its letter could be read, so it stays a moment to say it. */
   answers: boolean;
+  /** How long it stays, in ms, if it is long: a hollow note struck, or a rest. Otherwise 0. */
+  heldMs: number;
   /** Where it is this frame, in metres from the barline. */
   arc: number;
   /** How much of it is left when the note behind has no room for it, 0 to 1. */
@@ -1147,8 +1160,9 @@ export class SongNotes {
     if (!note || note.state !== 'travelling') return;
     for (const before of this.live.values()) {
       if (before.answers) before.changedMs = Math.min(before.changedMs, this.fxMs - (ANSWER_MS - ANSWER_OUT_MS));
+      else if (before.state === 'struck' && before.heldMs > 0) before.heldMs = Math.min(before.heldMs, this.fxMs - before.changedMs + HELD_OUT_MS);
     }
-    note.answers = owesAnswer(note.revealLeadMs, note.index === this.waitingIndex ? this.stoodMs : 0);
+    note.answers = note.heldMs === 0 && owesAnswer(note.revealLeadMs, note.index === this.waitingIndex ? this.stoodMs : 0);
     note.state = 'struck';
     note.changedMs = this.fxMs;
     this.burst(note, judgement);
@@ -1411,6 +1425,7 @@ export class SongNotes {
             this.beats[this.cursor - 1],
             this.revealLeads?.[this.cursor] ?? TRAVEL_TIME_MS,
             this.stepOf(beat),
+            heldForMs(beat, this.beats[this.cursor - 1], this.beats[this.cursor + 1]),
           ),
         );
       }
@@ -1420,8 +1435,8 @@ export class SongNotes {
     for (const [index, note] of this.live) {
       const done =
         note.state === 'struck'
-          ? this.fxMs - note.changedMs > (note.answers ? ANSWER_MS : STRIKE_MS)
-          : nowMs > note.hitTimeMs + PAST_MS;
+          ? this.fxMs - note.changedMs > (note.heldMs || (note.answers ? ANSWER_MS : STRIKE_MS))
+          : nowMs > note.hitTimeMs + (note.step === null ? Math.max(PAST_MS, note.heldMs) : PAST_MS);
       if (done) this.live.delete(index);
     }
   }
@@ -1477,6 +1492,11 @@ export class SongNotes {
         const since = this.fxMs - note.changedMs;
         paleness = smoothstep(0, 150, since);
         a *= answerAlpha(since);
+      } else if (note.state === 'struck' && note.heldMs > 0) {
+        const since = this.fxMs - note.changedMs;
+        // Struck, it jumps as any note does; then it stands there and sounds.
+        scaleMul = 1 + (env.scale - 1 + 0.3) * (1 - smoothstep(0, 240, since));
+        a *= heldAlpha(since, note.heldMs);
       } else if (note.state === 'struck') {
         const t = clamp((this.fxMs - note.changedMs) / STRIKE_MS, 0, 1);
         // Blooms outward and gives its light to the burst. Alpha falls
@@ -1490,6 +1510,9 @@ export class SongNotes {
         a *= 1 - t * t;
         // Sinks a little as it goes past, the way a dropped note feels.
         y -= t * t * 0.22;
+      } else if (note.step === null && note.heldMs > 0) {
+        // A long rest is there for as long as it is quiet.
+        a *= heldAlpha(nowMs - note.hitTimeMs, note.heldMs);
       } else if (nowMs > note.hitTimeMs + PAST_GRACE_MS) {
         // The fallback fade for a note the judge never ruled on. It starts
         // only after the grace — an unstruck note at the barline stays fully
@@ -1970,6 +1993,23 @@ export function flatEnvelope(progress: number): { alpha: number; scale: number }
 }
 
 /**
+ * How long a note or rest stays on the paper once it is struck or begun: as long as
+ * it lasts, if that is two beats or more; 0 for a shorter one, which goes at once.
+ * Read off the notes beside it, so it holds at any tempo.
+ */
+export function heldForMs(beat: SongBeat, before: SongBeat | undefined, after: SongBeat | undefined): number {
+  if (beat.beats < HELD_BEATS) return 0;
+  if (after) return after.hitTimeMs - beat.hitTimeMs;
+  return before ? ((beat.hitTimeMs - before.hitTimeMs) / before.beats) * beat.beats : 0;
+}
+
+/** How much ink a held note has, `sinceMs` into the `heldMs` it stays. */
+export function heldAlpha(sinceMs: number, heldMs: number): number {
+  const through = clamp(sinceMs / heldMs, 0, 1);
+  return (1 - (1 - HELD_LAST_INK) * through) * clamp((heldMs - sinceMs) / HELD_OUT_MS, 0, 1);
+}
+
+/**
  * Where a note that has gone by stands, and how much of it is left, when the
  * note behind it is at `behindM`. They are never nearer than `PAST_CLEAR_M`, or
  * than they are written (`apartM`), so a note before the barline is not moved.
@@ -2366,6 +2406,7 @@ function makeLive(
   before: SongBeat | undefined,
   revealLeadMs: number,
   step: number | null,
+  heldMs: number,
 ): LiveNote {
   // The step arrives spelt (SongNotes.stepOf): through the key for a Book
   // Two song, naturals-only for Book One — where an accidental still answers
@@ -2382,6 +2423,7 @@ function makeLive(
     changedMs: 0,
     revealLeadMs,
     answers: false,
+    heldMs,
     arc: 0,
     room: 1,
     // A tune's very first bar has no line in front of it, as printed.
