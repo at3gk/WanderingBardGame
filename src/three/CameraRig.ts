@@ -79,7 +79,7 @@ export function encounterMood(stood: boolean): CameraMood {
 const GLANCE_FROM_M = 60;
 const GLANCE_FULL_M = 42;
 /** The furthest it turns. Past this the road he is walking leaves the picture. */
-const GLANCE_MAX = 0.8;
+const GLANCE_MAX = 0.5;
 /** How far out from the middle, of half the picture's width, the thing may slide before it is followed. */
 const GLANCE_HOLD = 0.3;
 

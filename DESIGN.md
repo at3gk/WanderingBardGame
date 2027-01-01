@@ -35,6 +35,7 @@ fully offline. The web version is the demo and the test build.
   new ideas.
 - Stopping halfway is safe. A call, a locked screen or a swipe away costs
   nothing, and the walk resumes from where it was.
+- He walks up to the fire, round the log, and sits down; nobody is put there (run 631).
 - The fire says three things: what you played (every tune, as a picture; run 573), that a festival is ahead, and
   what tomorrow's road looks like. That road waits however many days it takes to come back (run 594). Then it lets you go.
 - Its tunes stay low on the staff: seven places, middle C to the C above (run 578).
@@ -2724,3 +2725,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   It covered only an eighth of him, but the eighth that says he is standing there. He is 1.7 m further up the road now, whole above the cart (0.88 to 0.97 of him seen). Played through, that put him in the
   cart's way as it came, so the pedlar comes first and the walker last. Crowds of three keep their places: a child that far off was lost. CUT: nothing. Rejected: turning
   the cart inward, where the bard hides it. `busk-faces.mjs` now asks for whole figures and a clear way in, and found one more: a basket before a goose (M219).
+- 2027-01-01 (run 631) — **He walks to the fire and sits down** (M217). The end of every leg was a cut: one frame on the lane, the next on his feet on top of the log, five metres off. Worse was found
+  on the way: the shot turned so far to the fire that he had left an upright picture before he got there, and at somebody's first fire he was out of it for 1.6 s. He leaves the lane nine metres
+  short now, walks round the log's end with the camera behind him, and lowers himself onto it, boots still. It costs about a second and a half before the page's doors; a tap still brings it at once.
+  Rejected, measured: turning the shot sooner (he is off the edge) or later (the fire is, for three seconds), and the fire's own framing from the lane (the fire is, for four).
+  CUT: nothing. The festival still puts him there (M220).

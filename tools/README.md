@@ -1126,6 +1126,11 @@ Is the camp's fire in the picture over the last 75 m of a road, by day's end and
 moonlight, on three screens? Also fails if the camp links the world's shaders again.
 `SHOTS=<dir>`, `AT=45,12`, `ONLY=portrait`, `ROADS=day`. A minute.
 
+## `fire-sits.mjs`
+
+Walks him in to the fire, stepped by hand: in the picture all the way, the fire too, never on the log, and how long
+it takes (M217). `FIRES=0,1,4`, `VIEWPORT`, `LOG=1`, `SHOTS=<dir>` with `AT=<seconds>`. About half a minute.
+
 ## `camp-arrival.mjs`
 
 Run 408's check for task 325: the first seconds at camp on both phones.

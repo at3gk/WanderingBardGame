@@ -11,7 +11,7 @@
 // arrival-<profile>-<ms>.png (cwd); DUMP=1 prints the first 30 frames.
 //
 // Pass/fail: exits 1 if the bard is out of the picture on any frame, or the
-// bard stands between camera and fire for longer than GLANCE_MS (500) in
+// bard stands between camera and fire for longer than GLANCE_MS (1500) in
 // total, on either phone. How long the fire is out of the frame is logged,
 // not judged: SwiftShader's first camp frame lasts ~0.7 s, so wall time
 // overstates it (campArrival.test.ts measures it at 60 fps).
@@ -27,7 +27,8 @@
 // Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
 const SHOTS = process.env.SHOTS === '1';
-const GLANCE_MS = 500;
+// Since run 631 he walks the last metres to the log, past the fire on a wide screen: 1.1 s, moving. Was 500, for a man put down in front of it.
+const GLANCE_MS = 1500;
 const DAYS = Number(process.env.DAYS ?? 1);
 const summary = [];
 const PROFILES = [

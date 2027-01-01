@@ -3064,6 +3064,11 @@ export class Bard {
   }
 
   /** How much a pose contributes right now, accounting for the blend. */
+  /** How far down he is: 0 on his feet, 1 sitting. Whoever places him asks, so that he sits down onto a seat and never on his feet on it. */
+  get sitting(): number {
+    return this.blendWeight('sitting');
+  }
+
   private blendWeight(pose: BardPose): number {
     if (this.pose === pose) return this.poseBlend >= 1 ? 1 : this.poseBlend;
     if (this.previousPose === pose && this.poseBlend < 1) return 1 - this.poseBlend;
