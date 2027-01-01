@@ -6171,3 +6171,5 @@ were repeats, word for word.
 **Run 615** (art). **The burner shows** (M196).
 
 **Run 617** (learning). **A tune known by heart sets out written** (M201). M199: closed.
+
+**Run 618** (art, review). **Nothing behind the arches** (M203); the sign's margin (M204); the teacher's teal (M205). M202: closed.
