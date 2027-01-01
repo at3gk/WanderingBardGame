@@ -9,7 +9,7 @@ Run counter: **625**. Next review: **628**.
 
 ## Next
 
-M208.
+M212.
 
 ## Needs human playtest
 
@@ -202,4 +202,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 625** (art). **All three pilgrims show** (M208).
+**Run 625** (art). **All three pilgrims show** (M208). Day one played whole: no fault but M212.
