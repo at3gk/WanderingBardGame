@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 627** (art). **Nobody behind him at a halt** (M213).
+
 **Run 624** (store). **A broken shader can't merge** (M211).
 
 **Run 623** (learning). **A long note stays while it sounds** (M210).

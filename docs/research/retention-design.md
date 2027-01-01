@@ -38,6 +38,8 @@ unreachable, that is said instead of papered over.
 
 > **Read again in run 618** (the summary and the rejected list). Nothing overturned.
 
+> **Read again in run 628** (the summary and findings 1 and 2). Nothing overturned. What is missing now is not research: no player has answered yet.
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

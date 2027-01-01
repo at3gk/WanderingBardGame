@@ -839,6 +839,11 @@ Are the people and animals of a meeting on the road before he gets there (runs 5
 Does the standing stone at a stop hide whoever waits there (run 587)? Sight lines from 60 m off to the meeting's own shot, 16 days,
 about a minute, nothing drawn. `GRID="6,4;-4,7"` tries other places for it (metres on from the stop, metres left). `SHOTS=dir`, `DAYS`, `FROM`, `LEG`, `SIZE`.
 
+## `meeting-behind.mjs`
+
+Does a rock, a log, reeds or a bush grow out of whoever is met (run 628)? Every meeting on 16 days' roads in its settled shot, about
+a minute. `SHOTS=dir` pictures the bad ones, `ALL=1` tells where everybody stands, `DAYS`, `FROM`, `VIEWPORT`.
+
 ## `passer-by.mjs`
 
 Somebody coming the other way (run 541): seen far off, waves when the tune is played and

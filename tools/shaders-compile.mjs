@@ -16,7 +16,7 @@ import { BASE_URL, launch } from './browser.mjs';
 
 const TIERS = ['high', 'medium', 'low'].filter((t) => !process.env.ONLY || t === process.env.ONLY);
 const NOW = Date.parse('2027-01-08T16:00:00Z');
-const problems = new Set();
+const allProblems = new Set();
 const met = new Set();
 const began = Date.now();
 const say = (text) => console.log(`${((Date.now() - began) / 1000).toFixed(0).padStart(3)} s  ${text}`);
@@ -40,7 +40,9 @@ const PLACES = {
 /** Runs in the page before the game: keeps every shader's text, and asks after every link. */
 function listen() {
   const gl = WebGL2RenderingContext.prototype;
-  const seen = (window.__shaders = { sources: new Set(), broken: [], linked: 0 });
+  const seen = (window.__shaders = { sources: new Set(), broken: [], linked: 0, lost: 0 });
+  // The event never bubbles, but it is caught on its way down.
+  window.addEventListener('webglcontextlost', () => { seen.lost += 1; }, true);
   const { shaderSource, linkProgram } = gl;
   gl.shaderSource = function (shader, source) {
     seen.sources.add(source);
@@ -75,7 +77,13 @@ function spread() {
 
 const browser = await launch();
 
-async function visit(tier, save) {
+/** Chrome's graphics process can die under two pages at once (run 628). Every program then reads as broken, with
+ *  nothing in its log, and that says nothing about the shader: such a visit is made again. A shader that kills it
+ *  every time still fails. */
+const TRIES = 3;
+
+async function visit(tier, save, tries = TRIES) {
+  const problems = new Set();
   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await ctx.addInitScript(listen);
   await ctx.addInitScript(
@@ -116,6 +124,12 @@ async function visit(tier, save) {
   for (const source of seen.sources) for (const line of source.split('\n')) met.add(line.trim());
   say(`${tier}, ${save}: ${seen.linked} programs; ${drawn.join(', ')}`);
   await ctx.close();
+  if (seen.lost && tries > 1) {
+    say(`${tier}, ${save}: the browser lost its graphics; again`);
+    return visit(tier, save, tries - 1);
+  }
+  if (seen.lost) problems.add(`${tier}, ${save}: the browser lost its graphics ${TRIES} times running`);
+  for (const problem of problems) allProblems.add(problem);
 }
 
 /** The lines of every shader in src/ that reach the phone as written. */
@@ -147,10 +161,10 @@ if (!process.env.ONLY) {
   for (const { at, lines } of written()) {
     count += 1;
     const missing = lines.filter((l) => !met.has(l));
-    if (missing.length) problems.add(`${at}: never compiled here (no "${missing[0]}"). Add the place it is used to PLACES`);
+    if (missing.length) allProblems.add(`${at}: never compiled here (no "${missing[0]}"). Add the place it is used to PLACES`);
   }
   // A pattern that stops matching must not read as "all met".
-  if (count < 20) problems.add(`only ${count} shaders found in src/: has the glsl mark changed?`);
+  if (count < 20) allProblems.add(`only ${count} shaders found in src/: has the glsl mark changed?`);
 }
-console.log(problems.size ? `FAIL (${problems.size}):\n  ${[...problems].join('\n  ')}` : `PASS: ${count} shaders written, all compiled`);
-process.exit(problems.size ? 1 : 0);
+console.log(allProblems.size ? `FAIL (${allProblems.size}):\n  ${[...allProblems].join('\n  ')}` : `PASS: ${count} shaders written, all compiled`);
+process.exit(allProblems.size ? 1 : 0);

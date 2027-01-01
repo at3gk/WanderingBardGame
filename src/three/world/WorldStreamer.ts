@@ -1578,6 +1578,26 @@ export function hangsOverMeeting(ahead: number, aside: number, rise: number, hei
   return wide - reach < Math.max(0, deep + reach) * MET_HALF_WIDTH && rise + height > MET_EYE_UP_M + Math.max(0, deep) * MET_TOP;
 }
 
+/** Where whoever is met stands in that picture, or a little nearer: metres from the eye, and how far across at a metre (right is more). */
+const MET_STANDS_M = 6;
+const MET_LEFT = -0.1;
+const MET_RIGHT = 0.18;
+/** How far behind them the ground is kept low. Past it a bush is small, and the grass is between. */
+const MET_BARE_M = 19;
+/** Big enough to read as part of somebody: a grey rock on the grey dog's back, a log through the burner's head. */
+const KEPT_FROM_MET = new Set(['rock', 'log', 'shrub', 'reed', 'bankreed']);
+
+/** Would a thing standing here grow out of whoever is met, in that picture (M214, run 628)? As `hangsOverMeeting`. */
+export function growsFromMet(ahead: number, aside: number, reach: number): boolean {
+  const along = ahead + MET_EYE_BACK_M;
+  const across = aside - MET_EYE_ASIDE_M;
+  const sin = Math.sin(MET_TURN);
+  const cos = Math.cos(MET_TURN);
+  const deep = along * cos + across * sin;
+  const wide = across * cos - along * sin;
+  return deep > MET_STANDS_M && deep < MET_BARE_M && wide + reach > deep * MET_LEFT && wide - reach < deep * MET_RIGHT;
+}
+
 /* ======================================================================
  * Large-form scatter anchors (task 190 piece 1, the "scatter lower-left"
  * question from run 136's `tools/scatter-probe.mjs`).
@@ -3986,9 +4006,13 @@ export class WorldStreamer {
     const material = { foliage: this.foliageMaterial, bush: this.bushMaterial, solid: this.solidMaterial }[kind.material];
     const meshes: InstancedMesh[] = [];
     for (let b = 0; b < buckets.length; b++) {
-      const list = buckets[b];
+      if (buckets[b].length === 0) continue;
+      const geometry = kind.geometry(b % variants);
+      const list = KEPT_FROM_MET.has(kind.key)
+        ? this.clearMeetings(index, geometry, buckets[b], (ahead, aside, _rise, _height, reach) => growsFromMet(ahead, aside, reach))
+        : buckets[b];
       if (list.length === 0) continue;
-      const mesh = new InstancedMesh(kind.geometry(b % variants), material, list.length);
+      const mesh = new InstancedMesh(geometry, material, list.length);
       mesh.castShadow = this.castShadows && kind.castShadow;
       mesh.receiveShadow = false;
       mesh.name = `${kind.key}-${index}`;
@@ -4190,7 +4214,7 @@ export class WorldStreamer {
           seed: treeSeed(kind, variant),
         }),
       );
-      const list = this.clearMeetings(index, geometry, this.fitOpening(index, geometry, placed));
+      const list = this.clearMeetings(index, geometry, this.fitOpening(index, geometry, placed), hangsOverMeeting);
       if (list.length === 0) continue;
       const mesh = new InstancedMesh(geometry, this.treeMaterial(kind), list.length);
       mesh.castShadow = this.castShadows;
@@ -4208,8 +4232,8 @@ export class WorldStreamer {
     return meshes;
   }
 
-  /** A chunk's trees without those that would hang over the picture of somebody met. */
-  private clearMeetings<T extends { matrix: Matrix4 }>(index: number, geometry: BufferGeometry, placed: T[]): T[] {
+  /** A chunk's trees or bushes without those that `spoils` the settled picture of somebody met. */
+  private clearMeetings<T extends { matrix: Matrix4 }>(index: number, geometry: BufferGeometry, placed: T[], spoils: typeof hangsOverMeeting): T[] {
     const middle = (index + 0.5) * CHUNK_LENGTH;
     const halts = this.road.stops
       .filter(({ kind, s }) => (kind === 'encounter' || kind === 'crossroads') && Math.abs(s - middle) < CHUNK_LENGTH / 2 + MET_NEAR_M + STOP_HALT_M)
@@ -4225,7 +4249,7 @@ export class WorldStreamer {
         const sin = Math.sin(halt.heading);
         const cos = Math.cos(halt.heading);
         const rise = e[13] - terrainHeight(this.road, halt.x, roadZ(halt));
-        return !hangsOverMeeting(dx * sin + dz * cos, dx * cos - dz * sin, rise, max.y * e[5], reach * Math.hypot(e[0], e[2]));
+        return !spoils(dx * sin + dz * cos, dx * cos - dz * sin, rise, max.y * e[5], reach * Math.hypot(e[0], e[2]));
       }),
     );
   }

@@ -91,7 +91,7 @@ phone, tap `wandering-bard-test.apk`, and allow the browser to install it. It
 works offline and asks for no permissions. New builds install over the old one.
 
 See [DESIGN.md](./DESIGN.md) for the concept and the pedagogy, and
-[PLAYTEST.md](./PLAYTEST.md) if you have a child and five minutes — the one
+[PLAYTEST.md](./PLAYTEST.md) if you have a phone and twenty minutes, or a child and ten — the one
 question this project cannot answer about itself is whether the fading
 happens at the right pace for a real five-year-old.
 

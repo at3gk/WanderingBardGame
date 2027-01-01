@@ -1,7 +1,7 @@
 /** A forest you walk through, and a view with nothing across it (M64, M66, run 493). */
 import { describe, expect, it } from 'vitest';
 import { biomeAt, generateRoad } from '../../core/road';
-import { CHUNK_LENGTH, hangsOverMeeting, inView, treeOffset, woodOver, waysideSentinelSites } from './WorldStreamer';
+import { CHUNK_LENGTH, growsFromMet, hangsOverMeeting, inView, treeOffset, woodOver, waysideSentinelSites } from './WorldStreamer';
 
 const ROADS = Array.from({ length: 40 }, (_, i) => generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
 const DRAWS = Array.from({ length: 200 }, (_, i) => (i + 0.5) / 200);
@@ -84,5 +84,19 @@ describe('a tree over a meeting (M195)', () => {
   it('counts the ground it stands on', () => {
     expect(hangsOverMeeting(12, -13, 0, 7, 2)).toBe(false);
     expect(hangsOverMeeting(12, -13, 3, 7, 2)).toBe(true);
+  });
+});
+
+describe('what grows out of whoever is met (M214)', () => {
+  it('is a bush or a rock just behind them in the picture', () => {
+    expect(growsFromMet(3.4, -3.7, 0.8)).toBe(true);
+    expect(growsFromMet(7.8, -7.7, 0.8)).toBe(true);
+  });
+
+  it('is nothing in front, off to the side or far behind', () => {
+    expect(growsFromMet(-2, -1, 0.5)).toBe(false);
+    expect(growsFromMet(-6, -10, 0.8)).toBe(false);
+    expect(growsFromMet(12, -2, 0.8)).toBe(false);
+    expect(growsFromMet(20, -24, 1)).toBe(false);
   });
 });
