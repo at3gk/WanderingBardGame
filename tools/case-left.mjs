@@ -4,7 +4,8 @@
 //
 // Fails if the picture never comes, comes while the sign is up, touches the staff or
 // the screen's edge, if the purse is not seen to fill from the old number to the new,
-// or if the fire draws something else.
+// if a coin lies on the words on its way
+// (M228, run 642), or if the fire draws something else.
 // SHOTS=dir writes the road and the fire for each screen. VIEWPORTS=360x740,390x844,844x390 (about 25 s
 // each, one after another: side by side, the notes come too slowly to answer), FIRES=1 (which thing). Needs `vite preview` on 4173.
 import { launch, BASE_URL } from './browser.mjs';
@@ -47,6 +48,25 @@ async function morning(width, height) {
     // A thumb that answers each note as it reaches the barline.
     const canvas = window.bard.app.renderer.domElement;
     const tap = () => canvas.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }));
+    // For how long a coin lies on the words or the gift's name, a frame at a time, by the flights' own clock.
+    window.__over = 0;
+    window.__path = [];
+    const wordsOf = (node) => { const r = document.createRange(); r.selectNodeContents(node); return [...r.getClientRects()]; };
+    let last = null;
+    const watch = () => {
+      const { hud } = window.bard.stage;
+      const coins = [...document.querySelectorAll('.paid-coin')];
+      const at = coins[0]?.getAnimations()[0]?.currentTime ?? null;
+      // The words themselves, not the paper's edge.
+      const words = [hud.giftBox, hud.journalLine].flatMap((box) => [...(box?.childNodes ?? [])].filter((n) => n.nodeType === 3).flatMap(wordsOf));
+      if (words.length) window.__words = true;
+      if (coins.length) window.__path.push(coins.map((c) => c.getBoundingClientRect()).map((r) => `${Math.round(r.x + r.width / 2)},${Math.round(r.y + r.height / 2)}`)[0]);
+      const over = coins.some((c) => { const r = c.getBoundingClientRect(); return words.some((w) => r.left + 3 < w.right && r.right - 3 > w.left && r.top + 3 < w.bottom && r.bottom - 3 > w.top); });
+      if (over && at !== null && last !== null && at > last) window.__over += at - last;
+      last = at;
+      requestAnimationFrame(watch);
+    };
+    watch();
     const done = new Set();
     let tune = null;
     const tick = () => {
@@ -105,6 +125,8 @@ async function morning(width, height) {
     const after = await purse();
     check(after === truth && after > before, `the purse fills while it is watched (${before} to ${after})`);
     check((await page.evaluate(() => window.__flew)) === 3, 'three coins are seen to go there');
+    const flight = await page.evaluate(() => ({ over: Math.round(window.__over), path: window.__path, words: window.__words }));
+    check(flight.words && flight.path.length > 2 && flight.over === 0, `no coin lies on the words (${flight.over} ms; ${flight.path.join(' ')})`);
     await page.waitForFunction(() => window.bard.stage.hud.journalBox.style.opacity === '0', null, { timeout: 15000 }).then(() => check(true, 'and then it goes'), () => check(false, 'and then it goes'));
     await page.evaluate(() => { const st = window.bard.stage; st.setPhase('resting'); st.openTonightsPage(); });
     await page.waitForTimeout(5000);

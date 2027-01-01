@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **641**. Next review: **648**.
+Run counter: **642**. Next review: **648**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **641**. Next review: **648**.
 
 ## Next
 
-M228.
+Play day three (`SAVE=`, `whole-leg.mjs`) for the next task.
 
 ## Needs human playtest
 
@@ -17,8 +17,7 @@ PLAYTEST.md.
 ## Blocked on human
 
 `docs/store/release.md`: play it, hand it to a child, a
-Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone.
-- Close PRs 446, 409.
+Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone. Close PRs 446, 409.
 
 ## Know before touching
 
@@ -190,4 +189,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 641** (reasons to return). **The fire burns on bare ground** (M227).
+**Run 642** (reasons to return). **Coins go round the words** (M228): `case-left.mjs`.
