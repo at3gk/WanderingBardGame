@@ -91,11 +91,13 @@ export interface StagedSpot {
  * in some orders its face was behind their packs and staffs. It balances the
  * other side of the bard now. `tools/busk-faces.mjs` counts hidden faces.
  * Slot 1 is clear of the bard on a 4:3 tablet too (M150, run 578).
+ * The fifth row is `BEHIND_CART`: the same place as slot 3, since a wide frame has room for both.
  */
 export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
   { bearing: -0.95, radius: 3.4 },
   { bearing: -0.16, radius: 3.3 },
   { bearing: -1.35, radius: 2.9 },
+  { bearing: 0.28, radius: 3.7 },
   { bearing: 0.28, radius: 3.7 },
 ];
 
@@ -111,13 +113,14 @@ export const BUSK_LISTENER_SLOTS: readonly StagedSpot[] = [
  * and 3 are close to the middle of the road: `stepAside` clears them. Who
  * takes which is `buskPlaces`.
  * `buskFrame.test.ts` sweeps both tall viewports, eight road headings and every
- * jitter corner. Slot 0 stands wide enough that a tablet's bard doesn't hide the elder (run 495).
+ * jitter corner. The fifth row is `BEHIND_CART`. Slot 0 stands wide enough that a tablet's bard doesn't hide the elder (run 495).
  */
 export const BUSK_LISTENER_SLOTS_TALL: readonly StagedSpot[] = [
   { bearing: -0.55, radius: 2.5 },
   { bearing: 0.04, radius: 2.6 },
   { bearing: -0.67, radius: 3.6 },
   { bearing: 0.305, radius: 3 },
+  { bearing: 0.16, radius: 4.7 },
 ];
 
 /**
@@ -135,13 +138,20 @@ export function buskListenerSlots(tallness: number): readonly StagedSpot[] {
 }
 
 /**
+ * Where the walker stands when the pedlar's cart is in front of him (M216, run 630): further up the
+ * road on a tall screen, so that he is above the cart. In slot 3 it was parked across his legs, and the two
+ * read as one lump. A small child there would be lost, so crowds without a cart on that side use slot 3.
+ */
+const BEHIND_CART = 4;
+
+/**
  * Which slot each of a busk's crowd takes, given who they are in the order they come (M164).
  *
  * They fill the slots in that order, unless there is a pedlar, whose cart needs room beside
  * him: behind the bard only his face showed. If he was first he is on the right in slot 0,
  * the cart outward, and slot 2 behind it stays empty. If not he is on the left in slot 1, turned
- * about (`cartOutward`) so that the cart is outward there too, and behind it in slot 3 is
- * nobody, or the walker, who is tall enough. Whoever was first stays on the right: the
+ * about (`cartOutward`) so that the cart is outward there too, and behind it is
+ * nobody, or the walker in `BEHIND_CART`, who is tall enough. Whoever was first stays on the right: the
  * elder keeps her seat when he leaves, and on the left the frame cut her in half for two seconds.
  */
 export function buskPlaces(kinds: readonly string[]): number[] {
@@ -149,12 +159,22 @@ export function buskPlaces(kinds: readonly string[]): number[] {
   if (pedlar < 0) return kinds.map((_, i) => i);
   if (pedlar === 0) return kinds.map((_, i) => [0, 3, 1, 2][i]);
   const full = kinds.length > 3;
-  return kinds.map((kind, i) => (i === 0 ? 0 : kind === 'pedlar' ? 1 : full && kind === 'walker' ? 3 : 2));
+  return kinds.map((kind, i) => (i === 0 ? 0 : kind === 'pedlar' ? 1 : full && kind === 'walker' ? BEHIND_CART : 2));
+}
+
+/**
+ * Who comes before whom, lowest first; the rest as the stop's seed has it. The elder sits on a stone, so
+ * she was here first: she cannot walk up. Whoever stands behind the cart comes last (M216): a cart
+ * that came down the lane after him would roll through him.
+ */
+export function buskRank(kind: string, kinds: readonly string[]): number {
+  if (kind === 'elder') return 0;
+  return kind === 'walker' && kinds.length > 3 && kinds.includes('pedlar') ? 2 : 1;
 }
 
 /** Whether somebody in this slot carries their load on the other hand: on the bard's left, so it is not behind him. The walker's too (M180): next to the cart, a basket or a skirt hid it. */
 export function cartOutward(kind: string, slot: number): boolean {
-  return (kind === 'pedlar' || kind === 'walker') && slot % 2 === 1;
+  return (kind === 'pedlar' || kind === 'walker') && (slot % 2 === 1 || slot === BEHIND_CART);
 }
 
 /**

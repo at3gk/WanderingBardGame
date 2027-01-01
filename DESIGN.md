@@ -2720,3 +2720,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   for 1.1 s and crosses as the shot comes round. Behind the bard 0.4 s on the way, as before. With less motion the shot cuts, so he is in his place at the cut. CUT: nothing. Rejected:
   holding the meeting's shot, which would have kept the road and the next note's staff waiting for a dog. `dog-sets-off.mjs`. The first leg played whole: no fault in the
   tune or the staff, and three small ones in the picture (M216 to M218).
+- 2027-01-01 (run 630) — **The cart is not parked on the walker** (M216). At every busk of four on an upright phone the pedlar's cart stood across the walker's legs, and the two read as one lump.
+  It covered only an eighth of him, but the eighth that says he is standing there. He is 1.7 m further up the road now, whole above the cart (0.88 to 0.97 of him seen). Played through, that put him in the
+  cart's way as it came, so the pedlar comes first and the walker last. Crowds of three keep their places: a child that far off was lost. CUT: nothing. Rejected: turning
+  the cart inward, where the bard hides it. `busk-faces.mjs` now asks for whole figures and a clear way in, and found one more: a basket before a goose (M219).

@@ -133,6 +133,8 @@ describe('the busk crowd, through the busking camera', () => {
     const camera = settled('busking', heading);
     for (let i = 0; i < BUSK_LISTENER_SLOTS.length; i++) {
       for (let j = i + 1; j < BUSK_LISTENER_SLOTS.length; j++) {
+        // The walker behind a cart stands in row 4 instead of 3, never as well (`buskPlaces`).
+        if (i === 3 && j === 4) continue;
         const a = BUSK_LISTENER_SLOTS[i];
         const b = BUSK_LISTENER_SLOTS[j];
         const gap = Math.abs(

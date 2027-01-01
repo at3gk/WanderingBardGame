@@ -8,9 +8,9 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M216 | art | **The pedlar's cart is not pushed into the walker.** At the first busk (360x740, first day) the cart is parked across the blue walker's legs and the two read as one lump; `busk-faces.mjs` only asks for faces. Measure how much of each listener another covers, then part them. |
 | M217 | first minutes | **He sits down at the fire without standing on his seat.** As the camp's shot arrives he stands on the log, upright, with the flame behind him, before he is seen sitting (first day, 360x740, about 6 s before the page). Step it by hand, then have him come round the log or sit sooner. |
 | M218 | first minutes | **His hat stays whole as a meeting begins.** At the first dog his brim and elbow touch the left edge for a moment (360x740; M213's price). `meeting-halt.mjs` allows his hat's middle 0.88: see whether the turn can ease without hiding anybody again. |
+| M219 | art | **The goose-boy's goose is seen at every busk.** On the second day, when the gardener came first, his basket stands in front of the goose (a quarter of the boy and bird covered, 360x740). `COMPANY=1 busk-faces.mjs` fails on it. Turn the basket or the goose to the other side. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

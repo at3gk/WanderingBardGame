@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **629**. Next review: **638**.
+Run counter: **630**. Next review: **638**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **629**. Next review: **638**.
 
 ## Next
 
-M216, or what a playtest says.
+M217, or what a playtest says.
 
 ## Needs human playtest
 
@@ -111,7 +111,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
 - A busk's crowd (3 or 4) only grows, by notes played, the last at 0.6 of the tune (`tickBuskCrowd`). Its sounds: `audio/crowdPart.ts`: stamps and claps by the beat, hums by
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
-- Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. Who: `buskCompany.ts`, by fires. `COMPANY=1 busk-faces.mjs`.
+- Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`, turns: `buskRank`. Who: `buskCompany.ts`, by fires. `COMPANY=1 busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them, and to whoever is met (`greetTurn`): `wave-seen.mjs`, `meeting-seen.mjs`. As he leaves they walk home (`homewardSpeed`). Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
 - `legIndex` restarts daily: use `campfires`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
@@ -194,4 +194,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 629** (first minutes). **The dog is in the picture as they set off** (M215).
+**Run 630** (art). **The cart is not parked on the walker** (M216): he stands behind it, and comes last.

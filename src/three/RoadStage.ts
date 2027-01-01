@@ -120,6 +120,7 @@ import {
   BUSK_FACING_OFFSET,
   buskListenerSlots,
   buskPlaces,
+  buskRank,
   cartOutward,
   festivalSlots,
   buskSlotJitter,
@@ -3122,8 +3123,6 @@ export class RoadStage implements Stage {
       const j = Math.floor(rand() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    // The elder is sitting on a stone, so he was here first: he cannot walk up.
-    const seated = (i: number): number => (this.people[i].kind === 'elder' ? 0 : 1);
     const slots = buskListenerSlots(this.rig.screenTallness);
     const jitter = buskSlotJitter(this.rig.screenTallness);
     const count = Math.min(
@@ -3131,7 +3130,9 @@ export class RoadStage implements Stage {
       // Three or four: with two, nothing happened after the fifth note (M102).
       Math.min(this.people.length, 3 + Math.floor(rand() * 2)),
     );
-    const who = order.slice(0, count).sort((a, b) => seated(a) - seated(b));
+    const drawn = order.slice(0, count);
+    const kinds = drawn.map((i) => this.people[i].kind);
+    const who = drawn.sort((a, b) => buskRank(this.people[a].kind, kinds) - buskRank(this.people[b].kind, kinds));
     const places = buskPlaces(who.map((i) => this.people[i].kind));
     who.forEach((i, at) => this.people[i].setMirrored(cartOutward(this.people[i].kind, places[at])));
     return who.map((i, at) => ({
