@@ -188,6 +188,11 @@ describe('greetTurn', () => {
     expect(GREET_MET.turn).toBeLessThan(0.7);
   });
 
+  it('mostly only looks round at whoever waits at a busk, or he stands in front of them (M222)', () => {
+    expect(GREET_LISTENER.swing).toBeLessThanOrEqual(0.25);
+    expect(GREET_LISTENER.back).toBeGreaterThan(0);
+  });
+
   it('a glance looks round without carrying the camera as far, where asked (M213)', () => {
     const at = (glance: number, swing: number) => {
       const rig = new CameraRig(360 / 740);

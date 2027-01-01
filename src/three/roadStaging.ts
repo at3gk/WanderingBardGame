@@ -408,8 +408,11 @@ export interface Greeting {
   readonly back: number;
 }
 
-/** Whoever waits at a busk. More of a turn, and they are behind his hat. */
-export const GREET_LISTENER: Greeting = { from: 5, full: 1, turn: 0.6, swing: 1, back: 0 };
+/**
+ * Whoever waits at a busk. More of a turn, and they are behind his hat. The look turns, hardly the camera (M222): carried
+ * round with it, he hid whoever sits or is small for up to three seconds as the busk began (`BUSK=1 meeting-halt.mjs`).
+ */
+export const GREET_LISTENER: Greeting = { from: 5, full: 1, turn: 0.6, swing: 0.2, back: 2 };
 /** Whoever is met stands further round: it starts sooner. An animal may be six metres off, or nine hares wide. */
 export const GREET_MET: Greeting = { from: 9, full: 1, turn: 0.67, swing: 0.6, back: 2 };
 /** Two or three abreast: the last of them is further round still. Any more of a turn and he leaves the picture himself. */
