@@ -20,6 +20,7 @@ import {
   BUSK_SLOT_JITTER_TALL,
   buskListenerSlots,
   buskPlaces,
+  buskRank,
   buskSlotJitter,
   cartOutward,
   GREET_MET,
@@ -133,11 +134,24 @@ describe('buskPlaces', () => {
     expect(buskPlaces(['pedlar', 'child', 'walker'])).toEqual([0, 3, 1]);
     expect(buskPlaces(['elder', 'child', 'pedlar'])).toEqual([0, 2, 1]);
     expect(buskPlaces(['walker', 'pedlar', 'child'])).toEqual([0, 1, 2]);
-    expect(buskPlaces(['elder', 'child', 'walker', 'pedlar'])).toEqual([0, 2, 3, 1]);
+    expect(buskPlaces(['elder', 'child', 'walker', 'pedlar'])).toEqual([0, 2, 4, 1]);
     expect(cartOutward('pedlar', 1)).toBe(true);
     expect(cartOutward('pedlar', 0)).toBe(false);
     expect(cartOutward('walker', 3)).toBe(true);
+    expect(cartOutward('walker', 4)).toBe(true);
     expect(cartOutward('child', 3)).toBe(false);
+  });
+
+  it('the elder is there first, and the cart comes before whoever stands behind it (M216)', () => {
+    const order = (kinds: string[]) => [...kinds].sort((a, b) => buskRank(a, kinds) - buskRank(b, kinds));
+    expect(order(['walker', 'pedlar', 'child', 'elder'])).toEqual(['elder', 'pedlar', 'child', 'walker']);
+    expect(order(['walker', 'pedlar', 'child'])).toEqual(['walker', 'pedlar', 'child']);
+  });
+
+  it('stands whoever is behind a cart well back from it on a tall screen (M216)', () => {
+    const places = buskPlaces(['elder', 'child', 'walker', 'pedlar']);
+    const [walker, pedlar] = [2, 3].map((at) => BUSK_LISTENER_SLOTS_TALL[places[at]]);
+    expect(walker.radius - pedlar.radius).toBeGreaterThan(1.5);
   });
 });
 

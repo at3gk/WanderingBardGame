@@ -6195,3 +6195,5 @@ were repeats, word for word.
 **Run 625** (art). **All three pilgrims show** (M208). Day one played whole: no fault but M212.
 
 **Run 626** (first minutes). **A busk's crowd shows on grass** (M212): nine re-dressed.
+
+**Run 629** (first minutes). **The dog is in the picture as they set off** (M215).
