@@ -86,9 +86,9 @@ export const MEETING_CAST: Readonly<Record<string, readonly CastMember[]>> = {
   ],
   'barge-family': alone('bargeman'),
   'three-pilgrims': [
-    { part: 'pilgrim', side: -0.3 },
-    { part: 'pilgrimWoman', side: 0.4 },
-    { part: 'oldPilgrim', side: 1.1 },
+    { part: 'pilgrim', side: -0.25 },
+    { part: 'pilgrimWoman', side: 0.37 },
+    { part: 'oldPilgrim', side: 1.0 },
   ],
   'night-post': alone('post'),
   'old-teacher': alone('teacher'),
