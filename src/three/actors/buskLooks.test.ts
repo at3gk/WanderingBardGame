@@ -68,6 +68,22 @@ describe('who stops at a busk (M180)', () => {
     }
   });
 
+  it('seats her with two shoes on the ground, out from under her skirt, however she leans (M226)', () => {
+    for (let fires = 0; fires < BUSK_COMPANIES; fires++) {
+      const elder = company(fires).find((p) => p.kind === 'elder')!;
+      elder.setAttention(1);
+      for (let i = 0; i < 100; i++) {
+        elder.update(0.1);
+        elder.group.updateMatrixWorld(true);
+        const shoes = new Box3().setFromObject(elder.group.getObjectByName('shoes')!);
+        const knees = new Box3().setFromObject(elder.group.getObjectByName('knees')!, true);
+        expect(shoes.min.y).toBeCloseTo(0);
+        expect(knees.min.y, `${fires}`).toBeGreaterThan(0);
+        expect(shoes.max.z - knees.max.z).toBeGreaterThan(0.03);
+      }
+    }
+  });
+
   it('has a tyre that faces out all round, and in at the spokes', () => {
     const { position, normal } = tyreGeometry(0.2, 0.15, 0.05).attributes;
     for (let i = 0; i < position.count; i += 3) {

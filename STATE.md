@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **639**. Next review: **648**.
+Run counter: **640**. Next review: **648**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **639**. Next review: **648**.
 
 ## Next
 
-M226.
+M227.
 
 ## Needs human playtest
 
@@ -190,4 +190,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 639** (art). **The cart has real wheels** (M225): `rollCart`.
+**Run 640** (first minutes). **The first listener has knees and shoes** (M226).
