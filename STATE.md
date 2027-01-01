@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **625**. Next review: **628**.
+Run counter: **626**. Next review: **628**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **625**. Next review: **628**.
 
 ## Next
 
-M212.
+M213.
 
 ## Needs human playtest
 
@@ -102,7 +102,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
-- Figures have `fill` (light on the shaded side). Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`, `people-clear.mjs`.
+- Figures have `fill` (light on the shaded side). Only the bard wears red (tested). Dress people pale over deep. `HOURS=0.6,0.95 who-is-met.mjs`, `people-clear.mjs` (`BUSK=1`).
 - Upright, whoever is met stands off his hat and elbow (`meetingBearing`): `meeting-clear.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift. Alone, each note
@@ -202,4 +202,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 625** (art). **All three pilgrims show** (M208). Day one played whole: no fault but M212.
+**Run 626** (first minutes). **A busk's crowd shows on grass** (M212): nine re-dressed.

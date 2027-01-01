@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M212 | first minutes | **Everybody at the first busk shows on the grass.** Run 625 played day one whole at 360x740: on the riverbank the child in sea green and the pedlar in moss are the bank's own colours, at the one stop every new player has. Measure the busk's four companies as `people-clear.mjs` measures meetings, then dress the worst pale over deep. Keep the four apart by colour (tested). |
+| M213 | art | **All three pilgrims stand clear of the bard.** Run 626's sixth day at 360x740 (`FIRES=5 DAYS=1 week.mjs`): the first of the three is behind his hat and arm, with only a hat brim and a sleeve showing. Measure every meeting of two or more with `meeting-clear.mjs`, then move the group over or closer together; the last must stay in the frame. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

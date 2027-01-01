@@ -2696,3 +2696,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   his worst place, half in the middle case. Now it is three fifths and three quarters, over all three lands. A cord about his waist says robe, where
   white cloth at sunset said bare chest. The rule for anybody dressed from here on: something pale over something deep, since one of the two shows on any ground.
   CUT: his ochre. Rejected, each measured: saffron (worse than ochre), cream (skin, at sunset), and white all over (lost on sunlit grass). `people-clear.mjs`.
+- 2027-01-01 (run 626) — **Everybody at a busk shows on the grass** (M212). The first busk is the one stop every new player has, and on the riverbank its
+  child in sea green and its pedlar in moss were the bank's own colours. Measured at twelve real busks, the worst were in later companies (the flower
+  seller's child, a fifth clear at her worst place; two fifths now). Nine of the sixteen are re-dressed, pale over deep, as the pilgrims were: the first
+  child wears a white shirt over teal, the first pedlar straw over plum. CUT: greens and ochres from the crowd. Rejected: pink for the first child
+  (reads as bare skin from a phone's distance), and pale aqua (no clearer than the sea green was). `BUSK=1 people-clear.mjs`.
