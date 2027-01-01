@@ -1392,3 +1392,8 @@ Does a leg's first picture show whole trees? (run 491) Opens `DAYS` days (12) fr
 and fails if a crown runs off the top of the frame, which reads as a rock in the sky,
 or if the land between the words and the staff is darker than `MIN_LAND` (65, run 524).
 `VIEWPORT`, `SHOTS=dir`. About 40 s; look at the pictures too.
+
+## `spark-seen.mjs`
+
+Is a note in time seen to be answered? (run 620) Strikes one at three hours and counts the pixels its
+bloom and sparks change, 60, 150 and 300 ms on. Fails under 300 at 150 ms. `INSTRUMENT=bells`, `SHOTS=dir`. About 20 s.
