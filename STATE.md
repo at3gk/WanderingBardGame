@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **633**. Next review: **638**.
+Run counter: **634**. Next review: **638**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **633**. Next review: **638**.
 
 ## Next
 
-M220, or what a playtest says.
+M221, or what a playtest says.
 
 ## Needs human playtest
 
@@ -154,7 +154,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short (`comeToCamp`): far glow, wide light (`setAcross`), the shot turned (`glanceToward`). No three.js lights. `fire-ahead.mjs`.
 - Moon or green light over some fires (`core/fireSky.ts`, `hangFireMoon`). `fire-sky.mjs`.
-- He leaves the lane 9 m short and walks round the log's end (`scenes/toTheSeat.ts`), the shot turning with him; not for less motion or the festival. A `pose` within 9 m seats him. `fire-sits.mjs`.
+- He leaves the lane 9 m short and walks round the log's end (`scenes/toTheSeat.ts`), the shot turning with him; not for less motion. At the festival he stops short of it, standing. A `pose` within 9 m seats him. `fire-sits.mjs` (`FIRES=12 DAYS=0,1,4`).
 - Doors at the log (or 2 s), paper 2 s on or a tap: `dusk-seen.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
@@ -190,4 +190,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 633** (first minutes). **He is whole in the picture as a meeting begins** (M218): the shot falls back (`Greeting.back`).
+**Run 634** (reasons to return). **He walks in to the festival** (M220): `festivalEdge`, `EDGE_SHOT`.

@@ -35,7 +35,7 @@ fully offline. The web version is the demo and the test build.
   new ideas.
 - Stopping halfway is safe. A call, a locked screen or a swipe away costs
   nothing, and the walk resumes from where it was.
-- He walks up to the fire, round the log, and sits down; nobody is put there (run 631).
+- He walks up to the fire, round the log, and sits down; nobody is put there (run 631). On the festival's night he walks in and stands, and the stage comes into view as he does (run 634).
 - The fire says three things: what you played (every tune, as a picture; run 573), that a festival is ahead, and
   what tomorrow's road looks like. That road waits however many days it takes to come back (run 594). Then it lets you go.
 - Its tunes stay low on the staff: seven places, middle C to the C above (run 578).
@@ -728,6 +728,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   game opens directly into the walk.
 
 ## Changelog
+
+- **2027-01-01, run 634.** **He walks in to the festival** (M220). On the night the month leads up to he was put beside the fire in one frame, facing out of it, and on an upright phone was then gone
+  from the picture for two seconds. His place was also the camp lantern's. He now leaves the lane as at any fire and stops behind the log's end, and the lanterns, the stage and the two who wave come into view as
+  he does. The page waits till he has stood 2.5 s. Over eight roads at 360 wide his hat stays within 0.8 of the half-width and the fire never leaves. Rejected, measured: turning the shot as at the other fires (he went to 1.5).
 
 - **2027-01-01, run 632.** **What a busk's people bring is in the picture** (M219). On the second day, when the gardener came first, the basket stood in front of the goose-boy's goose: a quarter of boy
   and bird was covered on an upright phone. The goose goes to his other side there, and stands closer to his heel everywhere, since at the frame's edge it was cut in half. The same new measure found

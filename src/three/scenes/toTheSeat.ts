@@ -10,6 +10,9 @@
  * `across` is to his left as he sits. The lantern stands on his right, further
  * out than `END_M`; the pack is on his left and closer, so he goes round by
  * the right, which is also the side that is not in front of the flame.
+ *
+ * At the festival he does not sit: he comes in off the lane to `festivalEdge`
+ * and stands there, looking up the grounds at the stage (M220, run 634).
  */
 import { WALK_SPEED } from '../../core/walk';
 
@@ -30,6 +33,10 @@ export interface Place {
   heading: number;
 }
 
+/** Where he stops at the festival: behind the log and past its end, so short of the lantern, the fire ahead on his left. */
+const EDGE_RIGHT_M = 0.75;
+const EDGE_SHORT_M = 2.95;
+
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 /** From one heading to another the short way round; `t` is 0 to 1. */
@@ -37,24 +44,35 @@ export function turnBetween(from: number, to: number, t: number): number {
   return from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * t;
 }
 
+type Spot = { x: number; z: number };
+
+/** His place at the festival. `fire` and `stage` in one frame; so is the answer. */
+export function festivalEdge(fire: Spot, stage: Spot): Place {
+  const up = Math.atan2(stage.x - fire.x, stage.z - fire.z);
+  const x = fire.x - Math.cos(up) * EDGE_RIGHT_M - Math.sin(up) * EDGE_SHORT_M;
+  const z = fire.z + Math.sin(up) * EDGE_RIGHT_M - Math.cos(up) * EDGE_SHORT_M;
+  return { x, z, heading: Math.atan2(stage.x - x, stage.z - z) };
+}
+
 export class ToTheSeat {
   /** Metres gone. */
   private gone = 0;
-  private readonly points: { x: number; z: number; at: number }[] = [];
+  private readonly points: (Spot & { at: number })[] = [];
   readonly lengthM: number;
   private readonly seat: Place;
 
-  constructor(from: Place, seat: Place) {
+  /** `standing`: `seat` is where he stops on his feet, with no log to go round. */
+  constructor(from: Place, seat: Place, readonly standing = false) {
     this.seat = { ...seat };
     const sin = Math.sin(seat.heading);
     const cos = Math.cos(seat.heading);
     const spot = (across: number, ahead: number) => ({ x: seat.x + cos * across + sin * ahead, z: seat.z - sin * across + cos * ahead });
-    const end = spot(END_M, 0);
+    const end = standing ? { x: seat.x, z: seat.z } : spot(END_M, 0);
     const stand = spot(0, STAND_AHEAD_M);
     // He leaves the lane the way he was walking, and passes the log's end square to it.
     const far = Math.hypot(end.x - from.x, end.z - from.z);
     const [leave, reach] = [far * 0.12, far * 0.25];
-    const bend = (a: { x: number; z: number }, b: typeof a, c: typeof a, d: typeof a) => {
+    const bend = (a: Spot, b: Spot, c: Spot, d: Spot) => {
       for (let i = this.points.length ? 1 : 0; i <= STEPS; i++) {
         const t = i / STEPS;
         const u = 1 - t;
@@ -64,8 +82,8 @@ export class ToTheSeat {
         this.points.push({ x, z, at: last ? last.at + Math.hypot(x - last.x, z - last.z) : 0 });
       }
     };
-    bend(from, { x: from.x + Math.sin(from.heading) * leave, z: from.z + Math.cos(from.heading) * leave }, spot(END_M, -reach), end);
-    bend(end, spot(END_M, 0.3), spot(-0.5, STAND_AHEAD_M + 0.1), stand);
+    bend(from, { x: from.x + Math.sin(from.heading) * leave, z: from.z + Math.cos(from.heading) * leave }, spot(standing ? 0 : END_M, -reach), end);
+    if (!standing) bend(end, spot(END_M, 0.3), spot(-0.5, STAND_AHEAD_M + 0.1), stand);
     this.lengthM = this.points.at(-1)!.at;
   }
 
