@@ -6217,3 +6217,5 @@ were repeats, word for word.
 **Run 635** (art). **The row of fires is readable sideways** (M221).
 
 **Run 639** (art). **The cart has real wheels** (M225): `rollCart`.
+
+**Run 640** (first minutes). **The first listener has knees and shoes** (M226).

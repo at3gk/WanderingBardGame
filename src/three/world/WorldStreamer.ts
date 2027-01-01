@@ -50,7 +50,7 @@ import {
 
 import { fbm1D, mulberry32, randRange, subSeed, weightedPick, type Rand } from '../../core/rng';
 import { createFoliageMaterial, createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
-import { CAMP_BARE_M, campfireLayout, festivalCentre, hidesFire, roadOffset } from '../scenes/campfireLayout';
+import { CAMP_BARE_M, campfireLayout, festivalCentre, hidesFire, isTrodden, roadOffset, type CampfireLayout } from '../scenes/campfireLayout';
 import {
   buskPitchGeometry,
   cachedGeometry,
@@ -2338,7 +2338,7 @@ export class WorldStreamer {
   private readonly dressings: StopDressingSite[];
 
   /** Tonight's fire: where along the road, and how far to which side. */
-  private camp: { s: number; u: number } | null = null;
+  private camp: { s: number; u: number; x: number; z: number; layout: CampfireLayout } | null = null;
 
   private readonly cottages: CottageSite[];
   private readonly viewPlaces: ViewPlace[];
@@ -2847,7 +2847,7 @@ export class WorldStreamer {
     const at = sampleRoad(this.road, stop.s);
     const layout = campfireLayout(stop.seed, at.heading);
     const { fire, extent } = layout;
-    this.camp = { s: stop.s, u: roadOffset(fire.x, fire.z, at.heading) };
+    this.camp = { s: stop.s, u: roadOffset(fire.x, fire.z, at.heading), x: at.x, z: roadZ(at), layout };
     // Centred on the fire, not the anchor: it burns six metres or so off the road.
     this.clearings.push({ x: at.x + fire.x, z: roadZ(at) + fire.z, radius: extent + CAMP_BARE_M });
     if (festival) {
@@ -3966,9 +3966,11 @@ export class WorldStreamer {
       // Only the kinds that cast shadows are cleared. That is not a
       // coincidence dressed up as a rule: a thing big enough to be worth
       // giving a shadow map is a thing big enough to stand in front of a
-      // campfire, and grass and flowers growing up to the stone ring are
-      // exactly what a camp in a meadow should look like.
+      // campfire, and grass and flowers growing up to the camp are exactly
+      // what a camp in a meadow should look like. Where feet have been, out
+      // to the log, nothing grows at all (`isTrodden`).
       if (drowned || !lies) continue;
+      if (this.camp !== null && isTrodden(this.camp.layout, x - this.camp.x, z - this.camp.z)) continue;
       if (
         kind.castShadow &&
         (this.inClearing(x, z) || insideLandmark(landmarks, x, z) || this.insideDressing(x, z))

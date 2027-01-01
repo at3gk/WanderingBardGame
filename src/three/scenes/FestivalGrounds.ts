@@ -67,7 +67,7 @@ import {
 } from '../painterly';
 import { DEFAULT_PALETTE, mixColor, type BiomePalette } from '../world/palette';
 import { mulberry32, randInt, randRange, subSeed, type Rand } from '../../core/rng';
-import { campfireLayout, festivalCentre } from './campfireLayout';
+import { campfireLayout, festivalCentre, POOL_LIFT_M } from './campfireLayout';
 
 export interface FestivalGroundsOptions {
   /** Road heading at the stop. Same convention as the camp's. */
@@ -757,7 +757,7 @@ export class FestivalGrounds {
       const wobble = 1 + (draw - 0.5) * 0.45 * rough;
       const dx = Math.sin(angle) * t * POOL_RADIUS_X_M * wobble;
       const dz = Math.cos(angle) * t * POOL_RADIUS_Z_M * wobble + POOL_CENTRE_Z;
-      positions.push(dx, localGround(dx, dz) + 0.04, dz);
+      positions.push(dx, localGround(dx, dz) + POOL_LIFT_M, dz);
       const f = 1 - t;
       const eased = Math.pow(f, 1.4);
       const close = Math.min(1, f / 0.25);
