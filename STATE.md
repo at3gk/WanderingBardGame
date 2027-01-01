@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **621**. Next review: run **628**.
+Run counter: **622**. Next review: **628**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **621**. Next review: run **628**.
 
 ## Next
 
-M208.
+M210 (not art).
 
 ## Needs human playtest
 
@@ -170,7 +170,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
 **The road**
-- The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. `staff-contrast.mjs`.
+- The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. No patches: they lie as ovals.
 - Sun pools: `WOOD_POOL_*`. A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - First picture: whole trees (`openingTreeFit`), `opening-frame.mjs`.
@@ -202,4 +202,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 621** (art). **The first pilgrim shows**: pale over deep (M198).
+**Run 622** (art). **No dark ovals on the lane** (M209): its mottle is cut.

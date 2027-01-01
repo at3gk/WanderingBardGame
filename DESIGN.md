@@ -728,6 +728,9 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 622.** Cut: **the near ground's two-tone mottle** (M209). It was made so that wide screens had no flat foreground. From behind the bard on an upright phone each
+  patch, a metre wide, lay as a flat dark oval, and rows of them crossed the ruts like puddles in the first picture. Half strength and a finer grain were tried beside it: neither
+  added anything the ruts, the grass and a wood's sun pools do not already give. One noise sample less on the largest surface.
 - **2026-12-31, run 620.** **The staff is a sheet of the songbook's paper** (M207). A first leg was played whole at 360x740 as a beginner who misses three notes in ten.
   What looked poorest was the thing looked at most: the staff was a grey, see-through veil, darker by day than the grass, with ruts and the bridge's planks
   showing between its lines like lines of their own, while every name and page was clean cream. Now it is the same cream, all but solid, and brighter while the sun is up. The notes' heads stand

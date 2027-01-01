@@ -771,9 +771,8 @@ const FRAGMENT = /* glsl */ `
  * a brush mark; ten centimetres would be a pixel-level fuzz, which is the
  * same stain with more steps in it.
  *
- * And faded out with distance for the reason the near-ground mottle records
- * at length: there are no mipmaps on a noise function, and half a metre at
- * eighty metres is two pixels. A pattern sampled at two pixels a cycle is not
+ * And faded out with distance: there are no mipmaps on a noise function, and
+ * half a metre at eighty metres is two pixels. A pattern sampled at two pixels a cycle is not
  * a brush mark, it is a hash — and on a shadow BOUNDARY it would crawl as the
  * camera moves, which is worse than the stain. Past the fade the riser is
  * still narrow, so the far shadows keep the edge and lose only the ragging;
@@ -1056,31 +1055,6 @@ const FRAGMENT = /* glsl */ `
  */
 #define FOG_NEARNESS 0.60
 /*
- * How hard the near-ground mark rides the scattered-skylight term above.
- *
- * A relative swing on SKY_SCATTER, not an amplitude in its own right — see
- * the long note at the point of use for why the mark needs a second carrier
- * at a low sun and why this is the term it borrows rather than a new one.
- *
- * Shot at 0.85 and at 1.50 on the two frames the mark was missing, and the
- * larger one is better on every reading of both:
- *
- *   06-dusk-encounter  largest connected flat region 19.8 → 14.6 → 10.6 per
- *                      cent of frame, and its top edge moves down 129 rows,
- *                      so it is the plane breaking up rather than shrinking
- *   05-golden-busk     near band modal share 47.7 → 43.7 → 41.3, sd 10.7 →
- *                      10.9 → 11.1, every scale-resolved difference up
- *
- * Not higher than this. The clamp at the point of use starts to bind here:
- * at 1.50 the damp end of the patchwork takes the scatter term to zero over
- * the bottom sixth of the noise, and past that the extra amplitude is spent
- * flattening those patches against each other instead of separating them.
- * The measured cost is small and real — 06's land hue spread falls 0.103 to
- * 0.091 — and the cool-pixel share, which is what item 9 is actually about,
- * holds at 4.9 → 4.8 per cent.
- */
-#define NEAR_SHADE_MARK 1.50
-/*
  * --- the foreground tier -----------------------------------------------
  *
  * The one term that separates five metres from thirty-five, and it exists
@@ -1159,9 +1133,8 @@ const FRAGMENT = /* glsl */ `
  * moves is the middle: it used to sit wherever the curve happened to put it,
  * and now it sits on a tread with a stated value of its own.
  *
- * Three, not four or five. Four treads put a riser inside the near band where
- * the mottle already lives and the two patterns fought; two is the ramp again
- * with one step in it.
+ * Three, not four or five. Four treads put a riser inside the near band, a
+ * pattern of its own there; two is the ramp again with one step in it.
  */
 #define FG_TIER_TREADS 3.0
 #define FG_TIER_RISER 0.10
@@ -1685,13 +1658,6 @@ void main() {
   float grainB = noise31f(vWorldPosition * uGrainScale * 2.7 + 11.3);
   float grain = grainA * 0.68 + grainB * 0.32;
 
-  // The near-ground mottle, carried out of the albedo block so the shade
-  // side can use it too. Zero on every surface that is not near ground, and
-  // on every material without PAINTERLY_GROUND_TONES, which is what keeps
-  // the term below inert everywhere except the strip it is for.
-  float nearWeight = 0.0;
-  float nearMark = 0.0;
-
   vec3 albedo = uColor;
   #ifdef PAINTERLY_VERTEX_COLORS
     albedo *= vVertexColor;
@@ -1783,75 +1749,13 @@ void main() {
     albedo = mix(albedo, vToneHi.rgb, smoothstep(0.56, 0.82, drift) * uGroundTones * 0.62);
 
     /*
-     * --- and then the same thing again at a metre, for the near ground ----
-     *
-     * Everything above is calibrated for ground seen at fifty metres, and
-     * the bottom of the frame is not that. It is worth being exact about the
-     * scales, because the obvious repair is an order of magnitude too timid.
-     * The bottom fifth of a 1600-pixel frame shows ground from about two
-     * metres out to about six, which is under two metres of world across the
-     * whole width of the bottom row: driftA's 69 m contributes a constant
-     * across it, driftB's 21 m under a tenth of a cycle, and the paper grain
-     * at 9 m not much more. That is the whole reason the near ground reads as
-     * a flat fill with grass standing on it rather than as ground.
-     *
-     * A fourth octave at 4.5 m was tried first, which is what the arithmetic
-     * gives if the near ground is taken to be ten metres deep — and then at
-     * 0.95 m, added into the drift sum at a weight that leaves the field's overall
-     * deviation and its dark and pale area fractions where they were. Both
-     * were shot and measured and both are gone. The near band's modal
-     * ten-level share moved from 32.0 to 28.2 per cent on the morning frame
-     * and the wrong way, 46.9 to 50.1, on noon; the band's own standard
-     * deviation fell slightly in all four frames. The reason is structural
-     * rather than a matter of tuning: vToneLo and vToneHi on the
-     * carriageway are deliberately pulled close to the road's own colour so
-     * that a track stays a track, so the whole distance from one end of the
-     * ramps to the other is about thirty levels of albedo there, and two
-     * standard deviations of a fourth octave is a small fraction of thirty.
-     *
-     * So this is multiplicative instead, and it is not spending the ramps'
-     * budget. A wet hollow in a cart track is darker and cooler than the
-     * earth around it and a baked crust is lighter and warmer, in whatever
-     * biome, so the two ends can be factors rather than tones — which makes
-     * the amplitude a fraction of the surface's own albedo and takes it out
-     * of the ramps' calibration entirely. One noise call, the same one the
-     * failed version paid for.
-     *
-     * The distance fade is not a performance dodge, it is what makes a
-     * feature this small safe at all. There are no mipmaps on a noise
-     * function; a metre of ground at a hundred and fifty metres is two
-     * pixels, and a pattern sampled at two pixels a cycle is not texture, it
-     * is a hash. Gone by forty-five metres, a metre is still fourteen pixels
-     * across, which is a brush mark. Beyond the fade the ground is
-     * bit-identical to what it was, which is wanted: the mid and far bands of
-     * these frames measure well and had nothing to gain here.
-     *
-     * Steepened into patches rather than left as the raw noise, and that is
-     * the difference between a term that measures and a term that is
-     * visible. The smooth version shipped for one round: it moved the near
-     * band's modal ten-level share from 32.0 to 30.1 per cent on morning and
-     * 52.7 to 42.3 on portrait, and in the zoomed frame the near ground was
-     * indistinguishable from before. A gradient of fifteen levels spread
-     * across four hundred pixels is not a mark. The same fifteen levels
-     * either side of an edge a few tens of pixels wide is, which is the
-     * argument this file's header already makes about the light bands: a
-     * gradient reads as untextured 3D and an edge broken up by noise reads
-     * as a brush.
+     * Nothing finer than that, on purpose (M209, run 622). A two-tone
+     * patchwork a metre across was multiplied in here, so that the near ground
+     * was not a flat fill. Seen from behind the bard on an upright phone a
+     * round patch a metre wide is a flat dark oval: rows of them lay across the
+     * ruts like puddles, in the first picture. The ruts, the grass, the relief
+     * and a wood's sun pools are what the near ground has to show.
      */
-    float nearness = 1.0 - smoothstep(10.0, 45.0, viewDepth);
-    float mottle = noise21f(vWorldPosition.xz * 1.05 + 31.7);
-    // Four fifths of the way to a two-tone patchwork. Not all the way: at
-    // full steepening the near ground reads as two colours of paint and the
-    // last fifth of raw noise is what keeps a patch's interior from being
-    // dead flat.
-    mottle = mix(mottle, smoothstep(0.38, 0.62, mottle), 0.8);
-    vec3 damp = vec3(0.78, 0.83, 0.93);
-    vec3 baked = vec3(1.23, 1.18, 1.05);
-    albedo *= mix(vec3(1.0), mix(damp, baked, mottle), nearness);
-    nearWeight = nearness;
-    // Signed, so the two ends of the patchwork pull opposite ways about the
-    // field's own value rather than only lifting it.
-    nearMark = mottle * 2.0 - 1.0;
   #endif
 
   albedo = mix(albedo, albedo * uColorVariant, smoothstep(0.35, 0.75, grain) * uGrain);
@@ -2134,44 +2038,6 @@ void main() {
   float scatterKey = SKY_SCATTER * (1.0 + lowSun * (LOW_SUN_SCATTER - 1.0))
     * mix(0.25, 1.0, skyFacing);
   float scatter = scatterKey * (1.0 - sunFacing);
-  /*
-   * --- the near-ground mark's second carrier -----------------------------
-   *
-   * Not a new light term. The mark above is a factor on albedo, and a factor
-   * on albedo is a fixed RELATIVE change in linear light — which the sRGB
-   * encode turns into a level difference very nearly proportional to the
-   * level itself. Measured through the real encode with the shipped damp and
-   * baked constants, the same shader term is worth 12.8 sRGB levels at the
-   * morning frame's near-band mean of L74 and 5.7 at the dusk frame's L25.
-   * Against a ten-level bucket that is the difference between a band spread
-   * over three buckets and a band sitting in one, and it is exactly the shape
-   * of the failure: the mottle measures well on the six high-sun frames and
-   * misses 05-golden-busk and 06-dusk-encounter, the two where the near
-   * ground is LARGEST.
-   *
-   * The multiply cannot be turned up to fix it. Its amplitude is a fraction
-   * of the surface's own albedo by construction — that is the whole reason it
-   * is multiplicative rather than a fourth octave in the drift, and the note
-   * above records what happened when the drift's own budget was spent
-   * instead. At a low sun the surface simply has little light to take a
-   * fraction of.
-   *
-   * So the mark rides the one term that is BIGGEST where the multiply is
-   * weakest. SKY_SCATTER is scaled by 1 - sunAmount, so it is near nothing at
-   * noon (flat ground there takes sunAmount ~0.81) and near everything at
-   * dusk (the sun is below the horizon by 06's hour, so ~0.85 of it survives)
-   * — the two frames that needed this are the two that get it, and the six
-   * that already measure well are barely touched. It is the same patchwork
-   * with the same edges, reinforcing the multiply rather than fighting it.
-   *
-   * The amplitude is a relative swing on a small term, not a term of its own,
-   * so it cannot introduce light where the sky is dark: the ambient collapses
-   * with the sky at night exactly as SKY_SCATTER's own note describes, and
-   * the clamp keeps the damp end from ever subtracting more scatter than
-   * there is.
-   */
-  float nearShade = clamp(1.0 + nearMark * NEAR_SHADE_MARK * nearWeight, 0.0, 2.0);
-  scatter *= nearShade;
   // See CAST_SHADOW_SKY: the term above serves the SHADE side and, by its own
   // arithmetic, barely reaches a cast shadow under a high sun. A patch of
   // ground a tree is standing in front of at noon has the sky dome for its
@@ -2179,9 +2045,9 @@ void main() {
   // Everything a fragment gains FOR BEING IN A CAST SHADOW, gathered into
   // one number so it can be capped. Two contributors: the skylight term
   // above used to see 1 - sunAmount, so entering a shadow raised it (that
-  // is the first line below, preserved exactly, nearShade and all); and
+  // is the first line below, preserved exactly); and
   // CAST_SHADOW_SKY, which is deliberately a cast-shadow-only term.
-  float castGain = scatterKey * (sunFacing - sunAmount) * nearShade
+  float castGain = scatterKey * (sunFacing - sunAmount)
     + CAST_SHADOW_SKY * (1.0 - shadowMask) * sunHeight * mix(0.35, 1.0, skyFacing);
   color += skyLight * (scatter + min(castGain, castGainCeiling)) * foregroundTier;
 
