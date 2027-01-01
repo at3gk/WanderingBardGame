@@ -3,7 +3,7 @@ import { Box3, Mesh, Vector3 } from 'three';
 import { BUSK_COMPANIES, CALLED, buskCompanyOf } from '../../core/buskCompany';
 import { createPainterlyGlobals } from '../painterly';
 import { BUSK_LOOKS, buildBuskCompany } from './buskLooks';
-import { PALETTES, TRAVELLER_KINDS } from './Traveller';
+import { CART_WHEEL_M, PALETTES, TRAVELLER_KINDS, tyreGeometry } from './Traveller';
 
 const company = (fires: number) => buildBuskCompany(createPainterlyGlobals(), fires, 7);
 
@@ -52,6 +52,30 @@ describe('who stops at a busk (M180)', () => {
     for (const called of CALLED) {
       for (const name of Object.values(called)) expect(name.split(' ').length).toBeLessThanOrEqual(2);
       expect(called.elder ?? called.pedlar).toBeUndefined();
+    }
+  });
+
+  it('brings a cart on two wheels that stand on the ground and turn as it goes (M225)', () => {
+    for (let fires = 0; fires < BUSK_COMPANIES; fires++) {
+      const pedlar = company(fires).find((p) => p.kind === 'pedlar')!;
+      const axle = pedlar.group.getObjectByName('axle')!;
+      expect(axle.position.y).toBeCloseTo(CART_WHEEL_M);
+      expect(new Box3().setFromObject(axle).min.y, `${fires}`).toBeGreaterThan(-0.02);
+      pedlar.rollCart(CART_WHEEL_M * Math.PI);
+      expect(axle.rotation.x).toBeCloseTo(Math.PI);
+      pedlar.walk(1);
+      expect(axle.rotation.x).toBeGreaterThan(Math.PI + 1);
+    }
+  });
+
+  it('has a tyre that faces out all round, and in at the spokes', () => {
+    const { position, normal } = tyreGeometry(0.2, 0.15, 0.05).attributes;
+    for (let i = 0; i < position.count; i += 3) {
+      const [n, a] = [new Vector3().fromBufferAttribute(normal, i), new Vector3()];
+      for (let k = 0; k < 3; k++) a.add(new Vector3().fromBufferAttribute(position, i + k).divideScalar(3));
+      const r = Math.hypot(a.y, a.z);
+      if (Math.abs(n.x) > 0.5) expect(Math.sign(n.x)).toBe(Math.sign(a.x));
+      else expect(Math.sign(n.y * a.y + n.z * a.z)).toBe(r > 0.175 ? 1 : -1);
     }
   });
 });

@@ -3353,6 +3353,7 @@ export class RoadStage implements Stage {
         const side = right < 0 ? -1 : 1;
         const speed = homewardSpeed(since, leaver.gone);
         leaver.gone += speed * dt;
+        person.rollCart(speed * dt);
         moved = side * Math.max(Math.abs(moved), speed * dt);
         // Turned the way they go, by the shorter way round from facing him.
         const toHim = Math.atan2(-dx, -dz);
@@ -3478,7 +3479,9 @@ export class RoadStage implements Stage {
       slot.person.group.visible = !slot.away;
       if (slot.away) continue;
       const left = slot.shownRadius - slot.radius;
-      slot.shownRadius -= Math.min(left, LISTENER_WALK_SPEED * dt);
+      const step = Math.min(left, LISTENER_WALK_SPEED * dt);
+      slot.shownRadius -= step;
+      slot.person.rollCart(step);
       // Steps, so that he walks up and does not slide.
       const steps = left > 0.02 ? Math.abs(Math.sin(left * 4.2)) * 0.06 : 0;
       const from = this.festivalPlace ? this.stageAt : this.subject.position;
