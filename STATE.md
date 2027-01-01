@@ -28,7 +28,6 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - One shader program (`PAINTERLY_SHARED`): differ by uniform, never a define or constant array.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening`: up till frame two. `pruneShaders.ts` drops lit materials.
-- First 0.5 s: plain (`render/lateStart.ts`).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
@@ -129,7 +128,6 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Five dawns (`three/mornings.ts`: `mornings.mjs`), four evenings (`evenings.ts`, `evenings.mjs`; none turns at the fire), by fires; contrast tools with `FIRES=1` to `4`.
 - Buttons: the other bookmark; what the last fire gave (`newlyFound`); at the third, a cloak (`CLOAK_FIRE`).
   The rest: the songbook's last page (`keepingMenu`).
-- What was in the case: `core/caseLeft.ts`, `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. `day-two.mjs`.
 
@@ -151,7 +149,6 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line.
   Songs, order or fade changed: `monthOfWalking.test.ts`. Run `fire-line.mjs` (`ONLY=small`).
-- Deaf to taps at first: 0.8 s.
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
   `Hud.layoutPage` drops rows; `playedBrief`.
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
@@ -163,8 +160,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. No patches: they lie as ovals.
-- Sun pools: `WOOD_POOL_*`. A cast shadow is the ground's own hue: `shade-colour.mjs`.
-- Stops: 70 to 150 m apart after the busk (`buildStops`).
+- A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - First picture: whole trees (`openingTreeFit`), `opening-frame.mjs`.
 - `passer-by.mjs`. Logs: `leafyCrown`, `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
@@ -194,4 +190,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 631** (first minutes). **He walks to the fire and sits down** (M217). He was put on the log in one frame, standing, and out of the picture on day one for 1.6 s.
+**Run 631** (first minutes). **He walks to the fire and sits down** (M217). He was put on the log in one frame, standing, and day one lost him for 1.6 s.
