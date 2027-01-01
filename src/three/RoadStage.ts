@@ -55,7 +55,7 @@ import { wantsCalm } from '../core/calm';
 import { Box3, Group, MathUtils, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import type { Looking } from './framePace';
 import { loadQualityOverride, saveQualityOverride, type App, type Stage } from './App';
-import { ToTheSeat, onTheSeat, turnBetween } from './scenes/toTheSeat';
+import { ToTheSeat, festivalEdge, onTheSeat, turnBetween, type Place } from './scenes/toTheSeat';
 import { CameraRig, encounterMood, glanceToward, type CameraMood, type CameraSubject } from './CameraRig';
 import {
   MEETING_STAR_RATE,
@@ -446,9 +446,6 @@ const FESTIVAL_EARLY = 2;
 const CROWD_HEARD_MAX = 4;
 /** They come sooner than to a busk: a child landing one note in three still sees them all. */
 const FESTIVAL_EAGER = 1.6;
-/** On the night of the festival he stops beside the fire: this far to its right, and short of it. */
-const EDGE_SIDE_M = 1.5;
-const EDGE_AHEAD_M = -1.5;
 const STAGE_LAMP = { ahead: 0.9, up: 2, color: 0xff9f5e, radius: 3, strength: 1.05 } as const;
 /** The festival is looked at before it is read about. */
 const FESTIVAL_PAGE_WAIT_SEC = 5;
@@ -469,6 +466,14 @@ const CAMP_SHOT_FROM_M = 5;
 const CAMP_SHOT_SEC = 2;
 /** How soon on his way the shot has turned to the fire. Sooner (1.2), and he is off the edge; later (0.8), and the fire is. */
 const CAMP_SHOT_TURN = 1.05;
+/**
+ * At the festival he goes on past the fire's side to look up at the stage, and on an upright phone the two are almost
+ * too far apart for one picture. So the shot keeps the walk's framing till he is nearly there (`from`), comes round
+ * slower (`turn`), looks a little behind its own swing (`lag`, radians) and falls back (`back`, metres) (M220).
+ */
+const EDGE_SHOT = { from: 0.5, turn: 0.8, lag: 0.1, back: 1.6 } as const;
+/** And he stands there this long before the page comes, however long the walk in was. */
+const EDGE_STAND_SEC = 2.5;
 /** Getting down onto the log. */
 const SIT_DOWN_SEC = 0.8;
 /** Taps this soon after sitting down were meant for the last notes. */
@@ -1185,15 +1190,14 @@ export class RoadStage implements Stage {
         this.subject.position.copy(this.stageAt);
         this.subject.heading = this.festivalGrounds.stageHeading;
       } else if (this.festivalGrounds && this.festivalPlace === 'edge') {
-        // Beside the fire, on his feet, looking up the grounds at the stage.
-        const { fire } = this.campfire.layout;
-        const x = anchor.x + fire.x;
-        const z = anchor.z + fire.z;
-        const heading = Math.atan2(this.stageAt.x - x, this.stageAt.z - z);
-        const px = x - Math.cos(heading) * EDGE_SIDE_M + Math.sin(heading) * EDGE_AHEAD_M;
-        const pz = z + Math.sin(heading) * EDGE_SIDE_M + Math.cos(heading) * EDGE_AHEAD_M;
-        this.subject.position.set(px, terrainHeight(this.road, px, pz), pz);
-        this.subject.heading = Math.atan2(this.stageAt.x - px, this.stageAt.z - pz);
+        // Short of the fire, on his feet, looking up the grounds at the stage.
+        const { x, z, heading } = this.festivalSpot();
+        this.subject.position.set(x, terrainHeight(this.road, x, z), z);
+        this.subject.heading = heading;
+        if (this.toSeat) {
+          this.placeAtSeat();
+          return;
+        }
       } else {
         this.subject.position.set(anchor.x + seat.x, anchor.y + seat.y, anchor.z + seat.z);
         this.subject.heading = seat.heading;
@@ -1226,6 +1230,11 @@ export class RoadStage implements Stage {
     );
   }
 
+  private festivalSpot(): Place {
+    const { group, layout } = this.campfire!;
+    return festivalEdge({ x: group.position.x + layout.fire.x, z: group.position.z + layout.fire.z }, this.stageAt);
+  }
+
   /** At the fire: on his way to the log, or getting down onto it. `subject` comes in as the seat. */
   private placeAtSeat(): void {
     const { position, heading } = this.subject;
@@ -1238,8 +1247,8 @@ export class RoadStage implements Stage {
       this.bard.setHeading(him.heading);
       // The shot turns to the fire, which from the seat is the way he sits.
       const camp = this.campfire!;
-      const toFire = Math.atan2(camp.group.position.x + camp.layout.fire.x - him.x, camp.group.position.z + camp.layout.fire.z - him.z);
-      this.subject.heading = turnBetween(this.shotFrom, toFire, Math.min(1, this.toSeat.share * CAMP_SHOT_TURN));
+      const to = this.toSeat.standing ? heading : Math.atan2(camp.group.position.x + camp.layout.fire.x - him.x, camp.group.position.z + camp.layout.fire.z - him.z);
+      this.subject.heading = turnBetween(this.shotFrom, to, Math.min(1, this.toSeat.share * (this.toSeat.standing ? EDGE_SHOT.turn : CAMP_SHOT_TURN)));
     } else {
       const sat = this.bard.sitting;
       const him = onTheSeat(seat, sat);
@@ -1299,10 +1308,12 @@ export class RoadStage implements Stage {
 
     let travelled = this.journey.s - before;
     if (this.toSeat) {
-      const far = this.toSeat.left > CAMP_SHOT_FROM_M;
+      const { standing } = this.toSeat;
+      const shotFrom = standing ? EDGE_SHOT.from : CAMP_SHOT_FROM_M;
+      const far = this.toSeat.left > shotFrom;
       travelled = this.toSeat.walk(dt);
-      if (far && this.toSeat.left <= CAMP_SHOT_FROM_M) this.rig.setMood('resting', CAMP_SHOT_SEC);
-      if (this.toSeat.there) this.sitDown(SIT_DOWN_SEC);
+      if (far && this.toSeat.left <= shotFrom) this.rig.setMood(standing ? 'festival' : 'resting', CAMP_SHOT_SEC);
+      if (this.toSeat.there) this.endWalkIn(SIT_DOWN_SEC);
     }
     // A turn of the head and shoulders, not a snap. Fast enough to have
     // happened by the time a stranger has finished their first sentence,
@@ -2151,6 +2162,7 @@ export class RoadStage implements Stage {
       // Midnight may have struck the camp meanwhile.
       if (!grounds || this.festivalGrounds !== grounds || this.performance) return;
       this.festivalPlace = 'stage';
+      this.toSeat = null;
       this.syncSubject();
       this.rig.setMood('busking', 0);
       this.rig.cut();
@@ -4044,25 +4056,32 @@ export class RoadStage implements Stage {
     if (this.festivalGrounds) {
       this.gatherFestival();
       this.festivalPlace = 'edge';
-      this.bard.setPose('walking', 0.6);
-      this.rig.setMood('festival', this.rig.isSettledIn ? 2.2 : 0);
+      if (!this.toSeat) {
+        // Reopened tonight, he was seated before the grounds were here to stand in.
+        this.bard.setPose('walking', 0.6);
+        this.rig.setMood('festival', this.rig.isSettledIn ? 2.2 : 0);
+      }
     }
-    // Put there in one frame (the festival's edge, less motion, a camp that
-    // came late), the camera steps with him so the walk-to-fire blend starts
+    // Put there in one frame (less motion, a camp that came late), the camera steps with him so the walk-to-fire blend starts
     // with him in the picture (run 408, task 325). Walking in, it is a step of nothing.
     const off = this.subject.position.clone();
     this.syncSubject();
     this.rig.carry(this.subject.position.clone().sub(off));
   }
 
-  /** He walks from the lane to the log; not at the festival, where he stands, and not for less motion, which cuts to the fire. */
+  /** He walks from the lane to his place; not for less motion, which cuts to the fire. */
   private get walksToSeat(): boolean {
-    return this.campfire !== null && !this.festivalGrounds && this.rig.isSettledIn && !this.rig.calm;
+    return this.campfire !== null && this.rig.isSettledIn && !this.rig.calm;
   }
 
-  /** Down onto the log, from in front of it. */
-  private sitDown(seconds: number): void {
+  /** He is there: down onto the log, from in front of it. At the festival he stays on his feet. */
+  private endWalkIn(seconds: number): void {
     this.toSeat = null;
+    if (this.festivalGrounds) {
+      this.bard.setPose('walking', seconds);
+      if (this.campPageWaitSec !== null) this.campPageWaitSec = Math.min(this.campPageWaitSec, FESTIVAL_PAGE_WAIT_SEC - EDGE_STAND_SEC);
+      return;
+    }
     this.bard.setPose('sitting', seconds);
     if (seconds === 0) this.bard.settlePose();
   }
@@ -4076,12 +4095,13 @@ export class RoadStage implements Stage {
       const { position, heading } = this.subject;
       this.toSeat = new ToTheSeat(
         { x: position.x, z: position.z, heading },
-        { x: group.position.x + seat.x, z: group.position.z + seat.z, heading: seat.heading },
+        this.festivalGrounds ? this.festivalSpot() : { x: group.position.x + seat.x, z: group.position.z + seat.z, heading: seat.heading },
+        this.festivalGrounds !== null,
       );
       this.shotFrom = heading + this.rig.glance;
       this.rig.setMood('walking', 0.6);
       this.bard.setPose('walking', 0.4);
-    } else this.sitDown(0);
+    } else this.endWalkIn(0);
     this.settleCamp();
 
     // What the day turned up is named here, and only here.
@@ -5370,6 +5390,12 @@ export class RoadStage implements Stage {
     this.rig.glance = atFire || this.glanceAtWaiting();
     this.rig.glanceSwing = atFire ? 1 : this.greetHow.swing;
     this.rig.glanceBack = atFire ? 0 : this.greetHow.back;
+    if (this.toSeat?.standing) {
+      const back = Math.sin(this.shotFrom - this.festivalSpot().heading) < 0 ? -1 : 1;
+      this.rig.glance = back * EDGE_SHOT.lag * Math.sin(Math.PI * this.toSeat.share);
+      this.rig.glanceSwing = 0;
+      this.rig.glanceBack = EDGE_SHOT.back / EDGE_SHOT.lag;
+    }
     this.rig.update(this.subject, frameDt, (x, z) => terrainHeight(this.road, x, z));
     this.app.aimSunAt(this.subject.position);
     this.sky.mesh.position.copy(this.rig.camera.position);
@@ -5478,7 +5504,7 @@ export class RoadStage implements Stage {
     // buys about three quarters of a second of simulation, so a posed
     // encounter would otherwise be shot a third of the way through it.
     this.shownFacing = this.facing;
-    if (this.toSeat) this.sitDown(0);
+    if (this.toSeat) this.endWalkIn(0);
     this.bard.settlePose();
     this.syncSubject();
     this.rig.reset();

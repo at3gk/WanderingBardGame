@@ -104,6 +104,7 @@ if (process.env.LOOK && now.offer === 'festival') {
   await page.waitForTimeout(1500);
   now = await state();
   if (now.offer !== 'festival' || now.done > BEFORE) failed.push(`closed in the middle of the set, the festival did not wait: ${JSON.stringify(now)}`);
+  if (await page.evaluate(() => window.bard.stage.bard.sitting > 0)) failed.push('reopened, he sits on the air at the festival');
   await shot('reopened');
   await press();
   await page.waitForFunction(() => window.bard.stage.tuneMode === 'rehearsal', null, { timeout: 5000 }).catch(() => failed.push('the set would not start again'));

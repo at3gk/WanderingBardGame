@@ -1130,7 +1130,7 @@ moonlight, on three screens? Also fails if the camp links the world's shaders ag
 ## `fire-sits.mjs`
 
 Walks him in to the fire, stepped by hand: in the picture all the way, the fire too, never on the log, and how long
-it takes (M217). `FIRES=0,1,4`, `VIEWPORT`, `LOG=1`, `SHOTS=<dir>` with `AT=<seconds>`. About half a minute.
+it takes (M217). `FIRES=12` is the festival, where he stops on his feet (M220); `DAYS=0,1,4` other roads. `FIRES=0,1,4`, `VIEWPORT`, `LOG=1`, `SHOTS=<dir>` with `AT=<seconds>`. About half a minute.
 
 ## `camp-arrival.mjs`
 

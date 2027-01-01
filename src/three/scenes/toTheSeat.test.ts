@@ -1,16 +1,16 @@
 /** The last steps of the day (M217): round the log's end, over nothing, and down onto it from in front. */
 import { describe, expect, it } from 'vitest';
 import { WALK_SPEED } from '../../core/walk';
-import { campfireLayout, SEAT_LOG_LENGTH_M } from './campfireLayout';
-import { STAND_AHEAD_M, ToTheSeat, onTheSeat, type Place } from './toTheSeat';
+import { campfireLayout, festivalCentre, roadOffset, SEAT_LOG_LENGTH_M } from './campfireLayout';
+import { STAND_AHEAD_M, ToTheSeat, festivalEdge, onTheSeat, type Place } from './toTheSeat';
 
 const DT = 1 / 60;
 const camps = Array.from({ length: 200 }, (_, i) => campfireLayout(1000 + i * 7919, 0.4));
 /** He leaves the lane this far short of the camp. */
 const lane = (short: number): Place => ({ x: -Math.sin(0.4) * short, z: -Math.cos(0.4) * short, heading: 0.4 });
 
-function walk(from: Place, seat: Place): { way: ToTheSeat; places: Place[] } {
-  const way = new ToTheSeat(from, seat);
+function walk(from: Place, seat: Place, standing = false): { way: ToTheSeat; places: Place[] } {
+  const way = new ToTheSeat(from, seat, standing);
   const places = [way.place()];
   for (let i = 0; i < 1200 && !way.there; i++) {
     way.walk(DT);
@@ -68,5 +68,41 @@ describe('the way to the seat', () => {
     expect(onTheSeat(seat, 1)).toEqual({ x: seat.x, z: seat.z });
     const { x, z } = onTheSeat(seat, 0);
     expect((x - seat.x) * Math.sin(seat.heading) + (z - seat.z) * Math.cos(seat.heading)).toBeCloseTo(STAND_AHEAD_M, 6);
+  });
+});
+
+describe('the way in at the festival', () => {
+  const nights = Array.from({ length: 200 }, (_, i) => {
+    const camp = campfireLayout(1000 + i * 7919, 0.4);
+    const { x, z, away } = festivalCentre(camp);
+    // The stage is on the grounds' own axis, 4.9 m past their middle.
+    return { camp, edge: festivalEdge(camp.fire, { x: x + Math.sin(away) * 4.9, z: z + Math.cos(away) * 4.9 }) };
+  });
+
+  it('ends on his feet, off the lane, looking up at the stage', () => {
+    for (const { camp, edge } of nights) {
+      const { way, places } = walk(lane(9), edge, true);
+      expect(way.there).toBe(true);
+      const end = places.at(-1)!;
+      expect(Math.hypot(end.x - edge.x, end.z - edge.z)).toBeLessThan(1e-6);
+      expect(Math.cos(end.heading - edge.heading)).toBeCloseTo(1, 6);
+      expect(Math.abs(roadOffset(end.x, end.z, camp.heading))).toBeGreaterThan(2);
+      expect(places.length * DT).toBeLessThan(7);
+    }
+  });
+
+  it('comes near nothing on the way: he used to be stood in the lantern', () => {
+    const hit = new Set<string>();
+    for (const { camp, edge } of nights) {
+      for (const short of [9, 4, 1]) {
+        for (const { x, z } of walk(lane(short), edge, true).places) {
+          if (Math.hypot(x - camp.seat.x, z - camp.seat.z) < SEAT_LOG_LENGTH_M / 2 + 0.25) hit.add('log');
+          for (const prop of camp.props) {
+            if (prop.kind !== 'pebble' && Math.hypot(x - prop.x, z - prop.z) < prop.footprint + 0.3) hit.add(prop.kind);
+          }
+        }
+      }
+    }
+    expect([...hit]).toEqual([]);
   });
 });

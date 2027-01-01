@@ -1,6 +1,6 @@
 /**
  * Since run 631 he walks to the seat (`scenes/toTheSeat.ts`); this is for when he
- * is put there: the festival, and a camp that came late.
+ * is put there: less motion, and a camp that came late.
  *
  * Reaching camp sits the bard on the camp's seat, five or six metres off
  * the road point he walked to, in one frame. Run 408 (task 325) measured
