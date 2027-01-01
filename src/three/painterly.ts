@@ -395,6 +395,7 @@ void main() {
     int matterId = uHasMatter > 0.5 ? int(aMatter + 0.5) : 0;
     vMatter = vec4(uRoughness, uMetalness, uF0, uRelief);
     vMatterMap = vec2(uDetailLayer, uDetailScale);
+    int lies = 0;
     MATTER_LOOKUP
   #endif
   vec3 transformed = position;
@@ -446,6 +447,16 @@ void main() {
   #else
     vDetailPosition = position;
     vDetailNormal = normal;
+    // The grain runs up the detail space's y: stand lying timber on its end there.
+    #ifdef PAINTERLY_SHARED
+      if (lies == 1) {
+        vDetailPosition = position.zxy;
+        vDetailNormal = normal.zxy;
+      } else if (lies == 2) {
+        vDetailPosition = position.xzy;
+        vDetailNormal = normal.xzy;
+      }
+    #endif
   #endif
 
   #ifdef PAINTERLY_SHARED
@@ -2402,7 +2413,7 @@ function matterTable(): Record<string, string> {
     const s = SURFACES[name];
     const light = [s.roughness, s.metalness, s.f0, s.relief].map(glsl).join(', ');
     const map = [DETAIL_LAYERS.indexOf(s.detail), s.detailScale].map(glsl).join(', ');
-    return `if (matterId == ${i + 1}) { vMatter = vec4(${light}); vMatterMap = vec2(${map}); }`;
+    return `if (matterId == ${i + 1}) { vMatter = vec4(${light}); vMatterMap = vec2(${map});${s.lies ? ` lies = ${s.lies === 'x' ? 1 : 2};` : ''} }`;
   });
   return { MATTER_LOOKUP: rows.join(' else ') };
 }

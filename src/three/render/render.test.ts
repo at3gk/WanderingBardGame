@@ -6,6 +6,8 @@ import { createPainterlyGlobals, createPainterlyMaterial } from '../painterly';
 import { buildDetailLayer, DETAIL_SIZE, DetailMaker } from './detailMaps';
 import { isCameraCut, JITTER_PHASES, jitterAt, POST_BY_TIER, shutterFraction, SHUTTER_S } from './postSettings';
 import { DETAIL_LAYERS, matterId, SURFACE_NAMES, SURFACES, type SurfaceName } from './surfaces';
+import { generateRoad } from '../../core/road';
+import { bridgeAt, bridgeGeometry } from '../world/bridge';
 import { buskPitchGeometry, fallenLogGeometry, grassTuftGeometry, shrubGeometry, treeGeometry, waysideCairnGeometry } from '../world/geometry';
 
 describe('surfaces', () => {
@@ -43,7 +45,7 @@ describe('meshes merged from several materials', () => {
     expect(madeOf(treeGeometry('broadleaf', tree) as never)).toEqual(new Set(['bark', 'canopy']));
     expect(madeOf(treeGeometry('willow', tree) as never)).toEqual(new Set(['bark', 'canopy', 'frond']));
     expect(madeOf(shrubGeometry() as never)).toEqual(new Set(['canopy']));
-    expect(madeOf(fallenLogGeometry() as never)).toEqual(new Set(['bark', 'wood']));
+    expect(madeOf(fallenLogGeometry() as never)).toEqual(new Set(['felled', 'wood']));
     expect(madeOf(waysideCairnGeometry({ stone: 1, roof: 2 }) as never)).toEqual(new Set(['stone']));
     const pitch = buskPitchGeometry({ timber: 1, iron: 2, cloth: 3 } as never);
     expect(madeOf(pitch as never)).toEqual(new Set(['wood', 'iron', 'cloth']));
@@ -54,6 +56,26 @@ describe('meshes merged from several materials', () => {
   it('never mixes two surfaces in one face', () => {
     const id = treeGeometry('willow', tree).attributes.aMatter.array;
     for (let i = 0; i < id.length; i += 3) expect(id[i] === id[i + 1] && id[i] === id[i + 2]).toBe(true);
+  });
+
+  it('runs the grain the long way of whatever lies down (M224)', () => {
+    const lying: [SurfaceName, SurfaceName, 'x' | 'z'][] = [['plank', 'wood', 'x'], ['rail', 'wood', 'z'], ['felled', 'bark', 'x']];
+    for (const [name, upright, lies] of lying) expect(SURFACES[name]).toEqual({ ...SURFACES[upright], lies });
+    const { defines } = createPainterlyMaterial(createPainterlyGlobals(), { matterAttribute: true });
+    const turned = [...String(defines.MATTER_LOOKUP).matchAll(/matterId == (\d+)\) \{[^}]*lies = (\d);/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(turned).toEqual(lying.map(([name, , lies]) => [matterId(name), lies === 'x' ? 1 : 2]));
+    // Every board of the bridge is longest across the lane, and every rail along it.
+    const road = Array.from({ length: 40 }, (_, i) => generateRoad(i * 7919 + 3, '2026-12-29')).find((r) => bridgeAt(r) !== null)!;
+    const { position, aMatter } = bridgeGeometry(road, bridgeAt(road)!).attributes;
+    const seen = new Map<number, [number, number]>();
+    for (let i = 0; i < position.count; i += 3) {
+      const span = (at: (i: number) => number) => Math.max(at(i), at(i + 1), at(i + 2)) - Math.min(at(i), at(i + 1), at(i + 2));
+      const was = seen.get(aMatter.getX(i)) ?? [0, 0];
+      seen.set(aMatter.getX(i), [Math.max(was[0], span((j) => position.getX(j))), Math.max(was[1], span((j) => position.getZ(j)))]);
+    }
+    const [plank, rail] = [seen.get(matterId('plank'))!, seen.get(matterId('rail'))!];
+    expect(plank[0]).toBeGreaterThan(plank[1] * 2);
+    expect(rail[1]).toBeGreaterThan(rail[0] * 2);
   });
 
   it('hands the shader the whole table in matterId order', () => {

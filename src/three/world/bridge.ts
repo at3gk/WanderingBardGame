@@ -12,6 +12,7 @@
 import { type BufferGeometry, MathUtils } from 'three';
 import { mulberry32, subSeed } from '../../core/rng';
 import { biomeAt, sampleRoad, terrainHeight, type DailyRoad, type RoadStop } from '../../core/road';
+import type { SurfaceName } from '../render/surfaces';
 import { box, made, mergeGeometries, paint, rotateY, translateXZ, translateY } from './geometry';
 
 /** Half the planks' length along the lane. The ground is whole again before their end. */
@@ -101,7 +102,7 @@ export function bridgeGeometry(road: DailyRoad, at: number): BufferGeometry {
   const middle = sampleRoad(road, at);
   const parts: BufferGeometry[] = [];
   /** Stands a part at `s` along and `u` across the lane, `up` from its surface. */
-  const put = (part: BufferGeometry, s: number, u: number, up: number, hex: number, jitter = 0.08): void => {
+  const put = (part: BufferGeometry, s: number, u: number, up: number, hex: number, jitter = 0.08, grain: SurfaceName = 'wood'): void => {
     const { x, heading } = sampleRoad(road, s);
     // Laid to the lane's slope, or every plank on a hill is a step.
     const slope = terrainHeight(road, sampleRoad(road, s + 0.5).x, s + 0.5) - terrainHeight(road, sampleRoad(road, s - 0.5).x, s - 0.5);
@@ -112,7 +113,7 @@ export function bridgeGeometry(road: DailyRoad, at: number): BufferGeometry {
     const pz = s - Math.sin(heading) * u;
     translateXZ(part, px - middle.x, pz - at);
     translateY(part, terrainHeight(road, x, s) - middle.y + up);
-    parts.push(made('wood', paint(part, hex, jitter, rand)));
+    parts.push(made(grain, paint(part, hex, jitter, rand)));
   };
 
   const planks = Math.round((BRIDGE_HALF_M * 2) / PLANK_M);
@@ -120,7 +121,7 @@ export function bridgeGeometry(road: DailyRoad, at: number): BufferGeometry {
     const s = at - BRIDGE_HALF_M + (i + 0.5) * PLANK_M;
     // Ends a little uneven, and a shade apart: that is what says planks from above.
     const width = BRIDGE_HALF_WIDTH_M * 2 + rand() * 0.22;
-    put(box(width, 0.1, PLANK_M - 0.05), s, (rand() - 0.5) * 0.1, -0.09, i % 3 === 1 ? 0x6f4e33 : 0x7f5b3b, 0.1);
+    put(box(width, 0.1, PLANK_M - 0.05), s, (rand() - 0.5) * 0.1, -0.09, i % 3 === 1 ? 0x6f4e33 : 0x7f5b3b, 0.1, 'plank');
   }
   const spans = Math.round((BRIDGE_HALF_M * 2) / POST_EVERY_M);
   for (const side of [-1, 1]) {
@@ -133,8 +134,8 @@ export function bridgeGeometry(road: DailyRoad, at: number): BufferGeometry {
     const long = (BRIDGE_HALF_M * 2) / spans + 0.06;
     for (let i = 0; i < spans; i++) {
       const s = at + BRIDGE_HALF_M * (((i + 0.5) / spans) * 2 - 1);
-      put(box(0.15, 0.13, long), s, u, RAIL_M - 0.06, 0x94704a);
-      put(box(0.24, 0.34, long), s, side * (BRIDGE_HALF_WIDTH_M - 0.35), -0.42, 0x523823);
+      put(box(0.15, 0.13, long), s, u, RAIL_M - 0.06, 0x94704a, 0.08, 'rail');
+      put(box(0.24, 0.34, long), s, side * (BRIDGE_HALF_WIDTH_M - 0.35), -0.42, 0x523823, 0.08, 'rail');
     }
   }
   const merged = mergeGeometries(parts);
