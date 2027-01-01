@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **619**. Next review: run **628**.
+Run counter: **620**. Next review: run **628**.
 
 ## Where things stand
 
@@ -31,13 +31,13 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - One shader program (`PAINTERLY_SHARED`): differ by uniform, never a define or constant array.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening`: up till frame two. `pruneShaders.ts` drops lit materials.
-- First 0.5 s: plain (`render/lateStart.ts`). `App.linkEarly`.
+- First 0.5 s: plain (`render/lateStart.ts`).
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
 - Grass: `patchAt`. One chunk a frame: `crossing.mjs`.
 - `Auto`: Low on cheap chips. Only rivers are water (`waterSample`). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
-- Staff, notes, sparks: `NOTATION_LAYER`, after the blur.
+- Staff: `NOTATION_LAYER`.
 - Drawing rate, `framePace.ts`: 60, 30 when `looking`
   is calm for 3 s or the phone can't hold 60, 1 a second behind the practice staff. Full-screen things: `covered`.
   `frame-pace.mjs`.
@@ -53,7 +53,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   `INSTRUMENT=<id> busk-faces.mjs`.
 - Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's place is its timing: never nudge one before the barline. Past it, it gives way (`giveWay`): `note-clear.mjs`.
-- Staff, note or sky colours changed: run `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
+- Staff, note or sky colours changed: run `spark-seen.mjs` and `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
 - One touch, one tap: `ui/helperTap.ts`.
@@ -202,4 +202,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 619** (first minutes). **Whoever is met stands clear of him** (M206).
+**Run 620** (core feel, learning). **The staff is the songbook's cream sheet** (M207).

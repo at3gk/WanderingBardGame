@@ -48,6 +48,7 @@ import {
   ribbonLayout,
   signatureArcM,
   unitLuminance,
+  sparkColor,
 } from './SongNotes';
 import { createPainterlyGlobals, createPainterlyMaterial } from '../painterly';
 import { BOOK_TWO_SONGS, SONGS } from '../../core/songs';
@@ -725,5 +726,20 @@ describe('a note that has gone by gives way to the one behind it (run 616)', () 
     const { arc, room } = giveWay(-0.2, -0.24, EIGHTH);
     expect(arc).toBe(-0.25);
     expect(room).toBe(0);
+  });
+});
+
+describe('a note in time is seen to be answered on pale paper (run 620)', () => {
+  const luminance = (c: Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+  it('every instrument throws sparks with an edge well under the paper, in its own hue', () => {
+    for (const { id, color, accent } of INSTRUMENTS) {
+      for (const [hex, most] of [[color, 0.14], [accent, 0.26]] as const) {
+        const spark = sparkColor(hex, most);
+        expect(luminance(spark), id).toBeLessThanOrEqual(most + 1e-9);
+        const was = new Color(hex);
+        const order = (c: Color) => [c.r, c.g, c.b].map((v, i) => [v, i] as const).sort((a, b) => b[0] - a[0]).map(([, i]) => i);
+        expect(order(spark), id).toEqual(order(was));
+      }
+    }
   });
 });

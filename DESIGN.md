@@ -728,6 +728,13 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 620.** **The staff is a sheet of the songbook's paper** (M207). A first leg was played whole at 360x740 as a beginner who misses three notes in ten.
+  What looked poorest was the thing looked at most: the staff was a grey, see-through veil, darker by day than the grass, with ruts and the bridge's planks
+  showing between its lines like lines of their own, while every name and page was clean cream. Now it is the same cream, all but solid, and brighter while the sun is up. The notes' heads stand
+  at 5 to 1 or better on a phone (4.1 before), the lines at 5.5 (3.8). By night it is as dim as it was. Light added to cream is nothing, so what answers a
+  tap changed with it: a spark is now a bright grain with an edge in the instrument's own colour, and the ring round a waiting note is ember, not gold. A missed note is a shade
+  darker, so its letter can still be read. Rejected: crisp edges to the sheet (a hard edge a space above the top line once read as a sixth line).
+
 - **2026-12-31, run 619 (M206).** Upright, his hat and the elbow he plays with covered the near side of whoever was met near the road: at worst 73% of a child showed, 76% of a pilgrim,
   81% of the fiddler. *The place moved, not the shot*: on a tall screen nobody is stood nearer the road than 1.02 rad off his heading (0.85 before), and a company, with the nine hares, at 0.98.
   Everybody now shows 93% or more at every place they can be given; a wide screen is as it was. The walk turns a hair further to a company, as its last member is further round.

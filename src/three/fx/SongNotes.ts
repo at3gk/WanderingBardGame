@@ -46,7 +46,6 @@
  */
 
 import {
-  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
@@ -210,12 +209,8 @@ export function signatureGlyphs(key: KeySignature | null): Array<{ cell: number;
  *
  * It is the lightest albedo in this file and it is still only an albedo —
  * what it actually renders at is whatever the sky is giving the staff that
- * hour. Nothing else in this file is allowed near it: `PAPER` below is
- * deliberately a duller, greyer, cooler thing than cream, because the paper
- * is furniture and DESIGN.md's rule is that furniture may not borrow the
- * notation's colour. The plank broke that rule — it was limewashed in very
- * nearly this exact value — and being the largest cream object in the frame
- * is a good part of why it read as signage.
+ * hour. `PAPER` is its near neighbour on purpose (run 620): an open head's
+ * middle is the sheet showing through.
  */
 const INK = 0xfaf1de;
 
@@ -248,12 +243,25 @@ export function headColor(hex: number, into = new Color()): Color {
 }
 
 /**
+ * A spark's colour on the paper (run 620): the instrument's hue, richer, and at
+ * most `luminance`. Sparks were light added to the picture, and light added to
+ * cream is cream: the answer to a note in time could hardly be seen.
+ */
+export function sparkColor(hex: number, luminance: number, into = new Color()): Color {
+  into.setHex(hex);
+  const grey = Math.min(into.r, into.g, into.b) * 0.8;
+  into.setRGB(into.r - grey, into.g - grey, into.b - grey);
+  const now = into.r * 0.2126 + into.g * 0.7152 + into.b * 0.0722;
+  return now > luminance ? into.multiplyScalar(luminance / now) : into;
+}
+
+/**
  * What a softened note's *head* fades toward: the paper, not a warning colour.
  *
  * A missed note is a note that went past, which is a thing that happens
  * while you are learning a tune. It goes quiet and grey-cream and drifts on.
  */
-const PALE = 0xbdb3a2;
+const PALE = 0xa1927a;
 
 /**
  * What a softened note's *letter* fades toward, and why there has to be a
@@ -284,7 +292,7 @@ const PALE = 0xbdb3a2;
  * lit-up head with a bright letter and becomes ink on paper — which is what
  * notation printed in a book looks like, and is exactly as legible.
  */
-const PALE_INK = 0x544d42;
+const PALE_INK = 0x352d24;
 
 /** A little over three staff spaces, so a stem is long enough to be one. */
 const ATLAS_CELL_PX = 144;
@@ -354,33 +362,23 @@ const MAX_BAR_LINES = 3;
  *
  * What actually failed was a translucent card *whose ink was as translucent
  * as its paper*, standing face-on in front of a sky. This paper does not have
- * that problem: `INK_ALPHA` is nearly opaque while `PAPER_ALPHA` is a veil, so
- * the thing that has to survive a bright background — the five rules, the
- * barline, and the note heads, which are opaque anyway — does survive it, and
- * the only thing the sunset can wash out is the paper *between* them, which
- * is exactly the part that should give way to the world.
+ * that problem: it is nearly solid, and its ink more so.
  *
- * The colour is a cooler, greyer thing than the plank's limewash, and it is
- * cool for a reason that took a golden-hour phone frame to find. A veil
- * separates from what is behind it by *difference*, and at golden hour this
- * game's ground and sky are both a warm mid — so a warm paper at any opacity
- * short of complete is a warm mid over a warm mid, and disappears. Neutral
- * grey-green is the one family nothing else in these biomes occupies (see the
- * note in `palette.ts` about no biome containing both a warm and a cool
- * albedo), so the ribbon reads by hue where it cannot read by value.
- *
- * It also keeps the paper clear of cream, which `INK`'s comment explains is
- * not this surface's to borrow.
+ * It is the songbook's cream (run 620), the same sheet the tune's name, the
+ * fire's page and the fire's own staff are on. It was a cool grey veil, chosen
+ * when the staff lay in the world and had to part from a golden field by hue.
+ * Flat to the glass and nearly solid it parts by value, and the grey was mud:
+ * ruts and planks showed through between the lines, like lines of their own.
  */
-const PAPER = 0xdcdcd6;
+const PAPER = 0xf1e6cd;
 
 /**
  * Opacity of the paper and of the ink. The staff is what is being read, so its
- * paper is nearly solid (run 444): at half strength dark heads stood on dark
+ * paper is solid but for a breath (runs 444, 620): at half strength dark heads stood on dark
  * road, 1.1 to 1 at night. A floor at every hour: `tools/staff-contrast.mjs`.
  */
-const PAPER_ALPHA = 0.8;
-const INK_ALPHA = 0.9;
+const PAPER_ALPHA = 0.94;
+const INK_ALPHA = 0.96;
 
 /**
  * The ink, as a multiplier on the paper rather than a colour of its own.
@@ -395,7 +393,7 @@ const INK_ALPHA = 0.9;
  * little cooler in blue than in red, which is what a dark stain does on warm
  * paper.
  */
-const RULE_INK: readonly [number, number, number] = [0.09, 0.08, 0.085];
+const RULE_INK: readonly [number, number, number] = [0.06, 0.053, 0.056];
 
 /**
  * How far the paper reaches past the notation it is carrying, and how much of
@@ -438,13 +436,13 @@ const RULE_INK: readonly [number, number, number] = [0.09, 0.08, 0.085];
  * critics who counted five were looking at tunes or hours where the boundary
  * fell elsewhere or against a dim sky.
  *
- * At 2.1 steps, sampled through four intermediate rows, the steepest alpha
- * gradient anywhere in the margin is about 0.55 per step against the 18 per
+ * At 2.5 steps, sampled through four intermediate rows, the steepest alpha
+ * gradient anywhere in the margin is about 0.6 per step against the 18 per
  * step of a real rule's shoulder — a gradient, not a mark. The test pins the
  * ratio so nobody re-tightens the fade back into a line.
  */
 const PAPER_CLEAR_STEPS = 1.15;
-const PAPER_FADE_STEPS = 2.1;
+const PAPER_FADE_STEPS = 2.5;
 
 /**
  * The bottom margin's own fade, shorter than the top's.
@@ -454,12 +452,10 @@ const PAPER_FADE_STEPS = 2.1;
  * The bottom dissolves toward the road, and the road carries genuine dark
  * strokes — ruts, edge shadow — that show through any translucent paper laid
  * over them and read as rules when they do. So the
- * bottom margin is as short as the no-counterfeit pin allows: at 1.85 steps
- * the steepest alpha gradient is 0.63 per step against the 0.65 the test
- * holds, and the paper gives up ~2 cm of reach toward the road that it had
- * no safe use for.
+ * bottom margin is as short as the no-counterfeit pin allows: at 2.2 steps
+ * the steepest alpha gradient is just under the 0.65 per step the test holds.
  */
-const PAPER_FADE_BOTTOM_STEPS = 1.85;
+const PAPER_FADE_BOTTOM_STEPS = 2.2;
 
 /** Where along the run the paper starts to dissolve: nothing recedes, so almost at its end. */
 const FAR_FADE_START = 0.88;
@@ -536,6 +532,13 @@ const NEAR_FADE_SHARE = 0.08;
  * The paper is lit the same way, so a head keeps its ratio to it (run 444).
  */
 const LIGHT_FLOOR = 0.34;
+
+/**
+ * The same floor with the sun up (run 620). By day 0.34 left the sheet darker than
+ * the grass beside it, and white paper in sunshine is the brightest thing there is.
+ * At night the lower one holds: a lit page in a dark room should not glare.
+ */
+const DAY_LIGHT_FLOOR = 0.62;
 
 /**
  * The colour the shortfall is made up in.
@@ -1029,6 +1032,7 @@ export class SongNotes {
         uNow: { value: 0 },
         uColor: { value: new Color(0xc98a4b) },
         uAccent: { value: new Color(0xf2c98a) },
+        uGlow: { value: new Color(0xffe9a8) },
         uMotion: { value: 2 },
       },
       vertexShader: SPARK_VERTEX,
@@ -1036,7 +1040,6 @@ export class SongNotes {
       transparent: true,
       depthWrite: false,
       depthTest: false,
-      blending: AdditiveBlending,
     });
     this.sparks = new Mesh(this.sparkGeometry, this.sparkMaterial);
     this.sparks.frustumCulled = false;
@@ -1059,8 +1062,8 @@ export class SongNotes {
    */
   setInstrument(instrument: Instrument): void {
     headColor(instrument.color, this.glyphMaterial.uniforms.uColor.value as Color);
-    (this.sparkMaterial.uniforms.uColor.value as Color).setHex(instrument.color);
-    (this.sparkMaterial.uniforms.uAccent.value as Color).setHex(instrument.accent);
+    (this.sparkMaterial.uniforms.uColor.value as Color).copy(sparkColor(instrument.color, 0.14));
+    (this.sparkMaterial.uniforms.uAccent.value as Color).copy(sparkColor(instrument.accent, 0.26));
     this.sparkMaterial.uniforms.uMotion.value = MOTION_INDEX[instrument.noteMotion] ?? 0;
   }
 
@@ -1387,6 +1390,7 @@ export class SongNotes {
     for (const material of [this.ribbonMaterial, this.glyphMaterial]) {
       (material.uniforms.uWorldLight.value as Color).copy(world);
       material.uniforms.uSunHeight.value = sunHeight;
+      material.uniforms.uFloor.value = LIGHT_FLOOR + (DAY_LIGHT_FLOOR - LIGHT_FLOOR) * sunHeight;
     }
   }
 
@@ -2634,7 +2638,8 @@ void main() {
   float a = max(glow, max(ringAt(d, fract(cycle)), ringAt(d, fract(cycle + 0.5))));
   a *= smoothstep(0.0, 0.25, uTime);
   if (a < 0.004) discard;
-  gl_FragColor = vec4(1.0, 0.62, 0.12, a);
+  // Ember, not gold: gold on cream is nothing (run 620).
+  gl_FragColor = vec4(0.9, 0.27, 0.03, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
@@ -2654,10 +2659,12 @@ uniform float uMotion;
 varying vec2 vQuad;
 varying float vAlpha;
 varying float vTint;
+varying float vBloom;
 
 void main() {
   vQuad = position.xy;
   vTint = aSeed.z;
+  vBloom = 1.0 - step(0.5, aKind);
 
   float t = clamp((uNow - aBirth) / max(aLife, 0.001), 0.0, 1.0);
   float alive = step(0.0, uNow - aBirth) * (1.0 - step(1.0, (uNow - aBirth) / max(aLife, 0.001)));
@@ -2668,7 +2675,7 @@ void main() {
   if (aKind < 0.5) {
     // The bloom: no travel, just a soft swell where the note was struck.
     size *= 0.45 + t * 1.7;
-    vAlpha = alive * (1.0 - t) * (1.0 - t);
+    vAlpha = alive * (1.0 - t);
   } else {
     float ang = aSeed.x * 6.2831853;
     float rise = aSeed.y;
@@ -2701,17 +2708,24 @@ void main() {
 const SPARK_FRAGMENT = /* glsl */ `
 uniform vec3 uColor;
 uniform vec3 uAccent;
+uniform vec3 uGlow;
 
 varying vec2 vQuad;
 varying float vAlpha;
 varying float vTint;
+varying float vBloom;
 
 void main() {
   float d = length(vQuad) * 2.0;
-  float core = smoothstep(1.0, 0.0, d);
-  float halo = smoothstep(1.0, 0.2, d);
-  float a = (core * core * 0.7 + halo * 0.3) * vAlpha;
+  // A spark is a lit grain with an ember's edge, so it shows on pale paper, on
+  // ink and on a dark road. The bloom is soft and has no middle: the letter that
+  // has just been played is under it.
+  float grain = smoothstep(1.0, 0.6, d);
+  float bloom = smoothstep(1.0, 0.5, d) * 0.85;
+  float a = mix(grain, bloom, vBloom) * vAlpha;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(mix(uColor, uAccent, vTint), a);
+  vec3 edge = mix(uColor, uAccent, vTint);
+  gl_FragColor = vec4(mix(edge, uGlow, (1.0 - vBloom) * smoothstep(0.62, 0.25, d)), a);
+  #include <colorspace_fragment>
 }
 `;
