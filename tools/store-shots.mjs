@@ -37,8 +37,8 @@ const SCENES = [
   { name: '4-meeting', day: '2026-12-26', at: (t) => { t.meet(); t.step(2.6); } },
   { name: '5-fire', day: '2026-12-24', at: (t) => { t.dayBehind(); t.pose({ s: t.st.road.lengthM - 3 }); t.until(() => t.st.hud.isPageOpen); t.step(4); } },
   { name: '6-line', day: '2026-12-24', at: (t) => { t.dayBehind(); t.pose({ s: t.st.road.lengthM - 3 }); t.until(() => t.st.hud.isPageOpen); t.step(4); t.findLine(4); } },
-  // Coming up to the bridge: the letter has gone from high G, and F still has its own.
-  { name: '7-letters', day: '2026-12-29', wide: true, at: (t) => { t.know([11]); t.pose({ s: t.st.world.bridgeS - 22, dayFraction: 0.45, phase: 'busking' }); t.pose({ phase: 'walking' }); t.play(4); } },
+  // Coming up to the bridge: the letter has gone from E, and D still has its own. Look again if the day's tune changes.
+  { name: '7-letters', day: '2026-12-29', wide: true, at: (t) => { t.know([2]); t.pose({ s: t.st.world.bridgeS - 22, dayFraction: 0.45, phase: 'busking' }); t.pose({ phase: 'walking' }); t.play(3); } },
   { name: '8-songbook', day: '2026-12-26', at: (t) => { t.pose({ s: 70 }); t.play(2); t.st.hud.openBook(); t.step(1); } },
 ];
 

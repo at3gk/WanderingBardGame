@@ -87,7 +87,7 @@ real phone's speed, heat, sound or feel.
 | Line | Lab | A real phone |
 |---|---|---|
 | First tap within 5 s of a cold start | About 3.5 s with the files already on the phone, processor slowed four times (`first-tap.mjs`, less the download). The web demo took 5.1 to 5.7 s on the same slow machine, 2 s of it download | not measured |
-| Staff lines 10 px apart, next note never covered, 3 to 1 at every hour | Worst note 3.4 to 1, letters 5.1, lines 4.2 (`staff-contrast.mjs`) | not reported |
+| Staff lines 10 px apart, next note never covered, 3 to 1 at every hour | Worst note 4.3 to 1, letters 5.8, lines 5.5 (`staff-contrast.mjs`) | not reported |
 | Taps in time within 30 s without reading | The first note waits, and one tap starts the tune (`first-note.mjs`). A program can't be a newcomer | needs a person |
 | A leg takes 5 to 7 minutes | Every day for two years (`legPace.test.ts`) | not reported |
 | Controls low and 48 px, sound can be off | Yes (`sound-switch.mjs`, `practice.mjs`) | not reported |
