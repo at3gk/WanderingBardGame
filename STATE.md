@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **628**. Next review: **638**.
+Run counter: **629**. Next review: **638**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **628**. Next review: **638**.
 
 ## Next
 
-M215, or what a playtest says.
+M216, or what a playtest says.
 
 ## Needs human playtest
 
@@ -97,7 +97,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The first six meetings, and four after weather, have one (`wantsCompany`). `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
-- The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
+- The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on; he crosses only as the shot comes round (`CROSS_AFTER_SEC`). `dog-walks.mjs`, `dog-sets-off.mjs` (`CALM=1`). `animal-leaves.mjs`.
 - Figures have `fill` (light on the shaded side). Only the bard wears red (tested). Dress people pale over deep. `HOURS=0.6,0.95 who-is-met.mjs`, `people-clear.mjs` (`BUSK=1`).
 - Upright, whoever is met stands off his hat and elbow (`meetingBearing`): `meeting-clear.mjs`; as he halts: `meeting-halt.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
@@ -194,4 +194,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 628** (first minutes, review). **Nothing grows out of whoever is met** (M214). PLAYTEST.md is one page.
+**Run 629** (first minutes). **The dog is in the picture as they set off** (M215).

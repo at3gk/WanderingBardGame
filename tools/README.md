@@ -1347,6 +1347,12 @@ moved a centimetre. `SHOTS=dir` keeps a strip of each with a close-up, `ONLY=id,
 `VIEWPORT=844x390`. About 35 s for all six. Run it after a change to the walk's
 camera, `core/birdFlight.ts` or a bird's body.
 
+## `dog-sets-off.mjs`
+
+Run 629 (M215). Is the grey dog in the picture as he and the bard set off? Steps the game by hand and looks at him ten
+times a second for 5 s from the end of his meeting, on three roads at four screens. `CALM=1` is the phone asked for less
+motion, where the shot cuts. Before: 1.6 to 1.9 s out of the picture at every meeting on an upright phone. After: none.
+
 ## `dog-walks.mjs`
 
 Does the grey dog go along with the bard? (M89, run 519) Meets him in a village, plays on in
