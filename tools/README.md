@@ -1045,6 +1045,7 @@ places of `DAYS` days, in each place's own light, and compares the picture with 
 when somebody's middle place is under `MIN_CLEAR` (0.3 of their pixels). Before run 615 the forest had the pilgrim
 woman at 34%, now 81%, and the burner's worst place at 23%, now 48%. `LAND=forest`, `ONLY=id,id`,
 `EACH=9` (everybody at each place), `LOG=1`, `SHOTS=dir`. Up to a minute: name a land or a person.
+`BUSK=1` (run 626) measures a busk's four companies instead, each day at its own busk, against 0.45; `COMPANY=0,1` for some.
 
 ## `meeting-frame.mjs`
 

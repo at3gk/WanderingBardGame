@@ -3,7 +3,10 @@
 // compares the picture with and without each of them. "Clear" is the share of a figure's pixels an
 // OKLab distance of 0.12 or more from what they cover, "off" the mean distance. Light alone is not
 // enough: a blue coat on grass of the same lightness is plain to see, and a green one is not.
-// Fails if anybody's middle place is under MIN_CLEAR (0.3).
+// Fails if anybody's middle place is under MIN_CLEAR (0.3; 0.45 at a busk).
+//
+// BUSK=1 (M212, run 626) asks it of a busk's listeners: all four companies of `core/buskCompany.ts`, at each
+// day's own busk. COMPANY=0,1 for some of them.
 //
 // Usage: npm run build && npx vite preview &  node tools/people-clear.mjs
 // About 60 s. ONLY=charcoal-burner,late-baker FROM=0 DAYS=9 VIEWPORT=360x740 EACH=2 (people a place).
@@ -26,10 +29,12 @@ const { ENCOUNTERS, candidatesFor, castFor } = await import(
 const DAYS = Number(process.env.DAYS ?? 9);
 const FROM = Number(process.env.FROM ?? 0);
 const EACH = Number(process.env.EACH ?? 2);
-const MIN_CLEAR = Number(process.env.MIN_CLEAR ?? 0.3);
+const MIN_CLEAR = Number(process.env.MIN_CLEAR ?? (process.env.BUSK === '1' ? 0.45 : 0.3));
 const ONLY = process.env.ONLY?.split(',');
 const { LAND } = process.env;
 const EVENING = process.env.EVENING === '1';
+const BUSK = process.env.BUSK === '1';
+const COMPANIES = (process.env.COMPANY ?? '0,1,2,3').split(',').map(Number);
 const { SHOTS, LOG } = process.env;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const [width, height] = (process.env.VIEWPORT ?? '360x740').split('x').map(Number);
@@ -39,7 +44,7 @@ const queue = Array.from({ length: DAYS }, (_, d) => d + FROM);
 const seen = new Map();
 let errors = 0;
 
-function setUp() {
+function setUp(busk) {
   const { app, stage: st } = window.bard;
   app.stop();
   let now = performance.now();
@@ -50,7 +55,7 @@ function setUp() {
       app.frame(dt, false);
     }
   };
-  return st.road.stops.filter((s) => s.kind === 'encounter' || s.kind === 'crossroads').map((s) => s.s);
+  return st.road.stops.filter((s) => (busk ? s.kind === 'busk' : s.kind === 'encounter' || s.kind === 'crossroads')).map((s) => s.s);
 }
 
 function goTo(s) {
@@ -65,20 +70,32 @@ function goTo(s) {
   return { hour: st.journey.dayFraction, land: st.describe() };
 }
 
-function measure([def, s, hour]) {
+function measure([def, s, hour, company]) {
   const { app, stage: st } = window.bard;
-  if (st.journey.phase === 'encounter') st.resume();
-  st.pose({ s: s - 0.5, dayFraction: hour });
-  // Whoever this road has here would be stood instead.
-  st.sendNextMetHome();
-  st.nextMet = null;
-  const stop = st.road.stops.find((x) => x.s === s);
-  st.currentStop = stop;
-  const real = st.startEncounter;
-  st.startEncounter = () => def;
-  st.setPhase('encounter');
-  st.startEncounter = real;
-  st.holdSec = 600;
+  let figures;
+  if (company === undefined) {
+    if (st.journey.phase === 'encounter') st.resume();
+    st.pose({ s: s - 0.5, dayFraction: hour });
+    // Whoever this road has here would be stood instead.
+    st.sendNextMetHome();
+    st.nextMet = null;
+    const stop = st.road.stops.find((x) => x.s === s);
+    st.currentStop = stop;
+    const real = st.startEncounter;
+    st.startEncounter = () => def;
+    st.setPhase('encounter');
+    st.startEncounter = real;
+    st.holdSec = 600;
+    figures = () => st.shown.map(({ group }) => ({ who: group.name, group }));
+  } else {
+    if (st.journey.phase === 'busking') st.setPhase('walking');
+    for (const p of st.people) st.actors.remove(p.group);
+    st.people.length = 0;
+    st.journey = { ...st.journey, campfires: company };
+    st.buildPeople();
+    st.pose({ s, dayFraction: hour, phase: 'busking' });
+    figures = () => st.listenerSlots.map(({ person }) => ({ who: `busk ${company} ${person.kind}`, group: person.group }));
+  }
   st.rig.cut();
   st.shownFacing = st.facing;
   window.step(20);
@@ -103,7 +120,7 @@ function measure([def, s, hour]) {
   const V = st.camera.position.constructor;
   const p = new V();
   const out = [];
-  for (const { group } of st.shown) {
+  for (const { who, group } of figures()) {
     // Its own box only: the shadow it throws toward the eye is not the figure.
     let [l, r, t, b] = [1e9, -1e9, 1e9, -1e9];
     group.traverseVisible((o) => {
@@ -129,7 +146,7 @@ function measure([def, s, hour]) {
         if (away >= 0.12) clear++;
       }
     }
-    out.push({ who: group.name, clear: all ? clear / all : 0, off: all ? off / all : 0, all });
+    out.push({ who, clear: all ? clear / all : 0, off: all ? off / all : 0, all });
   }
   app.renderFrame(st.scene, st.camera);
   return out;
@@ -147,20 +164,26 @@ async function day(d) {
   });
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage?.world?.waterReady, null, { timeout: 60000 });
-  for (const [n, s] of (await page.evaluate(setUp)).entries()) {
+  for (const [n, s] of (await page.evaluate(setUp, BUSK)).entries()) {
     const { hour, land } = await page.evaluate(goTo, s);
     const biome = ['village', 'forest', 'riverside'].find((b) => land.includes(b));
     if ((EVENING && hour < 0.6) || (LAND && biome !== LAND)) continue;
-    const fit = candidatesFor(biome, hour, undefined, people).filter((x) => x.biomes.includes(biome) || !x.biomes.some((b) => ['village', 'forest', 'riverside'].includes(b)));
-    // Turn about, so a few days see everybody.
-    const pick = fit.map((_, i) => fit[(i + d * EACH + n) % fit.length]).slice(0, ONLY ? 9 : EACH);
-    for (const def of pick) {
-      const got = await page.evaluate(measure, [def, s, hour]);
+    const note = (got, shot) => {
       for (const g of got) {
         seen.set(g.who, [...(seen.get(g.who) ?? []), g]);
         if (LOG) console.log(`day ${d} at ${Math.round(s)} ${biome} ${hour.toFixed(2)} ${g.who}: clear ${Math.round(g.clear * 100)}% off ${g.off.toFixed(3)} (${g.all} px)`);
       }
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${def.id}-${d}-${Math.round(s)}-${hour.toFixed(2)}.png` });
+      if (SHOTS) return page.screenshot({ path: `${SHOTS}/${shot}-${d}-${Math.round(s)}-${hour.toFixed(2)}.png` });
+    };
+    if (BUSK) {
+      for (const c of COMPANIES) await note(await page.evaluate(measure, [null, s, hour, c]), `busk${c}-${biome}`);
+      continue;
+    }
+    const fit = candidatesFor(biome, hour, undefined, people).filter((x) => x.biomes.includes(biome) || !x.biomes.some((b) => ['village', 'forest', 'riverside'].includes(b)));
+    // Turn about, so a few days see everybody.
+    const pick = fit.map((_, i) => fit[(i + d * EACH + n) % fit.length]).slice(0, ONLY ? 9 : EACH);
+    for (const def of pick) {
+      await note(await page.evaluate(measure, [def, s, hour]), def.id);
     }
   }
   await ctx.close();

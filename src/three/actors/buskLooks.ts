@@ -2,6 +2,9 @@
  * How the four at a busk are dressed, company by company (M180, run 600). Which
  * company a road has is `core/buskCompany.ts`; the first is the figures as built.
  *
+ * Each wears something pale over something deep, as whoever is met does (M198): one of the two
+ * shows on any ground (M212). `BUSK=1 people-clear.mjs` measures it.
+ *
  * What they bring stands beside or in front of them, low: never across a face,
  * theirs or a neighbour's. `COMPANY=1 busk-faces.mjs` looks. The elder, the child and
  * the pedlar keep both hands free, for clapping.
@@ -117,18 +120,18 @@ export const BUSK_LOOKS: readonly Readonly<Record<TravellerKind, TravellerLook>>
   {
     walker: {
       load: 'none', props: marketBasket, rightHand: [0.3, 0.55, 0.12], holds: 1,
-      palette: { cloth: 0xd8b868, under: 0x9c8450, crown: 0x7f9a6c },
+      palette: { cloth: 0xf4f0dc, under: 0x5c7a68, crown: 0xd6b45c },
     },
-    elder: { load: 'none', palette: { cloth: 0x92a878, under: 0x6d7e5e, crown: 0x7f9070 } },
-    child: { load: 'none', head: 'cap', props: goose, palette: { cloth: 0x90d0ec, under: 0x6c8fa4, crown: 0xb8925c } },
+    elder: { load: 'none', palette: { cloth: 0xf6dc90, under: 0x84627c, crown: 0xd8bc78 } },
+    child: { load: 'none', head: 'cap', props: goose, palette: { cloth: 0xa8e4ff, under: 0x4c709c, crown: 0xb8925c } },
     pedlar: { props: cabbages, bundle: false, palette: { cloth: 0xb8a4cc, under: 0x84749a, crown: 0xc4a468 } },
   },
   {
     walker: {
       load: 'none', beard: 0x8a6a48, props: hayRake, rightHand: [0.33, 0.7, 0.14], holds: 1,
-      palette: { cloth: 0xd4d0c0, under: 0x8a7458, crown: 0xd2b468 },
+      palette: { cloth: 0xf2f2ea, under: 0x5c7098, crown: 0xd2b468 },
     },
-    elder: { load: 'none', head: 'hat', props: applesBeside, palette: { cloth: 0xc8a0ae, under: 0x8e6f7c, crown: 0xa98d60 } },
+    elder: { load: 'none', head: 'hat', props: applesBeside, palette: { cloth: 0xf8ccda, under: 0x8a5c78, crown: 0xd8bc80 } },
     child: { load: 'none', skirt: true, props: plaits, palette: { cloth: 0xa8a0e8, under: 0x7c74b0, crown: 0xa87a48 } },
     pedlar: { props: barrels, bundle: false, palette: { cloth: 0x7cc0b4, under: 0x5c8480, crown: 0x8a6c48 } },
   },
@@ -137,8 +140,8 @@ export const BUSK_LOOKS: readonly Readonly<Record<TravellerKind, TravellerLook>>
       load: 'none', head: 'cap', props: rodAndCreel, rightHand: [0.33, 0.62, 0.15], holds: 1,
       palette: { cloth: 0x68b0cc, under: 0x5a7a90, crown: 0x7a8a68 },
     },
-    elder: { load: 'none', props: flowerTub, palette: { cloth: 0xd0b878, under: 0x94805a, crown: 0xb09868 } },
-    child: { load: 'none', skirt: true, head: 'scarf', palette: { cloth: 0xa4cc70, under: 0x748e54, crown: 0xe0d6b8 } },
+    elder: { load: 'none', props: flowerTub, palette: { cloth: 0xe4f6ee, under: 0x4c7c78, crown: 0xb8d4ca } },
+    child: { load: 'none', skirt: true, head: 'scarf', palette: { cloth: 0xfff0b0, under: 0x7060a8, crown: 0xf2ecd8 } },
     pedlar: { props: clothBolts, bundle: false, palette: { cloth: 0xc4a8c0, under: 0x86708a, crown: 0x7c6a58 } },
   },
 ];

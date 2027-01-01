@@ -21,7 +21,7 @@
  * - **Cooler and flatter than the bard.** DESIGN.md reserves warmth for the
  *   bard and the music, and it is a rule worth defending precisely here: a
  *   crowd painted in the bard's rust would take the frame off him. They wear
- *   blue, plum, sea green and moss — clearly people, clearly not the subject.
+ *   blue, plum, white and straw — clearly people, clearly not the subject.
  * - **They sway and they do not walk.** A standing figure with no motion at
  *   all reads as a statue within about two seconds. A full walk cycle is not
  *   worth it for something seen from twenty metres for six seconds, so they
@@ -148,17 +148,17 @@ export const PALETTES: Record<TravellerKind, TravellerPalette> = {
     seat: 0x8b8579,
   },
   child: {
-    // Sea green, bluer than any grass.
-    cloth: 0x6ebca8,
-    under: 0x5a8480,
+    // A white shirt over teal. In sea green this was the riverbank's own colour (M212); in pink, bare skin.
+    cloth: 0xf4f6ff,
+    under: 0x467886,
     skin: 0xd3a882,
     crown: 0x8a6844,
     carried: 0x7f9a86,
   },
   pedlar: {
-    // Moss, with a cart of plain wood behind it.
-    cloth: 0xb6c284,
-    under: 0x7a6a54,
+    // Straw over plum (moss was the grass, M212), with a cart of plain wood behind it.
+    cloth: 0xfcec9c,
+    under: 0x6c6484,
     skin: 0xc2996f,
     crown: 0x97794e,
     carried: 0xa07c50,
