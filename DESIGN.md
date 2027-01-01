@@ -2734,3 +2734,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   short now, walks round the log's end with the camera behind him, and lowers himself onto it, boots still. It costs about a second and a half before the page's doors; a tap still brings it at once.
   Rejected, measured: turning the shot sooner (he is off the edge) or later (the fire is, for three seconds), and the fire's own framing from the lane (the fire is, for four).
   CUT: nothing. The festival still puts him there (M220).
+- 2027-01-01 (run 633) — **He is whole in the picture as a meeting begins** (M218). On an upright phone the left edge cut his brim and elbow for about half a second at nearly every halt, and up to a
+  quarter of his hat at the two washers (390x844). Run 627's price: the look turns further than the camera is carried round. The camera now falls back with that turn, a metre and a
+  half at most, and comes in again as the meeting's own shot arrives. At all 21 meetings on both phones, with the lute, flute, harp and hurdy-gurdy, no more than a fiftieth of him is cut for longer than a quarter of a second, and because there is more room the last of the company and the
+  deer are over the edge for less time too. CUT: nothing. Rejected, measured: turning less (he was whole, but the people were over the edge four times as long). `meeting-halt.mjs` now asks it of him as well.

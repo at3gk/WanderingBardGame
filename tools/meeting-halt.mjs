@@ -1,11 +1,12 @@
 // Is anybody behind the bard while a meeting's shot comes round? (M213, run 627.)
 // `meeting-clear.mjs` looks at the settled shot; this one walks him up to everybody in turn and looks at each of them,
 // every quarter of a second from the halt to AFTER=5 s past it. Counts the seconds that the bard covers
-// more than a quarter of anybody, and that more than a quarter of anybody is over the edge of the picture.
+// more than a quarter of anybody, and that more than a quarter of anybody is over the edge of the picture;
+// and, from the walk up to them on, that any of his own hat or elbow is (M218, run 633).
 //
 // Usage: npm run build && npx vite preview &  node tools/meeting-halt.mjs
 // About 40 s. The game is stepped by hand, and he plays from 0.5 s. VIEWPORT=360x740,390x844,844x390
-// ONLY=three-pilgrims INSTRUMENT=harp HID=0.3 LOST=1: the most seconds of each (the last of nine hares, and a deer, touch the edge as he halts). LOG=1: every look. SHOTS=<dir>: a picture at 2 s.
+// ONLY=three-pilgrims INSTRUMENT=harp HID=0.3 LOST=1: the most seconds of each (the last of nine hares, and a deer, touch the edge as he halts). LOG=1: every look. SHOTS=<dir>: a picture AT=2 s.
 import fs from 'node:fs';
 import { build } from 'esbuild';
 import { launch, BASE_URL } from './browser.mjs';
@@ -18,6 +19,8 @@ const { ENCOUNTERS, meetingFigureFor } = await import(`data:text/javascript;base
 const { ONLY, SHOTS, LOG, INSTRUMENT } = process.env;
 const HID = Number(process.env.HID ?? 0.3);
 const LOST = Number(process.env.LOST ?? 1);
+/** The most seconds that a fiftieth of his hat, or of him, may be over the edge, from one second into the last 19 m. */
+const CUT = Number(process.env.CUT ?? 0.25);
 /** The furthest his hat's middle may be from the picture's: 1 is the edge. */
 const BARD = 0.88;
 const AFTER = Number(process.env.AFTER ?? 5);
@@ -33,6 +36,22 @@ function setUp(instrument) {
   let now = performance.now();
   performance.now = () => now;
   if (instrument) st.bard.setInstrument({ id: instrument, color: 0xc98a4b, accent: 0xf2c98a });
+  /** How much of the bard's hat, and of all of him, is over the edge of the picture. */
+  window.cutOff = (st) => {
+    const count = (root) => {
+      let [all, off] = [0, 0];
+      root.traverseVisible((o) => {
+        const at = o.isMesh && o.geometry.attributes.position;
+        if (!at) return;
+        for (let i = 0; i < at.count; i++) {
+          all++;
+          if (Math.abs(o.localToWorld(st.camera.position.clone().fromBufferAttribute(at, i)).project(st.camera).x) > 1) off++;
+        }
+      });
+      return off / all;
+    };
+    return { hat: count(st.bard.headPivot), him: count(st.bard.group) };
+  };
   window.step = (frames) => {
     for (let k = 0; k < frames; k++) {
       now += 1000 / 60;
@@ -54,7 +73,11 @@ function halt({ def, after, shotAt }) {
   st.nextMet = null;
   window.bard.pose({ s: stop.s - 19, dayFraction: 0.45 });
   st.setPhase('walking');
-  for (let i = 0; i < 1500 && st.journey.phase !== 'encounter'; i++) window.step(1);
+  const cuts = [];
+  for (let i = 0; i < 1500 && st.journey.phase !== 'encounter'; i++) {
+    window.step(1);
+    if (i >= 60 && i % 15 === 0) cuts.push(window.cutOff(st));
+  }
   if (st.journey.phase !== 'encounter') return null;
   const looks = [];
   const ray = st.sightRay;
@@ -86,10 +109,11 @@ function halt({ def, after, shotAt }) {
     // And he himself, by his hat.
     const hat = st.bard.headPivot.getWorldPosition(st.camera.position.clone()).project(st.camera);
     looks.at(-1).bard = Math.abs(hat.x);
+    cuts.push(window.cutOff(st));
     if (sec === shotAt) { window.bard.app.renderFrame(st.scene, st.camera); window.picture = window.bard.app.renderer.domElement.toDataURL('image/png'); }
     window.step(15);
   }
-  return { looks, bard: Math.max(...looks.map((l) => l.bard)) };
+  return { looks, cuts, bard: Math.max(...looks.map((l) => l.bard)) };
 }
 
 await Promise.all(screens.map(async (screen) => {
@@ -108,15 +132,17 @@ await Promise.all(screens.map(async (screen) => {
   await page.evaluate(() => { const st = window.bard.stage; const stop = st.road.stops.find((x) => x.kind === 'encounter'); window.rolled = st.rollMeeting(stop.seed, stop.s, 1).roll; });
   const lines = [];
   for (const def of defs) {
-    const { looks, bard } = (await page.evaluate(halt, { def, after: AFTER, shotAt: SHOTS ? 2 : -1 })) ?? {};
+    const { looks, bard, cuts } = (await page.evaluate(halt, { def, after: AFTER, shotAt: SHOTS ? Number(process.env.AT ?? 2) : -1 })) ?? {};
     if (!looks || looks.some((l) => l.length === 0)) { failed = true; lines.push(`FAIL ${screen} ${def.id}: nobody was met`); continue; }
     const sec = (is) => looks.filter((l) => l.some(is)).length / 4;
     const hid = sec((p) => p.behind > 0.25);
     const lost = sec((p) => p.off > 0.25);
-    const ok = hid <= HID && lost <= LOST && bard < BARD;
+    const cut = Math.max(...cuts.map((c) => Math.max(c.hat, c.him)));
+    const cutSec = cuts.filter((c) => Math.max(c.hat, c.him) > 0.02).length / 4;
+    const ok = hid <= HID && lost <= LOST && bard < BARD && cutSec <= CUT;
     if (!ok) failed = true;
     const worst = Math.max(...looks.flat().map((p) => p.behind));
-    lines.push(`${ok ? 'ok  ' : 'FAIL'} ${screen.padEnd(8)} ${def.id.padEnd(18)} behind him ${hid.toFixed(2)} s (at most ${worst.toFixed(2)}), over the edge ${lost.toFixed(2)} s; his hat at ${bard.toFixed(2)}`);
+    lines.push(`${ok ? 'ok  ' : 'FAIL'} ${screen.padEnd(8)} ${def.id.padEnd(18)} behind him ${hid.toFixed(2)} s (at most ${worst.toFixed(2)}), over the edge ${lost.toFixed(2)} s; his hat at ${bard.toFixed(2)}, he is cut ${cutSec.toFixed(2)} s (at most ${cut.toFixed(2)})`);
     if (LOG) looks.forEach((l, i) => lines.push(`       ${(i / 4).toFixed(2)}  ${l.map((p) => `${p.behind.toFixed(2)}${p.off ? ` (${p.off.toFixed(2)} off)` : ''}`).join('  ')}`));
     if (SHOTS) fs.writeFileSync(`${SHOTS}/halt-${screen}-${def.id}.png`, Buffer.from((await page.evaluate(() => window.picture)).split(',')[1], 'base64'));
   }

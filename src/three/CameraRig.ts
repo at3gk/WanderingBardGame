@@ -791,6 +791,8 @@ export class CameraRig {
    * thing off the road. See `Greeting.swing`.
    */
   glanceSwing = 1;
+  /** Metres the camera falls back for each radian of glance, so that a turned look keeps him whole. See `Greeting.back`. */
+  glanceBack = 0;
 
   /**
    * Extra height added when the ground under the camera would otherwise
@@ -985,10 +987,11 @@ export class CameraRig {
     // Behind his back the goal already takes the side it will settle on, so
     // the swing does not wait on the blend to carry it clear of the line.
     const side = onScreen.side + (settled.side - onScreen.side) * lean;
+    const distance = onScreen.distance + Math.abs(glance) * this.glanceBack;
     this.scratchGoal.set(
-      subject.position.x - sin * onScreen.distance + cos * side,
+      subject.position.x - sin * distance + cos * side,
       subject.position.y + framing.height + TALL_LIFT_MAX * this.tallness,
-      subject.position.z - cos * onScreen.distance - sin * side,
+      subject.position.z - cos * distance - sin * side,
     );
 
     // Goal look target: ahead of the subject along its *own* heading, not

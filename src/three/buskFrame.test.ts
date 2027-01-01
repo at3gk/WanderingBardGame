@@ -23,7 +23,10 @@ import {
   buskRank,
   buskSlotJitter,
   cartOutward,
+  GREET_COMPANY,
+  GREET_LISTENER,
   GREET_MET,
+  type Greeting,
   greetTurn,
   type StagedSpot,
 } from './roadStaging';
@@ -200,5 +203,25 @@ describe('greetTurn', () => {
     expect(whole.stands - none.stands).toBeCloseTo(-0.5, 1);
     expect(part.stands).toBeCloseTo(none.stands, 1);
     expect(part.looks).toBeLessThan(none.looks - 0.1);
+  });
+
+  it('a turn to whoever is met falls back to keep him whole, and not once it is over (M218)', () => {
+    const at = (glance: number, { swing, back }: Greeting) => {
+      const rig = new CameraRig(390 / 844);
+      rig.applyAspect(390, 844);
+      Object.assign(rig, { glance, glanceSwing: swing, glanceBack: back });
+      rig.setMood('walking', 0);
+      rig.update({ position: new Vector3(0, 0, 0), heading: 0 }, 0, null);
+      rig.camera.updateMatrixWorld(true);
+      // The outer edge of his hat: a quarter of a metre from its middle, whichever way the shot has come round.
+      const edge = new Vector3(-0.25, 0, 0).applyQuaternion(rig.camera.quaternion).add(new Vector3(0, 1.3, 0));
+      return { off: Math.hypot(rig.camera.position.x, rig.camera.position.z), edge: edge.project(rig.camera).x };
+    };
+    for (const how of [GREET_MET, GREET_COMPANY]) {
+      const turned = -how.turn * 1.05;
+      expect(at(turned, how).edge).toBeGreaterThan(-1);
+      expect(at(turned, how).edge).toBeGreaterThan(at(turned, { ...how, back: 0 }).edge);
+      expect(at(0, how).off).toBeCloseTo(at(0, GREET_LISTENER).off);
+    }
   });
 });

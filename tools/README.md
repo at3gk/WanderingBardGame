@@ -1046,7 +1046,8 @@ the picture that is river; fails if one of the river's own is met off its land, 
 ## `meeting-halt.mjs`
 
 Walks up to everybody who can be met and looks at them for five seconds from the halt: how long the bard covers
-more than a quarter of anybody, or the edge of the picture does. `meeting-clear.mjs` is the settled shot only.
+more than a quarter of anybody, or the edge of the picture does. From the walk up on, also how long any of his own
+hat or elbow is over the edge (M218; `CUT=0.25` s). `AT=0 SHOTS=<dir>` is the halt itself. `meeting-clear.mjs` is the settled shot only.
 
 ## `people-clear.mjs`
 

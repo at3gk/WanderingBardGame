@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **632**. Next review: **638**.
+Run counter: **633**. Next review: **638**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **632**. Next review: **638**.
 
 ## Next
 
-M218, or what a playtest says.
+M220, or what a playtest says.
 
 ## Needs human playtest
 
@@ -190,4 +190,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 632** (art). **The goose-boy's goose is seen at every busk** (M219); rake and rod held closer.
+**Run 633** (first minutes). **He is whole in the picture as a meeting begins** (M218): the shot falls back (`Greeting.back`).
