@@ -9,7 +9,7 @@ Run counter: **627**. Next review: **628**.
 
 ## Next
 
-The review: only M12 is left.
+The review.
 
 ## Needs human playtest
 
@@ -202,4 +202,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 627** (art). **No company behind him as he halts** (M213).
+**Run 627** (art). **Nobody behind him at a halt** (M213).
