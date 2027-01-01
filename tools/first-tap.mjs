@@ -124,7 +124,9 @@ async function measure(page) {
       .filter((p) => /DETAIL_SLOPE_RANGE/.test(p.cacheKey) && !/PAINTERLY_WATER|USE_FADE/.test(p.cacheKey))
       .filter((p) => p.usedTimes < 2).length;
     const paint = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null;
-    return { ...window.__firstTap, paint, wasted, js, kb: Math.round(kb / 1024), marks: boot };
+    // Half of the first picture is ground, and it lay bare for its first seconds (run 637).
+    const bare = window.bard.app.globals.uDetailGround.value !== 1;
+    return { ...window.__firstTap, paint, wasted, bare, js, kb: Math.round(kb / 1024), marks: boot };
   });
 }
 
@@ -162,12 +164,14 @@ let over = false;
 let many = false;
 let wasted = false;
 let blank = false;
+let bare = false;
 for (const r of rows) {
   for (const [visit, m] of [['first', r.cold], ['return', r.warm]]) {
     console.log(`${r.viewport.padEnd(9)} ${r.profile.padEnd(12)} ${visit.padEnd(6)} ${String(m.kb).padEnd(5)} ${f(m.paint).padEnd(7)} ${f(m.js).padEnd(7)} ${f(m.boot).padEnd(7)} ${f(m.frame).padEnd(7)} ${f(m.hit).padEnd(7)} ${m.links}`);
     if (m.links > LINKS_OK) many = true;
     if (m.paint === null || m.paint > 1000) blank = true;
     if (m.wasted) wasted = true;
+    if (m.bare) bare = true;
     if (visit === 'first' && m.hit > 5000) over = true;
   }
   if (process.env.MARKS) {
@@ -181,6 +185,7 @@ for (const r of rows) {
 }
 console.log(over ? 'OVER 5 s on a first visit — queue a fix with the breakdown.' : 'Every first visit credited a tap inside 5 s.');
 if (many) console.log(`More than ${LINKS_OK} shader programs before the first note: see the header.`);
-if (wasted) console.log('A program linked early matches nothing drawn: make it as the real one is (App.linkEarly).');
+if (wasted) console.log('A painted program has one user: App.linkEarly made one nothing matches, or a lone mesh asks for its own (run 637).');
 if (blank) console.log('Nothing on screen for the first second: see #opening in index.html.');
-process.exitCode = over || many || wasted || blank ? 1 : 0;
+if (bare) console.log('The ground has no grain yet at the first note: see App.grainGround.');
+process.exitCode = over || many || wasted || bare || blank ? 1 : 0;

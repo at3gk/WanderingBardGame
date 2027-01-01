@@ -123,7 +123,9 @@ export interface PainterlyGlobals {
   uEnvAmount: IUniform<number>;
   /** Normal, roughness and cavity maps (render/detailMaps.ts). */
   uDetailMap: IUniform<DataArrayTexture | null>;
+  /** How much of them to show, 0 to 1. The ground's is made first and has its own (run 637). */
   uDetailAmount: IUniform<number>;
+  uDetailGround: IUniform<number>;
   /** Metres at which the relief has faded out. The maps cost most where
    *  they show least, so weaker tiers stop sooner. */
   uDetailReach: IUniform<number>;
@@ -275,6 +277,7 @@ export function createPainterlyGlobals(): PainterlyGlobals {
     uEnvAmount: { value: 0 },
     uDetailMap: { value: null },
     uDetailAmount: { value: 0 },
+    uDetailGround: { value: 0 },
     uDetailReach: { value: 60 },
     uPrevColor: { value: null },
     uPrevDepth: { value: null },
@@ -1287,6 +1290,7 @@ uniform float uEnvMaxLod;
 uniform float uEnvAmount;
 uniform mediump sampler2DArray uDetailMap;
 uniform float uDetailAmount;
+uniform float uDetailGround;
 uniform float uDetailReach;
 uniform float uDetailLayer;
 uniform float uDetailScale;
@@ -1612,7 +1616,7 @@ void main() {
   vec3 Ng = N;
   float roughness = M_ROUGHNESS;
   float cavity = 1.0;
-  float reliefFade = uDetailAmount * (1.0 - smoothstep(uDetailReach * 0.4, uDetailReach, viewDepth));
+  float reliefFade = (M_LAYER < GROUND_LAYER + 0.5 ? uDetailGround : uDetailAmount) * (1.0 - smoothstep(uDetailReach * 0.4, uDetailReach, viewDepth));
   if (reliefFade > 0.001 && M_RELIEF > 0.0) {
     vec2 matter;
     vec3 gradient = sampleDetail(vDetailPosition * M_SCALE, vDetailNormal, matter);
@@ -2448,6 +2452,7 @@ export function createPainterlyMaterial(
 
   const defines: Record<string, string | number | boolean> = {
     DETAIL_SLOPE_RANGE: DETAIL_SLOPE_RANGE.toFixed(1),
+    GROUND_LAYER: DETAIL_LAYERS.indexOf('soil').toFixed(1),
   };
   /*
    * One program for every ordinary surface (run 432). Each program costs a

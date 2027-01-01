@@ -203,6 +203,23 @@ describe('grain made between frames (run 506)', () => {
     });
   });
 
+  it('has the ground first, in the texture the rest then fills (run 637)', () => {
+    const size = 16;
+    const maker = new DetailMaker(1, size);
+    const first = maker.ground();
+    const sent = first.version;
+    const layer = (i: number) => (first.image.data as Uint8Array).slice(i * size * size * 4, (i + 1) * size * size * 4);
+    expect(DETAIL_LAYERS[0]).toBe('soil');
+    expect(layer(0)).toEqual(buildDetailLayer('soil', size));
+    expect(layer(1).every((b) => b === 0)).toBe(true);
+    expect(maker.ground()).toBe(first);
+    expect(first.version).toBe(sent);
+    // The rest lands in the same texture, and is sent to the GPU once more.
+    expect(maker.work(Infinity)).toBe(first);
+    expect(layer(7)).toEqual(buildDetailLayer('water', size));
+    expect(first.version).toBe(sent + 1);
+  });
+
   it('can be finished at once, for a still', () => {
     expect(new DetailMaker(1, 16).work(Infinity)).not.toBeNull();
   });

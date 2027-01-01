@@ -2212,6 +2212,17 @@ export interface WorldStreamerOptions {
 /** Ground the festival's stalls and stage stand on. */
 const FESTIVAL_BARE_M = 13;
 
+/**
+ * A lone tree, drawn the way the woods are. As a plain mesh it was the only
+ * thing in sight asking for its own build of the leaf shader, tens of ms of a phone's first frame (run 637).
+ */
+function asWoodOfOne(geometry: BufferGeometry, material: ShaderMaterial): InstancedMesh {
+  const mesh = new InstancedMesh(geometry, material, 1);
+  mesh.setMatrixAt(0, new Matrix4());
+  mesh.setColorAt(0, new Color(1, 1, 1));
+  return mesh;
+}
+
 export class WorldStreamer {
   readonly group = new Group();
 
@@ -4547,7 +4558,7 @@ export class WorldStreamer {
       material = this.landmarkMaterial;
     }
 
-    const mesh = new Mesh(geometry, material);
+    const mesh = landmark.kind === 'tree' ? asWoodOfOne(geometry, material) : new Mesh(geometry, material);
     // Sunk a little, so a base cut square across a sloping ridge does not
     // show daylight under one corner.
     mesh.position.set(landmark.x, landmark.y - 0.25 * landmark.scale, landmark.z);

@@ -631,7 +631,8 @@ number. `TIER=medium` is what most phones get.
 
 The `links` column counts shader programs linked before that first hit, and the
 tool fails over a budget (run 432), or when a program linked early
-(`App.linkEarly`, run 506) turns out to match nothing on the road. `TIER=medium` picks a quality tier.
+(`App.linkEarly`, run 506) turns out to match nothing on the road, or when
+the ground still has no grain at the first note (run 637). `TIER=medium` picks a quality tier.
 
 `MARKS=1 node tools/first-tap.mjs` also prints the game's own boot marks
 (task 261, `src/core/bootMarks.ts`): `main`, `app`, each step of
