@@ -689,6 +689,8 @@ the panels are not asking for fur).
   the bard is that anchor; check which shape is darkest at 360x740.
   (Recommendations and rejected lists read again: nothing overturned.)
 
+> **Run 638.** Seen at a phone's own pixels (scale 3) the crowd smiles; at scale 1 the same faces look glum. Judge faces, like letters, at 2 or more.
+
 ## Source access notes
 
 Reached directly (fetched): adamgryu's effects thread (ThreadReader)

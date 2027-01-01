@@ -1495,7 +1495,7 @@ export function fallenLogGeometry(seed = 29): BufferGeometry {
   const sides = mergeGeometries(bark);
   sides.computeVertexNormals();
   paintGradient(sides, 0x6e6a5c, 0xffffff, 0, radius * 2.1);
-  made('bark', sides);
+  made('felled', sides);
 
   const ends = mergeGeometries(cuts);
   ends.computeVertexNormals();

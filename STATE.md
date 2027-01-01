@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **637**. Next review: **638**.
+Run counter: **638**. Next review: **648**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **637**. Next review: **638**.
 
 ## Next
 
-Review, then M224.
+M225.
 
 ## Needs human playtest
 
@@ -23,7 +23,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 ## Know before touching
 
 **Rendering**
-- A part in a merged mesh needs `made('<surface>', ...)`.
+- A merged part needs `made('<surface>', ...)`; lying wood: `plank`, `rail`, `felled`.
 - PR check: every shader, `shaders-compile.mjs` (`PLACES`).
 - One shader program (`PAINTERLY_SHARED`): differ by uniform, never a define or constant array.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. A lone tree is `asWoodOfOne`. `first-tap.mjs` (`QUICK=1`).
@@ -184,10 +184,10 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## In this container
 
-- Judge letters at scale 2: at 1 C looks like G.
+- Judge letters and faces at scale 2: at 1 C looks like G.
 - `npm ci && npm run build`, `npx vite preview &`,
   `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`.
 
 ## Recent runs
 
-**Run 637** (performance). **The ground is whole in the first picture** (M223): `grainGround`.
+**Run 638** (art, review). **Wood grain runs the long way** (M224).

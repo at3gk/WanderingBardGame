@@ -25,6 +25,11 @@ export interface SurfaceSpec {
   detailScale: number;
   /** Height of the detail relief; 0 leaves the geometric normal alone. */
   relief: number;
+  /**
+   * Which of its own axes a piece lying down is long on. The grain is drawn for upright
+   * things: on a board's top it ran across the board, and read as fur (M224).
+   */
+  lies?: 'x' | 'z';
 }
 
 export type SurfaceName =
@@ -44,7 +49,10 @@ export type SurfaceName =
   | 'iron'
   | 'glass'
   | 'vapour'
-  | 'water';
+  | 'water'
+  | 'plank'
+  | 'rail'
+  | 'felled';
 
 export const SURFACES: Record<SurfaceName, SurfaceSpec> = {
   soil: { roughness: 0.9, metalness: 0, f0: 0.02, detail: 'soil', detailScale: 0.9, relief: 0.14 },
@@ -71,6 +79,11 @@ export const SURFACES: Record<SurfaceName, SurfaceSpec> = {
   // Smoke has no surface, so it gets no highlight and no relief.
   vapour: { roughness: 1, metalness: 0, f0: 0, detail: 'smooth', detailScale: 1, relief: 0 },
   water: { roughness: 0.07, metalness: 0, f0: 0.02, detail: 'water', detailScale: 0.32, relief: 0.2 },
+  // Wood lying across the lane, and along it.
+  plank: { roughness: 0.72, metalness: 0, f0: 0.04, detail: 'wood', detailScale: 1.4, relief: 0.32, lies: 'x' },
+  rail: { roughness: 0.72, metalness: 0, f0: 0.04, detail: 'wood', detailScale: 1.4, relief: 0.32, lies: 'z' },
+  // A trunk on its side.
+  felled: { roughness: 0.9, metalness: 0, f0: 0.025, detail: 'wood', detailScale: 0.55, relief: 0.5, lies: 'x' },
 };
 
 /**

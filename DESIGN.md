@@ -729,6 +729,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-01, run 638.** **Wood grain runs the long way** (M224). The grain is drawn for upright things, so on anything lying down it ran across: the bridge's boards read as fur under the bard, and every fallen
+  log in a wood was hooped like a barrel. A surface now says which way it lies (`lies` in `surfaces.ts`), and the vertex shader turns it; nothing is added per pixel. Reviewed: day one played whole at 360x740 and day
+  two to its busk. Weakest: the cart (M225), the seated elder (M226), grass inside the fire's ring (M227). CUT: nothing. Rejected: turning all wood, since posts and staffs were right.
+
 - **2027-01-01, run 637.** **The ground is whole in the first picture** (M223). Every opening, day one too, showed smooth, dull ground round the bard for two to three seconds while the grain of all eight
   materials was made between frames. The ground's alone is now made first: while the shaders link, or right after the first frame, under the fading hat. The first tap is as soon as before (4.1 s in the lab, both).
   A far lone tree had also been building a leaf shader of its own; it shares the woods' now, one program fewer. Rejected, measured: a worker (it cannot start while the road is being built), and making
