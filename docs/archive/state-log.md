@@ -8,6 +8,10 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 624** (store). **A broken shader can't merge** (M211).
+
+**Run 623** (learning). **A long note stays while it sounds** (M210).
+
 **Run 622** (art). **No dark ovals on the lane** (M209): its mottle is cut.
 
 **Run 621** (art). **The first pilgrim shows**: pale over deep (M198).

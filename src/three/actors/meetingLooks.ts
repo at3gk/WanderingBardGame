@@ -232,14 +232,15 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
     kind: 'walker',
     look: { load: 'none', skirt: true, props: staffAndCord, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xf2f5ff, under: 0x66749c, crown: 0xc0924e } },
   },
-  // In sage green she was the grass's own colour (M196).
+  // The other two are pale over deep as well (M208): sky over teal, lilac over plum. In sage
+  // green she was the grass's own colour (M196), in one pale blue the evening wood's.
   pilgrimWoman: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, head: 'scarf', props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xc2d2e8, under: 0x9db0d0, crown: 0xd6c298 } },
+    look: { load: 'none', skirt: true, head: 'scarf', props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xc4ecff, under: 0x467886, crown: 0xe2c67c } },
   },
   oldPilgrim: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, beard: 0x9b958a, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xb4a0b8, under: 0x94849a, crown: 0x86727f } },
+    look: { load: 'none', skirt: true, beard: 0xe6e2da, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xdcc8f4, under: 0x765c92, crown: 0x86727f } },
   },
   post: {
     kind: 'walker',

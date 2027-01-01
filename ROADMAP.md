@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M208 | art and sound | **The other two pilgrims on any ground.** Pale over deep, as the first is now: in one cloth each, their worst evening places show 28% (her) and 33% (the old man) (`ONLY=three-pilgrims LOG=1 people-clear.mjs`). |
+| M212 | first minutes | **Everybody at the first busk shows on the grass.** Run 625 played day one whole at 360x740: on the riverbank the child in sea green and the pedlar in moss are the bank's own colours, at the one stop every new player has. Measure the busk's four companies as `people-clear.mjs` measures meetings, then dress the worst pale over deep. Keep the four apart by colour (tested). |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The
