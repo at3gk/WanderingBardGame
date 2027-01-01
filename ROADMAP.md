@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M221 | art | **The page's pictures on the smallest phone held sideways.** `ONLY=phone-sideways-old camp-page.mjs` finds four of them missing, first fire and later. Older than run 631. Make room, or say which may go. |
+| M222 | first minutes | **The first listener is behind him as day two's busk begins.** 360x740, second leg: for some seconds after he halts she shows only past his elbow (`SAVE= whole-leg.mjs`, 78 s). Clear by 84 s. Run 627 cured the others: see `busk-faces.mjs`, `meeting-halt.mjs`. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The
