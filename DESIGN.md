@@ -729,6 +729,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-01, run 632.** **What a busk's people bring is in the picture** (M219). On the second day, when the gardener came first, the basket stood in front of the goose-boy's goose: a quarter of boy
+  and bird was covered on an upright phone. The goose goes to his other side there, and stands closer to his heel everywhere, since at the frame's edge it was cut in half. The same new measure found
+  the farmer's rake and the angler's rod cut at 390 wide (a fifth of each man past the side at worst); both hold them closer now.
+
 - **2026-12-31, run 625.** **All three pilgrims show on any ground** (M208). The first went pale over deep in run 621; now she wears sky over teal and the old man lilac over plum, with a white
   beard, so each is told apart by colour. Over the same 18 places their worst went from 23% to 47% clear (her) and 33% to 71% (him), and a skirt is a skirt at sunset instead of one pale column.
   By day she stands out a little less in the middle case (68%, from 73), by rather more colour. Rejected, measured: her top nearly white, which gained one place in a hundred and made her the first pilgrim again.

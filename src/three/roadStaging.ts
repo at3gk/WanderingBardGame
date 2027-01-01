@@ -172,8 +172,9 @@ export function buskRank(kind: string, kinds: readonly string[]): number {
   return kind === 'walker' && kinds.length > 3 && kinds.includes('pedlar') ? 2 : 1;
 }
 
-/** Whether somebody in this slot carries their load on the other hand: on the bard's left, so it is not behind him. The walker's too (M180): next to the cart, a basket or a skirt hid it. */
+/** Whether somebody in this slot carries their load on the other hand: on the bard's left, so it is not behind him. The walker's too (M180): next to the cart, a basket or a skirt hid it. A child's in slot 2 (M219): the gardener's basket in slot 0 hid the goose. */
 export function cartOutward(kind: string, slot: number): boolean {
+  if (kind === 'child') return slot === 2;
   return (kind === 'pedlar' || kind === 'walker') && (slot % 2 === 1 || slot === BEHIND_CART);
 }
 

@@ -140,6 +140,8 @@ describe('buskPlaces', () => {
     expect(cartOutward('walker', 3)).toBe(true);
     expect(cartOutward('walker', 4)).toBe(true);
     expect(cartOutward('child', 3)).toBe(false);
+    // Behind the gardener's basket on the right, his goose goes to the far side (M219).
+    expect(cartOutward('child', 2)).toBe(true);
   });
 
   it('the elder is there first, and the cart comes before whoever stands behind it (M216)', () => {

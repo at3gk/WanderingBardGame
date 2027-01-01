@@ -7,6 +7,7 @@
 // off the frame or down on the staff. Fails on any hidden or lost face, or when under
 // 0.55 of the pedlar's cart shows wherever he is put (M164), or when the rest of
 // the crowd covers a tenth of a listener, legs, load and all, in the middle one of their places (M216),
+// or when over a tenth of anybody, load and all, is past the side of the frame (M219),
 // or when anybody coming over walks through whoever is there already.
 //
 // It reads the slots from `roadStaging.ts`, so a new table needs no build. About
@@ -72,14 +73,18 @@ function sweep({ slots, jitter, crowds, order }) {
   };
   // How much of each listener the rest of the crowd leaves in sight: crowd by crowd (M216).
   const whole = {};
+  // And how much of them, load and all, is past the side of the frame, at worst (M219).
+  const edge = {};
   const figureShows = (p, who) => {
     const others = who.filter((q) => q !== p).map((q) => q.group);
-    let [seen, all] = [0, 0];
+    let [seen, all, cut] = [0, 0, 0];
     p.group.traverse((mesh) => {
       if (!mesh.isMesh || !mesh.visible) return;
       const at = mesh.geometry.attributes.position;
       for (let i = 0; i < at.count; i += 12) {
-        const to = mesh.localToWorld(cam.position.clone().fromBufferAttribute(at, i)).sub(cam.position);
+        const point = mesh.localToWorld(cam.position.clone().fromBufferAttribute(at, i));
+        if (Math.abs(point.clone().project(cam).x) > 1) cut++;
+        const to = point.sub(cam.position);
         ray.near = 0;
         ray.far = to.length() - 0.02;
         ray.set(cam.position, to.normalize());
@@ -87,7 +92,7 @@ function sweep({ slots, jitter, crowds, order }) {
         if (ray.intersectObjects(others, true).length === 0) seen++;
       }
     });
-    return seen / all;
+    return [seen / all, cut / all];
   };
   // Everybody but the first comes down their own bearing from seven metres off, in turn: through whom?
   const through = {};
@@ -131,7 +136,9 @@ function sweep({ slots, jitter, crowds, order }) {
       if (who.includes(pedlar)) carts[crowd[who.indexOf(pedlar)].slot].push(cartShows(who));
       who.forEach((p, at) => {
         const i = crowd[at].slot;
-        const shows = figureShows(p, who);
+        const [shows, cut] = figureShows(p, who);
+        const place = `${p.kind} in slot ${i}`;
+        edge[place] = Math.max(edge[place] ?? 0, cut);
         (whole[`${p.kind} in slot ${i} (${crowd.map((c) => c.kind).join()})`] ??= []).push(shows);
         const named = (n) => {
           const out = [];
@@ -176,7 +183,7 @@ function sweep({ slots, jitter, crowds, order }) {
     }
   }
   stand(crowds.find((c) => c.map((x) => x.kind).join() === order.join()), 0);
-  return { faces, bad, xs, whole, through: Object.keys(through), carts: carts.map((c) => c.sort((a, b) => a - b)) };
+  return { faces, bad, xs, whole, edge, through: Object.keys(through), carts: carts.map((c) => c.sort((a, b) => a - b)) };
 }
 
 // Who comes, in what order the game's own rule leaves (`buskRank`).
@@ -234,6 +241,12 @@ for (const screen of SCREENS) {
   if (middles[0][1] < 0.9) {
     failed = true;
     console.log('FAIL   somebody is standing in somebody else');
+  }
+  const cut = Object.entries(r.edge).sort((a, b) => b[1] - a[1]);
+  console.log(`       past the side, worst: ${cut.slice(0, 3).map(([who, c]) => `${c.toFixed(2)} ${who}`).join('  ')}`);
+  if (cut[0][1] > 0.1) {
+    failed = true;
+    console.log('FAIL   somebody is cut by the side of the frame');
   }
   if (process.env.SHOTS) {
     await page.waitForTimeout(600);
