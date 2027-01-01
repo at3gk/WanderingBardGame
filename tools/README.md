@@ -82,6 +82,13 @@ for why this list is short. New automated checks against the Three.js game
 belong here as they're written. `node tools/verify-all.mjs quick` skips the
 ones marked slow.
 
+## `shaders-compile.mjs`
+
+The one check here that a pull request must pass (`ci.yml`). Opens the built game at
+360x740 at each picture quality, goes to the road, a busk, the fire and the festival, and
+fails on any shader that does not compile, on a picture of one flat colour, and on a shader
+in `src/` that none of those places used. 30 s. `ONLY=low` for one quality.
+
 ## `shader-check.mjs [outPrefix]`
 
 Boots the render foundation in a real browser and fails on any shader that

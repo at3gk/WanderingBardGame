@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M211 | store readiness | **A broken shader must not ship.** Tests and build stay green when a shader does not compile (run 622 nearly did it). Have the pull request's check run `shader-check.mjs`. |
 | M208 | art and sound | **The other two pilgrims on any ground.** Pale over deep, as the first is now: in one cloth each, their worst evening places show 28% (her) and 33% (the old man) (`ONLY=three-pilgrims LOG=1 people-clear.mjs`). |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 

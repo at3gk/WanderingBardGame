@@ -22,6 +22,22 @@ jobs:
         if: steps.scaffold.outputs.exists == 'true'
       - run: npm run build
         if: steps.scaffold.outputs.exists == 'true'
+      # A broken shader passes everything above and draws black on a phone (M211).
+      # Uses the Chrome the runner already has; Playwright stays out of package.json.
+      - name: Every shader compiles
+        if: steps.scaffold.outputs.exists == 'true'
+        timeout-minutes: 6
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright-core
+        run: |
+          npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright-core@1.63.0
+          npx vite preview > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:4173/WanderingBardGame/ > /dev/null && break
+            sleep 1
+          done
+          node tools/shaders-compile.mjs
       - name: Pre-scaffold — passing trivially
         if: steps.scaffold.outputs.exists == 'false'
         run: echo "No package.json yet; skipping."

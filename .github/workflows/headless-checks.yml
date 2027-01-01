@@ -1,8 +1,8 @@
 name: Headless checks
 
 # Informational only: runs after a merge to main, alongside (not blocking)
-# the deploy workflow. Not a required PR check — ci.yml's `npm test` and
-# `npm run build` are what gate merges. This exists because the
+# the deploy workflow. Not a required PR check — ci.yml's `npm test`,
+# `npm run build` and `tools/shaders-compile.mjs` are what gate merges. This exists because the
 # Playwright-driven checks in tools/ (see tools/README.md) previously only
 # ran when an autonomous session remembered to run them locally, which is
 # the kind of thing that quietly stops happening. `continue-on-error` keeps

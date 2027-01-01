@@ -728,6 +728,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 624.** **A broken shader can't be merged** (M211). Tests and the build read a shader as a string, so a slip in one went green and would have reached a phone as
+  a black bard or a black screen. The pull request's check now opens the built game upright at all three picture qualities, goes along the road, to a busk, the fire and the
+  festival, and fails if any of the 33 shaders in the code does not compile, or was never met. The old `shader-check.mjs` stays off the gate: it never went to the fire, so the
+  fire's own shaders could have been broken under it.
+
 - **2026-12-31, run 623.** **A long note stays on the staff while it sounds** (M210). The worry was a staff with nothing on it, which a new player may take for a game that has stopped.
   Timed over the first walk, busk and all, it was never two seconds: about half a second after each long note on the lute, and by the tempo about twice that on the bells. The cause was worth curing anyway. A whole note is heard
   for 2.6 seconds and was gone from the paper in 0.4, like the shortest one. Now a hollow note, two beats or more, stands just past the barline with its letter until

@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **623**. Next review: **628**.
+Run counter: **624**. Next review: **628**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **623**. Next review: **628**.
 
 ## Next
 
-M211.
+M208.
 
 ## Needs human playtest
 
@@ -28,6 +28,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`.
+- The PR check compiles every shader (`shaders-compile.mjs`); one it never meets needs its place in `PLACES`.
 - One shader program (`PAINTERLY_SHARED`): differ by uniform, never a define or constant array.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening`: up till frame two. `pruneShaders.ts` drops lit materials.
@@ -203,4 +204,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 623** (core feel). **A long note stays while it sounds** (M210).
+**Run 624** (store readiness). **A broken shader can't merge** (M211).
