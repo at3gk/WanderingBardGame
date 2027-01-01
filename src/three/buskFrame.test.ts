@@ -162,9 +162,27 @@ describe('greetTurn', () => {
     for (let m = 5; m > 0; m -= 0.5) expect(Math.abs(greetTurn(-0.5, m - 0.5, 1))).toBeGreaterThanOrEqual(Math.abs(greetTurn(-0.5, m, 1)));
   });
 
-  it('starts sooner for somebody met, and turns less of the way', () => {
+  it('starts sooner for somebody met, and never turns all the way', () => {
     expect(greetTurn(-1, 6, 1, GREET_MET)).toBeLessThan(-0.05);
-    expect(greetTurn(-1, 0, 1, GREET_MET)).toBeCloseTo(-0.5);
+    expect(greetTurn(-1, 0, 1, GREET_MET)).toBeCloseTo(-GREET_MET.turn);
     expect(greetTurn(-1, 0, 0, GREET_MET)).toBeCloseTo(0);
+    expect(GREET_MET.turn).toBeLessThan(0.7);
+  });
+
+  it('a glance looks round without carrying the camera as far, where asked (M213)', () => {
+    const at = (glance: number, swing: number) => {
+      const rig = new CameraRig(360 / 740);
+      rig.applyAspect(360, 740);
+      rig.glance = glance;
+      rig.glanceSwing = swing;
+      rig.setMood('walking', 0);
+      rig.update({ position: new Vector3(0, 0, 0), heading: 0 }, 0, null);
+      const eye = rig.camera.getWorldDirection(new Vector3());
+      return { stands: Math.atan2(-rig.camera.position.x, -rig.camera.position.z), looks: Math.atan2(eye.x, eye.z) };
+    };
+    const [none, whole, part] = [at(0, 1), at(-0.5, 1), at(-0.5, 0)];
+    expect(whole.stands - none.stands).toBeCloseTo(-0.5, 1);
+    expect(part.stands).toBeCloseTo(none.stands, 1);
+    expect(part.looks).toBeLessThan(none.looks - 0.1);
   });
 });

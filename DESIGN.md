@@ -2701,3 +2701,9 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   seller's child, a fifth clear at her worst place; two fifths now). Nine of the sixteen are re-dressed, pale over deep, as the pilgrims were: the first
   child wears a white shirt over teal, the first pedlar straw over plum. CUT: greens and ochres from the crowd. Rejected: pink for the first child
   (reads as bare skin from a phone's distance), and pale aqua (no clearer than the sea green was). `BUSK=1 people-clear.mjs`.
+- 2027-01-01 (run 627) — **Nobody stands behind the bard as he halts** (M213). On an upright phone the first of three pilgrims was up to 63% behind him for
+  nearly three of a meeting's first five seconds, and the smaller groups (two children, two washers, the hares) for one or more. Their places were right: the
+  settled shot was clear. It was the way there. The walk's shot turned to them by carrying the camera round him, the meeting's own shot added to that, and it went
+  too far and came back. Now it mostly turns its look and is carried round less, so none is more than a quarter covered. The same change keeps the tinker's
+  cart and the owl off the edge. The pilgrims stand 10 cm nearer each other. He is nearer the edge himself for a moment. CUT: nothing. Rejected: turning the look only
+  (he left the picture), and moving the people (they were never the fault). `meeting-halt.mjs`.

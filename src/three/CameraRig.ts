@@ -786,6 +786,11 @@ export class CameraRig {
    * his place in the picture. Goes through the same damping as a bend.
    */
   glance = 0;
+  /**
+   * How much of the glance carries the camera round with it, where the rest only turns its look. All of it, for one
+   * thing off the road. See `Greeting.swing`.
+   */
+  glanceSwing = 1;
 
   /**
    * Extra height added when the ground under the camera would otherwise
@@ -956,7 +961,9 @@ export class CameraRig {
     // At the fire, go round his back briskly rather than creep across it
     // (task 328): see `roundTheBack`.
     const settled = tallFrame(FRAMINGS[this.mood], this.sideNarrow, this.tallness);
-    const facing = subject.heading + (this.calm ? 0 : this.glance);
+    const glance = this.calm ? 0 : this.glance;
+    const facing = subject.heading + glance;
+    const behind = subject.heading + glance * this.glanceSwing;
     const lean =
       this.mood === 'resting' && this.initialised
         ? roundTheBack(
@@ -968,8 +975,8 @@ export class CameraRig {
     const hurry = 1 + (ROUND_THE_BACK_HURRY - 1) * lean;
     const headingSmoothing = framing.positionSmoothing * 1.35 * hurry;
     this.heading = this.initialised
-      ? dampAngle(this.heading, facing + sway, headingSmoothing, dt)
-      : facing + sway;
+      ? dampAngle(this.heading, behind + sway, headingSmoothing, dt)
+      : behind + sway;
 
     const sin = Math.sin(this.heading);
     const cos = Math.cos(this.heading);

@@ -3908,6 +3908,7 @@ export class RoadStage implements Stage {
       const round = Math.atan2(Math.sin(off), Math.cos(off));
       if (Math.abs(round) > Math.abs(bearing)) bearing = round;
     }
+    this.greetSwing = ahead.how.swing;
     this.greeting = greetTurn(bearing, ahead.stop.s - ARRIVE_RADIUS - s, this.rig.screenTallness, ahead.how);
     return this.greeting;
   }
@@ -3924,6 +3925,7 @@ export class RoadStage implements Stage {
   }
 
   private greeting = 0;
+  private greetSwing = 1;
 
   /** Whether the camp at the end of this road is the festival's. Sitting down counts the fire, so on the way there it is one short. */
   private festivalAhead(): boolean {
@@ -5287,7 +5289,9 @@ export class RoadStage implements Stage {
       0.7 + Math.sin(t * 0.11) * 0.25 + Math.sin(t * 0.037 + 2.1) * 0.18;
 
     this.rig.calm = wantsCalm();
-    this.rig.glance = this.glanceAtFire() || this.glanceAtWaiting();
+    const atFire = this.glanceAtFire();
+    this.rig.glance = atFire || this.glanceAtWaiting();
+    this.rig.glanceSwing = atFire ? 1 : this.greetSwing;
     this.rig.update(this.subject, frameDt, (x, z) => terrainHeight(this.road, x, z));
     this.app.aimSunAt(this.subject.position);
     this.sky.mesh.position.copy(this.rig.camera.position);

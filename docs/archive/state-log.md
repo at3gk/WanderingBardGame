@@ -6189,3 +6189,5 @@ were repeats, word for word.
 **Run 623** (core feel). **A long note stays while it sounds** (M210).
 
 **Run 625** (art). **All three pilgrims show** (M208). Day one played whole: no fault but M212.
+
+**Run 626** (first minutes). **A busk's crowd shows on grass** (M212): nine re-dressed.

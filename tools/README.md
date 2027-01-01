@@ -1038,6 +1038,11 @@ river's own? Prints each meeting by the riverside, what was said and the share o
 the picture that is river; fails if one of the river's own is met off its land, or a meeting on it has under 1% of river.
 `DAYS=0,2,15` days from today, `SHOTS=dir` for pictures. About a minute.
 
+## `meeting-halt.mjs`
+
+Walks up to everybody who can be met and looks at them for five seconds from the halt: how long the bard covers
+more than a quarter of anybody, or the edge of the picture does. `meeting-clear.mjs` is the settled shot only.
+
 ## `people-clear.mjs`
 
 Can whoever is met be told from what is behind them? (M196, run 615) Stands them at the real meeting
