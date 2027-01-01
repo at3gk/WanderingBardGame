@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **622**. Next review: **628**.
+Run counter: **623**. Next review: **628**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **622**. Next review: **628**.
 
 ## Next
 
-M210 (not art).
+M211.
 
 ## Needs human playtest
 
@@ -53,6 +53,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   `INSTRUMENT=<id> busk-faces.mjs`.
 - Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's place is its timing: never nudge one before the barline. Past it, it gives way (`giveWay`): `note-clear.mjs`.
+- Two beats or more, note or rest, stays as long as it lasts (`heldForMs`): `staff-empty.mjs`.
 - Staff, note or sky colours changed: run `spark-seen.mjs` and `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
@@ -202,4 +203,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 622** (art). **No dark ovals on the lane** (M209): its mottle is cut.
+**Run 623** (core feel). **A long note stays while it sounds** (M210).

@@ -33,6 +33,8 @@ async function played(fires) {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => check(name, 'no page error', false, e.message));
+  // A road whose own busk is not near S, or he would only walk on into that one (run 623).
+  await page.clock.setFixedTime(new Date('2026-12-29T15:00:00Z'));
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
   await page.evaluate(({ s, fires }) => {
@@ -76,6 +78,8 @@ for (const [name, width, height] of process.env.PLAYED ? [] : SCREENS) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => check(name, 'no page error', false, e.message));
+  // A road whose own busk is not near S, or he would only walk on into that one (run 623).
+  await page.clock.setFixedTime(new Date('2026-12-29T15:00:00Z'));
   await page.goto(BASE_URL);
   await page.waitForFunction(() => window.bard?.stage, null, { timeout: 60000 });
   await page.evaluate(() => {

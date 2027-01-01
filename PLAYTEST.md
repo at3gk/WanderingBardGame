@@ -28,6 +28,8 @@ on an Android phone. Best first: the top three decide what gets built next.
   busk, day three higher still. Say nothing. By the end of day one, does the child name any note before its letter comes? Which? Are four tunes on day one too few?
 - [ ] **All of today's tunes** (run 573, 1 minute, at any fire, with a child). A row of small pictures shows every tune just played.
   Say nothing. Do they point at one and name it, or sing it?
+- [ ] **A long note stays** (run 623, 1 minute, in any tune). A hollow note stands left of the barline with its letter until it has died away.
+  Say nothing. Does a child wait for it, or tap it again?
 - [ ] **A bar's rest** (run 572) — every half minute the staff shows a small black block and nothing is to be tapped for three
   seconds. Do they look up, or think the game has stopped? Do they tap the block?
 - [ ] **Which one is this?** (run 571, 1 minute, from the second day on, at a person or animal). Some notes wait there with no letter,

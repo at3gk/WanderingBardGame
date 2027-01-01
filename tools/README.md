@@ -1397,3 +1397,8 @@ or if the land between the words and the staff is darker than `MIN_LAND` (65, ru
 
 Is a note in time seen to be answered? (run 620) Strikes one at three hours and counts the pixels its
 bloom and sparks change, 60, 150 and 300 ms on. Fails under 300 at 150 ms. `INSTRUMENT=bells`, `SHOTS=dir`. About 20 s.
+
+## `staff-empty.mjs`
+
+How long does the staff stand with no note, rest or bar line on it? (run 623) Plays the first walk and times every
+bare stretch; fails over `MOST` (0.8) seconds. `INSTRUMENT=bells` is the slowest, `MISS=0` plays every note. About 80 s.

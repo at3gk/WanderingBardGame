@@ -29,6 +29,8 @@ import {
   PAINTERLY_CONSTANTS,
   barLineAt,
   giveWay,
+  heldAlpha,
+  heldForMs,
   cellFor,
   flatEnvelope,
   headColor,
@@ -741,5 +743,26 @@ describe('a note in time is seen to be answered on pale paper (run 620)', () => 
         expect(order(spark), id).toEqual(order(was));
       }
     }
+  });
+});
+
+describe('a hollow note stays while it sounds (run 623)', () => {
+  const beat = (index: number, hitTimeMs: number, beats: number) => ({ index, hitTimeMs, beats, semitone: 0 });
+  it('lasts as long as it is written, and a short note does not stay', () => {
+    expect(heldForMs(beat(1, 650, 4), beat(0, 0, 1), beat(2, 3250, 1))).toBe(2600);
+    expect(heldForMs(beat(1, 650, 1), beat(0, 0, 1), beat(2, 1300, 1))).toBe(0);
+  });
+  it("a tune's last note goes by the one before it", () => {
+    expect(heldForMs(beat(1, 650, 4), beat(0, 0, 1), undefined)).toBe(2600);
+  });
+  it('can be read until near its end, never grows darker, and is gone when it ends', () => {
+    let last = Infinity;
+    for (let t = 0; t <= 2600; t += 20) {
+      const a = heldAlpha(t, 2600);
+      expect(a).toBeLessThanOrEqual(last);
+      if (t <= 2300) expect(a).toBeGreaterThan(0.5);
+      last = a;
+    }
+    expect(last).toBe(0);
   });
 });
