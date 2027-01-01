@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **638**. Next review: **648**.
+Run counter: **639**. Next review: **648**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **638**. Next review: **648**.
 
 ## Next
 
-M225.
+M226.
 
 ## Needs human playtest
 
@@ -31,7 +31,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
-- Grass: `patchAt`. One chunk a frame: `crossing.mjs`.
+- Grass: `patchAt`. `crossing.mjs`.
 - `Auto`: Low on cheap chips. Only rivers are water (`waterSample`). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
 - Drawing rate, `framePace.ts`: 60, 30 when `looking`
   is calm for 3 s or the phone can't hold 60, 1 a second behind the practice staff. Full-screen things: `covered`.
@@ -190,4 +190,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 638** (art, review). **Wood grain runs the long way** (M224).
+**Run 639** (art). **The cart has real wheels** (M225): `rollCart`.

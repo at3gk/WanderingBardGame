@@ -13,7 +13,7 @@
 // It reads the slots from `roadStaging.ts`, so a new table needs no build. About
 // 10 s a screen: ONLY=360x740 for one. SHOTS=dir writes faces-<screen>.png, the crowd
 // that comes in the order of ORDER (default elder,child,pedlar,walker). Needs `vite preview` on 4173.
-// HOUR=0.78 (default 0.5) sets the hour.
+// HOUR=0.78 (default 0.5) sets the hour. SCALE=3 takes the picture close.
 // COMPANY=1 (0 to 3) is which four of `core/buskCompany.ts` come.
 // INSTRUMENT=harp (an id from core/instruments.ts) puts that in his hands, not the lute.
 import { build } from 'esbuild';
@@ -54,7 +54,7 @@ function sweep({ slots, jitter, crowds, order }) {
   const carts = slots.map(() => []);
   const cartShows = (who) => {
     const points = [];
-    for (const mesh of cart.children) {
+    for (const mesh of cart.children.flatMap((o) => (o.isGroup ? o.children : [o]))) {
       const at = mesh.geometry.attributes.position;
       for (let i = 0; i < at.count; i += 2) points.push(mesh.localToWorld(cam.position.clone().fromBufferAttribute(at, i)));
     }
@@ -197,7 +197,7 @@ const crowds = [3, 4]
 const browser = await launch();
 for (const screen of SCREENS) {
   const [width, height] = screen.split('x').map(Number);
-  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(process.env.SCALE ?? 1), isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { failed = true; console.log('PAGEERROR', e.message); });
   await page.goto(BASE_URL);

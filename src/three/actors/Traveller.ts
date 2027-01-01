@@ -34,6 +34,7 @@
 import { Box3, BufferAttribute, BufferGeometry, Group, Mesh, Vector3, type Object3D, type ShaderMaterial } from 'three';
 import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
 import type { SurfaceName } from '../render/surfaces';
+import { mergeGeometries } from '../world/geometry';
 import { boxPart, faceMarkGeometry, smileGeometry } from './Bard';
 
 /** Move a colour's value without moving its hue. */
@@ -268,6 +269,40 @@ export function wheelGeometry(radius: number, thickness: number): BufferGeometry
   return geometry;
 }
 
+/** How big the cart's wheels are, metres. */
+export const CART_WHEEL_M = 0.22;
+const CART_TYRE = 0x6a4c34;
+
+/** A cart wheel's tyre: a flat ring about the x axis, with daylight through the middle. */
+export function tyreGeometry(radius: number, inner: number, thickness: number): BufferGeometry {
+  const sides = 12;
+  const verts: number[] = [];
+  const half = thickness / 2;
+  const at = (i: number, r: number, x: number) => {
+    const a = (i / sides) * Math.PI * 2;
+    return [x, Math.cos(a) * r, Math.sin(a) * r];
+  };
+  const quad = (a: number[], b: number[], c: number[], d: number[]) => verts.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let i = 0; i < sides; i++) {
+    const j = i + 1;
+    quad(at(i, radius, -half), at(j, radius, -half), at(j, radius, half), at(i, radius, half));
+    quad(at(i, inner, half), at(j, inner, half), at(j, inner, -half), at(i, inner, -half));
+    quad(at(i, inner, half), at(i, radius, half), at(j, radius, half), at(j, inner, half));
+    quad(at(i, inner, -half), at(j, inner, -half), at(j, radius, -half), at(i, radius, -half));
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(verts), 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** The hub and six spokes that fill a tyre, about the same axis. */
+function spokesGeometry(reach: number): BufferGeometry {
+  const parts = [wheelGeometry(0.055, 0.1).rotateY(Math.PI / 2)];
+  for (let i = 0; i < 6; i++) parts.push(boxPart(0.034, reach, 0.036, 0.9).rotateX((i * Math.PI) / 3));
+  return mergeGeometries(parts);
+}
+
 /** What a look's own props are built with. */
 export interface PropKit {
   readonly palette: TravellerPalette;
@@ -348,6 +383,8 @@ export class Traveller {
   private hip = 0;
   /** Radians through a stride, for somebody walking (run 541). */
   private stride = 0;
+  /** The pedlar's two wheels, on their axle. */
+  private wheels: Group | null = null;
 
   private propsUpdate: ((t: number) => void) | null = null;
 
@@ -864,14 +901,21 @@ export class Traveller {
         // The load: one bundle standing proud of the tray, so the cart has a
         // top edge that is not a straight line.
         if (look.bundle !== false) cart.add(add(boxPart(0.28, 0.17, 0.24, 0.86), cloth, 0, 0.53, -0.06));
-        const wheel = wheelGeometry(0.22, 0.06);
-        for (const side of [-1, 1]) {
-          const disc = new Mesh(wheel, under);
-          disc.position.set(side * 0.23, 0.22, -0.04);
-          disc.rotation.y = Math.PI / 2;
-          disc.castShadow = true;
-          cart.add(disc);
-        }
+        // Timber of its own, not his trousers (M225, run 639): a paler wood than the
+        // tray for what is thin, and a dark tyre round it, so a wheel shows on any ground.
+        const pole = solid(palette.carried, 0.4, 0.6, 'wood');
+        const tyre = solid(CART_TYRE, 0.4, 0.6, 'wood');
+        const pair = (geometry: BufferGeometry) =>
+          mergeGeometries([-1, 1].map((side) => geometry.clone().translate(side * 0.25, 0, 0)));
+        const axle = new Group();
+        axle.name = 'axle';
+        axle.position.set(0, CART_WHEEL_M, -0.04);
+        axle.add(
+          add(pair(tyreGeometry(CART_WHEEL_M, CART_WHEEL_M - 0.045, 0.05)), tyre, 0, 0, 0),
+          add(pair(spokesGeometry(CART_WHEEL_M - 0.035)), pole, 0, 0, 0),
+        );
+        cart.add(axle);
+        this.wheels = axle;
         // Two shafts and the cross grip between them, running forward out of
         // the tray to the pedlar's hand.
         //
@@ -883,11 +927,11 @@ export class Traveller {
         // running forward to a grip is unmistakably being pulled.
         const shaftGeo = boxPart(0.04, 0.5, 0.04, 1);
         for (const side of [-1, 1]) {
-          const shaft = add(shaftGeo, under, side * 0.15, 0.38, 0.22);
+          const shaft = add(shaftGeo, pole, side * 0.15, 0.38, 0.22);
           shaft.rotation.x = Math.PI / 2 - 0.22;
           cart.add(shaft);
         }
-        cart.add(add(boxPart(0.34, 0.04, 0.045, 1), under, 0, 0.49, 0.71));
+        cart.add(add(boxPart(0.34, 0.04, 0.045, 1), pole, 0, 0.49, 0.71));
         // The cart toes in toward its owner, which brings the grip to his hand
         // instead of leaving it pointing off into the field.
         cart.rotation.y = -0.26;
@@ -951,12 +995,18 @@ export class Traveller {
   /** `metres` further along on their own feet. Call before `update`. */
   walk(metres: number): void {
     this.stride += (metres * Math.PI) / (this.hip * 1.7);
+    this.rollCart(metres);
     this.legs.forEach((leg, i) => {
       // The leg is built up from the ground, so it is moved to turn about the hip.
       const swing = Math.sin(this.stride + i * Math.PI) * 0.46;
       leg.rotation.x = swing;
       leg.position.set(leg.position.x, this.hip * (1 - Math.cos(swing)), -this.hip * Math.sin(swing));
     });
+  }
+
+  /** Turns the cart's wheels, if there is a cart, for so many metres of road. */
+  rollCart(metres: number): void {
+    if (this.wheels) this.wheels.rotation.x += metres / CART_WHEEL_M;
   }
 
   /** Both hands free to clap with. */
