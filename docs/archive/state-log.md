@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 620** (core feel, learning). **The staff is the songbook's cream sheet** (M207).
+
 **Run 619** (first minutes). **Whoever is met stands clear of him** (M206).
 
 **Run 616** (core feel). **A missed note gives way to the next** (M200). M197 closed: no fault.

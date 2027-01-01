@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **620**. Next review: run **628**.
+Run counter: **621**. Next review: run **628**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **620**. Next review: run **628**.
 
 ## Next
 
-M198.
+M208.
 
 ## Needs human playtest
 
@@ -202,4 +202,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 620** (core feel, learning). **The staff is the songbook's cream sheet** (M207).
+**Run 621** (art). **The first pilgrim shows**: pale over deep (M198).
