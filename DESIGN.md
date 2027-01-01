@@ -2714,3 +2714,4 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   questions need a person, and PLAYTEST.md asked 155 of them in 40 KB. Nobody could start. *Done*: one page, nine questions, ten at most (tested). CUT: the other questions, to
   `docs/archive/playtest-questions.md`. (3) As he walks on with the grey dog, the dog is half out of the picture at the left for a moment (M215).
   Rejected: moving the people, whose places are right; and clearing the whole picture behind them, which left a bare lawn. `meeting-behind.mjs`.
+  The pull request's shader check failed on a shader that was whole: Chrome's graphics process had died under it. Killing that process here gave the same failure; it goes round again now.
