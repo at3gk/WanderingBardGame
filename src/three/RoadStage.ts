@@ -127,6 +127,7 @@ import {
   FAREWELL_SEC,
   farFigureScale,
   GREET_LISTENER,
+  GREET_COMPANY,
   GREET_MET,
   greetTurn,
   type Greeting,
@@ -139,6 +140,7 @@ import {
   animalRadius,
   MEETING_BEARING,
   companyBearing,
+  meetingBearing,
   MEETING_RADIUS,
   clearestSpot,
   sightCandidates,
@@ -3025,7 +3027,7 @@ export class RoadStage implements Stage {
       }
       return { person, part, side };
     });
-    return { bearing: companyBearing(drawn, cast.length), radius, people };
+    return { bearing: companyBearing(drawn, cast.length, this.rig.screenTallness), radius, people };
   }
 
   /**
@@ -3569,7 +3571,8 @@ export class RoadStage implements Stage {
   /** The animal of a meeting, built the first time it is met, and the spots it might stand at. */
   private animalMet(met: EncounterDef, figure: AnimalFigure, seed: number, known: boolean): MetAnimal {
     const rand = mulberry32(subSeed(seed, 'meeting'));
-    const bearing = withinBand(MEETING_BEARING, rand());
+    // Nine hares are a company: at the far end one of the ring ran out of a phone's frame.
+    const bearing = companyBearing(withinBand(MEETING_BEARING, rand()), figure === 'hares' ? 9 : 1, this.rig.screenTallness);
     let creature = this.creatures.get(figure);
     if (!creature) {
       creature =
@@ -3652,7 +3655,7 @@ export class RoadStage implements Stage {
 
   private placeMeeting(met: EncounterDef): void {
     const seed = this.currentStop ? this.currentStop.seed : this.road.seed;
-    let bearing = withinBand(MEETING_BEARING, mulberry32(subSeed(seed, 'meeting'))());
+    let bearing = meetingBearing(withinBand(MEETING_BEARING, mulberry32(subSeed(seed, 'meeting'))()), this.rig.screenTallness);
     // The staging follows the writing (meetingFigureFor): a person for a
     // traveller, the creature's own figure where one exists, and NOTHING
     // where one does not — for most of this game's life every encounter
@@ -3914,7 +3917,7 @@ export class RoadStage implements Stage {
     if (this.nextMet) {
       const { stop, people, animal } = this.nextMet;
       const who = animal?.spot ? [animal.creature] : people.map(({ person }) => person);
-      return { stop, who, how: GREET_MET };
+      return { stop, who, how: who.length > 1 ? GREET_COMPANY : GREET_MET };
     }
     const stop = this.waiting && this.road.stops.find(({ id }) => id === this.waiting?.stopId);
     return this.waiting && stop ? { stop, who: [this.waiting.person], how: GREET_LISTENER } : null;

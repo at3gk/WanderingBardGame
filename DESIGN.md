@@ -728,6 +728,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 619 (M206).** Upright, his hat and the elbow he plays with covered the near side of whoever was met near the road: at worst 73% of a child showed, 76% of a pilgrim,
+  81% of the fiddler. *The place moved, not the shot*: on a tall screen nobody is stood nearer the road than 1.02 rad off his heading (0.85 before), and a company, with the nine hares, at 0.98.
+  Everybody now shows 93% or more at every place they can be given; a wide screen is as it was. The walk turns a hair further to a company, as its last member is further round.
+
 - **2026-12-31, run 618 (the review).** Day one played whole at 360x740 (six minutes, no fault heard or seen in the tune), day two and days 14 and 15 stop by stop (M202).
   The three weakest: (1) at some views with an opening, farmhouses filled the arches or the bell gate and the two made one lump. *Done* (M203): on those legs
   the houses past the view stand across the lane; 3 views in 60 days, now none. (2) A sign with a long title still ran edge to edge at 390 px when it only just fitted.

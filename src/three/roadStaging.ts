@@ -244,13 +244,30 @@ export function animalRadius(wideRadius: number, tallness: number): number {
 }
 
 /**
- * Where a company of `count` stands, given the bearing drawn for one. Two or
+ * The near end of `MEETING_BEARING` on a phone held upright (M206, run 619). Any nearer the road, his
+ * hat and the elbow he plays with were over the baker's tray and a quarter of a child.
+ */
+const TALL_NEAR_BEARING = -1.02;
+/** Two or three abreast stand no further round than this, on a wide screen and on a tall one. */
+const COMPANY_BEARING = -0.95;
+const TALL_COMPANY_BEARING = -0.98;
+
+/** Which way the meeting is, given the bearing drawn for it: clear of the bard on a tall screen. The far end stays. */
+export function meetingBearing(drawn: number, tallness: number): number {
+  const [far, near] = MEETING_BEARING;
+  const nearHere = near + (TALL_NEAR_BEARING - near) * tallness;
+  return far + ((drawn - far) * (nearHere - far)) / (near - far);
+}
+
+/**
+ * Which way a company of `count` stands, given the bearing drawn for one. Two or
  * three abreast are up to 1.4 m wide and reach away from the bard, so at the far
  * end of the band the last of them left a phone's frame (run 467): they keep to
  * the near end.
  */
-export function companyBearing(bearing: number, count: number): number {
-  return count > 1 ? Math.max(bearing, MEETING_BEARING[1] - 0.1) : bearing;
+export function companyBearing(drawn: number, count: number, tallness: number): number {
+  const bearing = meetingBearing(drawn, tallness);
+  return count > 1 ? Math.max(bearing, COMPANY_BEARING + (TALL_COMPANY_BEARING - COMPANY_BEARING) * tallness) : bearing;
 }
 
 /**
@@ -273,7 +290,8 @@ export const SIGHT_MIN_RADIUS = 2.6;
  * The spots to try, in order: the drawn spot first, so a clear meeting is
  * exactly the meeting it always was, then a bearing step and a pull-in, each
  * alone and together, then a second bearing step. Never out of the band
- * and never inside `SIGHT_MIN_RADIUS`.
+ * and never inside `SIGHT_MIN_RADIUS`. It may step to the band's near end on a phone
+ * too (`meetingBearing` draws nobody there): partly behind his hat beats behind a tree.
  */
 export function sightCandidates(spot: StagedSpot): StagedSpot[] {
   const side = spot.bearing < 0 ? -1 : 1;
@@ -363,6 +381,8 @@ export interface Greeting {
 export const GREET_LISTENER: Greeting = { from: 5, full: 1, turn: 0.6 };
 /** Whoever is met stands further round: it starts sooner. More of a turn adds up with the meeting's own, and his hat goes over their face. */
 export const GREET_MET: Greeting = { from: 9, full: 1, turn: 0.5 };
+/** Two or three abreast: the last of them is further round still, and the first is not behind his hat (M206). */
+export const GREET_COMPANY: Greeting = { from: 9, full: 1, turn: 0.52 };
 
 /**
  * How far to turn the walk's shot to somebody `bearing` off his heading (M193, run 612; M194, run 613).
