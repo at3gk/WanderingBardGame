@@ -122,10 +122,15 @@ final class BardSmoke: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 120), "a saved walk: iOS asks where to put it")
         try picture("ios-keep")
         if save.exists {
-            save.tap()
-            // A second go finds the first one's file there.
-            let replace = app.buttons["Replace"].firstMatch
-            if replace.waitForExistence(timeout: 3) { replace.tap() }
+            // On a slow Mac the sheet can still be settling and lose the first tap: once in
+            // run 624. A person would press it again.
+            for _ in 1...3 where save.exists && save.isHittable {
+                save.tap()
+                // A second go finds the first one's file there.
+                let replace = app.buttons["Replace"].firstMatch
+                if replace.waitForExistence(timeout: 3) { replace.tap() }
+                Thread.sleep(forTimeInterval: 3)
+            }
             try until("the game to hear it is safe", 20) { try ask("window.__kept === true") as? Bool == true }
         }
         _ = try ask("(() => { bard.stage.pressPostcard(); })()")

@@ -728,6 +728,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2026-12-31, run 625.** **All three pilgrims show on any ground** (M208). The first went pale over deep in run 621; now she wears sky over teal and the old man lilac over plum, with a white
+  beard, so each is told apart by colour. Over the same 18 places their worst went from 23% to 47% clear (her) and 33% to 71% (him), and a skirt is a skirt at sunset instead of one pale column.
+  By day she stands out a little less in the middle case (68%, from 73), by rather more colour. Rejected, measured: her top nearly white, which gained one place in a hundred and made her the first pilgrim again.
+
 - **2026-12-31, run 624.** **A broken shader can't be merged** (M211). Tests and the build read a shader as a string, so a slip in one went green and would have reached a phone as
   a black bard or a black screen. The pull request's check now opens the built game upright at all three picture qualities, goes along the road, to a busk, the fire and the
   festival, and fails if any of the 33 shaders in the code does not compile, or was never met. The old `shader-check.mjs` stays off the gate: it never went to the fire, so the
