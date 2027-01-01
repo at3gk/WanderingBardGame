@@ -48,7 +48,7 @@ import { settleWithin, type Settled } from '../core/settle';
  */
 export const WARM_UP_TIMEOUT_MS = 2500;
 
-/** The grain of surfaces is made from this frame on (run 506), this long in each. */
+/** The grain of all but the ground is made from this frame on (run 506), this long in each. */
 const DETAIL_FROM_FRAME = 4;
 const DETAIL_BUDGET_MS = 4;
 /** Seconds for it to come up once it is made, so that nothing pops. */
@@ -507,10 +507,13 @@ export class App {
     if (!stage || !this.renderer.extensions.has('KHR_parallel_shader_compile')) {
       return Promise.resolve('skipped');
     }
-    return settleWithin(
+    const settled = settleWithin(
       () => this.finishing.compileAsync(this.renderer, stage.scene, stage.camera),
       timeoutMs,
     );
+    // While the browser links: that wait is there anyway.
+    this.grainGround();
+    return settled;
   }
 
   start(): void {
@@ -580,15 +583,26 @@ export class App {
     this.finishing.render(this.renderer, stage.scene, stage.camera);
     // The first draws are where every material's shader gets compiled.
     if (n <= 4) bootMark(`frame${n}-draw`);
+    if (n === 1 && this.globals.uDetailGround.value === 0) this.grainGround();
     if (n >= DETAIL_FROM_FRAME) this.bringDetail(DETAIL_BUDGET_MS, frameDt / DETAIL_EASE_S);
+  }
+
+  /**
+   * The ground is half of the first picture, so its grain is there before the
+   * opening hat has faded off it (run 637): made while the shaders link, or else
+   * right after the first frame, so that it never holds the first note up.
+   */
+  private grainGround(): void {
+    if (!this.detail) return;
+    this.globals.uDetailMap.value = this.detail.ground();
+    this.globals.uDetailGround.value = 1;
   }
 
   /** Make a little more of the grain, or show a little more of it. */
   private bringDetail(budgetMs: number, more: number): void {
     if (!this.detail) return;
-    const { uDetailMap, uDetailAmount } = this.globals;
-    if (!uDetailMap.value) uDetailMap.value = this.detail.work(budgetMs);
-    if (!uDetailMap.value) return;
+    const { uDetailAmount } = this.globals;
+    if (!this.detail.work(budgetMs)) return;
     uDetailAmount.value = Math.min(1, uDetailAmount.value + Math.min(more, 0.1));
     if (uDetailAmount.value === 1) this.detail = null;
   }
@@ -604,7 +618,8 @@ export class App {
    */
   renderFrame(scene: Scene, camera: PerspectiveCamera, samples = 1): void {
     if (this.detail) {
-      this.globals.uDetailMap.value ??= this.detail.work(Infinity);
+      this.grainGround();
+      this.detail.work(Infinity);
       this.globals.uDetailAmount.value = 1;
       this.detail = null;
     }

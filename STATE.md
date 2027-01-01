@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **636**. Next review: **638**.
+Run counter: **637**. Next review: **638**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **636**. Next review: **638**.
 
 ## Next
 
-M223.
+Review, then M224.
 
 ## Needs human playtest
 
@@ -26,7 +26,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - A part in a merged mesh needs `made('<surface>', ...)`.
 - PR check: every shader, `shaders-compile.mjs` (`PLACES`).
 - One shader program (`PAINTERLY_SHARED`): differ by uniform, never a define or constant array.
-  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
+  `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. A lone tree is `asWoodOfOne`. `first-tap.mjs` (`QUICK=1`).
 - `#opening`: up till frame two. `pruneShaders.ts` drops lit materials.
 - Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
@@ -91,7 +91,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
-- Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`), and there from then (`lookForSpot`: one ray a frame): `meeting-ahead.mjs`. Stone: `meeting-stone.mjs`.
+- Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`), and there from then (`lookForSpot`: one ray a frame): `meeting-ahead.mjs`. `meeting-stone.mjs`.
 - The first six meetings, and four after weather, have one (`wantsCompany`). `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
@@ -160,7 +160,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. No patches: they lie as ovals.
-- A cast shadow is the ground's own hue: `shade-colour.mjs`.
+- A shadow is the ground's own hue: `shade-colour.mjs`.
 - First picture: whole trees (`openingTreeFit`), `opening-frame.mjs`.
 - `passer-by.mjs`. Logs: `leafyCrown`, `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
@@ -184,11 +184,10 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## In this container
 
-- Judge letters at scale 2: at 1 (`whole-leg.mjs`) C looks like G.
-- First fetch main.
+- Judge letters at scale 2: at 1 C looks like G.
 - `npm ci && npm run build`, `npx vite preview &`,
   `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`.
 
 ## Recent runs
 
-**Run 636** (first minutes). **The first listener is seen as a busk begins** (M222).
+**Run 637** (performance). **The ground is whole in the first picture** (M223): `grainGround`.

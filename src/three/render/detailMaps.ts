@@ -2,7 +2,7 @@
  * Normal and roughness maps, generated in code.
  *
  * The no-binary-assets rule stands, so these are built from tileable
- * noise just after the first frames: one texture array, one layer per kind of matter. Each texel packs
+ * noise, the ground's before the first frame and the rest just after it: one texture array, one layer per kind of matter. Each texel packs
  *
  *   R,G  the height field's gradient (the tangent-space normal's slope)
  *   B    roughness offset, 0.5 = none
@@ -183,34 +183,56 @@ export function buildDetailLayer(layer: DetailLayer, size = DETAIL_SIZE): Uint8A
 /**
  * The maps, made between frames (run 506). They took a phone a quarter of a
  * second in front of the first picture, and the first picture is whole without
- * them: they are the grain in a stone, not the stone.
+ * them: they are the grain in a stone, not the stone. All but the ground's: it
+ * is half of that picture, and lay bare for two or three seconds. So that one
+ * layer, an eighth of the work, is made first and at once (`ground`, run 637).
  */
 export class DetailMaker {
-  private readonly steps: Generator<void, DataArrayTexture, void>;
+  private readonly texture: DataArrayTexture;
+  private readonly steps: Generator<'ground' | void, void, void>;
   private made: DataArrayTexture | null = null;
+  private grounded = false;
 
   constructor(anisotropy = 1, size = DETAIL_SIZE) {
-    this.steps = textureInSteps(anisotropy, size);
+    this.texture = blankTexture(anisotropy, size);
+    this.steps = fillInSteps(this.texture, size);
+  }
+
+  /** The texture with the ground's layer in it, and the others still to come. */
+  ground(): DataArrayTexture {
+    while (!this.grounded && !this.made) this.step();
+    return this.texture;
+  }
+
+  private step(): void {
+    const step = this.steps.next();
+    if (step.value === 'ground') this.grounded = true;
+    if (step.done) this.made = this.texture;
+    if (step.done || step.value === 'ground') this.texture.needsUpdate = true;
   }
 
   /** Work for about `budgetMs`, Infinity for all of it. The texture once it is done. */
   work(budgetMs: number, now: () => number = () => performance.now()): DataArrayTexture | null {
     const until = now() + budgetMs;
     while (!this.made) {
-      const step = this.steps.next();
-      if (step.done) this.made = step.value;
-      else if (now() >= until) break;
+      this.step();
+      if (now() >= until) break;
     }
     return this.made;
   }
 }
 
-function* textureInSteps(anisotropy: number, size: number): Generator<void, DataArrayTexture, void> {
-  const stride = size * size * 4;
-  const data = new Uint8Array(stride * DETAIL_LAYERS.length);
+/** The ground's layer is the first (`GROUND_LAYER` in the shader), and it says when it is in. */
+function* fillInSteps(texture: DataArrayTexture, size: number): Generator<'ground' | void, void, void> {
+  const data = texture.image.data as Uint8Array;
   for (let i = 0; i < DETAIL_LAYERS.length; i++) {
-    data.set(yield* layerInSteps(DETAIL_LAYERS[i], size), i * stride);
+    data.set(yield* layerInSteps(DETAIL_LAYERS[i], size), i * size * size * 4);
+    if (DETAIL_LAYERS[i] === 'soil') yield 'ground';
   }
+}
+
+function blankTexture(anisotropy: number, size: number): DataArrayTexture {
+  const data = new Uint8Array(size * size * 4 * DETAIL_LAYERS.length);
   const texture = new DataArrayTexture(data, size, size, DETAIL_LAYERS.length);
   texture.format = RGBAFormat;
   texture.type = UnsignedByteType;
@@ -220,6 +242,5 @@ function* textureInSteps(anisotropy: number, size: number): Generator<void, Data
   texture.minFilter = LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
   texture.anisotropy = anisotropy;
-  texture.needsUpdate = true;
   return texture;
 }

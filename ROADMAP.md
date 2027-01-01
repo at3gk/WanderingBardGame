@@ -8,7 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M223 | first minutes | **The ground is bare in a returning walker's first picture.** Run 636, day two and day seven (`whole-leg.mjs`, 000s against 003s): the grass and lane round him are smooth and dull at first, then there. Find how long it lasts and whether day one has it (`opening-frame.mjs`, `first-tap.mjs`); cure it only if the first tap stays as soon. |
+| M224 | art and sound | **The bridge's planks look like fur underfoot.** Run 637, 2 January's road at 360x740 (`whole-leg.mjs`, `DATE=2027-01-02`, 020s and 025s): the boards nearest the camera, above and below the staff, are fine streaks running across their length. Find whether it is the wood grain's scale or its direction on a flat deck; the far boards are right. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

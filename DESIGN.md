@@ -729,6 +729,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-01, run 637.** **The ground is whole in the first picture** (M223). Every opening, day one too, showed smooth, dull ground round the bard for two to three seconds while the grain of all eight
+  materials was made between frames. The ground's alone is now made first: while the shaders link, or right after the first frame, under the fading hat. The first tap is as soon as before (4.1 s in the lab, both).
+  A far lone tree had also been building a leaf shader of its own; it shares the woods' now, one program fewer. Rejected, measured: a worker (it cannot start while the road is being built), and making
+  all eight faster (the same time on a cold start).
+
 - **2027-01-01, run 634.** **He walks in to the festival** (M220). On the night the month leads up to he was put beside the fire in one frame, facing out of it, and on an upright phone was then gone
   from the picture for two seconds. His place was also the camp lantern's. He now leaves the lane as at any fire and stops behind the log's end, and the lanterns, the stage and the two who wave come into view as
   he does. The page waits till he has stood 2.5 s. Over eight roads at 360 wide his hat stays within 0.8 of the half-width and the fire never leaves. Rejected, measured: turning the shot as at the other fires (he went to 1.5).
