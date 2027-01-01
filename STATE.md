@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **630**. Next review: **638**.
+Run counter: **631**. Next review: **638**.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Run counter: **630**. Next review: **638**.
 
 ## Next
 
-M217, or what a playtest says.
+M218, or what a playtest says.
 
 ## Needs human playtest
 
@@ -52,7 +52,6 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Staff, note or sky colours changed: run `spark-seen.mjs` and `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
-- One touch, one tap: `ui/helperTap.ts`.
 - Taps: judged where the finger landed, by what is heard
   (`core/inputLag.ts`, `audio/heardClock.ts`). Windows: perfect 120 ms, good
   240 ms, in `DEFAULT_PERFORMANCE_CONFIG`.
@@ -158,7 +157,8 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short (`comeToCamp`): far glow, wide light (`setAcross`), the shot turned (`glanceToward`). No three.js lights. `fire-ahead.mjs`.
 - Moon or green light over some fires (`core/fireSky.ts`, `hangFireMoon`). `fire-sky.mjs`.
-- Doors at 2 s, paper at 4 or a tap: `dusk-seen.mjs`.
+- He leaves the lane 9 m short and walks round the log's end (`scenes/toTheSeat.ts`), the shot turning with him; not for less motion or the festival. A `pose` within 9 m seats him. `fire-sits.mjs`.
+- Doors at the log (or 2 s), paper 2 s on or a tap: `dusk-seen.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
 
 **The road**
@@ -194,4 +194,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 630** (art). **The cart is not parked on the walker** (M216): he stands behind it, and comes last.
+**Run 631** (first minutes). **He walks to the fire and sits down** (M217). He was put on the log in one frame, standing, and out of the picture on day one for 1.6 s.

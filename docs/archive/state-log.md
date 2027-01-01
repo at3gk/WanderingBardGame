@@ -6197,3 +6197,5 @@ were repeats, word for word.
 **Run 626** (first minutes). **A busk's crowd shows on grass** (M212): nine re-dressed.
 
 **Run 629** (first minutes). **The dog is in the picture as they set off** (M215).
+
+**Run 630** (art). **The cart is not parked on the walker** (M216).

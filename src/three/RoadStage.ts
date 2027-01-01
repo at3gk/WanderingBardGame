@@ -52,9 +52,10 @@ import { flyCoins, HeldCoin } from '../ui/heldCoin';
 import { Drumming } from '../core/drumming';
 import { isWideFrame } from '../core/frameShape';
 import { wantsCalm } from '../core/calm';
-import { Box3, Group, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
+import { Box3, Group, MathUtils, Raycaster, Scene, Vector3, type Material, type Object3D } from 'three';
 import type { Looking } from './framePace';
 import { loadQualityOverride, saveQualityOverride, type App, type Stage } from './App';
+import { ToTheSeat, onTheSeat, turnBetween } from './scenes/toTheSeat';
 import { CameraRig, encounterMood, glanceToward, type CameraMood, type CameraSubject } from './CameraRig';
 import {
   MEETING_STAR_RATE,
@@ -461,6 +462,15 @@ const HEART_LEFT_MS = 20_000;
 const CAMP_PAGE_WAIT_SEC = 2;
 /** And the paper this much later, so that the evening is seen first (M183). A tap brings it at once. */
 const CAMP_SKY_SEC = 2;
+/** He leaves the lane for the fire this far short of it: any later and the shot, turned to the fire, loses him. */
+const CAMP_TURN_OFF_M = 9;
+/** This far from the log the walk's shot becomes the fire's. From further off, that one has the fire out of an upright picture. */
+const CAMP_SHOT_FROM_M = 5;
+const CAMP_SHOT_SEC = 2;
+/** How soon on his way the shot has turned to the fire. Sooner (1.2), and he is off the edge; later (0.8), and the fire is. */
+const CAMP_SHOT_TURN = 1.05;
+/** Getting down onto the log. */
+const SIT_DOWN_SEC = 0.8;
 /** Taps this soon after sitting down were meant for the last notes. */
 const CAMP_TAP_DEAF_SEC = 0.8;
 /** Notes landed in one go before a tune counts as played. */
@@ -669,6 +679,10 @@ export class RoadStage implements Stage {
   private festivalBreathSec = 0;
   /** Seconds since camp was made while tonight's page is still to open, or null. */
   private campPageWaitSec: number | null = null;
+  /** His way from the lane to the log, while he is on it. */
+  private toSeat: ToTheSeat | null = null;
+  /** Which way the shot faced as he left the lane. */
+  private shotFrom = 0;
   /** He has only just sat down: tonight's sky has not been looked at yet. */
   private campSkyUnseen = false;
   /** The song on the staff, for the fire to read back. */
@@ -1183,6 +1197,8 @@ export class RoadStage implements Stage {
       } else {
         this.subject.position.set(anchor.x + seat.x, anchor.y + seat.y, anchor.z + seat.z);
         this.subject.heading = seat.heading;
+        this.placeAtSeat();
+        return;
       }
     } else {
       sampleRoad(this.road, this.journey.s, this.sample);
@@ -1208,6 +1224,32 @@ export class RoadStage implements Stage {
       (x, z) => terrainHeight(this.road, x, z),
       !atCamp,
     );
+  }
+
+  /** At the fire: on his way to the log, or getting down onto it. `subject` comes in as the seat. */
+  private placeAtSeat(): void {
+    const { position, heading } = this.subject;
+    const { group } = this.bard;
+    const seat = { x: position.x, z: position.z, heading };
+    const ground = (x: number, z: number) => terrainHeight(this.road, x, z);
+    if (this.toSeat) {
+      const him = this.toSeat.place();
+      position.set(him.x, ground(him.x, him.z), him.z);
+      this.bard.setHeading(him.heading);
+      // The shot turns to the fire, which from the seat is the way he sits.
+      const camp = this.campfire!;
+      const toFire = Math.atan2(camp.group.position.x + camp.layout.fire.x - him.x, camp.group.position.z + camp.layout.fire.z - him.z);
+      this.subject.heading = turnBetween(this.shotFrom, toFire, Math.min(1, this.toSeat.share * CAMP_SHOT_TURN));
+    } else {
+      const sat = this.bard.sitting;
+      const him = onTheSeat(seat, sat);
+      position.set(him.x, MathUtils.lerp(ground(him.x, him.z), position.y, sat), him.z);
+      this.bard.setHeading(heading);
+    }
+    group.position.copy(position);
+    // No sun's shadow here: the fire is the light (see `syncSubject`).
+    const sun = this.app.globals.uSunDirection.value;
+    this.contact.update(group.position.x, group.position.z, sun.x, sun.y, sun.z, position.y, ground, false);
   }
 
   /**
@@ -1255,7 +1297,13 @@ export class RoadStage implements Stage {
       this.checkArrivals();
     }
 
-    const travelled = this.journey.s - before;
+    let travelled = this.journey.s - before;
+    if (this.toSeat) {
+      const far = this.toSeat.left > CAMP_SHOT_FROM_M;
+      travelled = this.toSeat.walk(dt);
+      if (far && this.toSeat.left <= CAMP_SHOT_FROM_M) this.rig.setMood('resting', CAMP_SHOT_SEC);
+      if (this.toSeat.there) this.sitDown(SIT_DOWN_SEC);
+    }
     // A turn of the head and shoulders, not a snap. Fast enough to have
     // happened by the time a stranger has finished their first sentence,
     // slow enough to read as somebody turning round.
@@ -1364,10 +1412,11 @@ export class RoadStage implements Stage {
   private checkArrivals(): void {
     const stop = nextStop(this.road, this.journey.s - ARRIVE_RADIUS);
     if (!stop) return;
+    const near = stop.kind === 'campfire' && this.walksToSeat ? CAMP_TURN_OFF_M : ARRIVE_RADIUS;
     // A plain `includes` rather than a journey helper: this runs every frame,
     // and the journey here is already normalized.
     if (this.journey.visited.includes(stop.id)) return;
-    if (Math.abs(stop.s - this.journey.s) > ARRIVE_RADIUS) return;
+    if (Math.abs(stop.s - this.journey.s) > near) return;
     this.arriveAt(stop);
   }
 
@@ -1460,10 +1509,8 @@ export class RoadStage implements Stage {
     // Square back onto the road by default. The two moments that turn him off
     // it say so below, and both are moments he is *with* somebody.
     this.facing = 0;
-    this.bard.setPose(
-      phase === 'busking' ? 'playing' : phase === 'resting' ? 'sitting' : 'walking',
-      0.6,
-    );
+    // The fire's own pose waits for `makeCamp`: he has to get to the log first.
+    if (phase !== 'resting') this.bard.setPose(phase === 'busking' ? 'playing' : 'walking', 0.6);
     this.hud.setMode(phase === 'waking' ? 'walking' : phase);
 
     if (phase === 'busking') {
@@ -4000,21 +4047,41 @@ export class RoadStage implements Stage {
       this.bard.setPose('walking', 0.6);
       this.rig.setMood('festival', this.rig.isSettledIn ? 2.2 : 0);
     }
-    // The bard steps from the road onto the camp's seat in this frame; the
-    // camera steps with him so the walk-to-fire blend starts with him in the
-    // picture (run 408, task 325).
+    // Put there in one frame (the festival's edge, less motion, a camp that
+    // came late), the camera steps with him so the walk-to-fire blend starts
+    // with him in the picture (run 408, task 325). Walking in, it is a step of nothing.
     const off = this.subject.position.clone();
     this.syncSubject();
     this.rig.carry(this.subject.position.clone().sub(off));
   }
 
+  /** He walks from the lane to the log; not at the festival, where he stands, and not for less motion, which cuts to the fire. */
+  private get walksToSeat(): boolean {
+    return this.campfire !== null && !this.festivalGrounds && this.rig.isSettledIn && !this.rig.calm;
+  }
+
+  /** Down onto the log, from in front of it. */
+  private sitDown(seconds: number): void {
+    this.toSeat = null;
+    this.bard.setPose('sitting', seconds);
+    if (seconds === 0) this.bard.settlePose();
+  }
+
   private makeCamp(): void {
     // Sitting belongs to the camp, not to the transition: a day RESUMED at
-    // the fire comes through the constructor rather than `setPhase`, and
-    // until this line that bard stood in the flames all night. Found by
-    // reading a resumed-resting frame (2026-08-01); idempotent for the
-    // ordinary path, which set the pose a frame earlier.
-    this.bard.setPose('sitting');
+    // the fire comes through the constructor rather than `setPhase`, and it
+    // finds him sitting. Having walked here, he walks the rest of the way too.
+    if (this.walksToSeat && this.campfire) {
+      const { seat, group } = this.campfire;
+      const { position, heading } = this.subject;
+      this.toSeat = new ToTheSeat(
+        { x: position.x, z: position.z, heading },
+        { x: group.position.x + seat.x, z: group.position.z + seat.z, heading: seat.heading },
+      );
+      this.shotFrom = heading + this.rig.glance;
+      this.rig.setMood('walking', 0.6);
+      this.bard.setPose('walking', 0.4);
+    } else this.sitDown(0);
     this.settleCamp();
 
     // What the day turned up is named here, and only here.
@@ -4056,6 +4123,7 @@ export class RoadStage implements Stage {
       return;
     }
     this.campPageWaitSec += dt;
+    if (this.toSeat) return;
     const wait = this.festivalPlace ? FESTIVAL_PAGE_WAIT_SEC : CAMP_PAGE_WAIT_SEC;
     if (this.campPageWaitSec >= wait) this.openTonightsPage(this.campSkyUnseen ? CAMP_SKY_SEC : 0);
   }
@@ -4296,6 +4364,7 @@ export class RoadStage implements Stage {
   }
 
   private strikeCamp(): void {
+    this.toSeat = null;
     this.closeLine();
     this.lineAnswered = false;
     this.lineFoundIn = null;
@@ -5408,8 +5477,9 @@ export class RoadStage implements Stage {
     // buys about three quarters of a second of simulation, so a posed
     // encounter would otherwise be shot a third of the way through it.
     this.shownFacing = this.facing;
-    this.syncSubject();
+    if (this.toSeat) this.sitDown(0);
     this.bard.settlePose();
+    this.syncSubject();
     this.rig.reset();
   }
 
