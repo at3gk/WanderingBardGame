@@ -887,8 +887,8 @@ wood, none while he stands, and the river swells there. `DAY=1`. 45 s. Exits 1 i
 ## `case-left.mjs`
 
 What was left in the case, on the morning after a fire and at the next one (run 517): one
-picture over the road after four notes, its coins seen to reach the purse, the same picture
-at the fire. Three screens, 25 s each. `FIRES=2` for another thing, `SHOTS=<dir>`, `VIEWPORTS`.
+picture over the road after four notes, its coins seen to reach the purse and never on the words, the same picture
+at the fire. Three screens, 25 s each. `FIRES=2` for another thing, `SHOTS=<dir>`, `VIEWPORTS`, `TEXT=1.5`.
 
 ## `first-words.mjs`
 

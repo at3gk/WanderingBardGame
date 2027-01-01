@@ -4467,7 +4467,7 @@ export class RoadStage implements Stage {
     hud.showGift(left, true);
     hud.awaitCoins(true);
     this.leftCoins = window.setTimeout(
-      () => flyCoins(this.hudHost, hud.giftAt, hud.purseAt, 3, this.coinLanded),
+      () => flyCoins(this.hudHost, hud.giftAt, hud.purseAt, 3, this.coinLanded, 1, hud.roundTheGift),
       LEFT_COINS_AFTER_MS,
     );
   }

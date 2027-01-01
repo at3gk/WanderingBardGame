@@ -1514,6 +1514,20 @@ export class Hud {
     return middleOf(this.giftBox?.querySelector('svg') ?? this.journalBox);
   }
 
+  /**
+   * The corners a coin goes by from that picture to the purse, off the words (M228,
+   * run 642): under both cards, or over them where the name is under the picture.
+   */
+  get roundTheGift(): Glass[] {
+    const { giftBox, giftAt, purseAt } = this;
+    if (!giftBox) return [];
+    const beside = giftBox.style.flexDirection === 'row';
+    const y = beside
+      ? giftBox.getBoundingClientRect().bottom / pageScale() + COIN_CLEAR_PX
+      : Math.max(COIN_HIGH_PX, this.journalLine.getBoundingClientRect().top / pageScale() - COIN_CLEAR_PX - SLIP_PX);
+    return [{ x: giftAt.x, y }, { x: purseAt.x, y }];
+  }
+
   private dropGift(): void {
     this.giftBox?.remove();
     this.giftBox = null;
@@ -2205,6 +2219,13 @@ function stageGlyph(): SVGSVGElement {
   for (const [x, y] of [[8, 7], [15, 9], [22, 7]]) draw(`M${x - 2} ${y}h4v4h-4z`, { fill: '#a8480f' });
   return svg;
 }
+
+/** From the edge of a card to the middle of a coin going past it. */
+const COIN_CLEAR_PX = 19;
+/** As high as one goes: its rim just off the glass, over a line in two rows of big words. */
+const COIN_HIGH_PX = 10;
+/** How far a line's paper reaches past its words. */
+const SLIP_PX = 10;
 
 /** The middle of something on the glass, in the page's own pixels. */
 function middleOf(node: Element): Glass {

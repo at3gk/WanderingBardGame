@@ -1,4 +1,5 @@
 import { wantsCalm } from '../core/calm';
+import { coinFlight } from '../core/coinFlight';
 import { coinMark } from './coinMark';
 import type { Glass } from './driftNote';
 
@@ -12,6 +13,8 @@ const COIN_PX = 30;
 /** After the camera has turned: first who, then what they hold. */
 const SHOWN_AFTER_MS = 1100;
 const FLIGHT_MS = 850;
+/** A longer way, round the cards. */
+const ROUND_MS = 1150;
 const BETWEEN_MS = 110;
 /** How much bigger it is by the end of the line. */
 const GROWS = 0.4;
@@ -73,8 +76,12 @@ export class HeldCoin {
   }
 }
 
-/** `count` coins from one place on the glass to the purse; `landed` is called as each gets there. */
-export function flyCoins(host: HTMLElement, from: Glass, purse: Glass, count: number, landed: () => void, size = 1): void {
+/**
+ * `count` coins from one place on the glass to the purse; `landed` is called as each gets there.
+ * `round`: corners to go by, where words lie on the straight way.
+ */
+export function flyCoins(host: HTMLElement, from: Glass, purse: Glass, count: number, landed: () => void, size = 1, round: readonly Glass[] = []): void {
+  const way = round.length > 0 ? coinFlight([from, ...round, purse]) : null;
   for (let i = 0; i < count; i++) {
     const flying = hangCoin(host, i);
     flying.className = 'paid-coin';
@@ -83,7 +90,9 @@ export function flyCoins(host: HTMLElement, from: Glass, purse: Glass, count: nu
     // Out to the side first: seen to leave, and round the words.
     const frames: Keyframe[] = wantsCalm()
       ? [{ transform: go(purse.x, purse.y, 1), opacity: 0 }, { transform: go(purse.x, purse.y, 1), opacity: 1 }]
-      : [
+      : way
+        ? way.map((p, at) => ({ transform: go(p.x, p.y, size + (0.6 - size) * (at / (way.length - 1)) ** 3), opacity: 1 }))
+        : [
           { transform: go(x, y, size), opacity: 1, easing: 'ease-out' },
           { transform: go(x + (purse.x - x) * 0.85, y - (y - purse.y) * 0.2, size * 1.1), opacity: 1, offset: 0.45, easing: 'ease-in' },
           { transform: go(purse.x, purse.y, 0.6), opacity: 1 },
@@ -92,7 +101,7 @@ export function flyCoins(host: HTMLElement, from: Glass, purse: Glass, count: nu
       flying.remove();
       landed();
     };
-    flying.animate(frames, { duration: FLIGHT_MS, delay: i * BETWEEN_MS, fill: 'both' }).finished.then(end, end);
+    flying.animate(frames, { duration: way ? ROUND_MS : FLIGHT_MS, delay: i * BETWEEN_MS, fill: 'both' }).finished.then(end, end);
   }
 }
 

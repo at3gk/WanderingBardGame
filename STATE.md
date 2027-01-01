@@ -1,24 +1,17 @@
 # STATE
 
-Run counter: **641**. Next review: **648**.
-
-## Where things stand
-
-- Android: `android-test`.
+Run counter: **642**. Next review: **648**.
 
 ## Next
 
-M228.
+Play day three (`SAVE=`, `whole-leg.mjs`) for the next task.
 
-## Needs human playtest
-
-PLAYTEST.md.
+## Needs human playtest: PLAYTEST.md
 
 ## Blocked on human
 
 `docs/store/release.md`: play it, hand it to a child, a
-Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone.
-- Close PRs 446, 409.
+Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone. Close PRs 446, 409.
 
 ## Know before touching
 
@@ -28,7 +21,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - One shader program (`PAINTERLY_SHARED`): differ by uniform, never a define or constant array.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. A lone tree is `asWoodOfOne`. `first-tap.mjs` (`QUICK=1`).
 - `#opening`: up till frame two. `pruneShaders.ts` drops lit materials.
-- Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both, run `far-trees.mjs`.
+- Far haze copies the painted hill (`hill` in `painterly.ts`, `nearRidge` in `sky.ts`): change both: `far-trees.mjs`.
 - `src/late.ts` is a second download, after the road (camp, practice, saves, postcard): import those as types only,
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
 - Grass: `patchAt`. `crossing.mjs`.
@@ -48,7 +41,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   `INSTRUMENT=<id> busk-faces.mjs`.
 - A note's place is its timing: never nudge one before the barline. Past it, it gives way (`giveWay`): `note-clear.mjs`.
 - Two beats or more stay as long as they last (`heldForMs`): `staff-empty.mjs`.
-- Staff, note or sky colours changed: run `spark-seen.mjs` and `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
+- Staff, note or sky colours: `spark-seen.mjs` and `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
 **Timing and audio**
 - Taps: judged where the finger landed, by what is heard
@@ -86,7 +79,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **Words**
 - All words lie on `ui/paper.ts`; only buttons are dark. Pictures: `INK_EDGE`.
-  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`. A busk's (`nameBusk`), off the banner: `busk-named.mjs`. Run `word-contrast.mjs` (`SIGN=1`).
+  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`. A busk's (`nameBusk`), off the banner: `busk-named.mjs`. `word-contrast.mjs` (`SIGN=1`).
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
@@ -96,14 +89,13 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on; he crosses only as the shot comes round (`CROSS_AFTER_SEC`). `dog-walks.mjs`, `dog-sets-off.mjs` (`CALM=1`). `animal-leaves.mjs`.
-- Figures have `fill` (light on the shaded side). Only the bard wears red (tested). Dress people pale over deep. `HOURS=0.6,0.95 who-is-met.mjs`, `people-clear.mjs` (`BUSK=1`).
+- Figures have `fill` (light on the shaded side). Only the bard wears red (tested). People: pale over deep. `HOURS=0.6,0.95 who-is-met.mjs`, `people-clear.mjs` (`BUSK=1`).
 - Upright, whoever is met stands off his hat and elbow (`meetingBearing`): `meeting-clear.mjs`; as he halts: `meeting-halt.mjs`, at a busk `BUSK=1`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift. Alone, each note
   is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
 - No taps as a busk ends (`holdGuardSec`), nor from a drumming thumb (`core/drumming.ts`), there or at the fire. `drumming.mjs`.
-- A view (`core/viewTune.ts`): the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap is
-  the next: a bird (`actors/Flock.ts`; places in `viewStaging.ts`). It looks
+- A view (`core/viewTune.ts`): the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap is the next: a bird (`actors/Flock.ts`; places in `viewStaging.ts`). It looks
   at `world/viewPlace.ts`: five, by the leg (`viewPlaceOfLeg`); notes push the mill, the bell. `view-stop.mjs`.
 - Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`); on the right, out from behind his hat (`rightOfHat`; `hat-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
@@ -113,8 +105,8 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them, and to whoever is met (`greetTurn`): `wave-seen.mjs`, `meeting-seen.mjs`. As he leaves they walk home (`homewardSpeed`). Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
 - `legIndex` restarts daily: use `campfires`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
-  (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
-- Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves; `FIRES=13` is the second month.
+  (`actors/young.ts`). `AGAIN=1 who-is-met.mjs`.
+- Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. `week.mjs`, in halves; `FIRES=13` is the second month.
 - A busk ends in `finishBusk`: about 3 s of `holdSec`, still behind an open menu. `busk-end.mjs`, and `PLAYED=1,3,5`.
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Buttons need a role, a name, `aria-hidden` while
@@ -147,7 +139,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line.
-  Songs, order or fade changed: `monthOfWalking.test.ts`. Run `fire-line.mjs` (`ONLY=small`).
+  Songs, order or fade changed: `monthOfWalking.test.ts`. `fire-line.mjs` (`ONLY=small`).
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
   `Hud.layoutPage` drops rows; `playedBrief`.
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
@@ -175,7 +167,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **The app**
 - Icons: `mark.mjs`. Store: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
-- `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
+- Android test build: release `android-test`. `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
 - Capacitor's CLI needs Node 24. Built by `android.yml`, `ios.yml`. No Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Not required: app
   changes go as a draft PR till both are green.
 - The shells are twins (`MainActivity.java`, `BardViewController.swift`; tested). iOS: what a page asks for is written first (`offer`). Checks: `ios/App/Smoke`.
@@ -184,10 +176,9 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## In this container
 
-- Judge letters at scale 2: at 1 C looks like G.
-- `npm ci && npm run build`, `npx vite preview &`,
-  `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`.
+- Judge letters at scale 2.
+- `npm ci && npm run build`, `npx vite preview &`, `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`.
 
 ## Recent runs
 
-**Run 641** (reasons to return). **The fire burns on bare ground** (M227).
+**Run 642** (reasons to return). **Coins go round the words** (M228): `case-left.mjs`.
