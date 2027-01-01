@@ -9,7 +9,7 @@ Run counter: **627**. Next review: **628**.
 
 ## Next
 
-The review (628): the roadmap is empty but for M12.
+The review: only M12 is left.
 
 ## Needs human playtest
 
@@ -103,7 +103,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
 - Figures have `fill` (light on the shaded side). Only the bard wears red (tested). Dress people pale over deep. `HOURS=0.6,0.95 who-is-met.mjs`, `people-clear.mjs` (`BUSK=1`).
-- Upright, whoever is met stands off his hat and elbow (`meetingBearing`): `meeting-clear.mjs`; as the shot comes round: `meeting-halt.mjs` (`Greeting.swing`).
+- Upright, whoever is met stands off his hat and elbow (`meetingBearing`): `meeting-clear.mjs`; as he halts: `meeting-halt.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift. Alone, each note
   is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
