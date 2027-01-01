@@ -68,7 +68,7 @@ The seed is unchanged: something cozy and music-driven about a wandering bard.
    Both stay under 15 KB (`src/memoryFiles.test.ts`): write an entry of a few
    lines, replace what it makes untrue, and move the oldest run entry to
    `docs/archive/state-log.md` when it gets full. Playtest questions go in
-   PLAYTEST.md. Search the archive; never read it whole.
+   PLAYTEST.md, ten at most: to ask a new one, drop one. Search the archive; never read it whole.
 7. Land it through a pull request and confirm it merged and deployed.
 
 **Every tenth run** (424, 434, 444, ...; see STATE.md's counter) play as a

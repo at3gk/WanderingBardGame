@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import playtest from '../PLAYTEST.md?raw';
 import roadmap from '../ROADMAP.md?raw';
 import state from '../STATE.md?raw';
 
@@ -23,5 +24,12 @@ describe('the memory files', () => {
     const tasks = roadmap.match(/^\| M\d+ \|/gm) ?? [];
     expect(tasks.length).toBeGreaterThan(0);
     expect(tasks.length).toBeLessThanOrEqual(20);
+  });
+
+  // It held 155 questions before run 628, and nobody answered one. To ask something new, drop something.
+  it('ask a person at most ten things', () => {
+    const questions = playtest.match(/^- \[ \]/gm) ?? [];
+    expect(questions.length).toBeGreaterThan(0);
+    expect(questions.length).toBeLessThanOrEqual(10);
   });
 });

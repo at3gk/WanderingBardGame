@@ -2707,3 +2707,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   too far and came back. Now it mostly turns its look and is carried round less, so none is more than a quarter covered. The same change keeps the tinker's
   cart and the owl off the edge. The pilgrims stand 10 cm nearer each other. He is nearer the edge himself for a moment. CUT: nothing. Rejected: turning the look only
   (he left the picture), and moving the people (they were never the fault). `meeting-halt.mjs`.
+- 2027-01-01 (run 628, the review) — **Nothing grows out of whoever is met** (M214). Two days played whole as a child who misses a third of the notes, then day 7 and
+  day 15 stop by stop, and a first day at 320x568, 844x390 and 820x1180. No fault in the tune, the staff or the layouts. The three weakest: (1) at 11 meetings of 31 a rock, a log, reeds or a bush
+  stood just behind whoever was met and read as part of them: the first dog a player met today had a grey stone and reeds on his back, and a log ran through
+  the burner's head. *Done*: big scatter is left out of that piece of the picture, for 11 m behind them. Grass, flowers, trees and far bushes stay. (2) The project's last open
+  questions need a person, and PLAYTEST.md asked 155 of them in 40 KB. Nobody could start. *Done*: one page, nine questions, ten at most (tested). CUT: the other questions, to
+  `docs/archive/playtest-questions.md`. (3) As he walks on with the grey dog, the dog is half out of the picture at the left for a moment (M215).
+  Rejected: moving the people, whose places are right; and clearing the whole picture behind them, which left a bare lawn. `meeting-behind.mjs`.
