@@ -60,6 +60,7 @@ import { rockGeometry } from '../world/geometry';
 import { DEFAULT_PALETTE, type BiomePalette } from '../world/palette';
 import { mulberry32, randRange, subSeed, type Rand } from '../../core/rng';
 import {
+  POOL_LIFT_M,
   SEAT_LOG_LENGTH_M,
   campfireLayout,
   type CampfireLayout,
@@ -1469,7 +1470,7 @@ export class Campfire {
       const dz = Math.cos(angle) * radius;
       const wx = prop.x + scale * (dx * cos + dz * sin);
       const wz = prop.z + scale * (-dx * sin + dz * cos);
-      positions.push(dx, (groundHeightAt(wx, wz) - groundY) / scale + 0.035, dz);
+      positions.push(dx, (groundHeightAt(wx, wz) - groundY) / scale + POOL_LIFT_M / scale, dz);
       const falloff = 1 - t;
       falloffs.push(falloff * falloff * (3 - 2 * falloff) * falloff);
     };
@@ -1610,9 +1611,7 @@ export class Campfire {
       const dz = Math.cos(angle) * radius;
       positions.push(
         dx,
-        // Lifted clear of the ground so it never z-fights the terrain it is
-        // draped over; low enough that nothing can walk under it.
-        groundHeightAt(fire.x + dx, fire.z + dz) - fireY + 0.035,
+        groundHeightAt(fire.x + dx, fire.z + dz) - fireY + POOL_LIFT_M,
         dz,
       );
       const f = 1 - t;

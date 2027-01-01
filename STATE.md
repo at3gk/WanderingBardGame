@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **640**. Next review: **648**.
+Run counter: **641**. Next review: **648**.
 
 ## Where things stand
 
@@ -8,11 +8,11 @@ Run counter: **640**. Next review: **648**.
 
 ## Next
 
-M227.
+M228.
 
 ## Needs human playtest
 
-PLAYTEST.md: one page.
+PLAYTEST.md.
 
 ## Blocked on human
 
@@ -59,7 +59,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   It waits on for late finders (`follow`, `OutOfStep`). `slow-finder.mjs`.
   `pose` switches waiting off.
 - A tune that starts by itself (`core/staffReturn.ts`) starts below zero. `staff-return.mjs`.
-- The sound switch is `master`'s gain, never a stopped context (the clock).
+- The sound switch is `master`'s gain, never a stopped context.
 - The walk rests a bar each 30 s (`breath` in `core/walk.ts`), then goes on or over to a second tune (`turnWalkTune`). Indexes run on: count with `sungIndex`. `second-tune.mjs`.
 - Voices have a `level`; lands 12 dB under the tune. `phone-mix.mjs`.
 
@@ -127,7 +127,6 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing. Upright, it stands over the hat (`setSignFoot`), off the view.
 - Five dawns (`three/mornings.ts`: `mornings.mjs`), four evenings (`evenings.ts`, `evenings.mjs`; none turns at the fire), by fires; contrast tools with `FIRES=1` to `4`.
 - Buttons: the other bookmark; what the last fire gave (`newlyFound`); at the third, a cloak (`CLOAK_FIRE`).
-  The rest: the songbook's last page (`keepingMenu`).
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. `day-two.mjs`.
 
@@ -136,7 +135,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   `pageViewport()`; divide measured px by `pageScale()`; what takes taps sets `pointerEvents: 'auto'`.
 - Three marks, low (`ROW_FOOT`). The ring fits what is left (`roomAt`).
 - Case and book: one solid page (`ui/menuPage.ts`). While it is up the bard stands and the next note waits
-  (`holdForMenu`); it never shuts itself. What is chosen there opens with its first note waiting.
+  (`holdForMenu`). What is chosen there opens with its first note waiting.
   `songbook.mjs`, `practice.mjs`, `picture-quality.mjs`.
 - The purse buys cloaks (`core/cloaks.ts`). Shown: `ui/purseShown.ts`; before coins fly: `hud.awaitCoins`. `cloaks.mjs`.
 
@@ -154,6 +153,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short (`comeToCamp`): far glow, wide light (`setAcross`), the shot turned (`glanceToward`). No three.js lights. `fire-ahead.mjs`.
 - Moon or green light over some fires (`core/fireSky.ts`, `hangFireMoon`). `fire-sky.mjs`.
+- Bare out to the log (`isTrodden`). Ground is drawn up to 6 cm over `terrainHeight`: light lies `POOL_LIFT_M` up.
 - He leaves the lane 9 m short and walks round the log's end (`scenes/toTheSeat.ts`), the shot turning with him; not for less motion. At the festival he stops short of it, standing. A `pose` within 9 m seats him. `fire-sits.mjs` (`FIRES=12 DAYS=0,1,4`).
 - Doors at the log (or 2 s), paper 2 s on or a tap: `dusk-seen.mjs`.
 - A night road has a plain moon (`hangRoadMoon`). Its hour wraps at midnight: evening things must hold past 0. `moonlit-road.mjs`.
@@ -184,10 +184,10 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## In this container
 
-- Judge letters and faces at scale 2: at 1 C looks like G.
+- Judge letters at scale 2: at 1 C looks like G.
 - `npm ci && npm run build`, `npx vite preview &`,
   `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`.
 
 ## Recent runs
 
-**Run 640** (first minutes). **The first listener has knees and shoes** (M226).
+**Run 641** (reasons to return). **The fire burns on bare ground** (M227).

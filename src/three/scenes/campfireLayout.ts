@@ -738,6 +738,27 @@ export function sightlineViolations(layout: CampfireLayout): string[] {
 export const CAMP_BARE_M = 1.2;
 
 /**
+ * How far over the ground light on it lies. The ground is *drawn* in flats up to 5.6 cm above where it is
+ * said to be: at 3.5 cm the light went under it, and a green band lay across the fire (run 641).
+ */
+export const POOL_LIFT_M = 0.075;
+
+/** How far a tuft's blades lean out from its root, metres: a root this near a thing grows through it. */
+const TUFT_REACH_M = 0.35;
+
+/**
+ * Is this trodden bare (M227, run 641)? From the coals out to the log he sits on, and under
+ * everything set down in the camp: grass stood in the ring of stones, before the flame.
+ * Metres in the layout's own frame. Beyond it the meadow comes up to the camp.
+ */
+export function isTrodden(layout: CampfireLayout, x: number, z: number): boolean {
+  const { fire, seat, props } = layout;
+  const toLog = Math.hypot(seat.x - fire.x, seat.z - fire.z) + seat.footprint;
+  if (Math.hypot(x - fire.x, z - fire.z) < toLog + TUFT_REACH_M) return true;
+  return props.some((p) => p.kind !== 'pebble' && Math.hypot(x - p.x, z - p.z) < p.footprint + TUFT_REACH_M);
+}
+
+/**
  * How far past the camp's own extent the festival's grounds begin.
  *
  * Scrub is cleared to `extent + CAMP_BARE_M`. 3.4 puts the nearest pole a good
