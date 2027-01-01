@@ -2715,3 +2715,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   `docs/archive/playtest-questions.md`. (3) As he walks on with the grey dog, the dog is half out of the picture at the left for a moment (M215).
   Rejected: moving the people, whose places are right; and clearing the whole picture behind them, which left a bare lawn. `meeting-behind.mjs`.
   The pull request's shader check failed on a shader that was whole: Chrome's graphics process had died under it. Killing that process here gave the same failure; it goes round again now.
+- 2027-01-01 (run 629) — **The dog is in the picture as they set off** (M215). It was not half of him for a moment but all of him, for more than a second and a half, at each of his
+  meetings on an upright phone: he is met on the right and walks on the left, and he was across the lane before the camera had turned. Now he draws ahead on his own side
+  for 1.1 s and crosses as the shot comes round. Behind the bard 0.4 s on the way, as before. With less motion the shot cuts, so he is in his place at the cut. CUT: nothing. Rejected:
+  holding the meeting's shot, which would have kept the road and the next note's staff waiting for a dog. `dog-sets-off.mjs`. The first leg played whole: no fault in the
+  tune or the staff, and three small ones in the picture (M216 to M218).
