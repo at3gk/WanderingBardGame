@@ -20,6 +20,13 @@ export const STREET_END = { right: -0.95, forward: 9.5 } as const;
 export const ESCORT_M = 40;
 /** The next stop has its own company. He is sitting well before it. */
 export const ESCORT_CLEAR_M = 26;
+/**
+ * He meets the bard on the right and walks on his left, and the shot takes over
+ * two seconds to come round from the one to the other. Until CROSS_AFTER_SEC he
+ * only draws ahead, on the side he was met on: crossing at once he was off the
+ * left edge of an upright phone for a second and a half (M215, run 629).
+ */
+export const CROSS_AFTER_SEC = 1.1;
 /** How fast he makes up ground on a walking bard. */
 const CATCH_UP_MPS = 2.4;
 /** Every so often he looks round to see that the bard is coming. */
@@ -58,7 +65,7 @@ export function stepEscort(e: Escort, dt: number, moved: number, toStop: number)
   }
   if (e.stage === 'beside' && (e.walked >= ESCORT_M || toStop < ESCORT_CLEAR_M)) e.stage = 'ahead';
   const to = e.stage === 'beside' ? BESIDE : STREET_END;
-  const dr = to.right - e.right;
+  const dr = e.sec < CROSS_AFTER_SEC ? 0 : to.right - e.right;
   const df = to.forward - e.forward;
   const off = Math.hypot(dr, df);
   // Into step gently; to his own place at a run.

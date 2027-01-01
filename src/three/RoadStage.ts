@@ -86,7 +86,7 @@ import type { Traveller } from './actors/Traveller';
 import { buildBuskCompany } from './actors/buskLooks';
 import { buildPart, buildPasser } from './actors/meetingLooks';
 import { FLOWN_SEC, flightAt } from '../core/birdFlight';
-import { beginEscort, CRAB, type Escort, looksBack, stepEscort } from '../core/escort';
+import { beginEscort, BESIDE, CRAB, type Escort, looksBack, stepEscort } from '../core/escort';
 import { bringsYoung, knowsHim, metAgain, partFor } from '../core/meetingAgain';
 import { ROOTED, castFor, type CastPart } from '../core/meetingCast';
 import { MeetingStaff, meetingBeats } from '../core/meetingStaff';
@@ -3790,6 +3790,13 @@ export class RoadStage implements Stage {
     if (!drift.escort) {
       const { s, right } = this.placeOnRoad(at.x, at.z);
       drift.escort = beginEscort(right, s - this.journey.s);
+      if (this.rig.calm) {
+        // The shot cuts, and he would be out of it on the right: he is in his place when it does.
+        Object.assign(drift.escort, BESIDE);
+        sampleRoad(this.road, this.journey.s + BESIDE.forward, side);
+        at.set(side.x - Math.cos(side.heading) * BESIDE.right, at.y, side.s + Math.sin(side.heading) * BESIDE.right);
+        dog.setHeading(side.heading - CRAB - dog.sideOn);
+      }
     }
     const escort = drift.escort;
     // Not the one they met at, which can still be a step ahead.
