@@ -1048,6 +1048,8 @@ the picture that is river; fails if one of the river's own is met off its land, 
 Walks up to everybody who can be met and looks at them for five seconds from the halt: how long the bard covers
 more than a quarter of anybody, or the edge of the picture does. From the walk up on, also how long any of his own
 hat or elbow is over the edge (M218; `CUT=0.25` s). `AT=0 SHOTS=<dir>` is the halt itself. `meeting-clear.mjs` is the settled shot only.
+`BUSK=1` (run 636) is whoever waits at a busk instead: all 16, each in three places, in about 15 s, printing only what fails.
+Before run 636 the elder and the children were behind him for up to three seconds.
 
 ## `people-clear.mjs`
 
