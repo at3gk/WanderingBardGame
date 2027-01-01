@@ -1216,6 +1216,9 @@ that each is heard on the beat and seen on it, and not before the first note. Ab
 
 ## `busk-faces.mjs`
 
+Also fails when over a tenth of anybody, load and all, is past the side of the frame (M219). Run it with
+`COMPANY=0` to `3`: what they carry differs.
+
 Can every face in a busk's crowd be seen (M40, run 470)? Stands all four listeners in every order on
 the slot table and casts rays from the camera to each face, on six screens. Reads
 the slots from the source, so a new table needs no build. About 40 s; `ONLY=360x740`, `SHOTS=dir`.

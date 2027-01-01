@@ -20,8 +20,8 @@ import { TRAVELLER_KINDS, Traveller, wheelGeometry, type PropKit, type Traveller
 /** A white goose at his heel, that looks about and now and then dips for grass. */
 function goose({ body, solid, add }: PropKit): (t: number) => void {
   const bird = new Group();
-  bird.position.set(-0.36, 0, 0.12);
-  bird.rotation.y = 0.5;
+  bird.position.set(-0.25, 0, 0.2);
+  bird.rotation.y = 0.2;
   body.add(bird);
   const white = solid(0xd9d6c8);
   const bill = solid(0xd9a24a, 'leather');
@@ -102,16 +102,16 @@ function clothBolts({ cart, solid, add }: PropKit): void {
 /** A hay rake stood in his right hand, its teeth to the ground. */
 function hayRake({ body, solid, add }: PropKit): void {
   const wood = solid(0x7a603e, 'wood');
-  add(body, boxPart(0.036, 1.28, 0.036, 0.9), wood, 0.33, 0.02, 0.14);
-  add(body, boxPart(0.4, 0.045, 0.045, 1), wood, 0.33, 0.05, 0.14);
-  for (let i = 0; i < 5; i++) add(body, boxPart(0.022, 0.05, 0.022, 1), wood, 0.17 + i * 0.08, 0, 0.14);
+  add(body, boxPart(0.036, 1.28, 0.036, 0.9), wood, 0.26, 0.02, 0.14);
+  add(body, boxPart(0.27, 0.045, 0.045, 1), wood, 0.26, 0.05, 0.14);
+  for (let i = 0; i < 5; i++) add(body, boxPart(0.022, 0.05, 0.022, 1), wood, 0.16 + i * 0.05, 0, 0.14);
 }
 
 /** A rod in one hand, and the day's catch in a creel at the hip. */
 function rodAndCreel({ body, solid, add }: PropKit): void {
-  const rod = add(body, boxPart(0.028, 1.72, 0.028, 0.4), solid(0x8a6b42, 'wood'), 0.33, 0, 0.15);
+  const rod = add(body, boxPart(0.028, 1.72, 0.028, 0.4), solid(0x8a6b42, 'wood'), 0.26, 0, 0.15);
   rod.rotation.z = 0.05;
-  add(body, wheelGeometry(0.05, 0.03), solid(0x55555a, 'iron'), 0.31, 0.4, 0.18);
+  add(body, wheelGeometry(0.05, 0.03), solid(0x55555a, 'iron'), 0.24, 0.4, 0.18);
   add(body, boxPart(0.2, 0.17, 0.12, 0.85), solid(0xa88a58, 'wood'), -0.17, 0.32, 0.1);
 }
 
@@ -128,7 +128,7 @@ export const BUSK_LOOKS: readonly Readonly<Record<TravellerKind, TravellerLook>>
   },
   {
     walker: {
-      load: 'none', beard: 0x8a6a48, props: hayRake, rightHand: [0.33, 0.7, 0.14], holds: 1,
+      load: 'none', beard: 0x8a6a48, props: hayRake, rightHand: [0.26, 0.7, 0.14], holds: 1,
       palette: { cloth: 0xf2f2ea, under: 0x5c7098, crown: 0xd2b468 },
     },
     elder: { load: 'none', head: 'hat', props: applesBeside, palette: { cloth: 0xf8ccda, under: 0x8a5c78, crown: 0xd8bc80 } },
@@ -137,7 +137,7 @@ export const BUSK_LOOKS: readonly Readonly<Record<TravellerKind, TravellerLook>>
   },
   {
     walker: {
-      load: 'none', head: 'cap', props: rodAndCreel, rightHand: [0.33, 0.62, 0.15], holds: 1,
+      load: 'none', head: 'cap', props: rodAndCreel, rightHand: [0.26, 0.62, 0.15], holds: 1,
       palette: { cloth: 0x68b0cc, under: 0x5a7a90, crown: 0x7a8a68 },
     },
     elder: { load: 'none', props: flowerTub, palette: { cloth: 0xe4f6ee, under: 0x4c7c78, crown: 0xb8d4ca } },

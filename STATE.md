@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **631**. Next review: **638**.
+Run counter: **632**. Next review: **638**.
 
 ## Where things stand
 
@@ -190,4 +190,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 631** (first minutes). **He walks to the fire and sits down** (M217). He was put on the log in one frame, standing, and day one lost him for 1.6 s.
+**Run 632** (art). **The goose-boy's goose is seen at every busk** (M219); rake and rod held closer.
