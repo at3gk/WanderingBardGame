@@ -9,7 +9,7 @@ Run counter: **619**. Next review: run **628**.
 
 ## Next
 
-M198, then play to find more.
+M198.
 
 ## Needs human playtest
 
@@ -118,7 +118,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
 - Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. Who: `buskCompany.ts`, by fires. `COMPANY=1 busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them, and to whoever is met (`greetTurn`): `wave-seen.mjs`, `meeting-seen.mjs`. As he leaves they walk home (`homewardSpeed`). Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
-- `passer-by.mjs`. `legIndex` restarts daily: use `campfires`.
+- `legIndex` restarts daily: use `campfires`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves; `FIRES=13` is the second month.
@@ -174,7 +174,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Sun pools: `WOOD_POOL_*`. A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
 - First picture: whole trees (`openingTreeFit`), `opening-frame.mjs`.
-- Logs: `lieAlong`. `leafyCrown`, `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
+- `passer-by.mjs`. Logs: `leafyCrown`, `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`. Over a meeting (`hangsOverMeeting`): `meeting-sky.mjs`.
 - Houses clear stops and views; across the lane 70 m past a busk, 140 past a view with an opening (`isSeenThrough`). `BUILT_FILL`. `village.mjs`.
