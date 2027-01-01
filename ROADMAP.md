@@ -8,6 +8,7 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
+| M229 | reasons to return | **The farmer is not the charcoal burner.** Day three played whole in run 642: the farmer at the busk (company 2, `buskLooks.ts`) has a white shirt, blue trousers, straw hat, beard and a pole, and 150 m on so has the charcoal burner (`meetingLooks.ts`), who "has not spoken in four days". The first pilgrim is close to both. Give the farmer another outline and colours, and add a test that no busk look is near a meeting look of the same kind. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The
