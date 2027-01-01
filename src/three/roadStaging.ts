@@ -401,14 +401,19 @@ export interface Greeting {
    * to the meeting's own way round, stood him in front of the first of a company for three seconds of five.
    */
   readonly swing: number;
+  /**
+   * Metres the camera falls back for each radian of it (M218). A look turned further than the camera is carried
+   * left his hat and elbow over the picture's edge as he halted; from a metre further off, both of them are in it.
+   */
+  readonly back: number;
 }
 
 /** Whoever waits at a busk. More of a turn, and they are behind his hat. */
-export const GREET_LISTENER: Greeting = { from: 5, full: 1, turn: 0.6, swing: 1 };
+export const GREET_LISTENER: Greeting = { from: 5, full: 1, turn: 0.6, swing: 1, back: 0 };
 /** Whoever is met stands further round: it starts sooner. An animal may be six metres off, or nine hares wide. */
-export const GREET_MET: Greeting = { from: 9, full: 1, turn: 0.67, swing: 0.6 };
+export const GREET_MET: Greeting = { from: 9, full: 1, turn: 0.67, swing: 0.6, back: 2 };
 /** Two or three abreast: the last of them is further round still. Any more of a turn and he leaves the picture himself. */
-export const GREET_COMPANY: Greeting = { from: 9, full: 1, turn: 0.58, swing: 0.45 };
+export const GREET_COMPANY: Greeting = { from: 9, full: 1, turn: 0.58, swing: 0.45, back: 2.5 };
 
 /**
  * How far to turn the walk's shot to somebody `bearing` off his heading (M193, run 612; M194, run 613).
