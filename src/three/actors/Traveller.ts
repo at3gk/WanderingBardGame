@@ -51,6 +51,8 @@ const FACE_FILL = 1.3;
 /** Where the seated elder's head joins her neck, metres up. */
 const ELDER_NECK_Y = 0.67;
 const PERSON_FILL = 0.8;
+/** The seated elder's shoes. */
+const SHOE = 0x5e4636;
 
 export type TravellerKind = 'walker' | 'elder' | 'child' | 'pedlar';
 
@@ -475,7 +477,25 @@ export class Traveller {
       // set that cannot be confused with a standing figure.
       const torso = add(boxPart(0.24, 0.44, 0.22, 1.55, 1.5), cloth, 0, 0.6, 0.02);
       torso.rotation.x = Math.PI;
-      const lap = add(boxPart(0.4, 0.14, 0.4, 0.86), under, 0, 0.16, 0.09);
+      // Two knees and a skirt that falls from them, and the toes of two shoes (M226): as
+      // one slab her lap was the foot of a chess piece. No wider than the slab was, for the triangle.
+      const knees = add(
+        mergeGeometries([-1, 1].flatMap((side) => [
+          boxPart(0.172, 0.125, 0.36, 0.84, 0.94).translate(side * 0.097, 0.185, 0.12),
+          boxPart(0.178, 0.18, 0.13, 0.9, 0.8).translate(side * 0.099, 0.09, 0.235),
+        ])),
+        under, 0, 0, 0,
+      );
+      knees.name = 'knees';
+      // The cloth that hangs between them, in their shade.
+      const fold = add(boxPart(0.3, 0.17, 0.3, 0.8), solid(scaleHex(palette.under, 0.66), 0.2), 0, 0.09, 0.12);
+      const shoes = add(
+        mergeGeometries([-1, 1].map((side) => boxPart(0.09, 0.07, 0.17, 0.82, 0.8).rotateY(side * 0.16).translate(side * 0.1, 0, 0.345))),
+        solid(SHOE, 0.4, 0.6, 'leather'), 0, 0, 0,
+      );
+      shoes.name = 'shoes';
+      // Not on the body: her feet stay on the ground while she leans and sways.
+      this.group.add(shoes);
       // Hooded, and only the face shows. Left bare, the head was a skin-
       // coloured box as wide as the shoulders with white hair on top, and at
       // three metres from the busking camera that is not an old woman — it is
@@ -585,7 +605,7 @@ export class Traveller {
       this.headPivot.position.y = ELDER_NECK_Y;
       neck.name = 'neck';
       head.name = 'head';
-      this.body.add(stone, torso, lap, neck, ...hands, this.headPivot);
+      this.body.add(stone, torso, knees, fold, neck, ...hands, this.headPivot);
       if (load !== 'none') this.body.add(staff);
       // Leaning forward toward whatever she is listening to.
       this.body.rotation.x = 0.12;

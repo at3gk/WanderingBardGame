@@ -6215,3 +6215,5 @@ were repeats, word for word.
 **Run 633** (first minutes). **He is whole in the picture as a meeting begins** (M218): the shot falls back (`Greeting.back`).
 
 **Run 635** (art). **The row of fires is readable sideways** (M221).
+
+**Run 639** (art). **The cart has real wheels** (M225): `rollCart`.
