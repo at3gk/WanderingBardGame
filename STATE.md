@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **617**. Next review: run **618**.
+Run counter: **618**. Next review: run **628**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **617**. Next review: run **618**.
 
 ## Next
 
-The review
+M206, then M198.
 
 ## Needs human playtest
 
@@ -64,11 +64,10 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   note being waited for, on opening and whenever the bard has stopped.
   It waits on for late finders (`follow`, `OutOfStep`). `slow-finder.mjs`.
   `pose` switches waiting off.
-- A tune that starts by itself (`core/staffReturn.ts`) starts below zero: its
-  first note crosses the paper. `staff-return.mjs`.
-- The sound switch is the gain on `master`, never a stopped context (it is the clock).
+- A tune that starts by itself (`core/staffReturn.ts`) starts below zero. `staff-return.mjs`.
+- The sound switch is `master`'s gain, never a stopped context (the clock).
 - The walk rests a bar each 30 s (`breath` in `core/walk.ts`), then goes on or over to a second tune (`turnWalkTune`). Indexes run on: count with `sungIndex`. `second-tune.mjs`.
-- Each voice has a `level`, each land 12 dB under the tune. `phone-mix.mjs`.
+- Voices have a `level`; lands 12 dB under the tune. `phone-mix.mjs`.
 
 **Learning**
 - `tunesOfLeg` (`songChoice.ts`): legs 1 to 3 are set; then the twelve by halves, none two legs running. From 14 Book Two opens (`bookTwoTune`). Ask `songOnRoad`. Only the busk repeats the first.
@@ -99,13 +98,13 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
   tonight's page. A new gift needs both. Never over a face: `meeting-gift.mjs`.
 - Who is met: the land at `stop.s` (`meeting-land.mjs`), settled 90 m off (`nextMet`), and there from then (`lookForSpot`: one ray a frame): `meeting-ahead.mjs`. Stone: `meeting-stone.mjs`.
-- The first six meetings, and four after weather, have one (`wantsCompany`). A new one is seen: `first-meeting.mjs`.
+- The first six meetings, and four after weather, have one (`wantsCompany`). `first-meeting.mjs`.
 - Who a traveller is: `core/meetingCast.ts`, held to the words by a test; how they
   look: `actors/meetingLooks.ts`.
 - The grey dog goes along, then sits (`core/escort.ts`). Free road: 0.8 m left, 3 m on. `dog-walks.mjs`. `animal-leaves.mjs`.
 - Figures have `fill` (light on the shaded side). Only the bard wears red (tested). `HOURS=0.6,0.95 who-is-met.mjs`, `people-clear.mjs`.
 - At a meeting a tap is the tune's next note; the line stays on the staff, waiting (`core/meetingStaff.ts`). Letters come late there (`STANDING_LEAD_MS`): `meeting-letters.mjs`. A line played ends the stop, and so does no tap. `core/meetingTune.ts` says who joins in, by id; an animal needs `heard` (`sing` is its own note). Some travellers
-  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift; it is paid for a whole line. Alone, each note
+  hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift. Alone, each note
   is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
 - Taps are ignored as a busk ends (`holdGuardSec`), and from a drumming thumb
   (`core/drumming.ts`), there and at the fire. `drumming.mjs`.
@@ -118,7 +117,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   notes played. Sounds go out 0.15 s early; `onBeat` shows them. `busk-gathers.mjs`.
 - Bars start at `firstBarMs`: `band-bars.mjs`. Busk places: `buskPlaces`. Who: `buskCompany.ts`, by fires. `COMPANY=1 busk-faces.mjs`.
 - The first listener waves from the busk from 130 m off (`updateWaiting`). `busk-ahead.mjs`. The shot turns to them, and to whoever is met (`greetTurn`): `wave-seen.mjs`, `meeting-seen.mjs`. As he leaves they walk home (`homewardSpeed`). Whoever was met waves (`partFrom`; `holds`: one hand still carries). `busk-leave.mjs`, `MEET=1`.
-- The other way: `passer-by.mjs`. `legIndex` restarts daily: go by `campfires`.
+- `passer-by.mjs`. `legIndex` restarts daily: use `campfires`.
 - Met again: `core/meetingAgain.ts`, by turns with the first telling (`journey.toldOnce`): other words, a wave, a young one
   (`actors/young.ts`). Run `AGAIN=1 who-is-met.mjs`.
 - Met lately: `journey.met`. Songs played: `known` (walk: pinned only). Instruments: `fire` in `instruments.ts`. Run `week.mjs`, in halves; `FIRES=13` is the second month.
@@ -135,7 +134,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Five dawns (`three/mornings.ts`: `mornings.mjs`), four evenings (`evenings.ts`, `evenings.mjs`; none turns at the fire), by fires; contrast tools with `FIRES=1` to `4`.
 - Buttons: the other bookmark; what the last fire gave (`newlyFound`); at the third, a cloak (`CLOAK_FIRE`).
   The songbook's last page (`keepingMenu`) has the rest, Privacy last.
-- After four notes, what was in the case (`core/caseLeft.ts`). `case-left.mjs`.
+- What was in the case: `core/caseLeft.ts`, `case-left.mjs`.
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. `day-two.mjs`.
 
@@ -159,7 +158,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `askedByName` only, once a place a line.
   Songs, order or fade changed: `monthOfWalking.test.ts`. Run `fire-line.mjs` (`ONLY=small`).
-- Deaf to taps 0.8 s, the page 0.9.
+- Deaf to taps at first: 0.8 s.
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
   Too long: `Hud.layoutPage` drops rows; `playedBrief`.
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
@@ -173,11 +172,11 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. `staff-contrast.mjs`.
 - Sun pools: `WOOD_POOL_*`. A cast shadow is the ground's own hue: `shade-colour.mjs`.
 - Stops: 70 to 150 m apart after the busk (`buildStops`).
-- A leg's first picture shows whole trees (`openingTreeFit`): `opening-frame.mjs`.
+- First picture: whole trees (`openingTreeFit`), `opening-frame.mjs`.
 - Logs: `lieAlong`. `leafyCrown`, `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`. Over a meeting (`hangsOverMeeting`): `meeting-sky.mjs`.
-- Houses clear stops and views; 70 m past a busk, across the lane. `BUILT_FILL`. `village.mjs`.
+- Houses clear stops and views; across the lane 70 m past a busk, 140 past a view with an opening (`isSeenThrough`). `BUILT_FILL`. `village.mjs`.
 - No tree hides banner or fire (`hidesStop`). `busk-banner.mjs`.
 
 **Saves**
@@ -188,18 +187,18 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 **The app**
 - Icons: `mark.mjs`. Store: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
 - `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
-- Capacitor's CLI needs Node 24. Built by `android.yml`, `ios.yml`. iOS cancelled: no Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Not required: app
+- Capacitor's CLI needs Node 24. Built by `android.yml`, `ios.yml`. No Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Not required: app
   changes go as a draft PR till both are green.
-- The shells are twins (`MainActivity.java`, `BardViewController.swift`; tested). A page on iOS can't wait for the app's answer, so what it
-  asks for is written first (`offer`). Checks: `ios/App/Smoke`.
+- The shells are twins (`MainActivity.java`, `BardViewController.swift`; tested). iOS: what a page asks for is written first (`offer`). Checks: `ios/App/Smoke`.
 - `android.yml` signs the release, not Gradle, on purpose. Version 1.0: `build.gradle`, the Xcode project.
 - `ios-release.yml`: by hand. Keep `debug.keystore`, app id.
 
 ## In this container
 
+- First `git fetch origin main`, alone: with a missing branch named too, it fetches nothing.
 - `npm ci && npm run build`, `npx vite preview &`, `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then
   `node tools/<name>.mjs`.
 
 ## Recent runs
 
-**Run 617** (learning). **A tune known by heart sets out written** (M201). M199: closed.
+**Run 618** (art, review). **Nothing behind the arches** (M203); the sign's margin (M204); the teacher's teal (M205). M202: closed.

@@ -30,7 +30,7 @@ describe('cottageSites', () => {
 
   it('keeps every corner off the road', () => {
     const corner = Math.hypot(COTTAGE_HALF_LENGTH_M, COTTAGE_HALF_DEPTH_M);
-    for (const site of ROADS.flatMap(cottageSites)) {
+    for (const site of ROADS.flatMap((road) => cottageSites(road))) {
       expect(Math.abs(site.u) - corner * site.scale).toBeGreaterThan(ROAD_HALF_WIDTH + 1);
     }
   });

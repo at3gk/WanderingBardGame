@@ -30,7 +30,8 @@ if (FIRES > 0) {
   // About twelve people in by the seventh fire: met once each, so whoever comes round knows him.
   const MET = ['escort-dog', 'wall-cat', 'late-baker', 'lamplighter', 'listening-fox', 'pan-cart-tinker', 'night-post', 'charcoal-burner', 'upstairs-window', 'nightingale', 'standing-heron', 'still-deer', 'ferryman-off-duty', 'three-pilgrims', 'hedge-fiddler', 'late-washing', 'old-teacher', 'barge-family', 'kingfisher', 'hares-meeting', 'answering-owl'].slice(0, 2 * FIRES);
   const past = FIRES >= 13;
-  const known = songs.slice(0, 3 * FIRES);
+  // The first three legs play all twelve of the first book.
+  const known = songs.slice(0, 4 * FIRES);
   const pinned = past && process.env.BOOK ? 'my-bonnie' : undefined;
   const save = {
     'wb.journey.v1': {

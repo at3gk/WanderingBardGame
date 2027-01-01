@@ -36,6 +36,8 @@ unreachable, that is said instead of papered over.
 > **Read again in run 608** (the summary). Nothing overturned. The page after the fire's line dropped the words for what
 > had just been done when space ran out. Competence is the best-evidenced reason to return, so that goes last, not first (M189).
 
+> **Read again in run 618** (the summary and the rejected list). Nothing overturned.
+
 ## Honest summary of what the evidence supports
 
 The strongest, most repeatable finding is not about streaks or rewards at

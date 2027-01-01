@@ -235,8 +235,9 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
     kind: 'walker',
     look: { load: 'none', props: lanternAndPost, rightHand: [0.31, 0.56, 0.26], holds: 1, palette: { cloth: 0x708cc8, under: 0x5d6a90, crown: 0x5a72ac } },
   },
-  // Hooded, on her stone, with her staff: the elder as she always was.
-  teacher: { kind: 'elder', look: {} },
+  // Hooded, on her stone, with her staff. In the elder's own plum she was the old woman
+  // from the first busk, met again as a stranger (M205, run 618).
+  teacher: { kind: 'elder', look: { palette: { cloth: 0x66b2ba, under: 0x4d828c, crown: 0xd6b25e } } },
 };
 
 export function buildPart(globals: PainterlyGlobals, part: CastPart, seed: number): Traveller {
