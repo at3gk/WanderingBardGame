@@ -2674,3 +2674,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
   charcoal, so that a child can say what he does. His worst place is now twice what it was; by day he stands out a little less than he did.
   CUT: the rule that sleeves are always the darker cloth; a shirt is one cloth. Rejected: more light on everybody (`fill`), which flattens people who
   are plain already, and leather braces, which ran into his beard. `people-clear.mjs`.
+- 2026-12-31 (run 621) — **The first pilgrim wears white over blue** (M198). In ochre he was the evening wood's own mud: a quarter of him stood off it at
+  his worst place, half in the middle case. Now it is three fifths and three quarters, over all three lands. A cord about his waist says robe, where
+  white cloth at sunset said bare chest. The rule for anybody dressed from here on: something pale over something deep, since one of the two shows on any ground.
+  CUT: his ochre. Rejected, each measured: saffron (worse than ochre), cream (skin, at sunset), and white all over (lost on sunlit grass). `people-clear.mjs`.

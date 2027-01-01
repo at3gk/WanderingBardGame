@@ -153,6 +153,14 @@ function pilgrimStaff({ body, solid, add }: PropKit): void {
   add(body, boxPart(0.038, 1.24, 0.038, 0.86), solid(0x5b4a37, 'wood'), 0.29, 0, 0.16);
 }
 
+/** His staff, and a cord about the waist: without it a white robe at sunset was a bare chest. */
+function staffAndCord(kit: PropKit): void {
+  pilgrimStaff(kit);
+  const cord = kit.solid(0x6a4a34, 'leather');
+  kit.add(kit.body, boxPart(0.27, 0.05, 0.21, 1), cord, 0, 0.43, 0);
+  kit.add(kit.body, boxPart(0.04, 0.21, 0.03, 1.2), cord, -0.06, 0.24, 0.135).rotation.x = -0.14;
+}
+
 /** A lantern held out, and the bag with the letters in it. */
 function lanternAndPost({ body, solid, add }: PropKit): void {
   const leather = solid(0x6b4a30, 'leather');
@@ -217,10 +225,12 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
     look: { load: 'none', props: whistle, holds: 1, leftHand: [-0.03, 0.84, 0.27], rightHand: [0.03, 0.79, 0.33], palette: { cloth: 0x62a4b0, under: 0x7e6c58, crown: 0xb0905c } },
   },
   // Pale robes, three colours: the first ones were brown, and with the sun
-  // behind them three people in black.
+  // behind them three people in black. His is white over deep blue: ochre
+  // was the evening wood's own colour, and all white was lost on sunlit grass. One of
+  // the two shows on anything (M198, `people-clear.mjs`).
   pilgrim: {
     kind: 'walker',
-    look: { load: 'none', skirt: true, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xccac74, under: 0xb0905e, crown: 0x8e7048 } },
+    look: { load: 'none', skirt: true, props: staffAndCord, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xf2f5ff, under: 0x66749c, crown: 0xc0924e } },
   },
   // In sage green she was the grass's own colour (M196).
   pilgrimWoman: {
