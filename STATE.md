@@ -1,6 +1,6 @@
 # STATE
 
-Run counter: **623**. Next review: **628**.
+Run counter: **624**. Next review: **628**.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Run counter: **623**. Next review: **628**.
 
 ## Next
 
-M211.
+M208.
 
 ## Needs human playtest
 
@@ -28,6 +28,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **Rendering**
 - A part in a merged mesh needs `made('<surface>', ...)`.
+- The PR check compiles every shader: `shaders-compile.mjs` (`PLACES`).
 - One shader program (`PAINTERLY_SHARED`): differ by uniform, never a define or constant array.
   `side` is a define too: `twoSided`, not `DoubleSide`, on a lone mesh. `first-tap.mjs` (`QUICK=1`).
 - `#opening`: up till frame two. `pruneShaders.ts` drops lit materials.
@@ -37,7 +38,6 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   use `lateParts`. `late-part.mjs`. `pruneParts` drops parts of three.
 - Grass: `patchAt`. One chunk a frame: `crossing.mjs`.
 - `Auto`: Low on cheap chips. Only rivers are water (`waterSample`). Whole from its land's first metre; bends in at meetings, round houses and views (`buildRiverProfile`). One goes under the lane (`world/bridge.ts`; side: `riverSideAt`): `BRIDGE=1 river-seen.mjs`, `bridge-heard.mjs`. Movers: `actors`.
-- Staff: `NOTATION_LAYER`.
 - Drawing rate, `framePace.ts`: 60, 30 when `looking`
   is calm for 3 s or the phone can't hold 60, 1 a second behind the practice staff. Full-screen things: `covered`.
   `frame-pace.mjs`.
@@ -51,7 +51,6 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   `walk-plays.mjs`, `note-lead.mjs`, `busk-frame.mjs`.
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
-- Bar lines: `barLineAt` in `SongNotes.ts`, off `opensBar` in `core/song.ts`.
 - A note's place is its timing: never nudge one before the barline. Past it, it gives way (`giveWay`): `note-clear.mjs`.
 - Two beats or more stay as long as they last (`heldForMs`): `staff-empty.mjs`.
 - Staff, note or sky colours changed: run `spark-seen.mjs` and `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
@@ -127,8 +126,8 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Less motion: a camera move goes through `setMood`, which cuts when
   `core/calm.ts` says so (Android: `BardMotion`). Buttons need a role, a name, `aria-hidden` while
   faded; `ui/helperTap.ts` makes a screen reader's click a touch. `calm.mjs`.
-- Font sizes: `type(px)` in `ui/textScale.ts`, 1 to 1.5 (shell: `BardText`). A box of words grows by
-  `HudChrome.text`. `big-text.mjs`; `TEXT=1.5` works on any tool.
+- Font sizes: `type(px)` in `ui/textScale.ts`, 1 to 1.5 (`BardText`). A box of words: `HudChrome.text`.
+  `big-text.mjs`; any tool takes `TEXT=1.5`.
 
 **Coming back**
 - The road the fire promised waits, however many days (`roadDay`, `roadWalked` in `core/journey.ts`); never seed leg 0 from `dayKey`.
@@ -198,9 +197,9 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 ## In this container
 
 - First `git fetch origin main`, alone.
-- `npm ci && npm run build`, `npx vite preview &`, `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`, then
-  `node tools/<name>.mjs`.
+- `npm ci && npm run build`, `npx vite preview &`,
+  `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`.
 
 ## Recent runs
 
-**Run 623** (core feel). **A long note stays while it sounds** (M210).
+**Run 624** (store). **A broken shader can't merge** (M211).
