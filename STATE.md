@@ -52,7 +52,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   note being waited for, on opening and whenever the bard has stopped.
   It waits on for late finders (`follow`, `OutOfStep`). `slow-finder.mjs`.
   `pose` switches waiting off.
-- A tune that starts by itself (`core/staffReturn.ts`) starts below zero; the staff stays up after a stop. `staff-return.mjs`.
+- A tune that starts by itself (`core/staffReturn.ts`) starts below zero; after a stop the staff stays. `staff-return.mjs`.
 - The sound switch is `master`'s gain, never a stopped context.
 - The walk rests a bar each 30 s (`breath` in `core/walk.ts`), then goes on or over to a second tune (`turnWalkTune`). Indexes run on: count with `sungIndex`. `second-tune.mjs`.
 - Voices have a `level`; lands 12 dB under the tune. `phone-mix.mjs`.
@@ -179,4 +179,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 653** (core feel). **The next tune comes at once after a stop** (M239): idle 5.5 s, now 3 to 4.
+**Run 653** (core feel). **The next tune comes at once after a stop** (M239): 5.5 s idle, now 3-4.
