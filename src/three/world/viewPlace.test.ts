@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { generateRoad, sampleRoad } from '../../core/road';
 import { createPainterlyGlobals } from '../painterly';
 import { cottageSites, ROAD_HALF_WIDTH, WorldStreamer } from './WorldStreamer';
+import { mulberry32 } from '../../core/rng';
+import { matterId } from '../render/surfaces';
 import { outwardFraction } from './geometry';
 import { isSeenThrough, VIEW_PLACE_HALF_M, VIEW_PLACE_ORDER, viewPlaceOfLeg, type ViewPlace } from './viewPlace';
-import { bellGeometry, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
+import { bellGeometry, FEET, footGrass, millSailsGeometry, MORTAR, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 
 const ROADS = Array.from({ length: 60 }, (_, i) => generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
 const KINDS = VIEW_PLACE_ORDER;
@@ -89,11 +91,51 @@ describe('the shapes', () => {
   it('are cheap and face outward', () => {
     for (const kind of KINDS) {
       const walls = viewPlaceGeometry(kind);
-      expect(walls.attributes.position.count).toBeLessThan(2500);
+      expect(walls.attributes.position.count).toBeLessThan(3600);
       expect(outwardFraction(walls), kind).toBeGreaterThan(0.55);
       expect(viewPlaceLampGeometry(kind).attributes.aMatter).toBeDefined();
     }
     expect(bellGeometry().attributes.position.count).toBeLessThan(600);
     expect(millSailsGeometry().attributes.position.count).toBeLessThan(600);
+  });
+
+  it('have stones in their walls, and none over a window or a door (M235)', () => {
+    for (const kind of KINDS) {
+      const walls = viewPlaceGeometry(kind);
+      const lamps = viewPlaceLampGeometry(kind).attributes.position;
+      const { position, aMatter } = walls.attributes;
+      let inWindow = 0;
+      for (let pane = 0; pane < lamps.count; pane += 36) {
+        const at = Array.from({ length: 36 }, (_, i) => [lamps.getX(pane + i), lamps.getY(pane + i), lamps.getZ(pane + i)]);
+        const [l, r] = [Math.min(...at.map(([x]) => x)), Math.max(...at.map(([x]) => x))];
+        const [low, high] = [Math.min(...at.map(([, y]) => y)), Math.max(...at.map(([, y]) => y))];
+        const front = Math.max(...at.map(([, , z]) => z));
+        for (let i = 0; i < position.count; i++) {
+          if (aMatter.getX(i) !== matterId('stone')) continue;
+          const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+          if (x > l && x < r && y > low && y < high && z > front - 0.4) inWindow += 1;
+        }
+      }
+      expect(inWindow, kind).toBe(0);
+      // Two triangles of mortar are behind each.
+      const color = walls.attributes.color;
+      const mortar = Object.values(MORTAR).map((hex) => Math.fround((hex >> 16) / 255));
+      const behind = Array.from({ length: color.count }, (_, i) => color.getX(i)).filter((red) => mortar.includes(red)).length;
+      expect(behind / 6, kind).toBeGreaterThan(12);
+    }
+  });
+
+  it('have grass at the foot of every wall, never in a wall or on a doorstep', () => {
+    for (const kind of KINDS) {
+      const spots = footGrass(kind, 0.2, mulberry32(5));
+      for (const { x, z, w, d, round } of FEET[kind]) {
+        const inside = spots.filter((p) => (round ? Math.hypot(p.x - x, p.z - z) < w : Math.abs(p.x - x) < w && Math.abs(p.z - z) < d));
+        // The castle's wall runs into its towers, and so may the grass along it.
+        if (kind !== 'castle') expect(inside.length, kind).toBe(0);
+        expect(spots.filter((p) => Math.hypot(p.x - x, p.z - z) < w + d + 1).length, kind).toBeGreaterThan(15);
+      }
+      expect(spots.length).toBeLessThan(260);
+    }
+    expect(footGrass('castle', 0.1, mulberry32(5)).filter((p) => p.z > 0 && Math.abs(p.x) < 1)).toEqual([]);
   });
 });

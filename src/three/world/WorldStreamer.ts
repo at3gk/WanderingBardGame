@@ -79,7 +79,7 @@ import {
 import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, meetingsByRiver, onPlanks, riverHeard, riverSideAt } from './bridge';
 import { STOP_HALT_M } from '../viewStaging';
 import { isSeenThrough, VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaceOfLeg, viewPlaces, type ViewPlace, type ViewPlaceKind } from './viewPlace';
-import { BELL_PIVOT, bellGeometry, MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
+import { BELL_PIVOT, bellGeometry, footGrass, MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
 
 /**
@@ -869,6 +869,8 @@ export function inPools(p: BiomePalette, color: number): number {
   return p.sunlitGrowth === undefined ? color : mixColor(color, p.sunlitGrowth, POOL_SHARE);
 }
 
+/** A tuft for each of this much of a view's wall. */
+const FOOT_GRASS_EVERY_M = 0.2;
 /** Seeds for the four grass silhouettes and the four ferns. Arbitrary primes. */
 const GRASS_SEEDS = [7, 11, 19, 23];
 const FERN_SEEDS = [9, 13, 29, 37];
@@ -4745,7 +4747,30 @@ export class WorldStreamer {
       mesh.rotation.y = place.rotation;
       mesh.scale.setScalar(place.scale);
     }
-    return meshes;
+    return [...meshes, this.buildFootGrass(index, place)];
+  }
+
+  /** The meadow's grass, up against the walls of what a view looks at (M235): without it they end on the field in a ruled line. */
+  private buildFootGrass(index: number, place: ViewPlace): InstancedMesh {
+    const rand = mulberry32(subSeed(this.road.seed, 'view-place/grass'));
+    const palette = paletteFor(biomeAt(this.road, place.s));
+    const spots = footGrass(place.kind, FOOT_GRASS_EVERY_M, rand);
+    const mesh = new InstancedMesh(
+      cachedGeometry('grass:0', () => grassTuftGeometry(GRASS_SEEDS[0])), this.foliageMaterial, spots.length,
+    );
+    const [sin, cos] = [Math.sin(place.rotation) * place.scale, Math.cos(place.rotation) * place.scale];
+    spots.forEach((spot, i) => {
+      const x = place.x + cos * spot.x + sin * spot.z;
+      const z = place.z - sin * spot.x + cos * spot.z;
+      const size = randRange(rand, 1.1, 1.9);
+      this.scratchQuat.setFromAxisAngle(this.upAxis, rand() * Math.PI * 2);
+      this.scratchPos.set(x, terrainHeight(this.road, x, z), z);
+      mesh.setMatrixAt(i, new Matrix4().compose(this.scratchPos, this.scratchQuat, this.scratchScale.set(size, size * randRange(rand, 0.85, 1.3), size)));
+      mesh.setColorAt(i, this.scratchColor.setHex(mixColor(mixColor(palette.grass, palette.grassVariant, rand() * 0.45), palette.grassShade, rand() * 0.25)));
+    });
+    mesh.name = `viewgrass-${index}`;
+    mesh.computeBoundingSphere();
+    return mesh;
   }
 
   /** A note played at the view: the mill, or the bell, feels it. */

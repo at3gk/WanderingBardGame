@@ -1306,6 +1306,12 @@ Every screen with words on it at `TEXT=1.5`, the largest type the game draws (ru
 under something else. `VIEWPORTS`, `ONLY=<screen>`, `SHOTS=dir`. About 20 s a size.
 `TEXT=1.5` works on every other tool too: `browser.mjs` tells the page.
 
+## `view-near.mjs`
+
+What a view looks at, from as near as the lane passes it: a picture of each of
+the five from 30 m and 18 m, how much of the screen it fills, and its triangles.
+Look at the pictures; it only fails if one is missing. `HOUR=0.93` for lit windows. About 30 s.
+
 ## `view-stop.mjs`
 
 Does the stop at a view answer, and is it in the picture? (run 446) Walks into the
