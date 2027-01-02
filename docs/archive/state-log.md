@@ -6237,3 +6237,6 @@ and an answered fire asked again.
 
 **Run 648** (learning, review). **A name found is recalled the next time, not shown again** (M234): `askOutright`. Days 1 to 12 in part
 played: nothing broke. Weakest left: M235, M236.
+
+**Run 649** (art). **What a view looks at is stone up close** (M235): all five were blank slabs from 20 m. Now `setStones`, and grass
+at every wall (`footGrass`): `view-near.mjs`.

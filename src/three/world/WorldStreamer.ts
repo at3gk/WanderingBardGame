@@ -78,7 +78,7 @@ import {
 } from './geometry';
 import { BRIDGE_CLEAR_M, BRIDGE_HALF_WIDTH_M, bridgeAt, bridgeGeometry, laneRoom, meetingsByRiver, onPlanks, riverHeard, riverSideAt } from './bridge';
 import { STOP_HALT_M } from '../viewStaging';
-import { isSeenThrough, VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaceOfLeg, viewPlaces, type ViewPlace, type ViewPlaceKind } from './viewPlace';
+import { isSeenThrough, VIEW_PLACE_AHEAD_M, VIEW_PLACE_RIGHT_M, viewPlaceOfLeg, viewPlaces, viewSide, type ViewPlace, type ViewPlaceKind } from './viewPlace';
 import { BELL_PIVOT, bellGeometry, footGrass, MILL_HUB, millSailsGeometry, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 import { mixColor, paletteFor, type BiomePalette, type LandmarkKind } from './palette';
 
@@ -2996,6 +2996,11 @@ export class WorldStreamer {
   /** How far from the lane's middle somebody can be at `s` without leaving a bridge. */
   laneRoomAt(s: number): number {
     return this.bridgeS === null ? Infinity : laneRoom(s - this.bridgeS);
+  }
+
+  /** Which side of the picture a view's building is on while it stands ahead of `s`, or null. */
+  viewSideAt(s: number): 'left' | 'right' | null {
+    return viewSide(this.road, this.viewPlaces, s);
   }
 
   /** How loud the river is to somebody at `s`, 0..1. */

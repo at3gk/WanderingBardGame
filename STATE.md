@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **649**. Next review: **658**.
+Run counter: **650**. Next review: **658**.
 
 ## Next
 
-M236, then M237.
+M237, then play days 3 to 5, refill the roadmap.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -79,7 +79,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **Words**
 - All words lie on `ui/paper.ts`; only buttons are dark. Pictures: `INK_EDGE`.
-  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`. A busk's (`nameBusk`), off the banner: `busk-named.mjs`. `word-contrast.mjs` (`SIGN=1`).
+  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`; past a view, `view-named.mjs`. A busk's (`nameBusk`), off the banner: `busk-named.mjs`. `word-contrast.mjs` (`SIGN=1`).
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
@@ -178,5 +178,5 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 649** (art). **What a view looks at is stone up close** (M235): all five were blank slabs from 20 m. Now `setStones`, and grass
-at every wall (`footGrass`): `view-near.mjs`.
+**Run 650** (reasons to return). **A tune's name leaves the view alone** (M236): it goes in the top corner opposite
+(`viewSide`, `cornerNameBox`).

@@ -2,6 +2,7 @@ import { freePlayStaff } from '../core/freePlay';
 import { describe, expect, it } from 'vitest';
 import {
   buskNameBox,
+  cornerNameBox,
   BOTTOM_KINDNESS,
   COMPACT_EDGE,
   HUD_TOUCH_TARGET,
@@ -611,6 +612,22 @@ describe('the name of a busk\u2019s tune (M192, run 611)', () => {
         expect(box.left + box.width).toBeLessThan(width * 0.45);
         expect(box.left + box.width).toBeLessThan(chrome.coins.left);
       }
+    }
+  });
+});
+
+describe('a tune named while a view stands ahead (M236)', () => {
+  it('keeps to the corner it is given, on the glass and clear of the other edge', () => {
+    for (const [width, height] of [[320, 568], [360, 740], [390, 844], [800, 1100]]) {
+      const chrome = hudChrome({ width, height });
+      const left = cornerNameBox(chrome, 'left');
+      const right = cornerNameBox(chrome, 'right');
+      for (const box of [left, right]) {
+        expect(contains(chrome.safe, box)).toBe(true);
+        expect(box.top).toBe(chrome.coins.top);
+      }
+      expect(left.left + left.width).toBeLessThan(width * 0.7);
+      expect(right.left).toBeGreaterThan(width * 0.3);
     }
   });
 });

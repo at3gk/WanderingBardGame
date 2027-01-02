@@ -2897,7 +2897,9 @@ export class RoadStage implements Stage {
 
   private sayTuneName(song: Song): void {
     this.tuneName.said(song.id);
-    this.hud.sayTune(song.id, song.title, 4);
+    const building = this.world.viewSideAt(this.journey.s);
+    if (building) this.hud.nameClearOf(building, song.id, song.title, 4);
+    else this.hud.sayTune(song.id, song.title, 4);
   }
 
   /** His steps knock on the bridge, in the tune's time (audio/plankSteps.ts). */

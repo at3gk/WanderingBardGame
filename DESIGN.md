@@ -729,6 +729,9 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-02, run 650.** **A tune's name leaves the view alone** (M236). He plays to the castle, sets off, and two seconds later the next tune's name lay across its tower. While the building stands ahead the name now
+  hangs at the top of the glass, in the corner it is not in: the left, 98 walks in 100. Upright the purse waits for it, as at a busk. Rejected: waiting till he is past it, which is twenty seconds or more, by when a child
+  has heard the tune and wondered. With the largest words its edge may still touch a roof. CUT: nothing.
 - **2027-01-02, run 649.** **What a view looks at is stone up close** (M235). The five places were drawn to be seen from fifty metres, and the lane goes on past them: from twenty the castle's tower, the bell
   gate and the arches were blank grey slabs ending on the field in a ruled line. A few stones now show in each wall, in groups, as a mason leaves them, and none by a window; the castle's towers have a wider foot, as the mill had; grass grows
   up against all five, but not on a doorstep. From the view the outlines are what they were. The cost is one draw and at most 3,200 triangles, for the one place a walk has. Rejected: courses all over, which at fifty metres is a shimmer. CUT: nothing.

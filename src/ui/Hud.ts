@@ -38,6 +38,7 @@ import { pageScale, pageViewport } from './bigScreen';
 import type { HudBox, HudChrome, SafeAreaInsets, ScreenPoint } from './hudLayout';
 import {
   buskNameBox,
+  cornerNameBox,
   campDoorBox,
   campOfferBox,
   practiceSoundBox,
@@ -60,6 +61,8 @@ import { cloakMark, instrumentMark, landMarks, postcardMark } from './pageMarks'
 import { doorMark, type DoorPicture } from './doorMarks';
 import { tuneMark, tuneScrap } from './tuneMarks';
 import { JournalSlot, type JournalChange } from './journalSlot';
+
+type Side = 'left' | 'right';
 
 /**
  * The keepsake mark. A six-petalled thing at text size — a pressed flower,
@@ -323,6 +326,8 @@ export class Hud {
   private coinsAttention = 0;
   /** A busk's tune is being named, clear of its banner. */
   private nameHigh = false;
+  /** Which corner a high name keeps to: the other one from what it must not cover. */
+  private nameCorner: Side | null = null;
   /** A coin is held out to him, or on its way. */
   private coinsAwaited = false;
   /** The fires already lit when the page was last open, so tonight's catches only once. */
@@ -1420,7 +1425,16 @@ export class Hud {
     this.fitLine();
   }
 
+  /** The same while a view's building stands ahead (M236): high, in the corner it is not in. */
+  nameClearOf(building: Side, id: string, line: string, holdSec = DEFAULT_HOLD_SEC): void {
+    if (this.sayTune(id, line, holdSec) <= 0) return;
+    this.nameCorner = building === 'left' ? 'right' : 'left';
+    this.setNameHigh(true);
+    this.fitLine();
+  }
+
   private setNameHigh(on: boolean): void {
+    if (!on) this.nameCorner = null;
     if (on !== this.nameHigh) {
       this.nameHigh = on;
       this.applyPickable();
@@ -1436,9 +1450,15 @@ export class Hud {
   /** Where the line's card is: its own place, or a busk's name's. */
   private placeLine(): void {
     const high = this.nameHigh;
-    place(this.journalBox, high ? buskNameBox(this.chrome) : this.chrome.journal);
     this.journalBox.style.alignItems = high ? 'flex-start' : 'center';
-    this.journalBox.style.justifyContent = high && this.nameBeside ? 'flex-start' : 'center';
+    // On its side the left corner is clear of a building on either hand.
+    const beside = this.nameBeside;
+    const corner = beside ? 'left' : this.nameCorner;
+    place(
+      this.journalBox,
+      !high ? this.chrome.journal : corner && !beside ? cornerNameBox(this.chrome, corner) : buskNameBox(this.chrome),
+    );
+    this.journalBox.style.justifyContent = !high || corner === null ? 'center' : corner === 'left' ? 'flex-start' : 'flex-end';
   }
 
   /**
