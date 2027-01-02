@@ -169,7 +169,7 @@ import {
 } from '../audio/crowdPart';
 import type { FreePlayScreen } from '../ui/freePlayScreen';
 import type { FireLineScreen } from '../ui/fireLineScreen';
-import { fireLine, LINE_FOUND_BRIEF, lineFoundLine, mostUsefulLine, rememberLine, type LineNote } from '../core/fireLine';
+import { fireLine, type KeptLine, LINE_FOUND_BRIEF, LINE_START, lineByKey, lineFound, lineKey, lineFoundLine, mostUsefulLine, rememberLine, type LineNote } from '../core/fireLine';
 import { freePlayRowLabel } from '../core/freePlay';
 import type { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
@@ -204,6 +204,7 @@ import {
   noteFestival,
   noteMet,
   noteTune,
+  noteFireLine,
   noteRehearsal,
   recordEntry,
   saveJourney,
@@ -591,10 +592,6 @@ export class RoadStage implements Stage {
   /** The free-play staff (task 176 piece 4), open at most one at a time. */
   private freePlayScreen: FreePlayScreen | null = null;
   private lineScreen: FireLineScreen | null = null;
-  /** The fire's line was taken up tonight, finished or not. It is not offered twice. */
-  private lineAnswered = false;
-  /** The tune whose opening was found at this fire, for tonight's page. */
-  private lineFoundIn: { id: string; title: string } | null = null;
   private importDialog: ImportSongDialog | null = null;
 
   private journey: JourneyState;
@@ -4170,7 +4167,7 @@ export class RoadStage implements Stage {
     const page = campfirePage(
       this.journey,
       fireOffer(
-        { line: this.lineAnswered || !this.lineFor(), heart: this.journey.rehearsed },
+        { line: this.journey.fireLine?.done !== undefined || !this.tonightsLine(), heart: this.journey.rehearsed },
         heart !== null,
       ),
       roadName(this.road.seed),
@@ -4180,10 +4177,12 @@ export class RoadStage implements Stage {
 
     // In the place of what was played, which has been read by now and which a
     // short screen never drops.
-    if (this.lineFoundIn) {
-      page.played = lineFoundLine(this.lineFoundIn.title);
+    const kept = this.journey.fireLine;
+    const foundIn = kept?.done === 'found' ? songForPass(kept.song, '', 0) : null;
+    if (kept && foundIn?.id === kept.song) {
+      page.played = lineFoundLine(foundIn.title);
       page.playedBrief = LINE_FOUND_BRIEF;
-      page.tunes = [this.lineFoundIn.id];
+      page.tunes = [foundIn.id];
     }
     if (this.heartHeard) {
       page.played = this.heartHeard.line;
@@ -4389,8 +4388,6 @@ export class RoadStage implements Stage {
   private strikeCamp(): void {
     this.toSeat = null;
     this.closeLine();
-    this.lineAnswered = false;
-    this.lineFoundIn = null;
     this.heartHeard = null;
     this.hud.hidePage();
     // A rehearsal cut short by the day turning over is simply not written:
@@ -4761,12 +4758,35 @@ export class RoadStage implements Stage {
     const biome = biomeAt(this.road, this.journey.s);
     const ids = songChoice ? [songChoice] : tunes.length > 0 ? [...tunes].reverse() : [null];
     const songs = ids.map((id) => songForPass(id, biome, 0));
-    const known = (step: number) => supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT;
+    const known = this.lineKnown;
     if (campfires > 1) {
       return mostUsefulLine(songs, known, (step) => readingOf(this.scaffold, step), this.scaffold.lines, (step) => claimOf(this.scaffold, step));
     }
     const line = fireLine(songs[0], known);
     return line.length > 0 ? { song: songs[0], line } : null;
+  }
+
+  private readonly lineKnown = (step: number) => supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT;
+
+  /** The line begun at this fire and not finished (M233), or else the one it would ask for. */
+  private tonightsLine(): { song: Song; line: LineNote[]; from?: KeptLine } | null {
+    const kept = this.journey.fireLine;
+    if (kept && !kept.done) {
+      const song = songForPass(kept.song, '', 0);
+      const line = song.id === kept.song ? lineByKey(song, kept.key, this.lineKnown) : null;
+      if (line) return { song, line, from: kept };
+    }
+    return this.lineFor();
+  }
+
+  /** Kept at every tap: the phone may ring at any of them. Once it is answered, the next fires ask for another. */
+  private keepLine(line: readonly LineNote[], kept: KeptLine): void {
+    this.journey = noteFireLine(this.journey, kept);
+    if (kept.done) {
+      this.scaffold.lines = rememberLine(this.scaffold.lines ?? [], line);
+      saveScaffold(this.scaffold, true);
+    }
+    saveJourney(this.journey, true);
   }
 
   /** The tune this fire asks for by heart, once its line is done with (core/byHeart.ts). */
@@ -4786,14 +4806,14 @@ export class RoadStage implements Stage {
 
   /** The fire's line (core/fireLine.ts). Leaving early is an answer too, and nothing is said about it. */
   private openLine(): void {
-    const tonight = this.lineFor();
+    const tonight = this.tonightsLine();
     if (this.lineScreen || this.freePlayScreen || !tonight) return;
     this.startAudio();
     const late = this.lateOr(() => this.openLine());
     if (!late) return;
-    this.lineAnswered = true;
-    this.scaffold.lines = rememberLine(this.scaffold.lines ?? [], tonight.line);
-    saveScaffold(this.scaffold, true);
+    const { song, line, from } = tonight;
+    let kept: KeptLine = from ?? { song: song.id, key: lineKey(line), progress: LINE_START, told: [] };
+    this.keepLine(line, kept);
     const { ctx } = this;
     const destination = this.musicBus ?? this.master;
     const answers = new FireAnswers(this.scaffold);
@@ -4807,9 +4827,14 @@ export class RoadStage implements Stage {
         answers.answer(step, found);
         saveScaffold(this.scaffold, true);
       },
-      onClose: (found) => {
+      onProgress: (progress, told) => {
+        // Found at the last note, not when it has played back.
+        kept = { ...kept, progress, told, ...(lineFound(progress, line) ? { done: 'found' as const } : {}) };
+        this.keepLine(line, kept);
+      },
+      onClose: () => {
         this.closeLine();
-        if (found) this.lineFoundIn = tonight.song;
+        if (!kept.done) this.keepLine(line, { ...kept, done: 'left' });
         this.openTonightsPage();
       },
     });

@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **646**. Next review: **648**.
+Run counter: **647**. Next review: **648**.
 
 ## Next
 
-M233.
+The review (run 648), which refills the roadmap.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -140,11 +140,11 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
   feeds the scaffold through `FireAnswers` only; `claimOf` says what is asked first.
   Songs, order or fade changed: `monthOfWalking.test.ts`. `fire-line.mjs` (`ONLY=small`).
+  Kept at every tap in `journey.fireLine`; `done` is answered. `line-kept.mjs`.
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
   `Hud.layoutPage` drops rows; `playedBrief`.
   Off the flame's tip: `flame-seen.mjs`. `camp-page.mjs`, also `TEXT=1.5 ONLY=phone-small`.
 - The camp is pitched 110 m short (`comeToCamp`): far glow, wide light (`setAcross`), the shot turned (`glanceToward`). No three.js lights. `fire-ahead.mjs`.
-- Moon or green light over some fires (`core/fireSky.ts`, `hangFireMoon`). `fire-sky.mjs`.
 - Bare out to the log (`isTrodden`). Ground is drawn up to 6 cm over `terrainHeight`: light lies `POOL_LIFT_M` up.
 - He leaves the lane 9 m short and walks round the log's end (`scenes/toTheSeat.ts`), the shot turning with him; not for less motion. At the festival he stops short of it, standing. A `pose` within 9 m seats him. `fire-sits.mjs` (`FIRES=12 DAYS=0,1,4`).
 - Doors at the log (or 2 s), paper 2 s on or a tap: `dusk-seen.mjs`.
@@ -152,8 +152,6 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 **The road**
 - The lane is two worn tracks with grass between: `RUT_DEPTH_M`, `RUT_SHADE`, `CROWN_GREEN`. No patches: they lie as ovals.
-- A shadow is the ground's own hue: `shade-colour.mjs`.
-- First picture: whole trees (`openingTreeFit`), `opening-frame.mjs`.
 - `passer-by.mjs`. Logs: `leafyCrown`, `LEAF_FILL`, `BUSH_FILL`. `undergrowth.mjs`, `crowns.mjs` (daylight).
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`. Over a meeting (`hangsOverMeeting`): `meeting-sky.mjs`.
@@ -176,9 +174,9 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## In this container
 
-- Judge letters at scale 2.
 - `npm ci && npm run build`, `npx vite preview &`, `export PLAYWRIGHT_PATH=$(npm root -g)/playwright`.
 
 ## Recent runs
 
-**Run 646** (art). **The old woman has a face, everybody shoes** (M231): `bun`, `shoe`.
+**Run 647** (mobile features). **A line half found is still there after the phone rings** (M233): it used to ask for another,
+and an answered fire asked again.

@@ -74,6 +74,8 @@ const BREATH_MS = 700;
 export interface FireLineOptions {
   song: Song;
   line: LineNote[];
+  /** Where it was left, when the app was closed in the middle (M233). */
+  from?: { progress: LineProgress; told: readonly number[] };
   voice: InstrumentVoice;
   /** Null when this device gave no sound: the line can still be read. */
   sound: { ctx: AudioContext; destination: AudioNode } | null;
@@ -83,8 +85,10 @@ export interface FireLineOptions {
   chrome: () => HudChrome;
   /** A place was asked for by name: was the name enough? Told once a place, the first time it comes up. */
   onAsked: (step: number, found: boolean) => void;
-  /** The whole line has been found and played back, or not. */
-  onClose: (found: boolean) => void;
+  /** One more tap or asking for help: how the line stands now. */
+  onProgress: (progress: LineProgress, told: number[]) => void;
+  /** Played back, or left early. */
+  onClose: () => void;
 }
 
 export class FireLineScreen {
@@ -101,15 +105,17 @@ export class FireLineScreen {
   private readonly leave: HTMLDivElement;
   private readonly key: KeySignature | null;
   private staff: FreePlayStaff = freePlayStaff(600, 60, 60);
-  private progress: LineProgress = LINE_START;
+  private progress: LineProgress;
   private playedBack = -1;
-  private readonly told = new Set<number>();
+  private readonly told: Set<number>;
   private nameTimer = 0;
   private timers: number[] = [];
   private readonly onResize = () => this.layout();
 
   constructor(host: HTMLElement, private readonly opts: FireLineOptions) {
     this.key = practiceKey(opts.song);
+    this.progress = opts.from?.progress ?? LINE_START;
+    this.told = new Set(opts.from?.told);
     this.root = box({
       inset: '0',
       zIndex: '5',
@@ -238,7 +244,7 @@ export class FireLineScreen {
 
   /** The phone's back button, Escape, or the button. */
   back(): void {
-    this.opts.onClose(lineFound(this.progress, this.opts.line));
+    this.opts.onClose();
   }
 
   destroy(): void {
@@ -404,13 +410,15 @@ export class FireLineScreen {
   }
 
   private moveTo(next: LineProgress): void {
-    const { line, onAsked } = this.opts;
+    const { line, onAsked, onProgress } = this.opts;
     const enough = nameWasEnough(this.progress, next, line);
     const step = line[this.progress.index].step;
     this.progress = next;
-    if (enough === null || this.told.has(step)) return;
-    this.told.add(step);
-    onAsked(step, enough);
+    if (enough !== null && !this.told.has(step)) {
+      this.told.add(step);
+      onAsked(step, enough);
+    }
+    onProgress(next, [...this.told]);
   }
 
   /** Every place touched says its name, the right one or not. */
@@ -438,7 +446,7 @@ export class FireLineScreen {
       });
       at += note.beats * BEAT_MS;
     }
-    this.after(at + BREATH_MS, () => this.opts.onClose(true));
+    this.after(at + BREATH_MS, () => this.opts.onClose());
   }
 
   private after(ms: number, run: () => void): void {

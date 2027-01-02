@@ -45,6 +45,7 @@
  */
 
 import { HEARTS_REMEMBERED } from './byHeart';
+import { keptLine, type KeptLine } from './fireLine';
 import { CLOAKS, costOf, FIRST_CLOAK } from './cloaks';
 import { bookmarkKey } from './profiles';
 import { legRoadKey, legSeed, nextDayKey } from './rng';
@@ -144,6 +145,8 @@ export interface JourneyState {
    * new fire, and the fire asks again.
    */
   rehearsed: boolean;
+  /** The line this fire asked for, and how far it got. Null until it is taken up. */
+  fireLine: KeptLine | null;
 
   totalMetres: number;
   totalCoins: number;
@@ -342,6 +345,7 @@ export function createJourney(dayKey: string, roadLengthM: number): JourneyState
     toldOnce: [],
     legIndex: 0,
     rehearsed: false,
+    fireLine: null,
     totalMetres: 0,
     totalCoins: 0,
     totalEncounters: 0,
@@ -442,6 +446,13 @@ export function isDayComplete(state: object): boolean {
   return normalize(state).phase === 'resting';
 }
 
+/** Tonight's line has got this far. */
+export function noteFireLine(state: object, line: KeptLine): JourneyState {
+  const next = normalize(state);
+  next.fireLine = keptLine(line);
+  return next;
+}
+
 /** The fire has heard this leg's rehearsal. One attempt per campfire — see the field's note. */
 export function noteRehearsal(state: object, songId = ''): JourneyState {
   const next = normalize(state);
@@ -531,6 +542,7 @@ export function startNextLeg(state: object): JourneyState {
     legIndex,
     // A new fire, a new asking.
     rehearsed: false,
+    fireLine: null,
     totalMetres: previous.totalMetres,
     totalCoins: previous.totalCoins,
     totalEncounters: previous.totalEncounters,
@@ -762,6 +774,7 @@ export function startNewDay(state: object, dayKey: string): JourneyState {
     // walking went.
     legIndex: 0,
     rehearsed: false,
+    fireLine: null,
     totalMetres: previous.totalMetres,
     totalCoins: previous.totalCoins,
     totalEncounters: previous.totalEncounters,
@@ -817,6 +830,8 @@ interface Stored {
   leg?: number;
   /** 1 when this leg's rehearsal has been played. Absent reads as not yet — the fire asks. */
   rh?: 1;
+  /** Tonight's line at the fire. Absent until it is taken up. */
+  line?: KeptLine;
   /** Festivals performed, lifetime. Absent in pre-v1.0 saves, which reads as 0. */
   fests?: number;
   /** Absent in saves from before run 528: see `lastFestivalAt`. */
@@ -886,6 +901,7 @@ export function saveJourney(state: object, force = false, nowMs: number = Date.n
       song: j.songChoice,
       leg: j.legIndex,
       ...(j.rehearsed ? { rh: 1 as const } : {}),
+      ...(j.fireLine ? { line: j.fireLine } : {}),
       visited: j.visited,
       tunes: j.tunes,
       known: j.known,
@@ -1022,6 +1038,7 @@ export function loadJourney(dayKey: string, nowMs?: number): JourneyState | null
       songChoice: parsed.song,
       legIndex: parsed.leg,
       rehearsed: parsed.rh === 1,
+      fireLine: parsed.line,
       visited: parsed.visited,
       tunes: parsed.tunes,
       known: parsed.known,
@@ -1120,6 +1137,7 @@ function normalize(input: unknown): JourneyState {
     toldOnce: stringList(raw.toldOnce, MAX_TOLD_ONCE),
     legIndex: Math.max(0, Math.floor(finiteOr(raw.legIndex, 0))),
     rehearsed: raw.rehearsed === true,
+    fireLine: keptLine(raw.fireLine),
     totalMetres: Math.max(0, finiteOr(raw.totalMetres, 0)),
     totalCoins: Math.max(0, finiteOr(raw.totalCoins, 0)),
     totalEncounters: Math.max(0, Math.floor(finiteOr(raw.totalEncounters, 0))),

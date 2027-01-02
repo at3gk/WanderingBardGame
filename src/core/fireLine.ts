@@ -192,6 +192,44 @@ export interface LineProgress {
 
 export const LINE_START: LineProgress = { index: 0, strays: 0, helped: false };
 
+/**
+ * Tonight's line as it stands, kept with the walk (M233, run 647): a phone that rings
+ * may never bring the app back. Without it a line begun was swapped for another one,
+ * and a fire that had been answered asked again.
+ */
+export interface KeptLine {
+  /** The tune's id, and which of its lines (`lineKey`). */
+  song: string;
+  key: string;
+  progress: LineProgress;
+  /** Places already answered by name, so none is counted twice. */
+  told: number[];
+  /** Found to the end, or left early: the fire does not ask again. */
+  done?: 'found' | 'left';
+}
+
+/** What a save says of tonight's line, or null when it makes no sense. */
+export function keptLine(raw: unknown): KeptLine | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const { song, key, progress, told, done } = raw as Record<string, unknown>;
+  if (typeof song !== 'string' || typeof key !== 'string') return null;
+  const notes = key.split(' ').length;
+  const whole = (value: unknown, most: number) => (Number.isInteger(value) ? Math.max(0, Math.min(most, value as number)) : 0);
+  const p = (progress && typeof progress === 'object' ? progress : {}) as Record<string, unknown>;
+  return {
+    song,
+    key,
+    progress: { index: whole(p.index, notes), strays: whole(p.strays, LINE_HELP_AFTER), helped: p.helped === true },
+    told: Array.isArray(told) ? told.filter((step) => Number.isInteger(step)).slice(0, LINE_MAX_NOTES) : [],
+    ...(done === 'found' || done === 'left' ? { done } : {}),
+  };
+}
+
+/** The line of this tune that goes by `key`, if it still has it. */
+export function lineByKey(song: Song, key: string, known: (step: number) => boolean): LineNote[] | null {
+  return phrases(song).map((phrase) => lineOf(song, phrase, known)).find((line) => line.length > 0 && lineKey(line) === key) ?? null;
+}
+
 export function lineFound(progress: LineProgress, line: readonly LineNote[]): boolean {
   return progress.index >= line.length;
 }

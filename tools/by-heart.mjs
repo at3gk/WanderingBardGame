@@ -35,7 +35,7 @@ async function run([name, width, height, play]) {
   await page.evaluate(() => {
     const st = window.bard.stage;
     st.journey = { ...st.journey, tunes: ['twinkle', 'mary'], known: ['twinkle', 'mary'], roads: { twinkle: 2, mary: 3 } };
-    st.lineAnswered = true;
+    st.journey = { ...st.journey, fireLine: { song: 'mary', key: '2', progress: { index: 1, strays: 0, helped: false }, told: [], done: 'left' } };
     st.pose({ s: st.road.lengthM - 1 });
     st.posed = false;
   });

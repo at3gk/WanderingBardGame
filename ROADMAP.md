@@ -8,7 +8,6 @@ judged by playing at 360x740 and 390x844 as well as by tests.
 
 | # | Area | Task |
 |---|---|---|
-| M233 | mobile features | **The phone rings in the middle of the fire's line.** Opening the line already counts it as answered (`openLine`), so if the app is then killed the offer may be gone and the line is not asked again for twelve fires. Play it: open the line, find two notes, kill and reopen, at 360x740. If the line is lost, offer it again that evening. |
 | M12 | performance | **Cool and steady for 20 minutes: the real-phone half.** The code is done (run 440). Waits for the human's report from a phone; then tune `framePace.ts`, `isEntryGpu` and `POST_BY_TIER` to it. |
 
 Every tenth run is a first-time-player review that reorders this table. The

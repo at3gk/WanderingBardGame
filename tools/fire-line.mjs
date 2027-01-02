@@ -123,7 +123,7 @@ for (const [name, width, height] of PROFILES) {
     await pageUp();
     const left = await page.evaluate(() => ({ open: !!window.bard.stage.lineScreen, wrote: window.bard.stage.hud.pageBox.textContent.includes('You found'), offered: window.bard.stage.hud.offered }));
     check(!left.open && !left.wrote && !left.offered, 'leaving early was not the end of it');
-    await page.evaluate(() => { const s = window.bard.stage; s.lineAnswered = false; s.openTonightsPage(); });
+    await page.evaluate(() => { const s = window.bard.stage; s.journey = { ...s.journey, fireLine: null }; s.openTonightsPage(); });
     await pageUp();
     offer = await press('campOffer');
     await page.touchscreen.tap(offer.x, offer.y);
@@ -158,7 +158,7 @@ for (const [name, width, height] of PROFILES) {
     delete s.scaffold.positions[3];
     s.scaffold.lines = [];
     s.journey = { ...s.journey, campfires: 6, tunes: ['oldman'] };
-    s.lineAnswered = false;
+    s.journey = { ...s.journey, fireLine: null };
     s.openTonightsPage();
   });
   await pageUp();
@@ -179,7 +179,7 @@ for (const [name, width, height] of PROFILES) {
   // asks for it again, though every other place is known less; the one after need not.
   const fire = async (miss) => {
     await page.waitForFunction(() => !window.bard.stage.lineScreen, null, { timeout: 15000 });
-    await page.evaluate(() => { const s = window.bard.stage; s.lineAnswered = false; s.openTonightsPage(); });
+    await page.evaluate(() => { const s = window.bard.stage; s.journey = { ...s.journey, fireLine: null }; s.openTonightsPage(); });
     await pageUp();
     offer = await press('campOffer');
     await page.touchscreen.tap(offer.x, offer.y);

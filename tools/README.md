@@ -1124,6 +1124,12 @@ comes back when it should, nothing covers a place, and the page returns saying
 what was found. `ONLY=small|portrait|landscape|tablet|tablet-wide` runs one, about 30 s.
 `SHOTS=1` for pictures. Exits 1 on a failure.
 
+## `line-kept.mjs`
+
+The app is killed half way through the fire's line, as it plays back, and after leaving it early (M233, run 647):
+the same line comes back with its notes on it, and an answered fire does not ask again. A new browser with only
+what was on disk stands for the kill. `VIEWPORT=390x844`, `SHOTS=<dir>`. Under a minute.
+
 ## `fire-ahead.mjs`
 
 Is the camp's fire in the picture over the last 75 m of a road, by day's end and by
