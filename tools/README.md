@@ -1322,9 +1322,10 @@ itself. The line is on the staff, its first note waits, his hands clear the pape
 
 ## `staff-return.mjs`
 
-Can the bard be seen, and the first note read, as the staff comes back after a
-meeting, a view and a busk (run 466)? Three screens, about 45 s. `VIEWPORT=`
-narrows it, `LOG=1` prints samples, `SHOTS=<dir>` writes pictures.
+Can the bard be seen, and the first note read, as the next tune comes onto the staff
+after a meeting, a view and a busk (run 466)? The stop's line is played first: the staff
+may not go away after it, nor the thumb be idle for over 4.4 s (run 653). Three screens, about
+a minute; `VIEWPORT=` narrows it, `IDLE=` is the limit, `LOG=1` prints samples, `SHOTS=<dir>` writes pictures.
 
 ## `walk-plays.mjs`
 
