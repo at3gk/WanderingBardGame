@@ -11,7 +11,7 @@
  * Pure: no DOM, no storage, no clock.
  */
 
-import { CLOAKS } from './cloaks';
+import { CLOAKS, costOf, type Cloak } from './cloaks';
 import { INSTRUMENTS, type InstrumentId } from './instruments';
 import { FESTIVAL_LEGS, firesToward, legsToFestival, type JourneyState } from './journey';
 import { type DailyRoad } from './road';
@@ -28,8 +28,8 @@ export interface RoadSign {
   country?: Country[];
   /** The instrument found at the last fire, held out. The line is then what its button says. */
   offer?: InstrumentId;
-  /** The first cloak can be bought. As with `offer`, the line is what its button says. */
-  cloak?: true;
+  /** A cloak he can pay for, held out. As with `offer`, the line is what its button says. */
+  cloak?: string;
   /** The way to the festival, once a fire has been reached since the last one. */
   fires?: { lit: number; total: number };
 }
@@ -41,11 +41,11 @@ export const FESTIVAL_TONIGHT_LINE = "Tonight's fire is the festival.";
 export const CLOAK_LINE = 'Choose a new cloak';
 
 /**
- * The road from this fire is the first with no instrument to hold out, and by
- * then a purse holds enough. Said on that road only, to somebody who has not
- * found the cloaks already.
+ * The roads from these fires start with no instrument to hold out, and by then a purse holds enough. It was the first of them only, and
+ * whoever passed it by walked on in red with a purse that filled for nothing
+ * (M240). Three times and no more: after that they know, and would rather not.
  */
-export const CLOAK_FIRE = 3;
+export const CLOAK_FIRES: readonly number[] = [3, 6, 9];
 
 export type Country = 'village' | 'forest' | 'river';
 
@@ -99,6 +99,15 @@ export function newlyFound(journey: JourneyState): { id: InstrumentId; name: str
   return found && found.id !== instrumentId && unlockedInstruments.includes(found.id) ? found : null;
 }
 
+/**
+ * The cloak the sign holds out on this road: the dearest the purse can pay for
+ * that isn't his, so it is the one that has just come within reach.
+ */
+export function cloakWithinReach({ campfires, cloaks, coins }: JourneyState): Cloak | null {
+  if (!CLOAK_FIRES.includes(campfires)) return null;
+  return CLOAKS.filter((cloak) => costOf(cloak, cloaks) > 0 && cloak.price <= coins).pop() ?? null;
+}
+
 /** Whether a tune from the second songbook has been carried, or chosen. */
 export function openedBookTwo({ songChoice, known }: JourneyState, walks: Readonly<Record<string, number>>): boolean {
   return BOOK_TWO_SONGS.some(({ id }) => walks[id] > 0 || songChoice === id || known.includes(id));
@@ -123,15 +132,16 @@ export function roadSign(
     sign.line = FESTIVAL_TONIGHT_LINE;
   } else {
     const found = newlyFound(journey);
+    const cloak = cloakWithinReach(journey);
     const tune = newTuneOn(road, journey.campfires, journey.songChoice, { ...Object.fromEntries(journey.known.map((id) => [id, 1])), ...walks });
     const lands = countryOf(road);
     const country = andList(lands);
     if (found) {
       sign.line = `Try the ${found.name}`;
       sign.offer = found.id;
-    } else if (journey.campfires === CLOAK_FIRE && journey.cloaks.length === 0 && journey.coins >= CLOAKS[1]!.price) {
+    } else if (cloak) {
       sign.line = CLOAK_LINE;
-      sign.cloak = true;
+      sign.cloak = cloak.id;
     } else if (tune) {
       sign.line = `New today: ${tune.title}`;
       sign.tune = tune.id;

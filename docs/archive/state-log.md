@@ -6246,3 +6246,5 @@ at every wall (`footGrass`): `view-near.mjs`.
 **Run 651** (core feel). **Quick notes stand apart** (M237): slimmer tail and ledger, a late swell, none on eighths. Days 3-5 played.
 
 **Run 652** (reasons to return). **No bird flies through the tune's name** (M238): past a view it waits for the flock to go.
+
+**Run 653** (core feel). **The next tune comes at once after a stop** (M239).

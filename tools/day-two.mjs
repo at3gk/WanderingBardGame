@@ -30,6 +30,8 @@ function save(awayMs, legs, mid) {
       // Today's road may have a stop where the half-done walk stands, and it would begin at once.
       visited: mid ? ['busk', 'crossroads', 'encounter', 'vista'].flatMap((kind) => [0, 1, 2].map((n) => `${key(awayMs)}/${kind}/${n}`)) : [], tunes: ['mary'],
       metres: 640 * legs + (mid ? 300 : 0), earned: 20 * legs, encounters: legs, campfires: legs, journal: [],
+      // Its coins are spent, so no cloak is held out (M240): `cloaks.mjs` looks at that.
+      cloaks: ['marigold'],
     },
     'wb.idle.v1': { v: 1, since: t, i: 'lute', q: 0.5 },
   };

@@ -293,7 +293,7 @@ import { postcardMark } from '../ui/pageMarks';
 import type { PostcardCard } from '../core/postcardCard';
 import { roadName } from '../core/roadName';
 import { cloakById } from '../core/cloaks';
-import { CLOAK_FIRE, newlyFound, openedBookTwo, roadSign } from '../core/roadSign';
+import { cloakWithinReach, newlyFound, openedBookTwo, roadSign } from '../core/roadSign';
 import { giftShown } from '../core/gifts';
 import { Attention } from '../core/attention';
 import { askOutright, claimOf, encounter, FireAnswers, letterGone, passedBy, readingOf, STANDING_LEAD_MS } from '../core/scaffold';
@@ -1904,8 +1904,8 @@ export class RoadStage implements Stage {
     this.syncSubject();
     // An instrument found at this fire is held out on the road from it, tonight as
     // tomorrow; the first note waits while that is looked at.
-    // So is the first cloak, on its own road.
-    const found = newlyFound(this.journey) !== null || this.journey.campfires === CLOAK_FIRE;
+    // So is a cloak, on its own roads.
+    const found = newlyFound(this.journey) !== null || cloakWithinReach(this.journey) !== null;
     if (found) this.tuneOpened = false;
     this.setPhase('walking');
     // At dusk again, even from a fire that burned until dawn.

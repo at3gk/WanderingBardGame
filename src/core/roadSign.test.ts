@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { wordCount } from '../ui/readingHold';
 import { createJourney, FESTIVAL_LEGS, type JourneyState } from './journey';
+import { CLOAKS } from './cloaks';
 import { generateRoad } from './road';
 import { roadName } from './roadName';
 import { INSTRUMENTS } from './instruments';
-import { CLOAK_FIRE, CLOAK_LINE, countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
+import { CLOAK_FIRES, CLOAK_LINE, countryOf, FESTIVAL_TONIGHT_LINE, FRESH_LINE, KEPT_LINE, newlyFound, newTuneOn, roadSign } from './roadSign';
 import { dailySeed } from './rng';
 import { songOnRoad } from './songChoice';
 import { BOOK_TWO_SONGS, SONGS } from './songs';
@@ -96,7 +97,7 @@ describe('the road sign (M15)', () => {
     expect(given).toEqual(INSTRUMENTS.slice(1).map((i) => i.id));
   });
 
-  it('says once that a purse is for something, on a road with no instrument to hold out', () => {
+  it('says three times that a purse is for something, each on a road with no instrument to hold out', () => {
     const road = roadOf(0);
     const said: number[] = [];
     for (let campfires = 0; campfires <= FESTIVAL_LEGS + 3; campfires++) {
@@ -105,11 +106,16 @@ describe('the road sign (M15)', () => {
       if (!sign.cloak) continue;
       said.push(campfires);
       expect(sign.line).toBe(CLOAK_LINE);
-      expect(roadSign({ ...walker, cloaks: ['river'] }, road, {}, true).cloak).toBeUndefined();
+      // The dearest he can pay for and hasn't got: what has just come within reach.
+      const held = CLOAKS.find(({ id }) => id === sign.cloak)!;
+      expect(held.price).toBeLessThanOrEqual(walker.coins);
+      expect(CLOAKS.filter(({ price }) => price > held.price && price <= walker.coins)).toEqual([]);
+      expect(roadSign({ ...walker, cloaks: [held.id] }, road, {}, true).cloak).not.toBe(held.id);
+      expect(roadSign({ ...walker, cloaks: CLOAKS.slice(1).map(({ id }) => id) }, road, {}, true).cloak).toBeUndefined();
       expect(roadSign({ ...walker, coins: 5 }, road, {}, true).cloak).toBeUndefined();
     }
-    expect(said).toEqual([CLOAK_FIRE]);
-    expect(INSTRUMENTS.some((i) => i.fire === CLOAK_FIRE)).toBe(false);
+    expect(said).toEqual(CLOAK_FIRES);
+    expect(INSTRUMENTS.some((i) => CLOAK_FIRES.includes(i.fire))).toBe(false);
   });
 
   it('has a new tune every road for a week after the festival, one from Book Two', () => {

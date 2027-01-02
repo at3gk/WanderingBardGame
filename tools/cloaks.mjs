@@ -2,7 +2,7 @@
 //
 // A save three fires old opens on the sign's "Choose a new cloak". Buys one there,
 // tries one it can't afford, goes back by the purse and by the case, and
-// comes back to the same cloak after a reload. A new player gets none of it.
+// comes back to the same cloak after a reload. The sixth fire holds one out again. A new player gets none of it.
 // VIEWPORT=390x844 (default). SHOTS=1 writes cloak-<name>.png and one of each
 // cloak on the road. About 40 s. Exits 1 on failure.
 //
@@ -112,6 +112,20 @@ try {
       }
     }
   }
+  // Held out again on the roads from the sixth and ninth fires (M240), what the purse now reaches, and that night as well.
+  const later = (campfires, coins, cloaks) => open({ v: 1, day, t: Date.now() - 6 * 3600e3, phase: 'resting', s: 640, f: 0.9, coins, delight: 0, instrument: 'lute',
+    unlocked: ['lute'], visited: [], tunes: [], metres: 640 * campfires, earned: 190 * campfires, encounters: 9, campfires, journal: [], cloaks });
+  const held = (on) => on.evaluate(() => document.querySelector('[data-offer]')?.dataset.offer ?? null);
+  const paints = (on) => on.evaluate(() => [...document.querySelectorAll('[data-offer] svg *')].map((n) => n.getAttribute('fill')).join());
+  const sixth = await later(6, 300, ['river']);
+  const night = await sixth.evaluate(() => window.bard.stage.journey.phase);
+  if (night === 'resting') { await sixth.evaluate(() => window.bard.stage.walkOn()); await sixth.waitForTimeout(2500); }
+  check((await held(sixth)) === 'cloak' && (await paints(sixth)).includes('8355a0'), 'the sixth fire holds out the heather one');
+  await shot(sixth, 'sixth');
+  const seventh = await later(7, 900, ['river']);
+  check((await held(seventh)) === null, 'the seventh holds out none');
+  const poor = await later(9, 100, ['river']);
+  check((await held(poor)) === null, 'nor does the ninth to a purse that cannot pay');
   const fresh = await open(null);
   await fresh.evaluate(() => window.bard.stage.hud.setCoins(20));
   await tapAt(fresh, await spot(fresh, 'purse'));
