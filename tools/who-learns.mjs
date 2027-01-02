@@ -23,7 +23,14 @@ for (const mode of ['plays', 'drums', 'third']) {
   await page.evaluate((how) => {
     const stage = window.bard.stage;
     const canvas = window.bard.app.renderer.domElement;
-    const tap = () => canvas.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true }));
+    // `lateMs`: how long ago the finger landed. This container can sleep through a note by a
+    // fifth of a second; a real touch carries its own time, and the game judges by that.
+    const tap = (lateMs = 0) => {
+      const touch = new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'touch', bubbles: true });
+      const at = performance.now() - lateMs;
+      Object.defineProperty(touch, 'timeStamp', { get: () => at });
+      canvas.dispatchEvent(touch);
+    };
     window.__taps = 0;
     const done = new Set();
     let nextAt = performance.now() + 500;
@@ -38,10 +45,10 @@ for (const mode of ['plays', 'drums', 'third']) {
           const lead = beat.hitTimeMs - now;
           if (lead > 20) break;
           done.add(beat.index);
-          if (lead < -200 && waiting !== beat.index) continue;
+          if (lead < -230 && waiting !== beat.index) continue;
           // A note that is being waited for has to be played, or nothing moves.
           if (how === 'third' && waiting !== beat.index && beat.index % 3) continue;
-          tap(); window.__taps++; break;
+          tap(waiting === beat.index ? 0 : Math.max(0, -lead)); window.__taps++; break;
         }
       }
       setTimeout(tick, 10);

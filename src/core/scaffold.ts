@@ -115,6 +115,8 @@ export interface PositionState {
   cap: number;
   /** Times it was found at the fire from its name alone. Absent is none. */
   found?: number;
+  /** True when its name was not enough at the last fire that asked (`FireAnswers`), false when it was. Absent: never asked. */
+  owed?: boolean;
 }
 
 export interface ScaffoldState {
@@ -212,6 +214,39 @@ export function askedByName(state: ScaffoldState, step: number, found: boolean):
   p.band = bandFor(p.strength, p.band);
   if (found) p.found = (p.found ?? 0) + 1;
   return state;
+}
+
+/**
+ * One fire's answers (M232, run 645).
+ *
+ * A name that was not enough comes back at the next fire whose tunes can ask it:
+ * shown one evening and recalled the next is when it sticks. Found later in the
+ * same line is not that, as the dot was there a moment ago, so it still comes back.
+ * It comes back once, then rests among the others, found or not: nobody is held
+ * to the one note they find hard.
+ */
+export class FireAnswers {
+  /** Places answered at this fire, and whether each was owed when it was asked. */
+  private readonly tried = new Map<number, boolean>();
+
+  constructor(private readonly state: ScaffoldState) {}
+
+  answer(step: number, found: boolean): void {
+    const p = positionState(this.state, step);
+    const first = !this.tried.has(step);
+    if (first) this.tried.set(step, p.owed === true);
+    askedByName(this.state, step, found);
+    if (this.tried.get(step)) p.owed = false;
+    else p.owed = !found || p.owed === true;
+  }
+}
+
+/** What the next fire should ask for first: a name that was not enough last time, or one never asked. */
+export function claimOf(state: ScaffoldState, step: number): 'owed' | 'new' | null {
+  const p = state.positions[step];
+  if (p?.owed) return 'owed';
+  // A save from before run 645 knows only what was found.
+  return p?.owed === undefined && !p?.found ? 'new' : null;
 }
 
 /** The stored support band for a position — how much help it has earned its way out of. */

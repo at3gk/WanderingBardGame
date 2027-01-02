@@ -128,6 +128,15 @@ describe('mostUsefulLine', () => {
     expect(best?.line.some((note) => note.asked && note.step === 3)).toBe(true);
   });
 
+  it('brings back a name that was not enough before one that is known less (M232)', () => {
+    const claim = (step: number) => (step === 3 ? ('owed' as const) : null);
+    const best = mostUsefulLine(SONGS, nothing, only(1), [], claim);
+    expect(best?.line.some((note) => note.asked && note.step === 3)).toBe(true);
+    // But never with a line from the last fires.
+    const again = mostUsefulLine(SONGS, nothing, only(1), [lineKey(best!.line)], claim);
+    expect(lineKey(again!.line)).not.toBe(lineKey(best!.line));
+  });
+
   it('leaves the last fires\' lines until the others have had a turn', () => {
     let lately: string[] = [];
     const asked = Array.from({ length: 6 }, () => {

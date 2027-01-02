@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { rememberLine } from './fireLine';
-import { askedByName, createScaffold, encounter } from './scaffold';
+import { askedByName, claimOf, createScaffold, encounter, FireAnswers } from './scaffold';
 import { currentLabelStyle, loadScaffold, saveScaffold, setLabelStyle } from './scaffoldStorage';
 
 /** Private to `scaffoldStorage.ts`, repeated here for the same reason `keepsake.test.ts` does. */
@@ -147,6 +147,25 @@ describe('places found by name (run 437)', () => {
     expect(back.positions[3].found).toBe(1);
     expect(back.positions[2].found).toBeUndefined();
     expect(back.positions[2].strength).toBe(1);
+  });
+});
+
+describe('names to ask for again (run 645)', () => {
+  it('come back after the game is closed, and older saves and rubbish read as none', () => {
+    const store = memoryStorage();
+    installStorage(store);
+    const state = createScaffold();
+    const answers = new FireAnswers(state);
+    answers.answer(2, false);
+    answers.answer(3, true);
+    encounter(state, 4);
+    saveScaffold(state, true, NOW);
+    const back = loadScaffold(NOW + 86_400_000);
+    expect([2, 3, 4].map((step) => claimOf(back, step))).toEqual(['owed', null, 'new']);
+    for (const a of [undefined, null, 7, { 9: 1, x: 1 }]) {
+      store.map.set(LEARN_KEY, JSON.stringify({ v: 1, t: NOW, p: { 2: [3, 3, 4] }, a }));
+      expect(claimOf(loadScaffold(NOW), 2)).toBe('new');
+    }
   });
 });
 

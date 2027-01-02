@@ -128,6 +128,12 @@ export function rememberLine(lately: readonly string[], line: readonly LineNote[
  * that is remembered waits until the others have had their turn (run 487): a
  * child whose letters are slow to come was asked the same one three nights running.
  *
+ * Before that come two claims, weighed alike (`claimOf`, M232, run 645): a name that
+ * was not enough at the last fire, and a place no fire has asked for; best a line with
+ * both. Going by the least known alone, a slow child met a name again at the next fire
+ * three times in ten, and a beginner might never be asked for low F. With only the
+ * first claim, new places waited too long.
+ *
  * A line that asks for a sharp or a flat comes before the rest (M156, run 582).
  * Only an evening with a tune from the second book has one, and weighed by its
  * place alone it lost nearly every time to a plain line walked the same day.
@@ -140,10 +146,12 @@ export function mostUsefulLine(
   known: (step: number) => boolean,
   reading: (step: number) => number,
   lately: readonly string[] = [],
+  claim: (step: number) => 'owed' | 'new' | null = () => null,
 ): { song: Song; line: LineNote[] } | null {
   let best: { song: Song; line: LineNote[] } | null = null;
   let weakest = Infinity;
   let marked = false;
+  let claimed = 0;
   let recent = Infinity;
   for (const song of songs) {
     for (const phrase of phrases(song)) {
@@ -152,11 +160,15 @@ export function mostUsefulLine(
       const least = Math.min(...line.filter((note) => note.asked).map((note) => reading(note.step)));
       const last = lately.indexOf(lineKey(line)); // -1 is not lately; then the longest ago
       const marks = line.some((note) => note.asked && markInKey(note.step, practiceKey(song)) !== null);
+      const claims = new Set(line.flatMap((note) => (note.asked ? claim(note.step) ?? [] : []))).size;
       if (last > recent) continue;
-      if (last === recent && (marks === marked ? least >= weakest : marked)) continue;
+      if (last === recent) {
+        if (marks !== marked ? marked : claims !== claimed ? claims < claimed : least >= weakest) continue;
+      }
       best = { song, line };
       weakest = least;
       marked = marks;
+      claimed = claims;
       recent = last;
     }
   }
