@@ -13,6 +13,7 @@
 //    it, no second offer, and the way on still there;
 //  - a later fire asks for the place known least, and saves that it was found;
 //  - a name that needed the dot is asked for again at the next fire, before one known less (run 645);
+//  - a place whose name was enough is asked for with no dot at the next fire, and one it was not is shown (M234);
 //  - leaving early goes back to the fire and writes nothing (first screen).
 // SHOTS=1 writes line-<profile>-<n>.png (cwd). ONLY=<profile> runs one (~15 s).
 //
@@ -207,6 +208,33 @@ for (const [name, width, height] of PROFILES) {
   check(owed === 1, `a name that needed the dot was not saved: ${owed}`);
   const again = await page.evaluate(() => window.bard.stage.lineFor().line.filter((l) => l.asked).map((l) => l.step));
   check(again.includes(3), `the next fire asks for ${again}, not the name that was missed`);
+  // Found by name last night, E is asked for at once tonight; missed, it has its dot.
+  for (const missed of [false, true]) {
+    await page.waitForFunction(() => !window.bard.stage.lineScreen, null, { timeout: 15000 });
+    await page.evaluate((missed) => {
+      const s = window.bard.stage;
+      for (const step of [0, 1, 2, 3, 4, 5]) s.scaffold.positions[step] = { strength: 4, peak: 4, band: 4, gained: 0, cap: 6, ...(step === 2 ? { found: 1, owed: false, missed } : {}) };
+      s.scaffold.lines = [];
+      s.journey = { ...s.journey, campfires: 1, tunes: ['mary'], fireLine: null };
+      s.openTonightsPage();
+    }, missed);
+    await pageUp();
+    offer = await press('campOffer');
+    await page.touchscreen.tap(offer.x, offer.y);
+    await page.waitForFunction(() => window.bard.stage.lineScreen, null, { timeout: 5000 });
+    await page.waitForTimeout(500);
+    const first = await state();
+    check(first.disc === 'E' && first.dot === missed, `E ${missed ? 'missed' : 'found'} last night came ${first.dot ? 'with' : 'without'} its dot`);
+    // Nobody taps: the name itself wears the ring, and tapping it shows the place.
+    await page.waitForTimeout(7200);
+    const ring = await page.evaluate(() => { const d = window.bard.stage.lineScreen.disc; const b = d.getBoundingClientRect(); return { on: d.children.length > 0, at: [b.left + b.width / 2, b.top + b.height / 2] }; });
+    check(ring.on === !missed, `after seven seconds the name ${ring.on ? 'wears' : 'has'} ${ring.on ? 'a' : 'no'} ring`);
+    await shot();
+    await page.touchscreen.tap(...ring.at);
+    const helped = await page.evaluate(() => { const s = window.bard.stage.lineScreen; return s.dot.style.display !== 'none' && s.disc.children.length === 0; });
+    check(helped, 'tapping the ringed name did not show the place');
+    await page.evaluate(() => window.bard.stage.back());
+  }
   if (bad.length) failed++;
   console.log(`${bad.length ? `FAILED (${bad.join('; ')})` : 'ok    '} ${name.padEnd(10)} places ${st.staff.stepGap.toFixed(1)} px apart, buttons ${Math.round(offer.w)} + ${Math.round(door.w)} px`);
   await ctx.close();

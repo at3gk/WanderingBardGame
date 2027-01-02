@@ -51,8 +51,11 @@ interface Stored {
   l?: 'solfege';
   /** The lines the last twelve fires asked for, so tonight's is another (run 487). */
   f?: string[];
-  /** Places a fire has asked for by name: 1 to be asked again, 0 when that was enough (run 645). */
-  a?: Record<string, 0 | 1>;
+  /**
+   * Places a fire has asked for by name: 1 to be asked again, 0 when that was enough (run 645),
+   * 2 when it has been asked again and was not enough then either (run 648).
+   */
+  a?: Record<string, 0 | 1 | 2>;
 }
 
 /**
@@ -153,7 +156,10 @@ export function loadScaffold(nowMs: number = Date.now()): ScaffoldState {
     if (Array.isArray(parsed.f)) state.lines = parsed.f.filter((line) => typeof line === 'string').slice(-LINES_REMEMBERED);
 
     for (const [step, owed] of Object.entries(parsed.a ?? {})) {
-      if (state.positions[Number(step)]) state.positions[Number(step)].owed = owed === 1;
+      const place = state.positions[Number(step)];
+      if (!place) continue;
+      place.owed = owed === 1;
+      place.missed = owed !== 0;
     }
 
     songChoice = typeof parsed.s === 'string' ? parsed.s : null;
@@ -203,7 +209,7 @@ export function saveScaffold(state: ScaffoldState, force = false, nowMs: number 
     for (const [step, s] of Object.entries(state.positions)) {
       p[step] = [Math.round(s.strength * 10) / 10, Math.round(s.peak * 10) / 10, s.band];
       if (s.found) p[step].push(s.found);
-      if (s.owed !== undefined) a[step] = s.owed ? 1 : 0;
+      if (s.owed !== undefined) a[step] = s.owed ? 1 : s.missed ? 2 : 0;
       if (s.gained > 0) g[step] = [s.gained, s.cap];
     }
     const record: Stored = { v: 1, t: nowMs, p };

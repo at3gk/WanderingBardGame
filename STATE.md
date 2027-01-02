@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **647**. Next review: **648**.
+Run counter: **648**. Next review: **658**.
 
 ## Next
 
-The review (run 648), which refills the roadmap.
+M235, then M236. Not learning.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -138,7 +138,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The festival: `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. `festival-eve.mjs` (`LOOK=1`).
   `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
-  feeds the scaffold through `FireAnswers` only; `claimOf` says what is asked first.
+  feeds the scaffold through `FireAnswers` only; `claimOf` says what is asked first, `askOutright` what has no dot.
   Songs, order or fade changed: `monthOfWalking.test.ts`. `fire-line.mjs` (`ONLY=small`).
   Kept at every tap in `journey.fireLine`; `done` is answered. `line-kept.mjs`.
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
@@ -178,5 +178,5 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 647** (mobile features). **A line half found is still there after the phone rings** (M233): it used to ask for another,
-and an answered fire asked again.
+**Run 648** (learning, review). **A name found is recalled the next time, not shown again** (M234): `askOutright`. Days 1 to 12 in part
+played: nothing broke. Weakest left: M235, M236.

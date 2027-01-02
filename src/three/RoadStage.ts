@@ -296,7 +296,7 @@ import { cloakById } from '../core/cloaks';
 import { CLOAK_FIRE, newlyFound, openedBookTwo, roadSign } from '../core/roadSign';
 import { giftShown } from '../core/gifts';
 import { Attention } from '../core/attention';
-import { claimOf, encounter, FireAnswers, passedBy, readingOf, STANDING_LEAD_MS, supportFor } from '../core/scaffold';
+import { askOutright, claimOf, encounter, FireAnswers, letterGone, passedBy, readingOf, STANDING_LEAD_MS } from '../core/scaffold';
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
 import {
@@ -414,8 +414,6 @@ const MIN_BUSK_MS = 30_000;
 /** How far up the road a listener is when the tune first reaches them, and how briskly they come. */
 const LISTENER_COMES_FROM_M = 7;
 const LISTENER_WALK_SPEED = 1.8;
-/** A letter the walk has faded this far is asked for at the fire without being shown first. */
-const LINE_KNOWN_SUPPORT = 1;
 /** However short the tune, and however long. */
 const MIN_BUSK_PASSES = 1;
 const MAX_BUSK_PASSES = 3;
@@ -4766,7 +4764,7 @@ export class RoadStage implements Stage {
     return line.length > 0 ? { song: songs[0], line } : null;
   }
 
-  private readonly lineKnown = (step: number) => supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT;
+  private readonly lineKnown = (step: number) => askOutright(this.scaffold, step);
 
   /** The line begun at this fire and not finished (M233), or else the one it would ask for. */
   private tonightsLine(): { song: Song; line: LineNote[]; from?: KeptLine } | null {
@@ -4797,7 +4795,7 @@ export class RoadStage implements Stage {
       const song = songForPass(id, biome, 0);
       return song.id === id && song.notes.every((note) => {
         const step = note.rest ? null : stepInKey(note.semitone, songKey(song));
-        return step === null || supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT;
+        return step === null || letterGone(this.scaffold, step);
       });
     };
     const id = byHeartTune(songChoice, tunes, roads, easy, hearts);

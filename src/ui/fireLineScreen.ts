@@ -70,6 +70,8 @@ const SHEET_PAST_STAFF = 16;
 /** Playing the line back: ms a beat, and the breath before and after. */
 const BEAT_MS = 520;
 const BREATH_MS = 700;
+/** A name nobody has answered for this long wears the ring itself: tapping it shows the place (M234). */
+const STUCK_MS = 7000;
 
 export interface FireLineOptions {
   song: Song;
@@ -109,6 +111,7 @@ export class FireLineScreen {
   private playedBack = -1;
   private readonly told: Set<number>;
   private nameTimer = 0;
+  private stuckTimer = 0;
   private timers: number[] = [];
   private readonly onResize = () => this.layout();
 
@@ -157,19 +160,7 @@ export class FireLineScreen {
       pointerEvents: 'none',
     });
     // The same "tap here" the first note of the walk wears.
-    const ring = box({
-      inset: '-15px -12px',
-      borderRadius: '50%',
-      border: `3px solid ${PAGE_EMBER}`,
-    });
-    this.dot.appendChild(ring);
-    if (!wantsCalm()) ring.animate?.(
-      [
-        { transform: 'scale(0.8)', opacity: 0.9 },
-        { transform: 'scale(1.25)', opacity: 0.15 },
-      ],
-      { duration: 1100, iterations: Infinity, easing: 'ease-out' },
-    );
+    this.dot.appendChild(tapRing('-15px -12px'));
     this.name = box({
       fontSize: type(20),
       transform: 'translate(-50%, -50%)',
@@ -202,6 +193,7 @@ export class FireLineScreen {
       lineHeight: '1',
       pointerEvents: 'auto',
       cursor: 'pointer',
+      position: 'relative',
     });
     onPress(this.disc, () => this.help());
     this.hint = plain({});
@@ -249,7 +241,7 @@ export class FireLineScreen {
 
   destroy(): void {
     window.removeEventListener('resize', this.onResize);
-    for (const timer of [...this.timers, this.nameTimer]) window.clearTimeout(timer);
+    for (const timer of [...this.timers, this.nameTimer, this.stuckTimer]) window.clearTimeout(timer);
     this.root.remove();
   }
 
@@ -364,6 +356,8 @@ export class FireLineScreen {
     const note = line[progress.index];
     const shown = dotShown(progress, line);
     this.dot.style.display = shown ? 'block' : 'none';
+    window.clearTimeout(this.stuckTimer);
+    if (note && !shown) this.stuckTimer = window.setTimeout(() => this.disc.appendChild(tapRing('-9px')), STUCK_MS);
     this.disc.style.visibility = note ? 'visible' : 'hidden';
     if (!note) {
       this.hint.textContent = 'There it is. Listen.';
@@ -485,6 +479,19 @@ function plain(style: Style): HTMLDivElement {
 
 function box(style: Style): HTMLDivElement {
   return plain({ position: 'absolute', ...style });
+}
+
+/** "Tap here", without a word. */
+function tapRing(inset: string): HTMLDivElement {
+  const ring = box({ inset, borderRadius: '50%', border: `3px solid ${PAGE_EMBER}`, pointerEvents: 'none' });
+  if (!wantsCalm()) ring.animate?.(
+    [
+      { transform: 'scale(0.8)', opacity: 0.9 },
+      { transform: 'scale(1.25)', opacity: 0.15 },
+    ],
+    { duration: 1100, iterations: Infinity, easing: 'ease-out' },
+  );
+  return ring;
 }
 
 function onPress(node: HTMLElement, press: () => void): void {
