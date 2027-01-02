@@ -10,7 +10,7 @@ M240.
 
 ## Blocked on human
 
-`docs/store/release.md`: play it, hand it to a child,
+`docs/store/release.md`: play it, give it to a child,
 Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone. Close PRs 446, 409.
 
 ## Know before touching
@@ -179,4 +179,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 653** (core feel). **The next tune comes at once after a stop** (M239): 5.5 s idle, now 3-4.
+**Run 653** (core feel). **The next tune comes at once after a stop** (M239).
