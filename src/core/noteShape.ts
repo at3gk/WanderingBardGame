@@ -73,8 +73,8 @@ export function paintNote(
     const back = -way;
     ctx.beginPath();
     ctx.moveTo(stemX - STEM_WIDTH / 2, tip);
-    ctx.bezierCurveTo(stemX + 0.08, tip + back * 0.36, stemX + 0.62, tip + back * 0.42, stemX + 0.4, tip + back * 1.02);
-    ctx.bezierCurveTo(stemX + 0.46, tip + back * 0.66, stemX + 0.2, tip + back * 0.56, stemX - STEM_WIDTH / 2, tip + back * 0.46);
+    ctx.bezierCurveTo(stemX + 0.06, tip + back * 0.36, stemX + 0.44, tip + back * 0.46, stemX + 0.24, tip + back * 1.12);
+    ctx.bezierCurveTo(stemX + 0.28, tip + back * 0.76, stemX + 0.14, tip + back * 0.62, stemX - STEM_WIDTH / 2, tip + back * 0.52);
     ctx.closePath();
     ctx.fill();
   }

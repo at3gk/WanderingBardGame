@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **650**. Next review: **658**.
+Run counter: **651**. Next review: **658**.
 
 ## Next
 
-M237, then play days 3 to 5, refill the roadmap.
+M238.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -40,6 +40,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Each instrument has its own row in `CARRIES` (`Bard.ts`): place, size, hands, how far it drops at a busk (`low`).
   `INSTRUMENT=<id> busk-faces.mjs`.
 - A note's place is its timing: never nudge one before the barline. Past it, it gives way (`giveWay`): `note-clear.mjs`.
+- Quick notes: tail, ledger and swell keep them apart (`noteGap.test.ts`).
 - Two beats or more stay as long as they last (`heldForMs`): `staff-empty.mjs`.
 - Staff, note or sky colours: `spark-seen.mjs` and `staff-contrast.mjs`, and with `VIEWPORT=844x390`, `INSTRUMENT=reed-flute`.
 
@@ -178,5 +179,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 650** (reasons to return). **A tune's name leaves the view alone** (M236): it goes in the top corner opposite
-(`viewSide`, `cornerNameBox`).
+**Run 651** (core feel). **Quick notes stand apart** (M237): slimmer tail and ledger, a late swell, none on eighths. Days 3-5 played.

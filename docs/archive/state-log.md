@@ -6240,3 +6240,5 @@ played: nothing broke. Weakest left: M235, M236.
 
 **Run 649** (art). **What a view looks at is stone up close** (M235): all five were blank slabs from 20 m. Now `setStones`, and grass
 at every wall (`footGrass`): `view-near.mjs`.
+
+**Run 650** (reasons to return). **A tune's name leaves the view alone** (M236): it goes in the top corner opposite (`viewSide`, `cornerNameBox`).
