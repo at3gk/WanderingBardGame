@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **643**. Next review: **648**.
+Run counter: **644**. Next review: **648**.
 
 ## Next
 
-M230.
+M232 (643, 644 were art).
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -181,4 +181,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 643** (art). **Nobody at a busk is met again as a stranger** (M229): new farmer, post, tinker, big child.
+**Run 644** (art). **The two sent to bed are dressed for it** (M230): `gown`, `hair`.
