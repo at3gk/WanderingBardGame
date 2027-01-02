@@ -144,7 +144,7 @@ const runOne = async ([name, { width, height, ...rest }, first]) => {
     // A line of the tune with the longest title was found there (M189): it is told, in fewer words if it must be.
     const said = await page.evaluate(() => {
       const s = window.bard.stage;
-      s.lineFoundIn = { id: 'my-bonnie', title: 'My Bonnie Lies Over the Ocean' };
+      s.journey = { ...s.journey, fireLine: { song: 'my-bonnie', key: '2', progress: { index: 1, strays: 0, helped: false }, told: [], done: 'found' } };
       // With a gift and a sky to look up at, as on a second month's evening.
       const dayFraction = 0.9;
       s.hud.showPage({ ...s.composeTonightsPage(), moments: [

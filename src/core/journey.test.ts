@@ -28,6 +28,7 @@ import {
   loadJourney,
   staysOnRoad,
   noteFestival,
+  noteFireLine,
   noteRehearsal,
   noteMet,
   noteTune,
@@ -1089,6 +1090,38 @@ describe('noteRehearsal — one attempt per fire', () => {
     delete raw.rh;
     store.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(raw));
     expect(loadJourney(DAY)?.rehearsed).toBe(false);
+  });
+});
+
+describe("tonight's line is kept (M233, run 647)", () => {
+  const resting = () => enterPhase(walking({ s: LENGTH }), 'resting');
+  const half = { song: 'mary', key: '4 2 4 4', progress: { index: 2, strays: 1, helped: false }, told: [4] };
+
+  it('comes back from the save as far as it had got, and whether it is done', () => {
+    installStorage(memoryStorage());
+    saveJourney(noteFireLine(resting(), half), true);
+    expect(loadJourney(DAY)?.fireLine).toEqual(half);
+    saveJourney(noteFireLine(resting(), { ...half, done: 'left' }), true);
+    expect(loadJourney(DAY)?.fireLine?.done).toBe('left');
+  });
+
+  it('is gone with the fire it belonged to', () => {
+    const asked = noteFireLine(resting(), half);
+    expect(startNextLeg(asked).fireLine).toBeNull();
+    expect(startNewDay(asked, NEXT_DAY).fireLine).toBeNull();
+  });
+
+  it('is nothing in an older save, or one that makes no sense', () => {
+    installStorage(memoryStorage());
+    saveJourney(resting(), true);
+    expect(loadJourney(DAY)?.fireLine).toBeNull();
+    const raw = JSON.parse(globalThis.localStorage.getItem(JOURNEY_STORAGE_KEY) ?? '{}') as Record<string, unknown>;
+    for (const line of [7, [], { song: 'mary' }]) {
+      globalThis.localStorage.setItem(JOURNEY_STORAGE_KEY, JSON.stringify({ ...raw, line }));
+      expect(loadJourney(DAY)?.fireLine).toBeNull();
+    }
+    globalThis.localStorage.setItem(JOURNEY_STORAGE_KEY, JSON.stringify({ ...raw, line: { song: 'mary', key: '4 2', progress: { index: 99 }, done: 'maybe' } }));
+    expect(loadJourney(DAY)?.fireLine).toEqual({ song: 'mary', key: '4 2', progress: { index: 2, strays: 0, helped: false }, told: [] });
   });
 });
 

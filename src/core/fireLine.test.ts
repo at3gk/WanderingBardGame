@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  lineByKey,
   LINES_REMEMBERED,
   LINE_MAX_NOTES,
   LINE_START,
@@ -201,5 +202,19 @@ describe('an evening with a tune from the second book (M156, run 582)', () => {
     const tonight = [SONGS[3], BOOK_TWO_SONGS[0]];
     const first = lineKey(mostUsefulLine(tonight, () => true, () => 1)!.line);
     expect(lineKey(mostUsefulLine(tonight, () => true, () => 1, [first])!.line)).not.toBe(first);
+  });
+});
+
+describe('lineByKey (M233, run 647)', () => {
+  it('finds again every line any tune can be asked for', () => {
+    for (const song of [...SONGS, ...BOOK_TWO_SONGS]) {
+      const { line } = mostUsefulLine([song], () => true, () => 0)!;
+      expect(lineByKey(song, lineKey(line), () => true)).toEqual(line);
+    }
+  });
+
+  it('is null for a line the tune does not have', () => {
+    expect(lineByKey(HOT_CROSS_BUNS, '9 9 9', () => false)).toBeNull();
+    expect(lineByKey(HOT_CROSS_BUNS, '', () => false)).toBeNull();
   });
 });

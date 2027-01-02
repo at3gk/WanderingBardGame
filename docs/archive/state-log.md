@@ -8,6 +8,8 @@ line.
 
 <!-- newest archived run goes here -->
 
+**Run 646** (art). **The old woman has a face, everybody shoes** (M231): `bun`, `shoe`.
+
 **Run 638** (art, review). **Wood grain runs the long way** (M224).
 
 **Run 637** (performance). **The ground is whole in the first picture** (M223): `grainGround`.
