@@ -729,6 +729,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-02, run 653.** **The next tune comes at once after a stop** (M239). After the last note at a meeting or a view a tap did nothing for 5.3 to 5.7 seconds. The staff was sent away and waited 1.4 s for the
+  camera to climb, a rule from when a meeting's shot was low and had no staff in it (run 466); since runs 568 and 570 it has one. The paper now stays and the next tune's first note comes onto it as he walks on, still
+  crossing all of it: 3.0 to 4.0 s, of which the last note ringing and a look at who was met are half. Past a view the tune's name is up sooner too, so a first line finished under it is not answered by birds; the next one is.
+  Rejected: a shorter flight for that first note, which leaves less time to read it. CUT: the wait, and its constant.
 - 2027-01-02 (run 651) — **Quick notes stand apart** (M237). Every tune's closest pair was measured from what is really drawn, at 360 px. On the hand drum an eighth touched the next note in This Old Man, Row Your
   Boat, Clementine and Amazing Grace (0 to 0.3 px of paper between them); on the lute the least was 0.3 px. Now at least 3 px on the drum and 7 px on the lute. A note's place is its timing and did not move: the tail
   and the ledger line are slimmer, a note swells only in the last sixth of its flight, and one shorter than a beat not at all. Rejected: a slower drum (its pace is its character) and fewer notes in view (less time to read).

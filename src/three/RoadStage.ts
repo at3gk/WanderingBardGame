@@ -174,7 +174,7 @@ import { freePlayRowLabel } from '../core/freePlay';
 import type { ImportSongDialog } from '../ui/importSongDialog';
 import { tomorrowSkyline } from '../core/skyline';
 import { settingOffPace } from '../core/settingOff';
-import { STAFF_BACK_SEC, staffPresence, tuneLeadSec } from '../core/staffReturn';
+import { staffPresence, tuneLeadSec } from '../core/staffReturn';
 import { TuneName } from '../core/tuneName';
 import { OutOfStep, TuneWait } from '../core/tuneWait';
 import { dayKey, mulberry32, randRange, subSeed } from '../core/rng';
@@ -1779,7 +1779,9 @@ export class RoadStage implements Stage {
     // The line that leads into a breath is the one to answer: then there is time to look up.
     const untilMs = untilBreathMs(walkTune, beat);
     const last = untilMs <= 4 * beatIntervalMs(this.tuneBpm) + 1;
-    const free = this.nothingAhead() && (last || untilMs > ANSWER_GAP_MS);
+    // Past a view the tune's name hangs in a top corner, where these birds would cross it: the next line has them.
+    const named = this.hud.journalHoldLeft > 0 && this.world.viewSideAt(this.journey.s);
+    const free = !named && this.nothingAhead() && (last || untilMs > ANSWER_GAP_MS);
     const count = this.roadAnswer.hit(sungIndex(walkTune, beat.index), beat.hitTimeMs, free);
     if (count === 0) return;
     const side = this.answerSide;
@@ -2081,7 +2083,7 @@ export class RoadStage implements Stage {
       this.bard.setPose('playing', 0.5);
     }
     this.walkTune = null;
-    this.anchorNewTune(tuneLeadSec(this.beats, 0));
+    this.anchorNewTune(tuneLeadSec(this.beats));
     if (!this.festivalQueue && !this.posed) this.wait.begin(this.beats, Number.NEGATIVE_INFINITY);
     this.rehearsalEndMs =
       this.beats[this.beats.length - 1].hitTimeMs + lateWindowMs() + BUSK_TAIL_MS;
@@ -2462,7 +2464,7 @@ export class RoadStage implements Stage {
     this.walkTune = null;
     this.creditedCoins = 0;
     this.creditedDelight = 0;
-    this.anchorNewTune(tuneLeadSec(this.beats, 0));
+    this.anchorNewTune(tuneLeadSec(this.beats));
     this.buskEndMs =
       this.beats[this.beats.length - 1].hitTimeMs + lateWindowMs() + BUSK_THANKS_AFTER_MS;
 
@@ -2773,7 +2775,7 @@ export class RoadStage implements Stage {
    * walking. A pinned song repeats for as long as it is pinned, which is the
    * point — repetition is how the letters come off the notes.
    */
-  private startWalkingTune(afterStop = false): void {
+  private startWalkingTune(staffUp = false): void {
     // Never stomp a running tune: entering `walking` twice, or from a pose,
     // must not restart the schedule under the notes already flying.
     if (this.performance) return;
@@ -2800,10 +2802,9 @@ export class RoadStage implements Stage {
     this.performance = createPerformance();
     this.hitsBeforeTune = 0;
     this.tuneMode = 'walk';
-    // A camera that has to climb back from a stop goes first, then the staff
-    // (core/staffReturn.ts). One that cuts has nothing to wait for.
-    const staffAfterSec = afterStop && !this.rig.calm ? STAFF_BACK_SEC : 0;
-    this.anchorNewTune(tuneLeadSec(this.beats, staffAfterSec));
+    // A meeting's or a view's line was on the staff until now: the paper stays,
+    // and this tune's first note comes onto it at once (core/staffReturn.ts).
+    this.anchorNewTune(tuneLeadSec(this.beats, staffUp));
 
     this.tuneNotesPerPass = song.notes.length;
     this.refreshLeads();
@@ -2819,7 +2820,7 @@ export class RoadStage implements Stage {
     this.notes.setKey(songKey(song));
     this.notes.setBeats(this.beats, this.tuneLeads);
     // The first of a visit is simply there; it is what they are to tap.
-    this.notes.setActive(true, this.tuneOpened);
+    this.notes.setActive(true, this.tuneOpened && !staffUp);
     this.bard.setWarmth(0);
 
     // The first tune of a visit opens with its first note already at the

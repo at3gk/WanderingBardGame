@@ -8,19 +8,15 @@
  * note reached the barline half a second after anybody could see it. A note
  * that cannot be read in time teaches nothing and feels like a mistake.
  *
- * So the staff waits for the camera, and the first note always crosses the
- * whole paper, entering as the paper has finished arriving.
+ * So the first note always crosses the whole paper, entering as the paper has
+ * finished arriving. The wait for the camera is gone again (M239, run 653): since
+ * runs 568 and 570 a stop has its own line on the staff, and a shot that leaves
+ * room for it, so the staff never goes away. Waiting for it to come back left
+ * five seconds after the last note in which a tap did nothing.
  *
  * Pure: no DOM, no audio, no Three.js.
  */
 import { TRAVEL_TIME_MS } from './beats';
-
-/**
- * Seconds from walking on to the staff, after a stop with a camera of its own.
- * By then the bard has climbed clear of where it will lie
- * (`tools/staff-return.mjs`). Seen, not derived.
- */
-export const STAFF_BACK_SEC = 1.4;
 
 /** Seconds the staff takes to arrive. */
 export const STAFF_FADE_SEC = 0.4;
@@ -32,11 +28,11 @@ interface PlayableBeat {
 
 /**
  * Seconds to start a tune's clock ahead of now, so that its first playable
- * note enters just as a staff that comes back `afterSec` from now has arrived.
+ * note enters just as the staff has arrived; at once when it is `up` already.
  */
-export function tuneLeadSec(beats: readonly PlayableBeat[], afterSec: number): number {
+export function tuneLeadSec(beats: readonly PlayableBeat[], up = false): number {
   const first = beats.find((beat) => !beat.rest);
-  const enters = Math.max(0, afterSec) + STAFF_FADE_SEC;
+  const enters = up ? 0 : STAFF_FADE_SEC;
   return Math.max(0, enters + (TRAVEL_TIME_MS - (first?.hitTimeMs ?? 0)) / 1000);
 }
 
