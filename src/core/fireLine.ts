@@ -6,7 +6,8 @@
  * a big still staff, and the asking is the point: the first time a place turns
  * up a dot shows it, and when it comes back only its *name* is given and the
  * player finds the place. That is reading, and recalling is what makes it
- * stick. A place whose letter the walk has already faded is asked straight away.
+ * stick. A place whose letter the walk has already faded is asked straight away, and so is
+ * one whose name was enough the last time a fire asked (`askOutright`, run 648).
  * The same note again straight after is never asked: its answer is the note just
  * written (run 487), so the dot stays and the thumb plays on.
  *
@@ -92,8 +93,8 @@ function lineOf(song: Song, [from, to]: Phrase, known: (step: number) => boolean
 
 /**
  * The tune's opening line, or the first after it that asks for something: some
- * tunes open on one note over and over. `known` says whether the walk has
- * already faded the letter off a place. Empty when there is not enough of a
+ * tunes open on one note over and over. `known` says which places need
+ * no dot first (`askOutright` in `core/scaffold.ts`). Empty when there is not enough of a
  * tune to find.
  */
 export function fireLine(song: Song, known: (step: number) => boolean = () => false): LineNote[] {
@@ -160,7 +161,9 @@ export function mostUsefulLine(
       const least = Math.min(...line.filter((note) => note.asked).map((note) => reading(note.step)));
       const last = lately.indexOf(lineKey(line)); // -1 is not lately; then the longest ago
       const marks = line.some((note) => note.asked && markInKey(note.step, practiceKey(song)) !== null);
-      const claims = new Set(line.flatMap((note) => (note.asked ? claim(note.step) ?? [] : []))).size;
+      const asks = [...new Set(line.flatMap((note) => (note.asked ? [note.step] : [])))].map(claim);
+      // Between lines with the same claims, the one that asks for more such places.
+      const claims = new Set(asks.filter(Boolean)).size + asks.filter(Boolean).length / 100;
       if (last > recent) continue;
       if (last === recent) {
         if (marks !== marked ? marked : claims !== claimed ? claims < claimed : least >= weakest) continue;

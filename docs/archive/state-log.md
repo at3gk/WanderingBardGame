@@ -6231,3 +6231,6 @@ were repeats, word for word.
 **Run 643** (art). **Nobody at a busk is met again as a stranger** (M229): new farmer, post, tinker, big child.
 
 **Run 645** (learning). **A name got wrong comes back soon** (M232): `claimOf`.
+
+**Run 647** (mobile features). **A line half found is still there after the phone rings** (M233): it used to ask for another,
+and an answered fire asked again.

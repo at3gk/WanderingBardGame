@@ -38,6 +38,9 @@ unreachable, that is said instead of papered over.
 
 > **Read again in run 618** (the summary and the rejected list). Nothing overturned.
 
+> **Read again in run 648** (the summary and findings 1 to 3). Nothing overturned. Competence has to be true: the fire went on showing a
+> child what they had already found by name, so there was nothing to be proud of (M234).
+
 > **Read again in run 628** (the summary and findings 1 and 2). Nothing overturned. What is missing now is not research: no player has answered yet.
 
 ## Honest summary of what the evidence supports

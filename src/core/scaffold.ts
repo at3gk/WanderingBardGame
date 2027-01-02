@@ -117,6 +117,8 @@ export interface PositionState {
   found?: number;
   /** True when its name was not enough at the last fire that asked (`FireAnswers`), false when it was. Absent: never asked. */
   owed?: boolean;
+  /** Its name was not enough the last time a fire asked, whether or not it is owed still (M234). */
+  missed?: boolean;
 }
 
 export interface ScaffoldState {
@@ -238,6 +240,7 @@ export class FireAnswers {
     askedByName(this.state, step, found);
     if (this.tried.get(step)) p.owed = false;
     else p.owed = !found || p.owed === true;
+    p.missed = !found || (!first && p.missed === true);
   }
 }
 
@@ -247,6 +250,26 @@ export function claimOf(state: ScaffoldState, step: number): 'owed' | 'new' | nu
   if (p?.owed) return 'owed';
   // A save from before run 645 knows only what was found.
   return p?.owed === undefined && !p?.found ? 'new' : null;
+}
+
+/** At this band or less the letter comes 600 ms before the line or later: the walk has all but taken it away. */
+const LETTER_GONE = 1;
+
+/** Whether the walk has all but taken this place's letter away. */
+export function letterGone(state: ScaffoldState, step: number): boolean {
+  return supportFor(state, step) <= LETTER_GONE;
+}
+
+/**
+ * Whether the fire may ask for a place the first time it turns up in a line, with no dot
+ * before it (M234, run 648): its letter has gone from the walk, or its name was enough the
+ * last time a fire asked. Going by the letter alone, a child who found E last night was
+ * shown E again tonight, and every night for two weeks; a beginner, all month. A name that
+ * was not enough gets its dot first, as often as it takes.
+ */
+export function askOutright(state: ScaffoldState, step: number): boolean {
+  const p = state.positions[step];
+  return letterGone(state, step) || (!!p?.found && !p.owed && !p.missed);
 }
 
 /** The stored support band for a position — how much help it has earned its way out of. */

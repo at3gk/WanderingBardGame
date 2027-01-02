@@ -80,7 +80,7 @@ Little Lamb* can tap it blind. So v1.0 rests on three things together:
    short line of the tune just walked, to find by thumb. It can be skipped, it
    is never marked, and a wrong note only sounds. **Shown, then asked** (run
    434): a dot shows a place the first time, and when it comes back only its name
-   is given. Another line each night (run 487), and none a second time before the festival (run 607). A name that was not enough is asked again at the next fire that can, once, and every place is asked for within the month (run 645). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
+   is given. On a later night a name that was enough is asked for at once, with no dot (run 648). Another line each night (run 487), and none a second time before the festival (run 607). A name that was not enough is asked again at the next fire that can, once, and every place is asked for within the month (run 645). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
    Then a tune heard on three roads, its letters gone, is asked for by heart, chosen or not (run 529).
 3. **A meeting leaves room to recall** (run 571). Nothing is timed there, so a half-known note stands bare for a moment
    and then its letter comes. Whoever taps sooner finds the letter left on the paper behind the tap. Day one is as on the walk.
@@ -729,6 +729,12 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-02, run 648.** **A name found is recalled the next time, not shown again** (M234). Days four to six, played: E was found by name
+  each night and shown with its dot again the next, because only a letter gone from the walk was asked for outright. In the simulated month a
+  beginner's thirteenth fire asked for 0.4 places and showed 3.1. Recalling on a later day is what makes it stick, so a place whose name was
+  enough the last time has no dot first (1.5 asked, 2.1 shown); one that was not enough is shown first, as often as it takes. Between lines with
+  the same claims, the one asking for more of them wins, so a missed name still comes back as soon as before. A name unanswered for seven
+  seconds wears the "tap here" ring, for whoever can't read the question. NOTHING CUT.
 - **2027-01-02, run 646.** **The old woman has a face, and everybody has shoes** (M231). At the second day's busk her hood, shawl and skin were one straw colour, so by day her head was a yellow box with two dots. She is bareheaded now, in silver
   hair with a knot on top, which no one else at a busk or on the road has; rejected: a deeper hood, which would have made her the first day's old woman again. Everybody standing ended in two bare sticks: they have shoes that step with the legs, and the two sent to bed are barefoot. CUT: nothing.
 - **2027-01-02, run 645.** **A name got wrong comes back soon** (M232). Days five to eight played as a child who finds half the names. The fire chose its line by the place known least, and counted finds but never

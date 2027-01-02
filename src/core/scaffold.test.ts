@@ -3,6 +3,7 @@ import { TRAVEL_TIME_MS } from './beats';
 import { DEFAULT_PERFORMANCE_CONFIG } from './performance';
 import {
   askedByName,
+  askOutright,
   claimOf,
   FireAnswers,
   beginSession,
@@ -326,5 +327,19 @@ describe('a name that was not enough comes back (M232, run 645)', () => {
     expect(fire(state, true)).toBeNull();
     askedByName(state, 1, true);
     expect(claimOf(state, 1)).toBeNull();
+  });
+
+  it('is asked with no dot first only when it was enough the last time (M234, run 648)', () => {
+    const state = createScaffold();
+    const after = (...found: boolean[]) => (fire(state, ...found), askOutright(state, 4));
+    expect(askOutright(state, 4)).toBe(false);
+    expect(after(true)).toBe(true);
+    expect(after(false)).toBe(false);
+    // Asked again and still not enough: it rests, and has its dot when it is next met.
+    expect(after(false)).toBe(false);
+    expect(claimOf(state, 4)).toBeNull();
+    expect(after(true)).toBe(true);
+    // A letter the walk has taken away is asked for whatever the fire has heard.
+    expect(askOutright(practise(createScaffold(), 4, 60), 4)).toBe(true);
   });
 });

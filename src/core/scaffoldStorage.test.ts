@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { rememberLine } from './fireLine';
-import { askedByName, claimOf, createScaffold, encounter, FireAnswers } from './scaffold';
+import { askedByName, askOutright, claimOf, createScaffold, encounter, FireAnswers } from './scaffold';
 import { currentLabelStyle, loadScaffold, saveScaffold, setLabelStyle } from './scaffoldStorage';
 
 /** Private to `scaffoldStorage.ts`, repeated here for the same reason `keepsake.test.ts` does. */
@@ -159,9 +159,14 @@ describe('names to ask for again (run 645)', () => {
     answers.answer(2, false);
     answers.answer(3, true);
     encounter(state, 4);
+    // Missed at two fires running: no longer owed, and still not known.
+    new FireAnswers(state).answer(5, false);
+    new FireAnswers(state).answer(5, false);
+    askedByName(state, 5, true);
     saveScaffold(state, true, NOW);
     const back = loadScaffold(NOW + 86_400_000);
     expect([2, 3, 4].map((step) => claimOf(back, step))).toEqual(['owed', null, 'new']);
+    expect([2, 3, 4, 5].map((step) => askOutright(back, step))).toEqual([false, true, false, false]);
     for (const a of [undefined, null, 7, { 9: 1, x: 1 }]) {
       store.map.set(LEARN_KEY, JSON.stringify({ v: 1, t: NOW, p: { 2: [3, 3, 4] }, a }));
       expect(claimOf(loadScaffold(NOW), 2)).toBe('new');
