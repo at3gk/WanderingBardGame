@@ -3,7 +3,8 @@ import { Box3, Mesh, Vector3 } from 'three';
 import { BUSK_COMPANIES, CALLED, buskCompanyOf } from '../../core/buskCompany';
 import { createPainterlyGlobals } from '../painterly';
 import { BUSK_LOOKS, buildBuskCompany } from './buskLooks';
-import { CART_WHEEL_M, PALETTES, TRAVELLER_KINDS, tyreGeometry } from './Traveller';
+import { LOOKS } from './meetingLooks';
+import { CART_WHEEL_M, PALETTES, TRAVELLER_KINDS, tyreGeometry, type TravellerLook } from './Traveller';
 
 const company = (fires: number) => buildBuskCompany(createPainterlyGlobals(), fires, 7);
 
@@ -19,6 +20,20 @@ describe('who stops at a busk (M180)', () => {
     for (const kind of TRAVELLER_KINDS) {
       const cloth = BUSK_LOOKS.map((looks) => looks[kind].palette?.cloth ?? PALETTES[kind].cloth);
       expect(new Set(cloth).size, kind).toBe(BUSK_COMPANIES);
+    }
+  });
+
+  it('has nobody who looks like somebody met on the road: another outline, or other cloth (M229)', () => {
+    const rgb = (hex: number) => [(hex >> 16) & 0xff, (hex >> 8) & 0xff, hex & 0xff];
+    const outline = (look: TravellerLook) => [look.skirt ?? false, look.head ?? 'own', look.beard !== undefined].join();
+    for (const looks of BUSK_LOOKS) {
+      for (const [part, met] of Object.entries(LOOKS)) {
+        const here = looks[met.kind];
+        if (outline(here) !== outline(met.look)) continue;
+        const [a, b] = [here, met.look].map((look) => rgb(look.palette?.cloth ?? PALETTES[met.kind].cloth));
+        const name = `${part} and the ${met.kind} in ${(here.palette?.cloth ?? PALETTES[met.kind].cloth).toString(16)}`;
+        expect(Math.hypot(...a.map((v, i) => v - b[i])), name).toBeGreaterThan(45);
+      }
     }
   });
 

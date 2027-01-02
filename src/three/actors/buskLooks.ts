@@ -99,12 +99,21 @@ function clothBolts({ cart, solid, add }: PropKit): void {
   });
 }
 
-/** A hay rake stood in his right hand, its teeth to the ground. */
-function hayRake({ body, solid, add }: PropKit): void {
-  const wood = solid(0x7a603e, 'wood');
-  add(body, boxPart(0.036, 1.28, 0.036, 0.9), wood, 0.26, 0.02, 0.14);
-  add(body, boxPart(0.27, 0.045, 0.045, 1), wood, 0.26, 0.05, 0.14);
-  for (let i = 0; i < 5; i++) add(body, boxPart(0.022, 0.05, 0.022, 1), wood, 0.16 + i * 0.05, 0, 0.14);
+/** A sheaf of wheat stood in the crook of the arm, its ears up: nobody met on the road holds anything so wide. */
+function wheatSheaf({ body, solid, add }: PropKit): void {
+  const sheaf = new Group();
+  sheaf.position.set(0.2, 0.24, 0.17);
+  sheaf.rotation.z = -0.06;
+  body.add(sheaf);
+  const straw = solid(0xcfa650, 'wood');
+  const ears = solid(0xf0cc74, 'wood');
+  // In at the band and out again above it, with the ears in three tufts.
+  add(sheaf, boxPart(0.17, 0.25, 0.15, 0.6), straw, 0, 0, 0);
+  add(sheaf, boxPart(0.1, 0.2, 0.09, 1.7), straw, 0, 0.25, 0);
+  add(sheaf, boxPart(0.12, 0.05, 0.11, 1), solid(0x7a5c3a, 'leather'), 0, 0.225, 0);
+  for (const side of [-1, 0, 1]) {
+    add(sheaf, boxPart(0.07, 0.17, 0.11, 0.6), ears, side * 0.055, 0.42, side * 0.02).rotation.z = side * -0.3;
+  }
 }
 
 /** A rod in one hand, and the day's catch in a creel at the hip. */
@@ -128,8 +137,9 @@ export const BUSK_LOOKS: readonly Readonly<Record<TravellerKind, TravellerLook>>
   },
   {
     walker: {
-      load: 'none', beard: 0x8a6a48, props: hayRake, rightHand: [0.26, 0.7, 0.14], holds: 1,
-      palette: { cloth: 0xf2f2ea, under: 0x5c7098, crown: 0xd2b468 },
+      // The farmer. In a white shirt and a beard, with a rake, they were the charcoal burner met 150 m on (M229).
+      load: 'none', skirt: true, head: 'scarf', props: wheatSheaf, rightHand: [0.25, 0.5, 0.2], holds: 1,
+      palette: { cloth: 0xffeeaa, under: 0x5a6c9a, crown: 0x9cc4e8 },
     },
     elder: { load: 'none', head: 'hat', props: applesBeside, palette: { cloth: 0xf8ccda, under: 0x8a5c78, crown: 0xd8bc80 } },
     child: { load: 'none', skirt: true, props: plaits, palette: { cloth: 0xa8a0e8, under: 0x7c74b0, crown: 0xa87a48 } },

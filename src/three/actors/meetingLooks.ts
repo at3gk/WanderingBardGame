@@ -181,8 +181,8 @@ function lanternAndPost({ body, solid, add }: PropKit): void {
 const HAND_ON_STAFF = [0.29, 0.66, 0.17] as const;
 
 export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; readonly look: TravellerLook }>> = {
-  // Tin blue beside his copper. In cream he looked bare-chested at sunset.
-  tinker: { kind: 'pedlar', look: { props: hangingPans, rightHand: [0.34, 0.5, 0.2], palette: { cloth: 0x9fb4cc, under: 0x7e6a55 } } },
+  // Tin blue beside his copper. In cream he looked bare-chested at sunset. The cap is his: no pedlar at a busk has one (M229).
+  tinker: { kind: 'pedlar', look: { head: 'cap', props: hangingPans, rightHand: [0.34, 0.5, 0.2], palette: { cloth: 0x9fb4cc, under: 0x7e6a55 } } },
   lamplighter: {
     kind: 'walker',
     look: {
@@ -197,7 +197,8 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
       palette: { cloth: 0xc9ac5a, under: 0x86705e, crown: 0xd2c7b0 },
     },
   },
-  bigChild: { kind: 'child', look: { load: 'none', skirt: true, palette: { cloth: 0xaaa3cc, under: 0x8a86ab } } },
+  // In white: in lilac she was the girl with plaits from the third day's busk (M229).
+  bigChild: { kind: 'child', look: { load: 'none', skirt: true, palette: { cloth: 0xf4f6ff, under: 0x8a86ab } } },
   smallChild: {
     kind: 'child',
     look: { load: 'none', skirt: true, head: 'cap', rightHand: [0.25, 0.2, 0.06], palette: { cloth: 0xc0ab72, under: 0x988760 } },
@@ -242,9 +243,10 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
     kind: 'walker',
     look: { load: 'none', skirt: true, beard: 0xe6e2da, props: pilgrimStaff, rightHand: HAND_ON_STAFF, holds: 1, palette: { cloth: 0xdcc8f4, under: 0x765c92, crown: 0x86727f } },
   },
+  // Post yellow. In a blue coat he was the traveller from the first busk, and lost at night (M229).
   post: {
     kind: 'walker',
-    look: { load: 'none', props: lanternAndPost, rightHand: [0.31, 0.56, 0.26], holds: 1, palette: { cloth: 0x708cc8, under: 0x5d6a90, crown: 0x5a72ac } },
+    look: { load: 'none', props: lanternAndPost, rightHand: [0.31, 0.56, 0.26], holds: 1, palette: { cloth: 0xf2d06a, under: 0x5d6a90, crown: 0x5a72ac } },
   },
   // Hooded, on her stone, with her staff. In the elder's own plum she was the old woman
   // from the first busk, met again as a stranger (M205, run 618).
