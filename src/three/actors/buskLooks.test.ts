@@ -99,6 +99,35 @@ describe('who stops at a busk (M180)', () => {
     }
   });
 
+  it('gives nobody a head, hair and shawl of one colour (M231)', () => {
+    const rgb = (hex: number) => [(hex >> 16) & 0xff, (hex >> 8) & 0xff, hex & 0xff];
+    for (const looks of BUSK_LOOKS) {
+      const p = { ...PALETTES.elder, ...looks.elder.palette };
+      const far = (a: number, b: number) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+      // A hood all but the colour of skin is no hood.
+      if (!looks.elder.head) expect(far(p.crown, p.skin), p.cloth.toString(16)).toBeGreaterThan(45);
+      expect(far(p.crown, p.cloth), p.cloth.toString(16)).toBeGreaterThan(30);
+    }
+  });
+
+  it('stands everybody in two shoes that step with the legs (M231)', () => {
+    for (let fires = 0; fires < BUSK_COMPANIES; fires++) {
+      for (const p of company(fires).filter((q) => q.kind !== 'elder')) {
+        const shoes: Mesh[] = [];
+        p.group.traverse((o) => void (o.name === 'shoe' && shoes.push(o as Mesh)));
+        expect(shoes.length).toBe(2);
+        const ahead = () => {
+          p.group.updateMatrixWorld(true);
+          const [a, b] = shoes.map((shoe) => new Box3().setFromObject(shoe).getCenter(new Vector3()).z);
+          return Math.abs(a - b);
+        };
+        expect(ahead()).toBeLessThan(0.01);
+        p.walk(0.15);
+        expect(ahead()).toBeGreaterThan(0.05);
+      }
+    }
+  });
+
   it('has a tyre that faces out all round, and in at the spokes', () => {
     const { position, normal } = tyreGeometry(0.2, 0.15, 0.05).attributes;
     for (let i = 0; i < position.count; i += 3) {

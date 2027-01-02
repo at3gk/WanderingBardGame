@@ -51,7 +51,7 @@ const FACE_FILL = 1.3;
 /** Where the seated elder's head joins her neck, metres up. */
 const ELDER_NECK_Y = 0.67;
 const PERSON_FILL = 0.8;
-/** The seated elder's shoes. */
+/** Everybody's shoes. */
 const SHOE = 0x5e4636;
 
 export type TravellerKind = 'walker' | 'elder' | 'child' | 'pedlar';
@@ -333,9 +333,10 @@ export interface TravellerLook {
   readonly gown?: boolean;
   /**
    * `scarf` is a cloth tied over the hair, `cap` a hat with no brim; `hair` is a bare head, short and
-   * on end, `longHair` one to the shoulders, both in `crown`. An elder with none keeps her hood.
+   * on end, `longHair` one to the shoulders, both in `crown`. An elder with none keeps her hood;
+   * `bun` is hers alone: her hair put up.
    */
-  readonly head?: 'hat' | 'scarf' | 'cap' | 'hair' | 'longHair';
+  readonly head?: 'hat' | 'scarf' | 'cap' | 'hair' | 'longHair' | 'bun';
   readonly beard?: number;
   /** Standing figures' sleeves, for a shirt of one cloth. Theirs are `under` without it. */
   readonly sleeves?: number;
@@ -542,7 +543,19 @@ export class Traveller {
       this.headPivot.add(head, face, mouth, ...eyes);
       mouth.name = 'mouth';
       for (const eye of eyes) eye.name = 'eye';
-      if (!hooded) {
+      if (look.head === 'bun') {
+        // Drawn back over the ears, with a knot on top that breaks the outline (M231). Every top
+        // but two ends inside the crown: a sliver of one showing is a white speck.
+        const locks = [
+          boxPart(0.226, 0.07, 0.25, 0.78).translate(0, 0.813, 0.004),
+          boxPart(0.1, 0.1, 0.1, 0.72).translate(0, 0.875, -0.03),
+          boxPart(0.2, 0.165, 0.1, 0.95).translate(0, 0.665, -0.055),
+          ...[-1, 1].map((side) => boxPart(0.034, 0.135, 0.13, 0.95).translate(side * 0.09, 0.69, 0.005)),
+        ];
+        const hair = add(mergeGeometries(locks), crown, 0, 0, 0);
+        hair.name = 'hair';
+        this.headPivot.add(hair);
+      } else if (!hooded) {
         this.headPivot.add(
           add(boxPart(0.2, 0.1, 0.2, 0.8), crown, 0, 0.83, 0),
           add(boxPart(0.36, 0.022, 0.33, 1), crown, 0, 0.825, 0.01),
@@ -633,6 +646,14 @@ export class Traveller {
       const legCloth = look.gown ? skin : under;
       this.legs.push(add(legGeo, legCloth, -0.088 * tall, 0, 0), add(legGeo, legCloth, 0.088 * tall, 0, 0));
       this.body.add(...this.legs);
+      // Shoes, turned out a little, that step with the legs; whoever is sent to bed is barefoot (M231).
+      const shoeCloth = look.gown ? skin : solid(SHOE, 0.4, 0.6, 'leather');
+      this.legs.forEach((leg, i) => {
+        const side = i === 0 ? -1 : 1;
+        const shoe = add(boxPart(0.108 * tall, 0.085 * tall, 0.2 * tall, 0.84, 0.78).rotateY(side * 0.16), shoeCloth, 0, 0, 0.04 * tall);
+        shoe.name = 'shoe';
+        leg.add(shoe);
+      });
       if (look.skirt) {
         // Wide at the hem and in at the waist: with a scarf, the outline that
         // says a woman at forty pixels, where a face says nothing.

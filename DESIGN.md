@@ -729,6 +729,8 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-02, run 646.** **The old woman has a face, and everybody has shoes** (M231). At the second day's busk her hood, shawl and skin were one straw colour, so by day her head was a yellow box with two dots. She is bareheaded now, in silver
+  hair with a knot on top, which no one else at a busk or on the road has; rejected: a deeper hood, which would have made her the first day's old woman again. Everybody standing ended in two bare sticks: they have shoes that step with the legs, and the two sent to bed are barefoot. CUT: nothing.
 - **2027-01-02, run 645.** **A name got wrong comes back soon** (M232). Days five to eight played as a child who finds half the names. The fire chose its line by the place known least, and counted finds but never
   misses, so for a slow child a missed name was asked at the next fire 31 times in 100, and 44 within two; now 51 and 63 (simulated month; a steady player 39 to 67). It comes back once, then rests, so nobody is held to one hard note.
   A place no fire has asked for has an equal claim, and every walker simulated is now asked for all twelve in the month (low F had missed 6 beginners in 100). Rejected, measured: missed names always first (new places waited too long, low F 78 in

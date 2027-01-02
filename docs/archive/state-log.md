@@ -6227,3 +6227,5 @@ were repeats, word for word.
 **Run 644** (art). **The two sent to bed are dressed for it** (M230): `gown`, `hair`.
 
 **Run 643** (art). **Nobody at a busk is met again as a stranger** (M229): new farmer, post, tinker, big child.
+
+**Run 645** (learning). **A name got wrong comes back soon** (M232): `claimOf`.
