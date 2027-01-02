@@ -6,7 +6,7 @@ import { cottageSites, ROAD_HALF_WIDTH, WorldStreamer } from './WorldStreamer';
 import { mulberry32 } from '../../core/rng';
 import { matterId } from '../render/surfaces';
 import { outwardFraction } from './geometry';
-import { isSeenThrough, VIEW_PLACE_HALF_M, VIEW_PLACE_ORDER, viewPlaceOfLeg, type ViewPlace } from './viewPlace';
+import { isSeenThrough, VIEW_PLACE_HALF_M, VIEW_PLACE_ORDER, viewPlaceOfLeg, viewSide, type ViewPlace } from './viewPlace';
 import { bellGeometry, FEET, footGrass, millSailsGeometry, MORTAR, viewPlaceGeometry, viewPlaceLampGeometry } from './viewPlaceGeometry';
 
 const ROADS = Array.from({ length: 60 }, (_, i) => generateRoad(9000 + i * 7919, `2026-07-${(i % 28) + 1}`));
@@ -137,5 +137,36 @@ describe('the shapes', () => {
       expect(spots.length).toBeLessThan(260);
     }
     expect(footGrass('castle', 0.1, mulberry32(5)).filter((p) => p.z > 0 && Math.abs(p.x) < 1)).toEqual([]);
+  });
+});
+
+describe('viewSide (M236)', () => {
+  it('says where the building stands until he is past it, and nothing elsewhere', () => {
+    const sides = { left: 0, right: 0 };
+    for (const { road, places } of placed) {
+      for (const place of places) {
+        const view = road.stops.find((stop) => stop.kind === 'vista' && stop.s < place.s && place.s - stop.s < 80);
+        expect(view).toBeDefined();
+        const side = viewSide(road, places, view!.s + 4);
+        expect(side).not.toBeNull();
+        sides[side!]++;
+        expect(viewSide(road, [place], place.s + 1)).toBeNull();
+        expect(viewSide(road, [place], place.s - 200)).toBeNull();
+      }
+    }
+    expect(sides.right).toBeGreaterThan(sides.left);
+  });
+
+  it('tells left from right', () => {
+    const { road, places } = placed.find((each) => each.places.length > 0)!;
+    const eye = sampleRoad(road, 200);
+    const at = (right: number): ViewPlace => ({
+      ...places[0],
+      s: 240,
+      x: eye.x + Math.sin(eye.heading) * 40 - Math.cos(eye.heading) * right,
+      z: eye.s + Math.cos(eye.heading) * 40 + Math.sin(eye.heading) * right,
+    });
+    expect(viewSide(road, [at(9)], 200)).toBe('right');
+    expect(viewSide(road, [at(-4)], 200)).toBe('left');
   });
 });

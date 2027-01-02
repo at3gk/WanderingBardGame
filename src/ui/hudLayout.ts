@@ -278,6 +278,17 @@ export function buskNameBox(chrome: HudChrome): HudBox {
   return { ...journal, left: safe.left + gutter, top: coins.top, width: Math.min(journal.width, safe.width * BUSK_NAME_WIDE) };
 }
 
+/** How far across an upright screen a name in a corner may reach before it takes a second row. */
+const CORNER_NAME_WIDE = 0.64;
+
+/** Where a tune is named while a view's building stands ahead (M236): the top corner it is not in. */
+export function cornerNameBox(chrome: HudChrome, corner: 'left' | 'right'): HudBox {
+  const { safe, gutter, coins, journal } = chrome;
+  const width = safe.width * CORNER_NAME_WIDE;
+  const left = corner === 'left' ? safe.left + gutter : safe.left + safe.width - gutter - width;
+  return { ...journal, left, top: coins.top, width };
+}
+
 /** How far a point on the screen is from the nearest mark on the bottom row, px. */
 export function roomByMarks(chrome: HudChrome, x: number, y: number): number {
   const to = (b: HudBox): number =>

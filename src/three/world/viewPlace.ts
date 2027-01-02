@@ -108,6 +108,17 @@ export function viewPlaces(
   });
 }
 
+/** It is in the picture from this far off. */
+const SEEN_FROM_M = 80;
+
+/** Which side of the way ahead the building is on, from `s`, or null with none ahead (M236). */
+export function viewSide(road: DailyRoad, places: readonly ViewPlace[], s: number): 'left' | 'right' | null {
+  const place = places.find((each) => each.s > s && each.s - s < SEEN_FROM_M);
+  if (!place) return null;
+  const eye = sampleRoad(road, s);
+  return (place.z - eye.s) * Math.sin(eye.heading) - (place.x - eye.x) * Math.cos(eye.heading) < 0 ? 'left' : 'right';
+}
+
 /** The lowest ground under it, or null where it cannot stand. */
 function ground(road: DailyRoad, x: number, z: number, wet: (x: number, z: number) => boolean): number | null {
   for (const stop of road.stops) {
