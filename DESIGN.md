@@ -729,6 +729,11 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- 2027-01-02 (run 651) — **Quick notes stand apart** (M237). Every tune's closest pair was measured from what is really drawn, at 360 px. On the hand drum an eighth touched the next note in This Old Man, Row Your
+  Boat, Clementine and Amazing Grace (0 to 0.3 px of paper between them); on the lute the least was 0.3 px. Now at least 3 px on the drum and 7 px on the lute. A note's place is its timing and did not move: the tail
+  and the ledger line are slimmer, a note swells only in the last sixth of its flight, and one shorter than a beat not at all. Rejected: a slower drum (its pace is its character) and fewer notes in view (less time to read).
+  CUT: the busk line "Nobody walked past while you played", which reads as nobody coming.
+
 - **2027-01-02, run 650.** **A tune's name leaves the view alone** (M236). He plays to the castle, sets off, and two seconds later the next tune's name lay across its tower. While the building stands ahead the name now
   hangs at the top of the glass, in the corner it is not in: the left, 98 walks in 100. Upright the purse waits for it, as at a busk. Rejected: waiting till he is past it, which is twenty seconds or more, by when a child
   has heard the tune and wondered. With the largest words its edge may still touch a roof. CUT: nothing.

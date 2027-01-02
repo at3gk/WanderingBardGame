@@ -91,7 +91,7 @@ const CROWD = [
 ];
 const SQUARE = [
   'Everybody stopped to hear you.',
-  'Nobody walked past while you played.',
+  'Even the ones in a hurry stopped.',
   'The whole road came over to listen.',
   'They will talk about this one tonight.',
 ];

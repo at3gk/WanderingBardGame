@@ -657,11 +657,9 @@ describe('bar lines (run 503)', () => {
   const songs = [...SONGS, ...BOOK_TWO_SONGS];
   const FOV = 50;
   const SHAPES = [360 / 740, 390 / 844, 844 / 390];
-  /** Half a head, in metres of arc, and an eighth's tail, which reaches a space right of its head. */
+  /** Half a head, in metres of arc, and an eighth's tail, which reaches 0.83 of a space right of its head's middle. */
   const HEAD_M = HEAD_RX * 2 * 0.082;
-  const TAIL_M = 0.164;
-  /** Three pixels at 360 wide: what the tip may lap in the tightest tune, three flats on the quickest instrument. */
-  const TIP_M = 0.024;
+  const TAIL_M = 0.136;
 
   it('stands in front of the first note of every bar, and nowhere else', () => {
     for (const song of songs) {
@@ -687,7 +685,7 @@ describe('bar lines (run 503)', () => {
           const after = staff.arcM * 0.7 - line.arc;
           const before = (gapMs / TRAVEL_TIME_MS) * staff.arcM - after;
           expect(after, song.id).toBeGreaterThan(HEAD_M);
-          expect(before, song.id).toBeGreaterThan(beats[i - 1].beats === 0.5 ? TAIL_M - TIP_M : HEAD_M);
+          expect(before, song.id).toBeGreaterThan(beats[i - 1].beats === 0.5 ? TAIL_M : HEAD_M);
         }
       });
     }

@@ -170,12 +170,15 @@ export function ringSizeM(roomM: number): number {
 }
 
 /**
- * The end of a note's flight, as shares of it: between these two the ink
- * climbs to full and the glyph swells to `ARRIVAL_SWELL`, so the note at the
- * barline is always the boldest mark on the staff. See `flatEnvelope`.
+ * The end of a note's flight, as shares of it: between the first two the ink
+ * climbs to full, and from `SWELL_START` the glyph swells to `ARRIVAL_SWELL`, so
+ * the note at the barline is the boldest mark on the staff. See `flatEnvelope`.
+ * The swell is late, and a note shorter than a beat has none: quick notes stand
+ * so close on a phone that swelling joined them up (run 651, `noteGap.test.ts`).
  */
 const URGENCY_START = 0.45;
 const URGENCY_END = 0.95;
+const SWELL_START = 0.84;
 const ARRIVAL_SWELL = 1.14;
 
 /** Instances reserved for glyphs. A bar of eighths at this travel time needs ten. */
@@ -310,7 +313,7 @@ const ATLAS_CELL_PX = 144;
 export const ATLAS_COLS = 10;
 export const ATLAS_ROWS = 10;
 /** One staff step in atlas pixels. */
-const STEP_PX = 22.8;
+export const STEP_PX = 22.8;
 
 /**
  * Half-thickness of a staff line, in diatonic steps.
@@ -354,8 +357,8 @@ const INK_SOFT_STEPS = 0.05;
  */
 const BAR_LINE_BEFORE_M = 0.15;
 /** How far an eighth's tail reaches right of its head: a quick tune on a narrow phone pushes the line closer. */
-const TAIL_REACH_M = 0.165;
-/** But never nearer than this to the head it belongs to. The tail's tip may touch it first. */
+const TAIL_REACH_M = 0.14;
+/** But never nearer than this to the head it belongs to. */
 const BAR_LINE_NEAREST_M = 0.115;
 const BAR_LINE_FADES_M = 0.62;
 const BAR_LINE_GONE_M = 0.3;
@@ -643,6 +646,8 @@ const CLEF_PAPER_HIGH = 10.8;
 interface LiveNote {
   index: number;
   hitTimeMs: number;
+  /** Shorter than a beat, so its neighbours are close: it does not swell. */
+  quick: boolean;
   /** Diatonic step, or null for a rest (which is drawn on the middle line). */
   step: number | null;
   cell: number;
@@ -1481,7 +1486,7 @@ export class SongNotes {
 
       let y = this.flat.middleY + (step - MIDDLE_STEP) * STEP_M;
 
-      const env = flatEnvelope(progress);
+      const env = flatEnvelope(progress, note.quick);
       let a = env.alpha * note.room;
       let scaleMul = env.scale;
       let paleness = 0;
@@ -1983,12 +1988,12 @@ export function flatStaff(aspect: number, fovDeg: number, marks = 0): FlatStaff 
  * size all the way and only swells as it lands: a head that changed size would
  * not sit in its space.
  */
-export function flatEnvelope(progress: number): { alpha: number; scale: number } {
+export function flatEnvelope(progress: number, quick = false): { alpha: number; scale: number } {
   const p = Math.min(progress, 1);
   const urgency = smoothstep(URGENCY_START, URGENCY_END, p);
   return {
     alpha: smoothstep(0, 0.12, p) * (0.9 + 0.1 * urgency),
-    scale: 1 + (ARRIVAL_SWELL - 1) * urgency,
+    scale: quick ? 1 : 1 + (ARRIVAL_SWELL - 1) * smoothstep(SWELL_START, 1, p),
   };
 }
 
@@ -2249,7 +2254,7 @@ function drawNote(ctx: CanvasRenderingContext2D, cell: number, style: LabelStyle
   ctx.fillStyle = shape.hollow ? 'rgb(255,0,0)' : 'rgb(0,0,0)';
   // Wider than the head on both sides, as engraved. A ledger that stops at the
   // head reads as a smudge.
-  for (const offset of ledgerOffsets(step)) ctx.fillRect(-40, -offset * STEP_PX - 2.75, 80, 5.5);
+  for (const offset of ledgerOffsets(step)) ctx.fillRect(-LEDGER_HALF_PX, -offset * STEP_PX - 2.75, LEDGER_HALF_PX * 2, 5.5);
 
   paintNote(ctx, shape, { space, down: stemDown(step), onLine: step % 2 === 0 });
   if (shape.hollow) {
@@ -2383,6 +2388,9 @@ function drawAccidental(ctx: CanvasRenderingContext2D, kind: 'sharp' | 'flat' | 
   ctx.restore();
 }
 
+/** Half a ledger line, in atlas pixels: a fifth wider than its head each side, and no more, or two low Cs in a row are joined. */
+export const LEDGER_HALF_PX = 36;
+
 /** The ledger lines a note wears, in steps up from its head: `ledgerLineSteps`, seen from the note. */
 export function ledgerOffsets(step: number): number[] {
   return ledgerLineSteps(step).map((line) => line - step);
@@ -2424,6 +2432,7 @@ function makeLive(
     revealLeadMs,
     answers: false,
     heldMs,
+    quick: beat.beats < 1,
     arc: 0,
     room: 1,
     // A tune's very first bar has no line in front of it, as printed.
