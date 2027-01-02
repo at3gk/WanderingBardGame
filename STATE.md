@@ -4,7 +4,7 @@ Run counter: **649**. Next review: **658**.
 
 ## Next
 
-M236, then M237. Art had run 649: one more at most.
+M236, then M237.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -178,5 +178,5 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 649** (art). **What a view looks at is stone up close** (M235): all five were blank slabs from 20 m. Set stones (`setStones`), a
-foot to the castle's towers, and the meadow's grass at every wall (`footGrass`, one draw more): `view-near.mjs`.
+**Run 649** (art). **What a view looks at is stone up close** (M235): all five were blank slabs from 20 m. Now `setStones`, and grass
+at every wall (`footGrass`): `view-near.mjs`.
