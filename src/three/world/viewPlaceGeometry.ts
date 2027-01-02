@@ -4,7 +4,7 @@
  * each is a few big shapes: an outline, a warm or a cool roof, lit windows.
  */
 import { BufferGeometry } from 'three';
-import { mulberry32 } from '../../core/rng';
+import { mulberry32, type Rand } from '../../core/rng';
 import {
   addSway, box, fromPositions, made, mergeGeometries, paint, taperedCylinder, translateXZ, translateY,
 } from './geometry';
@@ -22,6 +22,10 @@ const GLASS = 0x46566a;
 const LIT = 0xffd08a;
 const BRASS = 0xe0a63a;
 const MOSS = 0x7f9a4a;
+/** Set stones, by the wall they are set in: two darker than it and one paler. */
+const SET_IN: Record<number, readonly number[]> = { [LIME]: [0xd2bf9c, 0xc2ab88, 0xfff6e2], [STONE]: [0xa39178, 0xae9874, 0xddd0b6] };
+/** What shows round them. */
+export const MORTAR: Record<number, number> = { [LIME]: 0xa4937a, [STONE]: 0x827460 };
 
 /** Where the sails turn, in the windmill's own frame. */
 export const MILL_HUB = { x: 0, y: 7.1, z: 2.0 };
@@ -40,6 +44,11 @@ const PANES: Record<ViewPlaceKind, readonly Pane[]> = {
   belfry: [[-2.45, 3.3, 0.8, 0.5, 0.95], [2.45, 3.3, 0.8, 0.5, 0.95]],
   // A lantern under each arch.
   arches: ARCHES.map((x) => [x, 3.6, 0.22, 0.55, 0.75] as const),
+};
+const DOORS: Partial<Record<ViewPlaceKind, readonly Pane[]>> = {
+  windmill: [[0.55, 0.9, 2.02, 0.95, 1.8]],
+  tower: [[-0.2, 1.0, 1.5, 1.0, 2.0]],
+  castle: [[0, 1.2, 0.5, 1.6, 2.4]],
 };
 
 /** A board whose face looks out along +Z. */
@@ -135,8 +144,105 @@ function gable(half: number, rise: number, baseY: number, depth: number): Buffer
   ]);
 }
 
+type XZ = readonly [x: number, z: number];
+/** One flat side of a wall, from its left foot to its right as seen from outside, and the same at its top. */
+interface Face { left: XZ; right: XZ; topLeft: XZ; topRight: XZ; y0: number; y1: number }
+
+const COURSE_M = 0.46;
+const STONE_M = 0.82;
+/** A group of stones spares about this much of the wall above it. */
+const GROUP_SPARES_M = 1.1;
+
+/**
+ * The few stones a mason left showing, in groups (M235, run 649). From the view a
+ * plain wall is an outline, which is all it has to be; from twenty metres, where
+ * the lane passes it, it was a blank slab. Each is a flat shape on a darker one:
+ * four triangles. `clear` says where there is a window or a door.
+ */
+function setStones(face: Face, rand: Rand, clear: (x: number, y: number, z: number) => boolean): { stone: number[]; mortar: number[] } {
+  const stone: number[] = [];
+  const mortar: number[] = [];
+  const { left, right, topLeft, topRight, y0, y1 } = face;
+  const wide = Math.hypot(right[0] - left[0], right[1] - left[1]);
+  const [nx, nz] = [-(right[1] - left[1]) / wide, (right[0] - left[0]) / wide];
+  const at = (u: number, y: number, out: number): number[] => {
+    const t = (y - y0) / (y1 - y0);
+    const a = [left[0] + (topLeft[0] - left[0]) * t, left[1] + (topLeft[1] - left[1]) * t];
+    const b = [right[0] + (topRight[0] - right[0]) * t, right[1] + (topRight[1] - right[1]) * t];
+    const k = u / wide;
+    return [a[0] + (b[0] - a[0]) * k + nx * out, y, a[1] + (b[1] - a[1]) * k + nz * out];
+  };
+  const quad = (into: number[], l: number, r: number, low: number, high: number, out: number, skew: number): void => {
+    const [a, b, c, d] = [at(l, low, out), at(r, low + skew, out), at(r - skew, high, out), at(l + skew, high - skew, out)];
+    into.push(...a, ...b, ...c, ...a, ...c, ...d);
+  };
+  for (let y = y0 + rand() * GROUP_SPARES_M; y < y1 - COURSE_M;) {
+    const before = stone.length;
+    // Two, then one or two over the joint, then perhaps one.
+    let middle = wide * (0.15 + rand() * 0.7);
+    for (const many of [2, rand() < 0.5 ? 1 : 2, rand() < 0.5 ? 0 : 1]) {
+      for (let i = 0; i < many; i++) {
+        const w = STONE_M * (0.72 + rand() * 0.5);
+        const h = COURSE_M * (0.74 + rand() * 0.16);
+        const l = Math.max(0.05, middle + (i - many / 2) * STONE_M);
+        const r = Math.min(wide - 0.05, l + w);
+        const [x, , z] = at((l + r) / 2, y, 0);
+        if (r - l < 0.28 || y + h > y1 - 0.08 || !clear(x, y + h / 2, z)) continue;
+        const skew = (rand() - 0.5) * 0.09;
+        quad(mortar, Math.max(0, l - 0.04), Math.min(wide, r + 0.05), y - 0.07, y + h + 0.02, 0.03, skew);
+        quad(stone, l, r, y, y + h, 0.06, skew);
+      }
+      y += COURSE_M;
+      middle += (rand() - 0.5) * STONE_M;
+    }
+    // A group that fell on a window is tried again just over it.
+    if (stone.length > before) y += GROUP_SPARES_M * (0.6 + rand() * 0.8);
+  }
+  return { stone, mortar };
+}
+
+/** Where each of them meets the ground, as rounds and boxes: `x, z`, then half its width and half its depth. */
+export const FEET: Record<ViewPlaceKind, ReadonlyArray<{ x: number; z: number; w: number; d: number; round?: boolean }>> = {
+  windmill: [{ x: 0, z: 0, w: 2.3, d: 2.3, round: true }],
+  tower: [{ x: 0, z: 0, w: 1.75, d: 1.75, round: true }],
+  castle: [{ x: -3.3, z: 0, w: 1.85, d: 1.85, round: true }, { x: 3.3, z: 0, w: 1.85, d: 1.85, round: true }, { x: 0, z: 0, w: 1.5, d: 0.5 }],
+  belfry: [-2.45, 2.45].map((x) => ({ x, z: 0, w: 0.9, d: 1 })),
+  arches: [-4.05, -1.35, 1.35, 4.05].map((x) => ({ x, z: 0, w: 0.6, d: 0.95 })),
+};
+/** Half a doorway, where nothing grows. */
+const DOOR_HALF_M: Partial<Record<ViewPlaceKind, number>> = { windmill: 0.7, tower: 0.7, castle: 1 };
+
+/** Where grass grows up against it, in its own frame: about `everyM` apart along each foot. */
+export function footGrass(kind: ViewPlaceKind, everyM: number, rand: Rand): Array<{ x: number; z: number }> {
+  const spots: Array<{ x: number; z: number }> = [];
+  for (const { x, z, w, d, round } of FEET[kind]) {
+    const length = round ? Math.PI * 2 * w : 4 * (w + d);
+    const count = Math.round(length / everyM);
+    for (let i = 0; i < count; i++) {
+      // Thick at the wall, and thinner out from it.
+      const out = 0.02 + rand() ** 2 * 0.75;
+      let [px, pz] = [0, 0];
+      if (round) {
+        const angle = ((i + rand()) / count) * Math.PI * 2;
+        [px, pz] = [Math.cos(angle) * (w + out), Math.sin(angle) * (d + out)];
+      } else {
+        let along = ((i + rand()) / count) * length;
+        const sides: ReadonlyArray<[number, number, number, number, number]> = [[2 * w, -w, d + out, 1, 0], [2 * d, w + out, d, 0, -1], [2 * w, w, -d - out, -1, 0], [2 * d, -w - out, -d, 0, 1]];
+        for (const [side, sx, sz, dx, dz] of sides) {
+          if (along < side) { [px, pz] = [sx + dx * along, sz + dz * along]; break; }
+          along -= side;
+        }
+      }
+      if (pz > 0 && Math.abs(x + px) < (DOOR_HALF_M[kind] ?? 0)) continue;
+      spots.push({ x: x + px, z: z + pz });
+    }
+  }
+  return spots;
+}
+
 export function viewPlaceGeometry(kind: ViewPlaceKind): BufferGeometry {
   const rand = mulberry32(211);
+  const stones = mulberry32(649);
   const parts: BufferGeometry[] = [];
   const add = (surface: SurfaceName, geometry: BufferGeometry, hex: number, x = 0, z = 0): void => {
     translateXZ(geometry, x, z);
@@ -146,6 +252,40 @@ export function viewPlaceGeometry(kind: ViewPlaceKind): BufferGeometry {
     const wall = taperedCylinder(top, foot, height, sides, rand, Math.PI / 8);
     translateY(wall, baseY);
     return wall;
+  };
+  const openings = [...PANES[kind], ...DOORS[kind] ?? []];
+  const clear = (x: number, y: number, z: number): boolean =>
+    z < -2 || openings.every(([px, py, , w, h]) => Math.abs(x - px) > w / 2 + 0.5 || Math.abs(y - py) > h / 2 + 0.42);
+  const set = (face: Face, wall: number): void => {
+    const { stone, mortar } = setStones(face, stones, clear);
+    if (stone.length === 0) return;
+    parts.push(made('stone', paint(fromPositions(mortar), MORTAR[wall])));
+    // Each its own colour, both its triangles the same.
+    for (let i = 0; i < stone.length; i += 18) {
+      const hexes = SET_IN[wall];
+      parts.push(made('stone', paint(fromPositions(stone.slice(i, i + 18)), hexes[Math.floor(stones() * hexes.length)])));
+    }
+  };
+  /** On a round wall: every side but those turned away from the lane. */
+  const setRound = (top: number, foot: number, height: number, baseY: number, from: number, wall: number, x = 0, sides = 8): void => {
+    for (let i = 0; i < sides; i++) {
+      const corner = (k: number, radius: number): XZ => {
+        const angle = (k / sides) * Math.PI * 2 + Math.PI / 8;
+        return [x + Math.cos(angle) * radius, Math.sin(angle) * radius];
+      };
+      if (Math.sin(((i + 0.5) / sides) * Math.PI * 2 + Math.PI / 8) < -0.1) continue;
+      const low = foot + (top - foot) * ((from - baseY) / height);
+      set({ left: corner(i + 1, low), right: corner(i, low), topLeft: corner(i + 1, top), topRight: corner(i, top), y0: from, y1: baseY + height }, wall);
+    }
+  };
+  /** On a square one: its front, and its two ends. */
+  const setSquare = (x: number, z: number, w: number, d: number, y0: number, y1: number, wall: number, ends = true): void => {
+    const [l, r, f, b] = [x - w / 2, x + w / 2, z + d / 2, z - d / 2];
+    const upright = (left: XZ, right: XZ): void => set({ left, right, topLeft: left, topRight: right, y0, y1 }, wall);
+    upright([l, f], [r, f]);
+    if (!ends) return;
+    upright([l, b], [l, f]);
+    upright([r, f], [r, b]);
   };
   const flag = (baseY: number, x = 0, z = 0): void => {
     const { pole, cloth } = pennant(baseY);
@@ -161,7 +301,8 @@ export function viewPlaceGeometry(kind: ViewPlaceKind): BufferGeometry {
     const axle = box(0.4, 0.4, 1.5);
     translateY(axle, MILL_HUB.y - 0.2);
     add('wood', axle, DARK, 0, 1.2);
-    add('wood', pane([0.55, 0.9, 2.02, 0.95, 1.8], 0, 0.06), DARK);
+    add('wood', pane(DOORS.windmill![0], 0, 0.06), DARK);
+    setRound(1.45, 2.25, 6.4 + FOOTING_M, -FOOTING_M, 1.0, LIME);
   } else if (kind === 'tower') {
     add('stone', round(1.35, 1.7, 7.6 + FOOTING_M, -FOOTING_M), STONE);
     // The room at the top stands out past the wall that carries it.
@@ -169,7 +310,8 @@ export function viewPlaceGeometry(kind: ViewPlaceKind): BufferGeometry {
     add('stone', round(1.8, 1.85, 1.9, 8.1), LIME);
     add('wood', spire(2.35, 3.7, 9.9), SLATE);
     flag(13.3);
-    add('wood', pane([-0.2, 1.0, 1.5, 1.0, 2.0], 0, 0.1), DARK);
+    add('wood', pane(DOORS.tower![0], 0, 0.1), DARK);
+    setRound(1.35, 1.7, 7.6 + FOOTING_M, -FOOTING_M, 0.2, STONE);
   } else if (kind === 'belfry') {
     for (const side of [-1, 1]) {
       const pier = box(1.4, 4.2 + FOOTING_M, 1.6);
@@ -178,6 +320,7 @@ export function viewPlaceGeometry(kind: ViewPlaceKind): BufferGeometry {
       const foot = box(1.8, 0.8 + FOOTING_M, 2.0);
       translateY(foot, -FOOTING_M);
       add('stone', foot, STONE, side * 2.45);
+      setSquare(side * 2.45, 0, 1.4, 1.6, 0.95, 6.5, LIME);
     }
     add('stone', archWall(0, 3.15, 1.75, 4.2, 6.7, 1.6), LIME);
     add('wood', gable(4.0, 3.0, 6.7, 2.3), SLATE);
@@ -193,6 +336,7 @@ export function viewPlaceGeometry(kind: ViewPlaceKind): BufferGeometry {
       const foot = box(1.15, 0.7 + FOOTING_M, 1.9);
       translateY(foot, -FOOTING_M);
       add('stone', foot, STONE, x);
+      setSquare(x, 0, 0.8, 1.5, 0.85, 4.2, STONE);
     }
     for (const x of ARCHES) {
       add('stone', archWall(x, 1.35, 0.95, 4.3, 6.1, 1.4), STONE);
@@ -219,6 +363,9 @@ export function viewPlaceGeometry(kind: ViewPlaceKind): BufferGeometry {
   } else {
     for (const side of [-1, 1]) {
       add('stone', round(1.45, 1.65, 6.0 + FOOTING_M, -FOOTING_M), STONE, side * 3.3);
+      // A wider foot, as the mill has: a wall does not go straight into a field.
+      add('stone', round(1.66, 1.85, 0.75 + FOOTING_M, -FOOTING_M), LIME, side * 3.3);
+      setRound(1.45, 1.65, 6.0 + FOOTING_M, -FOOTING_M, 0.9, STONE, side * 3.3);
       add('wood', spire(1.95, 2.9, 5.9), TILE, side * 3.3);
       flag(8.5, side * 3.3);
     }
@@ -237,7 +384,9 @@ export function viewPlaceGeometry(kind: ViewPlaceKind): BufferGeometry {
       translateY(high, 8.0);
       add('stone', high, LIME, x, -1.5);
     }
-    add('wood', pane([0, 1.2, 0.5, 1.6, 2.4], 0, 0.08), DARK);
+    add('wood', pane(DOORS.castle![0], 0, 0.08), DARK);
+    setSquare(0, 0, 3.8, 1, 0.2, 3.7, LIME, false);
+    setSquare(0, -1.5, 4, 2.4, 4.4, 8, LIME);
   }
   for (const each of PANES[kind]) {
     add('wood', pane(each, 0.24, 0.05), DARK);

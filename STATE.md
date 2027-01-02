@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **648**. Next review: **658**.
+Run counter: **649**. Next review: **658**.
 
 ## Next
 
-M235, then M236. Not learning.
+M236, then M237.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -178,5 +178,5 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 648** (learning, review). **A name found is recalled the next time, not shown again** (M234): `askOutright`. Days 1 to 12 in part
-played: nothing broke. Weakest left: M235, M236.
+**Run 649** (art). **What a view looks at is stone up close** (M235): all five were blank slabs from 20 m. Now `setStones`, and grass
+at every wall (`footGrass`): `view-near.mjs`.

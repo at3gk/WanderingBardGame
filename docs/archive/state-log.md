@@ -6234,3 +6234,6 @@ were repeats, word for word.
 
 **Run 647** (mobile features). **A line half found is still there after the phone rings** (M233): it used to ask for another,
 and an answered fire asked again.
+
+**Run 648** (learning, review). **A name found is recalled the next time, not shown again** (M234): `askOutright`. Days 1 to 12 in part
+played: nothing broke. Weakest left: M235, M236.
