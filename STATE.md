@@ -10,7 +10,7 @@ M239.
 
 ## Blocked on human
 
-`docs/store/release.md`: play it, hand it to a child, a
+`docs/store/release.md`: play it, hand it to a child,
 Google Play account, upload key, closed test (12 testers, 14 days), price, submit. iPhone. Close PRs 446, 409.
 
 ## Know before touching
@@ -157,7 +157,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - Where trees stand: `treeOffset` (a wood crowds the lane, not at stops) and `inView`. Then
   `meeting-frame.mjs` (`DAYS=9 STOPS=2 STRICT=1`), `view-stop.mjs`. Over a meeting (`hangsOverMeeting`): `meeting-sky.mjs`.
 - No rock, log, reeds or bush just behind whoever is met (`growsFromMet`): `meeting-behind.mjs`. Both by `MET_*`, the encounter's shot.
-- Houses clear stops and views; across the lane 70 m past a busk, 140 past a view with an opening (`isSeenThrough`). `BUILT_FILL`. `village.mjs`.
+- Houses clear stops and views: across the lane 70 m past a busk, 140 past an open view (`isSeenThrough`). `BUILT_FILL`. `village.mjs`.
 - No tree hides banner or fire (`hidesStop`). `busk-banner.mjs`.
 
 **Saves**
