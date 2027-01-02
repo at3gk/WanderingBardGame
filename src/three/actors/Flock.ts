@@ -21,6 +21,8 @@ import { createPainterlyMaterial, type PainterlyGlobals } from '../painterly';
 const CLIMB_SEC = 1.9;
 /** Seconds after `leave` until the last is out of sight. */
 const LEAVE_SEC = 6;
+/** Seconds after `leave` until the last is over the top of the picture, as the camera comes down to the road. */
+const OVERHEAD_SEC = 2.6;
 /** Birds going up together leave the grass this far apart, and turn away this soon. */
 const SCATTER_GAP_SEC = 0.14;
 const SCATTER_TURN_SEC = 1.25;
@@ -89,6 +91,11 @@ export class Flock {
 
   get count(): number {
     return this.birds.length;
+  }
+
+  /** A view's birds are still in the sky he is walking under: nothing is written there yet (M238). */
+  get isOverhead(): boolean {
+    return this.birds.length > 0 && !this.scattered && this.leaving < OVERHEAD_SEC;
   }
 
   /** One more, from `from` in the grass to `to` in the sky. */

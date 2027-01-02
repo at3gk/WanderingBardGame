@@ -2891,7 +2891,7 @@ export class RoadStage implements Stage {
   /** The tune's name, once, when there is a quiet moment for it (core/tuneName.ts). */
   private nameTune(song: Song, hits: number, now: number): void {
     const { hud } = this;
-    const quiet = !hud.isMenuOpen && !hud.isSignUp && hud.journalHoldLeft <= 0 && !hud.hasWaitingLine;
+    const quiet = !hud.isMenuOpen && !hud.isSignUp && hud.journalHoldLeft <= 0 && !hud.hasWaitingLine && !this.flock.isOverhead;
     if (this.tuneName.ready(hits, staffPresence(now, this.beats) >= 1, quiet)) this.sayTuneName(song);
   }
 
