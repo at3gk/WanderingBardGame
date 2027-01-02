@@ -6223,3 +6223,5 @@ were repeats, word for word.
 **Run 641** (reasons to return). **The fire burns on bare ground** (M227).
 
 **Run 642** (reasons to return). **Coins go round the words** (M228): `case-left.mjs`.
+
+**Run 643** (art). **Nobody at a busk is met again as a stranger** (M229): new farmer, post, tinker, big child.

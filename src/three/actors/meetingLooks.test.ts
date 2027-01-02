@@ -157,6 +157,21 @@ describe('the people met on the road (M38)', () => {
     }
   });
 
+  it('dresses whoever was sent to bed for bed: a gown, and nothing on the head but hair (M230)', () => {
+    for (const { part } of MEETING_CAST['upstairs-window']!) {
+      const { look } = LOOKS[part];
+      expect(look.gown, part).toBe(true);
+      expect(look.skirt, part).toBeUndefined();
+      const p = built(part);
+      const hair = p.group.getObjectByName('hair')!;
+      expect(hair, part).toBeDefined();
+      // No brim: nothing on the head reaches far past the ears, and the hair is the top of them.
+      const wide = new Box3().setFromObject(hair.parent!).getSize(new Vector3()).x;
+      expect(wide, part).toBeLessThan(0.35); // a brim is 0.44
+      p.dispose();
+    }
+  });
+
   it('keeps the biggest company cheap to draw', () => {
     for (const cast of Object.values(MEETING_CAST)) {
       let meshes = 0;

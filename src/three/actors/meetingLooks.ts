@@ -8,6 +8,7 @@
  */
 
 import { BufferAttribute, BufferGeometry, Group } from 'three';
+import { mergeGeometries } from '../world/geometry';
 import type { PainterlyGlobals } from '../painterly';
 import { WASHING_SPAN_M, type CastPart } from '../../core/meetingCast';
 import { boxPart } from './Bard';
@@ -132,6 +133,33 @@ function wetSheet({ body, solid, add }: PropKit): void {
   }
 }
 
+/** A candle in a dish, held out in the left hand. */
+function candle({ body, solid, add }: PropKit): void {
+  add(body, boxPart(0.12, 0.022, 0.12, 1.15), solid(TIN, 'iron'), -0.2, 0.36, 0.185);
+  add(body, boxPart(0.04, 0.1, 0.04, 0.9), solid(0xece4cc), -0.2, 0.38, 0.185);
+  add(body, boxPart(0.034, 0.062, 0.034, 0.3, 0.3), solid(FLAME, 'glass', 0.9), -0.2, 0.485, 0.185);
+}
+
+/** A rag rabbit, held by one ear and swinging a little. */
+function ragRabbit({ body, solid, add }: PropKit): (t: number) => void {
+  const rabbit = new Group();
+  rabbit.position.set(0.215, 0.315, 0.12);
+  body.add(rabbit);
+  const rag = solid(0xe6d6b4);
+  const part = (w: number, h: number, d: number, x: number, y: number, z = 0) => boxPart(w, h, d, 0.9).translate(x, y, z);
+  add(rabbit, mergeGeometries([
+    part(0.03, 0.11, 0.022, 0, -0.09),
+    part(0.03, 0.11, 0.022, 0.056, -0.095),
+    part(0.1, 0.08, 0.07, 0.026, -0.165),
+    part(0.07, 0.085, 0.055, 0.026, -0.245),
+    part(0.03, 0.03, 0.03, -0.026, -0.205),
+    part(0.03, 0.03, 0.03, 0.078, -0.205),
+    part(0.034, 0.045, 0.045, 0, -0.285, 0.008),
+    part(0.034, 0.045, 0.045, 0.054, -0.285, 0.008),
+  ]), rag, 0, 0, 0);
+  return (t) => (rabbit.rotation.z = 0.08 + Math.sin(t * 2.3) * 0.09);
+}
+
 /** A tin whistle at his mouth. */
 function whistle({ head, solid, add }: PropKit): void {
   const pipe = add(head, boxPart(0.032, 0.36, 0.032, 0.9), solid(0xd8c99a, 'varnish'), 0, 0.06, 0.1);
@@ -197,11 +225,21 @@ export const LOOKS: Readonly<Record<CastPart, { readonly kind: TravellerKind; re
       palette: { cloth: 0xc9ac5a, under: 0x86705e, crown: 0xd2c7b0 },
     },
   },
-  // In white: in lilac she was the girl with plaits from the third day's busk (M229).
-  bigChild: { kind: 'child', look: { load: 'none', skirt: true, palette: { cloth: 0xf4f6ff, under: 0x8a86ab } } },
+  // Sent to bed, so dressed for it (M230): nightgowns, no hats, and what each brought down with them.
+  // Hers is white: in lilac she was the girl with plaits from the third day's busk (M229).
+  bigChild: {
+    kind: 'child',
+    look: {
+      load: 'none', gown: true, head: 'longHair', props: candle, leftHand: [-0.21, 0.36, 0.17], rightHand: [0.36, 0.76, 0.14], holds: -1,
+      palette: { cloth: 0xf4f6ff, under: 0x8a86ab, crown: 0x8a5a38 },
+    },
+  },
   smallChild: {
     kind: 'child',
-    look: { load: 'none', skirt: true, head: 'cap', rightHand: [0.25, 0.2, 0.06], palette: { cloth: 0xc0ab72, under: 0x988760 } },
+    look: {
+      load: 'none', gown: true, head: 'hair', props: ragRabbit, rightHand: [0.2, 0.2, 0.08], holds: 1,
+      palette: { cloth: 0xaecbf6, under: 0x5f76ae, crown: 0xd2a75c },
+    },
   },
   // A washed shirt: in ash grey he was the evening wood's own tone (M196, `people-clear.mjs`).
   burner: { kind: 'walker', look: { load: 'staff', beard: 0x57483b, props: charcoalBasket, sleeves: 0xd0dcf0, palette: { cloth: 0xe6eefc, under: 0x6c7896, crown: 0xc09a5c, skin: 0xb08a6a } } },

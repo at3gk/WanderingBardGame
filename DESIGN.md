@@ -729,6 +729,7 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-02, run 644.** **The two sent to bed are dressed for it** (M230). "Two children, sent to bed, have come down to listen", and one wore a sun hat and the other a cap. They have nightgowns to bare shins, hair and no hats; the bigger holds a candle, the smaller a rag rabbit by one ear. The gown replaces the skirt and has no waist, which is what says bedtime at phone size. They come to the festival so, and should.
 - **2027-01-02, run 643.** **Nobody at a busk is met again as a stranger** (M229). On the third day the farmer (white shirt, beard, straw hat, a pole) left the busk and 150 m on was the charcoal burner who
   "has not spoken in four days". The farmer is now a woman in butter yellow and a blue scarf with a sheaf of wheat. A test holds every busk look apart from every meeting look by outline or by cloth, and it
   found three more: the night post was the first busk's traveller (now post yellow, which also shows at night), the tinker two of the pedlars (now a cap), and the bigger child the girl with plaits (now white). CUT: the hay rake.

@@ -329,8 +329,13 @@ export interface TravellerLook {
   readonly palette?: Partial<TravellerPalette>;
   /** A long skirt or robe over the legs. Standing figures only. */
   readonly skirt?: boolean;
-  /** `scarf` is a cloth tied over the hair, `cap` a hat with no brim. An elder with none keeps her hood. */
-  readonly head?: 'hat' | 'scarf' | 'cap';
+  /** A nightgown: one cloth from the shoulders to bare shins, banded in `under` at the hem. Instead of `skirt`. */
+  readonly gown?: boolean;
+  /**
+   * `scarf` is a cloth tied over the hair, `cap` a hat with no brim; `hair` is a bare head, short and
+   * on end, `longHair` one to the shoulders, both in `crown`. An elder with none keeps her hood.
+   */
+  readonly head?: 'hat' | 'scarf' | 'cap' | 'hair' | 'longHair';
   readonly beard?: number;
   /** Standing figures' sleeves, for a shirt of one cloth. Theirs are `under` without it. */
   readonly sleeves?: number;
@@ -625,7 +630,8 @@ export class Traveller {
       // half centimetres of daylight between them is what buys the legs back.
       const legGeo = boxPart(0.085 * tall, hip, 0.115 * tall, 0.9);
       this.hip = hip;
-      this.legs.push(add(legGeo, under, -0.088 * tall, 0, 0), add(legGeo, under, 0.088 * tall, 0, 0));
+      const legCloth = look.gown ? skin : under;
+      this.legs.push(add(legGeo, legCloth, -0.088 * tall, 0, 0), add(legGeo, legCloth, 0.088 * tall, 0, 0));
       this.body.add(...this.legs);
       if (look.skirt) {
         // Wide at the hem and in at the waist: with a scarf, the outline that
@@ -644,7 +650,17 @@ export class Traveller {
         hip,
         0,
       );
-      this.body.add(torso);
+      if (look.gown) {
+        // From the shoulders straight out to the hem, with no waist: the outline that says bedtime.
+        const hem = 0.13 * tall;
+        const band = 0.07 * tall;
+        this.body.add(
+          add(boxPart(0.44 * tall, band, 0.38 * tall, 0.97), under, 0, hem, 0),
+          add(boxPart(0.425 * tall, shoulder + 0.06 * tall - hem - band, 0.365 * tall, 0.64, 0.5), cloth, 0, hem + band, 0),
+        );
+      } else {
+        this.body.add(torso);
+      }
       /**
        * Arms, and one gesture that says the figure is *listening*.
        *
@@ -671,7 +687,7 @@ export class Traveller {
       const armGeo = hangingLimb(0.076 * tall, armLen, 0.086 * tall, 0.84);
       const handGeo = boxPart(0.08 * tall, 0.078 * tall, 0.086 * tall, 0.92);
       const shoulderX = 0.158 * tall;
-      const sleeve = look.sleeves === undefined ? under : solid(look.sleeves, 0.32);
+      const sleeve = look.gown ? cloth : look.sleeves === undefined ? under : solid(look.sleeves, 0.32);
       const reach = (side: -1 | 1, target: readonly [number, number, number]) => {
         const arm = new Mesh(armGeo, sleeve);
         arm.castShadow = true;
@@ -828,6 +844,28 @@ export class Traveller {
         this.headPivot.add(scarf, back, tail);
       } else if (look.head === 'cap') {
         this.headPivot.add(add(boxPart(headSize * 1.1, headSize * 0.5, headSize * 1.04, 1.22), crown, 0, headSize * 0.84, -0.008));
+      } else if (look.head === 'hair' || look.head === 'longHair') {
+        const long = look.head === 'longHair';
+        const h = headSize;
+        // Over the top with a fringe, and down the back: as far as the shoulders, or the nape.
+        const locks = [
+          boxPart(h * 1.1, h * 0.3, h * 1.06, 0.8).translate(0, h * 0.86, -h * 0.02),
+          boxPart(h * 0.96, h * 0.17, h * 0.12, 1.08).translate(0, h * 0.79, h * 0.46),
+          boxPart(h * 1.12, h * (long ? 1.15 : 0.66), h * 0.5, 0.96).translate(0, h * (long ? -0.24 : 0.26), -h * 0.3),
+        ];
+        if (long) {
+          // Down both cheeks as well: from in front the back of it hardly shows.
+          for (const side of [-1, 1]) locks.push(boxPart(h * 0.15, h * 1.15, h * 0.5, 0.9).translate(side * h * 0.53, -h * 0.24, h * 0.1));
+        } else {
+          // One lick on end, as a pillow leaves it, and a smaller. Three in a row were a crown.
+          locks.push(
+            boxPart(h * 0.3, h * 0.34, h * 0.3, 0.35).rotateZ(-0.75).translate(h * 0.2, h * 1.06, -h * 0.1),
+            boxPart(h * 0.3, h * 0.2, h * 0.3, 0.5).rotateZ(-0.35).translate(-h * 0.08, h * 1.1, -h * 0.05),
+          );
+        }
+        const bare = add(mergeGeometries(locks), crown, 0, 0, 0);
+        bare.name = 'hair';
+        this.headPivot.add(bare);
       } else {
         this.headPivot.add(hair, brim);
       }
