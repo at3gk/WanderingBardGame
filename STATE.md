@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **651**. Next review: **658**.
+Run counter: **652**. Next review: **658**.
 
 ## Next
 
-M238.
+M239.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -72,15 +72,15 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   next note wait. A new mode with a tune reads its time through
   `tuneNowOrHeld`, and `stopWaiting` when it ends.
 - No sound: game clock (`tuneAnchorSec` NaN); it
-  goes back by itself (`audio/soundWatch.ts`). `ctx.state` can lie.
+  returns by itself (`audio/soundWatch.ts`). `ctx.state` can lie.
 - The web view writes `localStorage` to disk late, so the app copies every save to
   its own storage (`core/appShelf.ts`). Call `copyToShelf` after a new save path.
 - Full-screen things close from `RoadStage.back()`.
 - Days turn at midnight **UTC**; a walk left < 4 h ago goes on (`staysOnRoad`).
 
 **Words**
-- All words lie on `ui/paper.ts`; only buttons are dark. Pictures: `INK_EDGE`.
-  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`; past a view, `view-named.mjs`. A busk's (`nameBusk`), off the banner: `busk-named.mjs`. `word-contrast.mjs` (`SIGN=1`).
+- Words lie on `ui/paper.ts`; only buttons are dark. Pictures: `INK_EDGE`.
+  A tune's name: `hud.sayTune`, `tune-picture.mjs`. On the walk, once each (`core/tuneName.ts`): `tune-named.mjs`; past a view, its birds gone (`isOverhead`), `view-named.mjs`. A busk's (`nameBusk`), off the banner: `busk-named.mjs`. `word-contrast.mjs` (`SIGN=1`).
 - A line up while notes move is 12 words at most (`roadWords.test.ts`): record the long for the fire, `say` the short.
 - A meeting is told twice: `said`, 12 words at most; `line`, for the fire. A gift is a picture
   (`core/gifts.ts` says which, `ui/giftMark.ts` draws it) under the line and on
@@ -96,7 +96,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   hold up a coin (`rollPay`, `ui/heldCoin.ts`), never with a gift. Alone, each note
   is a ring in the air, or flares the star (`core/airAnswer.ts`). `meeting-tune.mjs` (`PAY=1`).
 - No taps as a busk ends (`holdGuardSec`), nor from a drumming thumb (`core/drumming.ts`), there or at the fire. `drumming.mjs`.
-- A view (`core/viewTune.ts`): the last line, on the staff (`standingStaff`). Its first note waits 2 s, then he plays; a tap is the next: a bird (`actors/Flock.ts`; places in `viewStaging.ts`). It looks
+- A view (`core/viewTune.ts`): the last line, on the staff (`standingStaff`). First note waits 2 s, then he plays; a tap is the next: a bird (`actors/Flock.ts`; places in `viewStaging.ts`). It looks
   at `world/viewPlace.ts`: five, by the leg (`viewPlaceOfLeg`); notes push the mill, the bell. `view-stop.mjs`.
 - Notes open flowers ahead (`bloomSpot`), past any stop; only on the left at a busk, clear of heads (`busk-flowers.mjs`); on the right, out from behind his hat (`rightOfHat`; `hat-flowers.mjs`). He halts 4 m short of `stop.s`. `road-flowers.mjs`.
 - `core/roadAnswer.ts`: a finished line is answered by birds. 18 m clear of stops. `road-answer.mjs`.
@@ -165,7 +165,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
   `keepsake.mjs`.
 
 **The app**
-- Icons: `mark.mjs`. Store: `store-shots.mjs` (`DRAFT=1`). A new library: `public/licenses.txt`.
+- Icons: `mark.mjs`. Store: `store-shots.mjs` (`DRAFT=1`). New library: `public/licenses.txt`.
 - Android test build: release `android-test`. `build` is the web (`dist`), `build:app` the phone (`dist-app`, no service worker); `IS_APP` tells.
 - Capacitor's CLI needs Node 24. Built by `android.yml`, `ios.yml`. No Mac. `android-smoke.mjs` exits 75 when the emulator froze; it loses taps (`tapGlass`). Not required: app
   changes go as a draft PR till both are green.
@@ -179,4 +179,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 651** (core feel). **Quick notes stand apart** (M237): slimmer tail and ledger, a late swell, none on eighths. Days 3-5 played.
+**Run 652** (reasons to return). **No bird flies through the tune's name** (M238): past a view it waits for the flock to go.

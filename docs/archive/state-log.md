@@ -6242,3 +6242,5 @@ played: nothing broke. Weakest left: M235, M236.
 at every wall (`footGrass`): `view-near.mjs`.
 
 **Run 650** (reasons to return). **A tune's name leaves the view alone** (M236): it goes in the top corner opposite (`viewSide`, `cornerNameBox`).
+
+**Run 651** (core feel). **Quick notes stand apart** (M237): slimmer tail and ledger, a late swell, none on eighths. Days 3-5 played.
