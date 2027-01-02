@@ -12,6 +12,7 @@
 //  - when it is all found the page is back by itself, with the line written on
 //    it, no second offer, and the way on still there;
 //  - a later fire asks for the place known least, and saves that it was found;
+//  - a name that needed the dot is asked for again at the next fire, before one known less (run 645);
 //  - leaving early goes back to the fire and writes nothing (first screen).
 // SHOTS=1 writes line-<profile>-<n>.png (cwd). ONLY=<profile> runs one (~15 s).
 //
@@ -173,6 +174,39 @@ for (const [name, width, height] of PROFILES) {
   check(kept?.[3] === 1, `finding F was not saved: ${kept}`);
   const next = await page.evaluate(() => window.bard.stage.lineFor().line.map((l) => l.step).join(' '));
   check(next !== st.steps.join(' '), 'the next fire asks for the same line');
+
+  // Another evening: low F is known best and its name is not enough tonight. The next fire
+  // asks for it again, though every other place is known less; the one after need not.
+  const fire = async (miss) => {
+    await page.waitForFunction(() => !window.bard.stage.lineScreen, null, { timeout: 15000 });
+    await page.evaluate(() => { const s = window.bard.stage; s.lineAnswered = false; s.openTonightsPage(); });
+    await pageUp();
+    offer = await press('campOffer');
+    await page.touchscreen.tap(offer.x, offer.y);
+    await page.waitForFunction(() => window.bard.stage.lineScreen, null, { timeout: 5000 });
+    await page.waitForTimeout(500);
+    const asked = await page.evaluate(() => window.bard.stage.lineScreen.opts.line.filter((l) => l.asked).map((l) => l.step));
+    for (const step of (await state()).steps) {
+      const now = await state();
+      if (miss && step === 3 && !now.dot) for (let i = 0; i < 2; i++) await tapStep(5);
+      await tapStep(step);
+    }
+    return asked;
+  };
+  await page.evaluate(() => {
+    const s = window.bard.stage;
+    for (const step of [0, 1, 2, 3, 4, 5]) s.scaffold.positions[step] = { strength: 20, peak: 20, band: 2, gained: 0, cap: 11, found: step === 3 ? 9 : 1, owed: step === 3 };
+    s.scaffold.lines = [];
+    s.journey = { ...s.journey, tunes: ['oldman', 'mary', 'buns'] };
+  });
+  check((await fire(false)).includes(3), 'a name that was owed was not asked for');
+  await page.evaluate(() => { window.bard.stage.scaffold.positions[3].found = 0; });
+  check((await fire(true)).includes(3), 'could not set up a second F');
+  await page.evaluate(() => { window.bard.stage.scaffold.positions[3].found = 9; });
+  const owed = await page.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('wb.learn'))[1]).a?.[3]);
+  check(owed === 1, `a name that needed the dot was not saved: ${owed}`);
+  const again = await page.evaluate(() => window.bard.stage.lineFor().line.filter((l) => l.asked).map((l) => l.step));
+  check(again.includes(3), `the next fire asks for ${again}, not the name that was missed`);
   if (bad.length) failed++;
   console.log(`${bad.length ? `FAILED (${bad.join('; ')})` : 'ok    '} ${name.padEnd(10)} places ${st.staff.stepGap.toFixed(1)} px apart, buttons ${Math.round(offer.w)} + ${Math.round(door.w)} px`);
   await ctx.close();

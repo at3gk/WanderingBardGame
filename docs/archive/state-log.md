@@ -6224,4 +6224,6 @@ were repeats, word for word.
 
 **Run 642** (reasons to return). **Coins go round the words** (M228): `case-left.mjs`.
 
+**Run 644** (art). **The two sent to bed are dressed for it** (M230): `gown`, `hair`.
+
 **Run 643** (art). **Nobody at a busk is met again as a stranger** (M229): new farmer, post, tinker, big child.

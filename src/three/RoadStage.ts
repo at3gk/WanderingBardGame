@@ -295,7 +295,7 @@ import { cloakById } from '../core/cloaks';
 import { CLOAK_FIRE, newlyFound, openedBookTwo, roadSign } from '../core/roadSign';
 import { giftShown } from '../core/gifts';
 import { Attention } from '../core/attention';
-import { askedByName, encounter, passedBy, readingOf, STANDING_LEAD_MS, supportFor } from '../core/scaffold';
+import { claimOf, encounter, FireAnswers, passedBy, readingOf, STANDING_LEAD_MS, supportFor } from '../core/scaffold';
 import { wearTier } from '../core/pageWear';
 import { allSongWalks, loadScaffold, recordSongWalk, saveScaffold, songWalksFor } from '../core/scaffoldStorage';
 import {
@@ -4763,7 +4763,7 @@ export class RoadStage implements Stage {
     const songs = ids.map((id) => songForPass(id, biome, 0));
     const known = (step: number) => supportFor(this.scaffold, step) <= LINE_KNOWN_SUPPORT;
     if (campfires > 1) {
-      return mostUsefulLine(songs, known, (step) => readingOf(this.scaffold, step), this.scaffold.lines);
+      return mostUsefulLine(songs, known, (step) => readingOf(this.scaffold, step), this.scaffold.lines, (step) => claimOf(this.scaffold, step));
     }
     const line = fireLine(songs[0], known);
     return line.length > 0 ? { song: songs[0], line } : null;
@@ -4796,6 +4796,7 @@ export class RoadStage implements Stage {
     saveScaffold(this.scaffold, true);
     const { ctx } = this;
     const destination = this.musicBus ?? this.master;
+    const answers = new FireAnswers(this.scaffold);
     this.lineScreen = new late.FireLineScreen(this.hudHost, {
       ...tonight,
       voice: this.instrument().voice,
@@ -4803,7 +4804,7 @@ export class RoadStage implements Stage {
       paper: this.hud.paperNow,
       chrome: () => this.hud.layout,
       onAsked: (step, found) => {
-        askedByName(this.scaffold, step, found);
+        answers.answer(step, found);
         saveScaffold(this.scaffold, true);
       },
       onClose: (found) => {

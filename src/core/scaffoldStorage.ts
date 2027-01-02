@@ -51,6 +51,8 @@ interface Stored {
   l?: 'solfege';
   /** The lines the last twelve fires asked for, so tonight's is another (run 487). */
   f?: string[];
+  /** Places a fire has asked for by name: 1 to be asked again, 0 when that was enough (run 645). */
+  a?: Record<string, 0 | 1>;
 }
 
 /**
@@ -150,6 +152,10 @@ export function loadScaffold(nowMs: number = Date.now()): ScaffoldState {
 
     if (Array.isArray(parsed.f)) state.lines = parsed.f.filter((line) => typeof line === 'string').slice(-LINES_REMEMBERED);
 
+    for (const [step, owed] of Object.entries(parsed.a ?? {})) {
+      if (state.positions[Number(step)]) state.positions[Number(step)].owed = owed === 1;
+    }
+
     songChoice = typeof parsed.s === 'string' ? parsed.s : null;
 
     songWalks = {};
@@ -193,9 +199,11 @@ export function saveScaffold(state: ScaffoldState, force = false, nowMs: number 
   try {
     const p: Stored['p'] = {};
     const g: NonNullable<Stored['g']> = {};
+    const a: NonNullable<Stored['a']> = {};
     for (const [step, s] of Object.entries(state.positions)) {
       p[step] = [Math.round(s.strength * 10) / 10, Math.round(s.peak * 10) / 10, s.band];
       if (s.found) p[step].push(s.found);
+      if (s.owed !== undefined) a[step] = s.owed ? 1 : 0;
       if (s.gained > 0) g[step] = [s.gained, s.cap];
     }
     const record: Stored = { v: 1, t: nowMs, p };
@@ -203,6 +211,7 @@ export function saveScaffold(state: ScaffoldState, force = false, nowMs: number 
     if (songChoice) record.s = songChoice;
     if (Object.keys(songWalks).length > 0) record.w = songWalks;
     if (state.lines?.length) record.f = state.lines;
+    if (Object.keys(a).length > 0) record.a = a;
     if (labelStyle === 'solfege') record.l = 'solfege';
     store.setItem(bookmarkKey(KEY), JSON.stringify(record));
   } catch {

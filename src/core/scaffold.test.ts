@@ -3,6 +3,8 @@ import { TRAVEL_TIME_MS } from './beats';
 import { DEFAULT_PERFORMANCE_CONFIG } from './performance';
 import {
   askedByName,
+  claimOf,
+  FireAnswers,
   beginSession,
   createScaffold,
   decayForDaysAway,
@@ -293,5 +295,36 @@ describe('a place asked for by name at the fire', () => {
     askedByName(state, 1, true);
     expect(readingOf(state, 1)).toBeGreaterThan(readingOf(state, 4));
     expect(readingOf(state, 4)).toBeGreaterThan(readingOf(state, 2));
+  });
+});
+
+describe('a name that was not enough comes back (M232, run 645)', () => {
+  const fire = (state: ReturnType<typeof createScaffold>, ...found: boolean[]) => {
+    const answers = new FireAnswers(state);
+    for (const one of found) answers.answer(4, one);
+    return claimOf(state, 4);
+  };
+
+  it('is asked for again, even when found once the dot had shown it', () => {
+    expect(fire(createScaffold(), false)).toBe('owed');
+    expect(fire(createScaffold(), false, true, true)).toBe('owed');
+    expect(fire(createScaffold(), true, false)).toBe('owed');
+  });
+
+  it('rests after that, found or not, and may come back later', () => {
+    for (const second of [[true], [false], [false, false]]) {
+      const state = createScaffold();
+      fire(state, false, false);
+      expect(fire(state, ...second)).toBeNull();
+      expect(fire(state, false)).toBe('owed');
+    }
+  });
+
+  it('tells a place never asked from one that was enough, in older saves too', () => {
+    const state = createScaffold();
+    expect(claimOf(state, 4)).toBe('new');
+    expect(fire(state, true)).toBeNull();
+    askedByName(state, 1, true);
+    expect(claimOf(state, 1)).toBeNull();
   });
 });

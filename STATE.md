@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **644**. Next review: **648**.
+Run counter: **645**. Next review: **648**.
 
 ## Next
 
-M232 (643, 644 were art).
+M231 or M233.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -138,7 +138,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The festival: `festivalPlace` is `edge`, then `stage`. Crowd: `listenerSlots`, off `stageAt`. `festival-eve.mjs` (`LOOK=1`).
   `festival-end.mjs`, both with `AGAIN=1`.
 - The line's rules are `core/fireLine.ts`, its screen `ui/fireLineScreen.ts`. It
-  feeds the scaffold through `askedByName` only, once a place a line.
+  feeds the scaffold through `FireAnswers` only; `claimOf` says what is asked first.
   Songs, order or fade changed: `monthOfWalking.test.ts`. `fire-line.mjs` (`ONLY=small`).
 - The page leads with pictures (`ui/pageMarks.ts`); each instrument and land needs one.
   `Hud.layoutPage` drops rows; `playedBrief`.
@@ -181,4 +181,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 644** (art). **The two sent to bed are dressed for it** (M230): `gown`, `hair`.
+**Run 645** (learning). **A name got wrong comes back soon** (M232): `claimOf`.

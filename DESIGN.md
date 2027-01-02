@@ -80,7 +80,7 @@ Little Lamb* can tap it blind. So v1.0 rests on three things together:
    short line of the tune just walked, to find by thumb. It can be skipped, it
    is never marked, and a wrong note only sounds. **Shown, then asked** (run
    434): a dot shows a place the first time, and when it comes back only its name
-   is given. Another line each night (run 487), and none a second time before the festival (run 607). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
+   is given. Another line each night (run 487), and none a second time before the festival (run 607). A name that was not enough is asked again at the next fire that can, once, and every place is asked for within the month (run 645). It is the fire's bright button until it is found or left; then "Walk on" is (run 569).
    Then a tune heard on three roads, its letters gone, is asked for by heart, chosen or not (run 529).
 3. **A meeting leaves room to recall** (run 571). Nothing is timed there, so a half-known note stands bare for a moment
    and then its letter comes. Whoever taps sooner finds the letter left on the paper behind the tap. Day one is as on the walk.
@@ -729,6 +729,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-02, run 645.** **A name got wrong comes back soon** (M232). Days five to eight played as a child who finds half the names. The fire chose its line by the place known least, and counted finds but never
+  misses, so for a slow child a missed name was asked at the next fire 31 times in 100, and 44 within two; now 51 and 63 (simulated month; a steady player 39 to 67). It comes back once, then rests, so nobody is held to one hard note.
+  A place no fire has asked for has an equal claim, and every walker simulated is now asked for all twelve in the month (low F had missed 6 beginners in 100). Rejected, measured: missed names always first (new places waited too long, low F 78 in
+  100), and asking them without the dot (worse still). Nothing new is shown or said. CUT: nothing.
 - **2027-01-02, run 644.** **The two sent to bed are dressed for it** (M230). "Two children, sent to bed, have come down to listen", and one wore a sun hat and the other a cap. They have nightgowns to bare shins, hair and no hats; the bigger holds a candle, the smaller a rag rabbit by one ear. The gown replaces the skirt and has no waist, which is what says bedtime at phone size. They come to the festival so, and should.
 - **2027-01-02, run 643.** **Nobody at a busk is met again as a stranger** (M229). On the third day the farmer (white shirt, beard, straw hat, a pole) left the busk and 150 m on was the charcoal burner who
   "has not spoken in four days". The farmer is now a woman in butter yellow and a blue scarf with a sheaf of wheat. A test holds every busk look apart from every meeting look by outline or by cloth, and it

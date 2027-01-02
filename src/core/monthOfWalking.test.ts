@@ -8,7 +8,7 @@ import { markInKey, stepInKey } from './notation';
 import { WALK_PERFORMANCE_CONFIG, applyJudgement, createPerformance, judge, lateWindowMs, pickBeat } from './performance';
 import { dailySeed } from './rng';
 import { generateRoad } from './road';
-import { askedByName, beginSession, createScaffold, decayForDaysAway, encounter, passedBy, readingOf, supportFor } from './scaffold';
+import { beginSession, createScaffold, decayForDaysAway, encounter, claimOf, FireAnswers, passedBy, readingOf, supportFor } from './scaffold';
 import type { Song } from './song';
 import { songOnRoad, tuneOnTheWay } from './songChoice';
 import { WALK_SPEED, extendWalkTune, startWalkTune } from './walk';
@@ -49,6 +49,8 @@ interface Month {
   /** Notes hit, whether or not they counted as learning. */
   met: number[];
   asked: number[];
+  /** Names that were not enough for the first time running, and how many fires later each was asked again. */
+  back: number[];
   /** Whose letter now comes late, 950 ms before the line or less. */
   faded: boolean[];
   /** The leg on which that first happened, counting from 1. One past the last is never. */
@@ -72,8 +74,9 @@ interface Month {
 const placeOf = (semitone: number, song: Song) => stepInKey(semitone, practiceKey(song)) as number;
 
 function walkAMonth(firstDay: number, player: Player, legs = FESTIVAL_LEGS): Month {
-  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [], lines: [], marked: [], known: [], hearts: [] };
+  const month: Month = { met: Array(PLACES).fill(0), asked: Array(PLACES).fill(0), back: [], faded: [], fadedOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), goneOn: Array(PLACES).fill(FESTIVAL_LEGS + 1), fadedOnFirst: 0, openings: [], lines: [], marked: [], known: [], hearts: [] };
   const scaffold = createScaffold();
+  const missedOn = new Map<number, number>();
   let dice = firstDay * 31 + 7;
   const roll = () => (dice = (dice * 48271 + 11) % 2147483647) % 100;
   const attention = new Attention();
@@ -147,13 +150,18 @@ function walkAMonth(firstDay: number, player: Player, legs = FESTIVAL_LEGS): Mon
       (step) => supportFor(scaffold, step) <= 1,
       (step) => readingOf(scaffold, step),
       scaffold.lines,
+      (step) => claimOf(scaffold, step),
     )!;
     month.lines.push(lineKey(line));
     month.marked.push(line.some((note) => note.asked && markInKey(note.step, practiceKey(song)) !== null));
     scaffold.lines = rememberLine(scaffold.lines ?? [], line);
+    const answers = new FireAnswers(scaffold);
     for (const step of new Set(line.filter((note) => note.asked).map((note) => note.step))) {
       if (step < PLACES) month.asked[step] += 1;
-      askedByName(scaffold, step, roll() < player.finds);
+      answers.answer(step, roll() < player.finds);
+      if (missedOn.has(step)) month.back.push(leg - missedOn.get(step)!);
+      missedOn.delete(step);
+      if (claimOf(scaffold, step) === 'owed') missedOn.set(step, leg);
     }
     for (const song of tonight) roads[song.id] = (roads[song.id] ?? 0) + 1;
     const easy = (id: string) =>
@@ -166,6 +174,7 @@ function walkAMonth(firstDay: number, player: Player, legs = FESTIVAL_LEGS): Mon
     });
     if (leg === 0) month.fadedOnFirst = month.fadedOn.filter((on) => on === 1).length;
   }
+  for (const leg of missedOn.values()) if (leg < legs - 4) month.back.push(legs);
   month.faded = month.met.map((_, step) => supportFor(scaffold, step) <= 2);
   return month;
 }
@@ -224,6 +233,16 @@ describe('a month of walking', () => {
     }
   });
 
+  it('asks again soon for a name that was not enough (M232)', () => {
+    for (const months of [steady, beginner, slow]) {
+      const back = months.flatMap((month) => month.back);
+      const within = (fires: number) => back.filter((after) => after <= fires).length / back.length;
+      // By the least known alone a slow child's was 0.28 and 0.41.
+      expect(within(1)).toBeGreaterThan(0.45);
+      expect(within(2)).toBeGreaterThan(0.6);
+    }
+  });
+
   it('asks for a line nobody has been asked before, at every fire to the festival (M186)', () => {
     for (const { lines } of [...steady, ...beginner, ...slow, ...drummer]) {
       expect(new Set(lines).size).toBe(FESTIVAL_LEGS);
@@ -254,7 +273,7 @@ describe('a month of walking', () => {
   it('leaves a beginner their letters for longer, and still asks', () => {
     expect(firstFade(beginner)).toBeGreaterThan(firstFade(steady) + 2);
     for (let step = 0; step < PLACES; step++) {
-      expect(share(beginner, (month) => month.asked[step] > 0), NAMES[step]).toBeGreaterThan(0.8);
+      expect(share(beginner, (month) => month.asked[step] > 0), NAMES[step]).toBeGreaterThan(0.97);
     }
   });
 
