@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **645**. Next review: **648**.
+Run counter: **646**. Next review: **648**.
 
 ## Next
 
-M231 or M233.
+M233.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -181,4 +181,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 645** (learning). **A name got wrong comes back soon** (M232): `claimOf`.
+**Run 646** (art). **The old woman has a face, everybody shoes** (M231): `bun`, `shoe`.

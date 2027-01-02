@@ -79,7 +79,8 @@ function sweep({ slots, jitter, crowds, order }) {
     const others = who.filter((q) => q !== p).map((q) => q.group);
     let [seen, all, cut] = [0, 0, 0];
     p.group.traverse((mesh) => {
-      if (!mesh.isMesh || !mesh.visible) return;
+      // A shoe has as many corners as a coat, and one behind a cart is nobody in nobody's way (M231).
+      if (!mesh.isMesh || !mesh.visible || mesh.name === 'shoe') return;
       const at = mesh.geometry.attributes.position;
       for (let i = 0; i < at.count; i += 12) {
         const point = mesh.localToWorld(cam.position.clone().fromBufferAttribute(at, i));

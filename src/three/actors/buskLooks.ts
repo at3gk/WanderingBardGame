@@ -131,7 +131,8 @@ export const BUSK_LOOKS: readonly Readonly<Record<TravellerKind, TravellerLook>>
       load: 'none', props: marketBasket, rightHand: [0.3, 0.55, 0.12], holds: 1,
       palette: { cloth: 0xf4f0dc, under: 0x5c7a68, crown: 0xd6b45c },
     },
-    elder: { load: 'none', palette: { cloth: 0xf6dc90, under: 0x84627c, crown: 0xd8bc78 } },
+    // Hooded in straw she was one colour from crown to lap, and had no face by day (M231).
+    elder: { load: 'none', head: 'bun', palette: { cloth: 0xf6dc90, under: 0x84627c, crown: 0xb8b0a4 } },
     child: { load: 'none', head: 'cap', props: goose, palette: { cloth: 0xa8e4ff, under: 0x4c709c, crown: 0xb8925c } },
     pedlar: { props: cabbages, bundle: false, palette: { cloth: 0xb8a4cc, under: 0x84749a, crown: 0xc4a468 } },
   },
