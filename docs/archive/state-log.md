@@ -6221,3 +6221,5 @@ were repeats, word for word.
 **Run 640** (first minutes). **The first listener has knees and shoes** (M226).
 
 **Run 641** (reasons to return). **The fire burns on bare ground** (M227).
+
+**Run 642** (reasons to return). **Coins go round the words** (M228): `case-left.mjs`.

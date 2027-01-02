@@ -729,6 +729,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-02, run 643.** **Nobody at a busk is met again as a stranger** (M229). On the third day the farmer (white shirt, beard, straw hat, a pole) left the busk and 150 m on was the charcoal burner who
+  "has not spoken in four days". The farmer is now a woman in butter yellow and a blue scarf with a sheaf of wheat. A test holds every busk look apart from every meeting look by outline or by cloth, and it
+  found three more: the night post was the first busk's traveller (now post yellow, which also shows at night), the tinker two of the pedlars (now a cap), and the bigger child the girl with plaits (now white). CUT: the hay rake.
+
 - **2027-01-01, run 638.** **Wood grain runs the long way** (M224). The grain is drawn for upright things, so on anything lying down it ran across: the bridge's boards read as fur under the bard, and every fallen
   log in a wood was hooped like a barrel. A surface now says which way it lies (`lies` in `surfaces.ts`), and the vertex shader turns it; nothing is added per pixel. Reviewed: day one played whole at 360x740 and day
   two to its busk. Weakest: the cart (M225), the seated elder (M226), grass inside the fire's ring (M227). CUT: nothing. Rejected: turning all wood, since posts and staffs were right.
