@@ -59,6 +59,7 @@ fully offline. The web version is the demo and the test build.
 - They have a tune of their own choosing that they are learning, or one the
   family added.
 - An instrument is found at fires 1, 2, 4, 7 and 10 (run 497): one at a time, in every week. The next road's sign holds it out (run 499).
+  The roads from fires 3, 6 and 9 hold out a cloak the purse can pay for (run 654).
   Fires 3, 5, 8 and 11 have a sky to look up at instead (run 509).
 - A busk has other people at it than the three before it: four companies take turns, one of each outline (run 600).
 - They keep meeting somebody else: nobody they have just met comes again for ten or more meetings (run 525), and then they know him (run 530).
@@ -729,6 +730,10 @@ mechanic, with no menus, upgrades, or currency spend loop layered on top.
 
 ## Changelog
 
+- **2027-01-02, run 654.** **The purse is asked about again** (M240). Days 6 to 12 played in two halves, 360x740. Nothing broke, nobody was met twice, and every day gave something. What was dull: the purse went from 450 to
+  1242 and he walked every day in the same red. The sign held a cloak out on one road only, after the third fire, and whoever tapped the first note there was never told again. Now it does so after fires 3, 6 and 9, which
+  give no instrument, and shows the dearest one the purse can pay for that isn't his. Three times and no more, and never to a purse that can't pay. On other days it still names the lands.
+  Rejected: every road until one is bought (that is nagging), and a mark on the purse (a red dot by another name). CUT: nothing.
 - **2027-01-02, run 653.** **The next tune comes at once after a stop** (M239). After the last note at a meeting or a view a tap did nothing for 5.3 to 5.7 seconds. The staff was sent away and waited 1.4 s for the
   camera to climb, a rule from when a meeting's shot was low and had no staff in it (run 466); since runs 568 and 570 it has one. The paper now stays and the next tune's first note comes onto it as he walks on, still
   crossing all of it: 3.0 to 4.0 s, of which the last note ringing and a look at who was met are half. Past a view the tune's name is up sooner too, so a first line finished under it is not answered by birds; the next one is.

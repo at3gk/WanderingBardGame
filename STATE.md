@@ -1,10 +1,10 @@
 # STATE
 
-Run counter: **653**. Next review: **658**.
+Run counter: **654**. Next review: **658**.
 
 ## Next
 
-M240.
+M242.
 
 ## Needs human playtest: PLAYTEST.md
 
@@ -119,7 +119,7 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 - The road the fire promised waits, however many days (`roadDay`, `roadWalked` in `core/journey.ts`); never seed leg 0 from `dayKey`.
 - A sign (`core/roadSign.ts`, `ui/roadSign.ts`) names the road and one new thing. Upright, it stands over the hat (`setSignFoot`), off the view.
 - Five dawns (`three/mornings.ts`: `mornings.mjs`), four evenings (`evenings.ts`, `evenings.mjs`; none turns at the fire), by fires; contrast tools with `FIRES=1` to `4`.
-- Buttons: the other bookmark; what the last fire gave (`newlyFound`); at the third, a cloak (`CLOAK_FIRE`).
+- Buttons: the other bookmark; what the last fire gave (`newlyFound`); at three, a cloak (`CLOAK_FIRES`).
 - "New today" asks the walk's own rotation (`newTuneOn`). Change `roadSong` and
   this must follow. `day-two.mjs`.
 
@@ -179,4 +179,4 @@ Google Play account, upload key, closed test (12 testers, 14 days), price, submi
 
 ## Recent runs
 
-**Run 653** (core feel). **The next tune comes at once after a stop** (M239).
+**Run 654** (reasons to return). **The sign offers a cloak at fires 3, 6, 9** (M240).
